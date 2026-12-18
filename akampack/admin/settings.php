@@ -36,6 +36,7 @@ if (isset($_GET['download'])) {
         http_response_code(404);
         exit('فایل پشتیبان پیدا نشد.');
     }
+    cms_security_audit_log('backup_download_requested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
     header('Content-Type: application/zip');
     header('Content-Length: ' . (string) filesize($path));
     header('Content-Disposition: attachment; filename="' . $name . '"');

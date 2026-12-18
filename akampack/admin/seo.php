@@ -43,7 +43,7 @@ $items = $pdo->query(
 .seo-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
 .seo-head h1{margin:4px 0;font-size:23px}
 .seo-head p,.seo-hint{color:#71808a;font-size:12px;line-height:1.9}
-.seo-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.seo-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}
 .seo-stat{padding:17px;border:1px solid #e5ecef;border-radius:12px;background:#fff}
 .seo-stat span{display:block;color:#71808a;font-size:11px}
 .seo-stat strong{display:block;margin-top:8px;color:#294653;font-size:23px}
@@ -65,7 +65,7 @@ $items = $pdo->query(
 .seo-import input[type=file]{max-width:100%;font:inherit;font-size:11px}
 .seo-import button{min-height:36px;padding:7px 13px;border:0;border-radius:8px;background:#e8f4f1;color:#174e50;font:inherit;font-size:12px;cursor:pointer}
 .seo-notice{margin:12px 0;padding:11px 14px;border-radius:8px;background:#edf6f0;color:#326344;font-size:12px}
-@media(max-width:760px){.seo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-page{padding:22px 14px 40px}.seo-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:980px){.seo-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.seo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-page{padding:22px 14px 40px}.seo-head{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -84,6 +84,7 @@ $items = $pdo->query(
 <div class="seo-stat"><span>محتوای منتشرشده</span><strong><?= (int) ($summary['published'] ?? 0) ?></strong></div>
 <div class="seo-stat"><span>عنوان سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_title'] ?? 0) ?></strong></div>
 <div class="seo-stat"><span>توضیحات سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_description'] ?? 0) ?></strong></div>
+<div class="seo-stat"><span>کلیدواژه سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_keyword'] ?? 0) ?></strong></div>
 </section>
 <section class="seo-panel">
 <h2>ورود بسته تکمیل‌شده</h2>

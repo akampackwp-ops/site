@@ -357,8 +357,12 @@ function cms_maintenance_purge_all_revisions(PDO $pdo, int $actorId): array
                 continue;
             }
             try {
-                $result = cms_content_json_purge_history_locked($paths, $type, $id, $currentHash);
+                // Commit the permission recheck and row lock before irreversible filesystem
+                // deletion. The per-content exclusive file lock remains held, so source
+                // writers cannot race the cleanup; a failed DB commit leaves every revision
+                // file untouched.
                 $pdo->commit();
+                $result = cms_content_json_purge_history_locked($paths, $type, $id, $currentHash);
                 $summary['processed']++;
                 $summary['deleted_files'] += $result['deleted_files'];
                 $summary['deleted_bytes'] += $result['deleted_bytes'];

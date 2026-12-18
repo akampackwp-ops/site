@@ -9,5 +9,6 @@
   "permissions": [],
   "tables": [],
   "admin_url": "/admin/modules.php?module=google_reports",
-  "admin_section": "module-google_reports"
+  "admin_section": "module-google_reports",
+  "admin_permission": "settings.manage"
 }

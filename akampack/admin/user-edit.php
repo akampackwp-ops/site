@@ -138,7 +138,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array(($_POST['action'] 
                     $_SESSION['cms_session_rotated_at'] = time();
                     $_SESSION['cms_last_activity'] = time();
                 }
-                cms_security_audit_log($changePassword ? 'profile_and_password_updated' : 'profile_updated', (string) $userId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                cms_security_audit_log($changePassword ? 'profile_and_password_updated' : 'profile_updated', (string) $target['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
                 if (($_POST['action'] ?? '') !== 'save' || !$canManageSuperAdmin) {
                     header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&saved=1', true, 303);
                     exit;
@@ -285,8 +285,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $error === '' && in_array((
                     $pdo->commit();
                     cms_security_audit_log(
                         'user_role_changed',
-                        (string) $userId . ':' . implode(',', $selectedIds),
-                        filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
+                        (string) $actor['username'],
+                        filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                        (string) $target['username']
                     );
                     header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&updated=1', true, 303);
                     exit;

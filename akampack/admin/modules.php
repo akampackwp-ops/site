@@ -13,9 +13,11 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 
-$user = cms_require_permission('settings.manage');
+$user = cms_require_login();
 
 // Generic authenticated dispatcher: each module owns its page and assets.
+// Module entrypoints enforce their own capability (for example content.manage
+// or settings.manage); the module catalog below remains settings-only.
 if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) && isset($_GET['module'])) {
     $moduleSlug = $_GET['module'];
     if (!is_string($moduleSlug) || !cms_module_slug_valid($moduleSlug)) {
@@ -24,6 +26,8 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
     }
     try {
         $moduleManifest = cms_module_manifest($moduleSlug);
+        $modulePermission = (string) ($moduleManifest['admin_permission'] ?? 'settings.manage');
+        $user = cms_require_permission($modulePermission);
         $route = parse_url((string) ($moduleManifest['admin_url'] ?? ''));
         $routeQuery = [];
         if (is_array($route) && isset($route['query'])) parse_str($route['query'], $routeQuery);
@@ -59,6 +63,7 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
     }
 }
 
+$user = cms_require_permission('settings.manage');
 $error = '';
 $success = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -77,6 +82,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'install') cms_module_install($slug);
         elseif ($action === 'activate') cms_module_activate($slug);
         elseif ($action === 'deactivate') cms_module_deactivate($slug);
+        elseif ($action === 'deactivate_broken') cms_module_force_deactivate($slug);
         elseif ($action === 'update') throw new RuntimeException('به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.');
         else throw new RuntimeException('عملیات ماژول معتبر نیست.');
         $success = 'عملیات ماژول با موفقیت انجام شد.';
@@ -87,7 +93,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'عملیات ماژول انجام نشد. گزارش خطای سرور را بررسی کنید.';
     }
 }
-$catalog = cms_modules_catalog();
+$catalogError = '';
+try {
+    $catalog = cms_modules_catalog();
+} catch (Throwable $exception) {
+    error_log('CMS module catalog could not be loaded: ' . get_class($exception));
+    $catalog = [];
+    $catalogError = 'فهرست وضعیت ماژول‌ها قابل خواندن نیست؛ فایل وضعیت خصوصی ماژول‌ها نیازمند بررسی است.';
+}
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -104,21 +117,30 @@ $catalog = cms_modules_catalog();
 <main>
 <div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h1>مدیریت ماژول‌ها</h1><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p></div></div>
 <?php if ($success !== ''): ?><div class="empty"><?= cms_escape($success) ?></div><?php endif; ?>
+<?php if ($catalogError !== ''): ?><div class="empty" role="alert"><?= cms_escape($catalogError) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="empty"><?= cms_escape($error) ?></div><?php endif; ?>
 <div class="grid">
 <?php foreach ($catalog as $item): $manifest = $item['manifest']; ?>
 <article class="card">
 <h3><?= cms_escape((string) $manifest['name']) ?></h3>
 <p>شناسه: <?= cms_escape((string) $manifest['slug']) ?> · نسخه: <?= cms_escape((string) $manifest['version']) ?></p>
-<p>وضعیت: <?= $item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر')) ?></p>
+<p>وضعیت: <?= !empty($item['boot_error']) ? 'خطای راه‌اندازی' : ($item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر'))) ?></p>
+<?php if (!empty($item['boot_error'])): ?><p class="empty" role="alert">ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است. برای جلوگیری از اختلال، می‌توانید آن را غیرفعال کنید؛ جزئیات فنی در گزارش خطای سرور ثبت شده است.</p><?php endif; ?>
+<?php if (isset($item['error']) && is_string($item['error']) && $item['error'] !== ''): ?><p class="empty" role="alert"><?= cms_escape($item['error']) ?></p><?php endif; ?>
 <?php if ($item['status'] !== 'invalid'): ?>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
 <?php if (!$item['installed']): ?><button type="submit" name="action" value="install">نصب</button>
+<?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
-
+</form>
+<?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
+<form method="post" onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
+<button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
 </form>
 <?php endif; ?>
 </article>

@@ -29,7 +29,9 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
-            $c=google_reports_config();if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||($c['redirect_uri']??'')==='')throw new RuntimeException('ابتدا شناسه، رمز و نشانی بازگشت OAuth را ذخیره کنید.');
+            $c=google_reports_config();
+            $expectedRedirect=google_reports_expected_redirect_uri((string)($c['site_url']??''));
+            if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||$expectedRedirect===''||!hash_equals($expectedRedirect,(string)($c['redirect_uri']??'')))throw new RuntimeException('ابتدا آدرس HTTPS سایت، شناسه و رمز OAuth و نشانی بازگشت دقیق همین سایت را ذخیره کنید.');
             $state=bin2hex(random_bytes(32));$verifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
             $_SESSION['google_reports_oauth_state']=$state;$_SESSION['google_reports_oauth_verifier']=$verifier;$_SESSION['google_reports_oauth_owner']=(int)$actor['id'];
             $challenge=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
@@ -61,7 +63,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
 $connected=!empty($c['refresh_token']['value']);$githubReady=!empty($c['repository'])&&!empty($c['github_token']);$sourceReady=!empty($c['selected_ga4_property'])||!empty($c['selected_gsc_site']);
-$redirectDefault=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_callback=1';
+$redirectDefault=google_reports_expected_redirect_uri((string)($c['site_url']??''));
+$redirectConfigured=$redirectDefault!==''&&hash_equals($redirectDefault,(string)($c['redirect_uri']??''));
 $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&module_asset=';
 ?><!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش و تحلیل گوگل</title>
@@ -75,10 +78,10 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <article class="gr-card gr-wide"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>اتصال و دسترسی گوگل</h2></div></div>
 <p class="gr-muted">یک اتصال OAuth با دسترسی فقط‌خواندنی برای GA4 و Search Console.</p>
 <form method="post" class="gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings">
-<div class="gr-fields"><label>آدرس سایت<input name="site_url" value="<?=cms_escape((string)($c['site_url']??''))?>" placeholder="https://example.com" dir="ltr"></label><label>OAuth Client ID<input name="oauth_client_id" value="<?=cms_escape((string)($c['oauth_client_id']??''))?>" autocomplete="off"></label><label>OAuth Client Secret<input name="oauth_client_secret" type="password" placeholder="<?=!empty($c['oauth_client_secret'])?'برای حفظ مقدار فعلی خالی بگذارید':'Client Secret'?>" autocomplete="new-password"></label><label class="gr-full">Redirect URI<input name="redirect_uri" value="<?=cms_escape((string)($c['redirect_uri']??$redirectDefault))?>" dir="ltr"></label></div>
-<div class="gr-help">نشانی بازگشت باید دقیقاً در تنظیمات OAuth پروژه Google Cloud ثبت شود: <code dir="ltr"><?=cms_escape($redirectDefault)?></code></div>
+<div class="gr-fields"><label>آدرس سایت<input name="site_url" value="<?=cms_escape((string)($c['site_url']??''))?>" placeholder="https://example.com" dir="ltr"></label><label>OAuth Client ID<input name="oauth_client_id" value="<?=cms_escape((string)($c['oauth_client_id']??''))?>" autocomplete="off"></label><label>OAuth Client Secret<input name="oauth_client_secret" type="password" placeholder="<?=!empty($c['oauth_client_secret'])?'برای حفظ مقدار فعلی خالی بگذارید':'Client Secret'?>" autocomplete="new-password"></label><label class="gr-full">Redirect URI<input name="redirect_uri" value="<?=cms_escape($redirectConfigured?(string)$c['redirect_uri']:$redirectDefault)?>" dir="ltr" readonly></label></div>
+<div class="gr-help">نشانی بازگشت به‌صورت خودکار از دامنه HTTPS سایت ساخته می‌شود و قابل تغییر به دامنه دیگری نیست. همین مقدار را عیناً در تنظیمات OAuth پروژه Google Cloud ثبت کنید: <code dir="ltr"><?=cms_escape($redirectDefault!==''?$redirectDefault:'ابتدا آدرس HTTPS سایت را وارد و ذخیره کنید.')?></code></div>
 <div class="gr-actions"><button class="primary" type="submit">ذخیره تنظیمات گوگل</button></div></form>
-<div class="gr-actions"><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="connect_google"><button type="submit" <?=!$connected&&(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||($c['redirect_uri']??'')==='')?'disabled':''?>><?= $connected?'اتصال دوباره / تمدید مجوز':'اتصال حساب گوگل' ?></button></form>
+<div class="gr-actions"><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="connect_google"><button type="submit" <?=!$redirectConfigured||($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''?'disabled':''?>><?= $connected?'اتصال دوباره / تمدید مجوز':'اتصال حساب گوگل' ?></button></form>
 <?php if($connected):?><form method="post" onsubmit="return confirm('اتصال گوگل این ماژول پاک شود؟')"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="disconnect_google"><button class="danger" type="submit">پاک‌کردن اتصال محلی</button></form><?php endif;?></div></article>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">02</span><h2>اتصال GitHub</h2></div></div><p class="gr-muted">برای تبادل بسته‌های تحلیل با ChatGPT؛ مستقل از تنظیمات ماژول مقالات.</p>
 <form method="post" class="gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings"><label>مخزن GitHub<input name="repository" value="<?=cms_escape((string)($c['repository']??''))?>" placeholder="owner/repository" dir="ltr"></label><label>شاخه<input name="branch" value="<?=cms_escape((string)($c['branch']??'main'))?>" dir="ltr"></label><label>توکن دسترسی<input name="github_token" type="password" autocomplete="new-password" placeholder="<?=!empty($c['github_token'])?'برای حفظ مقدار فعلی خالی بگذارید':'GitHub token'?>"></label><div class="gr-actions"><button type="submit">ذخیره اتصال GitHub</button></div></form><div class="gr-help">مسیر سفارش‌ها: <code>.kaveh/orders/google_reports/</code><br>مسیر تحویل تحلیل: <code>.kaveh/deliveries/google_reports/</code></div></article>

@@ -100,8 +100,24 @@ function cms_content_render_sanitize_html(string $source): string
                         if (strlen($css) > 65536 || preg_match('~@import|url\\s*\\(|expression\\s*\\(|behavior\\s*:|-moz-binding|javascript\\s*:|data\\s*:~i', $css) === 1) {
                             throw new InvalidArgumentException('HTML section contains unsupported or unsafe CSS.');
                         }
-                    } elseif ($tag === 'link' && ($node->getAttribute('rel') !== 'stylesheet' || !$node->hasAttribute('href'))) {
-                        $parent->removeChild($node);
+                        // A style element needs no HTML attributes; discard them
+                        // rather than letting event-like attributes bypass the normal filter.
+                        while ($node->attributes->length > 0) {
+                            $node->removeAttributeNode($node->attributes->item(0));
+                        }
+                    } elseif ($tag === 'link') {
+                        $href = trim($node->getAttribute('href'));
+                        $rel = strtolower(trim($node->getAttribute('rel')));
+                        if ($rel !== 'stylesheet' || !cms_content_render_image_url_is_valid($href)) {
+                            $parent->removeChild($node);
+                        } else {
+                            // Keep only the stylesheet URL and its presentation media.
+                            foreach (iterator_to_array($node->attributes) as $attribute) {
+                                if (!in_array(strtolower($attribute->name), ['href', 'rel', 'media'], true)) {
+                                    $node->removeAttribute($attribute->name);
+                                }
+                            }
+                        }
                     } else {
                         $remove = [];
                         foreach ($node->attributes as $attribute) {
@@ -114,10 +130,26 @@ function cms_content_render_sanitize_html(string $source): string
                                     && !preg_match('/[\x00-\x20\x7f]/', $value)
                                     && !str_starts_with($value, '//')
                                     && !preg_match('/\A[a-z][a-z0-9+.-]*:/i', $value);
-                                $safeHttps = preg_match('~\Ahttps://~i', $value) === 1;
+                                // Reuse the strict URL validator for HTTPS values: a scheme-only check
+                                // would also accept credential-bearing or malformed authority components.
+                                $safeHttps = cms_content_render_image_url_is_valid($value)
+                                    && preg_match('~\Ahttps://~i', $value) === 1;
                                 $safeFragment = $name === 'href' && preg_match('/\A#[A-Za-z0-9_.:-]+\z/', $value) === 1;
                                 $safeMail = $name === 'href' && preg_match('/\A(?:mailto|tel):[^\s]+\z/i', $value) === 1;
                                 $keep = $safePath || $safeHttps || $safeFragment || $safeMail;
+                            }
+                            // SVG paint attributes accept URL references. Permit only local
+                            // fragment references (for example url(#gradient)), never remote
+                            // resources or script/data schemes.
+                            if (in_array($name, ['fill', 'stroke', 'stop-color'], true)) {
+                                $safePaint = preg_match(
+                                    '/\\A(?:none|currentColor|transparent|#[a-f0-9]{3,8}|[a-z]{1,20}|url\\(#[A-Za-z0-9_.:-]+\\))\\z/i',
+                                    $value
+                                ) === 1;
+                                $keep = $keep && $safePaint;
+                            }
+                            if ($name === 'xmlns') {
+                                $keep = $keep && $value === 'http://www.w3.org/2000/svg';
                             }
                             if (!$keep || str_starts_with($name, 'on') || $name === 'style' || $name === 'srcset') {
                                 $remove[] = $attribute->name;

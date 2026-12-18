@@ -8,7 +8,7 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
 header('Cache-Control: public, max-age=0, must-revalidate');
 header('Content-Type: text/html; charset=utf-8');
 
@@ -70,6 +70,22 @@ try {
         if ($item === null) {
             http_response_code(404);
             header('X-Robots-Tag: noindex, nofollow', true);
+        }
+    }
+
+    // Resolve the configured domain homepage only for the bare root request.
+    // Explicit page/article URLs always take precedence over this site setting.
+    if (!is_array($item) && $pageSlug === null && $articleSlug === null
+        && !empty($settings['homepage_page_id'])) {
+        $homepageQuery = $pdo->prepare(
+            "SELECT slug FROM content_items
+             WHERE id = :id AND content_type = 'page' AND status = 'published'
+             LIMIT 1"
+        );
+        $homepageQuery->execute(['id' => (int) $settings['homepage_page_id']]);
+        $homepageSlug = $homepageQuery->fetchColumn();
+        if (is_string($homepageSlug) && $homepageSlug !== '') {
+            $item = cms_content_repository_find_published_by_slug($pdo, 'page', $homepageSlug);
         }
     }
 

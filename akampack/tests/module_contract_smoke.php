@@ -1,0 +1,205 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$modules = [
+    'content_studio' => [
+        'admin.php', 'asset.php', 'lib.php', 'module.php', 'publisher.php',
+        'social.php', 'worker.php', 'style.css', 'script.js',
+    ],
+    'google_reports' => [
+        'admin.php', 'asset.php', 'google.php', 'lib.php', 'module.php',
+        'worker.php', 'style.css', 'script.js',
+    ],
+];
+
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        fwrite(STDERR, "FAIL: {$message}\n");
+        exit(1);
+    }
+};
+
+foreach ($modules as $slug => $requiredFiles) {
+    $directory = $root . '/modules/' . $slug;
+    $manifestPath = $directory . '/module.json';
+    $assert(is_file($manifestPath) && !is_link($manifestPath), "{$slug}: manifest exists and is not a symlink");
+    $manifest = json_decode((string) file_get_contents($manifestPath), true, 32, JSON_THROW_ON_ERROR);
+    $assert(is_array($manifest) && !array_is_list($manifest), "{$slug}: manifest is an object");
+    $assert(($manifest['slug'] ?? null) === $slug, "{$slug}: manifest slug matches its directory");
+    $assert(($manifest['api'] ?? null) === 1, "{$slug}: supported module API");
+    $assert(($manifest['entry'] ?? null) === 'module.php', "{$slug}: valid entrypoint");
+    $expectedPermission = $slug === 'content_studio' ? 'content.manage' : 'settings.manage';
+    $assert(($manifest['admin_permission'] ?? null) === $expectedPermission, "{$slug}: declares its own admin permission");
+    foreach (['routes', 'services', 'permissions', 'tables'] as $field) {
+        $assert(isset($manifest[$field]) && is_array($manifest[$field]) && array_is_list($manifest[$field]), "{$slug}: {$field} is a list");
+    }
+    foreach ($requiredFiles as $file) {
+        $path = $directory . '/' . $file;
+        $assert(is_file($path) && !is_link($path), "{$slug}: {$file} exists and is not a symlink");
+        $assert(realpath(dirname($path)) === realpath($directory), "{$slug}: {$file} stays inside its module directory");
+    }
+}
+
+$dynamic = (string) file_get_contents($root . '/index.php');
+$assert(str_contains($dynamic, "style-src 'self' 'unsafe-inline'"), 'dynamic public pages allow sanitized section styles under CSP');
+$static = (string) file_get_contents($root . '/static.php');
+$assert(str_contains($static, "style-src 'self' 'unsafe-inline'"), 'prebuilt multilingual pages allow sanitized section styles under CSP');
+$assert(str_contains($static, 'Content-Security-Policy:'), 'prebuilt multilingual pages receive a content security policy');
+$assert(str_contains($static, 'Permissions-Policy:'), 'prebuilt multilingual pages receive a restrictive permissions policy');
+$preview = (string) file_get_contents($root . '/admin/content-preview.php');
+$assert(str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private previews allow sanitized inline section styles under CSP');
+$renderer = (string) file_get_contents($root . '/app/content_renderer.php');
+$assert(str_contains($renderer, 'cms_content_render_image_url_is_valid($value)'), 'HTML section HTTPS URLs use the strict URL validator');
+$assert(str_contains($renderer, "if (\$rel !== 'stylesheet' || !cms_content_render_image_url_is_valid(\$href))") && str_contains($renderer, 'A style element needs no HTML attributes'), 'custom HTML stylesheet and style elements cannot bypass attribute sanitization');
+$assert(str_contains($renderer, "['fill', 'stroke', 'stop-color']") && str_contains($renderer, 'url\\\\(#[A-Za-z0-9_.:-]+\\\\)'), 'custom SVG paint attributes cannot reference remote resources');
+$assert(str_contains($renderer, "\$name === 'xmlns'") && str_contains($renderer, "http://www.w3.org/2000/svg"), 'custom SVG namespace is restricted to the standard SVG namespace');
+$publicIndex = (string) file_get_contents($root . '/index.php');
+$assert(str_contains($publicIndex, "!empty($settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
+$assert(str_contains($publicIndex, "!is_array($item) && $pageSlug === null && $articleSlug === null"), 'Configured homepage does not override explicit content URLs');
+
+$router = (string) file_get_contents($root . '/admin/modules.php');
+$assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
+$assert(strpos($router, "\$user = cms_require_permission('settings.manage');") > strpos($router, "isset(\$_GET['module'])"), 'module catalog remains restricted to settings managers');
+$assert(str_contains($router, '$user = cms_require_permission($modulePermission);'), 'router enforces the manifest admin permission');
+$moduleManager = (string) file_get_contents($root . '/app/module_manager.php');
+$assert(str_contains($moduleManager, "!is_file(\$manifestPath)"), 'module discovery ignores unrelated directories without module.json');
+$assert(str_contains($moduleManager, "\$GLOBALS['cms_module_boot_errors']"), 'module boot failures are isolated and recorded');
+$assert(str_contains($moduleManager, 'CMS module state could not be loaded'), 'corrupt module state does not abort CMS bootstrap');
+$assert(str_contains($moduleManager, 'genuine broken installation'), 'missing installed packages remain visible to administrators');
+$assert(str_contains($moduleManager, "'boot_error' =>"), 'module catalog exposes isolated boot failures');
+$assert(str_contains($moduleManager, "'installed_status' =>"), 'module catalog distinguishes inactive broken packages from active broken packages');
+$moduleAdmin = (string) file_get_contents($root . '/admin/modules.php');
+$assert(str_contains($moduleAdmin, "\$item['installed_status']"), 'emergency deactivation is hidden after a broken module is already inactive');
+$assert(str_contains($moduleAdmin, 'ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است'), 'module management explains how to deactivate a failed module');
+$assert(str_contains($moduleAdmin, 'deactivate_broken'), 'module management exposes emergency deactivation for invalid installed packages');
+$assert(str_contains($moduleAdmin, 'boot_error'), 'module management displays boot failure state');
+$assert(str_contains($moduleManager, 'Publish a module\'s registrations only after all of its entries'), 'module registries are published atomically per module');
+$assert(str_contains($moduleManager, 'function cms_module_with_state_lock'), 'module lifecycle operations have a shared state lock');
+$assert(str_contains($moduleManager, 'function cms_module_force_deactivate'), 'broken installed modules can be disabled without running broken lifecycle code');
+$assert(str_contains($moduleManager, 'غیرفعال‌سازی اضطراری فقط برای ماژول خراب'), 'emergency deactivation is limited to broken packages or boot failures');
+foreach (['cms_module_install', 'cms_module_activate', 'cms_module_deactivate', 'cms_module_update'] as $lifecycleFunction) {
+    $functionStart = strpos($moduleManager, 'function ' . $lifecycleFunction . '(');
+    $functionEnd = strpos($moduleManager, "\nfunction ", $functionStart + 1);
+    $functionBody = $functionStart === false ? '' : substr($moduleManager, $functionStart, $functionEnd === false ? null : $functionEnd - $functionStart);
+    $assert(str_contains($functionBody, 'cms_module_with_state_lock('), $lifecycleFunction . ' serializes module state changes');
+}
+
+if (!defined('CMS_PRIVATE_PATH')) {
+    $lockRoot = sys_get_temp_dir() . '/cms-module-lock-' . bin2hex(random_bytes(8));
+    if (!mkdir($lockRoot, 0700) || !mkdir($lockRoot . '/security', 0700)) {
+        throw new RuntimeException('Could not create isolated module-lock test directory.');
+    }
+    define('CMS_PRIVATE_PATH', $lockRoot);
+    require_once $root . '/app/module_manager.php';
+    $assert(cms_module_with_state_lock(static fn (): string => 'locked') === 'locked', 'module state lock executes its protected operation');
+    $lockPath = cms_module_state_path() . '.lock';
+    $blocker = fopen($lockPath, 'c+b');
+    if (!is_resource($blocker) || !flock($blocker, LOCK_EX | LOCK_NB)) {
+        throw new RuntimeException('Could not acquire module-lock test blocker.');
+    }
+    $blocked = false;
+    try {
+        cms_module_with_state_lock(static fn (): bool => true);
+    } catch (RuntimeException $exception) {
+        $blocked = true;
+    } finally {
+        flock($blocker, LOCK_UN);
+        fclose($blocker);
+    }
+    $assert($blocked, 'concurrent module lifecycle operations are rejected while the state lock is held');
+    $now = gmdate('c');
+    cms_module_state_write(['broken_module' => ['version' => '1.0.0', 'status' => 'active', 'installed_at' => $now, 'updated_at' => $now]]);
+    $GLOBALS['cms_module_boot_errors'] = [];
+    cms_module_force_deactivate('broken_module');
+    $recoveredState = cms_module_state_read();
+    $assert(($recoveredState['broken_module']['status'] ?? null) === 'inactive', 'emergency deactivation disables a missing installed package');
+    $assert(count($recoveredState['broken_module'] ?? []) === 4, 'emergency deactivation preserves the strict module state record schema');
+    @unlink(cms_module_state_path());
+    @unlink($lockPath);
+    @rmdir($lockRoot . '/security');
+    @rmdir($lockRoot);
+}
+
+$audit = (string) file_get_contents($root . '/app/security_audit.php');
+$userEdit = (string) file_get_contents($root . '/admin/user-edit.php');
+$settings = (string) file_get_contents($root . '/admin/settings.php');
+$assert(str_contains($audit, "'profile_updated'"), 'successful profile updates are accepted by the security audit allowlist');
+$assert(str_contains($audit, "'profile_and_password_updated'"), 'successful profile and password updates are accepted by the security audit allowlist');
+$assert(str_contains($userEdit, "'profile_and_password_updated' : 'profile_updated'"), 'profile update actions emit their corresponding audit events');
+$assert(str_contains($userEdit, "(string) \$target['username']"), 'profile audit events identify the account by username rather than numeric database ID');
+$assert(str_contains($audit, "'subject_ref' => \$subjectUsername"), 'Audit records can distinguish the affected account from the acting account');
+$assert(str_contains($audit, "'menu_html_updated'"), 'custom menu HTML updates are accepted by the security audit allowlist');
+$assert(str_contains($menus, "cms_security_audit_log('menu_html_updated', (string) \$actor['username']") && str_contains($menus, "'menu:' . (string) \$id"), 'menu audit events identify the acting administrator and affected menu separately');
+$assert(str_contains($userEdit, "'user_role_changed'") && str_contains($userEdit, "(string) \$actor['username']") && str_contains($userEdit, "(string) \$target['username']"), 'Role-change audit records actor and affected account separately');
+$assert(str_contains($audit, "'backup_download_requested'"), 'backup download requests are accepted by the security audit allowlist');
+$assert(str_contains($settings, "cms_security_audit_log('backup_download_requested'"), 'private backup downloads emit a security audit event');
+foreach (['full_site_backup_created', 'database_tables_optimized', 'content_revision_history_purged'] as $maintenanceEvent) {
+    $assert(str_contains($audit, "'" . $maintenanceEvent . "'"), $maintenanceEvent . ' is accepted by the security audit allowlist');
+}
+foreach (['full_site_backup_created', 'database_tables_optimized', 'content_revision_history_purged'] as $maintenanceEvent) {
+    $assert(str_contains($settings, "'" . $maintenanceEvent . "'"), $maintenanceEvent . ' is emitted by the settings maintenance workflow');
+}
+$assert(str_contains($userEdit, "'profile_and_password_updated' : 'profile_updated'"), 'profile update actions emit their corresponding audit events');
+$publisher = (string) file_get_contents($root . '/modules/content_studio/publisher.php');
+$worker = (string) file_get_contents($root . '/modules/content_studio/worker.php');
+require_once $root . '/modules/content_studio/publisher.php';
+$uncertainCaught = false;
+try {
+    content_studio_social_decode(['raw' => '', 'status' => 0, 'error' => 'timeout']);
+} catch (ContentStudioDeliveryUncertainException $exception) {
+    $uncertainCaught = true;
+}
+$assert($uncertainCaught, 'social delivery timeout is classified as uncertain');
+$definiteFailureCaught = false;
+try {
+    content_studio_social_decode(['raw' => '{"error":"bad request"}', 'status' => 400, 'error' => '']);
+} catch (ContentStudioDeliveryUncertainException $exception) {
+    $definiteFailureCaught = false;
+} catch (RuntimeException $exception) {
+    $definiteFailureCaught = true;
+}
+$assert($definiteFailureCaught, 'definite client errors remain eligible for deliberate manual retry');
+
+$assert(str_contains($publisher, 'class ContentStudioDeliveryUncertainException'), 'ambiguous social API responses have a distinct error type');
+$assert(str_contains($publisher, '(int)$response[\'status\']===0||(int)$response[\'status\']>=500'), 'timeouts and server errors are treated as uncertain delivery outcomes');
+$assert(str_contains($worker, "\$result['status']=\$uncertainOutcome?'needs_review'"), 'uncertain social posts require manual review instead of retry');
+$contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
+$assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Studio verifies delivery filename against order ID');
+$assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio serializes concurrent delivery imports');
+$assert(str_contains($contentLib, "(\$order['order_id']??null)!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
+$assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
+
+if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '/akampack');
+require_once $root . '/modules/google_reports/lib.php';
+$expectedRedirect = 'https://example.com/akampack/admin/modules.php?module=google_reports&oauth_callback=1';
+$assert(google_reports_expected_redirect_uri('https://example.com') === $expectedRedirect, 'Google OAuth redirect URI is an absolute callback on the configured HTTPS site');
+$assert(google_reports_expected_redirect_uri('http://example.com') === '', 'Google OAuth rejects non-HTTPS site origins');
+$assert(google_reports_expected_redirect_uri('https://attacker.example/path') === '', 'Google OAuth rejects a configured site path that could duplicate the CMS base path');
+$assert(google_reports_expected_redirect_uri('https://127.0.0.1') === '', 'Google OAuth rejects IP-literal redirect origins');
+$assert(google_reports_expected_redirect_uri('https://localhost') === '', 'Google OAuth rejects local redirect origins');
+
+$googleAdmin = (string) file_get_contents($root . '/modules/google_reports/admin.php');
+$assert(str_contains($googleAdmin, "cms_require_permission('settings.manage')"), 'Google Reports checks settings permission inside its entrypoint');
+$assert(str_contains($googleAdmin, 'google_reports_expected_redirect_uri'), 'Google Reports callback is checked before OAuth begins');
+$assert(str_contains($googleAdmin, 'readonly>'), 'Google Reports callback URI cannot be edited to another host in the UI');
+$googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php');
+$assert(str_contains($googleLib, '$redirect = google_reports_expected_redirect_uri($siteUrl);'), 'Google OAuth callback is derived server-side from the site URL');
+$assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
+$assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
+$assert(str_contains($googleLib, "\$local['snapshot_id']"), 'Google Reports imports only analyses tied to a saved snapshot');
+$seoPage = (string) file_get_contents($root . '/admin/seo.php');
+$assert(str_contains($seoPage, "missing_keyword"), 'SEO overview displays the missing-keyword metric');
+$seoImport = (string) file_get_contents($root . '/admin/seo-import.php');
+$assert(str_contains($seoImport, "cms_authorization_lock_permission"), 'SEO import rechecks authority inside its write transaction');
+$assert(str_contains($seoImport, "InvalidArgumentException ? 400 : 500"), 'SEO import distinguishes invalid packages from server errors');
+$seoExport = (string) file_get_contents($root . '/admin/seo-export.php');
+$assert(str_contains($seoExport, "http_response_code(500)"), 'SEO export reports server-side failures with HTTP 500');
+$seoService = (string) file_get_contents($root . '/modules/seo/package_service.php');
+$assert(str_contains($seoService, "\$current['slug'] !== \$item['slug']"), 'SEO import rejects packages with changed slugs');
+$assert(str_contains($seoService, "\$current['title'] !== \$item['title']"), 'SEO import rejects packages with changed titles');
+$assert(str_contains($seoService, "\$current['status'] !== \$item['status']"), 'SEO import rejects packages with changed publication status');
+
+echo "Module contract smoke checks passed: {$assertions} assertions.\n";

@@ -24,7 +24,7 @@ try {
     }
 } catch (Throwable $exception) {
     error_log('SEO package export failed: ' . $exception->getMessage());
-    http_response_code(400);
+    http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
     echo 'ساخت بسته سئو انجام نشد. گزارش خطا در گزارش PHP ثبت شده است.';
 }

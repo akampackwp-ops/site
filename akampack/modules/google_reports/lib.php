@@ -88,6 +88,31 @@ function google_reports_decrypt(array $box): string {
     if (!is_string($plain)) throw new RuntimeException('رمزگشایی اطلاعات محرمانه ناموفق بود.');
     return $plain;
 }
+function google_reports_expected_redirect_uri(string $siteUrl): string {
+    $parts = parse_url($siteUrl);
+    if (!is_array($parts)
+        || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+        || !is_string($parts['host'] ?? null)
+        || $parts['host'] === ''
+        || isset($parts['user']) || isset($parts['pass'])
+        || isset($parts['query']) || isset($parts['fragment'])
+        || !in_array((string) ($parts['path'] ?? ''), ['', '/'], true)) {
+        return '';
+    }
+    $host = strtolower((string) $parts['host']);
+    if (filter_var($host, FILTER_VALIDATE_IP) !== false
+        || !str_contains($host, '.')
+        || $host === 'localhost'
+        || str_ends_with($host, '.localhost')
+        || str_ends_with($host, '.local')
+        || preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1) {
+        return '';
+    }
+    $port = isset($parts['port']) ? (int) $parts['port'] : 443;
+    if ($port < 1 || $port > 65535) return '';
+    $origin = 'https://' . $host . ($port !== 443 ? ':' . $port : '');
+    return $origin . CMS_BASE_PATH . '/admin/modules.php?module=google_reports&oauth_callback=1';
+}
 function google_reports_config_path(): string { return google_reports_root().'/config.json'; }
 function google_reports_config(): array {
     $c = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
@@ -101,14 +126,15 @@ function google_reports_config_save(array $input): array {
     if($repo!==''&&array_intersect(explode('/',$repo),['.','..']))throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
-    $redirect = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
     $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
+    // Never trust a browser-supplied callback URL. Derive it from the saved
+    // site's HTTPS origin and the CMS-owned callback route on every save.
+    $redirect = google_reports_expected_redirect_uri($siteUrl);
     $secret = trim((string)($input['oauth_client_secret']??''));
     $github = trim((string)($input['github_token']??''));
     if ($repo!=='' && !preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     if ($branch==='' || strlen($branch)>120 || preg_match('/[\x00-\x20~^:?*\\\\]/',$branch)) throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
     if ($clientId!=='' && (strlen($clientId)>512 || !str_contains($clientId,'.apps.googleusercontent.com'))) throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
-    if ($redirect!=='' && (!filter_var($redirect,FILTER_VALIDATE_URL) || parse_url($redirect,PHP_URL_SCHEME)!=='https')) throw new InvalidArgumentException('نشانی بازگشت OAuth باید HTTPS باشد.');
     if ($siteUrl!=='' && (!filter_var($siteUrl,FILTER_VALIDATE_URL) || !in_array(parse_url($siteUrl,PHP_URL_SCHEME),['http','https'],true))) throw new InvalidArgumentException('نشانی سایت معتبر نیست.');
     $saved = ['schema'=>1,'repository'=>$repo,'branch'=>$branch,'oauth_client_id'=>$clientId,'redirect_uri'=>$redirect,'site_url'=>rtrim($siteUrl,'/'),'oauth_client_secret'=>is_array($old['oauth_client_secret']??null)?$old['oauth_client_secret']:[],'github_token'=>is_array($old['github_token']??null)?$old['github_token']:[],'updated_at'=>gmdate(DATE_ATOM)];
     if($clientId!==((string)($old['oauth_client_id']??''))||$clientId===''){
@@ -234,7 +260,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     foreach($delivery['actions'] as $action)if(!is_array($action)||!is_string($action['title']??null)||trim($action['title'])===''||!in_array($action['priority']??'', ['high','medium','low'],true)||!is_string($action['reason']??null)||trim($action['reason'])===''||strlen($action['title'])>1000||strlen($action['reason'])>4000)return false;
     return true;
 }
-function google_reports_sync_deliveries(): array {
+function google_reports_sync_deliveries_unlocked(): array {
     $files=google_reports_github_list('.kaveh/deliveries/google_reports');$imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
@@ -246,20 +272,29 @@ function google_reports_sync_deliveries(): array {
         $local=google_reports_json_read($requestPath);
         if(($local['request_id']??'')!==$delivery['request_id']){$ignored[]=$name;continue;}
         if(!empty($local['imported']))continue;
-        $site=$delivery['site'];$period=$delivery['period'];
-        if(!empty($local['snapshot_id'])){
-            $snapshotId=(string)$local['snapshot_id'];
-            if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
-            $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
-            if(($delivery['site']??null)!=($snapshot['site']??null)||($delivery['period']??null)!=($snapshot['period']??null)){$ignored[]=$name;continue;}
-            $site=$snapshot['site'];$period=$snapshot['period'];
-        }
+        $snapshotId=(string)($local['snapshot_id']??'');
+        if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
+        $snapshotPath=google_reports_root().'/snapshots/'.$snapshotId.'.json';
+        if(is_link($snapshotPath)||!is_file($snapshotPath)){$ignored[]=$name;continue;}
+        $snapshot=google_reports_json_read($snapshotPath);
+        if(($delivery['site']??null)!=($snapshot['site']??null)||($delivery['period']??null)!=($snapshot['period']??null)){$ignored[]=$name;continue;}
+        $site=$snapshot['site'];$period=$snapshot['period'];
         $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$site,'period'=>$period,'analysis'=>$delivery['analysis'],'evidence'=>is_array($delivery['evidence']??null)?$delivery['evidence']:[],'actions'=>is_array($delivery['actions']??null)?$delivery['actions']:[],'source_file'=>$path];
         google_reports_json_write(google_reports_root().'/history/'.$delivery['request_id'].'.json',$history);
         $local['imported']=true;$local['imported_at']=gmdate(DATE_ATOM);$local['delivery_path']=$path;google_reports_json_write($requestPath,$local);
         $imported[]=$delivery['request_id'];
     }
     return ['imported'=>$imported,'ignored'=>$ignored];
+}
+function google_reports_sync_deliveries(): array {
+    $lockPath=google_reports_root().'/delivery-sync.lock';
+    if(is_link($lockPath))throw new RuntimeException('قفل همگام‌سازی تحویل‌ها معتبر نیست.');
+    $lock=@fopen($lockPath,'c+b');
+    if(!$lock)throw new RuntimeException('قفل همگام‌سازی تحویل‌ها ساخته نشد.');
+    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('همگام‌سازی تحویل‌ها در حال اجراست؛ کمی بعد دوباره تلاش کنید.');}
+    try{return google_reports_sync_deliveries_unlocked();}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function google_reports_next_due(array $schedule): bool {
     if(empty($schedule['enabled']))return false;

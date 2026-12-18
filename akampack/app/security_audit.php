@@ -107,7 +107,7 @@ function cms_security_audit_close_handle($handle): bool
  * Append a privacy-preserving security event to private monthly JSONL logs.
  * Audit failures must never expose details to visitors or break authentication.
  */
-function cms_security_audit_log(string $event, ?string $username = null, ?string $ip = null): bool
+function cms_security_audit_log(string $event, ?string $username = null, ?string $ip = null, ?string $subjectUsername = null): bool
 {
     $allowedEvents = [
         'login_success',
@@ -127,6 +127,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'password_change_failed',
         'password_change_conflict',
         'password_change_success',
+        'profile_updated',
+        'profile_and_password_updated',
         'role_created',
         'role_permissions_updated',
         'role_management_csrf_rejected',
@@ -152,8 +154,13 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'menu_item_updated',
         'menu_item_deleted',
         'menu_deleted',
+        'menu_html_updated',
         'settings_management_csrf_rejected',
         'site_settings_updated',
+        'full_site_backup_created',
+        'backup_download_requested',
+        'database_tables_optimized',
+        'content_revision_history_purged',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
@@ -161,7 +168,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
 
     // Bound caller-controlled values before normalization and HMAC work.
     if (($username !== null && strlen($username) > 256)
-        || ($ip !== null && strlen($ip) > 45)) {
+        || ($ip !== null && strlen($ip) > 45)
+        || ($subjectUsername !== null && strlen($subjectUsername) > 256)) {
         return false;
     }
 
@@ -241,6 +249,9 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
             'event' => $event,
             'user_ref' => $username !== null && $username !== ''
                 ? cms_rate_limit_key('audit-user', strtolower(trim($username)))
+                : null,
+            'subject_ref' => $subjectUsername !== null && $subjectUsername !== ''
+                ? cms_rate_limit_key('audit-subject', strtolower(trim($subjectUsername)))
                 : null,
             'ip_ref' => $ip !== null && filter_var($ip, FILTER_VALIDATE_IP)
                 ? cms_rate_limit_key('audit-ip', $ip)

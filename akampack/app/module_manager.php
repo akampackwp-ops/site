@@ -54,6 +54,11 @@ function cms_module_manifest(string $slug): array
             throw new RuntimeException('فهرست ثبت‌های ماژول معتبر نیست: ' . $key);
         }
     }
+    if (isset($manifest['admin_permission'])
+        && (!is_string($manifest['admin_permission'])
+            || preg_match('/\\A[a-z][a-z0-9_.-]{1,99}\\z/D', $manifest['admin_permission']) !== 1)) {
+        throw new RuntimeException('مجوز ورود مدیریتی ماژول معتبر نیست.');
+    }
     foreach ($manifest['permissions'] as $permission) {
         if (!is_string($permission) || preg_match('/\\A[a-z][a-z0-9_.-]{1,99}\\z/D', $permission) !== 1) {
             throw new RuntimeException('مجوز تعریف‌شده در ماژول معتبر نیست.');
@@ -212,54 +217,144 @@ function cms_module_register_permissions(array $manifest): void
     }
 }
 
+/**
+ * Serialize module lifecycle operations so concurrent administrators cannot
+ * overwrite each other's installed-module state.
+ */
+function cms_module_with_state_lock(callable $operation): mixed
+{
+    $statePath = cms_module_state_path();
+    $directory = dirname($statePath);
+    $lockPath = $statePath . '.lock';
+    if (is_link($directory) || !is_dir($directory) || is_link($lockPath)) {
+        throw new RuntimeException('مسیر قفل وضعیت ماژول‌ها معتبر نیست.');
+    }
+    $handle = @fopen($lockPath, 'c+b');
+    if (!is_resource($handle)) {
+        throw new RuntimeException('قفل عملیات ماژول‌ها ساخته نشد.');
+    }
+    try {
+        $opened = @fstat($handle);
+        $onDisk = @lstat($lockPath);
+        if (!is_array($opened) || !is_array($onDisk)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (int) $opened['dev'] !== (int) $onDisk['dev']
+            || (int) $opened['ino'] !== (int) $onDisk['ino']
+            || is_link($lockPath)) {
+            throw new RuntimeException('فایل قفل وضعیت ماژول‌ها معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($lockPath, 0600)) {
+            throw new RuntimeException('مجوز فایل قفل وضعیت ماژول‌ها تنظیم نشد.');
+        }
+        if (!flock($handle, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('عملیات دیگری روی وضعیت ماژول‌ها در حال اجراست؛ کمی بعد دوباره تلاش کنید.');
+        }
+        $afterLock = @lstat($lockPath);
+        if (!is_array($afterLock)
+            || (int) $afterLock['dev'] !== (int) $opened['dev']
+            || (int) $afterLock['ino'] !== (int) $opened['ino']
+            || is_link($lockPath)) {
+            throw new RuntimeException('فایل قفل وضعیت ماژول‌ها هنگام اجرا تغییر کرد.');
+        }
+        try {
+            return $operation();
+        } finally {
+            flock($handle, LOCK_UN);
+        }
+    } finally {
+        fclose($handle);
+    }
+}
+
 function cms_module_install(string $slug): void
 {
-    $manifest = cms_module_manifest($slug);
-    $state = cms_module_state_read();
-    if (isset($state[$slug])) throw new RuntimeException('ماژول قبلاً نصب شده است.');
-    cms_module_lifecycle($slug, 'install');
-    cms_module_register_permissions($manifest);
-    $now = gmdate('c');
-    $state[$slug] = ['version' => $manifest['version'], 'status' => 'inactive', 'installed_at' => $now, 'updated_at' => $now];
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $manifest = cms_module_manifest($slug);
+        $state = cms_module_state_read();
+        if (isset($state[$slug])) throw new RuntimeException('ماژول قبلاً نصب شده است.');
+        cms_module_lifecycle($slug, 'install');
+        cms_module_register_permissions($manifest);
+        $now = gmdate('c');
+        $state[$slug] = ['version' => $manifest['version'], 'status' => 'inactive', 'installed_at' => $now, 'updated_at' => $now];
+        cms_module_state_write($state);
+    });
 }
 
 function cms_module_activate(string $slug): void
 {
-    $manifest = cms_module_manifest($slug);
-    $state = cms_module_state_read();
-    if (!isset($state[$slug])) throw new RuntimeException('ابتدا ماژول را نصب کنید.');
-    if ($state[$slug]['status'] === 'active') return;
-    cms_module_lifecycle($slug, 'activate');
-    $state[$slug]['version'] = $manifest['version'];
-    $state[$slug]['status'] = 'active';
-    $state[$slug]['updated_at'] = gmdate('c');
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $manifest = cms_module_manifest($slug);
+        $state = cms_module_state_read();
+        if (!isset($state[$slug])) throw new RuntimeException('ابتدا ماژول را نصب کنید.');
+        if ($state[$slug]['status'] === 'active') return;
+        cms_module_lifecycle($slug, 'activate');
+        $state[$slug]['version'] = $manifest['version'];
+        $state[$slug]['status'] = 'active';
+        $state[$slug]['updated_at'] = gmdate('c');
+        cms_module_state_write($state);
+    });
 }
 
 function cms_module_deactivate(string $slug): void
 {
-    $state = cms_module_state_read();
-    if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
-    if ($state[$slug]['status'] !== 'active') return;
-    cms_module_lifecycle($slug, 'deactivate');
-    $state[$slug]['status'] = 'inactive';
-    $state[$slug]['updated_at'] = gmdate('c');
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $state = cms_module_state_read();
+        if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
+        if ($state[$slug]['status'] !== 'active') return;
+        cms_module_lifecycle($slug, 'deactivate');
+        $state[$slug]['status'] = 'inactive';
+        $state[$slug]['updated_at'] = gmdate('c');
+        cms_module_state_write($state);
+    });
+}
+
+/**
+ * Disable a broken installed package without executing its unavailable or
+ * invalid lifecycle code. This is an emergency recovery action, not uninstall.
+ */
+function cms_module_force_deactivate(string $slug): void
+{
+    if (!cms_module_slug_valid($slug)) {
+        throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
+    }
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $packageBroken = false;
+        try {
+            cms_module_manifest($slug);
+        } catch (Throwable) {
+            $packageBroken = true;
+        }
+        $bootErrors = $GLOBALS['cms_module_boot_errors'] ?? [];
+        $hasBootError = is_array($bootErrors) && isset($bootErrors[$slug]);
+        if (!$packageBroken && !$hasBootError) {
+            throw new RuntimeException('غیرفعال‌سازی اضطراری فقط برای ماژول خراب یا دارای خطای راه‌اندازی مجاز است.');
+        }
+        $state = cms_module_state_read();
+        if (!isset($state[$slug]) || !is_array($state[$slug])) {
+            throw new RuntimeException('ماژول در وضعیت نصب‌شده ثبت نشده است.');
+        }
+        if (($state[$slug]['status'] ?? null) === 'inactive') return;
+        $state[$slug]['status'] = 'inactive';
+        $state[$slug]['updated_at'] = gmdate('c');
+        error_log('Broken module was emergency-deactivated without lifecycle code: ' . $slug);
+        cms_module_state_write($state);
+    });
 }
 
 function cms_module_update(string $slug): void
 {
-    $manifest = cms_module_manifest($slug);
-    $state = cms_module_state_read();
-    if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
-    $old = (string) $state[$slug]['version'];
-    if ($old === $manifest['version']) return;
-    cms_module_lifecycle($slug, 'update', $old);
-    cms_module_register_permissions($manifest);
-    $state[$slug]['version'] = $manifest['version'];
-    $state[$slug]['updated_at'] = gmdate('c');
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $manifest = cms_module_manifest($slug);
+        $state = cms_module_state_read();
+        if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
+        $old = (string) $state[$slug]['version'];
+        if ($old === $manifest['version']) return;
+        cms_module_lifecycle($slug, 'update', $old);
+        cms_module_register_permissions($manifest);
+        $state[$slug]['version'] = $manifest['version'];
+        $state[$slug]['updated_at'] = gmdate('c');
+        cms_module_state_write($state);
+    });
 }
 
 /** Discover JSON manifests without executing any module PHP. */
@@ -269,21 +364,49 @@ function cms_modules_catalog(): array
     if (!is_dir($root) || is_link($root)) return [];
     $state = cms_module_state_read();
     $items = [];
+    $discovered = [];
     foreach (new DirectoryIterator($root) as $entry) {
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
+        // Only directories carrying a module manifest are module packages.
+        // Service-only folders such as modules/seo are ignored, not reported as invalid modules.
+        $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
+        if (is_link($manifestPath) || !is_file($manifestPath)) continue;
+        $discovered[$slug] = true;
         try {
             $manifest = cms_module_manifest($slug);
             $record = $state[$slug] ?? null;
+            $bootErrors = $GLOBALS['cms_module_boot_errors'] ?? [];
             $items[] = [
                 'manifest' => $manifest,
                 'installed' => is_array($record),
                 'status' => is_array($record) ? ($record['status'] ?? 'invalid') : 'not_installed',
+                'installed_status' => is_array($record) ? ($record['status'] ?? '') : '',
                 'installed_version' => is_array($record) ? ($record['version'] ?? '') : '',
+                'boot_error' => is_array($bootErrors) && is_string($bootErrors[$slug] ?? null) ? $bootErrors[$slug] : null,
             ];
         } catch (Throwable $exception) {
-            $items[] = ['manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'], 'installed' => false, 'status' => 'invalid', 'error' => $exception->getMessage()];
+            $record = $state[$slug] ?? null;
+            $items[] = [
+                'manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'],
+                'installed' => is_array($record),
+                'installed_status' => is_array($record) ? ($record['status'] ?? '') : '',
+                'status' => 'invalid',
+                'error' => $exception->getMessage(),
+            ];
         }
+    }
+    // A package removed from disk while still recorded as installed is a
+    // genuine broken installation and should remain visible to administrators.
+    foreach ($state as $slug => $record) {
+        if (isset($discovered[$slug])) continue;
+        $items[] = [
+            'manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'],
+            'installed' => true,
+            'installed_status' => is_array($record) ? ($record['status'] ?? '') : '',
+            'status' => 'invalid',
+            'error' => 'فایل‌های ماژول نصب‌شده پیدا نشدند.',
+        ];
     }
     return $items;
 }
@@ -295,20 +418,52 @@ function cms_modules_boot(): void
     $GLOBALS['cms_module_services'] = [];
     $GLOBALS['cms_module_permissions'] = [];
     $GLOBALS['cms_module_tables'] = [];
-    foreach (cms_module_state_read() as $slug => $record) {
+    $GLOBALS['cms_module_boot_errors'] = [];
+    $GLOBALS['cms_module_state_error'] = null;
+
+    try {
+        $installedModules = cms_module_state_read();
+    } catch (Throwable $exception) {
+        // A broken module-state file must not take down public pages or the
+        // rest of the administration area. Module execution fails closed.
+        $GLOBALS['cms_module_state_error'] = get_class($exception);
+        error_log('CMS module state could not be loaded: ' . get_class($exception));
+        return;
+    }
+
+    foreach ($installedModules as $slug => $record) {
         if (!cms_module_slug_valid((string) $slug) || !is_array($record)) continue;
-        $manifest = cms_module_manifest((string) $slug);
-        $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
-        if (($record['status'] ?? null) !== 'active') continue;
-        [$manifest, $definition] = cms_module_code((string) $slug);
-        foreach (['routes' => 'cms_module_routes', 'services' => 'cms_module_services', 'permissions' => 'cms_module_permissions'] as $key => $target) {
-            foreach ($manifest[$key] as $item) {
-                $registryKey = $slug . '.' . $item;
-                if (array_key_exists($registryKey, $GLOBALS[$target])) throw new RuntimeException('ثبت تکراری در registry ماژول‌ها.');
-                $GLOBALS[$target][$registryKey] = $key === 'permissions'
-                    ? ['slug' => $registryKey, 'module' => $slug]
-                    : ($definition[$key][$item] ?? null);
+        try {
+            $manifest = cms_module_manifest((string) $slug);
+            $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
+            if (($record['status'] ?? null) !== 'active') continue;
+
+            [$manifest, $definition] = cms_module_code((string) $slug);
+            $pending = [
+                'cms_module_routes' => [],
+                'cms_module_services' => [],
+                'cms_module_permissions' => [],
+            ];
+            foreach (['routes' => 'cms_module_routes', 'services' => 'cms_module_services', 'permissions' => 'cms_module_permissions'] as $key => $target) {
+                foreach ($manifest[$key] as $item) {
+                    $registryKey = $slug . '.' . $item;
+                    if (array_key_exists($registryKey, $GLOBALS[$target]) || array_key_exists($registryKey, $pending[$target])) {
+                        throw new RuntimeException('ثبت تکراری در registry ماژول‌ها.');
+                    }
+                    $pending[$target][$registryKey] = $key === 'permissions'
+                        ? ['slug' => $registryKey, 'module' => $slug]
+                        : ($definition[$key][$item] ?? null);
+                }
             }
+            // Publish a module's registrations only after all of its entries
+            // validate, so a failed module cannot leave a partial registry.
+            foreach ($pending as $target => $registrations) {
+                $GLOBALS[$target] += $registrations;
+            }
+        } catch (Throwable $exception) {
+            unset($GLOBALS['cms_module_tables'][$slug]);
+            $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
+            error_log('CMS module boot failed (' . $slug . '): ' . get_class($exception));
         }
     }
 }
