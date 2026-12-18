@@ -24,7 +24,7 @@ $summary = $pdo->query(
 )->fetch(PDO::FETCH_ASSOC) ?: [];
 
 $items = $pdo->query(
-    "SELECT id, content_type, title, slug, status, seo_title, seo_description, seo_keyword, updated_at
+    "SELECT public_id, content_type, title, slug, status, seo_title, seo_description, seo_keyword, updated_at
      FROM content_items
      ORDER BY CASE WHEN status = 'published' THEN 0 ELSE 1 END, updated_at DESC, id DESC
      LIMIT 100"
@@ -81,7 +81,7 @@ $items = $pdo->query(
 <tbody>
 <?php if ($items === []): ?><tr><td colspan="7">هنوز محتوایی ثبت نشده است.</td></tr><?php endif; ?>
 <?php foreach ($items as $item): ?>
-<?php $editUrl = CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . (int) $item['id']; ?>
+<?php $editUrl = CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) $item['public_id']); ?>
 <tr>
 <td><?= cms_escape((string) $item['title']) ?></td>
 <td><?= $item['content_type'] === 'article' ? 'مقاله' : 'برگه' ?></td>
