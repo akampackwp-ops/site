@@ -51,10 +51,7 @@ foreach (['home.html', 'product.html', 'elem.html'] as $page) {
         && str_contains($html, '../akampack/assets/site.css?v=' . $cmsVersion)
         && str_contains($html, '../akampack/assets/rtl.css?v=' . $cmsVersion)
         && str_contains($html, '../akampack/assets/typography.css?v=' . $cmsVersion)
-        && str_contains($html, '../akampack/assets/site.js?v=' . $cmsVersion)
-        && str_contains($html, '../akampack/assets/site.css?v=' . $cmsVersion)
-        && str_contains($html, '../akampack/assets/rtl.css?v=' . $cmsVersion)
-        && str_contains($html, '../akampack/assets/typography.css?v=' . $cmsVersion), 'active theme page uses centrally versioned shared CSS and JavaScript: ' . $page);
+        && str_contains($html, '../akampack/assets/site.js?v=' . $cmsVersion), 'active theme page uses centrally versioned shared CSS and JavaScript: ' . $page);
 }
 
 echo 'Shared asset tests passed (' . $assertions . " assertions).\n";
