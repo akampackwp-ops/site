@@ -88,18 +88,8 @@ dialog.translation-dialog::backdrop{background:#10233188}
 </style>
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
-<div class="brand">مدیریت سامانه<small>پنل مدیریت</small></div>
-<nav class="nav">
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">نمای کلی</a>
-<a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/translations.php') ?>">زبان‌ها و ترجمه‌ها</a>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>">ماژول‌ها</a>
-</nav>
-</aside>
-<div class="main">
-<header class="topbar"><strong>زبان‌ها و ترجمه‌ها</strong><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
-<main class="content">
+<?php $adminUser = $actor; $activeSection = 'translations'; $adminTitle = 'زبان‌ها و ترجمه‌ها'; require __DIR__ . '/layout-start.php'; ?>
+<main>
 <div class="heading"><div><p class="eyebrow">ماژول چندزبانه</p><h1>مدیریت زبان‌ها و ترجمه‌ها</h1><p class="subtitle">زبان‌های موردنیاز را یک‌بار فعال کن؛ سپس همه تغییرات محتوا و اجزای مشترک از طریق یک بسته مدیریت می‌شوند.</p></div></div>
 <?php if ($notice !== ''): ?><div class="translation-notice" role="status"><?= cms_escape($notice) ?></div><?php endif; ?>
 
