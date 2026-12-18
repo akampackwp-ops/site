@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/content_renderer.php';
+
 function cms_menu_repository_notify_multilingual(PDO $pdo): void
 {
     if (function_exists('cms_multilingual_queue_shared_refresh')) {
@@ -314,6 +316,8 @@ function cms_menu_repository_update_html(PDO $pdo, int $menuId, mixed $html): bo
         || preg_match('/<\s*(?:script|iframe|object|embed|form|input|button|base|meta)\b|\son[a-z]+\s*=|javascript\s*:/i', $html) === 1) {
         throw new InvalidArgumentException('HTML منو معتبر نیست یا شامل محتوای اجرایی ناامن است.');
     }
+    $html = cms_content_render_sanitize_html($html);
+    if (strlen($html) > 524288) throw new InvalidArgumentException('HTML منو پس از پاک‌سازی از حد مجاز بزرگ‌تر است.');
     $statement = $pdo->prepare('UPDATE site_menus SET custom_html = :html WHERE id = :id');
     $statement->execute(['html' => $html, 'id' => $menuId]);
     if ($statement->rowCount() > 0) {
