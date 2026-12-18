@@ -92,7 +92,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'عملیات ماژول انجام نشد. گزارش خطای سرور را بررسی کنید.';
     }
 }
-$catalog = cms_modules_catalog();
+$catalogError = '';
+try {
+    $catalog = cms_modules_catalog();
+} catch (Throwable $exception) {
+    error_log('CMS module catalog could not be loaded: ' . get_class($exception));
+    $catalog = [];
+    $catalogError = 'فهرست وضعیت ماژول‌ها قابل خواندن نیست؛ فایل وضعیت خصوصی ماژول‌ها نیازمند بررسی است.';
+}
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -109,6 +116,7 @@ $catalog = cms_modules_catalog();
 <main>
 <div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h1>مدیریت ماژول‌ها</h1><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p></div></div>
 <?php if ($success !== ''): ?><div class="empty"><?= cms_escape($success) ?></div><?php endif; ?>
+<?php if ($catalogError !== ''): ?><div class="empty" role="alert"><?= cms_escape($catalogError) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="empty"><?= cms_escape($error) ?></div><?php endif; ?>
 <div class="grid">
 <?php foreach ($catalog as $item): $manifest = $item['manifest']; ?>
