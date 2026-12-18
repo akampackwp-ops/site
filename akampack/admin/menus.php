@@ -61,7 +61,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $_POST['title'] ?? null,
                 $_POST['url'] ?? null,
                 $_POST['target'] ?? '_self',
-                $_POST['parent_id'] ?? null
+                $_POST['parent_id'] ?? null,
+                $_POST['link_type'] ?? 'static', $_POST['content_id'] ?? null
             );
             $pdo->commit();
             cms_security_audit_log('menu_item_created', (string) $id . ':' . $itemId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
