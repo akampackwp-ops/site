@@ -5,6 +5,8 @@ const CONTENT_STUDIO_VERSION = 1;
 const CONTENT_STUDIO_MAX_JSON_BYTES = 8388608;
 const CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES = 900000;
 
+require_once __DIR__ . '/social.php';
+
 function content_studio_storage_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای ذخیره‌سازی خصوصی در دسترس نیست.');
     return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'content_studio';
@@ -245,14 +247,20 @@ function content_studio_article_feedback_action(string $file,string $action,stri
 }
 function content_studio_schedule_save(array $article,string $file,string $schedule,string $type):void {
     if(!in_array($type,['website','social'],true))throw new InvalidArgumentException('نوع صف انتشار معتبر نیست.');
-    $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule);$errors=DateTimeImmutable::getLastErrors();
-    if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\\TH:i')!==$schedule||$date<=new DateTimeImmutable())throw new InvalidArgumentException('زمان‌بندی باید در آینده باشد.');
+    $scheduleSettings=content_studio_social_schedule_read();
+    $zone=new DateTimeZone((string)($scheduleSettings['timezone']??'Asia/Tehran'));
+    if($type==='social'&&trim($schedule)==='')$schedule=content_studio_social_schedule_next_slot();
+    if($type==='social'&&content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('ابتدا حداقل یک شبکه اجتماعی را در تنظیمات اتصال فعال کنید.');
+    $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule,$zone);$errors=DateTimeImmutable::getLastErrors();
+    if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\\TH:i')!==$schedule||$date<=new DateTimeImmutable('now',$zone))throw new InvalidArgumentException('زمان‌بندی باید در آینده و بر اساس منطقه زمانی انتخاب‌شده باشد.');
+    if($type==='social'&&$date->format('Y-m-d')<(string)($scheduleSettings['start_date']??'0000-00-00'))throw new InvalidArgumentException('تاریخ انتشار نمی‌تواند قبل از تاریخ شروع تعیین‌شده باشد.');
     $imageKey=$type==='website'?'website_image':'social_image';
     if(!is_array($article['state'][$imageKey]??null))throw new InvalidArgumentException('ابتدا تصویر مربوط به این صف را بارگذاری کنید.');
     if($type==='website'&&!is_array($article['state']['cms_draft']??null))throw new InvalidArgumentException('ابتدا پیش‌نویس مقاله را در CMS بسازید.');
     $queueName=str_replace('.json','',$file).'-'.$type.'.json';
     $queue=content_studio_storage_root().'/queue/'.$queueName;
-    content_studio_json_write($queue,['schema_version'=>1,'queue_type'=>$type,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'status'=>'queued','channels'=>$type==='social'?($article['social']??[]):[],'image'=>$article['state'][$imageKey],'cms_draft'=>$article['state']['cms_draft']??null,'updated_at'=>gmdate(DATE_ATOM)]);
+    $channels=$type==='social'?content_studio_social_enabled_channels():[];
+    content_studio_json_write($queue,['schema_version'=>1,'queue_type'=>$type,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'timezone'=>$zone->getName(),'status'=>'queued','channels'=>$channels,'social_content'=>$type==='social'?($article['social']??[]):[],'image'=>$article['state'][$imageKey],'cms_draft'=>$article['state']['cms_draft']??null,'updated_at'=>gmdate(DATE_ATOM)]);
     $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
 }
 function content_studio_queue_items():array {
