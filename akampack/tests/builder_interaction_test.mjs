@@ -73,3 +73,7 @@ assert.ok(source.includes("cursor:text!important") && source.includes("[data-bui
 assert.ok(source.includes("element.setAttribute('data-builder-image-target','')") && source.includes("removeAttribute('data-builder-image-target')"), 'background-image hover targets must be marked for the pointer without persisting editor-only attributes');
 assert.ok(source.includes("heading.style.cursor='text'") && source.includes("copy.style.cursor='text'") && source.includes("choose.style.cursor='pointer'"), 'structured sections must show text and image cursor affordances');
 assert.ok(styles.includes('.builder-image-choose,.builder-image-choose img,.builder-image-placeholder{cursor:pointer!important}') && styles.includes('.builder-heading[contenteditable="true"],.builder-copy[contenteditable="true"]{cursor:text!important}'), 'builder controls must show a hand for images and a text caret for editable text');
+
+assert.ok(source.includes("frame.loading='lazy'") && source.includes("frame.style.height='220px'"), 'HTML section previews must load lazily while reserving stable layout space');
+assert.ok(source.includes("querySelectorAll('[style*=\"background\" i],[class*=\"hero\" i],[class*=\"background\" i],[class*=\"image\" i],[class*=\"banner\" i]')"), 'visual editor must avoid computing styles for every DOM element when detecting background images');
+assert.ok(source.includes("image.loading='lazy';image.decoding='async'"), 'structured section images must use lazy loading and asynchronous decoding');
