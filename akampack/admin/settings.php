@@ -118,6 +118,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 if (!isset($settings) || !is_array($settings)) {
     $settings = cms_settings_repository_get($pdo);
 }
+$backups = cms_maintenance_backup_list();
+$formatBytes = static function (int $bytes): string {
+    $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    $size = max(0, $bytes);
+    $unit = 0;
+    while ($size >= 1024 && $unit < count($units) - 1) {
+        $size /= 1024;
+        $unit++;
+    }
+    return number_format($size, $unit === 0 ? 0 : 2) . ' ' . $units[$unit];
+};
+
 if (($settings['updated_at'] ?? null) === null) {
     $initialConfig = require dirname(__DIR__) . '/config.php';
     if (is_array($initialConfig) && is_string($initialConfig['site_name'] ?? null)) {
