@@ -2,6 +2,17 @@
 declare(strict_types=1);
 
 $contentPermissionAllowed = true;
+$multilingualQueueShouldFail = false;
+
+if (!function_exists('cms_multilingual_queue_source_change')) {
+    function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
+    {
+        global $multilingualQueueShouldFail;
+        if ($multilingualQueueShouldFail) {
+            throw new RuntimeException('Simulated multilingual queue failure.');
+        }
+    }
+}
 
 if (!function_exists('cms_authorization_lock_permission')) {
     function cms_authorization_lock_permission(PDO $pdo, int $userId, string $permission): bool
@@ -347,6 +358,15 @@ try {
         'denied publish transition leaves status unchanged');
     $tests += 2;
 
+    $multilingualQueueShouldFail = true;
+    $throws(static fn () => cms_content_repository_set_publish_state(
+        $pdo, 7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
+    ), 'multilingual queue failure aborts publication');
+    $multilingualQueueShouldFail = false;
+    $statusAfterQueueFailure = $pdo->query('SELECT status FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
+    $assert($statusAfterQueueFailure === 'draft', 'queue failure rolls back the publication status');
+    $tests += 2;
+
     $published = cms_content_repository_set_publish_state(
         $pdo,
         7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
@@ -407,8 +427,12 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
         && strpos($archiveSource, '$pdo->beginTransaction();') < strpos($archiveSource, "cms_authorization_lock_permission(\$pdo, \$actorId, 'content.manage')")
         && strpos($publishSource, '$pdo->beginTransaction();') < strpos($publishSource, "cms_authorization_lock_permission(\$pdo, \$actorId, 'content.manage')")
         && str_contains($archiveSource, '$pdo->rollBack();')
-        && str_contains($publishSource, '$pdo->rollBack();'),
-        'publish and archive revalidate permission inside their own transactions and roll back on failure');
+        && str_contains($publishSource, '$pdo->rollBack();')
+        && strpos($updateSource, 'cms_multilingual_queue_source_change') < strpos($updateSource, '$pdo->commit();')
+        && strpos($publishSource, 'cms_multilingual_queue_source_change') < strpos($publishSource, '$pdo->commit();')
+        && !str_contains($updateSource, 'Multilingual source edit queue failed')
+        && !str_contains($publishSource, 'Multilingual publication queue failed'),
+        'publish, update and archive queue work is atomic with the content transaction');
     $tests++;
 
     $throws(static fn () => cms_content_repository_list($pdo, 'page', 101, 0), 'oversized page size rejected');
