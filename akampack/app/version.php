@@ -6,5 +6,5 @@ declare(strict_types=1);
  * Keep this value synchronized with the signed release manifest when the
  * centralized updater is implemented.
  */
-const CMS_VERSION = '0.1.0';
+const CMS_VERSION = '1.0.0';
 const CMS_UPDATE_CHANNEL = 'stable';
