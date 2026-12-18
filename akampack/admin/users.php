@@ -251,7 +251,7 @@ $users = $usersQuery->fetchAll();
 <main>
 <header>
 <h1>مدیریت کاربران</h1>
-<a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
+
 </header>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok"><?= cms_escape($success) ?></div><?php endif; ?>
