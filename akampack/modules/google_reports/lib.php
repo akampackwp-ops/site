@@ -84,11 +84,11 @@ function google_reports_config(): array {
 }
 function google_reports_config_save(array $input): array {
     $old = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
-    $repo = trim((string)($input['repository']??$old['repository']??''));
-    $branch = trim((string)($input['branch']??$old['branch']??'main'));
-    $clientId = trim((string)($input['oauth_client_id']??$old['oauth_client_id']??''));
-    $redirect = trim((string)($input['redirect_uri']??$old['redirect_uri']??''));
-    $siteUrl = trim((string)($input['site_url']??$old['site_url']??''));
+    $repo = trim((string)(array_key_exists('repository',$input)?$input['repository']:($old['repository']??'')));
+    $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
+    $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
+    $redirect = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
+    $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
     $secret = trim((string)($input['oauth_client_secret']??''));
     $github = trim((string)($input['github_token']??''));
     if ($repo!=='' && !preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
