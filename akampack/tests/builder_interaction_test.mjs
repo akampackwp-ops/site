@@ -90,3 +90,5 @@ assert.ok(createForm.includes('<details class="builder-structure"><summary>سا�
 assert.ok(source.includes("const summary=structure?.querySelector('summary')") && source.includes("summary.textContent='ساختار صفحه · '+data.sections.length") && source.includes("outline.append(el('li','builder-outline-empty'"), 'section navigator must show a live section count and an empty state');
 assert.ok(source.includes("if(structure)structure.hidden=code") && styles.includes('.builder-structure[open] .builder-outline{display:grid!important'), 'section navigator must stay out of code mode and display as a vertical list when opened');
 assert.ok(styles.includes('.builder-mode-switch button[aria-pressed="true"]') && styles.includes('.builder-section-tools{gap:5px;padding:5px;border:1px solid'), 'builder mode and section controls must use a consistent polished control system');
+
+assert.ok(createForm.includes('builder.css?v=builder-polish-1') && editForm.includes('builder.css?v=builder-polish-1'), 'both forms must bust the builder stylesheet cache after the UI refresh');
