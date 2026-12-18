@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
-cms_require_permission('settings.manage');
+$actor = cms_require_permission('settings.manage');
 $moduleState = cms_module_state_read();
 if (($moduleState['multilingual']['status'] ?? null) !== 'active') {
     http_response_code(404);
@@ -58,6 +58,7 @@ foreach ([
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>زبان‌ها و ترجمه‌ها</title>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin.css') ?>">
 <style>
 .translation-card{background:#fff;border:1px solid #dfe6eb;border-radius:12px;padding:20px;margin:18px 0}
