@@ -94,7 +94,7 @@ function content_studio_social_send_instagram(string $apiKey,string $accountId,s
         $postData=$posted['data']['data']??$posted['data']??$posted;
         $url=content_studio_social_find_instagram_url(is_array($postData)?$postData:[]);
         if($url===''){$shortcode=is_array($postData)?(string)($postData['shortcode']??$postData['short_code']??''):'';if(preg_match('/\A[A-Za-z0-9_-]{5,30}\z/D',$shortcode))$url='https://www.instagram.com/p/'.rawurlencode($shortcode).'/';}
-        return['ok'=>true,'message'=>'درخواست انتشار به Chirpie ارسال شد.','url'=>$url,'provider_id'=>(string)($postData['id']??'')];
+        return['ok'=>true,'message'=>'درخواست انتشار به Chirpie ارسال شد.','url'=>$url,'provider_id'=>(string)($postData['id']??''),'provider_status'=>(string)($postData['status']??'accepted')];
     }finally{if(is_file($temp)&&!is_link($temp))@unlink($temp);}
 }
 function content_studio_social_send_platform(string $platform,array $connection,string $imagePath,string $caption,string $altText=''):array {
