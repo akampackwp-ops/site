@@ -19,6 +19,11 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
+if (!is_string($_POST['locale'] ?? null)
+    || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?\\z/D', $_POST['locale']) !== 1) {
+    http_response_code(400);
+    exit('کد زبان برای حذف معتبر نیست.');
+}
 if (($_POST['confirm'] ?? null) !== '1') {
     http_response_code(400);
     exit('تأیید حذف زبان دریافت نشد.');
