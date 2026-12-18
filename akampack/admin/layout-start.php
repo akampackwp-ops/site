@@ -45,12 +45,8 @@ if (function_exists('cms_module_state_read')) {
     <?php endforeach; ?>
     </nav>
     <div class="admin-sidebar-account">
-    <span><?= cms_escape((string) ($adminUser['username'] ?? '')) ?></span>
-    <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>">تغییر گذرواژه</a>
-    <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
-        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-        <button type="submit">خروج امن</button>
-    </form>
+    <span><?= cms_escape((string) (($adminUser['first_name'] ?? '') !== '' ? $adminUser['first_name'] : ($adminUser['username'] ?? ''))) ?></span>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/profile.php') ?>">پنل کاربری</a>
 </div>
 <div class="admin-sidebar-foot">مدیریت یکپارچهٔ سایت</div>
 </aside>
