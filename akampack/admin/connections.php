@@ -88,7 +88,7 @@ try {
 </div>
 <?php if ($status['connected']): ?>
 <p>حساب متصل: <strong dir="ltr"><?= cms_escape((string) $status['account']) ?></strong></p>
-<?php if ($status['updated_at'] !== ''): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string) $status['updated_at']) ?></p><?php endif; ?>
+<?php if ($status['updated_at'] !== ''): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string) $status['updated_at']) ?></p><?php endif; ?><?php if ($status['last_checked_at'] !== ''): ?><p class="hint">آخرین بررسی موفق: <?= cms_escape((string) $status['last_checked_at']) ?></p><?php endif; ?>
 <form method="post" class="settings-inline-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="test_github">
@@ -97,7 +97,7 @@ try {
 <form method="post" class="settings-inline-form" onsubmit="return confirm('اتصال مرکزی GitHub از این نصب قطع شود؟ ماژول‌ها دیگر به مخزن دسترسی نخواهند داشت.')">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="disconnect_github">
-<input type="hidden" name="confirm_disconnect" value="yes">
+<label class="hint"><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال GitHub از این نصب را تأیید می‌کنم.</label>
 <button type="submit" class="danger-button">قطع اتصال GitHub</button>
 </form>
 <?php endif; ?>
