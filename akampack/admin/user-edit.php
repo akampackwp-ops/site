@@ -138,7 +138,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array(($_POST['action'] 
                     $_SESSION['cms_session_rotated_at'] = time();
                     $_SESSION['cms_last_activity'] = time();
                 }
-                cms_security_audit_log($changePassword ? 'profile_and_password_updated' : 'profile_updated', (string) $userId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                cms_security_audit_log($changePassword ? 'profile_and_password_updated' : 'profile_updated', (string) $target['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
                 if (($_POST['action'] ?? '') !== 'save' || !$canManageSuperAdmin) {
                     header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&saved=1', true, 303);
                     exit;
