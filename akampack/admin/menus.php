@@ -149,6 +149,7 @@ $parentOptions = $selected['items'] ?? [];
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/menus.css') ?>">
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = 'menus'; $adminTitle = 'فهرست‌ها'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header><h1>مدیریت فهرست‌ها</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
@@ -230,5 +231,6 @@ $parentOptions = $selected['items'] ?? [];
 </section>
 <?php endif; ?>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
