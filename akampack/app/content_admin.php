@@ -199,6 +199,24 @@ function cms_content_admin_decode_source(mixed $source): array
     if (!cms_content_json_validate_value($document, 0, $nodes)) {
         throw new InvalidArgumentException('Content JSON contains unsupported or oversized values.');
     }
+    if (array_key_exists('featured_image', $document) && $document['featured_image'] !== null) {
+        $featured = $document['featured_image'];
+        if (!is_array($featured) || array_is_list($featured)
+            || array_diff(array_keys($featured), ['id', 'url', 'alt_text']) !== []
+            || !is_string($featured['id'] ?? null)
+            || preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $featured['id']) !== 1
+            || !is_string($featured['url'] ?? null)
+            || !is_string($featured['alt_text'] ?? null)
+            || strlen($featured['alt_text']) > 500
+            || preg_match('//u', $featured['alt_text']) !== 1) {
+            throw new InvalidArgumentException('Featured image metadata is invalid.');
+        }
+        $expectedUrl = rtrim(defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '', '/') . '/media.php?id=' . rawurlencode($featured['id']);
+        if ($featured['url'] !== $expectedUrl) {
+            throw new InvalidArgumentException('Featured image URL does not match its media identifier.');
+        }
+    }
+
     if (array_key_exists('sections', $document)
         && (!is_array($document['sections']) || !array_is_list($document['sections']))) {
         throw new InvalidArgumentException('Content sections must be an ordered JSON array.');
