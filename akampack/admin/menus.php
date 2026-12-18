@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/menu_repository.php';
+require_once dirname(__DIR__) . '/app/content_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
@@ -72,7 +73,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $itemId = filter_var($_POST['item_id'] ?? null, FILTER_VALIDATE_INT);
             if (!$id || !$itemId || !cms_menu_repository_update_item(
                 $pdo, $id, $itemId, $_POST['title'] ?? null, $_POST['url'] ?? null,
-                $_POST['target'] ?? null, $_POST['status'] ?? null, $_POST['sort_order'] ?? null
+                $_POST['target'] ?? null, $_POST['status'] ?? null, $_POST['sort_order'] ?? null,
+                $_POST['link_type'] ?? 'static', $_POST['content_id'] ?? null
             )) {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد یا تغییرات آن ذخیره نشد.');
             }
@@ -139,24 +141,26 @@ if ($selectedId > 0 && $selected === null) {
     http_response_code(404);
 }
 $parentOptions = $selected['items'] ?? [];
+$publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'published');
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدیریت فهرست‌ها</title>
+<title>مدیریت منو</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/menus.css') ?>">
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/menus.js') ?>" defer></script>
 </head>
 <body>
-<?php $adminUser = $actor; $activeSection = 'menus'; $adminTitle = 'فهرست‌ها'; require __DIR__ . '/layout-start.php'; ?>
+<?php $adminUser = $actor; $activeSection = 'menus'; $adminTitle = 'منو'; require __DIR__ . '/layout-start.php'; ?>
 <main>
-<header><h1>مدیریت فهرست‌ها</h1></header>
+<header><div><p class="eyebrow">ساختار ناوبری سایت</p><h1>مدیریت منو</h1></div></header>
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
 <div class="menu-layout">
 <section class="panel">
-<h2>فهرست‌های سایت</h2>
+<h2>منوهای سایت</h2>
 <?php if ($menus === []): ?><p class="hint">هنوز فهرستی ساخته نشده است.</p><?php else: ?>
 <div class="menu-list">
 <?php foreach ($menus as $menu): ?>
@@ -170,7 +174,7 @@ $parentOptions = $selected['items'] ?? [];
 <?php endif; ?>
 </section>
 <section class="panel">
-<h2>ساخت فهرست جدید</h2>
+<h2>ساخت منوی جدید</h2>
 <p class="hint">برای هر بخش ناوبری سایت یک فهرست مستقل بسازید. شناسه فهرست فقط حروف کوچک لاتین، عدد، خط تیره و زیرخط دارد.</p>
 <form method="post" class="menu-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -183,7 +187,7 @@ $parentOptions = $selected['items'] ?? [];
 </div>
 <?php if (is_array($selected)): ?>
 <section class="panel menu-editor">
-<div class="menu-heading"><div><p class="eyebrow">ویرایش فهرست</p><h2><?= cms_escape((string) $selected['name']) ?></h2><p class="hint" dir="ltr"><?= cms_escape((string) $selected['slug']) ?></p></div>
+<div class="menu-heading"><div><p class="eyebrow">ویرایش منو</p><h2><?= cms_escape((string) $selected['name']) ?></h2><p class="hint" dir="ltr"><?= cms_escape((string) $selected['slug']) ?></p></div>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="status">
@@ -193,34 +197,46 @@ $parentOptions = $selected['items'] ?? [];
 </form>
 </div>
 <div class="menu-items">
-<h3>پیوندهای فهرست</h3>
-<?php if ($selected['items'] === []): ?><p class="hint">هنوز پیوندی به این فهرست اضافه نشده است.</p><?php else: ?>
-<div class="table-wrap"><table><thead><tr><th>عنوان</th><th>نشانی</th><th>جایگاه</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+<div class="items-heading"><h3>نوشته‌های منو</h3><button type="button" class="primary" data-open-dialog="add-menu-item">افزودن نوشته</button></div>
+<?php if ($selected['items'] === []): ?><p class="hint">هنوز نوشته‌ای به این منو اضافه نشده است.</p><?php else: ?>
+<div class="menu-item-cards">
 <?php foreach ($selected['items'] as $item): ?>
-<tr><td colspan="5"><form method="post" class="menu-item-edit">
+<article class="menu-item-card">
+<div><strong><?= cms_escape((string) $item['title']) ?></strong><small><?= ($item['link_type'] ?? 'static') === 'dynamic' ? 'پیوند پویا به برگه' : 'پیوند ثابت' ?></small></div>
+<code dir="ltr"><?= cms_escape((string) $item['url']) ?></code>
+<button type="button" data-open-dialog="edit-menu-item-<?= (int) $item['id'] ?>">ویرایش</button>
+</article>
+<dialog class="menu-dialog" id="edit-menu-item-<?= (int) $item['id'] ?>">
+<form method="post" class="menu-form dialog-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="update_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>">
-<label>عنوان<input name="title" maxlength="120" value="<?= cms_escape((string) $item['title']) ?>" required></label>
-<label>نشانی<input name="url" maxlength="2048" dir="ltr" value="<?= cms_escape((string) $item['url']) ?>" required></label>
-<label>ترتیب<input type="number" name="sort_order" min="0" max="1000000" value="<?= (int) $item['sort_order'] ?>" required></label>
-<label>باز شدن<select name="target"><option value="_self"<?= $item['target'] === '_self' ? ' selected' : '' ?>>همان پنجره</option><option value="_blank"<?= $item['target'] === '_blank' ? ' selected' : '' ?>>پنجره جدید</option></select></label>
-<label>وضعیت<select name="status"><option value="active"<?= $item['status'] === 'active' ? ' selected' : '' ?>>فعال</option><option value="disabled"<?= $item['status'] === 'disabled' ? ' selected' : '' ?>>غیرفعال</option></select></label>
-<button type="submit">ذخیره</button></form>
-<form method="post" class="menu-item-delete"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>"><button class="danger" type="submit">حذف</button></form></td></tr>
+<div class="dialog-heading"><div><p class="eyebrow">ویرایش نوشته منو</p><h3><?= cms_escape((string) $item['title']) ?></h3></div><button type="button" class="dialog-close" data-close-dialog>×</button></div>
+<label>متن نمایشی<input name="title" maxlength="120" value="<?= cms_escape((string) $item['title']) ?>" required></label>
+<label>نوع پیوند<select name="link_type" data-link-type><option value="static"<?= ($item['link_type'] ?? 'static') === 'static' ? ' selected' : '' ?>>ثابت</option><option value="dynamic"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' selected' : '' ?>>پویا؛ انتخاب برگه</option></select></label>
+<label data-static-url>نشانی پیوند ثابت<input name="url" maxlength="2048" dir="ltr" value="<?= cms_escape((string) $item['url']) ?>"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' disabled' : '' ?>></label>
+<label data-dynamic-page>انتخاب برگه<select name="content_id"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' required' : ' disabled' ?>><option value="">انتخاب برگه منتشرشده</option><?php foreach ($publishedPages as $page): ?><option value="<?= (int) $page['id'] ?>"<?= (int) ($item['content_id'] ?? 0) === (int) $page['id'] ? ' selected' : '' ?>><?= cms_escape((string) $page['title']) ?></option><?php endforeach; ?></select></label>
+<label>زیرمجموعه<select name="parent_id"><option value="">پیوند اصلی</option><?php foreach ($parentOptions as $option): if ((int) $option['id'] !== (int) $item['id']): ?><option value="<?= (int) $option['id'] ?>"<?= (int) ($item['parent_id'] ?? 0) === (int) $option['id'] ? ' selected' : '' ?>><?= cms_escape((string) $option['title']) ?></option><?php endif; endforeach; ?></select></label>
+<div class="dialog-grid"><label>ترتیب<input type="number" name="sort_order" min="0" max="1000000" value="<?= (int) $item['sort_order'] ?>" required></label><label>باز شدن<select name="target"><option value="_self"<?= $item['target'] === '_self' ? ' selected' : '' ?>>همان پنجره</option><option value="_blank"<?= $item['target'] === '_blank' ? ' selected' : '' ?>>پنجره جدید</option></select></label><label>وضعیت<select name="status"><option value="active"<?= $item['status'] === 'active' ? ' selected' : '' ?>>نمایش</option><option value="disabled"<?= $item['status'] === 'disabled' ? ' selected' : '' ?>>مخفی</option></select></label></div>
+<div class="dialog-actions"><button type="submit" class="primary">ذخیره نوشته</button></div>
+</form>
+<form method="post" class="dialog-delete"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>"><button class="danger" type="submit">حذف نوشته</button></form>
+</dialog>
 <?php endforeach; ?>
-</tbody></table></div>
-<?php endif; ?>
 </div>
-<form method="post" class="menu-form item-form">
-<h3>افزودن پیوند</h3>
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="add_item">
-<input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
-<label>عنوان پیوند<input name="title" maxlength="120" required></label>
-<label>نشانی پیوند<input name="url" maxlength="2048" dir="ltr" placeholder="/about-us/" required></label>
+<?php endif; ?>
+<dialog class="menu-dialog" id="add-menu-item">
+<form method="post" class="menu-form dialog-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="add_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
+<div class="dialog-heading"><div><p class="eyebrow">افزودن به منو</p><h3>نوشته جدید</h3></div><button type="button" class="dialog-close" data-close-dialog>×</button></div>
+<label>متن نمایشی<input name="title" maxlength="120" required></label>
+<label>نوع پیوند<select name="link_type" data-link-type><option value="static">ثابت</option><option value="dynamic">پویا؛ انتخاب برگه</option></select></label>
+<label data-static-url>نشانی پیوند<input name="url" maxlength="2048" dir="ltr" placeholder="/about-us/" required></label>
+<label data-dynamic-page>انتخاب برگه<select name="content_id" disabled><option value="">انتخاب برگه منتشرشده</option><?php foreach ($publishedPages as $page): ?><option value="<?= (int) $page['id'] ?>"><?= cms_escape((string) $page['title']) ?></option><?php endforeach; ?></select></label>
 <label>زیرمجموعه<select name="parent_id"><option value="">پیوند اصلی</option><?php foreach ($parentOptions as $option): ?><option value="<?= (int) $option['id'] ?>"><?= cms_escape((string) $option['title']) ?></option><?php endforeach; ?></select></label>
 <label>باز شدن پیوند<select name="target"><option value="_self">همان پنجره</option><option value="_blank">پنجره جدید</option></select></label>
-<button class="primary" type="submit">افزودن به فهرست</button>
+<div class="dialog-actions"><button class="primary" type="submit">افزودن به منو</button></div>
 </form>
+</dialog>
+</div>
 <form method="post" class="delete-menu">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete_menu">
