@@ -17,10 +17,10 @@
 4. توکن در CMS_PRIVATE_PATH/modules/content_studio/connection.json با مجوز فایل خصوصی ذخیره می‌شود.
 
 ## مسیرهای مشترک GitHub
-- .content-studio/orders/
-- .content-studio/deliveries/
+- .kaveh/orders/
+- .kaveh/deliveries/content_studio/
 
-سفارش در .content-studio/orders/{order_id}.json ثبت می‌شود. ChatGPT باید فایل تحویل را در مسیر delivery_file درج‌شده در سفارش بسازد و پس از تکمیل status را ready قرار دهد.
+سفارش در .kaveh/orders/{order_id}.json ثبت می‌شود. ChatGPT باید فایل تحویل را در مسیر delivery_file درج‌شده در سفارش بسازد و پس از تکمیل status را ready قرار دهد.
 
 ## روند
 1. سفارش در پنل ثبت و به GitHub ارسال می‌شود.
