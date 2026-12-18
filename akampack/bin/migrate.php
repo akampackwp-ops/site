@@ -286,16 +286,12 @@ try {
                 if ($primaryMenuSettingState !== 'present') {
                     throw new RuntimeException('Migration 012 ran but its exact primary menu setting postcondition could not be verified; history was not recorded.');
                 }
-            }
-
             } elseif ($migration['version'] === $userProfileNamesMigration && $userProfileNamesState === 'missing') {
                 $pdo->exec($migration['sql']);
                 $userProfileNamesState = cms_migration_user_profile_names_database_state($pdo);
                 if ($userProfileNamesState !== 'present') {
                     throw new RuntimeException('Migration 015 ran but its exact profile-name postcondition could not be verified; history was not recorded.');
                 }
-            }
-
             } elseif ($migration['version'] === $menuFooterBuilderMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
                 $statements = is_array($statements)
