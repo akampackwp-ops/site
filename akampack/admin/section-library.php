@@ -11,12 +11,45 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
 }
 cms_require_permission('content.manage');
 
-$library = dirname(__DIR__, 2) . '/theme/sections/library.html';
-if (!is_file($library) || !is_readable($library)) {
+$themeRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'theme';
+$sectionsDirectory = $themeRoot . DIRECTORY_SEPARATOR . 'sections';
+$library = $sectionsDirectory . DIRECTORY_SEPARATOR . 'library.html';
+
+// The section library is a public repository asset, but never follow a
+// deployment-time symlink to a different file or directory.
+if (is_link($themeRoot) || is_link($sectionsDirectory) || is_link($library)
+    || !is_dir($themeRoot) || !is_dir($sectionsDirectory)
+    || !is_file($library) || !is_readable($library)) {
     http_response_code(503);
     exit('کتابخانه سکشن‌ها در دسترس نیست.');
 }
+
+$realThemeRoot = realpath($themeRoot);
+$realSectionsDirectory = realpath($sectionsDirectory);
+$realLibrary = realpath($library);
+if ($realThemeRoot === false || $realSectionsDirectory === false || $realLibrary === false
+    || $realSectionsDirectory !== $realThemeRoot . DIRECTORY_SEPARATOR . 'sections'
+    || $realLibrary !== $realSectionsDirectory . DIRECTORY_SEPARATOR . 'library.html') {
+    http_response_code(503);
+    exit('مسیر کتابخانه سکشن‌ها معتبر نیست.');
+}
+
+$librarySize = filesize($realLibrary);
+if ($librarySize === false || $librarySize > 2 * 1024 * 1024) {
+    http_response_code(503);
+    exit('حجم کتابخانه سکشن‌ها از محدوده مجاز بیشتر است.');
+}
+
+$content = file_get_contents($realLibrary);
+if (!is_string($content) || strlen($content) !== $librarySize) {
+    http_response_code(503);
+    exit('خواندن کتابخانه سکشن‌ها کامل نشد.');
+}
+
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: private, max-age=300');
 header('X-Content-Type-Options: nosniff');
-readfile($library);
+header('Content-Length: ' . strlen($content));
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
+    echo $content;
+}
