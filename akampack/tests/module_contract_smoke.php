@@ -54,8 +54,8 @@ $assert(str_contains($moduleManager, 'CMS module state could not be loaded'), 'c
 $assert(str_contains($moduleManager, 'genuine broken installation'), 'missing installed packages remain visible to administrators');
 $assert(str_contains($moduleManager, "'boot_error' =>"), 'module catalog exposes isolated boot failures');
 $assert(str_contains($moduleManager, "'installed_status' =>"), 'module catalog distinguishes inactive broken packages from active broken packages');
-$assert(str_contains($moduleAdmin, "\$item['installed_status']"), 'emergency deactivation is hidden after a broken module is already inactive');
 $moduleAdmin = (string) file_get_contents($root . '/admin/modules.php');
+$assert(str_contains($moduleAdmin, "\$item['installed_status']"), 'emergency deactivation is hidden after a broken module is already inactive');
 $assert(str_contains($moduleAdmin, 'ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است'), 'module management explains how to deactivate a failed module');
 $assert(str_contains($moduleAdmin, 'deactivate_broken'), 'module management exposes emergency deactivation for invalid installed packages');
 $assert(str_contains($moduleAdmin, 'boot_error'), 'module management displays boot failure state');
