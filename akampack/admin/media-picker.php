@@ -16,9 +16,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
 }
 cms_require_permission('content.manage');
 
+$queryKeys = array_keys($_GET);
+if (array_diff($queryKeys, ['page']) !== []) {
+    http_response_code(400);
+    echo json_encode(['error' => 'پارامترهای درخواست معتبر نیستند.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+$pageInput = $_GET['page'] ?? '1';
+if ((!is_string($pageInput) && !is_int($pageInput))
+    || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', (string) $pageInput) !== 1) {
+    http_response_code(400);
+    echo json_encode(['error' => 'شماره صفحه معتبر نیست.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 try {
-    $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
-    $page = is_int($page) && $page > 0 ? min($page, 100000) : 1;
+    $page = min((int) $pageInput, 100000);
     $pdo = cms_auth_db();
     $filters = ['mime_type' => 'supported'];
     $total = cms_media_repository_count($pdo, $filters);
