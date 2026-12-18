@@ -27,6 +27,7 @@
           "meta_description": {"type": "string"},
           "focus_keyword": {"type": "string"},
           "related_keywords": {"type": "array", "items": {"type": "string"}},
+          "translation_targets": {"type": "array", "maxItems": 10, "items": {"type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2}|-[0-9]{3})?$"}},
           "categories": {"type": "array", "items": {"type": "string"}},
           "tags": {"type": "array", "items": {"type": "string"}},
           "sections": {
