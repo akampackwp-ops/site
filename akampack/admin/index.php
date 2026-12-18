@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/ui.php';
+require_once dirname(__DIR__) . '/app/system_status.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
@@ -12,6 +13,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
 }
 
 $user = cms_require_permission('dashboard.view');
+$systemStatus = cms_system_status(cms_auth_db());
 
 $navigation = [
     ['label' => 'نمای کلی', 'icon' => 'layout-dashboard', 'permission' => 'dashboard.view', 'active' => true],
@@ -21,7 +23,6 @@ $navigation = [
     ['label' => 'منو', 'icon' => 'list', 'permission' => 'menus.manage'],
     ['label' => 'فوتر', 'icon' => 'panel-bottom', 'permission' => 'menus.manage', 'target' => 'footer'],
     ['label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage'],
-    ['label' => 'گزارش امنیتی', 'icon' => 'shield-check', 'permission' => 'roles.manage'],
     ['label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage'],
     ['label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'target' => 'modules'],
 ];
@@ -75,8 +76,6 @@ $visibleModules = array_values(array_filter(
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'settings.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
-<?php elseif ($item['label'] === 'گزارش امنیتی' && $item['permission'] === 'roles.manage'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/audit.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'roles.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/roles.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php else: ?>
@@ -103,6 +102,14 @@ $visibleModules = array_values(array_filter(
 <button class="welcome-logout" type="submit">خروج از حساب</button>
 </form>
 </div>
+<section class="system-status" aria-labelledby="system-status-title">
+<div class="system-status-head"><div><p class="eyebrow">پایش فنی</p><h2 id="system-status-title">وضعیت سیستم</h2><p>وضعیت نسخه‌ها، محدودیت‌های PHP، دیتابیس و فضای ذخیره‌سازی</p></div>
+<span class="system-state system-state-<?php echo cms_escape($systemStatus['state']); ?>"><i></i><?php echo $systemStatus['state'] === 'ok' ? 'همه‌چیز عادی است' : ($systemStatus['state'] === 'warning' ? 'نیازمند توجه' : 'نیازمند بررسی فوری'); ?></span></div>
+<div class="system-status-grid">
+<?php foreach ($systemStatus['items'] as $statusItem): ?>
+<div class="system-status-item"><span class="status-dot status-dot-<?php echo cms_escape($statusItem['state']); ?>"></span><div><strong><?php echo cms_escape($statusItem['label']); ?></strong><b><?php echo cms_escape($statusItem['value']); ?></b><?php if ($statusItem['detail'] !== ''): ?><small><?php echo cms_escape($statusItem['detail']); ?></small><?php endif; ?></div></div>
+<?php endforeach; ?>
+</div></section>
 <h2 class="section-title">بخش‌های مدیریت</h2>
 <?php if ($visibleModules === []): ?>
 <div class="empty">در حال حاضر مجوزی برای نمایش بخش‌های مدیریتی در حساب شما تعریف نشده است.</div>
