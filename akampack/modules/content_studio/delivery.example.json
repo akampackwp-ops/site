@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "contract": "content-studio-delivery-v1",
+  "module": "content_studio",
   "order_id": "20261218-120000-a1b2c3d4",
   "status": "ready",
   "created_at": "2026-12-18T12:00:00Z",
