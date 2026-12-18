@@ -63,11 +63,39 @@ function google_reports_access_token(): string {
     if($access===''||($expires<time()+90&&$refresh===''))throw new RuntimeException('مجوز گوگل منقضی شده است؛ حساب را دوباره متصل کنید.');
     return $access;
 }
+function google_reports_oauth_transaction_path(string $state): string {
+    if(preg_match('/\\A[a-f0-9]{64}\\z/D',$state)!==1)throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
+    $directory=google_reports_root().'/oauth';
+    if(is_link($directory)||!is_dir($directory)||!is_readable($directory)||!is_writable($directory))throw new RuntimeException('فضای امن اتصال گوگل در دسترس نیست.');
+    return $directory.'/'.hash('sha256',$state).'.json';
+}
+function google_reports_oauth_transaction_store(string $state,string $verifier,int $owner): void {
+    if(strlen($verifier)<43||$owner<1)throw new RuntimeException('اطلاعات شروع اتصال گوگل معتبر نیست.');
+    $path=google_reports_oauth_transaction_path($state);
+    google_reports_json_write($path,['state'=>$state,'verifier'=>$verifier,'owner'=>$owner,'created_at'=>time()]);
+}
+function google_reports_oauth_transaction_consume(string $state,int $currentUserId): string {
+    $path=google_reports_oauth_transaction_path($state);
+    $claim=$path.'.claim.'.bin2hex(random_bytes(8));
+    if(!@rename($path,$claim))throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
+    try {
+        $transaction=google_reports_json_read($claim);
+    } finally {
+        @unlink($claim);
+    }
+    $expected=$transaction['state']??'';
+    $verifier=$transaction['verifier']??'';
+    $owner=(int)($transaction['owner']??0);
+    $createdAt=(int)($transaction['created_at']??0);
+    if(!is_string($expected)||!hash_equals($expected,$state)||$owner<1||$owner!==$currentUserId||$createdAt<time()-600||$createdAt>time()+60||!is_string($verifier)||strlen($verifier)<43) {
+        throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
+    }
+    return $verifier;
+}
 function google_reports_oauth_callback(string $code,string $state,int $currentUserId): void {
-    $expected=$_SESSION['google_reports_oauth_state']??'';$verifier=$_SESSION['google_reports_oauth_verifier']??'';$owner=(int)($_SESSION['google_reports_oauth_owner']??0);
-    unset($_SESSION['google_reports_oauth_state'],$_SESSION['google_reports_oauth_verifier'],$_SESSION['google_reports_oauth_owner']);
-    if(!is_string($expected)||$expected===''||!is_string($state)||!hash_equals($expected,$state)||$owner<1||$owner!==$currentUserId)throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
-    if($code===''||strlen($code)>4096||!is_string($verifier)||strlen($verifier)<43)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
+    if($code===''||strlen($code)>4096)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
+    $verifier=google_reports_oauth_transaction_consume($state,$currentUserId);
+    if(!is_string($verifier)||strlen($verifier)<43)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
     $c=google_reports_config();$redirect=(string)($c['redirect_uri']??'');
     $token=google_reports_token_request(['code'=>$code,'code_verifier'=>$verifier,'redirect_uri'=>$redirect,'grant_type'=>'authorization_code']);
     google_reports_store_tokens($token);
