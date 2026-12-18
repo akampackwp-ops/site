@@ -78,7 +78,7 @@ function cms_menu_repository_find(PDO $pdo, int $menuId): ?array
         return null;
     }
     $menuQuery = $pdo->prepare(
-        'SELECT id, name, slug, status, created_at, updated_at FROM site_menus WHERE id = :id'
+        'SELECT id, name, slug, status, custom_html, created_at, updated_at FROM site_menus WHERE id = :id'
     );
     $menuQuery->execute(['id' => $menuId]);
     $menu = $menuQuery->fetch(PDO::FETCH_ASSOC);
@@ -86,7 +86,7 @@ function cms_menu_repository_find(PDO $pdo, int $menuId): ?array
         return null;
     }
     $items = $pdo->prepare(
-        'SELECT id, parent_id, title, url, target, status, sort_order
+        'SELECT id, parent_id, title, link_type, content_id, url, target, status, sort_order
          FROM site_menu_items WHERE menu_id = :menu_id
          ORDER BY sort_order ASC, id ASC'
     );
@@ -134,7 +134,9 @@ function cms_menu_repository_add_item(
     mixed $title,
     mixed $url,
     mixed $target,
-    mixed $parentId = null
+    mixed $parentId = null,
+    mixed $linkType = 'static',
+    mixed $contentId = null
 ): int {
     if ($menuId < 1 || !is_string($title) || preg_match('//u', $title) !== 1
         || trim($title) === '' || strlen(trim($title)) > 360
@@ -142,7 +144,22 @@ function cms_menu_repository_add_item(
         || !is_string($target) || !in_array($target, ['_self', '_blank'], true)) {
         throw new InvalidArgumentException('عنوان یا تنظیمات پیوند معتبر نیست.');
     }
-    $url = cms_menu_url_validate($url);
+    if (!is_string($linkType) || !in_array($linkType, ['static', 'dynamic'], true)) {
+        throw new InvalidArgumentException('نوع پیوند معتبر نیست.');
+    }
+    $content = null;
+    if ($linkType === 'dynamic') {
+        $content = filter_var($contentId, FILTER_VALIDATE_INT);
+        if (!$content || $content < 1) throw new InvalidArgumentException('برای پیوند پویا یک برگه انتخاب کنید.');
+        $page = $pdo->prepare("SELECT slug FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+        $page->execute(['id' => $content]);
+        $pageSlug = $page->fetchColumn();
+        if (!is_string($pageSlug)) throw new InvalidArgumentException('برگه انتخاب‌شده منتشرشده یا معتبر نیست.');
+        $url = '/page/' . rawurlencode($pageSlug) . '/';
+    } else {
+        if ($contentId !== null && $contentId !== '') throw new InvalidArgumentException('پیوند ثابت نباید شناسه برگه داشته باشد.');
+        $url = cms_menu_url_validate($url);
+    }
     $parent = null;
     if ($parentId !== null && $parentId !== '') {
         $parent = filter_var($parentId, FILTER_VALIDATE_INT);
@@ -180,13 +197,15 @@ function cms_menu_repository_add_item(
         throw new InvalidArgumentException('حداکثر عمق زیرپیوندها سه سطح است.');
     }
     $statement = $pdo->prepare(
-        "INSERT INTO site_menu_items (menu_id, parent_id, title, url, target, status, sort_order)
-         VALUES (:menu_id, :parent_id, :title, :url, :target, 'active', :sort_order)"
+        "INSERT INTO site_menu_items (menu_id, parent_id, title, link_type, content_id, url, target, status, sort_order)
+         VALUES (:menu_id, :parent_id, :title, :link_type, :content_id, :url, :target, 'active', :sort_order)"
     );
     $statement->execute([
         'menu_id' => $menuId,
         'parent_id' => $parent,
         'title' => trim($title),
+        'link_type' => $linkType,
+        'content_id' => $content,
         'url' => $url,
         'target' => $target,
         'sort_order' => (int) $nextOrder->fetchColumn(),
@@ -204,7 +223,9 @@ function cms_menu_repository_update_item(
     mixed $url,
     mixed $target,
     mixed $status,
-    mixed $sortOrder
+    mixed $sortOrder,
+    mixed $linkType = 'static',
+    mixed $contentId = null
 ): bool {
     if ($menuId < 1 || $itemId < 1 || !is_string($title)
         || preg_match('//u', $title) !== 1 || trim($title) === ''
@@ -213,18 +234,33 @@ function cms_menu_repository_update_item(
         || !is_string($status) || !in_array($status, ['active', 'disabled'], true)) {
         throw new InvalidArgumentException('اطلاعات پیوند معتبر نیست.');
     }
-    $url = cms_menu_url_validate($url);
+    if (!is_string($linkType) || !in_array($linkType, ['static', 'dynamic'], true)) {
+        throw new InvalidArgumentException('نوع پیوند معتبر نیست.');
+    }
+    $content = null;
+    if ($linkType === 'dynamic') {
+        $content = filter_var($contentId, FILTER_VALIDATE_INT);
+        if (!$content || $content < 1) throw new InvalidArgumentException('برای پیوند پویا یک برگه انتخاب کنید.');
+        $page = $pdo->prepare("SELECT slug FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+        $page->execute(['id' => $content]);
+        $pageSlug = $page->fetchColumn();
+        if (!is_string($pageSlug)) throw new InvalidArgumentException('برگه انتخاب‌شده منتشرشده یا معتبر نیست.');
+        $url = '/page/' . rawurlencode($pageSlug) . '/';
+    } else {
+        if ($contentId !== null && $contentId !== '') throw new InvalidArgumentException('پیوند ثابت نباید شناسه برگه داشته باشد.');
+        $url = cms_menu_url_validate($url);
+    }
     $order = filter_var($sortOrder, FILTER_VALIDATE_INT);
     if ($order === false || $order < 0 || $order > 1000000) {
         throw new InvalidArgumentException('ترتیب پیوند باید عددی بین صفر تا یک میلیون باشد.');
     }
     $statement = $pdo->prepare(
         'UPDATE site_menu_items
-         SET title = :title, url = :url, target = :target, status = :status, sort_order = :sort_order
+         SET title = :title, link_type = :link_type, content_id = :content_id, url = :url, target = :target, status = :status, sort_order = :sort_order
          WHERE id = :id AND menu_id = :menu_id'
     );
     $statement->execute([
-        'title' => trim($title), 'url' => $url, 'target' => $target,
+        'title' => trim($title), 'link_type' => $linkType, 'content_id' => $content, 'url' => $url, 'target' => $target,
         'status' => $status, 'sort_order' => $order, 'id' => $itemId, 'menu_id' => $menuId,
     ]);
     if ($statement->rowCount() > 0) {
@@ -285,9 +321,13 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
         return null;
     }
     $items = $pdo->prepare(
-        "SELECT id, parent_id, title, url, target, sort_order
-         FROM site_menu_items
-         WHERE menu_id = :menu_id AND status = 'active'
+        "SELECT i.id, i.parent_id, i.title,
+                CASE WHEN i.link_type = 'dynamic' THEN CONCAT('/page/', p.slug, '/') ELSE i.url END AS url,
+                i.target, i.sort_order
+         FROM site_menu_items i
+         LEFT JOIN content_items p ON p.id = i.content_id AND p.content_type = 'page' AND p.status = 'published'
+         WHERE i.menu_id = :menu_id AND i.status = 'active'
+           AND (i.link_type = 'static' OR p.id IS NOT NULL)
          ORDER BY sort_order ASC, id ASC"
     );
     $items->execute(['menu_id' => (int) $menu['id']]);
