@@ -127,6 +127,8 @@ $assert(str_contains($audit, "'profile_updated'"), 'successful profile updates a
 $assert(str_contains($audit, "'profile_and_password_updated'"), 'successful profile and password updates are accepted by the security audit allowlist');
 $assert(str_contains($userEdit, "'profile_and_password_updated' : 'profile_updated'"), 'profile update actions emit their corresponding audit events');
 $assert(str_contains($userEdit, "(string) \$target['username']"), 'profile audit events identify the account by username rather than numeric database ID');
+$assert(str_contains($audit, "'subject_ref' => \$subjectUsername"), 'Audit records can distinguish the affected account from the acting account');
+$assert(str_contains($userEdit, "'user_role_changed'") && str_contains($userEdit, "(string) \$actor['username']") && str_contains($userEdit, "(string) \$target['username']"), 'Role-change audit records actor and affected account separately');
 $assert(str_contains($audit, "'backup_download_requested'"), 'backup download requests are accepted by the security audit allowlist');
 $assert(str_contains($settings, "cms_security_audit_log('backup_download_requested'"), 'private backup downloads emit a security audit event');
 foreach (['full_site_backup_created', 'database_tables_optimized', 'content_revision_history_purged'] as $maintenanceEvent) {
