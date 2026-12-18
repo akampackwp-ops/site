@@ -50,15 +50,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         error_log('CMS site settings update failed: ' . $exception->getCode());
         $error = 'ذخیره تنظیمات انجام نشد. دوباره تلاش کنید.';
         $settings = cms_settings_repository_get($pdo);
-    if ($settings['updated_at'] === null) {
-        $initialConfig = require dirname(__DIR__) . '/config.php';
-        if (is_array($initialConfig) && is_string($initialConfig['site_name'] ?? null)) {
-            $settings['site_name'] = $initialConfig['site_name'];
-        }
-    }
     }
 } else {
     $settings = cms_settings_repository_get($pdo);
+}
+if (($settings['updated_at'] ?? null) === null) {
+    $initialConfig = require dirname(__DIR__) . '/config.php';
+    if (is_array($initialConfig) && is_string($initialConfig['site_name'] ?? null)) {
+        $settings['site_name'] = $initialConfig['site_name'];
+    }
 }
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -88,27 +88,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <label>شعار یا توضیح کوتاه<input name="site_tagline" maxlength="240" value="<?= cms_escape((string) $settings['site_tagline']) ?>"></label>
 </div>
 </section>
-<section>
-<h2>زبان و زمان</h2>
-<div class="fields">
-<label>زبان پیش‌فرض<select name="language"><option value="fa"<?= $settings['language'] === 'fa' ? ' selected' : '' ?>>فارسی</option><option value="en"<?= $settings['language'] === 'en' ? ' selected' : '' ?>>English</option></select></label>
-<label>منطقه زمانی<input name="timezone" maxlength="64" dir="ltr" value="<?= cms_escape((string) $settings['timezone']) ?>" placeholder="Asia/Tehran" required><small>نمونه: Asia/Tehran، Europe/Berlin، UTC</small></label>
-</div>
-</section>
-<section>
-<h2>ناوبری عمومی</h2>
-<p class="hint">منویی که در هدر سایت نمایش داده می‌شود را انتخاب کنید. فقط منوهای منتشرشده قابل انتخاب هستند.</p>
-<div class="fields">
-<label>منوی اصلی سایت<select name="primary_menu_slug"><option value="">بدون منو</option><?php foreach ($publishedMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= ($settings['primary_menu_slug'] ?? null) === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label>
-</div>
-</section>
-<section>
-<h2>راه‌های تماس</h2>
-<div class="fields">
-<label>ایمیل عمومی<input type="email" name="contact_email" maxlength="254" dir="ltr" value="<?= cms_escape((string) ($settings['contact_email'] ?? '')) ?>" placeholder="info@example.com"></label>
-<label>تلفن عمومی<input type="tel" name="contact_phone" maxlength="40" dir="ltr" value="<?= cms_escape((string) ($settings['contact_phone'] ?? '')) ?>" placeholder="+98 21 12345678"></label>
-</div>
-</section>
+
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
 </main>
