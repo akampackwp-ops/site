@@ -244,7 +244,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values(array_merge($known,$incoming));
     content_studio_json_write(content_studio_topic_index_path(),$index);content_studio_topic_index_publish($index);
 }
-function content_studio_sync():array {
+function content_studio_sync_unlocked():array {
     $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-')||in_array((string)($f['name']??''),['content-studio-topic-index.json','content-studio-feedback-index.json','content-studio-content-index.json'],true))continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$deliveryName=(string)($f['name']??'');$deliveryPath=(string)($f['path']??'');if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D',$deliveryName)!==1||$deliveryPath!=='.kaveh/deliveries/content_studio/'.$deliveryName)continue;$d=content_studio_github_file_read($deliveryPath)['data'];$id=(string)($d['order_id']??'');
@@ -252,6 +252,16 @@ function content_studio_sync():array {
         $existing=array_values(array_filter(glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[],static fn(string $p):bool=>!is_link($p)&&is_file($p)));$deleted=array_values(array_filter(glob(content_studio_storage_root().'/deleted-articles/'.$id.'-*.json')?:[],static fn(string $p):bool=>!is_link($p)&&is_file($p)));$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)+count($deleted)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}content_studio_topic_index_publish(content_studio_topic_index_read());$orderPath='.kaveh/orders/content-studio-'.$id.'.json';$orderEntry=content_studio_github_file_read($orderPath);if(($orderEntry['data']['status']??'')!=='received'){$orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);}
     }
     return['orders'=>$orders,'imported'=>$imported];
+}
+function content_studio_sync():array {
+    $lockPath=content_studio_storage_root().'/delivery-sync.lock';
+    if(is_link($lockPath))throw new RuntimeException('قفل همگام‌سازی تحویل‌ها معتبر نیست.');
+    $lock=@fopen($lockPath,'c+b');
+    if(!$lock)throw new RuntimeException('قفل همگام‌سازی تحویل‌ها ساخته نشد.');
+    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('همگام‌سازی تحویل‌های استودیو محتوا در حال اجراست؛ کمی بعد دوباره تلاش کنید.');}
+    try{return content_studio_sync_unlocked();}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function content_studio_deleted_article_path(string $file):string {
     if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$file)!==1)throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');
