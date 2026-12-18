@@ -28,5 +28,7 @@ try {
     error_log('Robots response failed: ' . get_class($exception));
     http_response_code(503);
     header('Content-Type: text/plain; charset=utf-8');
-    echo "User-agent: *\nDisallow: /\n";
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+        echo "User-agent: *\nDisallow: /\n";
+    }
 }
