@@ -363,3 +363,9 @@
 ### ۲۰۲۶-۱۲-۱۸ — کنترل کش استایل صفحه‌ساز
 - [x] در کد: فرم ایجاد و ویرایش هر دو stylesheet صفحه‌ساز را با cache key یکسان بارگذاری می‌کنند.
 - [ ] نیازمند آزمون: بررسی DevTools در localhost و هاست برای اطمینان از دریافت فایل CSS جدید و نبود نسخه قدیمی در cache.
+
+
+### ۲۰۲۶-۱۲-۱۸ — اجرای CI صفحه‌ساز
+- [x] در harness جاوااسکریپت: ۶۹ assertion منبعی و بررسی syntax فایل builder.js پاس شدند.
+- [ ] باز: workflow رسمی `Kaveh builder JavaScript checks` در commitهای اخیر failure گزارش کرده است؛ steps خالی و log با BlobNotFound غیرقابل دریافت بود. علت نامشخص است.
+- [ ] نیازمند آزمون: اجرای مستقیم `node --check akampack/admin/assets/builder.js` و `node akampack/tests/builder_interaction_test.mjs` در Node 22 یا بازیابی log رسمی.
