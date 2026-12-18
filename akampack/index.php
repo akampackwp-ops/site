@@ -30,7 +30,12 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
 try {
     $pdo = cms_db($config);
     $settings = cms_settings_repository_get($pdo);
-    $seoSettings = cms_seo_settings_get();
+    try {
+        $seoSettings = cms_seo_settings_get();
+    } catch (Throwable $seoException) {
+        error_log('SEO settings unavailable on public request: ' . get_class($seoException));
+        $seoSettings = cms_seo_settings_defaults();
+    }
     $language = ($settings['language'] ?? 'fa') === 'en' ? 'en' : 'fa';
     $direction = $language === 'fa' ? 'rtl' : 'ltr';
     $siteName = is_string($settings['site_name'] ?? null) ? $settings['site_name'] : 'وب‌سایت شما';
