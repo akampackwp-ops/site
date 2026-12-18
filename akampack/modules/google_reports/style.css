@@ -47,9 +47,9 @@
 .gr-tab.is-active{border-bottom-color:#344f64;color:#243f54;font-weight:700}
 .gr-panel[hidden]{display:none!important}
 .gr-oauth-title{font-size:14px;margin:2px 0 0;color:#33495a}
-.gr-secret-field{display:flex;align-items:center;position:relative;min-width:0}
-.gr-secret-field input{padding-inline-end:48px!important}
-.gr-secret-toggle{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);width:36px;height:34px;display:grid;place-items:center;padding:0!important;border:0!important;background:transparent!important;color:#697987!important}
+.gr-secret-field{display:flex;align-items:center;position:relative;min-width:0;direction:ltr}
+.gr-secret-field input{padding-right:48px!important;padding-left:11px!important;text-align:right}
+.gr-secret-toggle{position:absolute;right:5px;left:auto;top:50%;transform:translateY(-50%);width:36px;height:34px;display:grid;place-items:center;padding:0!important;border:0!important;background:transparent!important;color:#697987!important}
 .gr-secret-toggle:hover{color:#263f53!important}
 .gr-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .gr-metrics article{min-width:0;border:1px solid #e6ebef;border-radius:10px;padding:13px;background:#fbfcfd;display:grid;gap:7px}
