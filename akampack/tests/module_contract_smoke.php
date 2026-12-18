@@ -61,6 +61,11 @@ foreach (['cms_module_install', 'cms_module_activate', 'cms_module_deactivate', 
     $assert(str_contains($functionBody, 'cms_module_with_state_lock('), $lifecycleFunction . ' serializes module state changes');
 }
 
+$publisher = (string) file_get_contents($root . '/modules/content_studio/publisher.php');
+$worker = (string) file_get_contents($root . '/modules/content_studio/worker.php');
+$assert(str_contains($publisher, 'class ContentStudioDeliveryUncertainException'), 'ambiguous social API responses have a distinct error type');
+$assert(str_contains($publisher, '(int)$response[\'status\']===0||(int)$response[\'status\']>=500'), 'timeouts and server errors are treated as uncertain delivery outcomes');
+$assert(str_contains($worker, "\$result['status']=\$uncertainOutcome?'needs_review'"), 'uncertain social posts require manual review instead of retry');
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
 $assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Studio verifies delivery filename against order ID');
 $assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio serializes concurrent delivery imports');
