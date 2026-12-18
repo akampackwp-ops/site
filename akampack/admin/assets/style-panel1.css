@@ -44,3 +44,13 @@ body.admin-dashboard a:focus-visible,body.admin-dashboard button:focus-visible{o
 @media(max-width:1050px){body.admin-dashboard .layout{grid-template-columns:226px minmax(0,1fr)}body.admin-dashboard .content{padding:32px 26px 52px}body.admin-dashboard .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){body.admin-dashboard .layout{display:block}body.admin-dashboard .sidebar{gap:14px;padding:17px 15px}body.admin-dashboard .brand{padding:4px 8px 14px}body.admin-dashboard .nav{grid-template-columns:repeat(2,minmax(0,1fr))}body.admin-dashboard .sidebar-note{display:none}body.admin-dashboard .topbar{min-height:60px;padding:12px 17px}body.admin-dashboard .account{flex-wrap:wrap;justify-content:flex-end;gap:8px}body.admin-dashboard .content{padding:22px 16px 38px}body.admin-dashboard .heading{margin-bottom:25px;padding:21px 19px;border-radius:14px}body.admin-dashboard h1{font-size:22px}body.admin-dashboard .grid{grid-template-columns:1fr;gap:12px}body.admin-dashboard .card{min-height:0;padding:19px}}
 @media(prefers-reduced-motion:reduce){body.admin-dashboard .nav a,body.admin-dashboard .logout,body.admin-dashboard .card{transition:none}body.admin-dashboard .card:hover{transform:none}}
+
+/* Account controls live at the bottom of the dashboard sidebar. */
+body.admin-dashboard .sidebar-account{display:grid;gap:8px;margin-top:auto;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.06);color:#eaf3f5;font-size:11px}
+body.admin-dashboard .sidebar-account>span{padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.12);font-weight:700}
+body.admin-dashboard .sidebar-account a{color:#c3d9dc;text-decoration:none}
+body.admin-dashboard .sidebar-account a:hover{color:#fff}
+body.admin-dashboard .sidebar-account form{margin:0}
+body.admin-dashboard .sidebar-account button{width:100%;min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
+body.admin-dashboard .sidebar-account button:hover{background:rgba(255,255,255,.15)}
+@media(max-width:650px){body.admin-dashboard .sidebar-account{grid-template-columns:1fr 1fr;align-items:center}body.admin-dashboard .sidebar-account>span,body.admin-dashboard .sidebar-account form{grid-column:1/-1}}
