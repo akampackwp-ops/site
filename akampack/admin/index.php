@@ -86,6 +86,14 @@ $visibleModules = array_values(array_filter(
 <?php endif; ?>
 <?php endforeach; ?>
 </nav>
+<div class="sidebar-account">
+<span><?= cms_escape((string) $user['username']) ?></span>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>">تغییر گذرواژه</a>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<button type="submit">خروج امن</button>
+</form>
+</div>
 <div class="sidebar-note">بخش‌های مدیریتی به‌تدریج و بر اساس مجوزهای حساب شما فعال می‌شوند.</div>
 </aside>
 <div class="main">
