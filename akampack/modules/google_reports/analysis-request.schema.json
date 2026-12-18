@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Google Reports Analysis Request",
+  "type": "object",
+  "required": ["schema_version", "module", "package_type", "request_id", "site", "period", "data", "analysis_contract"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "module": {"const": "google_reports"},
+    "package_type": {"const": "analysis_request"},
+    "request_id": {"type": "string", "pattern": "^gr-[a-zA-Z0-9-]+$"},
+    "created_at": {"type": "string"},
+    "trigger": {"enum": ["manual", "scheduled"]},
+    "site": {"type": "object"},
+    "period": {"type": "object"},
+    "data": {"type": "object", "required": ["ga4", "gsc"]},
+    "analysis_contract": {"type": "object"}
+  },
+  "additionalProperties": true
+}
