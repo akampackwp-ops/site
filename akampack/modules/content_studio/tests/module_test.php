@@ -20,6 +20,13 @@ try{
     $box=content_studio_social_encrypt($secret);
     $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
     $assert(content_studio_social_decrypt($box)===$secret,'encrypted social secret round trip');
+    $githubToken=str_repeat('t',32);
+    content_studio_config_save('owner/repository','main',$githubToken);
+    $assert((content_studio_config()['token']??'')===$githubToken,'GitHub token decrypts for module use');
+    $storedConfig=content_studio_json_read(content_studio_config_path());
+    $assert(is_array($storedConfig['token']??null)&&($storedConfig['token']['algorithm']??'')==='aes-256-gcm','GitHub token is encrypted at rest');
+    $throws(static fn()=>content_studio_github_request('GET','.kaveh/orders/../escape.json'),'GitHub path traversal rejected before network request');
+    $throws(static fn()=>content_studio_github_request('DELETE','.kaveh/orders/example.json'),'unsupported GitHub HTTP method rejected');
     $articleA=['title'=>'راهنمای خرید فیلم استرچ صنعتی','slug'=>'stretch-film-buying-guide','focus_keyword'=>'فیلم استرچ','related_keywords'=>['بسته بندی صنعتی'],'sections'=>[['heading'=>'انتخاب فیلم استرچ','body'=>'ضخامت و کشش فیلم را با نوع بار مقایسه کنید.']]];
     $articleB=$articleA;
     $sigA=content_studio_topic_signature($articleA);$sigB=content_studio_topic_signature($articleB);
