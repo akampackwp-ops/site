@@ -118,8 +118,8 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
     $queries=[
         'summary'=>['startDate'=>$start,'endDate'=>$end,'rowLimit'=>1],
         'daily'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['date'],'rowLimit'=>90],
-        'pages'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page'],'rowLimit'=>50,'orderBy'=>[['field'=>'impressions','sortOrder'=>'DESCENDING']]],
-        'queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['query'],'rowLimit'=>100,'orderBy'=>[['field'=>'impressions','sortOrder'=>'DESCENDING']]],
+        'pages'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page'],'rowLimit'=>50],
+        'queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['query'],'rowLimit'=>100],
         'devices'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['device'],'rowLimit'=>20],
         'countries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['country'],'rowLimit'=>30],
     ];
