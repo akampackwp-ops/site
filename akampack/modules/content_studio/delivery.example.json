@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "contract": "content-studio-delivery-v1",
+  "order_id": "20261218-120000-a1b2c3d4",
+  "status": "ready",
+  "created_at": "2026-12-18T12:00:00Z",
+  "articles": [{
+    "title": "عنوان مقاله",
+    "slug": "sample-article",
+    "excerpt": "خلاصه مقاله",
+    "seo_title": "عنوان سئو",
+    "meta_description": "توضیح متای مستقل",
+    "focus_keyword": "کلمه کلیدی اصلی",
+    "related_keywords": ["کلمه کلیدی مرتبط"],
+    "categories": ["دسته‌بندی"],
+    "tags": ["برچسب"],
+    "sections": [{"heading":"عنوان بخش","body":"متن کامل و پاراگراف‌بندی‌شده مقاله"}],
+    "internal_links": [{"url":"/article/existing-slug/","anchor":"متن لینک","reason":"ارتباط موضوعی"}],
+    "external_links": [{"url":"https://example.org/reference","anchor":"منبع معتبر","reason":"مرجع اطلاعاتی"}],
+    "social": {
+      "instagram":{"caption":"متن اینستاگرام","hashtags":["#نمونه"],"cta":"دعوت به اقدام"},
+      "linkedin":{"caption":"متن لینکدین","hashtags":["#نمونه"],"cta":"دعوت به اقدام"},
+      "telegram":{"caption":"متن تلگرام","hashtags":[],"cta":"دعوت به اقدام"}
+    }
+  }]
+}
