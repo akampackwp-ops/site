@@ -18,7 +18,7 @@ if(isset($_GET['oauth_callback'])){
         $code=$_GET['code']??'';$state=$_GET['state']??'';
         if(!is_string($code)||!is_string($state))throw new RuntimeException('پاسخ گوگل معتبر نیست.');
         google_reports_oauth_callback($code,$state,(int)$actor['id']);
-        $_SESSION['google_reports_notice']='حساب گوگل متصل شد؛ اکنون Propertyهای قابل دسترس را دریافت و انتخاب کنید.';
+        $_SESSION['google_reports_notice']='اتصال گوگل انجام شد؛ حالا Property آنالیتیکس مربوط به همین سایت را انتخاب و ذخیره کن.';
     }catch(Throwable $e){error_log('Google Reports OAuth callback: '.get_class($e));$_SESSION['google_reports_notice']=$e instanceof RuntimeException?$e->getMessage():'اتصال گوگل انجام نشد.';}
     header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports');exit;
 }
@@ -29,6 +29,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
+            // Save the connection details from this same form before starting OAuth.
+            google_reports_config_save($_POST);
             $c=google_reports_config();
             $redirect=(string)($c['redirect_uri']??'');
             if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||!google_reports_redirect_uri_is_valid($redirect))throw new RuntimeException('ابتدا Client ID، Client Secret و Authorized Redirect URI معتبر را ذخیره کنید.');
@@ -45,6 +47,15 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $safeAuthorizationUrl=cms_escape($authorizationUrl);
             echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='.$safeAuthorizationUrl.'"><title>اتصال حساب گوگل</title><p>برای ادامه اتصال، روی پیوند زیر بزنید:</p><p><a href="'.$safeAuthorizationUrl.'">ورود به صفحه مجوز گوگل</a></p></html>';
             exit;
+        }elseif($action==='save_ga4_property'){
+            $propertyId=$_POST['property_id']??'';
+            if(!is_string($propertyId)||!preg_match('/\\A[0-9]{5,20}\\z/D',$propertyId))throw new InvalidArgumentException('شناسه Property آنالیتیکس معتبر نیست.');
+            $path=google_reports_config_path();$stored=google_reports_json_read($path,['schema'=>1]);
+            $available=is_array($stored['ga4_properties']??null)?$stored['ga4_properties']:[];
+            $valid=false;foreach($available as $item){if(is_array($item)&&($item['id']??'')===$propertyId){$valid=true;break;}}
+            if(!$valid)throw new InvalidArgumentException('این Property در فهرست دسترسی‌های همین حساب گوگل نیست.');
+            $stored['selected_ga4_property']=$propertyId;google_reports_json_write($path,$stored);
+            $notice='Property گوگل آنالیتیکس ذخیره شد.';
         }elseif($action==='disconnect_google'){
             $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_error','gsc_sites_error'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='collect_and_send'){
@@ -142,16 +153,19 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <section class="gr-grid">
 <article class="gr-card gr-wide"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>اتصال و دسترسی گوگل</h2></div></div>
 
-<form method="post" class="dashboard-settings-form gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings">
+<form method="post" class="dashboard-settings-form gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="operation" value="connect_google">
 <h3 class="gr-oauth-title">اتصال یکپارچه Google Search Console و Analytics</h3>
 <div class="gr-fields">
 <label class="gr-full">آدرس سایت<input name="site_url" type="url" value="<?=cms_escape((string)($c['site_url']??''))?>" placeholder="https://www.example.com/" dir="ltr" autocomplete="url" required></label>
 <label>نوع مالکیت در Search Console<select name="gsc_property_type"><option value="url-prefix" <?=($c['gsc_property_type']??'url-prefix')==='url-prefix'?'selected':''?>>آدرس دقیق سایت (URL Prefix)</option><option value="domain" <?=($c['gsc_property_type']??'url-prefix')==='domain'?'selected':''?>>کل دامنه و زیردامنه‌ها (Domain)</option></select></label>
 <label>ایمیل حساب گوگل<input name="google_email" type="email" value="<?=cms_escape((string)($c['google_email']??''))?>" placeholder="name@gmail.com" dir="ltr" autocomplete="email"></label><label>Client ID<div class="gr-secret-field"><input id="gr-oauth-client-id" name="oauth_client_id" type="password" value="<?=cms_escape((string)($c['oauth_client_id']??''))?>" autocomplete="off" spellcheck="false" dir="ltr" placeholder="شناسه OAuth Client"><button type="button" class="gr-secret-toggle" data-secret-target="gr-oauth-client-id" aria-label="نمایش Client ID" title="نمایش Client ID"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7S2 19 12 19 2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div></label><label>Client Secret<div class="gr-secret-field"><input id="gr-oauth-secret" name="oauth_client_secret" type="password" value="<?=cms_escape((string)($c['oauth_client_secret']??''))?>" autocomplete="new-password" spellcheck="false" dir="ltr"><button type="button" class="gr-secret-toggle" data-secret-target="gr-oauth-secret" aria-label="نمایش Client Secret" title="نمایش Client Secret"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div><?php if($secretConfigured):?><?php endif;?></label><label class="gr-full">Authorized Redirect URI<input name="redirect_uri" value="<?=cms_escape($redirectDefault)?>" dir="ltr" autocomplete="url" spellcheck="false" placeholder="<?=cms_escape($redirectPlaceholder)?>"></label></div>
 
-<div class="gr-actions"><button class="primary" type="submit">ذخیره اطلاعات سایت و تنظیمات گوگل</button></div></form>
-<div class="gr-actions"><form method="post" action="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports')?>"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="operation" value="connect_google"><button type="submit" <?=!$redirectConfigured||($c['oauth_client_id']??'')===''||!$secretConfigured?'disabled':''?>><?= $connected?'اتصال مجدد گوگل کنسول و آنالیتیکس':'اتصال گوگل کنسول و آنالیتیکس' ?></button></form>
-<?php if(!empty($c['property_discovery_error'])):?><p class="gr-error-inline"><?=cms_escape((string)$c['property_discovery_error'])?></p><?php endif;?><?php if($connected):?><form method="post" onsubmit="return confirm('اتصال گوگل این ماژول پاک شود؟')"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="disconnect_google"><button class="danger" type="submit">پاک‌کردن اتصال محلی</button></form><?php endif;?></div></article>
+<div class="gr-actions"><button class="primary" type="submit"><?= $connected?'ذخیره اطلاعات و اتصال مجدد گوگل':'ذخیره اطلاعات و اتصال گوگل کنسول و آنالیتیکس' ?></button></div></form>
+<div class="gr-actions">
+<?php if(!empty($c['property_discovery_error'])):?><p class="gr-error-inline"><?=cms_escape((string)$c['property_discovery_error'])?></p><?php endif;?>
+<?php if($connected&&!empty($c['ga4_properties'])&&is_array($c['ga4_properties'])):?>
+<form method="post" class="gr-form gr-property-select"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_ga4_property"><label>Property گوگل آنالیتیکس مربوط به همین سایت<select name="property_id" required><option value="">انتخاب Property</option><?php foreach($c['ga4_properties'] as $propertyOption): if(!is_array($propertyOption))continue; ?><option value="<?=cms_escape((string)($propertyOption['id']??''))?>" <?=((string)($c['selected_ga4_property']??''))===(string)($propertyOption['id']??'')?'selected':''?>><?=cms_escape((string)($propertyOption['display_name']??'GA4'))?> — <?=cms_escape((string)($propertyOption['account']??''))?> (<?=cms_escape((string)($propertyOption['id']??''))?>)</option><?php endforeach;?></select></label><div class="gr-actions"><button type="submit">ذخیره Property آنالیتیکس</button></div></form>
+<?php endif;?><?php if($connected):?><form method="post" onsubmit="return confirm('اتصال گوگل این ماژول پاک شود؟')"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="disconnect_google"><button class="danger" type="submit">پاک‌کردن اتصال محلی</button></form><?php endif;?></div></article>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">02</span><h2>مقصد بسته‌های تحلیل</h2></div></div>
 <form method="post" class="gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings"><label>مخزن مقصد<input name="repository" value="<?=cms_escape((string)($c['repository']??''))?>" placeholder="owner/repository" dir="ltr"></label><label>شاخه مقصد<input name="branch" value="<?=cms_escape((string)($c['branch']??'main'))?>" dir="ltr"></label><div class="gr-actions"><button type="submit">ذخیره مقصد</button><a href="<?=cms_escape(CMS_BASE_PATH.'/admin/connections.php')?>">مدیریت اتصال مرکزی GitHub</a></div></form></article>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">03</span><h2>زمان‌بندی تحلیل</h2></div></div>
