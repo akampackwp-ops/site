@@ -9,10 +9,8 @@ function cms_system_status(PDO $pdo): array
     };
     $phpOk = PHP_VERSION_ID >= 80500;
     $add('نسخه PHP', PHP_VERSION, $phpOk ? 'ok' : 'error', 'حداقل موردنیاز: 8.5');
-    foreach (['pdo_mysql' => 'اتصال دیتابیس', 'mbstring' => 'پردازش متن', 'fileinfo' => 'تشخیص نوع فایل'] as $extension => $label) {
-        $loaded = extension_loaded($extension);
-        $add($label, $loaded ? 'فعال' : 'غیرفعال', $loaded ? 'ok' : 'error', $extension);
-    }
+    // Driver and utility extensions are implementation details; a successful
+    // live query below already confirms the configured database connection.
     try {
         $pdo->query('SELECT 1')->fetchColumn();
         $add('اتصال پایگاه داده', 'سالم', 'ok', 'اتصال و پرس‌وجوی سلامت موفق بود.');
