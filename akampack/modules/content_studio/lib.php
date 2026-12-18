@@ -6,6 +6,7 @@ const CONTENT_STUDIO_MAX_JSON_BYTES = 8388608;
 const CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES = 900000;
 
 require_once __DIR__ . '/social.php';
+require_once dirname(__DIR__,2) . '/app/github.php';
 
 function content_studio_storage_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای ذخیره‌سازی خصوصی در دسترس نیست.');
@@ -110,50 +111,35 @@ function content_studio_topic_index_publish(array $index):void {
 
 function content_studio_config_path():string{return content_studio_storage_root().'/connection.json';}
 function content_studio_config():array {
-    $config=content_studio_json_read(content_studio_config_path(),['schema'=>1,'repository'=>'','branch'=>'main','token'=>'','site_url'=>'']);
-    $stored=$config['token']??'';
-    $config['token']=is_array($stored)?content_studio_social_decrypt($stored):(is_string($stored)?$stored:'');
+    $path = content_studio_config_path();
+    $config = content_studio_json_read($path, ['schema'=>1,'repository'=>'','branch'=>'main','site_url'=>'']);
+    $stored = $config['token'] ?? '';
+    $legacyToken = is_array($stored) ? content_studio_social_decrypt($stored) : (is_string($stored) ? $stored : '');
+    if ($legacyToken !== '') {
+        cms_github_import_legacy_token($legacyToken);
+        unset($config['token']);
+        content_studio_json_write($path, $config);
+    }
+    unset($config['token']);
     return $config;
 }
-function content_studio_config_save(string $repository,string $branch,string $token,string $siteUrl=''):void {
-    if(preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repository)!==1||preg_match('/\A[a-zA-Z0-9._\/-]{1,120}\z/D',$branch)!==1||str_contains($branch,'..')||($token!==''&&(strlen($token)<20||strlen($token)>500))) throw new InvalidArgumentException('اطلاعات اتصال GitHub معتبر نیست.');
+function content_studio_config_save(string $repository,string $branch,string $siteUrl=''):void {
+    if(preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repository)!==1||preg_match('/\\A[a-zA-Z0-9._\\/-]{1,120}\\z/D',$branch)!==1||str_contains($branch,'..')) throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     $siteUrl=trim($siteUrl);
     if($siteUrl!==''){
         $parts=parse_url($siteUrl);
         if(!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['query'])||isset($parts['fragment'])||!in_array((string)($parts['path']??''),['','/'],true)||(int)($parts['port']??443)!==443||filter_var($siteUrl,FILTER_VALIDATE_URL)===false)throw new InvalidArgumentException('نشانی اصلی سایت باید یک دامنه HTTPS بدون مسیر اضافی باشد.');
         $siteUrl='https://'.strtolower((string)$parts['host']);
     }
-    $old=content_studio_config();if($token==='')$token=(string)($old['token']??'');if($token==='')throw new InvalidArgumentException('توکن دسترسی GitHub را وارد کنید.');
-    content_studio_json_write(content_studio_config_path(),['schema'=>1,'repository'=>$repository,'branch'=>$branch,'token'=>content_studio_social_encrypt($token),'site_url'=>$siteUrl,'updated_at'=>gmdate(DATE_ATOM)]);
+    $old=content_studio_config();
+    content_studio_json_write(content_studio_config_path(),['schema'=>1,'repository'=>$repository,'branch'=>$branch,'site_url'=>$siteUrl,'updated_at'=>gmdate(DATE_ATOM)]);
 }
 function content_studio_github_request(string $method,string $path,?array $payload=null):array {
-    $cfg=content_studio_config();$repo=(string)($cfg['repository']??'');$token=(string)($cfg['token']??'');$method=strtoupper($method);
-    if($repo===''||$token==='')throw new RuntimeException('ابتدا اتصال GitHub را در تنظیمات ماژول ثبت کنید.');
-    if(!in_array($method,['GET','PUT'],true))throw new InvalidArgumentException('روش درخواست GitHub مجاز نیست.');
-    if(preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)!==1||str_contains($repo,'..'))throw new InvalidArgumentException('مخزن GitHub معتبر نیست.');
-    if(!preg_match('#\A\.kaveh/(?:orders|deliveries)(?:/[a-zA-Z0-9_.-]+)*\z#D',$path))throw new InvalidArgumentException('مسیر GitHub معتبر نیست.');
-    foreach(explode('/',$path)as$segment)if($segment===''||$segment==='.'||$segment==='..')throw new InvalidArgumentException('بخش مسیر GitHub معتبر نیست.');
-    if(!function_exists('curl_init'))throw new RuntimeException('برای اتصال امن GitHub افزونه cURL در PHP باید فعال باشد.');
-    $url='https://api.github.com/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));
-    if($method==='GET')$url.='?ref='.rawurlencode((string)($cfg['branch']??'main'));
-    $records=@dns_get_record('api.github.com',DNS_A|DNS_AAAA);$resolve=[];
-    foreach(is_array($records)?$records:[]as$record){
-        $ip=(string)($record['ip']??$record['ipv6']??'');if($ip==='')continue;
-        $flags=(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
-        if(!filter_var($ip,FILTER_VALIDATE_IP,$flags))throw new RuntimeException('نشانی شبکه GitHub امن نیست.');
-        $resolve[]='api.github.com:443:'.(str_contains($ip,':')?'['.$ip.']':$ip);
-    }
-    if($resolve===[])throw new RuntimeException('نشانی عمومی GitHub قابل تأیید نیست.');
-    $headers=['Accept: application/vnd.github+json','Authorization: Bearer '.$token,'X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Content-Studio'];
-    if($payload!==null)$headers[]='Content-Type: application/json';
-    $raw='';$max=CONTENT_STUDIO_MAX_JSON_BYTES;$ch=curl_init($url);
-    $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($curl,$chunk)use(&$raw,$max){$length=strlen($chunk);if(strlen($raw)+$length>$max)return 0;$raw.=$chunk;return $length;}];
-    if($payload!==null)$options[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-    curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$curlError=curl_error($ch);curl_close($ch);
-    if($ok!==true)throw new RuntimeException('ارتباط امن با GitHub برقرار نشد: '.substr($curlError,0,160));
-    $decoded=$raw===''?[]:json_decode($raw,true);
-    if($status<200||$status>=300){$msg=is_array($decoded)?(string)($decoded['message']??''):'';if($status===404)throw new RuntimeException('مسیر در GitHub پیدا نشد؛ پوشه هنوز ایجاد نشده است.');if($status===401||$status===403)throw new RuntimeException('دسترسی GitHub رد شد؛ اعتبار توکن و مجوز Contents را بررسی کنید.');if($status===409||$status===422)throw new RuntimeException('تداخل نسخه یا نام فایل در GitHub رخ داد؛ دوباره تلاش کنید.');throw new RuntimeException('درخواست GitHub ناموفق بود (HTTP '.$status.'). '.substr($msg,0,180));}
-    return is_array($decoded)?$decoded:[];
+    $config=content_studio_config();
+    $repository=(string)($config['repository']??'');
+    $branch=(string)($config['branch']??'main');
+    if($repository==='')throw new RuntimeException('ابتدا مخزن مقصد این ماژول را در تنظیمات آن مشخص کنید.');
+    return cms_github_api_request($repository,$branch,strtoupper($method),$path,$payload??[]);
 }
 function content_studio_github_file_read(string $path):array {
     $file=content_studio_github_request('GET',$path);if(($file['type']??'')!=='file'||!isset($file['content']))throw new RuntimeException('فایل JSON در GitHub معتبر نیست.');
