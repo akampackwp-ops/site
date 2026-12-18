@@ -6,6 +6,7 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/ui.php';
+require_once dirname(__DIR__) . '/app/module_manager.php';
 $adminUser = is_array($adminUser ?? null) ? $adminUser : (is_array($actor ?? null) ? $actor : (is_array($user ?? null) ? $user : null));
 $activeSection = is_string($activeSection ?? null) ? $activeSection : '';
 $adminTitle = is_string($adminTitle ?? null) ? $adminTitle : 'مدیریت سامانه';
