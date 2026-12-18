@@ -34,6 +34,10 @@ try{
     $assert(is_array($match)&&($match['kind']??'')==='exact_title','duplicate title is detected');
     $articleC=['title'=>'راهنمای نگهداری تجهیزات انبار','slug'=>'warehouse-equipment-care','focus_keyword'=>'فیلم استرچ','sections'=>[['heading'=>'بازرسی تجهیزات','body'=>'تجهیزات انبار را به صورت دوره‌ای بررسی کنید.']]];
     $assert(content_studio_topic_match(content_studio_topic_signature($articleC),$sigA)===null,'shared focus keyword alone does not reject distinct topics');
+    $internalTarget=content_studio_internal_link_target('/article/existing-slug/');
+    $assert(($internalTarget['content_type']??'')==='article'&&($internalTarget['slug']??'')==='existing-slug','canonical relative article URL is parsed safely');
+    $throws(static fn()=>content_studio_internal_link_target('javascript:alert(1)'),'executable internal URL scheme rejected');
+    $throws(static fn()=>content_studio_internal_link_target('/unverified/path/'),'non-canonical internal URL path rejected');
     $start=(new DateTimeImmutable('now'))->format('Y-m-d');
     $settings=content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
     $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
