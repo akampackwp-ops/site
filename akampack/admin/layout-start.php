@@ -78,7 +78,9 @@ try {
             <?php if ($children !== [] && $expanded): ?>
             <div class="admin-nav-children">
                 <?php foreach ($children as $childItem): ?>
-                <?php $selectedChild = $activeSection === $childItem['key'] || $currentPageKey === $childItem['key']; ?>
+                <?php $selectedChild = $activeSection === $childItem['key'] || $currentPageKey === $childItem['key']
+                    || ($childItem['key'] === 'pages' && $currentPageKey === 'page-edit')
+                    || ($childItem['key'] === 'articles' && $currentPageKey === 'article-edit'); ?>
                 <a class="<?= $selectedChild ? 'active' : '' ?>" href="<?= cms_escape(CMS_BASE_PATH . $childItem['url']) ?>"<?= $selectedChild ? ' aria-current="page"' : '' ?>>
                     <span class="admin-nav-dot" aria-hidden="true"></span><span><?= cms_escape($childItem['label']) ?></span>
                 </a>
