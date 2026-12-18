@@ -25,7 +25,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
     exit('درخواست معتبر نیست.');
 }
 
-$allowedFields = ['csrf', 'content_type', 'delete_one', 'bulk_action', 'selected_ids', 'source_hash'];
+$allowedFields = ['csrf', 'content_type', 'delete_one', 'bulk_action', 'selected_ids', 'source_hash', 'return_q', 'return_status', 'return_page'];
 if (array_diff(array_keys($_POST), $allowedFields) !== []) {
     http_response_code(400);
     exit('فیلدهای درخواست معتبر نیستند.');
@@ -68,6 +68,18 @@ foreach ($ids as $id) {
         exit('نسخه یکی از موارد انتخاب‌شده معتبر نیست.');
     }
 }
+
+$returnSearch = $_POST['return_q'] ?? '';
+$returnStatus = $_POST['return_status'] ?? 'all';
+$returnPage = filter_var($_POST['return_page'] ?? 1, FILTER_VALIDATE_INT);
+if (!is_string($returnSearch) || preg_match('//u', $returnSearch) !== 1
+    || (function_exists('mb_strlen') ? mb_strlen($returnSearch, 'UTF-8') : strlen($returnSearch)) > 120
+    || !is_string($returnStatus) || !in_array($returnStatus, ['all', 'draft', 'published', 'archived'], true)
+    || $returnPage === false || $returnPage < 1 || $returnPage > 33334) {
+    http_response_code(400);
+    exit('فیلتر بازگشت به فهرست معتبر نیست.');
+}
+$returnSearch = trim($returnSearch);
 
 $pdo = cms_auth_db();
 $completed = 0;
@@ -134,5 +146,10 @@ $notice = $action === 'delete' && $singleId !== null
     : ($skipped > 0 ? 'bulk_partial' : ($action === 'delete' ? 'deleted' : 'bulk_completed'));
 cms_content_admin_flash_set($_SESSION, $notice);
 $listPath = $type === 'page' ? 'pages.php' : 'articles.php';
-header('Location: ' . CMS_BASE_PATH . '/admin/' . $listPath, true, 303);
+$returnUrl = CMS_BASE_PATH . '/admin/' . $listPath . '?' . http_build_query([
+    'q' => $returnSearch,
+    'status' => $returnStatus,
+    'page' => $returnPage,
+]);
+header('Location: ' . $returnUrl, true, 303);
 exit;
