@@ -19,9 +19,10 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    if(!is_string($repo)||!is_string($branch)||!is_string($token))throw new InvalidArgumentException('اطلاعات اتصال معتبر نیست.');
    content_studio_config_save(trim($repo),trim($branch),trim($token));$notice='اتصال GitHub ذخیره شد. توکن فقط در فضای خصوصی سرور نگهداری می‌شود.';
   }elseif($action==='create_order'){
-   $qty=filter_var($_POST['quantity']??null,FILTER_VALIDATE_INT);$kind=$_POST['content_type']??'both';$notes=$_POST['notes']??'';
-   if(!is_int($qty)||!is_string($kind)||!is_string($notes))throw new InvalidArgumentException('اطلاعات سفارش معتبر نیست.');
-   $o=content_studio_create_order($qty,$kind,$notes);$notice='سفارش در GitHub ثبت شد: '.$o['order_id'];
+   $qty=filter_var($_POST['quantity']??null,FILTER_VALIDATE_INT);$kind=$_POST['content_type']??'both';$notes=$_POST['notes']??'';$languages=$_POST['translation_targets']??'';
+   if(!is_int($qty)||!is_string($kind)||!is_string($notes)||!is_string($languages))throw new InvalidArgumentException('اطلاعات سفارش معتبر نیست.');
+   $targets=array_values(array_filter(array_map('trim',explode(',',$languages)),static fn(string $v):bool=>$v!==''));
+   $o=content_studio_create_order($qty,$kind,$notes,$targets);$notice='سفارش در GitHub ثبت شد: '.$o['order_id'];
   }elseif($action==='sync'){
    $result=content_studio_sync();$notice='همگام‌سازی انجام شد؛ '.count($result['orders']).' سفارش بررسی و '.count($result['imported']).' بسته جدید دریافت شد.';
   }elseif($action==='upload_image'){
@@ -65,6 +66,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="create_order">
 <label>تعداد مقاله<input type="number" name="quantity" min="1" max="100" value="10" required></label>
 <label>نوع محتوا<select name="content_type"><option value="both">مقاله وب‌سایت + شبکه‌های اجتماعی</option><option value="website">فقط مقاله وب‌سایت</option><option value="social">فقط شبکه‌های اجتماعی</option></select></label>
+<label>زبان‌های ترجمه<input name="translation_targets" dir="ltr" placeholder="de, en, ar"><small>کد زبان‌ها را با ویرگول جدا کنید؛ متن ترجمه در ماژول چندزبانه تولید می‌شود.</small></label>
 <label class="wide">توضیحات تکمیلی<textarea name="notes" rows="3" maxlength="4000" placeholder="موضوعات، اولویت‌ها یا نکات اختصاصی سفارش…"></textarea></label><button class="cs-primary" type="submit">ثبت سفارش در GitHub</button></form></section>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">اتصال مخزن مشترک</p><h2>تنظیمات GitHub</h2><p>توکن با مجوز Contents: Read and write لازم است و خارج از پوشه عمومی سایت ذخیره می‌شود.</p></div></div>
 <form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings">
