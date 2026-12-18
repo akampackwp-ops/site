@@ -55,6 +55,8 @@ $assert(strpos($statusRoute, 'cms_security_audit_log(\n    \$event') < strpos($s
 $assert(str_contains($repository, 'function cms_content_repository_set_publish_state'), 'repository exposes optimistic publication state transitions');
 $assert(str_contains($statusRoute, 'cms_content_render_document($document)'), 'publishing validates the saved source with the public renderer');
 $assert(str_contains($statusRoute, 'cms_content_repository_set_publish_state'), 'publishing uses an optimistic repository transition');
+$assert(str_contains($statusRoute, "cms_content_repository_set_publish_state(\n            \$pdo,\n            (int) \$actor['id']"), 'single-item publishing passes the authenticated actor to the transactional permission guard');
+$assert(str_contains($statusRoute, "cms_content_repository_set_archive_state(\n            \$pdo,\n            (int) \$actor['id']"), 'single-item archive and restore pass the authenticated actor to the transactional permission guard');
 $assert(str_contains($list, 'value="publish"') && str_contains($list, 'value="unpublish"'), 'content list exposes publish and withdraw actions for the correct states');
 $assert(str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی'") && str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا slug'"), 'content list explains that article search is title-only while page search also includes slug');
 $assert(str_contains($list, "'published_at' ?? \$item['updated_at']") && str_contains($list, 'تاریخ</th>'), 'published rows display their publication date while drafts show last update');
