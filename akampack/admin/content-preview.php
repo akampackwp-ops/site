@@ -180,6 +180,7 @@ $backUrl = $id !== null
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= cms_escape($seoTitle !== '' ? $seoTitle : $title) ?> — پیش‌نمایش خصوصی</title>
 <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= cms_escape($seoDescription) ?>"><?php endif; ?>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/style.css?v=background-picker-2')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
