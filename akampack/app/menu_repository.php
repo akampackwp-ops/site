@@ -347,7 +347,7 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
          LEFT JOIN content_items p ON p.id = i.content_id AND p.content_type = 'page' AND p.status = 'published'
          WHERE i.menu_id = :menu_id AND i.status = 'active'
            AND (i.link_type = 'static' OR p.id IS NOT NULL)
-         ORDER BY sort_order ASC, id ASC"
+         ORDER BY i.sort_order ASC, i.id ASC"
     );
     $items->execute(['menu_id' => (int) $menu['id']]);
     $menu['items'] = $items->fetchAll(PDO::FETCH_ASSOC);
