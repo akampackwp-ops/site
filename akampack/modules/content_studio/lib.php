@@ -49,7 +49,8 @@ function content_studio_github_request(string $method,string $path,?array $paylo
     $cfg=content_studio_config();$repo=(string)($cfg['repository']??'');$token=(string)($cfg['token']??'');
     if($repo===''||$token==='')throw new RuntimeException('ابتدا اتصال GitHub را در تنظیمات ماژول ثبت کنید.');
     if(preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)!==1||str_contains($path,'..')||str_starts_with($path,'/'))throw new InvalidArgumentException('مسیر GitHub معتبر نیست.');
-    $url='https://api.github.com/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));\n    if(strtoupper($method)==='GET')$url.='?ref='.rawurlencode((string)($cfg['branch']??'main'));
+    $url='https://api.github.com/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));
+    if(strtoupper($method)==='GET')$url.='?ref='.rawurlencode((string)($cfg['branch']??'main'));
     $headers=['Accept: application/vnd.github+json','Authorization: Bearer '.$token,'X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Content-Studio'];
     if(function_exists('curl_init')){
         $ch=curl_init($url);if($payload!==null)$headers[]='Content-Type: application/json';
