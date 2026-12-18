@@ -73,31 +73,46 @@ function google_reports_oauth_callback(string $code,string $state,int $currentUs
     catch(Throwable $e) {
         error_log('Google Reports property discovery failed: '.get_class($e));
         $raw=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
-        $raw['property_discovery_error']='فهرست Propertyها هنوز دریافت نشده است؛ از دکمه دریافت فهرست استفاده کنید.';
+        $raw['property_discovery_error']=$e->getMessage();
         google_reports_json_write(google_reports_config_path(),$raw);
     }
 }
-function google_reports_google_properties(string $access): array {
-    $all=[];$pageToken='';
-    for($page=0;$page<10;$page++){
-        $url='https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200'.($pageToken!==''?'&pageToken='.rawurlencode($pageToken):'');
-        $data=google_reports_http($url,'GET',null,$access);
-        foreach(($data['accountSummaries']??[]) as $account)foreach(($account['propertySummaries']??[]) as $property){
-            $name=(string)($property['property']??'');if(preg_match('/\Aproperties\/([0-9]{5,20})\z/D',$name,$m))$all[]=['property_id'=>$m[1],'name'=>(string)($property['displayName']??$m[1]),'account'=>(string)($account['displayName']??'')];
+function google_reports_refresh_properties(): void {
+    $access=google_reports_access_token();
+    $path=google_reports_config_path();
+    $config=google_reports_json_read($path,['schema'=>1]);
+    try {
+        $analytics=google_reports_http('https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200','GET',null,$access);
+        $propertyId='';
+        foreach(($analytics['accountSummaries']??[]) as $account) {
+            foreach(($account['propertySummaries']??[]) as $property) {
+                $name=(string)($property['property']??'');
+                if(preg_match('/\\Aproperties\\/([0-9]{5,20})\\z/D',$name,$matches)===1) {
+                    $propertyId=$matches[1];
+                    break 2;
+                }
+            }
         }
-        $pageToken=(string)($data['nextPageToken']??'');if($pageToken==='')break;
+        if($propertyId==='')throw new RuntimeException('این حساب گوگل به هیچ Property در Google Analytics 4 دسترسی ندارد.');
+        $sitesResponse=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
+        $siteUrl='';
+        foreach(($sitesResponse['siteEntry']??[]) as $entry) {
+            if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true)) {
+                $candidate=(string)($entry['siteUrl']??'');
+                if($candidate!==''){$siteUrl=$candidate;break;}
+            }
+        }
+        if($siteUrl==='')throw new RuntimeException('این حساب گوگل به هیچ سایت در Search Console دسترسی ندارد.');
+        $config['selected_ga4_property']=$propertyId;
+        $config['selected_gsc_site']=$siteUrl;
+        unset($config['ga4_properties'],$config['gsc_sites'],$config['ga4_properties_error'],$config['gsc_sites_error'],$config['property_discovery_error'],$config['properties_checked_at']);
+        google_reports_json_write($path,$config);
+    } catch(Throwable $error) {
+        unset($config['ga4_properties'],$config['gsc_sites'],$config['ga4_properties_error'],$config['gsc_sites_error'],$config['properties_checked_at']);
+        $config['property_discovery_error']=$error->getMessage();
+        google_reports_json_write($path,$config);
+        throw new RuntimeException('دسترسی هم‌زمان به Google Analytics و Search Console الزامی است: '.$error->getMessage(),0,$error);
     }
-    return $all;
-}
-function google_reports_refresh_properties(): array {
-    $access=google_reports_access_token();$path=google_reports_config_path();$c=google_reports_json_read($path,['schema'=>1]);$errors=[];
-    try{$properties=google_reports_google_properties($access);$c['ga4_properties']=$properties;$c['ga4_properties_error']='';}
-    catch(Throwable $e){$properties=is_array($c['ga4_properties']??null)?$c['ga4_properties']:[];$c['ga4_properties_error']=$e->getMessage();$errors[]='GA4: '.$e->getMessage();}
-    try{$sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);$gsc=[];foreach(($sites['siteEntry']??[]) as $entry)if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true))$gsc[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];$c['gsc_sites']=$gsc;$c['gsc_sites_error']='';}
-    catch(Throwable $e){$gsc=is_array($c['gsc_sites']??null)?$c['gsc_sites']:[];$c['gsc_sites_error']=$e->getMessage();$errors[]='Search Console: '.$e->getMessage();}
-    $c['properties_checked_at']=gmdate(DATE_ATOM);google_reports_json_write($path,$c);
-    if(!$properties&&!$gsc&&count($errors)===2)throw new RuntimeException('دریافت فهرست Propertyها ناموفق بود. APIهای موردنیاز و دسترسی حساب را بررسی کنید.');
-    return ['ga4'=>$properties,'gsc'=>$gsc,'errors'=>$errors];
 }
 function google_reports_run_ga4(string $propertyId,string $start,string $end,string $access): array {
     if(!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه GA4 معتبر نیست.');
@@ -136,19 +151,28 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
     return $out;
 }
 function google_reports_collect_snapshot(string $trigger='manual'): array {
-    $c=google_reports_config();$property=(string)($c['selected_ga4_property']??'');$site=(string)($c['selected_gsc_site']??'');
-    if($property===''&&$site==='')throw new RuntimeException('ابتدا حداقل یک Property از گوگل انتخاب کنید.');
-    $gaAllowed=array_column(is_array($c['ga4_properties']??null)?$c['ga4_properties']:[],'property_id');
-    $gscAllowed=array_column(is_array($c['gsc_sites']??null)?$c['gsc_sites']:[],'site_url');
-    if($property!==''&&!in_array($property,$gaAllowed,true))throw new RuntimeException('Property انتخابی GA4 در فهرست مجاز حساب نیست؛ فهرست‌ها را تازه‌سازی کنید.');
-    if($site!==''&&!in_array($site,$gscAllowed,true))throw new RuntimeException('Property انتخابی Search Console در فهرست مجاز حساب نیست؛ فهرست‌ها را تازه‌سازی کنید.');
-    $access=google_reports_access_token();$schedule=google_reports_schedule();$zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$end=new DateTimeImmutable('yesterday',$zone);$reportDays=max(1,min(90,(int)($schedule['interval_days']??30)));$start=$end->modify('-'.($reportDays-1).' days');
-    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>$reportDays,'timezone'=>$zone->getName()];
-    $data=['ga4'=>['status'=>'not_selected'],'gsc'=>['status'=>'not_selected']];$errors=[];
-    if($property!==''){try{$data['ga4']=['status'=>'ok','property_id'=>$property,'reports'=>google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['ga4']=['status'=>'error','message'=>$e->getMessage()];$errors[]='GA4: '.$e->getMessage();}}
-    if($site!==''){try{$data['gsc']=['status'=>'ok','property'=>$site,'reports'=>google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['gsc']=['status'=>'error','message'=>$e->getMessage()];$errors[]='Search Console: '.$e->getMessage();}}
-    if(($data['ga4']['status']??'')!=='ok'&&($data['gsc']['status']??'')!=='ok')throw new RuntimeException($errors?implode(' | ',$errors):'داده‌ای برای گزارش‌گیری انتخاب نشده است.');
-    $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>'snap-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)),'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>['url'=>(string)($c['site_url']??''),'ga4_property'=>$property,'gsc_property'=>$site],'period'=>$period,'data'=>$data,'collection_warnings'=>$errors];
+    $config=google_reports_config();
+    $property=(string)($config['selected_ga4_property']??'');
+    $site=(string)($config['selected_gsc_site']??'');
+    if($property===''||$site==='')throw new RuntimeException('اتصال گوگل باید به هر دو منبع Analytics و Search Console دسترسی داشته باشد؛ حساب گوگل را دوباره متصل کنید.');
+    $access=google_reports_access_token();
+    $schedule=google_reports_schedule();
+    $zone=new DateTimeZone('Asia/Tehran');
+    $end=new DateTimeImmutable('yesterday',$zone);
+    $reportDays=max(1,min(90,(int)($schedule['interval_days']??30)));
+    $start=$end->modify('-'.($reportDays-1).' days');
+    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>$reportDays,'timezone'=>'Asia/Tehran'];
+    $errors=[];
+    try{$ga4=google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access);}
+    catch(Throwable $error){$errors[]='GA4: '.$error->getMessage();}
+    try{$gsc=google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access);}
+    catch(Throwable $error){$errors[]='Search Console: '.$error->getMessage();}
+    if($errors)throw new RuntimeException('گزارش کامل هر دو منبع دریافت نشد؛ بسته ناقص ساخته نشد. '.implode(' | ',$errors));
+    $data=[
+        'ga4'=>['status'=>'ok','property_id'=>$property,'reports'=>$ga4],
+        'gsc'=>['status'=>'ok','property'=>$site,'reports'=>$gsc],
+    ];
+    $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>'snap-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)),'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>['url'=>(string)($config['site_url']??''),'ga4_property'=>$property,'gsc_property'=>$site],'period'=>$period,'data'=>$data,'collection_warnings'=>[]];
     google_reports_json_write(google_reports_root().'/snapshots/'.$snapshot['snapshot_id'].'.json',$snapshot);
     return $snapshot;
 }
