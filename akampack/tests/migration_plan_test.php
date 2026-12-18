@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 15
+if (count($registeredMigrations) !== 16
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
@@ -19,7 +19,9 @@ if (count($registeredMigrations) !== 15
     || ($registeredMigrations[13]['version'] ?? null) !== '014_remove_media_visibility'
     || !str_contains($registeredMigrations[13]['sql'], 'DROP COLUMN visibility')
     || ($registeredMigrations[14]['version'] ?? null) !== '015_add_user_profile_names'
-    || !str_contains($registeredMigrations[14]['sql'], 'ADD COLUMN first_name')) {
+    || !str_contains($registeredMigrations[14]['sql'], 'ADD COLUMN first_name')
+    || ($registeredMigrations[15]['version'] ?? null) !== '016_menu_footer_builder'
+    || !str_contains($registeredMigrations[15]['sql'], 'ADD COLUMN link_type')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
@@ -205,7 +207,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
-    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '015_add_user_profile_names') {
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '016_menu_footer_builder') {
     throw new RuntimeException('Media migration 008 or primary menu migration 012 is missing from the explicit registry.');
 }
 
