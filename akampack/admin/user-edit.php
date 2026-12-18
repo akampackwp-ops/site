@@ -154,7 +154,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array(($_POST['action'] 
         }
     }
 }
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array(($_POST['action'] ?? ''), ['roles', 'save'], true)) {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $error === '' && in_array(($_POST['action'] ?? ''), ['roles', 'save'], true)) {
     $submitted = $_POST['role_ids'] ?? [];
     if (!is_array($submitted) || count($submitted) > count($roles)) {
         $error = 'فهرست نقش‌های انتخاب‌شده معتبر نیست.';
@@ -345,7 +345,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <label>نام<input type="text" name="first_name" maxlength="100" required value="<?= cms_escape((string) ($target['first_name'] ?? '')) ?>"></label>
 <label>نام خانوادگی<input type="text" name="last_name" maxlength="100" required value="<?= cms_escape((string) ($target['last_name'] ?? '')) ?>"></label>
 <h3>تغییر گذرواژه</h3>
-<p class="hint"> </p>
 <label>گذرواژه فعلی<input type="password" name="current_password" maxlength="4096" autocomplete="current-password"></label>
 <label>گذرواژه جدید<input type="password" name="new_password" minlength="14" maxlength="4096" autocomplete="new-password"></label>
  
@@ -369,6 +368,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <?php if (!$isSelf): ?></form><?php endif; ?>
 <?php else: ?>
 <p>نقش‌های فعلی: <?= cms_escape(implode('، ', array_map(static fn (array $role): string => (string) $role['name'], $assigned)) ?: 'بدون نقش') ?></p>
+<?php if ($isSelf): ?><button class="primary" type="submit">ذخیره تغییرات</button></form><?php endif; ?>
 <?php endif; ?>
 </section>
 </main>
