@@ -282,7 +282,7 @@ function cms_seo_robots_text(array $settings): string
     $basePath = (string) (parse_url((string) ($settings['site_url'] ?? ''), PHP_URL_PATH) ?: '');
     $basePath = rtrim($basePath, '/');
     $lines = ['User-agent: *'];
-    foreach (['admin/', 'app/', 'storage/', 'private/', 'modules/', 'install/'] as $path) {
+    foreach (['admin/', 'app/', 'storage/', 'private/', 'modules/', 'install/', 'api/', 'index.php', 'static.php', 'search.php'] as $path) {
         $lines[] = 'Disallow: ' . $basePath . '/' . $path;
     }
     if (!empty($settings['sitemap_enabled']) && !empty($settings['site_url'])) {
