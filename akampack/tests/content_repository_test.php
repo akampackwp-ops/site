@@ -53,8 +53,6 @@ $assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && str_contains($updateSource, '$pdo->rollBack();')
     && str_contains($deleteSource, '$pdo->rollBack();'),
     'create, update and delete revalidate content permission inside their mutation transactions before changing SQL or JSON');
-$tests = 1;
-
 $tests = 0;
 $valid = cms_content_metadata_validate([
     'content_type' => 'page',
