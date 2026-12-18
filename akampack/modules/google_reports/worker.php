@@ -8,7 +8,7 @@ google_reports_storage_bootstrap();
 $lockPath=google_reports_root().'/worker.lock';if(is_link($lockPath))exit(2);
 $lock=fopen($lockPath,'c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){if(is_resource($lock))fclose($lock);exit(0);}
 function google_reports_worker_finalize_schedule(array $schedule,string $requestId,string $completedAt):array {
-    $zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));
+    $zone=new DateTimeZone('Asia/Tehran');
     $completed=(new DateTimeImmutable($completedAt))->setTimezone($zone);
     $next=$completed->modify('+'.max(1,(int)($schedule['interval_days']??7)).' days')->setTime(8,0);
     $schedule['last_run_at']=$completed->format(DATE_ATOM);$schedule['next_run_at']=$next->format(DATE_ATOM);$schedule['last_request_id']=$requestId;$schedule['updated_at']=gmdate(DATE_ATOM);
@@ -19,7 +19,7 @@ try{
     $received=['imported'=>[],'ignored'=>[]];
     try{$received=google_reports_sync_deliveries();}catch(Throwable $syncError){error_log('Google Reports delivery sync failed: '.get_class($syncError));}
     $schedule=google_reports_schedule();
-    $zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$now=new DateTimeImmutable('now',$zone);
+    $zone=new DateTimeZone('Asia/Tehran');$now=new DateTimeImmutable('now',$zone);
     if(google_reports_next_due($schedule))foreach(google_reports_requests() as $pending){
         if(($pending['trigger']??'')!=='scheduled'||!is_string($pending['request_id']??null)||($pending['request_id']??'')===($schedule['last_request_id']??''))continue;
         $created=strtotime((string)($pending['created_at']??''));$lastRun=strtotime((string)($schedule['last_run_at']??''))?:0;
@@ -51,7 +51,7 @@ try{
 }catch(Throwable $e){
     error_log('Google Reports worker failed: '.get_class($e).' / '.$e->getMessage());
     if(isset($schedule)&&is_array($schedule)&&!empty($schedule['enabled'])){
-        try{$zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$retryAt=(new DateTimeImmutable('now',$zone))->modify('+1 hour');$schedule['next_run_at']=$retryAt->format(DATE_ATOM);$schedule['last_error_class']=get_class($e);$schedule['last_failed_at']=gmdate(DATE_ATOM);google_reports_json_write(google_reports_schedule_path(),$schedule);}catch(Throwable $stateError){error_log('Google Reports retry state could not be saved: '.get_class($stateError));}
+        try{$zone=new DateTimeZone('Asia/Tehran');$retryAt=(new DateTimeImmutable('now',$zone))->modify('+1 hour');$schedule['next_run_at']=$retryAt->format(DATE_ATOM);$schedule['last_error_class']=get_class($e);$schedule['last_failed_at']=gmdate(DATE_ATOM);google_reports_json_write(google_reports_schedule_path(),$schedule);}catch(Throwable $stateError){error_log('Google Reports retry state could not be saved: '.get_class($stateError));}
     }
     fwrite(STDERR,'Google Reports worker failed; automatic retry is delayed.'.PHP_EOL);exit(1);
 }
