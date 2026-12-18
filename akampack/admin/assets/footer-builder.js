@@ -3,12 +3,12 @@ const page=document.body,form=document.getElementById('footer-form'),source=docu
 if(!form||!source||!frame)return;
 const modes=document.querySelectorAll('[data-mode]');
 const render=()=>{
- const doc=frame.contentDocument;
- if(!doc)return;
+ const doc=frame.contentDocument;if(!doc)return;
+ const base=frame.dataset.themeBase||'/theme/',style=frame.dataset.themeStyle||'',rtl=frame.dataset.themeRtl||'';
  doc.open();
- doc.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:24px;font-family:Tahoma,Arial,sans-serif;color:#263b46}body:empty:before{content:"فوتر خالی است؛ کد HTML را وارد کنید یا در همین پیش‌نمایش محتوا بسازید.";display:block;color:#809099;text-align:center;padding:70px 12px}a{color:#276e70} [contenteditable=true]:focus{outline:2px solid #76aaa5;outline-offset:3px}</style></head><body contenteditable="true">'+source.value+'</body></html>');
+ doc.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+base+'">'+(style?'<link rel="stylesheet" href="'+style+'">':'')+(rtl?'<link rel="stylesheet" href="'+rtl+'">':'')+'<style>body{margin:0;padding:24px}[data-footer-content][contenteditable=true]:focus{outline:2px solid #76aaa5;outline-offset:3px}</style></head><body><footer class="public-footer" data-footer-content contenteditable="true">'+source.value+'</footer></body></html>');
  doc.close();
- doc.body.addEventListener('input',()=>{source.value=doc.body.innerHTML;});
+ doc.querySelector('[data-footer-content]')?.addEventListener('input',()=>{source.value=doc.querySelector('[data-footer-content]').innerHTML;});
 };
 const setMode=mode=>{
  page.classList.toggle('is-code',mode==='code');
@@ -19,5 +19,5 @@ modes.forEach(button=>button.addEventListener('click',()=>setMode(button.dataset
 source.addEventListener('input',()=>{if(!page.classList.contains('is-code'))render();});
 frame.addEventListener('load',()=>render());
 render();
-form.addEventListener('submit',()=>{if(!page.classList.contains('is-code')){const doc=frame.contentDocument;if(doc?.body)source.value=doc.body.innerHTML;}});
+form.addEventListener('submit',()=>{if(!page.classList.contains('is-code')){const region=frame.contentDocument?.querySelector('[data-footer-content]');if(region)source.value=region.innerHTML;}});
 })();
