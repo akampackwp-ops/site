@@ -225,7 +225,6 @@
 .builder-structure[open] .builder-outline{display:grid!important;gap:5px;max-height:230px;overflow:auto;margin:9px 0 0;padding:0;list-style:none}
 .builder-structure .builder-outline-item{min-width:0;margin:0}
 .builder-structure .builder-outline-link{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:7px 10px;border:1px solid #edf1f3;border-radius:7px;background:#fff;color:#526b78;text-align:right;font-size:11px;line-height:1.6}
-.builder-structure .builder-outline-link::before{content:attr(aria-label);display:none}
 .builder-structure .builder-outline-item.is-selected .builder-outline-link{border-color:#9bb2bf;background:#edf3f6;color:#294f63;font-weight:600}
 .builder-outline-empty{padding:9px;color:#82919a;font-size:11px}
 .builder-mode-switch{display:inline-flex;align-items:center;gap:4px;margin:0 0 14px;padding:4px;border:1px solid #e0e7eb;border-radius:10px;background:#f1f5f7}
