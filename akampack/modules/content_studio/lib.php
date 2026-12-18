@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 const CONTENT_STUDIO_VERSION = 1;
 const CONTENT_STUDIO_MAX_JSON_BYTES = 8388608;
+const CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES = 900000;
 
 function content_studio_storage_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای ذخیره‌سازی خصوصی در دسترس نیست.');
@@ -71,12 +72,12 @@ function content_studio_github_request(string $method,string $path,?array $paylo
 }
 function content_studio_github_file_read(string $path):array {
     $file=content_studio_github_request('GET',$path);if(($file['type']??'')!=='file'||!isset($file['content']))throw new RuntimeException('فایل JSON در GitHub معتبر نیست.');
-    $raw=base64_decode((string)$file['content'],true);if(!is_string($raw)||strlen($raw)>CONTENT_STUDIO_MAX_JSON_BYTES)throw new RuntimeException('محتوای فایل GitHub قابل‌خواندن نیست.');
+    $raw=base64_decode((string)$file['content'],true);if(!is_string($raw)||strlen($raw)>CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES)throw new RuntimeException('حجم فایل GitHub باید کمتر از ۹۰۰ کیلوبایت باشد و محتوای فایل نیز باید در پاسخ API موجود باشد.');
     $data=json_decode($raw,true,48,JSON_THROW_ON_ERROR);if(!is_array($data)||array_is_list($data))throw new RuntimeException('ساختار فایل GitHub معتبر نیست.');
     return ['data'=>$data,'sha'=>(string)($file['sha']??'')];
 }
 function content_studio_github_file_write(string $path,array $data,string $message,?string $sha=null):array {
-    $cfg=content_studio_config();$payload=['message'=>$message,'content'=>base64_encode(json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n"),'branch'=>(string)($cfg['branch']??'main')];
+    $cfg=content_studio_config();$json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";if(strlen($json)>CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES)throw new InvalidArgumentException('هر فایل سفارش یا تحویل باید کمتر از ۹۰۰ کیلوبایت باشد.');$payload=['message'=>$message,'content'=>base64_encode($json),'branch'=>(string)($cfg['branch']??'main')];
     if($sha!==null&&$sha!=='')$payload['sha']=$sha;return content_studio_github_request('PUT',$path,$payload);
 }
 function content_studio_github_directory(string $path):array {
@@ -101,7 +102,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     }
 }
 function content_studio_sync():array {
-    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
+    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-'))continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
         if(($d['status']??'')!=='ready'||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
