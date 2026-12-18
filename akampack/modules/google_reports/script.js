@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.google-reports form').forEach(form=>{form.addEventListener('submit',()=>{const button=form.querySelector('button[type="submit"],button:not([type])');if(!button||button.disabled)return;button.dataset.originalText=button.textContent;button.textContent='در حال انجام…';button.disabled=true;});});});
