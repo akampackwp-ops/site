@@ -145,12 +145,12 @@ function google_reports_github_request(string $method,string $path,array $payloa
     $resolve=[];$records=@dns_get_record('api.github.com',DNS_A|DNS_AAAA);
     foreach(is_array($records)?$records:[] as $record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;$resolve[]='api.github.com:443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
     if(!$resolve)throw new RuntimeException('نشانی امن GitHub قابل تأیید نیست.');
-    $ch=curl_init($url);$headers=['Authorization: Bearer '.$token,'Accept: application/vnd.github+json','X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Google-Reports'];
+    $ch=curl_init($url);$headers=['Authorization: Bearer '.$token,'Accept: application/vnd.github+json','X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Google-Reports'];$raw='';$tooLarge=false;
     if($payload!==[])$headers[]='Content-Type: application/json';
-    $opts=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_MAXFILESIZE=>GOOGLE_REPORTS_MAX_JSON_BYTES];
+    $opts=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,&$tooLarge):int{$len=strlen($chunk);if(strlen($raw)+$len>GOOGLE_REPORTS_MAX_JSON_BYTES){$tooLarge=true;return 0;}$raw.=$chunk;return$len;}];
     if($payload!==[])$opts[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-    curl_setopt_array($ch,$opts);$raw=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);curl_close($ch);
-    if(!is_string($raw)||strlen($raw)>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('پاسخ GitHub معتبر نیست: '.$err);
+    curl_setopt_array($ch,$opts);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);curl_close($ch);
+    if($tooLarge||$ok!==true)throw new RuntimeException($tooLarge?'پاسخ GitHub از حد حجم مجاز بیشتر است.':'ارتباط با GitHub ناموفق بود: '.substr($err,0,180));
     $data=json_decode($raw,true);
     if($status===404&&$method==='GET')return [];
     if($status<200||$status>=300||!is_array($data))throw new RuntimeException('ارتباط GitHub ناموفق بود (HTTP '.$status.').');
