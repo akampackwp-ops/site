@@ -38,7 +38,10 @@ function google_reports_json_write(string $path, array $value): void {
     try {
         if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
         if (fwrite($handle, $json) !== strlen($json) || !fflush($handle)) throw new RuntimeException('ذخیره فایل کامل نشد.');
-    } finally { fclose($handle); }
+    } catch (Throwable $e) {
+        fclose($handle); @unlink($tmp); throw $e;
+    }
+    fclose($handle);
     if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ذخیره اتمیک فایل ناموفق بود.'); }
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
 }
@@ -181,7 +184,7 @@ function google_reports_sync_deliveries(): array {
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
         $path='.kaveh/deliveries/google_reports/'.$name;
         $delivery=google_reports_github_read($path);
-        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$delivery['request_id'])||!is_array($delivery['analysis']??null)){ $ignored[]=$name;continue; }
+        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$delivery['request_id'])||$delivery['request_id'].'.json'!==$name||!is_array($delivery['analysis']??null)){ $ignored[]=$name;continue; }
         $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
         if(!is_file($requestPath)){$ignored[]=$name;continue;}
         $local=google_reports_json_read($requestPath);
