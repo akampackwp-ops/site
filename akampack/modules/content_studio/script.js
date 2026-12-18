@@ -16,4 +16,27 @@
    hint.textContent=file.name;
   });
  });
+ document.addEventListener('input',(event)=>{
+  if(!(event.target instanceof HTMLInputElement)||!event.target.matches('[data-cs-search]'))return;
+  filterArticles();
+ });
+ document.addEventListener('change',(event)=>{
+  if(!(event.target instanceof HTMLSelectElement)||!event.target.matches('[data-cs-filter]'))return;
+  filterArticles();
+ });
+ function filterArticles(){
+  const search=document.querySelector('[data-cs-search]');
+  const filter=document.querySelector('[data-cs-filter]');
+  const query=(search?.value||'').trim().toLocaleLowerCase();
+  const mode=filter?.value||'all';
+  document.querySelectorAll('.cs-article').forEach((card)=>{
+   const text=(card.textContent||'').toLocaleLowerCase();
+   const rating=card.dataset.rating||'unrated';
+   const archived=card.dataset.archived==='1';
+   const matchText=!query||text.includes(query);
+   const matchMode=mode==='all'||(mode==='archived'?archived:(!archived&&rating===mode));
+   card.hidden=!(matchText&&matchMode);
+  });
+ }
+
 })();
