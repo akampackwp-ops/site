@@ -50,9 +50,7 @@ $values = [
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
-$publishedAtLocal = $item['content_type'] === 'article'
-    ? cms_content_admin_tehran_datetime_input($item['published_at'] ?? null)
-    : '';
+$publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
@@ -85,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $sourceText = $_POST['source_json'];
     }
-    if ($item['content_type'] === 'article') {
+    if ($item['content_type'] === 'article' || $item['content_type'] === 'page') {
         $postedPublicationDate = $_POST['published_at'] ?? null;
         if (!is_string($postedPublicationDate)) {
             $error = 'تاریخ و ساعت انتشار معتبر نیست.';
@@ -156,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
-<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><?php if ($item['content_type'] === 'article'): ?><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><?php endif; ?><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
+<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><?php if ($item['content_type'] === 'article'): ?><?php if ($item['content_type'] === 'page'): ?><input type="hidden" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>"><div class="page-date-control" data-jalali-picker data-value="<?= cms_escape($publishedAtLocal) ?>"><button class="page-date-trigger" type="button" data-calendar-open aria-haspopup="dialog" aria-expanded="false">ویرایش تاریخ</button><span class="page-date-current" data-current-date><?= cms_escape($publishedAtLocal) ?></span><div class="jalali-calendar" data-calendar hidden role="dialog" aria-modal="false" aria-label="ویرایش تاریخ و ساعت انتشار"><div class="calendar-current"><span>تاریخ و ساعت فعلی برگه</span><strong data-calendar-current><?= cms_escape($publishedAtLocal) ?></strong></div><div class="calendar-heading"><button type="button" data-month-prev aria-label="ماه قبل">‹</button><strong data-month-label></strong><button type="button" data-month-next aria-label="ماه بعد">›</button></div><div class="calendar-weekdays" aria-hidden="true"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="calendar-days" data-calendar-days></div><label class="calendar-time">ساعت انتشار<input type="time" data-calendar-time value="12:00" dir="ltr"></label><div class="calendar-actions"><button type="button" data-calendar-cancel>انصراف</button><button type="button" data-calendar-apply>ثبت تاریخ</button></div></div></div><?php else: ?><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><?php endif; ?><?php endif; ?><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
 <div class="form-grid page-fields">
 <label class="field"><?= $item['content_type'] === 'page' ? 'عنوان برگه' : 'عنوان مقاله' ?><input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
 <label class="field">نشانی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
@@ -176,6 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 </section>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/jalali-picker.js?v=1') ?>" defer></script>
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=remove-inline-image-cursor-1') ?>" defer></script>
 
 </form>
