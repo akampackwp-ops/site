@@ -57,7 +57,7 @@ function content_studio_topic_signature(array $article):array {
     $tokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$topic)?:[],static fn($v)=>(function_exists('mb_strlen')?mb_strlen($v,'UTF-8'):strlen($v))>1)));
     sort($tokens);
     $full=trim(implode(' ',$headings).' '.implode(' ',$bodies));
-    return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'tokens'=>$tokens,'content_hash'=>hash('sha256',$full)];
+    return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'tokens'=>$tokens,'content_hash'=>$full!==''?hash('sha256',$full):''];
 }
 function content_studio_topic_index_read():array {
     $path=content_studio_topic_index_path();
