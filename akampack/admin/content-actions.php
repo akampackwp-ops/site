@@ -41,7 +41,8 @@ $bulkAction = $_POST['bulk_action'] ?? null;
 $selectedIds = $_POST['selected_ids'] ?? [];
 $hashes = $_POST['source_hash'] ?? [];
 if (!is_string($type) || !cms_content_json_type_is_valid($type)
-    || !is_array($hashes)) {
+    || !is_array($hashes) || count($hashes) > 100
+    || !is_array($selectedIds) || !array_is_list($selectedIds)) {
     http_response_code(400);
     exit('اطلاعات عملیات محتوا معتبر نیست.');
 }
@@ -66,10 +67,19 @@ foreach ($ids as $id) {
         exit('شناسه یکی از موارد انتخاب‌شده معتبر نیست.');
     }
     $uniqueIds[$id] = true;
-    if (!isset($hashes[$id]) || !is_string($hashes[$id])
-        || preg_match('/\\A[a-f0-9]{64}\\z/D', $hashes[$id]) !== 1) {
+}
+foreach ($hashes as $hashId => $hashValue) {
+    if (!is_string($hashId) || !cms_content_json_id_is_valid($hashId)
+        || !is_string($hashValue)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $hashValue) !== 1) {
         http_response_code(400);
-        exit('نسخه یکی از موارد انتخاب‌شده معتبر نیست.');
+        exit('نسخه یکی از موارد فهرست معتبر نیست.');
+    }
+}
+foreach (array_keys($uniqueIds) as $id) {
+    if (!array_key_exists($id, $hashes)) {
+        http_response_code(400);
+        exit('نسخه یکی از موارد انتخاب‌شده موجود نیست.');
     }
 }
 
