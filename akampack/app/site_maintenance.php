@@ -55,7 +55,14 @@ function cms_maintenance_write_database_dump(PDO $pdo, string $path): void
             $offset += $written;
         }
     };
+    $snapshotStarted = false;
     try {
+        if ($pdo->inTransaction()) {
+            throw new RuntimeException('Database backup requires an idle connection.');
+        }
+        $pdo->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+        $pdo->exec('START TRANSACTION WITH CONSISTENT SNAPSHOT');
+        $snapshotStarted = true;
         $write($handle, "-- Complete CMS database backup\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
         $tables = $pdo->query('SHOW FULL TABLES WHERE Table_type = \'BASE TABLE\'')->fetchAll(PDO::FETCH_NUM);
         foreach ($tables as $tableRow) {
@@ -94,10 +101,15 @@ function cms_maintenance_write_database_dump(PDO $pdo, string $path): void
             $statement->closeCursor();
         }
         $write($handle, "SET FOREIGN_KEY_CHECKS=1;\n");
+        $pdo->commit();
+        $snapshotStarted = false;
         if (!fflush($handle) || (function_exists('fsync') && !fsync($handle))) {
             throw new RuntimeException('Database dump could not be synchronized.');
         }
     } catch (Throwable $exception) {
+        if ($snapshotStarted && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         fclose($handle);
         @unlink($path);
         throw $exception;
