@@ -299,8 +299,11 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
     $imageKey=$type==='website'?'website_image':'social_image';
     if(!is_array($article['state'][$imageKey]??null))throw new InvalidArgumentException('ابتدا تصویر مربوط به این صف را بارگذاری کنید.');
     if($type==='website'&&!is_array($article['state']['cms_draft']??null))throw new InvalidArgumentException('ابتدا پیش‌نویس مقاله را در CMS بسازید.');
+    if($type==='website'&&($article['state']['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('مقاله منتشرشده دوباره وارد صف انتشار نمی‌شود.');
     $queueName=str_replace('.json','',$file).'-'.$type.'.json';
     $queue=content_studio_storage_root().'/queue/'.$queueName;
+    if(is_link($queue))throw new RuntimeException('فایل صف معتبر نیست.');
+    if(is_file($queue)){$existingQueue=content_studio_json_read($queue);if(($existingQueue['status']??'')!=='queued')throw new InvalidArgumentException('این صف قبلاً پردازش شده است؛ برای جلوگیری از انتشار تکراری، آن را دوباره زمان‌بندی نکنید.');}
     $channels=$type==='social'?content_studio_social_enabled_channels():[];
     content_studio_json_write($queue,['schema_version'=>1,'queue_type'=>$type,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'timezone'=>$zone->getName(),'status'=>'queued','channels'=>$channels,'social_content'=>$type==='social'?($article['social']??[]):[],'image'=>$article['state'][$imageKey],'cms_draft'=>$article['state']['cms_draft']??null,'updated_at'=>gmdate(DATE_ATOM)]);
     $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
