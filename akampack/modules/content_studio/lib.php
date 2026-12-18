@@ -141,17 +141,34 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
-    $order=content_studio_github_file_read('.kaveh/orders/content-studio-'.$orderId.'.json')['data'];
+    $orderPath='.kaveh/orders/content-studio-'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
     if(($order['module']??null)!=='content_studio'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
+    $index=content_studio_topic_index_read();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
     foreach($delivery['articles']as$i=>$a){
         if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??''))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
-        $targets=$a['translation_targets']??$defaultTargets;if(!is_array($targets)||!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('زبان‌های ترجمه مقاله معتبر نیستند.');foreach($targets as$locale)if(!is_string($locale)||preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)!==1)throw new InvalidArgumentException('کد یکی از زبان‌های ترجمه معتبر نیست.');$a['translation_targets']=$targets;
-        $a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'website_schedule_at'=>'','social_schedule_at'=>''];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
-        $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$path=content_studio_storage_root().'/articles/'.$name;
-        if(!file_exists($path))content_studio_json_write($path,$a);
+        $targets=$a['translation_targets']??$defaultTargets;if(!is_array($targets)||!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('زبان‌های ترجمه مقاله معتبر نیستند.');foreach($targets as$locale)if(!is_string($locale)||preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)!==1)throw new InvalidArgumentException('کد یکی از زبان‌های ترجمه معتبر نیست.');
+        $sig=content_studio_topic_signature($a);$sig['order_id']=$orderId;$sig['article_number']=$i+1;
+        foreach(array_merge($known,$incoming)as$old){
+            if(($old['order_id']??'')===$orderId)continue;
+            $match=content_studio_topic_match($sig,$old);
+            if($match!==null){
+                $report=['article_number'=>$i+1,'title'=>$a['title'],'matched_title'=>(string)($old['title']??''),'matched_order_id'=>(string)($old['order_id']??''),'matched_file'=>(string)($old['article_file']??''),'match_type'=>$match['kind'],'similarity'=>$match['score'],'checked_at'=>gmdate(DATE_ATOM)];
+                $order['status']='duplicate_rejected';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
+                content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate delivery '.$orderId,$orderEntry['sha']);
+                $deliveryPath='.kaveh/deliveries/content_studio/'.$orderId.'.json';
+                try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate delivery '.$orderId,$de['sha']);}catch(Throwable $e){}
+                throw new InvalidArgumentException('مقاله تکراری یا بسیار مشابه شناسایی شد؛ سفارش رد شد. عنوان مشابه: '.(string)($old['title']??'نامشخص').' ('.$match['kind'].').');
+            }
+        }
+        $a['translation_targets']=$targets;$a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'website_schedule_at'=>'','social_schedule_at'=>''];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
+        $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$a['_article_file']=$name;
+        $sig['article_file']=$name;$sig['indexed_at']=gmdate(DATE_ATOM);$incoming[]=$sig;$articles[]=$a;
     }
+    foreach($articles as$a){$path=content_studio_storage_root().'/articles/'.$a['_article_file'];unset($a['_article_file']);if(!file_exists($path))content_studio_json_write($path,$a);}
+    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values(array_merge($known,$incoming));
+    content_studio_json_write(content_studio_topic_index_path(),$index);content_studio_topic_index_publish($index);
 }
 function content_studio_sync():array {
     $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-'))continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
