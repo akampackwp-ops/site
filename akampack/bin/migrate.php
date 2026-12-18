@@ -97,10 +97,11 @@ try {
     $mediaVisibilityRemovalMigration = '014_remove_media_visibility';
     $userProfileNamesMigration = '015_add_user_profile_names';
     $menuFooterBuilderMigration = '016_menu_footer_builder';
+    $homepagePagesMigration = '017_site_homepage_pages';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
@@ -312,6 +313,35 @@ try {
                 }
                 if ($menuFooterBuilderState['status'] !== 'present') {
                     throw new RuntimeException('Migration 016 did not reach its complete verified schema; history was not recorded.');
+                }
+            }
+
+            } elseif ($migration['version'] === $homepagePagesMigration) {
+                $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
+                $statements = is_array($statements)
+                    ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                    : [];
+                $columns = ['homepage_page_id', 'blog_homepage_page_id'];
+                if (count($statements) !== 2) {
+                    throw new RuntimeException('Migration 017 does not contain its two reviewed ALTER statements.');
+                }
+                foreach ($columns as $index => $column) {
+                    $check = $pdo->prepare(
+                        "SELECT COUNT(*) FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+                           AND COLUMN_NAME = :column_name"
+                    );
+                    $check->execute(['column_name' => $column]);
+                    $exists = (int) $check->fetchColumn();
+                    if ($exists === 0) {
+                        $pdo->exec(trim($statements[$index]));
+                    } elseif ($exists !== 1) {
+                        throw new RuntimeException('Migration 017 found an ambiguous settings column.');
+                    }
+                    $check->execute(['column_name' => $column]);
+                    if ((int) $check->fetchColumn() !== 1) {
+                        throw new RuntimeException('Migration 017 column ' . $column . ' failed verification.');
+                    }
                 }
             }
 
