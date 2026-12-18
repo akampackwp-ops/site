@@ -23,3 +23,5 @@
 .maintenance-panel .danger-button{border-color:#9c3939;background:#9c3939}
 .result-error{color:#9c3939!important}
 @media(max-width:650px){.maintenance-page{padding:22px 14px 40px}.maintenance-panel{padding:17px}.backup-row{align-items:flex-start;flex-direction:column}}
+
+.maintenance-warning{padding:10px 12px;border:1px solid #e8c9a7;border-radius:7px;background:#fff8ef;color:#86551f!important}.maintenance-panel button:disabled{opacity:.5;cursor:not-allowed}
