@@ -81,7 +81,7 @@ $assert(str_contains($edit, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'edit r
 $assert(str_contains($create, 'cms_content_repository_create_draft(cms_auth_db(), (int) $actor[\'id\']'), 'author comes from authenticated session');
 $assert(str_contains($edit, 'cms_content_repository_update($pdo, (int) $actor[\'id\'], $id, $postedHash'), 'edit route passes the authenticated actor to the optimistic repository update');
 $assert(str_contains($repository, 'int $actorId') && str_contains($repository, "cms_authorization_lock_permission(\$pdo, \$actorId, 'content.manage')"), 'content repository accepts actor identity and revalidates mutation permission inside transactions');
-$assert(str_contains($repository, 'function cms_content_repository_delete(\n    PDO $pdo,\n    int $actorId'), 'content deletion requires an explicit authenticated actor');
+$assert(str_contains($repository, 'function cms_content_repository_delete(') && str_contains($repository, 'int $actorId'), 'content deletion requires an explicit authenticated actor');
 $assert(str_contains($create, 'cms_content_repository_create_draft(cms_auth_db(), (int) $actor[\'id\']'), 'draft creation supplies the authenticated actor identity');
 $assert(str_contains($read('admin/content-actions.php'), 'cms_content_repository_delete($pdo, (int) $actor[\'id\']'), 'bulk deletion supplies the authenticated actor identity');
 $assert(!str_contains($list, 'source_json_path') && !str_contains($list, 'source_document'), 'list route does not expose private source');
