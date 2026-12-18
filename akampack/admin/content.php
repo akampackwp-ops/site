@@ -81,6 +81,9 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <form class="content-bulk-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-actions.php') ?>" data-content-list-form>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
+<input type="hidden" name="return_q" value="<?= cms_escape($search) ?>">
+<input type="hidden" name="return_status" value="<?= cms_escape($status) ?>">
+<input type="hidden" name="return_page" value="<?= (int) $page ?>">
 <div class="content-bulk-toolbar">
 <label class="content-bulk-select">عملیات گروهی
 <select name="bulk_action">
