@@ -112,8 +112,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     continue;
                 }
                 try {
-                    cms_media_repository_create($pdo, (int) $actor['id'], $upload, '');
+                    $createdMedia = cms_media_repository_create($pdo, (int) $actor['id'], $upload, '');
                     $uploadedCount++;
+                    cms_security_audit_log(
+                        'media_upload_success',
+                        (string) $actor['username'],
+                        filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                        'media:' . (string) $createdMedia['public_id']
+                    );
                 } catch (Throwable $uploadException) {
                     $failedCount++;
                     $firstUploadError = $firstUploadError ?: $uploadException->getMessage();
@@ -124,7 +130,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($uploadedCount === 0) {
                 throw new InvalidArgumentException($firstUploadError !== '' ? $firstUploadError : 'هیچ فایلی به سرور نرسیده است؛ دوباره فایل را انتخاب کنید.');
             }
-            cms_security_audit_log('media_upload_success', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=' . $uploadedCount . '&failed=' . $failedCount, true, 303);
             exit;
         }
