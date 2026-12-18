@@ -76,6 +76,28 @@
     },
     "editorial_policy": {
       "type": "object"
+    },
+    "social_platforms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "instagram",
+          "telegram",
+          "eitaa",
+          "bale",
+          "rubika"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "social_policy": {
+      "type": "object",
+      "properties": {
+        "instruction": {
+          "type": "string"
+        }
+      }
     }
   }
 }
