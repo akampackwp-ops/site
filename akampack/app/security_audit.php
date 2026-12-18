@@ -107,7 +107,7 @@ function cms_security_audit_close_handle($handle): bool
  * Append a privacy-preserving security event to private monthly JSONL logs.
  * Audit failures must never expose details to visitors or break authentication.
  */
-function cms_security_audit_log(string $event, ?string $username = null, ?string $ip = null): bool
+function cms_security_audit_log(string $event, ?string $username = null, ?string $ip = null, ?string $subjectUsername = null): bool
 {
     $allowedEvents = [
         'login_success',
@@ -167,7 +167,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
 
     // Bound caller-controlled values before normalization and HMAC work.
     if (($username !== null && strlen($username) > 256)
-        || ($ip !== null && strlen($ip) > 45)) {
+        || ($ip !== null && strlen($ip) > 45)
+        || ($subjectUsername !== null && strlen($subjectUsername) > 256)) {
         return false;
     }
 
@@ -247,6 +248,9 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
             'event' => $event,
             'user_ref' => $username !== null && $username !== ''
                 ? cms_rate_limit_key('audit-user', strtolower(trim($username)))
+                : null,
+            'subject_ref' => $subjectUsername !== null && $subjectUsername !== ''
+                ? cms_rate_limit_key('audit-subject', strtolower(trim($subjectUsername)))
                 : null,
             'ip_ref' => $ip !== null && filter_var($ip, FILTER_VALIDATE_IP)
                 ? cms_rate_limit_key('audit-ip', $ip)
