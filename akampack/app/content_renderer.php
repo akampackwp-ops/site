@@ -114,7 +114,10 @@ function cms_content_render_sanitize_html(string $source): string
                                     && !preg_match('/[\x00-\x20\x7f]/', $value)
                                     && !str_starts_with($value, '//')
                                     && !preg_match('/\A[a-z][a-z0-9+.-]*:/i', $value);
-                                $safeHttps = preg_match('~\Ahttps://~i', $value) === 1;
+                                // Reuse the strict URL validator for HTTPS values: a scheme-only check
+                                // would also accept credential-bearing or malformed authority components.
+                                $safeHttps = cms_content_render_image_url_is_valid($value)
+                                    && preg_match('~\Ahttps://~i', $value) === 1;
                                 $safeFragment = $name === 'href' && preg_match('/\A#[A-Za-z0-9_.:-]+\z/', $value) === 1;
                                 $safeMail = $name === 'href' && preg_match('/\A(?:mailto|tel):[^\s]+\z/i', $value) === 1;
                                 $keep = $safePath || $safeHttps || $safeFragment || $safeMail;
