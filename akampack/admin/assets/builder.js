@@ -10,6 +10,22 @@ const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of
 let data={},selected=-1,draggedSectionIndex=-1,importedStyles='';
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const collectHeadStyles=doc=>Array.from(doc.head.querySelectorAll('link[rel="stylesheet"][href],style')).map(node=>node.outerHTML).join('\n');
+const previewMarkup=raw=>{
+ const parsed=new DOMParser().parseFromString('<!doctype html><html><head></head><body>'+raw+'</body></html>','text/html');
+ parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove());
+ parsed.querySelectorAll('link').forEach(node=>{
+  const href=node.getAttribute('href')||'';
+  try{const url=new URL(href,window.location.href);if(node.rel.toLowerCase()!=='stylesheet'||url.origin!==window.location.origin||url.username||url.password||url.search||url.hash)node.remove();else node.setAttribute('href',url.pathname);}catch(_){node.remove();}
+ });
+ parsed.querySelectorAll('*').forEach(node=>{
+  Array.from(node.attributes).forEach(attribute=>{
+   const name=attribute.name.toLowerCase(),value=attribute.value.trim();
+   if(name.startsWith('on')||['srcdoc','action','formaction','target','ping','autofocus'].includes(name)||/^javascript:/i.test(value)||/^data:/i.test(value)&&!['src'].includes(name))node.removeAttribute(attribute.name);
+  });
+ });
+ return parsed.body.innerHTML;
+};
+const previewPolicy="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src 'self' https: data:; media-src 'self' https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'self'\">";
 const parsePageSections=raw=>{
  if(typeof raw!=='string'||utf8Bytes(raw)>maxSourceBytes)throw new Error('حجم HTML از پنج مگابایت بیشتر است.');
  const parsed=new DOMParser().parseFromString(raw,'text/html');
@@ -448,7 +464,7 @@ const render=()=>{
    const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
    const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
    const head='<base href="'+base+'"><style>html,body{margin:0!important;padding:0!important;overflow:hidden!important}body{min-height:0!important;cursor:text!important}h1,h2,h3,h4,h5,h6,p,li,span,strong,em,small,blockquote,figcaption,label{cursor:text!important}a,button,[role="button"],img,svg[viewBox="0 0 24 24"],[data-builder-image-target]{cursor:pointer!important}video.cms-video-media{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}.cms-video-background,.cms-section-media-background{position:relative;isolation:isolate}.cms-video-background__media,.cms-section-media-background>.cms-section-background__media{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;pointer-events:none!important}.cms-section-media-background>.hero-media{z-index:-2!important}.cms-section-media-background>:not(.cms-section-background__media){position:relative;z-index:1}</style><link rel="stylesheet" href="'+assetBase+'style.css?v=background-picker-2"><link rel="stylesheet" href="'+assetBase+'rtl.css?v=1">'+importedStyles;
-   frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';
+   frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+previewPolicy+head+'</head><body>'+previewMarkup(section.html)+'</body></html>';
    frame.addEventListener('load',()=>{
     try{
      const doc=frame.contentDocument;if(!doc)return;
@@ -511,7 +527,7 @@ const render=()=>{
      },true);
     }catch(_){status.textContent='ویرایش دیداری این سکشن در دسترس نیست؛ از حالت کد استفاده کن.';}
    });
-   const details=el('details','builder-html-edit'),summary=el('summary','','کد'),code=el('textarea','builder-html-code');summary.title='ویرایش کد این سکشن';summary.setAttribute('aria-label','ویرایش کد این سکشن');code.value=section.html;code.spellcheck=false;let codePreviewTimer=0;const refreshCodePreview=()=>{if(codePreviewTimer){clearTimeout(codePreviewTimer);codePreviewTimer=0;}if(frame.isConnected)frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';};code.addEventListener('input',()=>{if(utf8Bytes(code.value)>1048576){status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return;}section.html=code.value;scheduleSync();if(codePreviewTimer)clearTimeout(codePreviewTimer);codePreviewTimer=setTimeout(refreshCodePreview,320);});code.addEventListener('blur',refreshCodePreview);details.append(summary,code);tools.append(details);card.append(frame);
+   const details=el('details','builder-html-edit'),summary=el('summary','','کد'),code=el('textarea','builder-html-code');summary.title='ویرایش کد این سکشن';summary.setAttribute('aria-label','ویرایش کد این سکشن');code.value=section.html;code.spellcheck=false;let codePreviewTimer=0;const refreshCodePreview=()=>{if(codePreviewTimer){clearTimeout(codePreviewTimer);codePreviewTimer=0;}if(frame.isConnected)frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+previewPolicy+head+'</head><body>'+previewMarkup(section.html)+'</body></html>';};code.addEventListener('input',()=>{if(utf8Bytes(code.value)>1048576){status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return;}section.html=code.value;scheduleSync();if(codePreviewTimer)clearTimeout(codePreviewTimer);codePreviewTimer=setTimeout(refreshCodePreview,320);});code.addEventListener('blur',refreshCodePreview);details.append(summary,code);tools.append(details);card.append(frame);
   }else{
    const body=el('div','builder-section-body'),heading=el(section.heading&&!hasPrimaryHeading?'h1':'h2','builder-heading',section.heading||'');if(section.heading)hasPrimaryHeading=true;heading.contentEditable='true';heading.style.cursor='text';heading.addEventListener('input',()=>{section.heading=heading.textContent||'';scheduleSync();});
    const copy=el('p','builder-copy',section.body||'');copy.contentEditable='true';copy.style.cursor='text';copy.addEventListener('input',()=>{section.body=copy.textContent||'';scheduleSync();});body.append(heading,copy);
