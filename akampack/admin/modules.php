@@ -38,7 +38,11 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
             exit('ماژول فعال نیست.');
         }
         $moduleDirectory = cms_module_root() . DIRECTORY_SEPARATOR . $moduleSlug;
-        if (isset($_GET['module_asset']) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {\n            http_response_code(405);\n            header('Allow: GET');\n            exit;\n        }\n        $entryName = isset($_GET['module_asset']) ? 'asset.php' : 'admin.php';
+        if (isset($_GET['module_asset']) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+            http_response_code(405);
+            header('Allow: GET');
+            exit;
+        }\n        $entryName = isset($_GET['module_asset']) ? 'asset.php' : 'admin.php';
         $entryPath = $moduleDirectory . DIRECTORY_SEPARATOR . $entryName;
         if (is_link($moduleDirectory) || is_link($entryPath) || !is_file($entryPath)
             || realpath(dirname($entryPath)) !== realpath($moduleDirectory)) {
