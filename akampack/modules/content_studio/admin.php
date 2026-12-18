@@ -41,7 +41,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $file=$_POST['article_file']??'';$when=$_POST['schedule_at']??'';if(!is_string($file)||!is_string($when))throw new InvalidArgumentException('اطلاعات زمان‌بندی معتبر نیست.');
    $article=content_studio_json_read(content_studio_article_path($file));$type=$_POST['queue_type']??'social';if(!is_string($type))throw new InvalidArgumentException('نوع صف معتبر نیست.');content_studio_schedule_save($article,$file,$when,$type);$notice='محتوا در صف JSON زمان‌بندی ثبت شد.';
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
- }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||$e instanceof RuntimeException?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
+ }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
 $config=content_studio_config();$orders=[];$articles=[];$queue=[];
 try{
