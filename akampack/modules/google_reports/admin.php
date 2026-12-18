@@ -36,7 +36,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $query=http_build_query(['client_id'=>$c['oauth_client_id'],'redirect_uri'=>$c['redirect_uri'],'response_type'=>'code','scope'=>'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly','access_type'=>'offline','prompt'=>'consent','include_granted_scopes'=>'true','state'=>$state,'code_challenge'=>$challenge,'code_challenge_method'=>'S256'],'','&',PHP_QUERY_RFC3986);
             header('Location: https://accounts.google.com/o/oauth2/v2/auth?'.$query);exit;
         }elseif($action==='disconnect_google'){
-            $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','ga4_properties','gsc_sites','properties_checked_at','selected_ga4_property','selected_gsc_site'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='اتصال گوگل از این ماژول پاک شد.';
+            $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','ga4_properties','gsc_sites','properties_checked_at','selected_ga4_property','selected_gsc_site'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='refresh_properties'){
             $result=google_reports_refresh_properties();$notice='فهرست‌ها دریافت شد: '.count($result['ga4']).' Property آنالیتیکس و '.count($result['gsc']).' Property سرچ کنسول.';
         }elseif($action==='save_selection'){
@@ -55,7 +55,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     }catch(Throwable $e){error_log('Google Reports action failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||$e instanceof RuntimeException?$e->getMessage():'عملیات انجام نشد؛ گزارش خطای سرور را بررسی کنید.';}
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();
-$connected=!empty($c['access_token']['value'])||!empty($c['refresh_token']['value']);
+$connected=!empty($c['refresh_token']['value']);
 $redirectDefault=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_callback=1';
 $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&module_asset=';
 ?><!doctype html>
@@ -74,7 +74,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="gr-help">نشانی بازگشت باید دقیقاً در تنظیمات OAuth پروژه Google Cloud ثبت شود: <code dir="ltr"><?=cms_escape($redirectDefault)?></code></div>
 <div class="gr-actions"><button class="primary" type="submit">ذخیره تنظیمات گوگل</button></div></form>
 <div class="gr-actions"><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="connect_google"><button type="submit" <?=!$connected&&(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||($c['redirect_uri']??'')==='')?'disabled':''?>><?= $connected?'اتصال دوباره / تمدید مجوز':'اتصال حساب گوگل' ?></button></form>
-<?php if($connected):?><form method="post" onsubmit="return confirm('اتصال گوگل این ماژول پاک شود؟')"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="disconnect_google"><button class="danger" type="submit">قطع اتصال</button></form><?php endif;?></div></article>
+<?php if($connected):?><form method="post" onsubmit="return confirm('اتصال گوگل این ماژول پاک شود؟')"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="disconnect_google"><button class="danger" type="submit">پاک‌کردن اتصال محلی</button></form><?php endif;?></div></article>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">02</span><h2>اتصال GitHub</h2></div></div><p class="gr-muted">برای تبادل بسته‌های تحلیل با ChatGPT؛ مستقل از تنظیمات ماژول مقالات.</p>
 <form method="post" class="gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings"><label>مخزن GitHub<input name="repository" value="<?=cms_escape((string)($c['repository']??''))?>" placeholder="owner/repository" dir="ltr"></label><label>شاخه<input name="branch" value="<?=cms_escape((string)($c['branch']??'main'))?>" dir="ltr"></label><label>توکن دسترسی<input name="github_token" type="password" autocomplete="new-password" placeholder="<?=!empty($c['github_token'])?'برای حفظ مقدار فعلی خالی بگذارید':'GitHub token'?>"></label><div class="gr-actions"><button type="submit">ذخیره اتصال GitHub</button></div></form><div class="gr-help">مسیر سفارش‌ها: <code>.kaveh/orders/google_reports/</code><br>مسیر تحویل تحلیل: <code>.kaveh/deliveries/google_reports/</code></div></article>
 <article class="gr-card gr-wide"><div class="gr-card-title"><div><span class="gr-step">03</span><h2>انتخاب منابع آماری</h2></div></div>
