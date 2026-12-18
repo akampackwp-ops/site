@@ -284,3 +284,6 @@
 
 
 - شمارنده نهایی فعلی آزمون مخزن محتوا **۹۸ assertion** است؛ آخرین مورد، رد author ID نامعتبر در ساخت پیش‌نویس را نیز پوشش می‌دهد. commit آزمون: 53f7f07...؛ blob: 61d3bc2... . اجرای PHP 8.5/pdo_sqlite همچنان باز است.
+
+
+- مرز dependency اصلاح شد: content_repository.php دیگر authorization.php را خودکار بارگذاری نمی‌کند؛ پنج عملیات تغییردهنده در صورت نبود helper مجوز، fail closed می‌شوند و routeهای مدیریتی مسئول بارگذاری authorization هستند. آزمون منبعی این قرارداد را کنترل می‌کند. commit کد d7f05cf... و آزمون 32e9b0a...؛ شمارنده ۹۸ assertion.
