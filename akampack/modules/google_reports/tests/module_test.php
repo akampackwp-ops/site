@@ -26,8 +26,12 @@ try{
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'0','start_date'=>$start,'timezone'=>'UTC']),'zero-day interval rejected');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','start_date'=>'2026-99-99','timezone'=>'UTC']),'invalid start date rejected');
     google_reports_config_save(['repository'=>'owner/repository','branch'=>'main','github_token'=>str_repeat('x',32)]);
+    $assert((google_reports_config()['github_token']??'')===str_repeat('x',32),'GitHub token decrypts for module use');
+    $storedConfig=google_reports_json_read(google_reports_config_path());
+    $assert(is_array($storedConfig['github_token']??null)&&($storedConfig['github_token']['algorithm']??'')==='aes-256-gcm','GitHub token is encrypted at rest');
     $throws(static fn()=>google_reports_github_request('GET','.kaveh/orders/google_reports/../escape.json'),'GitHub path traversal rejected before network request');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
+    $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
     $disabled=google_reports_schedule_save(['enabled'=>'','interval_days'=>'14','start_date'=>$start,'timezone'=>'Europe/Berlin']);
     $assert(google_reports_next_due($disabled)===false,'disabled schedule never becomes due');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
