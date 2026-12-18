@@ -24,3 +24,11 @@ button{padding:8px 12px;border:1px solid #d5dfe4;border-radius:8px;background:#f
 .role-option input{width:auto;margin:0;accent-color:#234b60}
 
 .role-heading{margin:18px 0 0;font-size:13px}
+
+.user-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:22px 0;padding:20px;border:1px solid #e5ecef;border-radius:12px;background:#fbfcfd}
+.user-profile-form h3,.user-profile-form .hint,.user-profile-form button{grid-column:1/-1}
+.user-profile-form h3{margin:12px 0 0;color:#294653;font-size:14px}
+.user-profile-form label{margin:8px 0;color:#526872}
+.user-profile-form input{margin-top:7px;background:#fff}
+.user-profile-form button{margin-top:12px}
+@media(max-width:650px){.user-profile-form{grid-template-columns:1fr;padding:15px}}
