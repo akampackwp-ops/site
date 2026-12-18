@@ -22,13 +22,26 @@ function cms_system_status(PDO $pdo): array
         $factor = match (strtoupper($m[2])) { 'K' => 1024, 'M' => 1048576, 'G' => 1073741824, default => 1 };
         return (int) $m[1] * $factor;
     };
-    foreach (['upload_max_filesize' => 'حداکثر حجم آپلود', 'post_max_size' => 'حداکثر حجم درخواست', 'memory_limit' => 'حافظه PHP'] as $key => $label) {
+    foreach ([
+        'upload_max_filesize' => ['حداکثر حجم آپلود', 8388608],
+        'post_max_size' => ['حداکثر حجم درخواست', 8388608],
+        'memory_limit' => ['حافظه PHP', 134217728],
+    ] as $key => [$label, $minimum]) {
         $raw = (string) ini_get($key);
         $bytes = $toBytes($raw);
-        $add($label, $raw !== '' ? $raw : 'نامشخص', $bytes === null || $bytes >= 33554432 ? 'ok' : 'warning', 'مقدار پیکربندی PHP');
+        $state = $bytes === null ? ($raw === '-1' ? 'ok' : 'warning') : ($bytes >= $minimum ? 'ok' : 'warning');
+        $add($label, $raw !== '' ? $raw : 'نامشخص', $state, 'محدودیت مؤثر بر پردازش و بارگذاری سایت');
     }
     $execution = (int) ini_get('max_execution_time');
     $add('زمان اجرای PHP', $execution === 0 ? 'بدون محدودیت' : $execution . ' ثانیه', ($execution === 0 || $execution >= 30) ? 'ok' : 'warning');
+    $inputVars = (int) ini_get('max_input_vars');
+    $add('حداکثر متغیرهای فرم', (string) $inputVars, $inputVars >= 1000 ? 'ok' : 'warning', 'مقدار پایین ممکن است ذخیره فرم‌های بزرگ را ناقص کند.');
+    $fileUploads = (int) ini_get('max_file_uploads');
+    $add('تعداد فایل در هر بارگذاری', (string) $fileUploads, $fileUploads >= 10 ? 'ok' : 'warning');
+    $applicationRoot = dirname(__DIR__);
+    $codeWritable = is_writable($applicationRoot);
+    $add('دسترسی نوشتن به کد سامانه', $codeWritable ? 'قابل نوشتن' : 'فقط خواندنی', $codeWritable ? 'warning' : 'ok',
+        $codeWritable ? 'PHP می‌تواند فایل‌های کد را تغییر دهد یا حذف کند؛ مجوز پوشه را محدود کنید.' : 'فایل‌های کد از دسترسی نوشتن PHP محافظت شده‌اند.');
     if (defined('CMS_PRIVATE_PATH')) {
         $writable = is_dir(CMS_PRIVATE_PATH) && is_writable(CMS_PRIVATE_PATH);
         $add('فضای خصوصی', $writable ? 'قابل نوشتن' : 'نیازمند بررسی', $writable ? 'ok' : 'error', 'ذخیره‌سازی خصوصی CMS');
