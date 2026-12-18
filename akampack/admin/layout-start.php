@@ -20,7 +20,6 @@ $adminNavigation = [
     ['key' => 'users', 'label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage', 'url' => '/admin/users.php'],
     ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
     ['key' => 'settings', 'label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage', 'url' => '/admin/settings.php'],
-    ['key' => 'maintenance', 'label' => 'نگهداری', 'icon' => 'database-cog', 'permission' => 'settings.manage', 'url' => '/admin/maintenance.php'],
     ['key' => 'modules', 'label' => 'ماژول‌ها', 'icon' => 'menu', 'permission' => 'settings.manage', 'url' => '/admin/modules.php'],
 ];
 ?>
