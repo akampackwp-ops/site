@@ -34,11 +34,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     form.addEventListener('submit',()=>{
       const button=form.querySelector('button[type="submit"],button:not([type])');
       if(!button||button.disabled)return;
-      // OAuth must navigate away to Google; do not disable its submitter during redirect.
-      if(form.querySelector('input[name="action"][value="connect_google"]')){
-        button.textContent='در حال انتقال به گوگل…';
-        return;
-      }
       button.dataset.originalText=button.textContent;
       button.textContent='در حال انجام…';
       button.disabled=true;
