@@ -88,11 +88,7 @@ $visibleModules = array_values(array_filter(
 <?php endif; ?>
 <?php endforeach; ?>
 </nav>
-<div class="sidebar-account">
-<span><?= cms_escape((string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username'])) ?></span>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/profile.php') ?>">پنل کاربری</a>
-</div>
-
+<div class="sidebar-note">ساخته شده توسط <a href="https://alikave.ir" target="_blank" rel="noopener noreferrer">علی کاوه</a></div>
 </aside>
 <div class="main">
 <main class="content">
@@ -100,35 +96,22 @@ $visibleModules = array_values(array_filter(
 <div>
 <p class="eyebrow">داشبورد</p>
 <h1>خوش آمدید، <?= cms_escape((string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username'])) ?></h1>
-<p class="subtitle">از این بخش می‌توانید قسمت‌های مختلف سامانه را مدیریت کنید.</p>
+<p class="subtitle">از این بخش می‌توانید اطلاعات حساب و وضعیت کلی سامانه را مشاهده کنید.</p>
 </div>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <button class="welcome-logout" type="submit">خروج از حساب</button>
 </form>
 </div>
-<section class="system-version" aria-label="نسخه سامانه"><span>نسخه سامانه</span><strong><?= cms_escape(CMS_VERSION) ?></strong><small>کانال انتشار: <?= cms_escape(CMS_UPDATE_CHANNEL) ?> · به‌روزرسانی یکپارچه در نقشه راه</small></section>
+<section class="system-version" aria-label="نسخه سامانه"><div class="version-current"><span>نسخه فعلی سامانه</span><strong><?= cms_escape(CMS_VERSION) ?></strong></div><div class="version-update is-current"><span class="version-indicator"></span><b>سامانه به‌روز است</b></div></section>
 <section class="system-status" aria-labelledby="system-status-title">
-<div class="system-status-head"><div><p class="eyebrow">پایش فنی</p><h2 id="system-status-title">وضعیت سیستم</h2><p>وضعیت نسخه‌ها، محدودیت‌های PHP، دیتابیس و فضای ذخیره‌سازی</p></div>
+<div class="system-status-head"><div><p class="eyebrow">پایش فنی</p><h2 id="system-status-title">وضعیت سیستم</h2><p>موارد فنی مهمی که می‌توانند روی عملکرد سایت و بارگذاری فایل‌ها اثر بگذارند.</p></div>
 <span class="system-state system-state-<?php echo cms_escape($systemStatus['state']); ?>"><i></i><?php echo $systemStatus['state'] === 'ok' ? 'همه‌چیز عادی است' : ($systemStatus['state'] === 'warning' ? 'نیازمند توجه' : 'نیازمند بررسی فوری'); ?></span></div>
 <div class="system-status-grid">
 <?php foreach ($systemStatus['items'] as $statusItem): ?>
 <div class="system-status-item"><span class="status-dot status-dot-<?php echo cms_escape($statusItem['state']); ?>"></span><div><strong><?php echo cms_escape($statusItem['label']); ?></strong><b><?php echo cms_escape($statusItem['value']); ?></b><?php if ($statusItem['detail'] !== ''): ?><small><?php echo cms_escape($statusItem['detail']); ?></small><?php endif; ?></div></div>
 <?php endforeach; ?>
 </div></section>
-<h2 class="section-title">بخش‌های مدیریت</h2>
-<?php if ($visibleModules === []): ?>
-<div class="empty">در حال حاضر مجوزی برای نمایش بخش‌های مدیریتی در حساب شما تعریف نشده است.</div>
-<?php else: ?>
-<div class="grid">
-<?php foreach ($visibleModules as $module): ?>
-<article class="card">
-<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'media.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'menus.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'settings.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'users.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
-<p><?= cms_escape($module['description']) ?></p>
-</article>
-<?php endforeach; ?>
-</div>
-<?php endif; ?>
 </main>
 </div>
 </div>
