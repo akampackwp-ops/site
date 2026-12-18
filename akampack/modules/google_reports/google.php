@@ -109,8 +109,13 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
         'landing_pages'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'landingPagePlusQueryString']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagementRate','bounceRate','keyEvents']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>50],
         'channels'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'sessionDefaultChannelGroup']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagementRate','keyEvents']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
         'sources'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'sessionSourceMedium']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagementRate']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
+        'cities'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'city']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','activeUsers','screenPageViews']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
+        'browsers'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'browser']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','activeUsers']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>20],
+        'operating_systems'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'operatingSystem']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','activeUsers']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>20],
+        'events'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'eventName']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['eventCount','keyEvents','totalUsers']),'orderBys'=>[['metric'=>['metricName'=>'eventCount'],'desc'=>true]],'limit'=>50],
     ];
-    $out=[];foreach($reports as $name=>$body){$out[$name]=google_reports_http($base,'POST',$body,$access);}
+    $limits=['summary'=>1,'summary_extra'=>1,'daily'=>90,'landing_pages'=>50,'channels'=>30,'sources'=>30,'cities'=>30,'browsers'=>20,'operating_systems'=>20,'events'=>50];
+    $out=[];foreach($reports as $name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$reported=(int)($response['rowCount']??count($rows));$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'reported_rows'=>$reported,'truncated'=>$reported>count($rows)];}
     return $out;
 }
 function google_reports_run_gsc(string $site,string $start,string $end,string $access): array {
@@ -123,13 +128,20 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         'queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['query'],'rowLimit'=>100],
         'devices'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['device'],'rowLimit'=>20],
         'countries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['country'],'rowLimit'=>30],
+        'search_appearance'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['searchAppearance'],'rowLimit'=>20],
+        'page_queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page','query'],'rowLimit'=>100],
     ];
-    $out=[];foreach($queries as $name=>$body)$out[$name]=google_reports_http($base,'POST',$body,$access);
+    $limits=['summary'=>1,'daily'=>90,'pages'=>50,'queries'=>100,'devices'=>20,'countries'=>30,'search_appearance'=>20,'page_queries'=>100];
+    $out=[];foreach($queries as$name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];}
     return $out;
 }
 function google_reports_collect_snapshot(string $trigger='manual'): array {
     $c=google_reports_config();$property=(string)($c['selected_ga4_property']??'');$site=(string)($c['selected_gsc_site']??'');
     if($property===''&&$site==='')throw new RuntimeException('ابتدا حداقل یک Property از گوگل انتخاب کنید.');
+    $gaAllowed=array_column(is_array($c['ga4_properties']??null)?$c['ga4_properties']:[],'property_id');
+    $gscAllowed=array_column(is_array($c['gsc_sites']??null)?$c['gsc_sites']:[],'site_url');
+    if($property!==''&&!in_array($property,$gaAllowed,true))throw new RuntimeException('Property انتخابی GA4 در فهرست مجاز حساب نیست؛ فهرست‌ها را تازه‌سازی کنید.');
+    if($site!==''&&!in_array($site,$gscAllowed,true))throw new RuntimeException('Property انتخابی Search Console در فهرست مجاز حساب نیست؛ فهرست‌ها را تازه‌سازی کنید.');
     $access=google_reports_access_token();$schedule=google_reports_schedule();$zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$end=new DateTimeImmutable('yesterday',$zone);$start=$end->modify('-59 days');
     $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>60,'timezone'=>$zone->getName()];
     $data=['ga4'=>['status'=>'not_selected'],'gsc'=>['status'=>'not_selected']];$errors=[];
