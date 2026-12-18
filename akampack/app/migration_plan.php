@@ -281,18 +281,28 @@ function cms_migration_settings_schema_state(PDO $pdo): string
         "SELECT COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'"
     )->fetchAll(PDO::FETCH_ASSOC);
-    if (!is_array($columns) || !in_array(count($columns), [count($expected), count($expected) + 1], true)) {
+    if (!is_array($columns) || count($columns) < count($expected)
+        || count($columns) > count($expected) + 2) {
         return 'inconsistent';
     }
-    if (count($columns) === count($expected) + 1) {
-        $expected['primary_menu_slug'] = 'varchar(64)';
-    }
+    // Later reviewed migrations 012 and 016 add these optional columns.
+    $laterColumns = [
+        'primary_menu_slug' => 'varchar(64)',
+        'footer_html' => 'mediumtext',
+    ];
     foreach ($columns as $column) {
         $name = $column['COLUMN_NAME'] ?? '';
+        $wanted = $expected[$name] ?? $laterColumns[$name] ?? null;
         $type = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
-        if (!isset($expected[$name]) || ($type !== $expected[$name]
-            && !($expected[$name] === 'tinyint unsigned' && $type === 'tinyint(3) unsigned')
-            && !($expected[$name] === 'bigint unsigned' && $type === 'bigint(20) unsigned'))) {
+        if ($wanted === null || ($type !== $wanted
+            && !($wanted === 'tinyint unsigned' && $type === 'tinyint(3) unsigned')
+            && !($wanted === 'bigint unsigned' && $type === 'bigint(20) unsigned'))) {
+            return 'inconsistent';
+        }
+    }
+    $actualNames = array_column($columns, 'COLUMN_NAME');
+    foreach ($expected as $name => $_type) {
+        if (!in_array($name, $actualNames, true)) {
             return 'inconsistent';
         }
     }
