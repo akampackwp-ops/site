@@ -141,6 +141,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $user = cms_require_login();
+$avatarName = (string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username']);
+$avatarInitial = preg_match('/^./us', $avatarName, $avatarMatch) === 1 ? $avatarMatch[0] : 'ک';
 if (isset($_GET['saved'])) {
     $success = 'اطلاعات حساب با موفقیت ذخیره شد.';
 }
@@ -157,7 +159,7 @@ if (isset($_GET['saved'])) {
 <?php $adminUser = $user; $activeSection = ''; $adminTitle = 'پنل کاربری'; require __DIR__ . '/layout-start.php'; ?>
 <main class="profile-page">
     <div class="profile-heading">
-        <span class="profile-mark"><?= cms_escape(mb_substr((string) ($user['first_name'] ?? $user['username']), 0, 1, 'UTF-8')) ?></span>
+        <span class="profile-mark"><?= cms_escape($avatarInitial) ?></span>
         <div><p>حساب شخصی</p><h1>پنل کاربری</h1><span>اطلاعات فردی و امنیت حساب خود را مدیریت کنید.</span></div>
     </div>
     <?php if ($error !== ''): ?><div class="profile-notice error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
