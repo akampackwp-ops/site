@@ -14,3 +14,9 @@
 .content-studio .cs-feedback-form{display:grid;gap:10px}
 .content-studio .cs-feedback-actions button{min-width:110px}
 @media(max-width:760px){.content-studio .cs-title-form{align-items:stretch;flex-direction:column}}
+
+.content-studio .cs-library-tools{display:flex;gap:12px;margin:0 0 16px}
+.content-studio .cs-library-tools input{flex:1}
+.content-studio .cs-library-tools select{max-width:220px}
+.content-studio .cs-article[hidden]{display:none}
+@media(max-width:760px){.content-studio .cs-library-tools{flex-direction:column}.content-studio .cs-library-tools select{max-width:none}}
