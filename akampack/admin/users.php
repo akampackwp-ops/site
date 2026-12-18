@@ -247,6 +247,7 @@ $users = $usersQuery->fetchAll();
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/users.css') ?>">
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'کاربران'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
 <h1>مدیریت کاربران</h1>
@@ -308,5 +309,6 @@ $users = $usersQuery->fetchAll();
 </section>
 </div>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
