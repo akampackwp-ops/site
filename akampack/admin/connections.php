@@ -84,7 +84,7 @@ try {
 <section>
 <div class="settings-section-head">
 <h2>GitHub</h2>
-<span class="status-pill <?= $status['connected'] ? 'is-on' : 'is-off' ?>"><?= $status['connected'] ? 'متصل' : 'متصل نیست' ?></span>
+<p class="hint">وضعیت اتصال: <strong><?= $status['connected'] ? 'متصل' : 'متصل نیست' ?></strong></p>
 </div>
 <?php if ($status['connected']): ?>
 <p>حساب متصل: <strong dir="ltr"><?= cms_escape((string) $status['account']) ?></strong></p>
