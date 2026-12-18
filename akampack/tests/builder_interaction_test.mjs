@@ -68,3 +68,8 @@ assert.ok(styles.includes('.builder-html-edit summary,.builder-background-toggle
 assert.ok(styles.includes('.builder-background-option{display:block;width:100%') && styles.includes('background-color:#edf2f5!important') && styles.includes('.builder-background-option.is-active{background-color:#294f63!important'), 'all background choices must have opaque backgrounds and a distinct active state');
 
 console.log('OK: visual section library, insertion points, HTML mode and metadata fields');
+
+assert.ok(source.includes("cursor:text!important") && source.includes("[data-builder-image-target]{cursor:pointer!important}"), 'HTML visual preview must show a text caret over editable copy and a hand over replaceable images/backgrounds');
+assert.ok(source.includes("element.setAttribute('data-builder-image-target','')") && source.includes("removeAttribute('data-builder-image-target')"), 'background-image hover targets must be marked for the pointer without persisting editor-only attributes');
+assert.ok(source.includes("heading.style.cursor='text'") && source.includes("copy.style.cursor='text'") && source.includes("choose.style.cursor='pointer'"), 'structured sections must show text and image cursor affordances');
+assert.ok(styles.includes('.builder-image-choose,.builder-image-choose img,.builder-image-placeholder{cursor:pointer!important}') && styles.includes('.builder-heading[contenteditable="true"],.builder-copy[contenteditable="true"]{cursor:text!important}'), 'builder controls must show a hand for images and a text caret for editable text');
