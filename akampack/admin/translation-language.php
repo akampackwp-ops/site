@@ -6,6 +6,23 @@ require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
 cms_require_permission('settings.manage');
+if ($_GET !== []) {
+    http_response_code(400);
+    exit('درخواست تنظیم زبان نباید پارامتر نشانی داشته باشد.');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $operation = $_POST['operation'] ?? 'save';
+    $allowedFields = match ($operation) {
+        'source-robots' => ['csrf', 'operation', 'robots'],
+        'toggle' => ['csrf', 'operation', 'locale', 'enabled', 'url_prefix', 'native_name', 'english_name', 'direction', 'robots'],
+        'save' => ['csrf', 'operation', 'locale', 'enabled', 'url_prefix', 'native_name', 'english_name', 'direction', 'robots'],
+        default => [],
+    };
+    if ($allowedFields === [] || array_diff(array_keys($_POST), $allowedFields) !== []) {
+        http_response_code(400);
+        exit('فیلدهای درخواست تنظیم زبان معتبر نیستند.');
+    }
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     http_response_code(405);
