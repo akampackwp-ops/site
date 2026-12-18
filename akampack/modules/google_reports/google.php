@@ -69,15 +69,13 @@ function google_reports_oauth_callback(string $code,string $state,int $currentUs
     google_reports_store_tokens($token);
     $stored=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
     if(empty($stored['refresh_token']['value']))throw new RuntimeException('گوگل مجوز ماندگار صادر نکرد؛ دسترسی برنامه را از حساب گوگل لغو و دوباره با اجازه کامل متصل کنید.');
-    try { google_reports_refresh_properties(); }
+    try { google_reports_configure_sources(); }
     catch(Throwable $e) {
-        error_log('Google Reports property discovery failed: '.get_class($e));
-        $raw=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
-        $raw['property_discovery_error']=$e->getMessage();
-        google_reports_json_write(google_reports_config_path(),$raw);
+        error_log('Google Reports source configuration failed: '.get_class($e));
+        throw new RuntimeException('حساب گوگل متصل شد، اما دسترسی هم‌زمان به Analytics و Search Console کامل نیست: '.$e->getMessage(),0,$e);
     }
 }
-function google_reports_refresh_properties(): void {
+function google_reports_configure_sources(): void {
     $access=google_reports_access_token();
     $path=google_reports_config_path();
     $config=google_reports_json_read($path,['schema'=>1]);
