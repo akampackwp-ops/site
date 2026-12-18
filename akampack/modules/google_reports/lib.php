@@ -139,6 +139,7 @@ function google_reports_github_request(string $method,string $path,array $payloa
     foreach(is_array($records)?$records:[] as $record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;$resolve[]='api.github.com:443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
     if(!$resolve)throw new RuntimeException('نشانی امن GitHub قابل تأیید نیست.');
     $ch=curl_init($url);$headers=['Authorization: Bearer '.$token,'Accept: application/vnd.github+json','X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Google-Reports'];
+    if($payload!==[])$headers[]='Content-Type: application/json';
     $opts=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_MAXFILESIZE=>GOOGLE_REPORTS_MAX_JSON_BYTES];
     if($payload!==[])$opts[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     curl_setopt_array($ch,$opts);$raw=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);curl_close($ch);
