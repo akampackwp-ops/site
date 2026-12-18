@@ -174,6 +174,10 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
     google_reports_json_write($local,['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sent','created_at'=>gmdate(DATE_ATOM)]);
     return ['request_id'=>$id,'file'=>$file,'path'=>'.kaveh/orders/google_reports/'.$file];
 }
+function google_reports_requests(): array {
+    $items=[];foreach(glob(google_reports_root().'/requests/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
+    usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
+}
 function google_reports_history(): array {
     $items=[];foreach(glob(google_reports_root().'/history/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
     usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
