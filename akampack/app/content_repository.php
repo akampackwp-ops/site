@@ -177,9 +177,7 @@ function cms_content_repository_list(
     }
     if ($search !== '') {
         // INSTR avoids treating user-supplied percent/underscore as LIKE wildcards.
-        $sql .= $type === 'article'
-            ? ' AND INSTR(title, :title_search) > 0'
-            : ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
+        $sql .= ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
     }
     $sql .= $status === 'published'
         ? ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
@@ -191,9 +189,7 @@ function cms_content_repository_list(
     }
     if ($search !== '') {
         $statement->bindValue(':title_search', $search, PDO::PARAM_STR);
-        if ($type !== 'article') {
-            $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
-        }
+        $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
     }
     $statement->bindValue(':row_limit', $limit, PDO::PARAM_INT);
     $statement->bindValue(':row_offset', $offset, PDO::PARAM_INT);
@@ -221,9 +217,7 @@ function cms_content_repository_count(
         $sql .= ' AND status = :status';
     }
     if ($search !== '') {
-        $sql .= $type === 'article'
-            ? ' AND INSTR(title, :title_search) > 0'
-            : ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
+        $sql .= ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
     }
     $statement = $pdo->prepare($sql);
     $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
@@ -232,9 +226,7 @@ function cms_content_repository_count(
     }
     if ($search !== '') {
         $statement->bindValue(':title_search', $search, PDO::PARAM_STR);
-        if ($type !== 'article') {
-            $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
-        }
+        $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
     }
     $statement->execute();
     return (int) $statement->fetchColumn();
