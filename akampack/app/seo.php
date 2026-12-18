@@ -236,10 +236,10 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings): string
          FROM content_items
          WHERE status = 'published'
          ORDER BY published_at DESC, id DESC
-         LIMIT 50001"
+         LIMIT 49999"
     );
     $contentRows = $statement->fetchAll(PDO::FETCH_ASSOC);
-    if (count($contentRows) > 50000) {
+    if (count($contentRows) > 49998) {
         throw new RuntimeException('تعداد URLها از سقف یک Sitemap بیشتر است و به Sitemap Index نیاز دارد.');
     }
     foreach ($contentRows as $row) {
@@ -270,7 +270,11 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings): string
         }
         $xml .= '</url>' . "\n";
     }
-    return $xml . '</urlset>' . "\n";
+    $xml .= '</urlset>' . "\n";
+    if (strlen($xml) > 52428800) {
+        throw new RuntimeException('حجم Sitemap از سقف استاندارد ۵۰ مگابایت بیشتر است.');
+    }
+    return $xml;
 }
 
 function cms_seo_robots_text(array $settings): string
