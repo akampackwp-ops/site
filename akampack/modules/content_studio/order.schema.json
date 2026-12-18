@@ -19,7 +19,8 @@
     "feedback_index_file",
     "editorial_policy",
     "social_platforms",
-    "social_policy"
+    "social_policy",
+    "content_inventory_file"
   ],
   "properties": {
     "schema_version": {
@@ -105,6 +106,10 @@
           "type": "string"
         }
       }
+    },
+    "content_inventory_file": {
+      "type": "string",
+      "const": ".kaveh/orders/content-studio-content-index.json"
     }
   }
 }
