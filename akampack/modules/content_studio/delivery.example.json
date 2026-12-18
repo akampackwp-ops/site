@@ -5,24 +5,93 @@
   "order_id": "20261218-120000-a1b2c3d4",
   "status": "ready",
   "created_at": "2026-12-18T12:00:00Z",
-  "articles": [{
-    "title": "عنوان مقاله",
-    "slug": "sample-article",
-    "excerpt": "خلاصه مقاله",
-    "seo_title": "عنوان سئو",
-    "meta_description": "توضیح متای مستقل",
-    "focus_keyword": "کلمه کلیدی اصلی",
-    "related_keywords": ["کلمه کلیدی مرتبط"],
-    "translation_targets": ["de", "en"],
-    "categories": ["دسته‌بندی"],
-    "tags": ["برچسب"],
-    "sections": [{"level": 2, "heading":"عنوان بخش اصلی","body":"متن کامل و پاراگراف‌بندی‌شده مقاله"}, {"level": 3, "heading":"زیرعنوان","body":"توضیحات تکمیلی این زیرعنوان"}],
-    "internal_links": [{"url":"/article/existing-slug/","anchor":"متن لینک","reason":"ارتباط موضوعی"}],
-    "external_links": [{"url":"https://example.org/reference","anchor":"منبع معتبر","reason":"مرجع اطلاعاتی"}],
-    "social": {
-      "instagram":{"caption":"متن اینستاگرام","hashtags":["#نمونه"],"cta":"دعوت به اقدام"},
-      "linkedin":{"caption":"متن لینکدین","hashtags":["#نمونه"],"cta":"دعوت به اقدام"},
-      "telegram":{"caption":"متن تلگرام","hashtags":[],"cta":"دعوت به اقدام"}
+  "articles": [
+    {
+      "title": "عنوان مقاله",
+      "slug": "sample-article",
+      "excerpt": "خلاصه مقاله",
+      "seo_title": "عنوان سئو",
+      "meta_description": "توضیح متای مستقل",
+      "focus_keyword": "کلمه کلیدی اصلی",
+      "related_keywords": [
+        "کلمه کلیدی مرتبط"
+      ],
+      "translation_targets": [
+        "de",
+        "en"
+      ],
+      "categories": [
+        "دسته‌بندی"
+      ],
+      "tags": [
+        "برچسب"
+      ],
+      "sections": [
+        {
+          "level": 2,
+          "heading": "عنوان بخش اصلی",
+          "body": "متن کامل و پاراگراف‌بندی‌شده مقاله"
+        },
+        {
+          "level": 3,
+          "heading": "زیرعنوان",
+          "body": "توضیحات تکمیلی این زیرعنوان"
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/article/existing-slug/",
+          "anchor": "متن لینک",
+          "reason": "ارتباط موضوعی"
+        }
+      ],
+      "external_links": [
+        {
+          "url": "https://example.org/reference",
+          "anchor": "منبع معتبر",
+          "reason": "مرجع اطلاعاتی"
+        }
+      ],
+      "social": {
+        "instagram": {
+          "caption": "متن اینستاگرام",
+          "hashtags": [
+            "#نمونه"
+          ],
+          "cta": "دعوت به اقدام"
+        },
+        "linkedin": {
+          "caption": "متن لینکدین",
+          "hashtags": [
+            "#نمونه"
+          ],
+          "cta": "دعوت به اقدام"
+        },
+        "telegram": {
+          "caption": "متن تلگرام",
+          "hashtags": [],
+          "cta": "دعوت به اقدام"
+        }
+      },
+      "readability": {
+        "paragraph_quality": "پاراگراف‌های کوتاه و مستقل؛ هر پاراگراف یک ایده اصلی",
+        "sentence_variety": "ترکیب جمله‌های کوتاه و متوسط؛ پرهیز از جمله‌های پیچیده و تکراری",
+        "transition_flow": "اتصال منطقی بخش‌ها و استفاده طبیعی از عبارت‌های انتقالی"
+      },
+      "seo_audit": {
+        "readability_notes": [
+          "خوانایی و پاراگراف‌بندی بررسی شد؛ موارد نیازمند بازبینی انسانی را مشخص کنید."
+        ],
+        "keyword_placement": "کلیدواژه کانونی در عنوان و مقدمه به‌شکل طبیعی استفاده شده؛ از تکرار مصنوعی پرهیز شده است.",
+        "internal_link_review": "فقط لینک‌های داخلی تأییدشده و موجود استفاده شوند.",
+        "external_source_review": "منابع خارجی باید معتبر، مرتبط و پشتیبان ادعاهای متن باشند.",
+        "metadata_review": "عنوان سئو و توضیح متا مستقل، توصیفی و متناسب با صفحه باشند.",
+        "image_alt_review": "ALT تصویر باید محتوای واقعی تصویر را توصیف کند.",
+        "final_quality_notes": [
+          "صحت ادعاها، اصالت محتوا، پوشش هدف جست‌وجو و تکراری‌نبودن بررسی شود."
+        ]
+      }
     }
-  }]
+  ],
+  "seo_policy_version": "1.0"
 }
