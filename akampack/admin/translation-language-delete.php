@@ -6,6 +6,10 @@ require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
 cms_require_permission('settings.manage');
+if ($_GET !== [] || array_diff(array_keys($_POST), ['csrf', 'confirm', 'locale']) !== []) {
+    http_response_code(400);
+    exit('فیلدهای درخواست حذف زبان معتبر نیستند.');
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     http_response_code(405);
