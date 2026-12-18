@@ -34,9 +34,23 @@ document.addEventListener('DOMContentLoaded',()=>{
     form.addEventListener('submit',()=>{
       const button=form.querySelector('button[type="submit"],button:not([type])');
       if(!button||button.disabled)return;
+      // OAuth must navigate away to Google; do not disable its submitter during redirect.
+      if(form.querySelector('input[name="action"][value="connect_google"]')){
+        button.textContent='در حال انتقال به گوگل…';
+        return;
+      }
       button.dataset.originalText=button.textContent;
       button.textContent='در حال انجام…';
       button.disabled=true;
+    });
+  });
+
+  // Restore controls when the browser returns to this page from OAuth or history cache.
+  window.addEventListener('pageshow',()=>{
+    document.querySelectorAll('.google-reports button[data-original-text]').forEach(button=>{
+      button.textContent=button.dataset.originalText;
+      button.disabled=false;
+      delete button.dataset.originalText;
     });
   });
 });
