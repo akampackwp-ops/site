@@ -177,6 +177,8 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کتابخانه رسانه</title>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=alt-save-route-2')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=alt-save-route-2')) ?>" defer></script>

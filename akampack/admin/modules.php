@@ -32,7 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'install') cms_module_install($slug);
         elseif ($action === 'activate') cms_module_activate($slug);
         elseif ($action === 'deactivate') cms_module_deactivate($slug);
-        elseif ($action === 'update') cms_module_update($slug);
+        elseif ($action === 'update') throw new RuntimeException('به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.');
         else throw new RuntimeException('عملیات ماژول معتبر نیست.');
         $success = 'عملیات ماژول با موفقیت انجام شد.';
     } catch (Throwable $exception) {
@@ -49,6 +49,8 @@ $catalog = cms_modules_catalog();
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت ماژول‌ها</title>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
 </head>
@@ -71,7 +73,7 @@ $catalog = cms_modules_catalog();
 <?php if (!$item['installed']): ?><button type="submit" name="action" value="install">نصب</button>
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
-<?php if ($item['installed'] && $item['installed_version'] !== $manifest['version']): ?><button type="submit" name="action" value="update">به‌روزرسانی</button><?php endif; ?>
+
 </form>
 <?php endif; ?>
 </article>

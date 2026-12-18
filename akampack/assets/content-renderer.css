@@ -1,4 +1,3 @@
-@import url("typography.css");
 .content-section{padding:clamp(36px,6vw,76px) 20px;background:#fff;color:#20333d}
 .content-section--muted{background:#f0f4f6;color:#20333d}
 .content-section--dark{background:#233b49;color:#fff}

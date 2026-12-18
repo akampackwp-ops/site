@@ -95,16 +95,32 @@ try {
     $legacyMediaVisibilityMigration = '009_add_media_visibility';
     $contentSeoKeywordMigration = '013_add_content_seo_keyword';
     $mediaVisibilityRemovalMigration = '014_remove_media_visibility';
+    $userProfileNamesMigration = '015_add_user_profile_names';
+    $menuFooterBuilderMigration = '016_menu_footer_builder';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only the reviewed upgrade path through migrations 006 to 014; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 016; another pending migration requires a separately reviewed upgrade path.'
             );
         }
+    }
+
+    $menuFooterBuilderState = cms_migration_menu_footer_builder_database_state($pdo);
+    $menuFooterBuilderIsRecorded = in_array($menuFooterBuilderMigration, $plan['applied'], true);
+    if ($menuFooterBuilderState['status'] === 'inconsistent'
+        || ($menuFooterBuilderIsRecorded && $menuFooterBuilderState['status'] !== 'present')) {
+        throw new RuntimeException('The menu/footer builder columns, index or relationship do not match migration 016.');
+    }
+
+    $userProfileNamesState = cms_migration_user_profile_names_database_state($pdo);
+    $userProfileNamesIsRecorded = in_array($userProfileNamesMigration, $plan['applied'], true);
+    if ($userProfileNamesState === 'inconsistent'
+        || ($userProfileNamesIsRecorded && $userProfileNamesState !== 'present')) {
+        throw new RuntimeException('The users profile-name columns do not match migration 015.');
     }
 
     $authVersionColumnState = cms_migration_auth_version_database_state($pdo);
@@ -183,6 +199,8 @@ try {
     }
 
     fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\n");
+    fwrite(STDOUT, "Migration 015 profile-name schema state: " . $userProfileNamesState . "\n");
+    fwrite(STDOUT, "Migration 016 menu/footer schema state: " . $menuFooterBuilderState['status'] . "\n");
     fwrite(STDOUT, "Migration 007 content schema state: " . $contentSchemaState . "\n");
     fwrite(STDOUT, "Migration 008 media schema state: " . $mediaSchemaState . "\n");
     fwrite(STDOUT, "Migration 009 legacy media column count: " . $mediaVisibilityColumnCount . "\n");
@@ -267,6 +285,37 @@ try {
                 $primaryMenuSettingState = cms_migration_primary_menu_setting_schema_state($pdo);
                 if ($primaryMenuSettingState !== 'present') {
                     throw new RuntimeException('Migration 012 ran but its exact primary menu setting postcondition could not be verified; history was not recorded.');
+                }
+            }
+
+            } elseif ($migration['version'] === $userProfileNamesMigration && $userProfileNamesState === 'missing') {
+                $pdo->exec($migration['sql']);
+                $userProfileNamesState = cms_migration_user_profile_names_database_state($pdo);
+                if ($userProfileNamesState !== 'present') {
+                    throw new RuntimeException('Migration 015 ran but its exact profile-name postcondition could not be verified; history was not recorded.');
+                }
+            }
+
+            } elseif ($migration['version'] === $menuFooterBuilderMigration) {
+                $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
+                $statements = is_array($statements)
+                    ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                    : [];
+                if (count($statements) !== 3) {
+                    throw new RuntimeException('Migration 016 does not contain its three reviewed ALTER statements.');
+                }
+                foreach (['items', 'menu', 'settings'] as $index => $component) {
+                    if ($menuFooterBuilderState[$component] === 'missing') {
+                        $pdo->exec(trim($statements[$index]));
+                        $menuFooterBuilderState = cms_migration_menu_footer_builder_database_state($pdo);
+                        if ($menuFooterBuilderState['status'] === 'inconsistent'
+                            || $menuFooterBuilderState[$component] !== 'present') {
+                            throw new RuntimeException('Migration 016 component ' . $component . ' failed its schema postcondition; history was not recorded.');
+                        }
+                    }
+                }
+                if ($menuFooterBuilderState['status'] !== 'present') {
+                    throw new RuntimeException('Migration 016 did not reach its complete verified schema; history was not recorded.');
                 }
             }
 

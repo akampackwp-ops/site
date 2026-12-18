@@ -24,4 +24,38 @@ try {
 }
 $assert($rejected, 'external asset URLs are rejected');
 
+
+
+$adminPhpFiles = glob(dirname(__DIR__) . '/admin/*.php') ?: [];
+foreach ($adminPhpFiles as $adminPhpFile) {
+    $source = file_get_contents($adminPhpFile);
+    $assert(is_string($source)
+        && preg_match("~CMS_BASE_PATH\\s*\\.\\s*['\"][^'\"]+\\.(?:css|js)~i", $source) !== 1,
+        'admin asset references use the central helper: ' . basename($adminPhpFile));
+}
+$cssFiles = array_merge(
+    glob(dirname(__DIR__) . '/admin/assets/*.css') ?: [],
+    glob(dirname(__DIR__) . '/assets/*.css') ?: []
+);
+foreach ($cssFiles as $cssFile) {
+    $source = file_get_contents($cssFile);
+    $assert(is_string($source) && !str_contains($source, '@import'),
+        'CSS dependencies are linked explicitly and versioned: ' . basename($cssFile));
+}
+
+
+$syncScript = file_get_contents(dirname(__DIR__) . '/bin/sync-static-assets.php');
+$assert(is_string($syncScript)
+    && str_contains($syncScript, "['home.html', 'product.html', 'elem.html']")
+    && str_contains($syncScript, 'would update to')
+    && str_contains($syncScript, 'cms_asset_version_html($current)'),
+    'static theme synchronization is allowlisted and requires explicit apply');
+
+$versionedHtml = cms_asset_version_html(
+    '<link rel="stylesheet" href="assets/public.css"><script src="../akampack/assets/public.js?v=old"></script>'
+);
+$assert(str_contains($versionedHtml, 'href="assets/public.css?v=' . CMS_VERSION . '"'), 'generated HTML CSS uses the central release version');
+$assert(str_contains($versionedHtml, 'src="../akampack/assets/public.js?v=' . CMS_VERSION . '"'), 'generated HTML JavaScript replaces its old version');
+$assert(!str_contains($versionedHtml, 'v=old'), 'generated HTML does not retain per-file versions');
+
 echo 'Asset version tests passed (' . $checks . " assertions).\n";

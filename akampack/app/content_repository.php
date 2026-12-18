@@ -383,6 +383,12 @@ function cms_content_repository_update(
         if ($statement->rowCount() !== 1) {
             throw new RuntimeException('Draft metadata changed during the save; reload before retrying.');
         }
+        if (function_exists('cms_multilingual_queue_source_change')) {
+            cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
+            if ($existing['status'] !== $targetStatus) {
+                cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
+            }
+        }
         $commitAttempted = true;
         $pdo->commit();
     } catch (Throwable $exception) {
@@ -422,17 +428,6 @@ function cms_content_repository_update(
             }
         }
         throw $exception;
-    }
-
-    if (function_exists('cms_multilingual_queue_source_change')) {
-        try {
-            cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
-            if ($existing['status'] !== $targetStatus) {
-                cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
-            }
-        } catch (Throwable $exception) {
-            error_log('Multilingual source edit queue failed: ' . $exception->getMessage());
-        }
     }
 
     return [
@@ -634,11 +629,7 @@ function cms_content_repository_set_publish_state(
     }
 
     if (function_exists('cms_multilingual_queue_source_change')) {
-        try {
-            cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
-        } catch (Throwable $exception) {
-            error_log('Multilingual publication queue failed: ' . $exception->getMessage());
-        }
+        cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
     }
 
         $pdo->commit();

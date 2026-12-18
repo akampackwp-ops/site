@@ -35,7 +35,11 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, '$mediaVisibilityRemovalMigration')
     || !str_contains($runnerSource, 'cms_migration_menus_schema_state')
     || !str_contains($runnerSource, 'cms_migration_settings_schema_state')
-    || !str_contains($runnerSource, 'cms_migration_primary_menu_setting_schema_state')) {
+    || !str_contains($runnerSource, 'cms_migration_primary_menu_setting_schema_state')
+    || !str_contains($runnerSource, '$userProfileNamesMigration')
+    || !str_contains($runnerSource, 'cms_migration_user_profile_names_database_state($pdo)')
+    || !str_contains($runnerSource, 'cms_migration_menu_footer_builder_database_state($pdo)')
+    || !str_contains($runnerSource, '$menuFooterBuilderMigration')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
@@ -142,6 +146,61 @@ foreach ($columnStateCases as [$label, $column, $expected]) {
 }
 
 
+$profileNameCases = [
+    ['both columns absent', null, null, 'missing'],
+    ['both exact nullable columns', [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => 'NULL', 'EXTRA' => '',
+    ], 'present'],
+    ['first name missing', null, [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+    ['wrong column length', [
+        'COLUMN_TYPE' => 'varchar(80)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+    ['not nullable', [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '', 'EXTRA' => '',
+    ], [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+];
+foreach ($profileNameCases as [$label, $firstName, $lastName, $expected]) {
+    if (cms_migration_user_profile_names_state($firstName, $lastName) !== $expected) {
+        throw new RuntimeException('Profile-name migration state test failed: ' . $label);
+    }
+}
+
+$optionalColumnCases = [
+    ['missing optional column', null, 'mediumtext', 'missing'],
+    ['exact nullable mediumtext', [
+        'COLUMN_TYPE' => 'mediumtext', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'mediumtext', 'present'],
+    ['wrong optional type', [
+        'COLUMN_TYPE' => 'text', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'mediumtext', 'inconsistent'],
+    ['non-null optional column', [
+        'COLUMN_TYPE' => 'mediumtext', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '', 'EXTRA' => '',
+    ], 'mediumtext', 'inconsistent'],
+];
+foreach ($optionalColumnCases as [$label, $column, $type, $expected]) {
+    if (cms_migration_optional_column_state($column, $type) !== $expected) {
+        throw new RuntimeException('Optional migration column test failed: ' . $label);
+    }
+}
+
 $expectedContentColumns = [
     ['id', 'bigint unsigned', 'NO', null, 'auto_increment'],
     ['public_id', 'char(26)', 'NO', null, ''],
@@ -199,6 +258,8 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($migrationRunner, "'008_create_media_items'")
     || !str_contains($migrationRunner, 'cms_migration_media_schema_state($pdo)')
     || !str_contains($installerSource, "['008_create_media_items', 'media_items', 'createdMediaItemsTable']")
+    || !str_contains($installerSource, "['015_add_user_profile_names', 'users', 'createdUsersTable']")
+    || !str_contains($installerSource, "['016_menu_footer_builder', 'site_menus', 'createdSiteMenusTable']")
     || !str_contains($installerSource, "'media_items' => $createdMediaItemsTable")
     || !str_contains($installerSource, '${$createdFlag} = true;')
     || !str_contains($installerSource, '$createdSiteSettingsTable')
@@ -288,4 +349,4 @@ if (!cms_migration_default_matches('NULL', null)
     throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";

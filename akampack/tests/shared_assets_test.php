@@ -10,6 +10,11 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 
+$versionSource = file_get_contents($root . '/akampack/app/version.php');
+if (!is_string($versionSource) || preg_match("/const CMS_VERSION = '([^']+)';/", $versionSource, $versionMatch) !== 1) {
+    throw new RuntimeException('Central CMS version is unavailable to the shared asset test.');
+}
+$cmsVersion = $versionMatch[1];
 $themeCssPath = $root . '/theme/style.css';
 $sharedCssPath = $root . '/akampack/assets/site.css';
 $typographyPath = $root . '/akampack/assets/typography.css';
@@ -43,9 +48,10 @@ foreach ($themeFontFiles as $themeFont) {
 foreach (['home.html', 'product.html', 'elem.html'] as $page) {
     $html = file_get_contents($root . '/theme/' . $page);
     $assert(is_string($html)
-        && str_contains($html, '../akampack/assets/site.css')
-        && str_contains($html, '../akampack/assets/rtl.css')
-        && str_contains($html, '../akampack/assets/site.js'), 'active theme page uses shared CSS and JavaScript: ' . $page);
+        && str_contains($html, '../akampack/assets/site.css?v=' . $cmsVersion)
+        && str_contains($html, '../akampack/assets/rtl.css?v=' . $cmsVersion)
+        && str_contains($html, '../akampack/assets/typography.css?v=' . $cmsVersion)
+        && str_contains($html, '../akampack/assets/site.js?v=' . $cmsVersion), 'active theme page uses centrally versioned shared CSS and JavaScript: ' . $page);
 }
 
 echo 'Shared asset tests passed (' . $assertions . " assertions).\n";
