@@ -25,8 +25,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!input)return;
     const reveal=input.type==='password';
     input.type=reveal?'text':'password';
-    toggle.setAttribute('aria-label',reveal?'مخفی کردن Client Secret':'نمایش Client Secret');
-    toggle.title=reveal?'مخفی کردن Secret':'نمایش Secret';
+    const label=input.name==='github_token'?'توکن دسترسی':'Client Secret';
+    toggle.setAttribute('aria-label',(reveal?'مخفی کردن ':'نمایش ')+label);
+    toggle.title=(reveal?'مخفی کردن ':'نمایش ')+label;
   });
 
   document.querySelectorAll('.google-reports form').forEach(form=>{
