@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/assets.php';
+
 require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/auth_version.php';
 require_once dirname(__DIR__) . '/app/rate_limit.php';
@@ -154,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ورود مدیر</title>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/login.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/login.css')) ?>">
 </head>
 <body>
 <main class="panel">
