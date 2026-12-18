@@ -27,7 +27,10 @@ if (!is_string($adminSource)
     || !str_contains($adminSource, "http_response_code(403)")
     || !str_contains($adminSource, 'CMS module lifecycle operation failed (')
     || !str_contains($adminSource, 'عملیات ماژول انجام نشد.')
-    || str_contains($adminSource, '$error = $exception->getMessage()')) {
+    || str_contains($adminSource, '$error = $exception->getMessage()')
+    || str_contains($adminSource, 'cms_module_update($slug)')
+    || str_contains($adminSource, 'name="action" value="update"')
+    || !str_contains($adminSource, 'به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.')) {
     throw new RuntimeException('Module management must reject unsupported methods and avoid exposing lifecycle exception details.');
 }
 
