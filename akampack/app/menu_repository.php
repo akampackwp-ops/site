@@ -344,7 +344,7 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
         return null;
     }
     $items = $pdo->prepare(
-        "SELECT i.id, i.parent_id, i.title,
+        "SELECT i.id, i.parent_id, i.title, i.link_type,
                 CASE WHEN i.link_type = 'dynamic' THEN CONCAT('/page/', p.slug, '/') ELSE i.url END AS url,
                 i.target, i.sort_order
          FROM site_menu_items i
