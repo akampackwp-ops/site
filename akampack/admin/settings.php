@@ -70,6 +70,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/settings.css') ?>">
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = 'settings'; $adminTitle = 'تنظیمات'; require __DIR__ . '/layout-start.php'; ?>
 <main class="settings-page">
 <header><div><p class="eyebrow">پیکربندی عمومی</p><h1>تنظیمات سایت</h1></div><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
@@ -109,5 +110,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
