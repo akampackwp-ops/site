@@ -51,6 +51,8 @@ $assert(str_contains($static, 'Content-Security-Policy:'), 'prebuilt multilingua
 $assert(str_contains($static, 'Permissions-Policy:'), 'prebuilt multilingual pages receive a restrictive permissions policy');
 $preview = (string) file_get_contents($root . '/admin/content-preview.php');
 $assert(str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private previews allow sanitized inline section styles under CSP');
+$renderer = (string) file_get_contents($root . '/app/content_renderer.php');
+$assert(str_contains($renderer, 'cms_content_render_image_url_is_valid($value)'), 'HTML section HTTPS URLs use the strict URL validator');
 
 $router = (string) file_get_contents($root . '/admin/modules.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
