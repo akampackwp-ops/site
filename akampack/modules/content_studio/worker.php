@@ -83,7 +83,8 @@ function content_studio_worker_process(int $limit=10):array {
                         try{
                             $connection=$platformRows[$platform]??[];
                             $caption=content_studio_social_caption(is_array($item['social_content']??null)?$item['social_content']:[],$platform);
-                            $sent=content_studio_social_send_platform($platform,is_array($connection)?$connection:[],$imagePath,$caption);
+                            $altText=is_array($image)?(string)($image['alt_text']??''):'';
+                            $sent=content_studio_social_send_platform($platform,is_array($connection)?$connection:[],$imagePath,$caption,$altText);
                             $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??''];
                         }catch(Throwable $sendError){$result['channels'][$platform]=['ok'=>false,'message'=>(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,700,'UTF-8'):substr($sendError->getMessage(),0,700))];}
                     }
