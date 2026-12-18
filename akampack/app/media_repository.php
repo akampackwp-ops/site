@@ -140,10 +140,10 @@ function cms_media_repository_where(array $filters): array
     $conditions = [];
     $parameters = [];
     if ($filters['search'] !== '') {
-        $conditions[] = '(original_name LIKE :search_name OR alt_text LIKE :search_alt)';
-        $term = '%' . $filters['search'] . '%';
-        $parameters['search_name'] = $term;
-        $parameters['search_alt'] = $term;
+        // INSTR treats %, _ and backslashes as literal search characters.
+        $conditions[] = '(INSTR(original_name, :search_name) > 0 OR INSTR(alt_text, :search_alt) > 0)';
+        $parameters['search_name'] = $filters['search'];
+        $parameters['search_alt'] = $filters['search'];
     }
     if ($filters['mime_type'] === 'supported') {
         $conditions[] = "mime_type IN ('image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm')";
