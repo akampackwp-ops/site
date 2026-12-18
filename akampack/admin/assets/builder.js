@@ -3,7 +3,7 @@
 // Background controls use a single media element and report the active section background explicitly.
 const root=document.querySelector('[data-content-builder]'),source=document.querySelector('[name="source_json"]'),titleInput=document.querySelector('[name="title"]');
 if(!root||!source||!source.form)return;
-const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),status=root.querySelector('[data-builder-status]'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=root.querySelector('[data-mode-visual]'),codeMode=root.querySelector('[data-mode-code]');
+const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),structure=root.querySelector('.builder-structure'),status=root.querySelector('[data-builder-status]'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=root.querySelector('[data-mode-visual]'),codeMode=root.querySelector('[data-mode-code]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
@@ -256,6 +256,8 @@ const chooseMediaForSection=i=>mediaPicker(item=>{
 },{mimeType:'image',allowMultiple:false});
 const renderOutline=()=>{
  outline.replaceChildren();
+ const summary=structure?.querySelector('summary');if(summary)summary.textContent='ساختار صفحه · '+data.sections.length;
+ if(!data.sections.length){outline.append(el('li','builder-outline-empty','هنوز سکشنی اضافه نشده است.'));return;}
  data.sections.forEach((s,i)=>{
   const li=el('li',i===selected?'builder-outline-item is-selected':'builder-outline-item');
   const b=el('button','builder-outline-link',(i+1)+'. '+(s.heading||'بدون عنوان'));b.type='button';b.setAttribute('aria-pressed',String(i===selected));b.setAttribute('aria-label','انتخاب سکشن '+(i+1)+': '+(s.heading||'بدون عنوان'));
@@ -512,7 +514,7 @@ if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
 const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n\n');
 const setMode=mode=>{
  const code=mode==='code';
- canvas.hidden=code;outline.hidden=code;
+ canvas.hidden=code;outline.hidden=code;if(structure)structure.hidden=code;
  const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=code;
  htmlEditor.closest('.builder-html-label').hidden=!code;htmlEditor.hidden=false;
  visualMode?.setAttribute('aria-pressed',String(!code));codeMode?.setAttribute('aria-pressed',String(code));
