@@ -36,7 +36,7 @@ function cms_settings_validate(array $input): array
 
     $menuSlug = $input['primary_menu_slug'] ?? '';
     if (!is_string($menuSlug) || ($menuSlug !== '' && preg_match('/\\A[a-z][a-z0-9_-]{2,63}\\z/D', $menuSlug) !== 1)) {
-        throw new InvalidArgumentException('فهرست اصلی سایت معتبر نیست.');
+        throw new InvalidArgumentException('منو اصلی سایت معتبر نیست.');
     }
 
     return [
@@ -81,7 +81,7 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
         $menu = $pdo->prepare("SELECT 1 FROM site_menus WHERE slug = :slug AND status = 'published'");
         $menu->execute(['slug' => $settings['primary_menu_slug']]);
         if ($menu->fetchColumn() === false) {
-            throw new InvalidArgumentException('فهرست اصلی باید از میان فهرست‌های منتشرشده انتخاب شود.');
+            throw new InvalidArgumentException('منو اصلی باید از میان منو‌های منتشرشده انتخاب شود.');
         }
     }
     $statement = $pdo->prepare(
