@@ -168,21 +168,39 @@ function google_reports_github_write(string $path,array $data,string $message): 
     if(isset($existing['sha']))$payload['sha']=$existing['sha'];
     return google_reports_github_request('PUT',$path,$payload);
 }
-function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'): array {
-    $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
-    $package=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'metric_notes'=>['GA4 engagementRate و bounceRate نسبت اعشاری هستند و برای نمایش درصد در ۱۰۰ ضرب می‌شوند.','GSC ctr نیز نسبت اعشاری است؛ position میانگین جایگاه است، نه رتبه ثابت.'],'row_limits'=>['GA4 summary'=>1,'GA4 summary_extra'=>1,'GA4 daily'=>90,'GA4 landing_pages'=>50,'GA4 channels'=>30,'GA4 sources'=>30,'GSC daily'=>90,'GSC pages'=>50,'GSC queries'=>100,'GSC devices'=>20,'GSC countries'=>30],'gsc_completeness'=>'Search Console ممکن است فقط ردیف‌های برتر را برگرداند؛ این فهرست‌ها را کل داده‌های سایت معرفی نکن.','no_openai_api'=>true]];
+function google_reports_analysis_package_build(array $snapshot,string $id,string $trigger):array {
+    return ['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'metric_notes'=>['GA4 engagementRate و bounceRate نسبت اعشاری هستند و برای نمایش درصد در ۱۰۰ ضرب می‌شوند.','GSC ctr نیز نسبت اعشاری است؛ position میانگین جایگاه است، نه رتبه ثابت.'],'row_limits'=>['GA4 summary'=>1,'GA4 summary_extra'=>1,'GA4 daily'=>90,'GA4 landing_pages'=>50,'GA4 channels'=>30,'GA4 sources'=>30,'GSC daily'=>90,'GSC pages'=>50,'GSC queries'=>100,'GSC devices'=>20,'GSC countries'=>30],'gsc_completeness'=>'Search Console ممکن است فقط ردیف‌های برتر را برگرداند؛ این فهرست‌ها را کل داده‌های سایت معرفی نکن.','no_openai_api'=>true]];
+}
+function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {
+    $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));$package=google_reports_analysis_package_build($snapshot,$id,$trigger);
     $file=$id.'.json';$local=google_reports_root().'/requests/'.$file;
-    $request=['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger];
+    $request=['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>(string)($snapshot['snapshot_id']??'')];
     google_reports_json_write($local,$request);
     try {
         google_reports_github_write($request['github_path'],$package,'Add Google reports analysis request '.$id);
         $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);google_reports_json_write($local,$request);
     } catch(Throwable $e) {
         $request['status']='send_failed';$request['failed_at']=gmdate(DATE_ATOM);
-        google_reports_json_write($local,$request);
+        try{google_reports_json_write($local,$request);}catch(Throwable $writeError){error_log('Google Reports request state could not be updated: '.get_class($writeError));}
         throw $e;
     }
-    return ['request_id'=>$id,'file'=>$file,'path'=>'.kaveh/orders/google_reports/'.$file];
+    return ['request_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
+}
+function google_reports_retry_analysis_package(string $id):array {
+    if(preg_match('/\Agr-[a-zA-Z0-9-]+\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
+    $localPath=google_reports_root().'/requests/'.$id.'.json';$request=google_reports_json_read($localPath);
+    $status=(string)($request['status']??'');
+    if($status==='sending'){
+        $created=strtotime((string)($request['created_at']??''));if($created===false||$created>time()-900)throw new RuntimeException('درخواست هنوز در حال ثبت است؛ کمی بعد دوباره بررسی کنید.');
+    }elseif($status!=='send_failed')throw new RuntimeException('فقط بسته‌های ناموفق یا نیمه‌کاره قابل ارسال مجدد هستند.');
+    $snapshotId=(string)($request['snapshot_id']??'');
+    if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
+    $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
+    $package=google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual'));
+    google_reports_github_write((string)$request['github_path'],$package,'Retry Google reports analysis request '.$id);
+    $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);$request['retry_count']=(int)($request['retry_count']??0)+1;
+    google_reports_json_write($localPath,$request);
+    return ['request_id'=>$id,'path'=>(string)$request['github_path']];
 }
 function google_reports_requests(): array {
     $items=[];foreach(glob(google_reports_root().'/requests/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
