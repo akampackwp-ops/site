@@ -14,6 +14,10 @@
 - دریافت تحویل‌ها با دکمه «دریافت تحلیل‌های آماده» و نگهداری تاریخچه در JSON خصوصی.
 - هیچ اتصال OpenAI API وجود ندارد. ChatGPT فایل سفارش را می‌خواند و خروجی مطابق `delivery.schema.json` می‌سازد.
 
+## گردش‌کار ChatGPT
+
+راهنمای دقیق بررسی سفارش‌ها و قالب تحویل در فایل `CHATGPT_WORKFLOW.md` قرار دارد.
+
 ## ساختار بسته
 
 درخواست شامل `request_id`، سایت، بازه، داده‌های GA4 و Search Console و قرارداد تحلیل است. هیچ access token، refresh token، Client Secret یا GitHub token وارد بسته نمی‌شود.
