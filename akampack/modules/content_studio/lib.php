@@ -222,7 +222,7 @@ function content_studio_article_path(string $file):string {
     return content_studio_storage_root().'/articles/'.$file;
 }
 function content_studio_articles():array {
-    $items=[];foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$p){if(is_link($p)||!is_file($p)||content_studio_article_is_deleted(basename($p)))continue;$a=content_studio_json_read($p);$a['_file']=basename($p);$items[]=$a;}
+    $items=[];foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$a=content_studio_json_read($p);$a['_file']=basename($p);$items[]=$a;}
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($b['received_at']??''),(string)($a['received_at']??'')));return$items;
 }
 function content_studio_feedback_index_path():string{return content_studio_storage_root().'/feedback-index.json';}
