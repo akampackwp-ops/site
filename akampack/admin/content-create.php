@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/assets.php';
+
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
@@ -75,10 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ایجاد پیش‌نویس</title>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css?v=builder-polish-1') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-polish-1')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css')) ?>">
 </head>
 <body>
 <main>
@@ -113,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">ساختار محتوا<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea></label>
 </details>
 </section>
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=builder-performance-typing-1') ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-performance-typing-1')) ?>" defer></script>
 <div class="form-actions"><button class="secondary" type="submit" formaction="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" formtarget="_blank" formnovalidate>پیش‌نمایش تغییرات</button><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'pages.php' : 'articles.php')) ?>">انصراف</a></div>
 </form>
 </section>
