@@ -43,6 +43,14 @@ foreach ($cssFiles as $cssFile) {
         'CSS dependencies are linked explicitly and versioned: ' . basename($cssFile));
 }
 
+
+$syncScript = file_get_contents(dirname(__DIR__) . '/bin/sync-static-assets.php');
+$assert(is_string($syncScript)
+    && str_contains($syncScript, "['home.html', 'product.html', 'elem.html']")
+    && str_contains($syncScript, "$apply = $arguments === ['--apply'];")
+    && str_contains($syncScript, 'cms_asset_version_html($current)'),
+    'static theme synchronization is allowlisted and requires explicit apply');
+
 $versionedHtml = cms_asset_version_html(
     '<link rel="stylesheet" href="assets/public.css"><script src="../akampack/assets/public.js?v=old"></script>'
 );
