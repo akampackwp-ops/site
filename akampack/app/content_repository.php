@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/content_json.php';
+require_once __DIR__ . '/authorization.php';
 
 /**
  * Validate content metadata before it reaches SQL.
@@ -91,6 +92,9 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
 
     $pdo->beginTransaction();
     try {
+        if (!cms_authorization_lock_permission($pdo, $authorId, 'content.manage')) {
+            throw new RuntimeException('Content-management permission was revoked.');
+        }
         $source = cms_content_json_save($metadata['content_type'], $id, $content);
         $statement = $pdo->prepare(
             "INSERT INTO content_items
@@ -282,6 +286,7 @@ function cms_content_repository_find(PDO $pdo, string $publicId): ?array
  */
 function cms_content_repository_update(
     PDO $pdo,
+    int $actorId,
     string $publicId,
     string $expectedHash,
     array $metadata,
@@ -344,6 +349,9 @@ function cms_content_repository_update(
     $commitAttempted = false;
     $pdo->beginTransaction();
     try {
+        if (!cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+            throw new RuntimeException('Content-management permission was revoked.');
+        }
         $source = cms_content_json_save(
             $existing['content_type'],
             $publicId,
@@ -444,11 +452,12 @@ function cms_content_repository_update(
  */
 function cms_content_repository_delete(
     PDO $pdo,
+    int $actorId,
     string $publicId,
     string $contentType,
     string $expectedHash
 ): array {
-    if (!cms_content_json_id_is_valid($publicId)
+    if ($actorId < 1 || !cms_content_json_id_is_valid($publicId)
         || !cms_content_json_type_is_valid($contentType)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
         || $pdo->inTransaction()) {
@@ -472,6 +481,9 @@ function cms_content_repository_delete(
 
         $pdo->beginTransaction();
         try {
+            if (!cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+                throw new RuntimeException('Content-management permission was revoked.');
+            }
             $select = $pdo->prepare(
                 'SELECT content_type, status, source_hash
                  FROM content_items
