@@ -55,7 +55,7 @@ $visibleModules = array_values(array_filter(
 <title>مدیریت سامانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin.css') ?>">
 </head>
-<body>
+<body class="admin-dashboard">
 <div class="layout">
 <aside class="sidebar">
 <div class="brand">مدیریت سامانه<small>پنل مدیریت</small></div>
