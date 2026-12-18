@@ -61,7 +61,24 @@ header('ETag: ' . $etag);
 header('X-Content-Type-Options: nosniff');
 header('Cross-Origin-Resource-Policy: same-site');
 
-if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
+$ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+$notModified = false;
+if (is_string($ifNoneMatch)) {
+    $ifNoneMatch = trim($ifNoneMatch);
+    if ($ifNoneMatch === '*') {
+        $notModified = true;
+    } elseif ($ifNoneMatch !== ''
+        && preg_match_all('/(?:W\\/)?("[^"]*")/', $ifNoneMatch, $etagMatches) > 0) {
+        foreach ($etagMatches[1] as $candidate) {
+            // If-None-Match uses weak comparison for GET and HEAD requests.
+            if ($candidate === substr($etag, 0, -1) . '"') {
+                $notModified = true;
+                break;
+            }
+        }
+    }
+}
+if ($notModified) {
     http_response_code(304);
     exit;
 }
