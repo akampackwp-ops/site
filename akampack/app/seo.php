@@ -236,9 +236,13 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings): string
          FROM content_items
          WHERE status = 'published'
          ORDER BY published_at DESC, id DESC
-         LIMIT 50000"
+         LIMIT 50001"
     );
-    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $contentRows = $statement->fetchAll(PDO::FETCH_ASSOC);
+    if (count($contentRows) > 50000) {
+        throw new RuntimeException('تعداد URLها از سقف یک Sitemap بیشتر است و به Sitemap Index نیاز دارد.');
+    }
+    foreach ($contentRows as $row) {
         $type = ($row['content_type'] ?? '') === 'article' ? 'article' : 'page';
         if ($type === 'page' && $homepageId > 0 && (int) $row['id'] === $homepageId) {
             continue;
