@@ -333,7 +333,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <?php if ($success !== ''): ?><div class="notice ok" role="status" aria-live="polite"><?= cms_escape($success) ?></div><?php endif; ?>
 <section class="panel">
 <h2>اطلاعات حساب</h2>
-<p class="hint">نام کاربری: <strong><?= cms_escape((string) $target['username']) ?></strong></p>
 <p class="hint">وضعیت حساب: <?= $target['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></p>
 <p class="hint">تاریخ ایجاد حساب: <?= cms_escape((string) $target['created_at']) ?></p>
 <?php if ($isSelf): ?>
@@ -342,6 +341,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <input type="hidden" name="user_id" value="<?= (int) $userId ?>">
 <input type="hidden" name="action" value="<?= $canManageSuperAdmin ? 'save' : 'profile' ?>">
 <h3>اطلاعات شخصی</h3>
+<label>نام کاربری<input type="text" value="<?= cms_escape((string) $target['username']) ?>" readonly aria-readonly="true"></label>
+<label>ایمیل<input type="email" value="" placeholder="برای این حساب ثبت نشده" readonly aria-readonly="true"></label>
 <label>نام<input type="text" name="first_name" maxlength="100" required value="<?= cms_escape((string) ($target['first_name'] ?? '')) ?>"></label>
 <label>نام خانوادگی<input type="text" name="last_name" maxlength="100" required value="<?= cms_escape((string) ($target['last_name'] ?? '')) ?>"></label>
 <h3>تغییر گذرواژه</h3>
