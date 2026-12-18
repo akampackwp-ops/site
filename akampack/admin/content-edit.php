@@ -175,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </section>
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/jalali-picker.js?v=1') ?>" defer></script>
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=section-media-reliable-2') ?>" defer></script>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=section-media-reliable-3') ?>" defer></script>
 
 </form>
 </section>
