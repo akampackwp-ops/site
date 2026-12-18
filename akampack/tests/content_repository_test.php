@@ -31,6 +31,7 @@ $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repositor
 if (!is_string($repositorySource)) {
     throw new RuntimeException('Could not read content repository source.');
 }
+$tests = 0;
 $assert(str_contains($repositorySource, "ORDER BY published_at DESC, id DESC")
     && str_contains($repositorySource, "ORDER BY updated_at DESC, id DESC"),
     'published lists sort by publication date while other lists sort by last update');
@@ -53,7 +54,8 @@ $assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && str_contains($updateSource, '$pdo->rollBack();')
     && str_contains($deleteSource, '$pdo->rollBack();'),
     'create, update and delete revalidate content permission inside their mutation transactions before changing SQL or JSON');
-$tests = 0;
+$tests++;
+
 $valid = cms_content_metadata_validate([
     'content_type' => 'page',
     'title' => 'صفحه نخست',
