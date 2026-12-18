@@ -82,6 +82,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'install') cms_module_install($slug);
         elseif ($action === 'activate') cms_module_activate($slug);
         elseif ($action === 'deactivate') cms_module_deactivate($slug);
+        elseif ($action === 'deactivate_broken') cms_module_force_deactivate($slug);
         elseif ($action === 'update') throw new RuntimeException('به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.');
         else throw new RuntimeException('عملیات ماژول معتبر نیست.');
         $success = 'عملیات ماژول با موفقیت انجام شد.';
@@ -133,7 +134,12 @@ try {
 <?php if (!$item['installed']): ?><button type="submit" name="action" value="install">نصب</button>
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
-
+</form>
+<?php elseif ($item['installed']): ?>
+<form method="post" onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
+<button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
 </form>
 <?php endif; ?>
 </article>
