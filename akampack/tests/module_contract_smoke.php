@@ -60,8 +60,19 @@ $assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio seriali
 $assert(str_contains($contentLib, "(\$order['order_id']??null)!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
 $assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
 
+if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '/akampack');
+require_once $root . '/modules/google_reports/lib.php';
+$expectedRedirect = 'https://example.com/akampack/admin/modules.php?module=google_reports&oauth_callback=1';
+$assert(google_reports_expected_redirect_uri('https://example.com') === $expectedRedirect, 'Google OAuth redirect URI is an absolute callback on the configured HTTPS site');
+$assert(google_reports_expected_redirect_uri('http://example.com') === '', 'Google OAuth rejects non-HTTPS site origins');
+$assert(google_reports_expected_redirect_uri('https://attacker.example/path') === '', 'Google OAuth rejects a configured site path that could duplicate the CMS base path');
+$assert(google_reports_expected_redirect_uri('https://127.0.0.1') === '', 'Google OAuth rejects IP-literal redirect origins');
+$assert(google_reports_expected_redirect_uri('https://localhost') === '', 'Google OAuth rejects local redirect origins');
+
 $googleAdmin = (string) file_get_contents($root . '/modules/google_reports/admin.php');
 $assert(str_contains($googleAdmin, "cms_require_permission('settings.manage')"), 'Google Reports checks settings permission inside its entrypoint');
+$assert(str_contains($googleAdmin, 'google_reports_expected_redirect_uri'), 'Google Reports callback is checked before OAuth begins');
+$assert(str_contains($googleAdmin, 'readonly>'), 'Google Reports callback URI cannot be edited to another host in the UI');
 $googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php');
 $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
 $assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
