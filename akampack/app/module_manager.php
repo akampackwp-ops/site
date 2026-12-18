@@ -54,6 +54,11 @@ function cms_module_manifest(string $slug): array
             throw new RuntimeException('فهرست ثبت‌های ماژول معتبر نیست: ' . $key);
         }
     }
+    if (isset($manifest['admin_permission'])
+        && (!is_string($manifest['admin_permission'])
+            || preg_match('/\\A[a-z][a-z0-9_.-]{1,99}\\z/D', $manifest['admin_permission']) !== 1)) {
+        throw new RuntimeException('مجوز ورود مدیریتی ماژول معتبر نیست.');
+    }
     foreach ($manifest['permissions'] as $permission) {
         if (!is_string($permission) || preg_match('/\\A[a-z][a-z0-9_.-]{1,99}\\z/D', $permission) !== 1) {
             throw new RuntimeException('مجوز تعریف‌شده در ماژول معتبر نیست.');
