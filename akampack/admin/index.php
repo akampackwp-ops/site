@@ -96,7 +96,7 @@ $visibleModules = array_values(array_filter(
 <div>
 <p class="eyebrow">داشبورد</p>
 <h1>خوش آمدید، <?= cms_escape((string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username'])) ?></h1>
-<p class="subtitle">از این بخش می‌توانید اطلاعات حساب و وضعیت کلی سامانه را مشاهده کنید.</p>
+<p class="subtitle">حساب کاربری شما با نام «<?= cms_escape((string) $user['username']) ?>» فعال است.</p>
 </div>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
