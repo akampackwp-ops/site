@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
             $status = $_POST['status'] ?? null;
             if (!$id || !cms_menu_repository_set_status($pdo, $id, $status)) {
-                throw new InvalidArgumentException('فهرست موردنظر پیدا نشد.');
+                throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
             }
             $pdo->commit();
             cms_security_audit_log('menu_status_changed', (string) $id . ':' . (string) $status, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -226,7 +226,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <label>نوع پیوند<select name="link_type" data-link-type><option value="static"<?= ($item['link_type'] ?? 'static') === 'static' ? ' selected' : '' ?>>ثابت</option><option value="dynamic"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' selected' : '' ?>>پویا؛ انتخاب برگه</option></select></label>
 <label data-static-url>نشانی پیوند ثابت<input name="url" maxlength="2048" dir="ltr" value="<?= cms_escape((string) $item['url']) ?>"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' disabled' : '' ?>></label>
 <label data-dynamic-page>انتخاب برگه<select name="content_id"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' required' : ' disabled' ?>><option value="">انتخاب برگه منتشرشده</option><?php foreach ($publishedPages as $page): ?><option value="<?= (int) $page['id'] ?>"<?= (int) ($item['content_id'] ?? 0) === (int) $page['id'] ? ' selected' : '' ?>><?= cms_escape((string) $page['title']) ?></option><?php endforeach; ?></select></label>
-<label>زیرمجموعه<select name="parent_id"><option value="">پیوند اصلی</option><?php foreach ($parentOptions as $option): if ((int) $option['id'] !== (int) $item['id']): ?><option value="<?= (int) $option['id'] ?>"<?= (int) ($item['parent_id'] ?? 0) === (int) $option['id'] ? ' selected' : '' ?>><?= cms_escape((string) $option['title']) ?></option><?php endif; endforeach; ?></select></label>
+
 <div class="dialog-grid"><label>ترتیب<input type="number" name="sort_order" min="0" max="1000000" value="<?= (int) $item['sort_order'] ?>" required></label><label>باز شدن<select name="target"><option value="_self"<?= $item['target'] === '_self' ? ' selected' : '' ?>>همان پنجره</option><option value="_blank"<?= $item['target'] === '_blank' ? ' selected' : '' ?>>پنجره جدید</option></select></label><label>وضعیت<select name="status"><option value="active"<?= $item['status'] === 'active' ? ' selected' : '' ?>>نمایش</option><option value="disabled"<?= $item['status'] === 'disabled' ? ' selected' : '' ?>>مخفی</option></select></label></div>
 <div class="dialog-actions"><button type="submit" class="primary">ذخیره نوشته</button></div>
 </form>
