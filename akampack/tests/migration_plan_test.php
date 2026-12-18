@@ -21,7 +21,9 @@ if (count($registeredMigrations) !== 16
     || ($registeredMigrations[14]['version'] ?? null) !== '015_add_user_profile_names'
     || !str_contains($registeredMigrations[14]['sql'], 'ADD COLUMN first_name')
     || ($registeredMigrations[15]['version'] ?? null) !== '016_menu_footer_builder'
-    || !str_contains($registeredMigrations[15]['sql'], 'ADD COLUMN link_type')) {
+    || !str_contains($registeredMigrations[15]['sql'], 'ADD COLUMN link_type')
+    || !str_contains($registeredMigrations[15]['sql'], 'ADD COLUMN custom_html')
+    || !str_contains($registeredMigrations[15]['sql'], 'ADD COLUMN footer_html')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
