@@ -53,7 +53,7 @@ function content_studio_worker_process(int $limit=10):array {
                         $caption=content_studio_social_caption(is_array($item['social_content']??null)?$item['social_content']:[],$platform);
                         $sent=content_studio_social_send_platform($platform,is_array($connection)?$connection:[],$imagePath,$caption);
                         $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??''];
-                    }catch(Throwable $sendError){$result['channels'][$platform]=['ok'=>false,'message'=>mb_substr($sendError->getMessage(),0,700,'UTF-8')];}
+                    }catch(Throwable $sendError){$result['channels'][$platform]=['ok'=>false,'message'=>(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,700,'UTF-8'):substr($sendError->getMessage(),0,700))];}
                 }
                 $successes=count(array_filter($result['channels'],static fn(array $r):bool=>!empty($r['ok'])));
                 $failures=count($result['channels'])-$successes;
@@ -62,7 +62,7 @@ function content_studio_worker_process(int $limit=10):array {
                 $item['status']=$result['status'];$item['results']=$result['channels'];$item['completed_at']=$result['completed_at'];
                 if($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ برای جلوگیری از ارسال تکراری، اجرای مجدد خودکار انجام نمی‌شود.';
             }catch(Throwable $sendError){
-                $result['error']=mb_substr($sendError->getMessage(),0,1000,'UTF-8');$result['completed_at']=gmdate(DATE_ATOM);
+                $result['error']=(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,1000,'UTF-8'):substr($sendError->getMessage(),0,1000));$result['completed_at']=gmdate(DATE_ATOM);
                 $item['status']='failed';$item['last_error']=$result['error'];$item['completed_at']=$result['completed_at'];
             }
             content_studio_json_write($queuePath,$item);content_studio_worker_update_article((string)($item['article_file']??''),$result);
