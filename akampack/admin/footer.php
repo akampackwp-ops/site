@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/content_renderer.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -29,44 +30,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'کد فوتر باید متن HTML معتبر و حداکثر ۵۱۲ کیلوبایت باشد.';
     } else {
         $footerHtml = $posted;
-        $dom = new DOMDocument('1.0', 'UTF-8');
-        $previous = libxml_use_internal_errors(true);
-        $loaded = $dom->loadHTML('<?xml encoding="UTF-8"><div id="footer-root">' . $footerHtml . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-        if (!$loaded) {
-            $error = 'ساختار HTML فوتر قابل پردازش نیست.';
-        } else {
-            $blocked = ['script', 'iframe', 'object', 'embed', 'applet', 'base', 'meta', 'form', 'input', 'button'];
-            $remove = [];
-            foreach ($dom->getElementsByTagName('*') as $node) {
-                if (in_array(strtolower($node->nodeName), $blocked, true)) {
-                    $remove[] = $node;
-                    continue;
-                }
-                if (!$node->hasAttributes()) continue;
-                $attributes = [];
-                foreach ($node->attributes as $attribute) $attributes[] = $attribute;
-                foreach ($attributes as $attribute) {
-                    $name = strtolower($attribute->name);
-                    $value = trim($attribute->value);
-                    if (str_starts_with($name, 'on') || in_array($name, ['srcdoc', 'formaction'], true)) {
-                        $node->removeAttributeNode($attribute);
-                    } elseif (in_array($name, ['href', 'src', 'xlink:href'], true)
-                        && preg_match('/\A(?:https:\/\/|mailto:|tel:|\/|#)/i', $value) !== 1) {
-                        $node->removeAttributeNode($attribute);
-                    } elseif ($name === 'style'
-                        && preg_match('/(?:expression\s*\(|javascript:|vbscript:|url\s*\()/i', $value) === 1) {
-                        $node->removeAttributeNode($attribute);
-                    }
-                }
-            }
-            foreach ($remove as $node) $node->parentNode?->removeChild($node);
-            $root = $dom->getElementById('footer-root');
-            $clean = '';
-            if ($root !== null) {
-                foreach ($root->childNodes as $child) $clean .= $dom->saveHTML($child);
-            }
+        try {
+            $clean = cms_content_render_sanitize_html($posted);
             if (strlen($clean) > 524288) {
                 $error = 'حجم HTML فوتر از حد مجاز بیشتر است.';
             } else {
