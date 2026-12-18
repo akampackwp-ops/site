@@ -88,7 +88,7 @@ function google_reports_configure_sources(): void {
             foreach(($account['propertySummaries']??[]) as $property) {
                 if(!is_array($property))continue;
                 $name=(string)($property['property']??'');
-                if(preg_match('/\\Aproperties\\/([0-9]{5,20})\\z/D',$name,$matches)!==1)continue;
+                if(preg_match('/\Aproperties\/([0-9]{5,20})\z/D',$name,$matches)!==1)continue;
                 $properties[]=['id'=>$matches[1],'display_name'=>(string)($property['displayName']??$matches[1]),'account'=>$accountName];
             }
         }
@@ -98,7 +98,7 @@ function google_reports_configure_sources(): void {
         $propertyType=(string)($config['gsc_property_type']??'url-prefix');
         if($enteredUrl==='')throw new RuntimeException('ابتدا آدرس سایت را در تنظیمات اتصال وارد و ذخیره کنید.');
         $parts=parse_url($enteredUrl);$host=strtolower((string)($parts['host']??''));
-        $target=$propertyType==='domain'?'sc-domain:'.preg_replace('/^www\\./i','',$host):$enteredUrl;
+        $target=$propertyType==='domain'?'sc-domain:'.preg_replace('/^www\./i','',$host):$enteredUrl;
         $siteUrl='';
         foreach(($sitesResponse['siteEntry']??[]) as $entry) {
             if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true))continue;
