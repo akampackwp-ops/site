@@ -179,6 +179,11 @@ try {
     $tamper->execute(['hash' => $created['source_hash'], 'id' => $created['public_id']]);
     $tests += 4;
 
+    $throws(static fn () => cms_content_repository_update($pdo, 0, $created['public_id'], $created['source_hash'], [
+        'title' => 'عامل نامعتبر', 'slug' => 'invalid-actor',
+    ], ['title' => 'نباید ذخیره شود']), 'content update rejects an invalid actor ID');
+    $tests++;
+
     $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $created['source_hash'], [
         'content_type' => 'article', 'title' => 'نوع نادرست', 'slug' => 'wrong-type',
     ], ['title' => 'نباید ذخیره شود']), 'content type mutation rejected');
@@ -259,6 +264,9 @@ try {
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
     ], ['title' => 'درباره ما']);
+    $throws(static fn () => cms_content_repository_delete($pdo, 0, $second['public_id'], 'page', $second['source_hash']),
+        'content deletion rejects an invalid actor ID');
+    $tests++;
     $contentPermissionAllowed = false;
     $throws(static fn () => cms_content_repository_delete($pdo, 7, $second['public_id'], 'page', $second['source_hash']),
         'content deletion rejects revoked content permission');
@@ -369,6 +377,13 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
 
     $throws(static fn () => cms_content_repository_list($pdo, 'page', 101, 0), 'oversized page size rejected');
     $throws(static fn () => cms_content_repository_list($pdo, 'article', 10, -1), 'negative offset rejected');
+    $tests += 2;
+
+    $deletedSecond = cms_content_repository_delete($pdo, 7, $second['public_id'], 'page', $second['source_hash']);
+    $assert($deletedSecond['deleted'] === true && cms_content_repository_find($pdo, $second['public_id']) === null,
+        'authorized deletion removes content metadata after a previously denied attempt');
+    $secondPaths = cms_content_json_paths('page', $second['public_id']);
+    $assert(!file_exists($secondPaths['current']), 'authorized deletion purges private source after releasing the denied-attempt lock');
     $tests += 2;
 
     echo 'Content repository tests passed (' . $tests . " assertions).\n";
