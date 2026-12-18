@@ -332,7 +332,7 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
         throw new InvalidArgumentException('شناسه فهرست عمومی معتبر نیست.');
     }
     $statement = $pdo->prepare(
-        "SELECT id, name, slug FROM site_menus WHERE slug = :slug AND status = 'published' LIMIT 1"
+        "SELECT id, name, slug, custom_html FROM site_menus WHERE slug = :slug AND status = 'published' LIMIT 1"
     );
     $statement->execute(['slug' => $slug]);
     $menu = $statement->fetch(PDO::FETCH_ASSOC);
