@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+
+if(PHP_SAPI!=='cli'){http_response_code(403);exit("CLI only.\n");}
+require_once dirname(__DIR__,2).'/app/bootstrap.php';
+if(!defined('CMS_INSTALLED')||!CMS_INSTALLED)exit("CMS is not installed.\n");
+$configPath=dirname(__DIR__,2).'/config.php';
+$config=require $configPath;
+$pdo=cms_db($config);
+$GLOBALS['pdo']=$pdo;
+require_once dirname(__DIR__,2).'/app/media_repository.php';
+require_once __DIR__.'/lib.php';
+require_once __DIR__.'/publisher.php';
+
+function content_studio_worker_update_article(string $file,array $result):void {
+    try{$path=content_studio_article_path($file);$article=content_studio_json_read($path);$article['state']['social_publish']=$result;content_studio_json_write($path,$article);}catch(Throwable $e){error_log('[Content Studio worker] Article status update failed: '.$e->getMessage());}
+}
+function content_studio_worker_process(int $limit=10):array {
+    content_studio_storage_bootstrap();$queueDir=content_studio_storage_root().'/queue';$lockPath=$queueDir.'/.social-worker.lock';
+    if(is_link($lockPath))throw new RuntimeException('قفل worker معتبر نیست.');
+    $lock=@fopen($lockPath,'c+b');if(!$lock)throw new RuntimeException('فایل قفل worker ساخته نشد.');
+    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return['status'=>'locked','processed'=>0,'items'=>[]];}
+    $items=[];$processed=0;
+    try{
+        $settings=content_studio_social_schedule_read();
+        if(empty($settings['enabled']))return['status'=>'schedule_disabled','processed'=>0,'items'=>[]];
+        $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$now=new DateTimeImmutable('now',$zone);
+        $start=DateTimeImmutable::createFromFormat('!Y-m-d',(string)($settings['start_date']??$now->format('Y-m-d')),$zone);
+        if(!$start||$now<$start->setTime(0,0))return['status'=>'before_start_date','processed'=>0,'items'=>[]];
+        global $pdo;if(!$pdo instanceof PDO)throw new RuntimeException('اتصال پایگاه داده برای خواندن رسانه‌ها برقرار نیست.');
+        foreach(content_studio_queue_items()as$item){
+            if($processed>=$limit)break;
+            if(($item['queue_type']??'')!=='social'||($item['status']??'queued')!=='queued')continue;
+            try{$scheduled=new DateTimeImmutable((string)($item['schedule_at']??''));}catch(Throwable $e){continue;}
+            if($scheduled>$now)continue;
+            $queueFile=(string)($item['_file']??'');
+            if(preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\.json\z/D',$queueFile)!==1)continue;
+            $queuePath=$queueDir.'/'.$queueFile;$item['status']='processing';$item['started_at']=gmdate(DATE_ATOM);$item['attempts']=(int)($item['attempts']??0)+1;content_studio_json_write($queuePath,$item);$processed++;
+            $result=['status'=>'failed','channels'=>[],'started_at'=>$item['started_at']];
+            try{
+                $image=$item['image']??[];$publicId=is_array($image)?(string)($image['public_id']??''):'';
+                if(!cms_media_public_id_is_valid($publicId))throw new RuntimeException('شناسه تصویر شبکه اجتماعی معتبر نیست.');
+                $media=cms_media_repository_find($pdo,$publicId);if(!is_array($media))throw new RuntimeException('تصویر شبکه اجتماعی در کتابخانه رسانه پیدا نشد.');
+                $imagePath=cms_media_resolve_stored_file((string)$media['stored_name']);
+                $channels=is_array($item['channels']??null)?array_values(array_unique($item['channels'])):[];
+                if($channels===[])throw new RuntimeException('هیچ شبکه‌ای در زمان ثبت صف انتخاب نشده است.');
+                $stored=content_studio_social_connections_read();$platformRows=is_array($stored['platforms']??null)?$stored['platforms']:[];
+                foreach($channels as$platform){
+                    if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))continue;
+                    try{
+                        $connection=$platformRows[$platform]??[];
+                        $caption=content_studio_social_caption(is_array($item['social_content']??null)?$item['social_content']:[],$platform);
+                        $sent=content_studio_social_send_platform($platform,is_array($connection)?$connection:[],$imagePath,$caption);
+                        $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??''];
+                    }catch(Throwable $sendError){$result['channels'][$platform]=['ok'=>false,'message'=>mb_substr($sendError->getMessage(),0,700,'UTF-8')];}
+                }
+                $successes=count(array_filter($result['channels'],static fn(array $r):bool=>!empty($r['ok'])));
+                $failures=count($result['channels'])-$successes;
+                $result['status']=$successes>0&&$failures===0?'sent':($successes>0?'partial_failed':'failed');
+                $result['completed_at']=gmdate(DATE_ATOM);
+                $item['status']=$result['status'];$item['results']=$result['channels'];$item['completed_at']=$result['completed_at'];
+                if($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ برای جلوگیری از ارسال تکراری، اجرای مجدد خودکار انجام نمی‌شود.';
+            }catch(Throwable $sendError){
+                $result['error']=mb_substr($sendError->getMessage(),0,1000,'UTF-8');$result['completed_at']=gmdate(DATE_ATOM);
+                $item['status']='failed';$item['last_error']=$result['error'];$item['completed_at']=$result['completed_at'];
+            }
+            content_studio_json_write($queuePath,$item);content_studio_worker_update_article((string)($item['article_file']??''),$result);
+            $items[]=['file'=>$queueFile,'status'=>$item['status'],'results'=>$result['channels']??[],'error'=>$result['error']??$item['last_error']??''];
+        }
+        return['status'=>'ok','processed'=>$processed,'items'=>$items,'checked_at'=>gmdate(DATE_ATOM)];
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
+try{
+    $result=content_studio_worker_process(10);
+    echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT).PHP_EOL;
+}catch(Throwable $e){fwrite(STDERR,'Content Studio worker failed: '.$e->getMessage().PHP_EOL);exit(1);}
