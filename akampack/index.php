@@ -73,6 +73,22 @@ try {
         }
     }
 
+    // Resolve the configured domain homepage only for the bare root request.
+    // Explicit page/article URLs always take precedence over this site setting.
+    if (!is_array($item) && $pageSlug === null && $articleSlug === null
+        && !empty($settings['homepage_page_id'])) {
+        $homepageQuery = $pdo->prepare(
+            "SELECT slug FROM content_items
+             WHERE id = :id AND content_type = 'page' AND status = 'published'
+             LIMIT 1"
+        );
+        $homepageQuery->execute(['id' => (int) $settings['homepage_page_id']]);
+        $homepageSlug = $homepageQuery->fetchColumn();
+        if (is_string($homepageSlug) && $homepageSlug !== '') {
+            $item = cms_content_repository_find_published_by_slug($pdo, 'page', $homepageSlug);
+        }
+    }
+
     $pageTitle = is_array($item)
         ? ((string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : $item['title']))
         : $siteName;
