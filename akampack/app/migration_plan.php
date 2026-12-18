@@ -662,6 +662,94 @@ function cms_migration_media_schema_state(PDO $pdo): string
 
     return cms_migration_media_constraints_state($createdAtIndex, $authorForeignKey);
 }
+/**
+ * Classify one nullable optional column added by a migration.
+ *
+ * @param array<string,mixed>|null $column
+ */
+function cms_migration_optional_column_state(?array $column, string $type): string
+{
+    if ($column === null) {
+        return 'missing';
+    }
+    return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === strtolower($type)
+        && ($column['IS_NULLABLE'] ?? null) === 'YES'
+        && cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+        && strtolower((string) ($column['EXTRA'] ?? '')) === ''
+        ? 'present'
+        : 'inconsistent';
+}
+
+/**
+ * Inspect the independently committed ALTER TABLE statements in migration 016.
+ *
+ * @return array{status:string,items:string,menu:string,settings:string}
+ */
+function cms_migration_menu_footer_builder_database_state(PDO $pdo): array
+{
+    $readColumn = static function (string $table, string $column) use ($pdo): ?array {
+        $statement = $pdo->prepare(
+            "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+             FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
+               AND COLUMN_NAME = :column_name"
+        );
+        $statement->execute(['table_name' => $table, 'column_name' => $column]);
+        $result = $statement->fetch(PDO::FETCH_ASSOC);
+        return is_array($result) ? $result : null;
+    };
+
+    $linkType = $readColumn('site_menu_items', 'link_type');
+    $contentId = $readColumn('site_menu_items', 'content_id');
+    if ($linkType === null && $contentId === null) {
+        $itemsState = 'missing';
+    } elseif ($linkType === null || $contentId === null
+        || strtolower((string) ($linkType['COLUMN_TYPE'] ?? '')) !== "enum('static','dynamic')"
+        || ($linkType['IS_NULLABLE'] ?? null) !== 'NO'
+        || !cms_migration_default_matches($linkType['COLUMN_DEFAULT'] ?? null, 'static')
+        || strtolower((string) ($linkType['EXTRA'] ?? '')) !== ''
+        || !in_array(strtolower((string) ($contentId['COLUMN_TYPE'] ?? '')), ['bigint unsigned', 'bigint(20) unsigned'], true)
+        || ($contentId['IS_NULLABLE'] ?? null) !== 'YES'
+        || !cms_migration_default_matches($contentId['COLUMN_DEFAULT'] ?? null, null)
+        || strtolower((string) ($contentId['EXTRA'] ?? '')) !== '') {
+        $itemsState = 'inconsistent';
+    } else {
+        $index = (int) $pdo->query(
+            "SELECT COUNT(*) FROM (
+                SELECT INDEX_NAME FROM information_schema.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menu_items'
+                  AND INDEX_NAME = 'site_menu_items_content_index'
+                  AND NON_UNIQUE = 1 AND COLUMN_NAME = 'content_id'
+                GROUP BY INDEX_NAME HAVING COUNT(*) = 1
+             ) AS valid_content_index"
+        )->fetchColumn();
+        $foreign = (int) $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE k
+             INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+               ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+              AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
+             WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_menu_items'
+               AND k.CONSTRAINT_NAME = 'site_menu_items_content_fk'
+               AND k.COLUMN_NAME = 'content_id'
+               AND k.REFERENCED_TABLE_NAME = 'content_items'
+               AND k.REFERENCED_COLUMN_NAME = 'id'
+               AND r.UPDATE_RULE = 'RESTRICT' AND r.DELETE_RULE = 'SET NULL'"
+        )->fetchColumn();
+        $itemsState = $index === 1 && $foreign === 1 ? 'present' : 'inconsistent';
+    }
+
+    $menuState = cms_migration_optional_column_state($readColumn('site_menus', 'custom_html'), 'mediumtext');
+    $settingsState = cms_migration_optional_column_state($readColumn('site_settings', 'footer_html'), 'mediumtext');
+    $states = [$itemsState, $menuState, $settingsState];
+    $presentCount = count(array_filter($states, static fn (string $state): bool => $state === 'present'));
+    $missingCount = count(array_filter($states, static fn (string $state): bool => $state === 'missing'));
+    $status = in_array('inconsistent', $states, true) ? 'inconsistent'
+        : ($presentCount === 3 ? 'present' : ($missingCount === 3 ? 'missing' : 'partial'));
+
+    return ['status' => $status, 'items' => $itemsState, 'menu' => $menuState, 'settings' => $settingsState];
+}
+
+
 /** Verify both menu tables, their required columns, indexes and relationships. */
 function cms_migration_menus_schema_state(PDO $pdo): string
 {
