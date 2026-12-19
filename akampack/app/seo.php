@@ -247,9 +247,10 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
     };
     $escape = static fn(string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 
-    $imageUrlsForDocument = static function (array $document) use ($base): array {
+    $imageUrlsForDocument = static function (array $document) use ($base, $pdo): array {
         $found = [];
-        $visit = static function (mixed $value, string $key = '') use (&$visit, &$found, $base): void {
+        $mediaLookup = $pdo->prepare('SELECT mime_type FROM media_items WHERE public_id = :public_id LIMIT 1');
+        $visit = static function (mixed $value, string $key = '') use (&$visit, &$found, $base, $mediaLookup): void {
             if (is_array($value)) {
                 foreach ($value as $childKey => $child) {
                     $visit($child, is_string($childKey) ? strtolower($childKey) : '');
@@ -268,6 +269,15 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
             $path = strtolower((string) ($parts['path'] ?? ''));
             $isImage = preg_match('/\.(?:jpe?g|png|gif|webp|avif|svg)(?:$)/i', $path) === 1
                 || str_contains($path, '/media/') || str_contains($path, '/uploads/');
+            if (!$isImage && basename($path) === 'media.php') {
+                parse_str((string) ($parts['query'] ?? ''), $query);
+                $mediaId = is_string($query['id'] ?? null) ? $query['id'] : '';
+                if (preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $mediaId) !== 1) return;
+                $mediaLookup->execute(['public_id' => $mediaId]);
+                $mime = $mediaLookup->fetchColumn();
+                $isImage = in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true);
+                if ($isImage) $candidate = $base . '/media.php?id=' . rawurlencode($mediaId);
+            }
             if (!$isImage) return;
             $found[$candidate] = true;
         };
