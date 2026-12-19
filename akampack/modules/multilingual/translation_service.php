@@ -2377,7 +2377,6 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
                 $relative,
                 '/\Apublished\/fa-IR\/(?:page|article)\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html\z/D'
             );
-            cms_multilingual_record_slug_redirect($root, 'fa-IR', $match[1], $match[2], null, 410);
         }
         $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
             ->execute(['output_key' => 'entry:' . $sourceId]);
@@ -2405,7 +2404,6 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
             throw new RuntimeException('مسیر HTML عمومی ترجمه معتبر نیست.');
         }
         cms_multilingual_purge_generated_file($root, $publicPath, $publicPattern);
-        cms_multilingual_record_slug_redirect($root, $locale, $type, $slug, null, 410);
     }
 
     $privateRoot = realpath(CMS_PRIVATE_PATH);
