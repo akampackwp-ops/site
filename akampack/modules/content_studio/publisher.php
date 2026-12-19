@@ -91,8 +91,14 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
     $dest=imagecreatetruecolor(1080,1350);$white=imagecolorallocate($dest,255,255,255);imagefill($dest,0,0,$white);
     imagecopyresampled($dest,$crop,0,0,0,0,1080,1350,imagesx($crop),imagesy($crop));imagedestroy($crop);
     $temp=tempnam(sys_get_temp_dir(),'cs-ig-');if($temp===false){imagedestroy($dest);throw new RuntimeException('فایل موقت تصویر ساخته نشد.');}
+    $tempCreated=@lstat($temp);
+    if(!is_array($tempCreated)||(($tempCreated['mode']??0)&0170000)!==0100000){imagedestroy($dest);throw new RuntimeException('هویت فایل موقت تصویر معتبر نیست.');}
     $tempHandle=@fopen($temp,'r+b');
-    if(!$tempHandle){imagedestroy($dest);throw new RuntimeException('فایل موقت تصویر قابل ایمن‌سازی نیست.');}
+    if(!$tempHandle){
+        imagedestroy($dest);$current=@lstat($temp);
+        if(is_array($current)&&($current['dev']??null)===($tempCreated['dev']??null)&&($current['ino']??null)===($tempCreated['ino']??null))@unlink($temp);
+        throw new RuntimeException('فایل موقت تصویر قابل ایمن‌سازی نیست.');
+    }
     try{
         $created=@fstat($tempHandle);$createdPath=@lstat($temp);
         if(!is_array($created)||!is_array($createdPath)||(($created['mode']??0)&0170000)!==0100000||($created['dev']??null)!==($createdPath['dev']??null)||($created['ino']??null)!==($createdPath['ino']??null)||!@chmod($temp,0600))throw new RuntimeException('هویت فایل موقت تصویر قابل تأیید نیست.');
