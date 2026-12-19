@@ -65,36 +65,7 @@ if (!is_string($categoryValue) || preg_match('/\\A(?:0|[1-9][0-9]{0,18})\\z/D', 
 }
 $categoryId = (int) $categoryValue;
 $pdo = cms_auth_db();
-if ($type === 'article') {
-    if (!cms_content_category_schema_ready($pdo)) {
-        ?><!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نیاز به به‌روزرسانی دیتابیس</title>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-</head>
-<body>
-<?php $adminUser = $actor; $activeSection = 'articles'; $adminTitle = 'مقالات'; require __DIR__ . '/layout-start.php'; ?>
-<main>
-<h1>به‌روزرسانی دیتابیس برای مقالات</h1>
-<section class="empty" role="alert">
-<p>جدول‌های دسته‌بندی مقالات در دیتابیس فعلی وجود ندارند. برای جلوگیری از خطای SQL، فهرست مقالات تا اجرای مهاجرت دیتابیس نمایش داده نمی‌شود. اطلاعات موجود حذف یا بازسازی نمی‌شوند.</p>
-<p>ابتدا در CMD ویندوز، اجرای آزمایشی مهاجرت‌ها را انجام بده:</p>
-<pre dir="ltr">C:\xampp\php\php.exe C:\xampp\htdocs\akampack\bin\migrate.php</pre>
-<p>اگر خروجی، مهاجرت 018 را در فهرست Pending نشان داد و خطایی گزارش نکرد، آن را اجرا کن:</p>
-<pre dir="ltr">C:\xampp\php\php.exe C:\xampp\htdocs\akampack\bin\migrate.php --apply</pre>
-<p>این مهاجرت فقط جدول‌های دسته‌بندی و ارتباط مقاله‌ها با دسته‌ها را ایجاد می‌کند. پس از اجرای موفق، صفحه مقالات را تازه‌سازی کن.</p>
-</section>
-</main>
-<?php require __DIR__ . '/layout-end.php'; ?>
-</body>
-</html><?php
-        exit;
-    }
-}
+if ($type === 'article') cms_content_admin_require_category_schema($pdo, $actor);
 $categories = $type === 'article' ? cms_content_category_list($pdo) : [];
 if ($categoryId > 0 && !in_array($categoryId, array_map(static fn (array $category): int => (int) $category['id'], $categories), true)) {
     http_response_code(400);
