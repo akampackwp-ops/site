@@ -142,7 +142,8 @@ $moduleLabels = [
 $moduleDefinitions = [
     'seo' => ['label' => 'سئو', 'always' => true],
     'multilingual' => ['label' => 'ترجمه', 'always' => false],
-    'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
+    // Always show the Content Studio counter, including when it currently has no orders.
+    'content_studio' => ['label' => 'تولید مقاله', 'always' => true],
     'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
 ];
 $moduleState = cms_module_state_read();
