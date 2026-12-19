@@ -574,7 +574,7 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
         $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
     }finally{content_studio_queue_control_unlock($lock);}
 }
-        $date=content_studio_daily_schedule_local_datetime($schedule);$localDate=$date->format('Y-m-d\\\\TH:i');
+        $date=content_studio_daily_schedule_local_datetime($schedule);$localDate=$date->format('Y-m-d\\TH:i');
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
