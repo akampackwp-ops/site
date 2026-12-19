@@ -29,6 +29,8 @@ try {
     $tls=google_reports_curl_tls_options();
     $assert(($tls[CURLOPT_SSL_VERIFYPEER]??false)===true,'TLS peer verification remains enabled');
     $assert(($tls[CURLOPT_SSL_VERIFYHOST]??0)===2,'TLS hostname verification remains enabled');
+    $assert(google_reports_gsc_permission_allows_read('siteOwner')&&google_reports_gsc_permission_allows_read('siteFullUser')&&google_reports_gsc_permission_allows_read('siteRestrictedUser'),'all Search Console read permission levels are accepted');
+    $assert(!google_reports_gsc_permission_allows_read('siteUnverifiedUser'),'unverified Search Console access is rejected');
 
     $futureJalali='1406/01/01';
     $schedule=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
@@ -56,13 +58,15 @@ try {
     google_reports_config_save(['repository'=>'owner/repository']);
     $preservedConfig=google_reports_json_read(google_reports_config_path());
     $assert(!empty($preservedConfig['ga4_properties'])&&($preservedConfig['selected_ga4_property']??'')==='123456789','saving unrelated settings preserves discovered GA4 properties');
-    $assert(google_reports_config()['oauth_client_secret']==='old-secret','leaving the OAuth secret field blank preserves the encrypted saved secret');
+    
 
     $throws(static fn()=>google_reports_github_request('GET','.kaveh/orders/google_reports/../escape.json'),'GitHub path traversal rejected before network request');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
 
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
+    google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com']);
+    $assert(google_reports_config()['oauth_client_secret']==='old-secret','leaving the OAuth secret field blank preserves the encrypted saved secret');
     $rawConfig=google_reports_json_read(google_reports_config_path());
     $assert(($rawConfig['oauth_client_secret']['value']??'')!==base64_encode('old-secret')&&google_reports_config()['oauth_client_secret']==='old-secret','OAuth client secret is encrypted at rest and decrypted only in server memory');
     $rawConfig['refresh_token']=google_reports_encrypt('old-refresh');
