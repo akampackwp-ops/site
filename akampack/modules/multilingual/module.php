@@ -397,6 +397,22 @@ return [
                 cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
                 cms_multilingual_queue_locale_url_rebuild($pdo, (string) $locale);
             }
+            // Re-evaluate every published item once after the SEO-aware translation schema migration.
+            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            $lastId = 0;
+            do {
+                $backfill = $pdo->prepare(
+                    "SELECT id, public_id FROM content_items
+                     WHERE status = 'published' AND id > :last_id
+                     ORDER BY id ASC LIMIT 200"
+                );
+                $backfill->execute(['last_id' => $lastId]);
+                $rows = $backfill->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $row) {
+                    $lastId = max($lastId, (int) $row['id']);
+                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id']);
+                }
+            } while (count($rows) === 200);
         },
     ],
     'routes' => [],
