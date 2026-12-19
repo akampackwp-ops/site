@@ -1,0 +1,52 @@
+(() => {
+  'use strict';
+
+  const eye = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+  const eyeOff = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.4 3.8-1"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>';
+
+  function enhancePasswordFields(root) {
+    (root || document).querySelectorAll('input[type="password"]:not([data-no-visibility-toggle])').forEach((input) => {
+      if (input.dataset.visibilityReady === '1') return;
+      const parent = input.parentElement;
+      if (parent && parent.classList.contains('password-control')) {
+        input.dataset.visibilityReady = '1';
+        return;
+      }
+      const wrapper = document.createElement('span');
+      wrapper.className = 'password-control';
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'password-visibility';
+      toggle.setAttribute('aria-label', 'نمایش گذرواژه');
+      toggle.setAttribute('aria-pressed', 'false');
+      toggle.innerHTML = eye;
+      toggle.addEventListener('click', () => {
+        const reveal = input.type === 'password';
+        input.type = reveal ? 'text' : 'password';
+        toggle.innerHTML = reveal ? eyeOff : eye;
+        toggle.setAttribute('aria-label', reveal ? 'مخفی‌کردن گذرواژه' : 'نمایش گذرواژه');
+        toggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+        input.focus({ preventScroll: true });
+      });
+      wrapper.appendChild(toggle);
+      input.dataset.visibilityReady = '1';
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => enhancePasswordFields());
+  } else {
+    enhancePasswordFields();
+  }
+
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === Node.ELEMENT_NODE) enhancePasswordFields(node);
+      }
+    }
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
