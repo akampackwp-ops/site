@@ -48,10 +48,25 @@
           "const": "kaveh-seo-package"
         },
         "schema": {
-          "const": 1
+          "enum": [
+            1,
+            2
+          ]
         },
         "items": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_metadata_sha256"
+            ],
+            "properties": {
+              "source_metadata_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
         }
       }
     }
