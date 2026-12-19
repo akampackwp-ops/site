@@ -160,24 +160,39 @@ function google_reports_oauth_callback(string $code,string $state,int $currentUs
         throw new RuntimeException('حساب گوگل متصل شد، اما دسترسی هم‌زمان به Analytics و Search Console کامل نیست: '.$e->getMessage(),0,$e);
     }
 }
-function google_reports_configure_sources(): void {
-    $access=google_reports_access_token();
-    $path=google_reports_config_path();
-    $config=google_reports_json_read($path,['schema'=>1]);
-    try {
-        $analytics=google_reports_http('https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200','GET',null,$access);
-        $properties=[];
+function google_reports_discover_ga4_properties(?string $accessToken=null): array {
+    $accessToken=$accessToken??google_reports_access_token();
+    $properties=[];
+    $pageToken='';
+    $pages=0;
+    do {
+        $url='https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200';
+        if($pageToken!=='')$url.='&pageToken='.rawurlencode($pageToken);
+        $analytics=google_reports_http($url,'GET',null,$accessToken);
         foreach(($analytics['accountSummaries']??[]) as $account) {
             if(!is_array($account))continue;
             $accountName=(string)($account['displayName']??'');
             foreach(($account['propertySummaries']??[]) as $property) {
                 if(!is_array($property))continue;
                 $name=(string)($property['property']??'');
-                if(preg_match('/\Aproperties\/([0-9]{5,20})\z/D',$name,$matches)!==1)continue;
+                if(preg_match('/\\Aproperties\\/([0-9]{5,20})\\z/D',$name,$matches)!==1)continue;
                 $properties[]=['id'=>$matches[1],'display_name'=>(string)($property['displayName']??$matches[1]),'account'=>$accountName];
             }
         }
-        if(!$properties)throw new RuntimeException('این حساب گوگل به هیچ Property در Google Analytics 4 دسترسی ندارد.');
+        $pageToken=(string)($analytics['nextPageToken']??'');
+        $pages++;
+    } while($pageToken!==''&&$pages<10&&count($properties)<2000);
+    $unique=[];
+    foreach($properties as $property)$unique[$property['id']]=$property;
+    return array_values($unique);
+}
+
+function google_reports_configure_sources(): void {
+    $access=google_reports_access_token();
+    $path=google_reports_config_path();
+    $config=google_reports_json_read($path,['schema'=>1]);
+    try {
+        $properties=google_reports_discover_ga4_properties($access);
         $sitesResponse=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
         $enteredUrl=trim((string)($config['site_url']??''));
         $propertyType=(string)($config['gsc_property_type']??'url-prefix');
