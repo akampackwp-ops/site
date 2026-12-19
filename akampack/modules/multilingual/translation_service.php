@@ -2441,7 +2441,8 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
     $source = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('entry', :source_id, 'fa-IR', 'source-deleted', 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
+             attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $source->execute(['source_id' => $sourceId]);
     $affected = $source->rowCount();
@@ -2850,15 +2851,23 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
         );
         $claim->execute(['id' => (int) $job['id']]);
         if ($claim->rowCount() !== 1) continue;
+        $entryTransaction = false;
         try {
             if ($job['target_type'] === 'entry') {
-                $sourceExists = $pdo->prepare('SELECT 1 FROM content_items WHERE public_id = :source_id LIMIT 1');
+                // Hold the source row lock through artifact generation and queue completion.
+                // Deletion uses the same row lock, so it can always enqueue a later purge.
+                $pdo->beginTransaction();
+                $entryTransaction = true;
+                $sourceExists = $pdo->prepare(
+                    'SELECT public_id FROM content_items WHERE public_id = :source_id FOR UPDATE'
+                );
                 $sourceExists->execute(['source_id' => $job['target_key']]);
                 if ($sourceExists->fetchColumn() === false) {
                     cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
                     if ($job['locale'] === 'fa-IR') $sourceArchiveDirty = true;
                     $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                         ->execute(['id' => (int) $job['id']]);
+                    $pdo->commit();
                     $completed++;
                     continue;
                 }
@@ -2870,6 +2879,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
             if ((int) $localeEnabled->fetchColumn() !== 1) {
                 $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                     ->execute(['id' => (int) $job['id']]);
+                if ($entryTransaction) $pdo->commit();
                 $completed++;
                 continue;
             }
@@ -2900,8 +2910,10 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
             }
             $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                 ->execute(['id' => (int) $job['id']]);
+            if ($entryTransaction) $pdo->commit();
             $completed++;
         } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('Multilingual rebuild job failed: ' . $exception->getMessage());
             $pendingDuplicate->execute([
                 'type' => $job['target_type'],
