@@ -13,7 +13,7 @@ function cms_multilingual_order_bundle_size(array $bundle): int
  * Split the multilingual delta into independently importable bundles that
  * remain below the GitHub Contents API file-size ceiling.
  */
-function cms_multilingual_order_split_bundle(array $bundle, int $maxBytes = 820000): array
+function cms_multilingual_order_split_bundle(array $bundle, int $maxBytes = 700000): array
 {
     $base = $bundle;
     unset($base['content_packages'], $base['shared_packages'], $base['pending_count']);
