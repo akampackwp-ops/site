@@ -184,7 +184,7 @@ if($latestSnapshot===null){
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
 $activeTab=in_array((string)($_POST['action']??''),['collect_ga4_report','collect_gsc_report','collect_and_send','retry_request','receive_analysis'],true)?'reports':'connections';
-$connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&is_file(google_reports_base_root().'/config.json')&&!is_link(google_reports_base_root().'/config.json'))$notice='تنظیمات مشترک نسخه قبلی به فضای اختصاصی کاربران منتقل نشده است؛ برای حفظ جداسازی اطلاعات، Client ID و Secret را دوباره ثبت و حساب گوگل را برای این کاربر متصل کنید.';$githubReady=!empty($c['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
+$connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty($c['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??'')==='save_settings'&&is_string($_POST['redirect_uri']??null))$redirectDefault=$_POST['redirect_uri'];
 $redirectPlaceholder='https://example.com'.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_callback=1';
