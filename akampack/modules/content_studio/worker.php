@@ -105,6 +105,23 @@ function content_studio_worker_process(int $limit=10):array {
                         if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel])){$validChannels=false;break;}
                     }
                     if($validChannels&&count(array_unique($channels))!==count($channels))$validChannels=false;
+                    $rawAllChannels=$item['all_channels']??$channels;
+                    $allChannels=is_array($rawAllChannels)&&array_is_list($rawAllChannels)?$rawAllChannels:[];
+                    if($validChannels&&$allChannels===[])$validChannels=false;
+                    if($validChannels){
+                        foreach($allChannels as $allChannel){
+                            if(!is_string($allChannel)||!isset(content_studio_social_platforms()[$allChannel])){$validChannels=false;break;}
+                        }
+                    }
+                    if($validChannels&&count(array_unique($allChannels))!==count($allChannels))$validChannels=false;
+                    if($validChannels&&array_diff($channels,$allChannels)!==[])$validChannels=false;
+                    $priorResults=$item['previous_results']??[];
+                    if($validChannels&&!is_array($priorResults))$validChannels=false;
+                    if($validChannels){
+                        foreach($priorResults as $priorChannel=>$priorResult){
+                            if(!is_string($priorChannel)||!in_array($priorChannel,$allChannels,true)||!is_array($priorResult)||!is_bool($priorResult['ok']??null)){$validChannels=false;break;}
+                        }
+                    }
                     if(!$validChannels){
                         $item['status']='needs_review';
                         $item['last_error']='فهرست شبکه‌های صف خالی، تکراری یا نامعتبر است؛ پیش از ارسال باید تنظیم صف بررسی شود.';
@@ -131,9 +148,8 @@ function content_studio_worker_process(int $limit=10):array {
                             $result['channels'][$platform]=['ok'=>false,'uncertain'=>$uncertain,'message'=>(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,700,'UTF-8'):substr($sendError->getMessage(),0,700))];
                         }
                     }
-                    $prior=is_array($item['previous_results']??null)?$item['previous_results']:[];
+                    $prior=$priorResults;
                     $combined=array_merge($prior,$result['channels']);
-                    $allChannels=is_array($item['all_channels']??null)?$item['all_channels']:$channels;
                     $successes=0;foreach($allChannels as $channel)if(!empty($combined[$channel]['ok']))$successes++;
                     $failures=max(0,count($allChannels)-$successes);
                     $result['channels']=$combined;
