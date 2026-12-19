@@ -328,11 +328,12 @@ $renderGscTable=static function(array $rows,string $title,bool $isPages=false)us
         if(!is_array($row))continue;
         $keyParts=is_array($row['keys']??null)?array_values(array_filter(array_map(static fn($value):string=>is_scalar($value)?(string)$value:'',$row['keys']))):[];
         $key=implode(' / ',$keyParts);
+        $rawKey=$key;
         $titleText=trim((string)($row['pageTitle']??''));
         if($titleText!=='')$key.=' — '.$titleText;
         $ctr=(float)($row['ctr']??0)*100;
         $href='';$display=$titleText!==''?$titleText:$key;
-        if($isPages&&filter_var($key,FILTER_VALIDATE_URL)!==false){$scheme=strtolower((string)parse_url($key,PHP_URL_SCHEME));if(in_array($scheme,['http','https'],true))$href=$key;}
+        if($isPages&&filter_var($rawKey,FILTER_VALIDATE_URL)!==false){$scheme=strtolower((string)parse_url($rawKey,PHP_URL_SCHEME));if(in_array($scheme,['http','https'],true))$href=$rawKey;}
         $cell=$href!==''?'<a href="'.cms_escape($href).'" target="_blank" rel="noopener noreferrer">'.cms_escape($display).'</a>':cms_escape($display);
         $html.='<tr'.($index>=10?' data-expand-row hidden':'').'><td dir="auto">'.$cell.'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber($ctr,1).'٪</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
     }
