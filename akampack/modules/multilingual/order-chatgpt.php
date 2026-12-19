@@ -167,7 +167,7 @@ function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
  * Queue changed global navigation/footer/site strings for each enabled locale.
  * The hash key prevents every content event from resending the same shared data.
  */
-function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actorId): array
+function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, int $actorId): array
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر سفارش ترجمه مشترک معتبر نیست.');
     $locales = $pdo->query(
@@ -273,7 +273,7 @@ function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actor
  * Queue a translation order for one published Persian item after its SEO is ready.
  * Each enabled target locale is included once; current translations are skipped.
  */
-function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId): array
+function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId): array
 {
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
     $moduleManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
@@ -473,4 +473,45 @@ function cms_order_chatgpt_import_multilingual(): array
         }
     }
     return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $sync['statuses'] ?? []];
+}
+
+/**
+ * Serialize automated translation-order deduplication and submission.
+ * The lock spans lookup plus remote creation, preventing two concurrent
+ * content events/workers from both passing the same automation-key check.
+ */
+function cms_multilingual_with_automation_order_lock(callable $callback): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    $lockPath = cms_order_chatgpt_private_root() . DIRECTORY_SEPARATOR . 'multilingual-automation.lock';
+    if (is_link($lockPath)) throw new RuntimeException('قفل سفارش خودکار ترجمه معتبر نیست.');
+    $handle = @fopen($lockPath, 'c+b');
+    if (!is_resource($handle)) throw new RuntimeException('قفل سفارش خودکار ترجمه ساخته نشد.');
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
+    if (!flock($handle, LOCK_EX)) {
+        fclose($handle);
+        throw new RuntimeException('قفل سفارش خودکار ترجمه در دسترس نیست.');
+    }
+    try {
+        $result = $callback();
+        if (!is_array($result)) throw new RuntimeException('نتیجه صف سفارش خودکار ترجمه معتبر نیست.');
+        return $result;
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
+function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actorId): array
+{
+    return cms_multilingual_with_automation_order_lock(
+        static fn(): array => cms_multilingual_create_auto_shared_chatgpt_orders_unlocked($pdo, $actorId)
+    );
+}
+
+function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId): array
+{
+    return cms_multilingual_with_automation_order_lock(
+        static fn(): array => cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId)
+    );
 }
