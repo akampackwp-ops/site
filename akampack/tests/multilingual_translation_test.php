@@ -70,6 +70,11 @@ $omittedDelivery['content_packages'] = [];
 if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $omittedDelivery)) {
     throw new RuntimeException('A delivery that omits a requested content package must be rejected.');
 }
+$downgradedSchemaDelivery = $completeDeliveryBundle;
+$downgradedSchemaDelivery['content_packages'][0]['schema'] = 1;
+if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $downgradedSchemaDelivery)) {
+    throw new RuntimeException('A delivery that changes the requested content-package schema must be rejected.');
+}
 $alteredSourceDelivery = $completeDeliveryBundle;
 $alteredSourceDelivery['content_packages'][0]['source']['sha256'] = str_repeat('c', 64);
 if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $alteredSourceDelivery)) {
