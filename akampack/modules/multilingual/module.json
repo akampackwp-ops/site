@@ -1,7 +1,7 @@
 {
   "slug": "multilingual",
   "name": "مدیریت چندزبانه",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "api": 1,
   "entry": "module.php",
   "routes": [],
@@ -62,7 +62,5 @@
     "blog:no_results",
     "blog:next_page",
     "blog:previous_page"
-  ],
-  "admin_url": "/admin/translations.php",
-  "admin_section": "translations"
+  ]
 }
