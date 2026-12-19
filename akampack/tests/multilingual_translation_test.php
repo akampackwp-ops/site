@@ -293,24 +293,23 @@ $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/modu
 $orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
+$publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
 $publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry_unlocked(') : false;
 $publishFunctionSource = $publishFunctionOffset !== false ? substr($serviceSource, $publishFunctionOffset) : '';
 $redirectCleanupOffset = strpos($publishFunctionSource, 'cms_multilingual_clear_slug_redirect($publicRoot');
 $publishCommitOffset = strpos($publishFunctionSource, '$pdo->commit();');
-$publishUnlockedOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry_unlocked(') : false;
 $journalSetupOffset = is_string($serviceSource) ? strpos($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);') : false;
 $backupHashOffset = is_string($serviceSource) && $publishFunctionOffset !== false
     ? strpos($serviceSource, '$backupHash = hash_file', $publishFunctionOffset)
     : false;
 $journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
-if ($publishUnlockedOffset === false || $journalSetupOffset === false || $backupHashOffset === false
-if (!str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')) {
-    throw new RuntimeException('Publication backup must be flushed before the journal is used.');
-}
-    || $journalLockOffset === false || $journalLockOffset > $publishUnlockedOffset
+if ($publishWrapperOffset === false || $publishFunctionOffset === false
+    || $journalSetupOffset === false || $backupHashOffset === false
+    || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
     || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
     || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale)')
     || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
+    || !str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')
     || !str_contains($serviceSource, "cms_multilingual_write_html(\$outputDirectory, 'index.html', \$stageHtml)")) {
     throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
 }
