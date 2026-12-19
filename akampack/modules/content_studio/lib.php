@@ -710,21 +710,19 @@ function content_studio_queue_cancel(string $queueFile):array {
             $hadPreviousSchedule=array_key_exists($type.'_schedule_at',$article['state']);
             $previousSchedule=$article['state'][$type.'_schedule_at']??null;
         }
+        $originalItem=$item;
         $item['status']='cancelled';
         $item['cancelled_at']=gmdate(DATE_ATOM);
         $item['updated_at']=$item['cancelled_at'];
+        content_studio_json_write($path,$item);
         if($articleExists){
             $article['state'][$type.'_schedule_at']='';
-            content_studio_json_write($articlePath,$article);
-        }
-        try{
-            content_studio_json_write($path,$item);
-        }catch(Throwable $e){
-            if($articleExists&&is_array($article)){
-                if($hadPreviousSchedule)$article['state'][$type.'_schedule_at']=$previousSchedule;else unset($article['state'][$type.'_schedule_at']);
-                try{content_studio_json_write($articlePath,$article);}catch(Throwable $rollbackError){throw new RuntimeException('لغو صف ناقص ماند و بازگردانی وضعیت مقاله نیز ناموفق بود؛ بررسی دستی لازم است.',0,$rollbackError);}
+            try{
+                content_studio_json_write($articlePath,$article);
+            }catch(Throwable $e){
+                try{content_studio_json_write($path,$originalItem);}catch(Throwable $rollbackError){throw new RuntimeException('صف لغوشده است اما بازگردانی فایل صف ناموفق بود؛ انتشار متوقف می‌ماند و بررسی دستی لازم است.',0,$rollbackError);}
+                throw $e;
             }
-            throw $e;
         }
         return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
     }finally{content_studio_queue_control_unlock($lock);}
