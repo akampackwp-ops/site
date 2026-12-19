@@ -378,7 +378,7 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         if($pageUrl!=='')$pageUrlsForTitles[]=$pageUrl;
     }
     $pageTitles=google_reports_fetch_page_titles($pageUrlsForTitles,$site);
-    foreach($out['pages']['rows']??[] as &$pageRow) {
+    foreach($out['pages']['rows'] as &$pageRow) {
         $pageUrl=(string)($pageRow['keys'][0]??'');
         if(isset($pageTitles[$pageUrl]))$pageRow['pageTitle']=$pageTitles[$pageUrl];
     }
