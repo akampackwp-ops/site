@@ -1764,19 +1764,19 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     $publishSeoKeyword = (string) (($entry['pending_seo_keyword'] ?? '') !== '' ? $entry['pending_seo_keyword'] : ($entry['seo_keyword'] ?? ''));
     $publishCategoryId = $entry['pending_category_id'] ?? $entry['category_id'];
     $publishSourceHash = (string) (($entry['pending_source_hash'] ?? '') !== '' ? $entry['pending_source_hash'] : $entry['source_hash']);
-    $publishSourceSeoHash = (string) (($entry['pending_source_meta_hash'] ?? '') !== '' ? $entry['pending_source_meta_hash'] : ($entry['source_meta_hash'] ?? ''));
+    $publishSourceMetaHash = (string) (($entry['pending_source_meta_hash'] ?? '') !== '' ? $entry['pending_source_meta_hash'] : ($entry['source_meta_hash'] ?? ''));
     $publishSourceRevision = $entry['pending_source_revision'] ?? $entry['source_revision'];
     if ($entry['source_type'] !== $entry['content_type'] || $entry['source_status'] !== 'published') {
         throw new RuntimeException('ابتدا محتوای فارسی را منتشر کنید.');
     }
-    $currentSource = $pdo->prepare('SELECT source_hash, status, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id');
+    $currentSource = $pdo->prepare('SELECT source_hash, status, title, slug, excerpt, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id');
     $currentSource->execute(['id' => $sourceId]);
     $currentSourceRow = $currentSource->fetch(PDO::FETCH_ASSOC);
     if (!is_array($currentSourceRow) || $currentSourceRow['status'] !== 'published'
         || !is_string($currentSourceRow['source_hash'])
         || !hash_equals($publishSourceHash, $currentSourceRow['source_hash'])
-        || $publishSourceSeoHash === ''
-        || !hash_equals($publishSourceSeoHash, cms_multilingual_source_metadata_hash($currentSourceRow))) {
+        || $publishSourceMetaHash === ''
+        || !hash_equals($publishSourceMetaHash, cms_multilingual_source_metadata_hash($currentSourceRow))) {
         throw new RuntimeException('منبع فارسی تغییر کرده یا از انتشار خارج شده است؛ ترجمه باید به‌روزرسانی شود.');
     }
     $privateRoot = realpath(CMS_PRIVATE_PATH);
@@ -1851,14 +1851,14 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         $pdo->beginTransaction();
         $transactionStarted = true;
         $lockedSource = $pdo->prepare(
-            'SELECT source_hash, status, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE'
+            'SELECT source_hash, status, title, slug, excerpt, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE'
         );
         $lockedSource->execute(['id' => $sourceId]);
         $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
         if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
             || !is_string($lockedSourceRow['source_hash'])
             || !hash_equals($publishSourceHash, $lockedSourceRow['source_hash'])
-            || !hash_equals($publishSourceSeoHash, cms_multilingual_source_metadata_hash($lockedSourceRow))) {
+            || !hash_equals($publishSourceMetaHash, cms_multilingual_source_metadata_hash($lockedSourceRow))) {
             throw new RuntimeException('منبع فارسی هنگام انتشار تغییر کرده است؛ ترجمه باید دوباره ساخته شود.');
         }
         $lockedLanguage = $pdo->prepare(
@@ -1910,7 +1910,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             'body_html_hash' => hash('sha256', $bodyHtml),
             'source_revision' => (int) $publishSourceRevision,
             'source_hash' => $publishSourceHash,
-            'source_meta_hash' => $publishSourceSeoHash,
+            'source_meta_hash' => $publishSourceMetaHash,
             'seo_title' => $publishSeoTitle !== '' ? $publishSeoTitle : null,
             'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
             'seo_keyword' => $publishSeoKeyword !== '' ? $publishSeoKeyword : null,
