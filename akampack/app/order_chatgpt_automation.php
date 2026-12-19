@@ -22,8 +22,8 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     );
     $statement->execute(['id' => $contentId]);
     $content = $statement->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($content) || ($content['status'] ?? '') !== 'published') {
-        return ['queued' => false, 'reason' => 'not-published'];
+    if (!is_array($content) || !in_array(($content['status'] ?? ''), ['draft', 'published'], true)) {
+        return ['queued' => false, 'reason' => 'content-not-eligible'];
     }
     $targetLocales = [];
     try {
@@ -35,9 +35,10 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
         $targetLocales = [];
     }
     $fingerprintInput = [
-        'automation_version' => 3,
+        'automation_version' => 4,
         'content_id' => (string) $content['public_id'],
         'content_type' => (string) $content['content_type'],
+        'status' => (string) $content['status'],
         'title' => (string) $content['title'],
         'slug' => (string) $content['slug'],
         'excerpt' => (string) ($content['excerpt'] ?? ''),
@@ -153,9 +154,9 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
             );
             $lookup->execute(['id' => $event['content_id']]);
             $current = $lookup->fetch(PDO::FETCH_ASSOC);
-            if (!is_array($current) || ($current['status'] ?? '') !== 'published') {
+            if (!is_array($current) || !in_array(($current['status'] ?? ''), ['draft', 'published'], true)) {
                 $event['status'] = 'processed';
-                $event['result'] = 'content-not-published';
+                $event['result'] = 'content-not-found-or-not-eligible';
             } else {
                 $hasSeo = trim((string) ($current['seo_title'] ?? '')) !== ''
                     && trim((string) ($current['seo_description'] ?? '')) !== ''
@@ -164,6 +165,13 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                     $result = cms_seo_create_auto_chatgpt_order($pdo, $event['content_id'], max(1, (int) ($current['author_id'] ?? 1)));
                     $event['result'] = (string) ($result['status'] ?? 'seo-order-created');
                     $event['order_id'] = (string) ($result['order_id'] ?? '');
+                } elseif (($current['status'] ?? '') !== 'published') {
+                    $event['status'] = 'waiting';
+                    $event['result'] = 'waiting-for-publication';
+                    $event['updated_at'] = gmdate(DATE_ATOM);
+                    cms_order_chatgpt_json_write($path, $event);
+                    $waiting++;
+                    continue;
                 } else {
                     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
                     $multilingualManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
