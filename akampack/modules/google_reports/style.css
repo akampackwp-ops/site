@@ -1304,3 +1304,11 @@ body .seo-metric-help-item.is-position{
 body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action-empty){
   color:var(--gf-muted,#a1a3aa)!important;
 }
+
+/* ChatGPT-generated chart artifacts */
+.gr-chart-artifacts{margin-top:24px}
+.gr-chart-artifacts>h3{font-size:15px;margin:0 0 14px}
+.gr-chart-artifact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.gr-chart-artifact{margin:0;min-width:0;padding:12px;border:1px solid var(--gr-border,#e3e8ef);border-radius:10px;background:var(--gr-card,#fff)}
+.gr-chart-artifact img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:6px}
+.gr-chart-artifact figcaption{margin-top:9px;font-size:12px;color:var(--gr-muted,#687386);overflow-wrap:anywhere}
