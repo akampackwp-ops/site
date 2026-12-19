@@ -213,6 +213,15 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
                     if (!@rename($staging, $destination) && !is_file($destination)) {
                         throw new RuntimeException('ثبت اتمیک تصویر در کتابخانه انجام نشد.');
                     }
+                    clearstatcache(true, $destination);
+                    $destinationInfo = @lstat($destination);
+                    if (!is_array($destinationInfo) || (($destinationInfo['mode'] & 0170000) !== 0100000)
+                        || is_link($destination) || (int) $destinationInfo['size'] !== $size
+                        || realpath(dirname($destination)) !== realpath($directories['files'])
+                        || hash_file('sha256', $destination) !== $hash
+                        || (new finfo(FILEINFO_MIME_TYPE))->file($destination) !== $mime) {
+                        throw new RuntimeException('بررسی نهایی تصویر واردشده ناموفق بود.');
+                    }
                 } finally {
                     if (is_file($staging) && !is_link($staging)) {
                         @unlink($staging);
