@@ -33,6 +33,22 @@ function cms_asset_url(string $path): string
 }
 
 /**
+ * Resolve the public theme directory, which is a sibling of the CMS install.
+ * The CMS may live in the document root or in a nested directory.
+ */
+function cms_theme_base_url(): string
+{
+    $cmsBasePath = trim(str_replace('\\\\', '/', (string) CMS_BASE_PATH), '/');
+    if ($cmsBasePath === '') {
+        return '/theme/';
+    }
+    $parentPath = dirname('/' . $cmsBasePath);
+    return $parentPath === '/' || $parentPath === '.'
+        ? '/theme/'
+        : rtrim($parentPath, '/') . '/theme/';
+}
+
+/**
  * Refresh local CSS/JavaScript references inside generated HTML.
  * This also updates already-published documents when the CMS release changes.
  */
