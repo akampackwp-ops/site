@@ -255,6 +255,31 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
     $out=[];foreach($queries as$name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];}
     return $out;
 }
+function google_reports_collect_source_snapshot(string $source,string $trigger='manual'): array {
+    if(!in_array($source,['ga4','gsc'],true))throw new InvalidArgumentException('منبع گزارش معتبر نیست.');
+    $config=google_reports_config();
+    $property=(string)($config['selected_ga4_property']??'');
+    $site=(string)($config['selected_gsc_site']??'');
+    if($source==='ga4'&&$property==='')throw new RuntimeException('ابتدا شناسه Property گوگل آنالیتیکس را انتخاب و ذخیره کنید.');
+    if($source==='gsc'&&$site==='')throw new RuntimeException('ابتدا اتصال Search Console و شناسه سایت را تکمیل کنید.');
+    $access=google_reports_access_token();
+    $schedule=google_reports_schedule();
+    $zone=new DateTimeZone('Asia/Tehran');
+    $end=new DateTimeImmutable('yesterday',$zone);
+    $days=max(1,min(90,(int)($schedule['interval_days']??30)));
+    $start=$end->modify('-'.($days-1).' days');
+    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>$days,'timezone'=>'Asia/Tehran'];
+    $data=[
+        'ga4'=>['status'=>'skipped','message'=>'در این نوبت گزارش آنالیتیکس درخواست نشده است.'],
+        'gsc'=>['status'=>'skipped','message'=>'در این نوبت گزارش Search Console درخواست نشده است.']
+    ];
+    if($source==='ga4')$data['ga4']=['status'=>'ok','property_id'=>$property,'reports'=>google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access)];
+    else $data['gsc']=['status'=>'ok','property'=>$site,'reports'=>google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access)];
+    $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>'snap-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)),'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>['url'=>(string)($config['site_url']??''),'ga4_property'=>$property,'gsc_property'=>$site],'period'=>$period,'data'=>$data,'collection_warnings'=>[]];
+    google_reports_json_write(google_reports_root().'/snapshots/'.$snapshot['snapshot_id'].'.json',$snapshot);
+    return $snapshot;
+}
+
 function google_reports_collect_snapshot(string $trigger='manual'): array {
     $config=google_reports_config();
     $property=(string)($config['selected_ga4_property']??'');
