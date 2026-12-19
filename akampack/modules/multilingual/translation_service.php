@@ -2325,6 +2325,133 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     return 'published/fa-IR/articles/index.html';
 }
 
+/**
+ * Remove a generated file only when its recorded relative path is canonical and
+ * its resolved target remains inside the expected root. Missing files are OK.
+ */
+function cms_multilingual_purge_generated_file(string $root, string $relativePath, string $pattern): void
+{
+    if (preg_match($pattern, $relativePath) !== 1) {
+        throw new RuntimeException('مسیر خروجی برای پاک‌سازی معتبر نیست.');
+    }
+    $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+    if (is_link($file)) {
+        throw new RuntimeException('خروجی دارای symlink است و برای جلوگیری از حذف ناامن دست‌نخورده باقی ماند.');
+    }
+    if (!file_exists($file)) return;
+    $resolved = realpath($file);
+    if (!is_string($resolved) || !cms_multilingual_path_within($resolved, $root) || !is_file($resolved)) {
+        throw new RuntimeException('مسیر فایل خروجی خارج از فضای مجاز است.');
+    }
+    if (!unlink($resolved) && file_exists($resolved)) {
+        throw new RuntimeException('حذف فایل خروجی ناموفق بود.');
+    }
+}
+
+/**
+ * Idempotently purge all public/private translation artifacts after the source
+ * SQL row has been deleted. Queue rows retain the source ID, so no source lookup
+ * is required to complete cleanup after a retry.
+ */
+function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, string $locale): void
+{
+    if (!cms_content_json_id_is_valid($sourceId)
+        || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
+        throw new InvalidArgumentException('شناسه یا زبان محتوای حذف‌شده معتبر نیست.');
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+
+    if ($locale === 'fa-IR') {
+        $output = $pdo->prepare(
+            "SELECT html_path FROM mod_multilingual_source_outputs WHERE output_key = :output_key LIMIT 1"
+        );
+        $output->execute(['output_key' => 'entry:' . $sourceId]);
+        $relative = $output->fetchColumn();
+        if (is_string($relative)) {
+            if (preg_match('/\Apublished\/fa-IR\/(page|article)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/index\.html\z/D', $relative, $match) !== 1) {
+                throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
+            }
+            cms_multilingual_purge_generated_file(
+                $root,
+                $relative,
+                '/\Apublished\/fa-IR\/(?:page|article)\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html\z/D'
+            );
+            cms_multilingual_record_slug_redirect($root, 'fa-IR', $match[1], $match[2], null, 410);
+        }
+        $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
+            ->execute(['output_key' => 'entry:' . $sourceId]);
+        return;
+    }
+
+    $query = $pdo->prepare(
+        'SELECT id, content_type, slug, html_path, body_html_path, pending_body_html_path
+         FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+    );
+    $query->execute(['source_id' => $sourceId, 'locale' => $locale]);
+    $entry = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($entry)) return;
+
+    $type = (string) $entry['content_type'];
+    $slug = (string) $entry['slug'];
+    if (!in_array($type, ['page', 'article'], true)
+        || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) {
+        throw new RuntimeException('فراداده ترجمه برای پاک‌سازی معتبر نیست.');
+    }
+    $publicPath = (string) ($entry['html_path'] ?? '');
+    if ($publicPath !== '') {
+        $publicPattern = '/\Apublished\/' . preg_quote($locale, '/') . '\/(?:page|article)\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html\z/D';
+        if (preg_match($publicPattern, $publicPath) !== 1) {
+            throw new RuntimeException('مسیر HTML عمومی ترجمه معتبر نیست.');
+        }
+        cms_multilingual_purge_generated_file($root, $publicPath, $publicPattern);
+        cms_multilingual_record_slug_redirect($root, $locale, $type, $slug, null, 410);
+    }
+
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
+    $privatePattern = '/\Atranslations\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[a-z0-9-]+\.html\z/D';
+    foreach (array_unique([(string) ($entry['body_html_path'] ?? ''), (string) ($entry['pending_body_html_path'] ?? '')]) as $privatePath) {
+        if ($privatePath === '') continue;
+        cms_multilingual_purge_generated_file($privateRoot, $privatePath, $privatePattern);
+    }
+    $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE id = :id')
+        ->execute(['id' => (int) $entry['id']]);
+}
+
+/** Queue every locale's cleanup before deleting its source row, in the same SQL transaction. */
+function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
+{
+    if (!cms_content_json_id_is_valid($sourceId)) {
+        throw new InvalidArgumentException('شناسه محتوای حذف‌شده معتبر نیست.');
+    }
+    $source = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('entry', :source_id, 'fa-IR', 'source-deleted', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $source->execute(['source_id' => $sourceId]);
+    $affected = $source->rowCount();
+
+    $targets = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', source_content_id, locale, 'source-deleted', 'pending'
+         FROM mod_multilingual_entries WHERE source_content_id = :source_id
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $targets->execute(['source_id' => $sourceId]);
+    $affected += $targets->rowCount();
+
+    $pdo->prepare(
+        "UPDATE mod_multilingual_translation_jobs
+         SET status = 'cancelled', last_error = 'Source content was deleted', updated_at = CURRENT_TIMESTAMP
+         WHERE source_content_id = :source_id AND status IN ('pending','processing','failed')"
+    )->execute(['source_id' => $sourceId]);
+
+    cms_multilingual_queue_archive_rebuilds($pdo, 'source-deleted');
+    return $affected;
+}
+
 /** Build the Persian source HTML directly from the canonical private JSON document. */
 function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
 {
@@ -2335,7 +2462,10 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     );
     $query->execute(['id' => $sourceId]);
     $item = $query->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($item)) return false;
+    if (!is_array($item)) {
+        cms_multilingual_purge_deleted_source($pdo, $sourceId, 'fa-IR');
+        return true;
+    }
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $oldOutputQuery = $pdo->prepare(
@@ -2708,6 +2838,18 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
         $claim->execute(['id' => (int) $job['id']]);
         if ($claim->rowCount() !== 1) continue;
         try {
+            if ($job['target_type'] === 'entry') {
+                $sourceExists = $pdo->prepare('SELECT 1 FROM content_items WHERE public_id = :source_id LIMIT 1');
+                $sourceExists->execute(['source_id' => $job['target_key']]);
+                if ($sourceExists->fetchColumn() === false) {
+                    cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
+                    if ($job['locale'] === 'fa-IR') $sourceArchiveDirty = true;
+                    $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
+                        ->execute(['id' => (int) $job['id']]);
+                    $completed++;
+                    continue;
+                }
+            }
             $localeEnabled = $pdo->prepare(
                 'SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1'
             );
