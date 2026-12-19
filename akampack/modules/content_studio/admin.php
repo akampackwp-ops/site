@@ -24,8 +24,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    content_studio_social_connections_save($channels);$notice='تنظیمات اتصال شبکه‌های اجتماعی به‌صورت امن ذخیره شد.';
   }elseif($action==='refresh_instagram_accounts'){
    cms_require_permission('settings.manage');$accounts=content_studio_social_refresh_instagram_accounts();$notice='حساب‌های فعال اینستاگرام دریافت شد: '.count($accounts).' حساب.';
-  }elseif($action==='save_schedule_settings'){
-   cms_require_permission('settings.manage');$settings=content_studio_social_schedule_save($_POST);$notice='برنامه ارسال ذخیره شد؛ تعداد نوبت روزانه: '.(int)$settings['posts_per_day'];
   }elseif($action==='create_order'){
    $qty=filter_var($_POST['quantity']??null,FILTER_VALIDATE_INT);$kind=$_POST['content_type']??'both';$notes=$_POST['notes']??'';
    if(!is_int($qty)||!is_string($kind)||!is_string($notes))throw new InvalidArgumentException('اطلاعات سفارش معتبر نیست.');
@@ -63,7 +61,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
-content_studio_config();$socialConnections=content_studio_social_connections_summary();$scheduleSettings=content_studio_social_schedule_read();
+content_studio_config();$socialConnections=content_studio_social_connections_summary();
 $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_studio&module_asset=';
 ?><!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استودیو محتوا</title>
@@ -101,13 +99,6 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 </div></article><?php endfor;?></div></section>
 </div>
 
-<section class="cs-panel" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>><div class="cs-panel-head"><div><p class="eyebrow">برنامه انتشار شبکه‌ها</p><h2>تنظیمات زمان‌بندی خودکار</h2><p>ساعت‌ها به وقت منطقه زمانی انتخاب‌شده هستند. تعداد ساعت‌ها برابر تعداد نوبت‌های روزانه است؛ هر نوبت فقط یک محتوای صف می‌گیرد. worker ماژول در ساعت‌های مقرر صف را ارسال می‌کند؛ اجرای خودکار به فعال‌بودن Cron روی سرور نیاز دارد.</p></div></div>
-<form method="post" class="cs-order-form cs-schedule-settings"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_schedule_settings">
-<label class="cs-check-field"><input type="checkbox" name="enabled" value="1" <?=!empty($scheduleSettings['enabled'])?'checked':''?>> فعال‌سازی زمان‌بندی خودکار شبکه‌های اجتماعی</label>
-<label>تاریخ شروع ارسال<input type="date" name="start_date" value="<?=cms_escape((string)($scheduleSettings['start_date']??date('Y-m-d')))?>" required></label>
-<label>منطقه زمانی (IANA)<input name="timezone" dir="ltr" value="<?=cms_escape((string)($scheduleSettings['timezone']??'Asia/Tehran'))?>" placeholder="Asia/Tehran" required><small>مثلاً Asia/Tehran یا Europe/Berlin</small></label>
-<label class="wide">ساعت‌های ارسال روزانه<input name="times" data-cs-times dir="ltr" value="<?=cms_escape(implode(', ',is_array($scheduleSettings['times']??null)?$scheduleSettings['times']:[]))?>" placeholder="09:00, 13:00, 18:00"><small>ساعت‌ها را با کاما جدا کن. برای سه ارسال در روز، سه ساعت وارد کن.</small></label>
-<div class="cs-schedule-summary">تعداد ارسال روزانه: <strong data-cs-count><?=count(is_array($scheduleSettings['times']??null)?$scheduleSettings['times']:[])?></strong></div>
-<button class="cs-secondary" type="submit">ذخیره برنامه ارسال</button></form></section>
+
 
 </main><?php require dirname(__DIR__,2).'/admin/layout-end.php';?></body></html>
