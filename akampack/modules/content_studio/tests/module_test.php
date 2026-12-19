@@ -15,6 +15,7 @@ try{
     $assert($validSchedule->getTimezone()->getName()==='Asia/Tehran'&&$validSchedule->format('H:i:s')==='11:00:00','daily publication time is exactly 11 AM Tehran');
     $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T10:59:00+03:30'),'daily schedule rejects any time other than 11 AM Tehran');
     $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T11:00:00'),'daily schedule rejects timestamps without an explicit timezone');
+    $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-02-31T11:00:00+03:30'),'daily schedule rejects impossible calendar dates');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
