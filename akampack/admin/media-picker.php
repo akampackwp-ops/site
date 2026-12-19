@@ -44,7 +44,11 @@ try {
             'id' => (string) $item['public_id'],
             'name' => (string) $item['original_name'],
             'mime_type' => (string) $item['mime_type'],
-            'alt_text' => (string) $item['alt_text'],
+            'alt_text' => trim((string) $item['alt_text']) !== ''
+                ? (string) $item['alt_text']
+                : (str_starts_with((string) $item['mime_type'], 'image/')
+                    ? pathinfo((string) $item['original_name'], PATHINFO_FILENAME)
+                    : ''),
             'width' => $item['width'] === null ? null : (int) $item['width'],
             'height' => $item['height'] === null ? null : (int) $item['height'],
             'url' => CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id']),
