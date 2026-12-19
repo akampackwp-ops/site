@@ -19,6 +19,9 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     exit;
 }
 
+require_once __DIR__ . '/app/module_manager.php';
+cms_modules_public_boot();
+
 require_once __DIR__ . '/app/content_json.php';
 require_once __DIR__ . '/app/content_repository.php';
 require_once __DIR__ . '/app/content_renderer.php';
