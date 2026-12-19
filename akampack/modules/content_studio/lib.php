@@ -577,11 +577,15 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
+    if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
     if(!is_array($article['state']['website_image']??null)||!is_array($article['state']['social_image']??null))throw new InvalidArgumentException('برای تکمیل، تصویر وب‌سایت و تصویر شبکه اجتماعی را بارگذاری کنید.');
     if(!is_array($article['state']['cms_draft']??null))content_studio_create_cms_draft($pdo,$actorId,$article,$file);
     $lock=content_studio_queue_control_lock();
     try{
-        $path=content_studio_article_path($file);$article=content_studio_json_read($path);$state=$article['state']??[];
+        if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
+        $path=content_studio_article_path($file);$article=content_studio_json_read($path);
+        if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
+        $state=$article['state']??[];
         if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null)||!is_array($state['cms_draft']??null))throw new RuntimeException('اطلاعات تصاویر یا پیش‌نویس مقاله کامل نیست.');
         $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
         $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
