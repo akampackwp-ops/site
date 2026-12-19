@@ -13,6 +13,7 @@
 .kaveh-chat-message.user{background:#fdebea;color:#900b0a;margin-left:auto;border-bottom-right-radius:6px;text-align:right;font-weight:500}
 .kaveh-chat-message.bot{background:#fff;color:#333;margin-right:auto;border-bottom-left-radius:6px;border:1px solid #e0e0e0}
 .kaveh-chat-message.error{background:#ffe3e3;color:#b02a37;border:1px solid #f5c2c7}
+#kaveh-chat-user[hidden],#kaveh-chat-launcher[hidden]{display:none}
 #kaveh-chat-user{display:flex;flex-direction:column;gap:10px;padding:12px;background:#fff;border-top:1px solid #e6e6e6}
 #kaveh-chat-user input{box-sizing:border-box;width:100%;padding:12px 14px;font:inherit;font-size:14px;border-radius:10px;border:1px solid #ccc;outline:none}
 #kaveh-chat-user input:focus{border-color:#d92a23;box-shadow:0 0 5px rgba(217,42,35,.4)}
