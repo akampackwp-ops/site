@@ -196,11 +196,14 @@ function google_reports_configure_sources(): void {
     // problem cannot discard a valid GA4 property list.
     try {
         $properties=google_reports_discover_ga4_properties($access);
-        if(!$properties)throw new RuntimeException('این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.');
         $oldSelected=(string)($config['selected_ga4_property']??'');
         $validSelected=false;
         foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$validSelected=true;break;}}
         $config['ga4_properties']=$properties;
+        if(!$properties) {
+            unset($config['selected_ga4_property']);
+            throw new RuntimeException('این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.');
+        }
         if(!$validSelected){if(count($properties)===1)$config['selected_ga4_property']=(string)$properties[0]['id'];else unset($config['selected_ga4_property']);}
         $config['ga4_discovery_status']='ok';
         $config['ga4_properties_checked_at']=gmdate(DATE_ATOM);$config['properties_checked_at']=$config['ga4_properties_checked_at'];
