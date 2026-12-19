@@ -186,6 +186,7 @@ function google_reports_config_save(array $input): array {
     $redirectUri = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
     $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
     $propertyType = trim((string)(array_key_exists('gsc_property_type',$input)?$input['gsc_property_type']:($old['gsc_property_type']??'url-prefix')));
+    $siteConfigurationChanged = $siteUrl !== trim((string)($old['site_url']??'')) || $propertyType !== (string)($old['gsc_property_type']??'url-prefix');
     $googleEmail = trim((string)(array_key_exists('google_email',$input)?$input['google_email']:($old['google_email']??'')));
     $secret = trim((string)($input['oauth_client_secret']??''));
 
@@ -246,6 +247,9 @@ function google_reports_config_save(array $input): array {
         if ($clientId === '' || $secret === '') {
             $saved['oauth_client_secret'] = [];
         }
+    }
+    if ($siteConfigurationChanged) {
+        foreach (['selected_gsc_site','gsc_sites','gsc_discovery_status','gsc_sites_checked_at','gsc_sites_error'] as $key) unset($saved[$key]);
     }
 
     if ($secret !== '') {
