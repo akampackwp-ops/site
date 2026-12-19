@@ -2275,26 +2275,6 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     return ['path' => $publicRelative, 'url' => $canonicalPath];
 }
 
-/** Serialize publication recovery and writes across all locales and workers. */
-function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
-{
-    $directory = cms_multilingual_publish_journal_directory();
-    $lockPath = $directory . DIRECTORY_SEPARATOR . 'publish.lock';
-    if (is_link($lockPath)) throw new RuntimeException('قفل انتشار نمی‌تواند symlink باشد.');
-    $handle = @fopen($lockPath, 'c+b');
-    if ($handle === false) throw new RuntimeException('قفل انتشار ترجمه در دسترس نیست.');
-    try {
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
-        if (!flock($handle, LOCK_EX)) throw new RuntimeException('قفل انتشار ترجمه دریافت نشد.');
-        cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale);
-        return cms_multilingual_publish_entry_unlocked($pdo, $sourceId, $locale, $actorId, $deferRelatedBuilds);
-    } finally {
-        @flock($handle, LOCK_UN);
-        fclose($handle);
-    }
-}
-
-
 /** Remove only stale numeric archive page folders created by this module. */
 function cms_multilingual_archive_prune_pages(string $root, string $directory, int $maxPage): void
 {
