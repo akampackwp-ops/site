@@ -234,15 +234,34 @@ function content_studio_ensure_open_slots():array {
         foreach($articles as $article){
             $id=(string)($article['order_id']??'');if($id!=='')$articlesByOrder[$id][]=$article;
         }
-        foreach(cms_order_chatgpt_local_orders('content_studio') as $order){
-            $id=(string)($order['order_id']??'');if($id===''||isset($articlesByOrder[$id]))continue;
-            if(in_array((string)($order['status']??''),['cancelled','rejected'],true))continue;
-            if(($order['status']??'')==='completed')continue;
-            $quantity=max(1,min(100,(int)($order['quantity']??1)));
-            for($n=1;$n<=$quantity;$n++)$active['order:'.$id.':'.$n]=true;
-        }
         foreach($articles as $article){
             if(empty($article['state']['completed_at']))$active['article:'.(string)($article['_file']??'')]=true;
+        }
+        // Keep only enough newest undelivered orders to fill the five production slots.
+        // Older excess orders are superseded locally (not deleted), so they cannot be
+        // sent later from the outbox and remain available for audit if needed.
+        $openOrders=[];
+        foreach(cms_order_chatgpt_local_orders('content_studio') as $order){
+            $id=(string)($order['order_id']??'');
+            if($id===''||isset($articlesByOrder[$id]))continue;
+            if(in_array((string)($order['status']??''),['cancelled','rejected','completed','superseded'],true))continue;
+            $quantity=max(1,min(100,(int)($order['quantity']??1)));
+            for($n=1;$n<=$quantity;$n++)$openOrders[]=['order'=>$order,'unit'=>$n];
+        }
+        $available=max(0,$capacity-count($active));
+        foreach($openOrders as $index=>$entry){
+            $order=$entry['order'];$id=(string)$order['order_id'];
+            if($index<$available){
+                $active['order:'.$id.':'.$entry['unit']]=true;
+                continue;
+            }
+            if($entry['unit']!==1)continue;
+            cms_order_chatgpt_update_local_order('content_studio',$id,[
+                'status'=>'superseded',
+                'status_note'=>'این سفارش اضافه بود و برای حفظ ظرفیت ثابت پنج‌تایی از چرخه فعال خارج شد.'
+            ]);
+            $outbox=cms_order_chatgpt_private_root().'/outbox/content_studio/'.$id.'.json';
+            if(is_file($outbox)&&!is_link($outbox))@unlink($outbox);
         }
         $missing=max(0,$capacity-count($active));
         for($i=0;$i<$missing;$i++){
