@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kaveh SEO ChatGPT order",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "module",
+    "order_id",
+    "package_type",
+    "order_system",
+    "queue_status",
+    "task",
+    "order_path",
+    "status_path",
+    "expected_delivery_path",
+    "status",
+    "package_sha256",
+    "seo_package"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "module": {
+      "const": "seo"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^seo-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "package_type": {
+      "const": "seo_package_request"
+    },
+    "order_system": {
+      "const": "kaveh-order-chatgpt"
+    },
+    "queue_status": {
+      "enum": [
+        "pending",
+        "processing",
+        "needs_revision",
+        "failed",
+        "completed"
+      ]
+    },
+    "status": {
+      "const": "open"
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "title",
+        "instructions"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        }
+      }
+    },
+    "order_path": {
+      "type": "string"
+    },
+    "status_path": {
+      "type": "string"
+    },
+    "expected_delivery_path": {
+      "type": "string"
+    },
+    "chunk_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chunk_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "item_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "package_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "seo_package": {
+      "type": "object",
+      "required": [
+        "format",
+        "schema",
+        "items"
+      ],
+      "properties": {
+        "format": {
+          "const": "kaveh-seo-package"
+        },
+        "schema": {
+          "const": 1
+        },
+        "items": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
