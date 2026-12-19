@@ -38,8 +38,8 @@ function google_reports_worker_process(): string {
     try {
         $schedule=google_reports_schedule();
         $received=['imported'=>[],'ignored'=>[]];
-        $siteConfig=google_reports_config();
-        if(!empty($siteConfig['repository'])) {
+        $repositorySettings=cms_github_repository_settings();
+        if(!empty($repositorySettings['repository'])) {
             try {$received=google_reports_sync_deliveries();}
             catch(Throwable $syncError) {
                 error_log('Google Reports delivery sync failed: '.get_class($syncError));
