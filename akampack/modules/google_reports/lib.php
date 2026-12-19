@@ -276,22 +276,25 @@ function google_reports_jalali_date_to_gregorian(mixed $value): string {
 }
 function google_reports_schedule_path(): string { return google_reports_root().'/schedule.json'; }
 function google_reports_schedule(): array {
-    $schedule = google_reports_json_read(google_reports_schedule_path(), ['schema'=>1,'enabled'=>false,'interval_days'=>30,'start_date'=>date('Y-m-d'),'last_run_at'=>'','next_run_at'=>'']);
+    $schedule = google_reports_json_read(google_reports_schedule_path(), ['schema'=>1,'enabled'=>false,'interval_days'=>30,'report_days'=>60,'start_date'=>date('Y-m-d'),'last_run_at'=>'','next_run_at'=>'']);
+    $schedule['report_days']=max(1,min(90,(int)($schedule['report_days']??60)));
     unset($schedule['timezone']);
     return $schedule;
 }
 function google_reports_schedule_save(array $input): array {
-    foreach (['interval_days','start_date','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
+    foreach (['interval_days','report_days','start_date','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
     $enabledRaw=$input['enabled']??'';if(!in_array($enabledRaw,['','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
     $interval=filter_var($input['interval_days']??30,FILTER_VALIDATE_INT);
+    $reportDays=filter_var($input['report_days']??60,FILTER_VALIDATE_INT);
     $start=google_reports_jalali_date_to_gregorian($input['start_date']??'');
-    if(!is_int($interval)||$interval<1||$interval>90) throw new InvalidArgumentException('فاصله تحلیل باید بین ۱ تا ۹۰ روز باشد.');
+    if(!is_int($interval)||$interval<1||$interval>90) throw new InvalidArgumentException('فاصله اجرای خودکار باید بین ۱ تا ۹۰ روز باشد.');
+    if(!is_int($reportDays)||$reportDays<1||$reportDays>90) throw new InvalidArgumentException('بازه گزارش باید بین ۱ تا ۹۰ روز باشد.');
     $zone=new DateTimeZone('Asia/Tehran');
     $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
     if(!$date||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع معتبر نیست.');
     $old=google_reports_schedule();$next=(string)($old['next_run_at']??'');
     if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??7)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
-    $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'start_date'=>$start,'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
+    $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'report_days'=>$reportDays,'start_date'=>$start,'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
