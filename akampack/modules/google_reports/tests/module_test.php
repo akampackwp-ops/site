@@ -89,6 +89,9 @@ try {
     google_reports_set_owner(101);
     $assert((google_reports_config()['repository']??'')==='owner/repository','first user settings remain unchanged');
     $throws(static fn()=>google_reports_collect_snapshot('manual'),'collection requires selected GA4 and Search Console properties');
+    $throws(static fn()=>google_reports_assert_gsc_analytics_available(0,8),'Search Console cannot be marked successful when every analytics query fails');
+    google_reports_assert_gsc_analytics_available(1,8);
+    $assert(true,'Search Console accepts partial analytics results when at least one query succeeds');
     $warningList=google_reports_snapshot_warnings([
         'ga4'=>['reports'=>['daily'=>['_error'=>'timeout'],'pages'=>['_meta'=>['truncated'=>true]]]],
         'gsc'=>['reports'=>['queries'=>['_error'=>'permission'],'sitemaps'=>['errors'=>['unavailable']],'indexing'=>['errors'=>[['url'=>'https://example.com/']]]]]
