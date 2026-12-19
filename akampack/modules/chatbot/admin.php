@@ -143,7 +143,7 @@ $base = CMS_BASE_PATH;
 <div class="chat-panel"><strong>تعداد پیام‌های ثبت‌شده</strong><h2><?= (int)($stats['chats'] ?? 0) ?></h2></div>
 <div class="chat-panel"><strong>مخاطبان ثبت‌شده</strong><h2><?= (int)($stats['visitors'] ?? 0) ?></h2></div>
 <div class="chat-panel"><strong>وضعیت چت‌بات</strong><h2><?= !empty($config['enabled']) ? 'فعال' : 'غیرفعال' ?></h2></div>
-<div class="chat-panel"><strong>اتصال مرکزی هوش مصنوعی</strong><h2><?= !empty($openai['enabled']) && !empty($openai['tested_at']) ? 'فعال و آزمایش‌شده' : 'نیازمند تنظیم' ?></h2></div>
+<div class="chat-panel"><strong>اتصال مرکزی هوش مصنوعی</strong><h2><?= !empty($openai['api_key']) && !empty($openai['tested_at']) ? 'آماده پاسخ‌گویی' : 'نیازمند تنظیم یا تست' ?></h2></div>
 </div>
 <div class="chat-panel"><h2>اتصال API</h2><p>چت‌بات از کلید و مدل مرکزی ثبت‌شده در تنظیمات سایت استفاده می‌کند و تنظیم یا کلید جداگانه ندارد.</p><p><a href="<?= cms_escape($base . '/admin/settings.php') ?>">رفتن به تنظیمات سایت</a> (بخش اتصال هوش مصنوعی)</p></div>
 <?php elseif ($tab === 'settings'): ?>
