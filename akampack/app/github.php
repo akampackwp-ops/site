@@ -458,10 +458,6 @@ function cms_github_workspace_request(string $method, string $path, array $paylo
     if ($settings['repository'] === '') {
         throw new RuntimeException('مخزن مرکزی GitHub را در صفحه گیت‌هاب انتخاب کنید.');
     }
-    $config = cms_github_config_read();
-    if (empty($config['repository_verified_at'])) {
-        cms_github_repository_settings_save($settings['repository'], $settings['branch'], true);
-    }
     return cms_github_api_request($settings['repository'], $settings['branch'], $method, $path, $payload);
 }
 
@@ -488,6 +484,31 @@ function cms_github_api_request(string $repository, string $branch, string $meth
     $token = cms_github_token();
     if ($token === '') {
         throw new RuntimeException('ابتدا اتصال مرکزی GitHub را در صفحه گیت‌هاب ذخیره کنید.');
+    }
+    $githubConfig = cms_github_config_read();
+    if (($githubConfig['repository'] ?? '') !== $repository || empty($githubConfig['repository_verified_at'])) {
+        $parts = explode('/', $repository, 2);
+        $repoData = cms_github_http_request('GET', 'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]), $token, [], 262144);
+        if (!is_array($repoData) || ($repoData['full_name'] ?? '') !== $repository || ($repoData['private'] ?? false) !== true) {
+            throw new RuntimeException('مخزن سفارش‌ها باید Private باشد و دسترسی GitHub آن قابل تأیید باشد.');
+        }
+        if (isset($repoData['permissions']['push']) && $repoData['permissions']['push'] !== true) {
+            throw new RuntimeException('توکن GitHub برای نوشتن سفارش‌ها در این مخزن مجوز ندارد.');
+        }
+        $branchData = cms_github_http_request(
+            'GET',
+            'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]) . '/branches/' . rawurlencode($branch),
+            $token,
+            [],
+            131072
+        );
+        if (!is_array($branchData) || ($branchData['name'] ?? '') !== $branch) {
+            throw new RuntimeException('شاخه مرکزی سفارش‌ها در GitHub پیدا نشد.');
+        }
+        $githubConfig['repository'] = $repository;
+        $githubConfig['branch'] = $branch;
+        $githubConfig['repository_verified_at'] = gmdate(DATE_ATOM);
+        cms_github_config_write($githubConfig);
     }
     $url = 'https://api.github.com/repos/' . $repository . '/contents/'
         . implode('/', array_map('rawurlencode', explode('/', $path)));
