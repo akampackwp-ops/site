@@ -18,18 +18,7 @@ $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
 $notice = '';
 $error = '';
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
-    try {
-        $githubSettings = cms_github_repository_settings();
-        if ($githubSettings['repository'] !== '' && !empty(cms_github_connection_status()['connected'])) {
-            $importResult = cms_order_chatgpt_import_seo();
-            if (($importResult['imported'] ?? []) !== []) $notice = count($importResult['imported']) . ' سفارش سئو به‌صورت خودکار دریافت و اعمال شد.';
-        }
-    } catch (Throwable $syncError) {
-        error_log('SEO automatic ChatGPT delivery import failed: ' . get_class($syncError));
-        $error = 'بررسی خودکار تحویل سئو انجام نشد؛ اتصال GitHub و صفحه گیت‌هاب را بررسی کنید.';
-    }
-}
+// SEO delivery imports are handled by the background worker, never during page rendering.
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('seo_settings_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
