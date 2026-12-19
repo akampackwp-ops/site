@@ -201,9 +201,9 @@ function google_reports_configure_sources(): void {
         $validSelected=false;
         foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$validSelected=true;break;}}
         $config['ga4_properties']=$properties;
-        if(!$validSelected)unset($config['selected_ga4_property']);
+        if(!$validSelected){if(count($properties)===1)$config['selected_ga4_property']=(string)$properties[0]['id'];else unset($config['selected_ga4_property']);}
         $config['ga4_discovery_status']='ok';
-        $config['ga4_properties_checked_at']=gmdate(DATE_ATOM);
+        $config['ga4_properties_checked_at']=gmdate(DATE_ATOM);$config['properties_checked_at']=$config['ga4_properties_checked_at'];
         unset($config['ga4_properties_error'],$config['property_discovery_error']);
     } catch(Throwable $error) {
         $config['ga4_discovery_status']='error';
@@ -252,7 +252,7 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
         'sources'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'sessionSourceMedium']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
         'cities'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'city']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions','engagedSessions']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
         'browsers'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'browser']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>20],
-        'operating_systems'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'operatingSystem']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','activeUsers']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>20],
+        'operating_systems'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'operatingSystem']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>20],
         'events'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'eventName']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['eventCount','totalUsers','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'eventCount'],'desc'=>true]],'limit'=>50],
     ];
     $limits=['summary'=>1,'summary_extra'=>1,'daily'=>90,'landing_pages'=>50,'channels'=>30,'sources'=>30,'cities'=>30,'browsers'=>20,'operating_systems'=>20,'events'=>50];
