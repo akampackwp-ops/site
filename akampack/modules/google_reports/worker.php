@@ -40,6 +40,10 @@ function google_reports_worker_process(): string {
         // Delivery and status imports belong exclusively to the central order worker.
         // This worker only collects and submits scheduled Google reports.
         if(google_reports_next_due($schedule)) {
+            $githubStatus = cms_github_connection_status();
+            if ((int) ($githubStatus['api_retry_after'] ?? 0) > time()) {
+                return 'waiting for GitHub retry cooldown';
+            }
             foreach(google_reports_requests() as $pending) {
                 if(($pending['trigger']??'')!=='scheduled'
                     ||!is_string($pending['request_id']??null)
