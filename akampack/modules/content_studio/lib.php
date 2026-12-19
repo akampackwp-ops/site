@@ -308,7 +308,11 @@ function content_studio_sync_unlocked():array {
     foreach(cms_order_chatgpt_local_orders('content_studio')as$localOrder){
         $id=(string)($localOrder['order_id']??'');
         if(($localOrder['status']??'')==='completed')continue;
-        if(($localOrder['status']??'')!=='delivery_received'&&!is_file(cms_order_chatgpt_local_path('deliveries','content_studio',$id)))continue;
+        $localDeliveryPath=cms_order_chatgpt_local_path('deliveries','content_studio',$id);
+        if(($localOrder['status']??'')!=='delivery_received'&&!is_file($localDeliveryPath))continue;
+        if(($localOrder['status']??'')==='needs_revision'&&is_file($localDeliveryPath)){
+            try{if((cms_order_chatgpt_local_delivery('content_studio',$id)['status']??'')==='duplicate_rejected')continue;}catch(Throwable $readDeliveryError){}
+        }
         try{
             $delivery=cms_order_chatgpt_local_delivery('content_studio',$id);
             $existing=array_values(array_filter(glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[],static fn(string$p):bool=>!is_link($p)&&is_file($p)));
@@ -326,6 +330,13 @@ function content_studio_sync_unlocked():array {
             $imported[]=$id;
         }catch(Throwable $importError){
             $note=substr($importError->getMessage(),0,1500);
+            if(isset($delivery)&&is_array($delivery)){
+                $delivery['status']='duplicate_rejected';$delivery['revision_note']=$note;
+                try{
+                    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries','content_studio',$id),$delivery);
+                    cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',$delivery,'Reject invalid Content Studio delivery '.$id);
+                }catch(Throwable $deliveryRevisionError){}
+            }
             try{
                 cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$note]);
                 cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for Content Studio order '.$id);
