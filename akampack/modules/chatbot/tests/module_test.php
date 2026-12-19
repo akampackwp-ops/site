@@ -17,10 +17,11 @@ $assert(is_array($manifest) && !array_is_list($manifest), 'chatbot manifest is a
 $assert(($manifest['slug'] ?? null) === 'chatbot', 'chatbot slug matches its directory');
 $assert(($manifest['api'] ?? null) === 1 && ($manifest['entry'] ?? null) === 'module.php', 'chatbot uses the supported module contract');
 $assert(($manifest['admin_permission'] ?? null) === 'settings.manage', 'chatbot admin access is permission-gated');
+$assert(($manifest['public_entry'] ?? null) === 'frontend.php', 'chatbot declares its isolated public entrypoint');
 foreach (['mod_chatbot_chats', 'mod_chatbot_cache', 'mod_chatbot_access_codes', 'mod_chatbot_rate_limits'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), "manifest registers {$table}");
 }
-foreach (['admin.php', 'lib.php', 'module.php', 'public.php', 'script.js', 'style.css', 'comment.svg', '.htaccess', 'README.md'] as $file) {
+foreach (['admin.php', 'lib.php', 'module.php', 'frontend.php', 'public.php', 'script.js', 'style.css', 'comment.svg', '.htaccess', 'README.md'] as $file) {
     $path = $root . '/' . $file;
     $assert(is_file($path) && !is_link($path), "{$file} exists inside the chatbot module");
 }
