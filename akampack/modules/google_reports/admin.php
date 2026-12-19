@@ -74,7 +74,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     try{
         $action=$postedOperation;
-        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ برای دریافت دستی، ابتدا آن را خاموش کنید.');
+        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ برای دریافت دستی، ابتدا آن را خاموش کنید.');
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
@@ -200,8 +200,8 @@ if($archiveReportSelected){
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
 $postedAction=is_string($_POST['action']??$_POST['operation']??null)?(string)($_POST['action']??$_POST['operation']):'';
-$defaultTab='archive';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;$activeTab=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','sync_analysis_status'],true)?'archive':($postedAction==='save_schedule'?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));if(!empty($schedule['enabled'])&&$activeTab==='reports')$activeTab='archive';
-if(in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&$latestSnapshot!==null){$archiveReportSelected=true;$archiveRequested=(string)($latestSnapshot['snapshot_id']??'');}
+$defaultTab='archive';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;$activeTab=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'],true)?'archive':($postedAction==='save_schedule'?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));if(!empty($schedule['enabled'])&&$activeTab==='reports')$activeTab='archive';
+if(in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order'],true)&&$latestSnapshot!==null){$archiveReportSelected=true;$archiveRequested=(string)($latestSnapshot['snapshot_id']??'');}
 
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
