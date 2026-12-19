@@ -357,7 +357,7 @@ function google_reports_collect_source_snapshot(string $source,string $trigger='
     $schedule=google_reports_schedule();
     $zone=new DateTimeZone('Asia/Tehran');
     $end=new DateTimeImmutable('yesterday',$zone);
-    $days=max(1,min(90,(int)($schedule['interval_days']??30)));
+    $days=max(1,min(90,(int)($schedule['report_days']??60)));
     $start=$end->modify('-'.($days-1).' days');
     $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>$days,'timezone'=>'Asia/Tehran'];
     $data=[
@@ -380,7 +380,7 @@ function google_reports_collect_snapshot(string $trigger='manual'): array {
     $schedule=google_reports_schedule();
     $zone=new DateTimeZone('Asia/Tehran');
     $end=new DateTimeImmutable('yesterday',$zone);
-    $reportDays=max(1,min(90,(int)($schedule['interval_days']??30)));
+    $reportDays=max(1,min(90,(int)($schedule['report_days']??60)));
     $start=$end->modify('-'.($reportDays-1).' days');
     $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>$reportDays,'timezone'=>'Asia/Tehran'];
     $errors=[];
