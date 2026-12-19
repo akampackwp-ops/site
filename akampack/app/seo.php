@@ -345,7 +345,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
             : false;
         if ($categoryReady) {
             $categoryLastmod = $pdo->query(
-                "SELECT MAX(c.updated_at) FROM content_categories c
+                "SELECT MAX(COALESCE(i.updated_at, i.published_at)) FROM content_categories c
                  INNER JOIN content_item_categories ic ON ic.category_id = c.id
                  INNER JOIN content_items i ON i.id = ic.content_item_id
                  WHERE i.content_type = 'article' AND i.status = 'published'"
@@ -396,6 +396,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         ]);
         $rows = [];
         $homeLastmod = null;
+        $homePublicId = null;
         if ($homepageId > 0) {
             $home = $pdo->prepare("SELECT public_id, updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
             $home->execute(['id' => $homepageId]);
