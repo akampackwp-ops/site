@@ -5,9 +5,16 @@
   "api": 1,
   "entry": "module.php",
   "routes": [],
-  "services": ["chatbot"],
+  "services": [
+    "chatbot"
+  ],
   "permissions": [],
-  "tables": ["mod_chatbot_chats", "mod_chatbot_cache", "mod_chatbot_access_codes"],
+  "tables": [
+    "mod_chatbot_chats",
+    "mod_chatbot_cache",
+    "mod_chatbot_access_codes",
+    "mod_chatbot_rate_limits"
+  ],
   "admin_url": "/admin/modules.php?module=chatbot",
   "admin_section": "module-chatbot",
   "admin_permission": "settings.manage"
