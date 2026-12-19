@@ -79,6 +79,7 @@ try {
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
 }
 $labels = [
+    'queued' => 'در صف ارسال خودکار به GitHub',
     'pending' => 'در انتظار انجام',
     'processing' => 'در حال انجام',
     'needs_revision' => 'نیازمند اصلاح',
@@ -96,10 +97,14 @@ $moduleLabels = [
     'articles' => 'مقالات',
 ];
 $counts = array_fill_keys(array_keys($labels), 0);
+$moduleCounts = [];
 foreach ($orders as $order) {
     $state = (string) ($order['status'] ?? 'pending');
+    $module = (string) ($order['module'] ?? 'unknown');
     if (isset($counts[$state])) $counts[$state]++;
+    if ($state !== 'completed') $moduleCounts[$module] = ($moduleCounts[$module] ?? 0) + 1;
 }
+arsort($moduleCounts);
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github'], true)
@@ -137,7 +142,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-actions label{display:flex;align-items:center;gap:8px}
 .github-status{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;background:#eaf7ef;color:#16743a;font-size:12px}
 .github-status.off{background:#fff1f0;color:#a52a22}
-.github-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:18px}
+.github-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:18px}.github-module-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.github-module-stat{padding:12px 14px;border:1px solid #e5ecee;border-radius:10px;background:#fff}.github-module-stat strong{display:block;color:#21434e;font-size:20px}.github-module-stat span{display:block;margin-top:4px;color:#74858d;font-size:11px}
 .github-stat{padding:14px;border:1px solid #e5ecee;border-radius:10px;background:#fbfdfd}
 .github-stat strong{display:block;margin-bottom:4px;color:#21434e;font-size:23px}
 .github-stat span{color:#74858d;font-size:11px}
@@ -186,6 +191,13 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <div class="github-stat"><strong><?= $counts['failed'] + $counts['send_failed'] ?></strong><span>ناموفق</span></div>
 <div class="github-stat"><strong><?= $counts['completed'] ?></strong><span>تکمیل‌شده</span></div>
 </div>
+<?php if ($moduleCounts !== []): ?>
+<div class="github-module-stats" aria-label="سفارش‌های تکمیل‌نشده بر اساس ماژول">
+<?php foreach ($moduleCounts as $module => $pendingCount): ?>
+<div class="github-module-stat"><strong><?= (int) $pendingCount ?></strong><span><?= cms_escape($moduleLabels[$module] ?? $module) ?> · تکمیل‌نشده</span></div>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
 <?php if (!$orders): ?><div class="github-empty">هنوز سفارشی در صف مرکزی ثبت نشده است.</div><?php else: ?>
 <?php foreach ($orders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = $labels[$state] ?? $state; $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; ?>
 <article class="github-order"><div><strong><?= cms_escape($orderId) ?></strong><small><?= cms_escape($moduleLabels[$module] ?? $module) ?> · <?= cms_escape((string) ($order['task_title'] ?? 'سفارش ChatGPT')) ?> · <?= cms_escape(cms_content_admin_tehran_datetime($order['created_at'] ?? null)) ?> <?php if($orderUrl!==''):?> · <a href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده سفارش در GitHub</a><?php endif;?></small>
