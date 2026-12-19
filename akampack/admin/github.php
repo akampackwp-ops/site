@@ -30,6 +30,12 @@ $runSync = static function () use (&$syncSummary): void {
         $module = (string) ($order['module'] ?? '');
         if ($module !== '') $modules[$module] = true;
     }
+    $moduleRoot = dirname(__DIR__) . '/modules';
+    foreach (glob($moduleRoot . '/*/order-chatgpt.php') ?: [] as $adapterPath) {
+        $moduleDirectory = dirname($adapterPath);
+        $module = basename($moduleDirectory);
+        if (!is_link($moduleDirectory) && !is_link($adapterPath) && cms_order_chatgpt_module_valid($module)) $modules[$module] = true;
+    }
     foreach (array_keys($modules) as $module) {
         if (!cms_order_chatgpt_module_valid($module)) continue;
         try {
