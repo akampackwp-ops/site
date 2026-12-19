@@ -76,6 +76,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     try{
         $action=$postedOperation;
+        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_and_send','retry_request','receive_analysis'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
