@@ -111,6 +111,29 @@ function content_studio_worker_process(int $limit=10):array {
                 content_studio_json_write($queueDir.'/'.$queueFile,$item);
                 continue;
             }
+            try{
+                $sourceArticle=content_studio_json_read($articlePath);
+                if(!empty($sourceArticle['feedback']['archived']))throw new RuntimeException('مقاله مبدأ بایگانی شده است.');
+                $queueDraft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
+                $sourceDraft=is_array($sourceArticle['state']['cms_draft']??null)?$sourceArticle['state']['cms_draft']:[];
+                $queuePublicId=$queueDraft['public_id']??null;
+                $sourcePublicId=$sourceDraft['public_id']??null;
+                $queueSourceHash=$queueDraft['source_hash']??null;
+                $sourceHash=$sourceDraft['source_hash']??null;
+                if(!is_string($queuePublicId)||$queuePublicId===''||!is_string($sourcePublicId)||$sourcePublicId!==$queuePublicId
+                    ||!is_string($queueSourceHash)||preg_match('/\\A[a-f0-9]{64}\\z/D',$queueSourceHash)!==1
+                    ||!is_string($sourceHash)||!hash_equals($queueSourceHash,$sourceHash)
+                    ||!is_string($queueDraft['content_type']??null)||$queueDraft['content_type']!=='article'
+                    ||!is_string($sourceDraft['content_type']??null)||$sourceDraft['content_type']!=='article'){
+                    throw new RuntimeException('هویت پیش‌نویس صف با مقاله مبدأ مطابقت ندارد.');
+                }
+            }catch(Throwable $sourceError){
+                $item['status']='needs_review';
+                $item['last_error']='مقاله مبدأ بایگانی شده، ناقص یا با هویت پیش‌نویس صف نامنطبق است؛ پردازش متوقف شد.';
+                $item['review_required_at']=gmdate(DATE_ATOM);
+                content_studio_json_write($queueDir.'/'.$queueFile,$item);
+                continue;
+            }
             $attemptCount=$item['attempts']??0;
             if(!is_int($attemptCount)||$attemptCount<0){
                 $item['status']='needs_review';
