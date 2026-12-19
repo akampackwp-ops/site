@@ -92,6 +92,17 @@ function cms_content_metadata_validate(array $input): array
 }
 
 
+/** Return whether both tables from migration 018 are present in the active database. */
+function cms_content_category_schema_ready(PDO $pdo): bool
+{
+    $statement = $pdo->query(
+        "SELECT COUNT(DISTINCT TABLE_NAME) FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME IN ('content_categories', 'content_item_categories')"
+    );
+    return (int) $statement->fetchColumn() === 2;
+}
+
 /** Return the centrally managed categories in stable alphabetical order. */
 function cms_content_category_list(PDO $pdo): array
 {
