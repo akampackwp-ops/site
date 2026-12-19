@@ -244,13 +244,13 @@ function content_studio_migrate_legacy_orders():array {
     if(!$connected||$repository['repository']==='')return$result;
     foreach(content_studio_github_directory('.kaveh/orders')as$file){
         $name=(string)($file['name']??'');
-        if(!str_starts_with($name,'content-studio-')||in_array($name,['content-studio-topic-index.json','content-studio-feedback-index.json','content-studio-content-index.json'],true))continue;
+        if(preg_match('/\\Acontent-studio-([0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D',$name,$matches)!==1)continue;
+        $id=(string)$matches[1];
+        $localPath=cms_order_chatgpt_local_path('orders','content_studio',$id);
+        if(is_file($localPath)&&!is_link($localPath))continue;
         try{
             $legacy=content_studio_github_file_read((string)$file['path'])['data'];
-            $id=(string)($legacy['order_id']??'');
-            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1||($legacy['module']??'')!=='content_studio')continue;
-            $localPath=cms_order_chatgpt_local_path('orders','content_studio',$id);
-            if(is_file($localPath)&&!is_link($localPath))continue;
+            if(($legacy['order_id']??'')!==$id||($legacy['module']??'')!=='content_studio')continue;
             $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json';
             $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json';
             $legacy['duplicate_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
