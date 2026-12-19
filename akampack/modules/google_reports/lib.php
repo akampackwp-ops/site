@@ -255,7 +255,7 @@ function google_reports_config_save(array $input): array {
     if ($secret !== '') {
         $saved['oauth_client_secret'] = google_reports_encrypt($secret);
     }
-    unset($saved['ga4_properties'],$saved['gsc_sites'],$saved['ga4_properties_error'],$saved['gsc_sites_error'],$saved['properties_checked_at']);
+    unset($saved['ga4_properties'],$saved['gsc_sites'],$saved['ga4_properties_error'],$saved['gsc_sites_error'],$saved['properties_checked_at'],$saved['ga4_properties_checked_at'],$saved['gsc_sites_checked_at'],$saved['ga4_discovery_status'],$saved['gsc_discovery_status']);
     $saved['updated_at'] = gmdate(DATE_ATOM);
     google_reports_json_write(google_reports_config_path(),$saved);
     return google_reports_config();
