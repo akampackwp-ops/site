@@ -172,7 +172,7 @@ function content_studio_social_send_instagram(string $apiKey,string $accountId,s
     $tempIdentity=null;
     try{
         $tempIdentity=@lstat($temp);
-        if(!is_array($tempIdentity)||(($tempIdentity['mode']??0)&0170000)!==0100000||(($tempIdentity['mode']??0)&0777)!==0600)throw new RuntimeException('هویت یا مجوز فایل موقت اینستاگرام معتبر نیست.');
+        if(!is_array($tempIdentity)||(($tempIdentity['mode']??0)&0170000)!==0100000||(PHP_OS_FAMILY!=='Windows'&&(($tempIdentity['mode']??0)&0777)!==0600))throw new RuntimeException('هویت یا مجوز فایل موقت اینستاگرام معتبر نیست.');
         $upload=content_studio_social_http('https://chirpie.ai/api/v1/media',[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>array_values(array_filter(['Authorization: Bearer '.$apiKey,'Accept: application/json',$idempotencyKey!==''?'Idempotency-Key: cs-media-'.$idempotencyKey:''])),CURLOPT_POSTFIELDS=>['file'=>new CURLFile($temp,'image/jpeg','content-studio.jpg')]],90,10485760);
         $uploaded=content_studio_social_decode($upload);$media=$uploaded['data']['data']??$uploaded['data']??[];
         $mediaId=is_array($media)?trim((string)($media['id']??'')):'';
