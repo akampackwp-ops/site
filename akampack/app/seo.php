@@ -324,7 +324,6 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
 
     if ($map === 'index') {
         $groups = [];
-        $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
         $postLastmod = $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
         $pageLastmod = $pdo->query("SELECT MAX(updated_at) FROM content_items WHERE content_type = 'page' AND status = 'published'")->fetchColumn();
         $groups[] = ['name' => 'post', 'lastmod' => $postLastmod];
@@ -387,19 +386,24 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         $rows = [];
         $homeLastmod = null;
         if ($homepageId > 0) {
-            $home = $pdo->prepare("SELECT updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+            $home = $pdo->prepare("SELECT public_id, updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
             $home->execute(['id' => $homepageId]);
-            $homeLastmod = $home->fetchColumn() ?: null;
+            $homeRow = $home->fetch(PDO::FETCH_ASSOC);
+            $homeLastmod = is_array($homeRow) ? ($homeRow['updated_at'] ?? null) : null;
+            $homePublicId = is_array($homeRow) ? ($homeRow['public_id'] ?? null) : null;
         }
         $blogLastmod = null;
+        $blogPublicId = null;
         if ($blogHomepageId > 0) {
-            $blog = $pdo->prepare("SELECT updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+            $blog = $pdo->prepare("SELECT public_id, updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
             $blog->execute(['id' => $blogHomepageId]);
-            $blogLastmod = $blog->fetchColumn() ?: null;
+            $blogRow = $blog->fetch(PDO::FETCH_ASSOC);
+            $blogLastmod = is_array($blogRow) ? ($blogRow['updated_at'] ?? null) : null;
+            $blogPublicId = is_array($blogRow) ? ($blogRow['public_id'] ?? null) : null;
         }
         $rows = [
-            ['loc' => $base . '/', 'last_modified' => $homeLastmod, 'public_id' => null],
-            ['loc' => $base . '/blog/', 'last_modified' => $blogLastmod, 'public_id' => null],
+            ['loc' => $base . '/', 'last_modified' => $homeLastmod, 'public_id' => $homePublicId ?? null],
+            ['loc' => $base . '/blog/', 'last_modified' => $blogLastmod, 'public_id' => $blogPublicId],
         ];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = (string) ($row['slug'] ?? '');
