@@ -349,7 +349,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50): array
             $fresh['status'] = 'pending';
             $fresh['updated_at'] = gmdate(DATE_ATOM);
             $fresh['github_commit'] = (string) ($remote['commit']['sha'] ?? '');
-            unset($fresh['send_error']);
+            unset($fresh['send_error'], $fresh['local_outbox']);
             cms_order_chatgpt_json_write($localPath, $fresh);
             if (is_file($outboxPath) && !is_link($outboxPath)) @unlink($outboxPath);
             $published[] = $orderId;
