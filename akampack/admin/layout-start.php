@@ -34,7 +34,7 @@ $adminNavigation = [
     ['key' => 'menus', 'label' => 'منو', 'icon' => 'list', 'permission' => 'menus.manage', 'url' => '/admin/menus.php'],
     ['key' => 'footer', 'label' => 'فوتر', 'icon' => 'archive', 'permission' => 'menus.manage', 'url' => '/admin/footer.php'],
     ['key' => 'users', 'label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage', 'url' => '/admin/users.php'],
-    ['key' => 'connections', 'label' => 'اتصالات', 'icon' => 'plug', 'permission' => 'settings.manage', 'url' => '/admin/connections.php'],
+    ['key' => 'github', 'label' => 'گیت‌هاب', 'icon' => 'github', 'permission' => 'settings.manage', 'url' => '/admin/github.php'],
     ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
     ['key' => 'settings', 'label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage', 'url' => '/admin/settings.php'],
     ['key' => 'modules', 'label' => 'ماژول‌ها', 'icon' => 'menu', 'permission' => 'settings.manage', 'url' => '/admin/modules.php', 'children' => []],
