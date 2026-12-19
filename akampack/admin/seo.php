@@ -69,9 +69,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'ذخیره تنظیمات سئو انجام نشد.';
     }
     }
-} else {
-    http_response_code(400);
-    exit('عملیات سئو معتبر نیست.');
 }
 if (isset($_GET['orders_created']) || isset($_GET['orders_failed'])) {
     $created = max(0, (int) ($_GET['orders_created'] ?? 0));
