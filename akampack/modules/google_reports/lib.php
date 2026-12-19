@@ -46,13 +46,22 @@ function google_reports_json_write(string $path, array $value): void {
     $dir = dirname($path);
     if (is_link($dir) || !is_dir($dir) || is_link($path) || (file_exists($path) && !is_file($path))) throw new RuntimeException('مسیر ذخیره JSON معتبر نیست.');
     $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n";
-    if (strlen($json) > GOOGLE_REPORTS_MAX_JSON_BYTES) throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
+    $length = strlen($json);
+    if ($length > GOOGLE_REPORTS_MAX_JSON_BYTES) throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
     $tmp = $path.'.tmp.'.bin2hex(random_bytes(8));
     $handle = @fopen($tmp, 'x+b');
     if (!is_resource($handle)) throw new RuntimeException('فایل موقت ساخته نشد.');
     try {
         if (PHP_OS_FAMILY !== 'Windows' && !@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل موقت خصوصی تنظیم نشد.');
-        if (fwrite($handle, $json) !== strlen($json) || !fflush($handle)) throw new RuntimeException('ذخیره فایل کامل نشد.');
+        $offset = 0;
+        while ($offset < $length) {
+            $written = fwrite($handle, substr($json, $offset));
+            if (!is_int($written) || $written < 1) throw new RuntimeException('ذخیره فایل کامل نشد.');
+            $offset += $written;
+        }
+        if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) throw new RuntimeException('همگام‌سازی فایل JSON ناموفق بود.');
+        $writtenStat = @fstat($handle);
+        if (!is_array($writtenStat) || (int)$writtenStat['size'] !== $length) throw new RuntimeException('تأیید کامل‌بودن فایل JSON ناموفق بود.');
     } catch (Throwable $e) {
         fclose($handle); @unlink($tmp); throw $e;
     }
@@ -294,7 +303,7 @@ function google_reports_schedule(): array {
 }
 function google_reports_schedule_save(array $input): array {
     foreach (['interval_days','report_days','start_date','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
-    $enabledRaw=$input['enabled']??'';if(!in_array($enabledRaw,['','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
+    $enabledRaw=$input['enabled']??'';$if(!in_array($enabledRaw,['','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
     $interval=filter_var($input['interval_days']??30,FILTER_VALIDATE_INT);
     $reportDays=filter_var($input['report_days']??60,FILTER_VALIDATE_INT);
     $start=google_reports_jalali_date_to_gregorian($input['start_date']??'');
@@ -451,7 +460,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     $imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');
-        if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
+        if(!preg_match('/\\Agr-[a-zA-Z0-9-]+\\.json\\z/D',$name))continue;
         $reportedPath=(string)($file['path']??'');
         if($reportedPath!==$deliveryDirectory.'/'.$name){$ignored[]=$name;continue;}
 
@@ -468,7 +477,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             if(!empty($local['imported']))continue;
 
             $snapshotId=(string)($local['snapshot_id']??'');
-            if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
+            if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
             $snapshotPath=google_reports_root().'/snapshots/'.$snapshotId.'.json';
             if(is_link($snapshotPath)||!is_file($snapshotPath)){$ignored[]=$name;continue;}
             $snapshot=google_reports_json_read($snapshotPath);
