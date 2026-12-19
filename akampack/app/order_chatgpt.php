@@ -316,7 +316,7 @@ function cms_order_chatgpt_save_artifacts(string $module, string $orderId, array
     }
 
     $directory = cms_order_chatgpt_private_root() . '/artifacts/' . $module . '/' . $orderId;
-    if (is_link($directory)) throw new RuntimeException('مسیر ذخیره فایل‌های پیوست امن نیست.');
+    if (is_link(dirname($directory)) || is_link($directory)) throw new RuntimeException('مسیر ذخیره فایل‌های پیوست امن نیست.');
     if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
         throw new RuntimeException('ساخت پوشه فایل‌های پیوست ممکن نشد.');
     }
