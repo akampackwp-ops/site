@@ -147,7 +147,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'imported:' . (int) $importResult['imported'] . ';duplicates:' . (int) $importResult['duplicates'] . ';failed:' . (int) $importResult['failed']
             );
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?imported=' . (int) $importResult['imported']
-                . '&duplicates=' . (int) $importResult['duplicates'] . '&import_failed=' . (int) $importResult['failed'], true, 303);
+                . '&duplicates=' . (int) $importResult['duplicates'] . '&import_failed=' . (int) $importResult['failed']
+                . '&more=' . ((int) $importResult['remaining'] > 0 ? '1' : '0'), true, 303);
             exit;
         }
         if ($action === 'update_alt') {
@@ -208,7 +209,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'imported', 'duplicates', 'import_failed', 'page', 'q', 'type'];
+$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'imported', 'duplicates', 'import_failed', 'more', 'page', 'q', 'type'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی رسانه معتبر نیستند.');
@@ -265,10 +266,17 @@ foreach (['imported' => 'importedCount', 'duplicates' => 'duplicateCount', 'impo
     }
     $target = (int) $_GET[$key];
 }
-if (isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['import_failed'])) {
+if (isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['import_failed']) || isset($_GET['more'])) {
+    if (isset($_GET['more']) && !in_array($_GET['more'], ['0', '1'], true)) {
+        http_response_code(400);
+        exit('وضعیت ادامه اسکن معتبر نیست.');
+    }
     $notice = number_format($importedCount) . ' تصویر جدید وارد شد؛ '
         . number_format($duplicateCount) . ' مورد تکراری بود؛ '
         . number_format($importFailedCount) . ' مورد نامعتبر یا ناموفق بود.';
+    if (($_GET['more'] ?? '0') === '1') {
+        $notice .= ' فایل‌های بیشتری باقی مانده‌اند؛ برای ادامه، اسکن را دوباره اجرا کن.';
+    }
 }
 $pageInput = $_GET['page'] ?? '1';
 if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $pageInput) !== 1) {
