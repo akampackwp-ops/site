@@ -296,7 +296,8 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     if($key==='browsers')$columns=array_values(array_filter($columns,static fn(string $column):bool=>in_array($column,['browser','totalUsers'],true)));
     $rows=array_slice($rows,0,35);
     $initialLimit=min(count($rows),max(0,$initialLimit));
-    $html='<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
+    $tableClass=in_array($key,['channels','sources'],true)?' ga4-half-table':(in_array($key,['browsers','cities'],true)?' ga4-half-table ga4-location-browser-table':'');
+    $html='<section class="gr-data-block'.$tableClass.'"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
     if($key==='landing_pages')$html.='<th>مسیرهای ورود بازدیدکنندگان</th>';
     foreach($columns as $column)$html.='<th>'.cms_escape($ga4Labels[$column]??$column).'</th>';
     $html.='</tr></thead><tbody>';
@@ -369,7 +370,7 @@ if($progressDone===2)$progressPercent=66;
 if($progressDone===1)$progressPercent=33;
 $progressFa=static fn(int $value):string=>strtr((string)$value,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
 $ga4MetricCards=[];
-foreach(['totalUsers','newUsers','sessions','bounceRate','screenPageViews','averageSessionDuration'] as $metricKey){
+foreach(['totalUsers','newUsers','sessions','bounceRate','screenPageViews'] as $metricKey){
     if(array_key_exists($metricKey,$ga4Summary))$ga4MetricCards[$metricKey]=$ga4Summary[$metricKey];
 }
 $gscCtr=(float)($gscSummary['ctr']??0)*100;
@@ -385,7 +386,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/assets/typography.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/style-panel1.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/admin-common.css'))?>"><link rel="stylesheet" href="<?=cms_escape($asset.'style.css')?>">
 <script src="<?=cms_escape($asset.'script.js')?>" defer></script></head><body>
 <?php $adminUser=$actor;$activeSection='module-google_reports';$adminTitle='گزارش و تحلیل گوگل';require dirname(__DIR__,2).'/admin/layout-start.php';?>
-<main class="google-reports">
+<main class="google-reports seo-checker-page">
 <header class="gr-head"><div><h1>گزارش و تحلیل گوگل</h1></div><div class="gr-head-actions"><span class="gr-status <?= $connected?'is-on':'is-off' ?>"><?= $connected?'حساب گوگل متصل':'گوگل متصل نیست' ?></span><span class="gr-status <?= $gscReady?'is-on':'is-off' ?>"><?= $gscReady?'Search Console آماده':'Search Console در دسترس نیست' ?></span><span class="gr-status <?= $ga4Ready?'is-on':'is-off' ?>"><?= $ga4Ready?'Analytics آماده':'Analytics در دسترس نیست' ?></span></div></header>
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>"><button type="button" class="gr-tab <?= $activeTab==='connections'?'is-active':'' ?>" id="gr-tab-connections" role="tab" aria-selected="<?= $activeTab==='connections'?'true':'false' ?>" aria-controls="gr-connections-panel">تنظیمات</button><button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button></nav>
@@ -449,11 +450,11 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <section class="gr-card gr-report-section">
 <div class="gr-report-section-title"><div><span class="gr-section-index">01</span><div><h2>گزارش گوگل آنالیتیکس</h2><p>رفتار کاربران و نحوه ورود بازدیدکنندگان به سایت</p></div></div></div>
 <div class="seo-checker-metrics gr-report-metrics">
-<?php $metricLabels=['totalUsers'=>'کل کاربران','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات','averageSessionDuration'=>'میانگین مدت جلسه'];foreach($ga4MetricCards as $metricKey=>$metricValue):?>
-<article class="seo-metric-card is-info"><small><?=cms_escape($metricLabels[$metricKey]??$ga4Labels[$metricKey]??$metricKey)?></small><strong><?=$formatReportNumber($metricKey==='bounceRate'?(float)$metricValue*100:$metricValue,in_array($metricKey,['bounceRate','averageSessionDuration'],true)?1:0)?><?= $metricKey==='bounceRate'?'٪':'' ?></strong></article>
+<?php $metricLabels=['totalUsers'=>'کل کاربران','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات'];foreach($ga4MetricCards as $metricKey=>$metricValue):?>
+<article class="seo-metric-card is-info"><small><?=cms_escape($metricLabels[$metricKey]??$ga4Labels[$metricKey]??$metricKey)?></small><strong><?=$formatReportNumber($metricKey==='bounceRate'?(float)$metricValue*100:$metricValue,$metricKey==='bounceRate'?1:0)?><?= $metricKey==='bounceRate'?'٪':'' ?></strong></article>
 <?php endforeach;?>
 </div>
-<div class="gr-report-data-grid gr-ga4-grid">
+<div class="gr-report-data-grid gr-ga4-grid seo-checker-data-grid">
 <?=$renderGa4Table('landing_pages','صفحات فرود',35)?>
 <div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('channels','کانال‌های ورودی',$sharedRowLimit)?><?=$renderGa4Table('sources','منابع و رسانه‌ها',$sharedRowLimit)?></div>
 <div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('browsers','مرورگرها',$sharedRowLimit)?><?=$renderGa4Table('cities','شهرها',$sharedRowLimit)?></div>
@@ -474,7 +475,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <article class="seo-metric-card <?=$gscCtrState?>"><small>درصد کلیک</small><strong><?=$formatReportNumber($gscCtr,1)?>٪</strong><em><?='نمایش‌هایی که به کلیک منجر شدند'?></em></article>
 <article class="seo-metric-card <?=$gscPositionState?>"><small>رتبه سایت در گوگل</small><strong><?=$formatReportNumber($gscPosition,1)?></strong><em><?='عدد کمتر یعنی رتبه بهتر در گوگل'?></em></article>
 </div>
-<div class="gr-report-data-grid gr-gsc-grid">
+<div class="gr-report-data-grid gr-gsc-grid seo-checker-data-grid">
 <?=$renderGscTable($gscReport['pages']['rows']??[],'صفحات برتر گوگل',true)?>
 <?=$renderGscTable($gscReport['queries']['rows']??[],'عبارت‌های جست‌وجوشده')?>
 </div>
