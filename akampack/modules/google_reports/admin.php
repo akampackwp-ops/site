@@ -222,7 +222,7 @@ $gscTable=static function(array $rows)use($formatReportNumber):string{
     return $html.'</tbody></table></div>';
 };
 $ga4Labels=[
-    'landingPage'=>'مسیر صفحه فرود','pageTitle'=>'عنوان صفحه','sessionDefaultChannelGroup'=>'کانال ورودی','sessionSourceMedium'=>'منبع / رسانه',
+    'landingPagePlusQueryString'=>'مسیر صفحه فرود','pageTitle'=>'عنوان صفحه','sessionDefaultChannelGroup'=>'کانال ورودی','sessionSourceMedium'=>'منبع / رسانه',
     'city'=>'شهر','browser'=>'مرورگر','operatingSystem'=>'سیستم‌عامل','date'=>'تاریخ','eventName'=>'نام رویداد',
     'totalUsers'=>'کل کاربران','activeUsers'=>'کاربران فعال','newUsers'=>'کاربران جدید','sessions'=>'جلسات',
     'engagedSessions'=>'جلسات درگیر','engagementRate'=>'نرخ تعامل','bounceRate'=>'نرخ خروج','screenPageViews'=>'بازدید صفحات',
