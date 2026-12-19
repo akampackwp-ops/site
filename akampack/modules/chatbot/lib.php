@@ -11,7 +11,7 @@ function chatbot_root(): string {
 }
 function chatbot_storage_bootstrap(): void {
     $root = chatbot_root();
-    foreach ([$root, $root . '/knowledge', $root . '/knowledge/public', $root . '/knowledge/internal', $root . '/knowledge/manager', $root . '/knowledge/senior_manager', $root . '/knowledge/ceo', $root . '/knowledge/media'] as $dir) {
+    foreach ([$root, $root . '/knowledge', $root . '/knowledge/public', $root . '/knowledge/internal', $root . '/knowledge/manager', $root . '/knowledge/senior_manager', $root . '/knowledge/ceo', $root . '/knowledge/media', $root . '/knowledge/restricted'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی چت‌بات امن نیست.');
         if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی چت‌بات ممکن نشد.');
         if (PHP_OS_FAMILY !== 'Windows') @chmod($dir, 0700);
@@ -53,6 +53,7 @@ function chatbot_config_save(array $input): void {
     $current = chatbot_config();
     $title = trim((string)($input['title'] ?? 'پشتیبانی آنلاین'));
     $token = trim((string)($input['telegram_token'] ?? ''));
+    if ($token === '') $token = (string)($current['telegram_token'] ?? '');
     $chatId = trim((string)($input['telegram_chat_id'] ?? ''));
     if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
     $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1];
@@ -166,7 +167,7 @@ function chatbot_log(string $sessionId, array $context, string $question, string
 }
 function chatbot_add_knowledge(array $file, string $level, array $allowedHashes = []): void {
     chatbot_storage_bootstrap();
-    if (!isset(CHATBOT_LEVELS[$level]) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int)$file['size'] > 1048576) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
+    if (!isset(CHATBOT_LEVELS[$level]) || ($level === 'RESTRICTED' && $allowedHashes === []) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int)$file['size'] > 1048576) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
     $extension = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
     if (!in_array($extension, ['txt', 'md'], true) || !is_uploaded_file((string)$file['tmp_name'])) throw new InvalidArgumentException('فقط فایل متنی TXT یا MD مجاز است.');
     $content = file_get_contents((string)$file['tmp_name']);
