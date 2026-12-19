@@ -429,6 +429,16 @@ function cms_github_repository_settings_save(string $repository, string $branch,
         if (($repoData['archived'] ?? false) === true) {
             throw new RuntimeException('مخزن آرشیوشده قابل استفاده برای سفارش‌ها نیست.');
         }
+        $branchData = cms_github_http_request(
+            'GET',
+            'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]) . '/branches/' . rawurlencode($branch),
+            $token,
+            [],
+            131072
+        );
+        if (!is_array($branchData) || ($branchData['name'] ?? '') !== $branch) {
+            throw new RuntimeException('شاخه انتخاب‌شده در مخزن GitHub پیدا نشد.');
+        }
     }
     $config = cms_github_config_read();
     $config['repository'] = $repository;
