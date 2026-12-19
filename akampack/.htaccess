@@ -76,6 +76,7 @@ Options -Indexes
   RewriteRule ^(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ static.php?locale=$1&type=home [QSA,END]
 
   # Internal application code and non-public operational directories.
+  RewriteRule ^order-chatgpt(/|$) - [F,L,NC]
   RewriteRule ^(app|storage|private|tests|vendor|docs|database|migrations|\.git|\.github)(/|$) - [F,L,NC]
 
   # The preflight entry point is CLI-only and must never be exposed over HTTP.
