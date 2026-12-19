@@ -55,15 +55,17 @@ function cms_openai_api_key(): string
     return is_array($box) ? cms_github_decrypt_token($box) : '';
 }
 
-function cms_openai_http(string $key, array $payload): array
+function cms_openai_http(string $key, array $payload, ?string $idempotencyKey = null): array
 {
     if ($key === '' || strlen($key) > 4096) throw new RuntimeException('کلید API معتبر نیست.');
     $ch = curl_init('https://api.openai.com/v1/responses');
     if ($ch === false) throw new RuntimeException('راه‌اندازی ارتباط OpenAI ممکن نشد.');
     $body = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $headers = ['Authorization: Bearer ' . $key, 'Content-Type: application/json'];
+    if (is_string($idempotencyKey) && preg_match('/\\A[a-f0-9]{64}\\z/D', $idempotencyKey) === 1) $headers[] = 'Idempotency-Key: ' . $idempotencyKey;
     curl_setopt_array($ch, [
         CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 15,
-        CURLOPT_TIMEOUT => 180, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json'],
+        CURLOPT_TIMEOUT => 180, CURLOPT_HTTPHEADER => $headers,
         CURLOPT_POSTFIELDS => $body, CURLOPT_MAXREDIRS => 0, CURLOPT_FOLLOWLOCATION => false,
     ]);
     $raw = curl_exec($ch);
@@ -103,6 +105,7 @@ function cms_openai_test_connection(): array
     if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل انتخاب‌شده مجاز نیست.');
     $response = cms_openai_http($key, [
         'model' => $model,
+        'store' => false,
         'input' => 'Reply with exactly: KAVEH_OPENAI_OK',
         'max_output_tokens' => 40,
     ]);
@@ -228,9 +231,9 @@ function cms_order_chatgpt_openai_execute(string $module, string $orderId): arra
         . "MODULE: " . $module . "\nORDER ID: " . $orderId . "\nTASK TITLE: " . (string)($task['title'] ?? '') . "\nINSTRUCTIONS: " . (string)($task['instructions'] ?? '') . "\n"
         . "ORIGINAL ORDER JSON:\n" . json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $response = cms_openai_http(cms_openai_api_key(), [
-        'model' => $model, 'input' => $prompt, 'max_output_tokens' => 24000,
+        'model' => $model, 'store' => false, 'input' => $prompt, 'max_output_tokens' => 24000,
         'text' => ['format' => ['type' => 'json_object']],
-    ]);
+    ], hash('sha256', $module . '|' . $orderId . '|' . hash('sha256', json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))));
     try {
         cms_openai_usage_log([
             'module' => $module, 'order_id' => $orderId, 'model' => $model,
