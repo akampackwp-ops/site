@@ -234,6 +234,6 @@ $assert(in_array('metadata_sha256', $orderSchema['properties']['bundle']['proper
 $assert(in_array('metadata_sha256', $deliverySchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual delivery schema requires the source metadata fingerprint');
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
 $assert(str_contains($multilingualModule, "WHERE status IN ('draft', 'published') AND id > :last_id"), 'Multilingual upgrade backfills draft and published content into automatic SEO processing');
-$assert(($multilingualManifest['version'] ?? '') === '1.18.3', 'Multilingual metadata-aware translation package contract is versioned');
+$assert(($multilingualManifest['version'] ?? '') === '1.18.4', 'Multilingual draft-aware automation and metadata package contract is versioned');
 
 echo "Module contract smoke checks passed: {$assertions} assertions.\n";
