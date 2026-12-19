@@ -157,7 +157,7 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($serviceSource, 'function cms_multilingual_purge_deleted_source(')
     || !str_contains($serviceSource, 'cms_multilingual_purge_generated_file(')
     || !str_contains($serviceSource, "SELECT 1 FROM content_items WHERE public_id = :source_id LIMIT 1")
-    || !str_contains($serviceSource, "cms_multilingual_purge_deleted_source($pdo, $sourceId, 'fa-IR')")
+    || !str_contains($serviceSource, 'cms_multilingual_purge_deleted_source($pdo, $sourceId, \'fa-IR\')')
     || !str_contains($repositorySource, 'cms_multilingual_queue_archive_rebuilds($pdo)')
     || !str_contains($staticSource, "\$archivePageValue = \$_GET['archive_page'] ?? '1'")
     || !str_contains($staticSource, "\$categorySlug = \$_GET['category_slug'] ?? ''")
