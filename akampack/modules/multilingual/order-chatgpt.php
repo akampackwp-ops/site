@@ -432,7 +432,9 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
         if (!array_is_list($packages)) return false;
         $identity = [];
         foreach ($packages as $package) {
-            if (!is_array($package) || !is_array($package['source'] ?? null)
+            if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-translation-package'
+                || !in_array(($package['schema'] ?? null), [1, 2], true)
+                || !is_array($package['source'] ?? null)
                 || !is_array($package['target'] ?? null)
                 || !is_string($package['source']['content_id'] ?? null)
                 || !is_string($package['target']['locale'] ?? null)
@@ -447,7 +449,7 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
                 unset($child);
             };
             $sort($source);
-            $identity[$key] = json_encode($source, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            $identity[$key] = json_encode(['format' => $package['format'], 'schema' => $package['schema'], 'source' => $source], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         }
         ksort($identity);
         return $identity;
@@ -457,7 +459,9 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
         if (!array_is_list($packages)) return false;
         $identity = [];
         foreach ($packages as $package) {
-            if (!is_array($package) || !is_string($package['target_locale'] ?? null)
+            if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-shared-translation-package'
+                || ($package['schema'] ?? null) !== 1 || ($package['source_locale'] ?? null) !== 'fa-IR'
+                || !is_string($package['target_locale'] ?? null)
                 || !is_array($package['segments'] ?? null) || !array_is_list($package['segments'])) return false;
             $locale = $package['target_locale'];
             foreach ($package['segments'] as $segment) {
@@ -467,6 +471,9 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
                 $key = $locale . "\\0" . $segment['key'];
                 if (isset($identity[$key])) return false;
                 $identity[$key] = [
+                    'format' => $package['format'],
+                    'schema' => $package['schema'],
+                    'source_locale' => $package['source_locale'],
                     'id' => $segment['id'],
                     'source' => $segment['source'],
                     'source_hash' => $segment['source_hash'],
