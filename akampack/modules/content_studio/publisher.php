@@ -100,7 +100,12 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
         if(!is_array($secured)||!is_array($securedPath)||($secured['dev']??null)!==($created['dev']??null)||($secured['ino']??null)!==($created['ino']??null)||($securedPath['dev']??null)!==($created['dev']??null)||($securedPath['ino']??null)!==($created['ino']??null)||(($secured['mode']??0)&0777)!==0600||(($securedPath['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز فایل موقت تصویر قابل تأیید نیست.');
         $beforeWrite=@lstat($temp);
         if(!is_array($beforeWrite)||($beforeWrite['dev']??null)!==($created['dev']??null)||($beforeWrite['ino']??null)!==($created['ino']??null))throw new RuntimeException('فایل موقت تصویر پیش از ذخیره جایگزین شده است.');
-        $ok=imagejpeg($dest,$temp,90);imagedestroy($dest);$dest=null;
+        ob_start();$encoded=imagejpeg($dest,null,90);$jpeg=ob_get_clean();imagedestroy($dest);$dest=null;
+        if(!$encoded||!is_string($jpeg)||strlen($jpeg)<1000||strlen($jpeg)>4194304||!ftruncate($tempHandle,0)||fseek($tempHandle,0)!==0)throw new RuntimeException('تولید JPEG موقت ناموفق یا خارج از اندازه مجاز است.');
+        $written=0;$jpegLength=strlen($jpeg);
+        while($written<$jpegLength){$count=fwrite($tempHandle,substr($jpeg,$written));if(!is_int($count)||$count<1)throw new RuntimeException('نوشتن JPEG موقت کامل نشد.');$written+=$count;}
+        unset($jpeg);
+        if(!fflush($tempHandle))throw new RuntimeException('ثبت JPEG موقت ناموفق بود.');
     }catch(Throwable $error){
         if(isset($dest)&&$dest instanceof GdImage)imagedestroy($dest);
         if(is_resource($tempHandle))fclose($tempHandle);
