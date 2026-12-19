@@ -10,7 +10,7 @@
 - PUBLIC_WEBSITE_COPY_STANDARDS.md — استاندارد نگارش محتوای عمومی سایت
 - MULTILINGUAL.md — سیاست چندزبانگی و URLهای سایت
 - MOTHER_CSS_JS_ARCHITECTURE.md — معماری فایل‌های مادر CSS/JS
-- FUTURE_THEME_WORKFLOW.md — گردش کار توسعه قالب و صفحات
+- THEME_WORKFLOW.md — گردش کار جاری قالب و صفحات
 - WEBSITE_REMAINING_WORK.md در ریشه docs-akampack — تنها فهرست فعال کارهای باز سایت
 
 ## سوابق و دارایی‌ها
