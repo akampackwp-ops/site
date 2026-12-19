@@ -73,7 +73,14 @@ function content_studio_social_api_ok(array $data,string $platform):bool {
 }
 function content_studio_social_temp_instagram_image(string $imagePath):string {
     if(!function_exists('imagecreatefromstring')||!function_exists('imagecreatetruecolor')||!function_exists('imagejpeg'))throw new RuntimeException('برای آماده‌سازی تصویر اینستاگرام، افزونه GD در PHP فعال باشد.');
-    $bytes=@file_get_contents($imagePath);if(!is_string($bytes)||strlen($bytes)<100)throw new RuntimeException('فایل تصویر شبکه اجتماعی قابل خواندن نیست.');
+    if(is_link($imagePath)||!is_file($imagePath)||!is_readable($imagePath))throw new RuntimeException('مسیر تصویر اینستاگرام معتبر نیست.');
+    $sourceHandle=@fopen($imagePath,'rb');if(!$sourceHandle)throw new RuntimeException('فایل تصویر شبکه اجتماعی قابل خواندن نیست.');
+    try{
+        $sourceStat=@fstat($sourceHandle);$sourcePathStat=@lstat($imagePath);
+        if(!is_array($sourceStat)||!is_array($sourcePathStat)||(($sourceStat['mode']??0)&0170000)!==0100000||(($sourcePathStat['mode']??0)&0170000)!==0100000||($sourceStat['dev']??null)!==($sourcePathStat['dev']??null)||($sourceStat['ino']??null)!==($sourcePathStat['ino']??null)||!is_int($sourceStat['size']??null)||$sourceStat['size']<100||$sourceStat['size']>20971520)throw new RuntimeException('اندازه یا هویت فایل تصویر اینستاگرام معتبر نیست.');
+        $bytes=@stream_get_contents($sourceHandle,20971521);$sourceAfter=@fstat($sourceHandle);$pathAfter=@lstat($imagePath);
+        if(!is_string($bytes)||strlen($bytes)>20971520||!is_array($sourceAfter)||!is_array($pathAfter)||($sourceAfter['dev']??null)!==($sourceStat['dev']??null)||($sourceAfter['ino']??null)!==($sourceStat['ino']??null)||($pathAfter['dev']??null)!==($sourceStat['dev']??null)||($pathAfter['ino']??null)!==($sourceStat['ino']??null)||($sourceAfter['size']??null)!==($sourceStat['size']??null)||strlen($bytes)!==$sourceStat['size'])throw new RuntimeException('فایل تصویر اینستاگرام هنگام خواندن تغییر کرده یا از حد مجاز بزرگ‌تر است.');
+    }finally{fclose($sourceHandle);}
     $info=@getimagesizefromstring($bytes);if(!is_array($info)||empty($info[0])||empty($info[1])||($info[0]*$info[1])>12000000)throw new RuntimeException('ابعاد تصویر اینستاگرام معتبر نیست.');
     $source=@imagecreatefromstring($bytes);if(!$source)throw new RuntimeException('خواندن تصویر اینستاگرام ناموفق بود.');
     $sw=imagesx($source);$sh=imagesy($source);$ratio=4/5;$sourceRatio=$sw/max(1,$sh);
