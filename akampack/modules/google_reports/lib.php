@@ -297,6 +297,21 @@ function google_reports_schedule_save(array $input): array {
     $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'report_days'=>$reportDays,'start_date'=>$start,'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
+function google_reports_remote_order_directory(): string {
+    return '.kaveh/orders/google_reports/users/'.google_reports_owner_id();
+}
+function google_reports_remote_delivery_directory(): string {
+    return '.kaveh/deliveries/google_reports/users/'.google_reports_owner_id();
+}
+function google_reports_github_list_optional(string $path): array {
+    try {
+        return google_reports_github_list($path);
+    } catch(Throwable $error) {
+        $message=strtolower($error->getMessage());
+        if(str_contains($message,'404')||str_contains($message,'not found'))return [];
+        throw $error;
+    }
+}
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
     $config = google_reports_config();
     $repository = (string)($config['repository'] ?? '');
@@ -330,7 +345,7 @@ function google_reports_analysis_package_build(array $snapshot,string $id,string
 function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {
     $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));$package=google_reports_analysis_package_build($snapshot,$id,$trigger);
     $file=$id.'.json';$local=google_reports_root().'/requests/'.$file;
-    $request=['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>(string)($snapshot['snapshot_id']??'')];
+    $request=['request_id'=>$id,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>(string)($snapshot['snapshot_id']??'')];
     google_reports_json_write($local,$request);
     try {
         google_reports_github_write($request['github_path'],$package,'Add Google reports analysis request '.$id);
@@ -346,7 +361,7 @@ function google_reports_retry_analysis_package(string $id):array {
     if(preg_match('/\Agr-[a-zA-Z0-9-]+\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
     $localPath=google_reports_root().'/requests/'.$id.'.json';$request=google_reports_json_read($localPath);
     if(($request['request_id']??'')!==$id)throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
-    $path='.kaveh/orders/google_reports/'.$id.'.json';
+    $path=google_reports_remote_order_directory().'/'.$id.'.json';
     $status=(string)($request['status']??'');
     if($status==='sending'){
         $created=strtotime((string)($request['created_at']??''));if($created===false||$created>time()-900)throw new RuntimeException('درخواست هنوز در حال ثبت است؛ کمی بعد دوباره بررسی کنید.');
@@ -377,10 +392,17 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     return true;
 }
 function google_reports_sync_deliveries_unlocked(): array {
-    $files=google_reports_github_list('.kaveh/deliveries/google_reports');$imported=[];$ignored=[];
+    $deliveryDirectory=google_reports_remote_delivery_directory();
+    $files=google_reports_github_list_optional($deliveryDirectory);
+    // Import pre-isolation deliveries only when the matching request belongs
+    // to the current CMS user; all newly created files use the user folder.
+    foreach(google_reports_github_list_optional('.kaveh/deliveries/google_reports') as $legacyFile) {
+        if(($legacyFile['type']??'')==='file')$files[]=$legacyFile;
+    }
+    $imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
-        $path='.kaveh/deliveries/google_reports/'.$name;
+        $path=(str_contains((string)($file['path']??''),'/users/')?(string)$file['path']:$deliveryDirectory.'/'.$name);
         $delivery=google_reports_github_read($path);
         if(!google_reports_delivery_is_valid($delivery,$name)){ $ignored[]=$name;continue; }
         $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
