@@ -136,7 +136,7 @@ $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/tra
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 if (!is_string($serviceSource) || !is_string($staticSource)
     || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
-    || !str_contains($staticSource, "if ($type === 'archive')")
+    || !str_contains($staticSource, "if (\$type === 'archive')")
     || !str_contains($staticSource, "'articles';")) {
     throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
 }
