@@ -66,6 +66,8 @@ const normalize=value=>{
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('ساختار ریشه باید یک شیء JSON باشد.');
  let featuredImage=null;
  if(value.featured_image!==undefined&&value.featured_image!==null){const item=value.featured_image;if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(key=>!['id','url','alt_text'].includes(key))||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||validImage(item.url)!==item.url||typeof item.alt_text!=='string'||utf8Bytes(item.alt_text)>500)throw new Error('اطلاعات تصویر شاخص معتبر نیست.');featuredImage={id:item.id,url:item.url,alt_text:item.alt_text};}
+ const templateAssets=value.template_assets??null;
+ if(templateAssets!==null&&templateAssets!=='akampack-home')throw new Error('قالب یا دارایی اختصاصی محتوا پشتیبانی نمی‌شود.');
  const sections=Object.prototype.hasOwnProperty.call(value,'sections')?value.sections:[];
  if(!Array.isArray(sections))throw new Error('فهرست سکشن‌ها باید آرایه باشد.');
  if(sections.length>50)throw new Error('حداکثر ۵۰ سکشن مجاز است.');
@@ -602,6 +604,71 @@ const setMode=mode=>{
  }
 };
 visualMode?.addEventListener('click',()=>setMode('visual'));codeMode?.addEventListener('click',()=>setMode('code'));
+const importHomeButton=root.querySelector('[data-import-home]');
+importHomeButton?.addEventListener('click',async()=>{
+ if(sourceInvalid){status.textContent='ابتدا ساختار فعلی محتوا را اصلاح کنید.';return;}
+ if(data.sections.length&&!window.confirm('سکشن‌های فعلی با ۱۰ سکشن صفحه اصلی جایگزین شوند؟'))return;
+ importHomeButton.disabled=true;
+ status.classList.remove('is-error');
+ status.textContent='در حال دریافت و بررسی قالب صفحه اصلی…';
+ try{
+  const themeBase=root.dataset.themeBase||'';
+  const cmsBase=(root.dataset.cmsBase||'').replace(/\/$/,'');
+  const cmsVersion=root.dataset.cmsVersion||'';
+  if(!themeBase||!/^\/(?:[a-zA-Z0-9._/-]*)$/.test(cmsBase)||cmsBase.includes('..')||!/^[0-9]+(?:\.[0-9]+){1,2}$/.test(cmsVersion))throw new Error('مسیر قالب یا نسخه دارایی‌های سایت معتبر نیست.');
+  const manifestUrl=new URL('sections/home.json',themeBase);
+  const sourceUrl=new URL('home.html',themeBase);
+  const [manifestResponse,homeResponse]=await Promise.all([
+   fetch(manifestUrl,{credentials:'same-origin',headers:{Accept:'application/json'}}),
+   fetch(sourceUrl,{credentials:'same-origin',headers:{Accept:'text/html'}})
+  ]);
+  if(!manifestResponse.ok||!homeResponse.ok)throw new Error('فایل‌های قالب صفحه اصلی از مسیر عمومی قابل دریافت نیستند.');
+  const manifest=await manifestResponse.json();
+  const homeHtml=await homeResponse.text();
+  if(!manifest||manifest.version!==1||manifest.content_source!=='theme/home.html'||!Array.isArray(manifest.sections)||manifest.sections.length!==10)throw new Error('فهرست سکشن‌های صفحه اصلی معتبر نیست.');
+  const entries=manifest.sections.slice().sort((a,b)=>a.source_order-b.source_order);
+  if(!entries.every((entry,index)=>entry&&typeof entry.id==='string'&&/^home-[a-z0-9-]+$/.test(entry.id)&&entry.source_order===index+1&&entry.source_selector==='[data-page-section-id="'+entry.id+'"]'&&entry.editable==='html'))throw new Error('ترتیب یا شناسه سکشن‌های قالب با manifest سازگار نیست.');
+  const sourceDoc=new DOMParser().parseFromString(homeHtml,'text/html');
+  if(sourceDoc.querySelector('parsererror')||sourceDoc.querySelectorAll('[data-page-section-id]').length!==10)throw new Error('ساختار HTML صفحه اصلی با فهرست ۱۰ سکشن تطبیق ندارد.');
+  const selectedSections=entries.map(entry=>{
+   const matches=sourceDoc.querySelectorAll(entry.source_selector);
+   if(matches.length!==1||matches[0].tagName.toLowerCase()!=='section')throw new Error('یکی از سکشن‌های اصلی پیدا نشد یا یکتا نیست: '+entry.id);
+   return matches[0].cloneNode(true);
+  });
+  const lightbox=sourceDoc.querySelectorAll('.certificate-lightbox');
+  if(lightbox.length!==1)throw new Error('ساختار پنجره بزرگ‌نمایی گواهی‌نامه‌ها کامل نیست.');
+  selectedSections[selectedSections.length-1].append(lightbox[0].cloneNode(true));
+  selectedSections.forEach(section=>{
+   section.querySelectorAll('source[src="../eraee/img/header.mp4"],video[src="../eraee/img/header.mp4"]').forEach(node=>{
+    node.setAttribute('src','/eraee/img/header.mp4');
+   });
+  });
+  const importDoc=document.implementation.createHTMLDocument('');
+  const allowedStyles=new Set(['typography.css','site.css','rtl.css']);
+  for(const node of sourceDoc.head.querySelectorAll('link[rel="stylesheet"][href],style')){
+   const copy=node.cloneNode(true);
+   if(copy.tagName.toLowerCase()==='link'){
+    const raw=copy.getAttribute('href')||'';
+    const url=new URL(raw,sourceUrl);
+    const filename=url.pathname.split('/').pop();
+    if(url.origin!==window.location.origin||!url.pathname.includes('/assets/')||!allowedStyles.has(filename))throw new Error('قالب به stylesheet خارج از فهرست مجاز ارجاع می‌دهد.');
+    copy.setAttribute('href',cmsBase+'/assets/'+filename+'?v='+encodeURIComponent(cmsVersion));
+   }
+   importDoc.head.append(copy);
+  }
+  selectedSections.forEach(section=>importDoc.body.append(section));
+  const importedSections=parsePageSections(importDoc.documentElement.outerHTML);
+  if(importedSections.length!==10)throw new Error('تبدیل قالب به سکشن‌های قابل ویرایش کامل نشد.');
+  data=normalize({...data,sections:importedSections,template_assets:'akampack-home'});
+  sourceInvalid=false;selected=0;sync();render();
+  status.textContent='۱۰ سکشن صفحه اصلی وارد شد؛ استایل‌های قالب و اسکریپت تعاملی مجاز نیز حفظ می‌شوند.';
+ }catch(error){
+  status.classList.add('is-error');
+  status.textContent=error instanceof Error?error.message:'واردکردن قالب صفحه اصلی ناموفق بود.';
+ }finally{
+  importHomeButton.disabled=false;
+ }
+});
 render();
 
 })();
