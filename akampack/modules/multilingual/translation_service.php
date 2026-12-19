@@ -13,6 +13,16 @@ require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
 require_once __DIR__ . '/provider_adapter.php';
 if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_JOB_ID', '00000000000000000000000000');
 
+/** Hash the three source SEO fields independently from the body JSON revision. */
+function cms_multilingual_source_seo_hash(array $source): string
+{
+    return hash('sha256', implode("\x1F", [
+        (string) ($source['seo_title'] ?? ''),
+        (string) ($source['seo_description'] ?? ''),
+        (string) ($source['seo_keyword'] ?? ''),
+    ]));
+}
+
 /** Escape one JSON Pointer token according to RFC 6901. */
 function cms_multilingual_pointer_token(string $token): string
 {
@@ -115,6 +125,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'locale' => 'fa-IR',
             'revision' => $loaded['document']['revision'],
             'sha256' => $loaded['hash'],
+            'seo_sha256' => cms_multilingual_source_seo_hash($source),
             'title' => $source['title'],
             'excerpt' => $source['excerpt'],
             'seo_title' => $source['seo_title'],
@@ -204,12 +215,16 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     static $enabledLocaleCache = [];
     $connectionKey = (string) spl_object_id($pdo);
     $sourceRowQuery = $pdo->prepare(
-        'SELECT content_type, source_hash, status FROM content_items WHERE public_id = :id LIMIT 1'
+        'SELECT content_type, source_hash, status, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id LIMIT 1'
     );
     $sourceRowQuery->execute(['id' => $id]);
     $sourceRow = $sourceRowQuery->fetch(PDO::FETCH_ASSOC);
     if (!is_array($sourceRow) || $sourceRow['content_type'] !== $type) {
         throw new InvalidArgumentException('نوع محتوای منبع با شناسه آن مطابقت ندارد.');
+    }
+    $sourceSeoHash = cms_multilingual_source_seo_hash($sourceRow);
+    if (!hash_equals($sourceSeoHash, (string) $source['seo_sha256'])) {
+        throw new RuntimeException('اطلاعات SEO منبع پس از تهیه بسته ترجمه تغییر کرده است؛ سفارش ترجمه جدید لازم است.');
     }
     $localeCacheKey = $connectionKey . ':' . $locale;
     if (!array_key_exists($localeCacheKey, $enabledLocaleCache)) {
@@ -329,6 +344,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         ],
         'source_revision' => $loaded['document']['revision'],
         'source_hash' => $loaded['hash'],
+        'source_seo_hash' => $sourceSeoHash,
     ];
 }
 
