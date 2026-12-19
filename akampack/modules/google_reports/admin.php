@@ -113,7 +113,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $stored['selected_ga4_property']=$propertyId;google_reports_json_write($path,$stored);
             $notice='Property گوگل آنالیتیکس ذخیره شد.';
         }elseif($action==='disconnect_google'){
-            $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_error','gsc_sites_error'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
+            $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_checked_at','gsc_sites_checked_at','ga4_discovery_status','gsc_discovery_status','ga4_properties_error','gsc_sites_error'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='collect_ga4_report'){
             google_reports_collect_source_snapshot('ga4','manual_ga4');
             $notice='گزارش کامل Google Analytics 4 دریافت و ذخیره شد.';
