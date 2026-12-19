@@ -35,7 +35,10 @@ $runSync = static function () use (&$syncSummary): void {
         try {
             $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
             $adapter = $moduleDirectory . '/order-chatgpt.php';
-            if (!is_link($moduleDirectory) && !is_link($adapter) && is_file($adapter)) {
+            if (is_link($moduleDirectory) || is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
+                throw new RuntimeException('مسیر adapter ماژول معتبر نیست.');
+            }
+            if (is_file($adapter)) {
                 require_once $adapter;
             }
             $handler = 'cms_order_chatgpt_import_' . $module;
