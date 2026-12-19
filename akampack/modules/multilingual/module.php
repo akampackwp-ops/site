@@ -227,6 +227,22 @@ return [
             } catch (Throwable $exception) {
                 error_log('Multilingual sitemap build during activation failed: ' . $exception->getMessage());
             }
+            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            $activationRevision = 'multilingual-activate-' . gmdate('YmdHis');
+            $lastId = 0;
+            do {
+                $backfill = $pdo->prepare(
+                    "SELECT id, public_id FROM content_items
+                     WHERE status = 'published' AND id > :last_id
+                     ORDER BY id ASC LIMIT 200"
+                );
+                $backfill->execute(['last_id' => $lastId]);
+                $rows = $backfill->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $row) {
+                    $lastId = max($lastId, (int) $row['id']);
+                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id'], $activationRevision);
+                }
+            } while (count($rows) === 200);
             $marker = $directory . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
