@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
+require_once dirname(__DIR__) . '/app/openai.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -95,7 +96,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
-    if ($action === 'save_multilingual_languages') {
+    if ($action === 'save_openai') {
+        try {
+            $config = cms_openai_config_read();
+            $key = $_POST['openai_api_key'] ?? '';
+            if (!is_string($key) || strlen($key) > 4096) throw new InvalidArgumentException('کلید OpenAI معتبر نیست.');
+            if (trim($key) !== '') $config['api_key'] = cms_github_encrypt_token(trim($key));
+            $model = is_string($_POST['openai_model'] ?? null) ? $_POST['openai_model'] : '';
+            if (!isset(cms_openai_models()[$model])) throw new InvalidArgumentException('مدل انتخاب‌شده معتبر نیست.');
+            $config['model'] = $model;
+            $config['enabled'] = ($_POST['openai_enabled'] ?? '') === '1';
+            if ($config['enabled'] && (empty($config['api_key']) || empty($config['tested_at']))) throw new InvalidArgumentException('برای فعال‌کردن OpenAI ابتدا کلید را ذخیره و اتصال را آزمایش کن.');
+            cms_openai_config_write($config);
+            $notice = 'تنظیمات OpenAI ذخیره شد.';
+            cms_security_audit_log('openai_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) { $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات OpenAI انجام نشد.'; }
+    } elseif ($action === 'test_openai') {
+        try {
+            $result = cms_openai_test_connection();
+            $notice = 'اتصال OpenAI با مدل ' . $result['model'] . ' با موفقیت آزمایش شد.';
+            cms_security_audit_log('openai_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) { $error = $exception->getMessage(); }
+    } elseif ($action === 'save_multilingual_languages') {
         try {
             if (!$multilingualActive || !is_callable($languageListService) || !is_callable($languageSaveService)) {
                 throw new RuntimeException('ماژول چندزبانه فعال یا آماده نیست.');
@@ -246,6 +268,8 @@ if (!isset($settings) || !is_array($settings)) {
     $settings = cms_settings_repository_get($pdo);
 }
 $backups = cms_maintenance_backup_list();
+$openaiConfig = cms_openai_config_read();
+$openaiUsage = cms_openai_usage_summary();
 $formatBytes = static function (int $bytes): string {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
     $size = max(0, $bytes);
@@ -281,6 +305,34 @@ if (($settings['updated_at'] ?? null) === null) {
 <header><div><p class="eyebrow">پیکربندی عمومی</p><h1>تنظیمات سایت</h1></div></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
+<section class="panel" style="margin-bottom:20px">
+<h2>اتصال OpenAI API</h2>
+<p class="hint">این اتصال مستقل از اشتراک ChatGPT است و هزینه مصرف API جداگانه محاسبه می‌شود. کلید فقط در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده نگهداری می‌شود.</p>
+<form method="post" class="settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_openai">
+<div class="fields">
+<label>کلید API جدید (برای حفظ کلید فعلی خالی بگذار)
+<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' ?>"></label>
+<label>مدل اجرا
+<select name="openai_model">
+<?php foreach (cms_openai_models() as $modelId => $modelLabel): ?>
+<option value="<?= cms_escape($modelId) ?>" <?= ($openaiConfig['model'] ?? 'gpt-6-luna') === $modelId ? 'selected' : '' ?>><?= cms_escape($modelLabel) ?> · <?= cms_escape($modelId) ?></option>
+<?php endforeach; ?>
+</select></label>
+</div>
+<label class="check-row"><input type="checkbox" name="openai_enabled" value="1" <?= !empty($openaiConfig['enabled']) ? 'checked' : '' ?>> اجازه استفاده از OpenAI در حالت خودکار GitHub</label>
+<p class="hint"><?= !empty($openaiConfig['api_key']) ? 'کلید API ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?> <?= !empty($openaiConfig['tested_at']) ? 'آخرین آزمایش موفق: ' . cms_escape((string)$openaiConfig['tested_at']) : 'اتصال هنوز آزمایش نشده است.' ?></p>
+<div class="actions"><button type="submit">ذخیره تنظیمات OpenAI</button></div>
+</form>
+<form method="post" class="actions">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="test_openai">
+<button type="submit" class="secondary-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>تست اتصال API</button>
+</form>
+<div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
+<p class="hint">هزینه بر اساس توکن‌های گزارش‌شده و نرخ استاندارد مدل محاسبه می‌شود؛ صورتحساب نهایی را در داشبورد OpenAI بررسی کن.</p>
+</section>
 <form method="post" class="panel settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
