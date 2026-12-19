@@ -27,6 +27,20 @@ try{
     $fullSlotPlan=content_studio_slot_order_plan(array_merge($slotArticles,[['order_id'=>'article-order-4','state'=>[]],['order_id'=>'article-order-5','state'=>[]]]),[['order_id'=>'20261220-120003-abcdef03','status'=>'queued','quantity'=>1]]);
     $assert($fullSlotPlan['active_articles']===5&&$fullSlotPlan['active_order_ids']===[]&&$fullSlotPlan['superseded_order_ids']===['20261220-120003-abcdef03']&&$fullSlotPlan['missing']===0,'five unfinished delivered articles prevent a sixth active order');
     $throws(static fn()=>content_studio_create_order(2,'both',''),'bulk Content Studio orders are rejected; one slot equals one article');
+    $archivedArticles=[
+        ['order_id'=>'archived-order','state'=>[],'feedback'=>['archived'=>true]],
+        ['order_id'=>'deleted-order','state'=>[],'feedback'=>['deleted'=>true]],
+    ];
+    $archivedPlan=content_studio_slot_order_plan($archivedArticles,[
+        ['order_id'=>'archived-order','status'=>'pending','quantity'=>1],
+        ['order_id'=>'deleted-order','status'=>'pending','quantity'=>1],
+        ['order_id'=>'20261220-120004-abcdef04','status'=>'queued','quantity'=>1],
+        ['order_id'=>'20261220-120005-abcdef05','status'=>'queued','quantity'=>1],
+        ['order_id'=>'20261220-120006-abcdef06','status'=>'queued','quantity'=>1],
+        ['order_id'=>'20261220-120007-abcdef07','status'=>'queued','quantity'=>1],
+        ['order_id'=>'20261220-120008-abcdef08','status'=>'queued','quantity'=>1],
+    ]);
+    $assert($archivedPlan['active_articles']===0&&count($archivedPlan['active_order_ids'])===5&&$archivedPlan['missing']===0,'archived and deleted deliveries no longer occupy production slots');
     cms_order_chatgpt_storage_bootstrap();
     cms_order_chatgpt_storage_bootstrap();
     $localOrderId='20261220-120000-abcdef01';
