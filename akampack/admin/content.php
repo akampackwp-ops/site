@@ -15,7 +15,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit('روش درخواست مجاز نیست.');
 }
 
-$allowedQueryKeys = ['type', 'page', 'q', 'status'];
+$allowedQueryKeys = ['type', 'page', 'q', 'status', 'category'];
 foreach (array_keys($_GET) as $queryKey) {
     if (!is_string($queryKey) || !in_array($queryKey, $allowedQueryKeys, true)) {
         http_response_code(400);
@@ -23,7 +23,7 @@ foreach (array_keys($_GET) as $queryKey) {
         exit('پارامتر درخواست معتبر نیست.');
     }
 }
-foreach (['type', 'page', 'q', 'status'] as $queryKey) {
+foreach (['type', 'page', 'q', 'status', 'category'] as $queryKey) {
     if (array_key_exists($queryKey, $_GET) && !is_string($_GET[$queryKey])) {
         http_response_code(400);
         header('Content-Type: text/plain; charset=utf-8');
@@ -57,14 +57,27 @@ if (!in_array($status, ['all', 'draft', 'published', 'archived'], true)) {
     http_response_code(400);
     exit('فیلتر وضعیت معتبر نیست.');
 }
+$categoryValue = $_GET['category'] ?? '0';
+if (!is_string($categoryValue) || preg_match('/\\A(?:0|[1-9][0-9]{0,18})\\z/D', $categoryValue) !== 1
+    || ($type !== 'article' && $categoryValue !== '0')) {
+    http_response_code(400);
+    exit('فیلتر دسته‌بندی معتبر نیست.');
+}
+$categoryId = (int) $categoryValue;
 $pdo = cms_auth_db();
-$totalItems = cms_content_repository_count($pdo, $type, $search, $status);
+$categories = $type === 'article' ? cms_content_category_list($pdo) : [];
+if ($categoryId > 0 && !in_array($categoryId, array_map(static fn (array $category): int => (int) $category['id'], $categories), true)) {
+    http_response_code(400);
+    exit('دسته‌بندی انتخاب‌شده وجود ندارد.');
+}
+$totalItems = cms_content_repository_count($pdo, $type, $search, $status, $categoryId);
 $totalPages = max(1, (int) ceil($totalItems / $limit));
 $page = min($page, $totalPages);
-$items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status);
+$items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status, $categoryId);
 $listPath = $type === 'page' ? 'pages.php' : 'articles.php';
 $listUrl = CMS_BASE_PATH . '/admin/' . $listPath
-    . '?status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
+    . '?status=' . rawurlencode($status) . '&q=' . rawurlencode($search)
+    . ($categoryId > 0 ? '&category=' . $categoryId : '');
 $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
     ? cms_content_admin_flash_take($_SESSION)
     : null;
@@ -89,10 +102,11 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </header>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'deleted'): ?><div class="notice ok" role="status">محتوا حذف شد.</div><?php elseif ($notice === 'bulk_completed'): ?><div class="notice ok" role="status">عملیات گروهی انجام شد.</div><?php elseif ($notice === 'bulk_partial'): ?><div class="notice" role="status">بعضی موارد انجام نشدند؛ وضعیت یا نسخه آن‌ها تغییر کرده بود.</div><?php endif; ?>
 <div class="content-toolbar">
-<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>"> <?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
+<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>"> <?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a><?php if ($type === 'article'): ?><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a><?php endif; ?>
 </div>
 <form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
 <label>جست‌وجو در <?= $type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی برگه' ?><input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="<?= $type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی برگه' ?>"></label>
+<?php if ($type === 'article'): ?><label>دسته‌بندی<select name="category"><option value="0">همه دسته‌ها</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"<?= $categoryId === (int) $category['id'] ? ' selected' : '' ?>><?= cms_escape((string) $category['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
 <label>وضعیت<select name="status"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
 <button class="secondary" type="submit">اعمال فیلتر</button>
 <a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">پاک‌کردن</a>
