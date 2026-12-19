@@ -190,6 +190,7 @@ return [
                 $targets->execute($language);
             }
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            $installRevision = 'multilingual-install-' . gmdate('YmdHis');
             $lastId = 0;
             do {
                 $backfill = $pdo->prepare(
@@ -201,7 +202,7 @@ return [
                 $rows = $backfill->fetchAll(PDO::FETCH_ASSOC);
                 foreach ($rows as $row) {
                     $lastId = max($lastId, (int) $row['id']);
-                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id']);
+                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id'], $installRevision);
                 }
             } while (count($rows) === 200);
         },
@@ -432,6 +433,7 @@ return [
             }
             // Re-evaluate every saved draft and published item once after the metadata-aware translation schema migration.
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            $upgradeRevision = 'multilingual-upgrade-' . gmdate('YmdHis');
             $lastId = 0;
             do {
                 $backfill = $pdo->prepare(
@@ -443,7 +445,7 @@ return [
                 $rows = $backfill->fetchAll(PDO::FETCH_ASSOC);
                 foreach ($rows as $row) {
                     $lastId = max($lastId, (int) $row['id']);
-                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id']);
+                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id'], $upgradeRevision);
                 }
             } while (count($rows) === 200);
         },
