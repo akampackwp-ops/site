@@ -281,7 +281,7 @@ function cms_github_api_backoff_clear(): void
 {
     try {
         $config = cms_github_config_read();
-        if (!isset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after'])) return;
+        if (!array_intersect(['api_failure_count', 'api_last_failure_at', 'api_last_failure_reason', 'api_retry_after'], array_keys($config))) return;
         unset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after']);
         cms_github_config_write($config);
     } catch (Throwable $stateError) {
