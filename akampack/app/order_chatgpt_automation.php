@@ -132,13 +132,20 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
             if (($event['schema_version'] ?? null) !== 1
                 || ($event['event_type'] ?? '') !== 'saved_content_changed'
                 || in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
-                || (($event['status'] ?? '') === 'waiting'
-                    && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'multilingual-module-update-required-or-inactive'], true))
                 || !is_string($event['content_id'] ?? null)
                 || !cms_content_json_id_is_valid($event['content_id'])
                 || !is_string($event['fingerprint'] ?? null)
                 || preg_match('/\A[a-f0-9]{64}\z/D', $event['fingerprint']) !== 1) {
                 continue;
+            }
+            $stableWait = ($event['status'] ?? '') === 'waiting'
+                && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'multilingual-module-update-required-or-inactive'], true);
+            if ($stableWait) {
+                $lastWait = strtotime((string) ($event['updated_at'] ?? ''));
+                if ($lastWait !== false && time() < $lastWait + 600) {
+                    $waiting++;
+                    continue;
+                }
             }
             $attempts = max(0, (int) ($event['attempts'] ?? 0));
             if ($attempts > 0) {
