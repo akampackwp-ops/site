@@ -19,6 +19,7 @@ try{
     $queueItems=content_studio_queue_items();
     $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available when a separate queue JSON is malformed');
     $assert(!is_file($queueRoot.'/'.$brokenQueueName)&&count(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[])===1,'malformed queue JSON is isolated in a preserved quarantine file');
+    if(PHP_OS_FAMILY!=='Windows'){$quarantineFiles=glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[];$assert(count($quarantineFiles)===1&&(fileperms($quarantineFiles[0])&0777)===0600,'quarantined queue JSON has restrictive 0600 permissions');}
     @unlink($queueRoot.'/'.$validQueueName);
     foreach(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[]as$quarantined)@unlink($quarantined);
     $validSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T11:00:00+03:30');
@@ -31,6 +32,7 @@ try{
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON')===false&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'@rename($p,$quarantine)'),'malformed queue files are quarantined without blocking other queue items');
+    $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)'),'quarantined queue files receive restrictive permissions on non-Windows systems');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
     $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items() as $stale)'):false;
