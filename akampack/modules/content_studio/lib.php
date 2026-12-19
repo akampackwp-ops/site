@@ -27,8 +27,16 @@ function content_studio_storage_bootstrap(): void {
 function content_studio_json_read(string $path,array $default=[]):array {
     if (is_link($path)) throw new RuntimeException('فایل JSON نمی‌تواند symlink باشد.');
     if (!file_exists($path)) return $default;
-    if (!is_file($path)||!is_readable($path)||filesize($path)>CONTENT_STUDIO_MAX_JSON_BYTES) throw new RuntimeException('فایل JSON ماژول معتبر نیست.');
-    $raw=file_get_contents($path); $value=is_string($raw)?json_decode($raw,true,48,JSON_THROW_ON_ERROR):null;
+    if (!is_file($path)||!is_readable($path)) throw new RuntimeException('فایل JSON ماژول معتبر نیست.');
+    $handle=@fopen($path,'rb');
+    if(!is_resource($handle))throw new RuntimeException('خواندن فایل JSON ماژول ممکن نیست.');
+    try{
+        $stat=fstat($handle);
+        if(!is_array($stat)||(($stat['mode']??0)&0170000)!==0100000||!is_int($stat['size']??null)||$stat['size']>CONTENT_STUDIO_MAX_JSON_BYTES)throw new RuntimeException('نوع یا اندازه فایل JSON ماژول معتبر نیست.');
+        $raw=stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1);
+        if(!is_string($raw)||strlen($raw)>CONTENT_STUDIO_MAX_JSON_BYTES)throw new RuntimeException('حجم فایل JSON ماژول از حد مجاز بیشتر است.');
+    }finally{fclose($handle);}
+    $value=json_decode($raw,true,48,JSON_THROW_ON_ERROR);
     if (!is_array($value)||array_is_list($value)) throw new RuntimeException('ساختار JSON ماژول معتبر نیست.');
     return $value;
 }
