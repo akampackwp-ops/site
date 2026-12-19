@@ -7,6 +7,8 @@
   function enhancePasswordFields(root) {
     (root || document).querySelectorAll('input[type="password"]:not([data-no-visibility-toggle])').forEach((input) => {
       if (input.dataset.visibilityReady === '1') return;
+      const existingToggle = input.closest('.gr-secret-field')?.querySelector('button[data-secret-target]');
+      if (existingToggle) { input.dataset.visibilityReady = '1'; return; }
       const parent = input.parentElement;
       if (parent && parent.classList.contains('password-control')) {
         input.dataset.visibilityReady = '1';
