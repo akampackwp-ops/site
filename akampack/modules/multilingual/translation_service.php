@@ -1235,8 +1235,9 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
         if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
             || !is_string($lockedSourceRow['source_hash'])
-            || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])) {
-            throw new RuntimeException('محتوای منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
+            || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])
+            || !hash_equals((string) $result['source_seo_hash'], cms_multilingual_source_seo_hash($lockedSourceRow))) {
+            throw new RuntimeException('محتوا یا اطلاعات SEO منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
         }
         $categoryId = null;
         if ($categorySlug !== null) {
@@ -1847,7 +1848,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         $pdo->beginTransaction();
         $transactionStarted = true;
         $lockedSource = $pdo->prepare(
-            'SELECT source_hash, status FROM content_items WHERE public_id = :id FOR UPDATE'
+            'SELECT source_hash, status, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE'
         );
         $lockedSource->execute(['id' => $sourceId]);
         $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
