@@ -2223,7 +2223,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
         return $document;
     };
 
-    $firstDocument = $buildOne(null, 1);
+    $buildOne(null, 1);
     $countQuery = $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'");
     $totalPages = max(1, (int) ceil((int) $countQuery->fetchColumn() / $pageSize));
     for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
@@ -2247,10 +2247,10 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     );
     $homeDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
     cms_multilingual_write_html($homeDirectory, 'index.html', $homeDocument);
-    $aggregateHash = hash('sha256', implode('|', array_column(
-        $pdo->query("SELECT source_hash FROM content_items WHERE content_type = 'article' AND status = 'published' ORDER BY published_at DESC, id DESC")->fetchAll(PDO::FETCH_COLUMN),
-        null
-    )));
+    $sourceHashes = $pdo->query(
+        "SELECT source_hash FROM content_items WHERE content_type = 'article' AND status = 'published' ORDER BY published_at DESC, id DESC"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $aggregateHash = hash('sha256', implode('|', array_map('strval', $sourceHashes)));
     cms_multilingual_store_source_output(
         $pdo, 'site:home', null, $aggregateHash,
         'published/fa-IR/index.html', hash('sha256', $homeDocument)
