@@ -221,6 +221,17 @@ function content_studio_slot_settings():array {
  * Keep a configurable number of independent one-article orders available.
  * Delivered articles continue occupying a slot until their explicit completion.
  */
+function content_studio_deleted_article_records():array {
+    $records=[];
+    foreach(glob(content_studio_storage_root().'/deleted-articles/*.json')?:[] as $path){
+        if(is_link($path)||!is_file($path))continue;
+        try{$deleted=content_studio_json_read($path);}catch(Throwable $e){continue;}
+        $orderId=(string)($deleted['order_id']??'');
+        if($orderId==='')continue;
+        $records[]=['order_id'=>$orderId,'state'=>[],'feedback'=>['deleted'=>true],'_file'=>(string)($deleted['article_file']??basename($path))];
+    }
+    return $records;
+}
 function content_studio_slot_order_plan(array $articles,array $orders,int $capacity=5):array {
     if($capacity!==5)throw new InvalidArgumentException('ظرفیت جایگاه‌های استودیو محتوا ثابت و برابر پنج است.');
     $articleOrders=[];$activeArticles=0;
@@ -256,8 +267,9 @@ function content_studio_ensure_open_slots():array {
     $created=[];
     try{
         $articles=content_studio_articles();
+        $slotRecords=array_merge($articles,content_studio_deleted_article_records());
         $localOrders=cms_order_chatgpt_local_orders('content_studio');
-        $plan=content_studio_slot_order_plan($articles,$localOrders,$capacity);
+        $plan=content_studio_slot_order_plan($slotRecords,$localOrders,$capacity);
         $active=[];
         foreach($articles as $article){
             if(empty($article['state']['completed_at'])&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted']))$active['article:'.(string)($article['_file']??'')]=true;
