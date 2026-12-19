@@ -9,7 +9,6 @@ require_once __DIR__.'/google.php';
 cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
 $actor=cms_require_permission('settings.manage');
-google_reports_set_owner((int)$actor['id']);
 google_reports_storage_bootstrap();
 $notice=(string)($_SESSION['google_reports_notice']??'');unset($_SESSION['google_reports_notice']);$error='';$latestSnapshot=null;$diagnosticStage='آماده‌سازی صفحه';
 if(isset($_GET['oauth_callback'])){
@@ -22,7 +21,7 @@ if(isset($_GET['oauth_callback'])){
         }
         $code=$_GET['code']??'';$state=$_GET['state']??'';
         if(!is_string($code)||!is_string($state))throw new RuntimeException('پاسخ گوگل معتبر نیست.');
-        google_reports_oauth_callback($code,$state,(int)$actor['id']);
+        google_reports_oauth_callback($code,$state);
         $_SESSION['google_reports_notice']='اتصال گوگل انجام شد؛ حالا Property آنالیتیکس مربوط به همین سایت را انتخاب و ذخیره کن.';
     }catch(Throwable $e){$diagnosticId='GRC-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports OAuth callback failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());$_SESSION['google_reports_notice']='اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');}
     header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports');exit;
@@ -35,10 +34,9 @@ if(isset($_GET['oauth_start'])){
         if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||!google_reports_redirect_uri_is_valid($redirect))throw new RuntimeException('Client ID یا Client Secret ثبت نشده، یا Authorized Redirect URI با مسیر بازگشت این ماژول مطابقت ندارد. آدرس ثبت‌شده: '.$redirect);
         $state=bin2hex(random_bytes(32));
         $verifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
-        google_reports_oauth_transaction_store($state,$verifier,(int)$actor['id']);
+        google_reports_oauth_transaction_store($state,$verifier);
         $_SESSION['google_reports_oauth_state']=$state;
         $_SESSION['google_reports_oauth_verifier']=$verifier;
-        $_SESSION['google_reports_oauth_owner']=(int)$actor['id'];
         $_SESSION['google_reports_oauth_created_at']=time();
         $challenge=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
         $query=http_build_query([
