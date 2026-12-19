@@ -5,7 +5,7 @@
 ## مسیرها
 
 `akampack/order-chatgpt/<module>/orders/<order_id>.json` سفارش‌های جدید و در انتظار انجام  
-`akampack/order-chatgpt/<module>/status/<order_id>.json` وضعیت پردازش (اختیاری)  
+`akampack/order-chatgpt/<module>/status/<order_id>.json` وضعیت پردازش (اختیاری؛ مطابق `status.schema.json`)  
 `akampack/order-chatgpt/<module>/deliveries/<order_id>.json` نتیجه نهایی و قابل دریافت توسط سایت
 
 ## روش بررسی توسط ChatGPT
