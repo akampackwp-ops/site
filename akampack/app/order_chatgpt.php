@@ -31,7 +31,7 @@ function cms_order_chatgpt_storage_bootstrap(): void
         throw new RuntimeException('مسیر فضای خصوصی سفارش‌ها معتبر نیست.');
     }
     $root = cms_order_chatgpt_private_root();
-    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs', $root . '/outbox'] as $directory) {
+    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs', $root . '/outbox', $root . '/events', $root . '/events/content'] as $directory) {
         if (is_link($directory)) {
             throw new RuntimeException('مسیر ذخیره سفارش‌ها امن نیست.');
         }
