@@ -1846,9 +1846,14 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
     if ($committed) {
         if (!is_string($outputHash) || !hash_equals($journal['new_hash'], $outputHash)) {
             $stageHash = is_file($stage) ? hash_file('sha256', $stage) : false;
+            $stageHtml = is_file($stage) ? file_get_contents($stage) : false;
             if (!is_string($stageHash) || !hash_equals($journal['new_hash'], $stageHash)
-                || !@rename($stage, $output)) {
+                || !is_string($stageHtml)) {
                 throw new RuntimeException('نسخه commit‌شده HTML قابل بازیابی نیست؛ سابقه و نسخه پشتیبان حفظ شدند.');
+            }
+            cms_multilingual_write_html($outputDirectory, 'index.html', $stageHtml);
+            if (is_file($stage) && !@unlink($stage)) {
+                throw new RuntimeException('پاک‌سازی مرحله بازیابی HTML ناموفق بود؛ سابقه حفظ شد.');
             }
         }
     } elseif ($journal['had_old']) {
