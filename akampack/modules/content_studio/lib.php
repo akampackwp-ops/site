@@ -218,8 +218,8 @@ function content_studio_slot_settings():array {
     return $settings;
 }
 /**
- * Keep a configurable number of independent one-article orders available.
- * Delivered articles continue occupying a slot until their explicit completion.
+ * Keep exactly five independent one-article production slots available.
+ * Delivered articles continue occupying a slot until completion, archive or deletion.
  */
 function content_studio_deleted_article_records():array {
     $records=[];
