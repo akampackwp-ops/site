@@ -100,6 +100,12 @@ $status = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_chec
 try {
     $status = cms_github_connection_status();
     $repositorySettings = cms_github_repository_settings();
+    if ($status['connected'] && $repositorySettings['repository'] !== '') {
+        $githubConfig = cms_github_config_read();
+        if (empty($githubConfig['repository_verified_at'])) {
+            $repositorySettings = cms_github_repository_settings_save($repositorySettings['repository'], $repositorySettings['branch'], true);
+        }
+    }
     cms_order_chatgpt_storage_bootstrap();
     if ($status['connected'] && $repositorySettings['repository'] !== '' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
         $runSync();
@@ -174,7 +180,7 @@ $csrf = cms_csrf_token();
 </section>
 <section class="github-card">
 <h2>مخزن مرکزی سفارش‌ها</h2>
-<p class="hint">همه ماژول‌ها از همین مخزن و شاخه استفاده می‌کنند؛ تنظیم مقصد در صفحه ماژول‌ها وجود ندارد.</p>
+<p class="hint">همه ماژول‌ها از همین مخزن و شاخه استفاده می‌کنند؛ تنظیم مقصد در صفحه ماژول‌ها وجود ندارد. برای حفاظت از داده‌های گزارش و محتوای منتشرنشده، مخزن باید Private باشد.</p>
 <form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_repository"><label>مخزن<input name="repository" value="<?= cms_escape($repositorySettings['repository']) ?>" placeholder="owner/repository" dir="ltr" required></label><label>شاخه<input name="branch" value="<?= cms_escape($repositorySettings['branch']) ?>" dir="ltr" required></label><div class="github-actions" style="grid-column:1/-1"><button type="submit" <?= !$status['connected'] ? 'disabled' : '' ?>>بررسی و ذخیره مخزن</button></div></form>
 <?php if ($repositorySettings['repository'] !== ''): ?><p class="hint" dir="ltr"><?= cms_escape($repositorySettings['repository']) ?> · <?= cms_escape($repositorySettings['branch']) ?></p><?php endif; ?>
 <p class="hint">مسیر سفارش‌ها در مخزن: <code>akampack/order-chatgpt/</code></p>
