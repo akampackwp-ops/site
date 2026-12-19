@@ -76,7 +76,42 @@ function cms_module_manifest(string $slug): array
             }
         }
     }
+    if (isset($manifest['public_entry'])
+        && (!is_string($manifest['public_entry'])
+            || preg_match('/\\A[a-z][a-z0-9_-]{0,47}\\.php\\z/D', $manifest['public_entry']) !== 1)) {
+        throw new RuntimeException('نقطه ورود عمومی ماژول معتبر نیست.');
+    }
     return $manifest;
+}
+
+/** Load only explicitly declared public entrypoints; never boot module runtime PHP on public requests. */
+function cms_modules_public_boot(): void
+{
+    if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) return;
+    try {
+        $state = cms_module_state_read();
+    } catch (Throwable $exception) {
+        error_log('CMS public module state could not be loaded: ' . get_class($exception));
+        return;
+    }
+    foreach ($state as $slug => $record) {
+        if (!is_array($record) || ($record['status'] ?? '') !== 'active'
+            || !is_string($slug) || !cms_module_slug_valid($slug)) continue;
+        try {
+            $manifest = cms_module_manifest($slug);
+            $entryName = $manifest['public_entry'] ?? null;
+            if (!is_string($entryName)) continue;
+            $directory = cms_module_root() . DIRECTORY_SEPARATOR . $slug;
+            $entry = $directory . DIRECTORY_SEPARATOR . $entryName;
+            if (is_link($directory) || is_link($entry) || !is_dir($directory) || !is_file($entry)
+                || !is_readable($entry) || realpath(dirname($entry)) !== realpath($directory)) {
+                throw new RuntimeException('فایل نقطه ورود عمومی ماژول امن یا قابل‌خواندن نیست.');
+            }
+            require_once $entry;
+        } catch (Throwable $exception) {
+            error_log('CMS public module entry failed (' . $slug . '): ' . get_class($exception));
+        }
+    }
 }
 
 /** @return array<string,array{version:string,status:string,installed_at:string,updated_at:string}> */
