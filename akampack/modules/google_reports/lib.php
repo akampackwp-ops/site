@@ -466,7 +466,93 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     }
     return true;
 }
+function google_reports_migrate_legacy_orders(): array
+{
+    $result = ['registered' => 0, 'migrated' => 0, 'legacy_deliveries' => 0];
+    $requests = google_reports_requests();
+    $repository = cms_github_repository_settings();
+    $connected = !empty(cms_github_connection_status()['connected']);
+    foreach ($requests as $request) {
+        $id = (string) ($request['request_id'] ?? '');
+        if (preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $id) !== 1) continue;
+        $orderPath = cms_order_chatgpt_local_path('orders', 'google_reports', $id);
+        if (is_file($orderPath) && !is_link($orderPath)) continue;
+        $snapshotId = (string) ($request['snapshot_id'] ?? '');
+        $snapshotPath = google_reports_root() . '/snapshots/' . $snapshotId . '.json';
+        if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1
+            || is_link($snapshotPath) || !is_file($snapshotPath)) continue;
+
+        $createdAt = (string) ($request['created_at'] ?? gmdate(DATE_ATOM));
+        $remoteOrderPath = cms_order_chatgpt_remote_directory('google_reports', 'orders') . '/' . $id . '.json';
+        $remoteDeliveryPath = cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $id . '.json';
+        $localOrder = [
+            'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
+            'module' => 'google_reports',
+            'order_id' => $id,
+            'status' => !empty($request['imported']) ? 'completed' : 'pending',
+            'created_at' => $createdAt,
+            'updated_at' => gmdate(DATE_ATOM),
+            'order_path' => $remoteOrderPath,
+            'delivery_path' => $remoteDeliveryPath,
+            'task_title' => 'تحلیل گزارش تلفیقی گوگل',
+            'source_package_type' => 'analysis_request',
+            'migrated_from_legacy_queue' => true,
+        ];
+
+        if (!empty($request['imported'])) {
+            $localOrder['completed_at'] = (string) ($request['imported_at'] ?? gmdate(DATE_ATOM));
+            cms_order_chatgpt_json_write($orderPath, $localOrder);
+            $result['registered']++;
+            continue;
+        }
+        if (!$connected || $repository['repository'] === '') continue;
+
+        $legacyDeliveryPath = '.kaveh/deliveries/google_reports/' . $id . '.json';
+        try {
+            $legacyDelivery = google_reports_github_read($legacyDeliveryPath);
+            if (google_reports_delivery_is_valid($legacyDelivery, $id . '.json')) {
+                $localOrder['status'] = 'delivery_received';
+                $localOrder['delivery_received_at'] = (string) ($legacyDelivery['created_at'] ?? gmdate(DATE_ATOM));
+                cms_order_chatgpt_json_write($orderPath, $localOrder);
+                $artifacts = cms_order_chatgpt_save_artifacts('google_reports', $id, $legacyDelivery);
+                cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries', 'google_reports', $id), $legacyDelivery);
+                cms_order_chatgpt_update_local_order('google_reports', $id, ['artifacts' => $artifacts]);
+                $request['migrated_to_order_chatgpt'] = true;
+                $request['order_status'] = 'delivery_received';
+                $request['github_path'] = $remoteOrderPath;
+                google_reports_json_write(google_reports_root() . '/requests/' . $id . '.json', $request);
+                $result['legacy_deliveries']++;
+                continue;
+            }
+        } catch (Throwable $legacyError) {
+            // A missing legacy delivery is expected; the order will be moved to the new workspace below.
+        }
+
+        try {
+            $snapshot = google_reports_json_read($snapshotPath);
+            $package = google_reports_analysis_package_build($snapshot, $id, (string) ($request['trigger'] ?? 'manual'));
+            cms_order_chatgpt_submit('google_reports', $id, $package, [
+                'title' => 'تحلیل گزارش تلفیقی گوگل',
+                'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+            ]);
+            $request['migrated_to_order_chatgpt'] = true;
+            $request['github_path'] = $remoteOrderPath;
+            $request['status'] = 'sent';
+            $request['sent_at'] = gmdate(DATE_ATOM);
+            google_reports_json_write(google_reports_root() . '/requests/' . $id . '.json', $request);
+            $result['migrated']++;
+        } catch (Throwable $migrationError) {
+            $request['status'] = 'send_failed';
+            $request['migration_error'] = substr($migrationError->getMessage(), 0, 1000);
+            google_reports_json_write(google_reports_root() . '/requests/' . $id . '.json', $request);
+            error_log('Google Reports legacy order migration failed for ' . $id . ': ' . get_class($migrationError));
+        }
+    }
+    return $result;
+}
+
 function google_reports_sync_deliveries_unlocked(): array {
+    google_reports_migrate_legacy_orders();
     $synced = cms_order_chatgpt_sync_module('google_reports');
     foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
         $centralId = (string) ($centralOrder['order_id'] ?? '');
