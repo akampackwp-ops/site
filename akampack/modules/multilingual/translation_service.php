@@ -1882,7 +1882,7 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
 }
 
 /** Serialize journal recovery and publication across all multilingual writers. */
-function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
+function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
     $directory = cms_multilingual_publish_journal_directory();
     $lockPath = $directory . DIRECTORY_SEPARATOR . 'publish.lock';
@@ -1894,6 +1894,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     try {
         if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
         if (!flock($lock, LOCK_EX)) throw new RuntimeException('دریافت قفل انتشار ترجمه ناموفق بود.');
+        cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale);
         return cms_multilingual_publish_entry_unlocked($pdo, $sourceId, $locale, $actorId, $deferRelatedBuilds);
     } finally {
         @flock($lock, LOCK_UN);
