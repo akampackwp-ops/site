@@ -31,6 +31,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
             'excerpt' => (string) ($row['excerpt'] ?? ''),
             'status' => (string) $row['status'],
             'source_sha256' => (string) $row['source_hash'],
+            'source_metadata_sha256' => cms_seo_source_metadata_hash($row),
             'seo' => [
                 'title' => (string) ($row['seo_title'] ?? ''),
                 'description' => (string) ($row['seo_description'] ?? ''),
@@ -49,14 +50,14 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
 
     $package = [
         'format' => 'kaveh-seo-package',
-        'schema' => 1,
+        'schema' => 2,
         'created_at' => gmdate('c'),
         'source_locale' => 'fa-IR',
         'items' => $items,
     ];
     if ($aiReady) {
         $package['instructions'] = [
-            'Complete SEO fields for every item. Keep content_id, content_type, slug, title, status and source_sha256 unchanged.',
+            'Complete SEO fields for every item. Keep content_id, content_type, slug, title, status, source_sha256 and source_metadata_sha256 unchanged.',
             'Edit only seo.title, seo.description and seo.keyword. Use natural Persian SEO copy for fa-IR.',
             'Do not invent product specifications, certifications, capacities, addresses or claims.',
             'Return the complete valid UTF-8 JSON package with the same format and schema.',
@@ -65,7 +66,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
     } else {
         $package['instructions'] = [
             'Fill or revise only seo.title, seo.description and seo.keyword.',
-            'Keep all identifiers and source_sha256 values unchanged.',
+            'Keep all identifiers, source_sha256 and source_metadata_sha256 values unchanged.',
             'Import updates SEO metadata only; page and article content is never overwritten.',
         ];
     }
