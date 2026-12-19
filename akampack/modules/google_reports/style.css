@@ -1337,6 +1337,20 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-back-archive:hover{text-decoration:underline}
 .gr-archive-detail-head+.gr-card,.gr-archive-detail-head+.gr-report-period{margin-top:0}
 .gr-archive-detail-head~.gr-report-section{margin-top:14px}
+
+/* Automatic collection switch */
+.gr-tab:disabled{opacity:.42;cursor:not-allowed;background:transparent!important;color:#89969b!important;box-shadow:none!important}
+.gr-schedule-form{gap:14px}
+.gr-schedule-state{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e3eaed;border-radius:9px;background:#f7faf9;color:#52666c;font-size:12px}
+.gr-schedule-state strong{padding:5px 12px;border-radius:20px;font-size:11px}
+.gr-schedule-state strong.is-on{background:#e2f4e9;color:#28734a}
+.gr-schedule-state strong.is-off{background:#edf0f2;color:#69777d}
+.gr-schedule-actions{display:flex;gap:9px;flex-wrap:wrap}
+.gr-schedule-actions button{min-width:145px}
+.gr-schedule-actions .gr-schedule-on{background:#267b54;border-color:#267b54;color:#fff}
+.gr-schedule-actions .gr-schedule-off{background:#fff;border:1px solid #cbd6da;color:#52656b}
+.gr-schedule-actions button:disabled{opacity:.48;cursor:default}
+.gr-schedule-help{margin:0;color:#73838a;font-size:11px;line-height:1.9}
 @media(max-width:760px){
  .gr-tabs{gap:4px;padding:4px}
  .gr-tab{padding:9px 5px;font-size:11px}
