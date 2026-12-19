@@ -1,0 +1,143 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/order_chatgpt.php';
+
+/**
+ * Durable local outbox for content automation.
+ *
+ * Content saves never call GitHub. The central CLI worker publishes these
+ * events later, so editor requests remain fast and failures are retryable.
+ */
+function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId): array
+{
+    if (!cms_content_json_id_is_valid($contentId)) {
+        throw new InvalidArgumentException('شناسه محتوای صف خودکار معتبر نیست.');
+    }
+    $statement = $pdo->prepare(
+        'SELECT public_id, content_type, title, slug, status, source_hash,
+                seo_title, seo_description, seo_keyword, author_id
+         FROM content_items WHERE public_id = :id LIMIT 1'
+    );
+    $statement->execute(['id' => $contentId]);
+    $content = $statement->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($content) || ($content['status'] ?? '') !== 'published') {
+        return ['queued' => false, 'reason' => 'not-published'];
+    }
+    $fingerprintInput = [
+        'content_id' => (string) $content['public_id'],
+        'content_type' => (string) $content['content_type'],
+        'title' => (string) $content['title'],
+        'slug' => (string) $content['slug'],
+        'source_hash' => (string) $content['source_hash'],
+        'seo_title' => trim((string) ($content['seo_title'] ?? '')),
+        'seo_description' => trim((string) ($content['seo_description'] ?? '')),
+        'seo_keyword' => trim((string) ($content['seo_keyword'] ?? '')),
+    ];
+    $fingerprint = hash('sha256', json_encode($fingerprintInput, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    cms_order_chatgpt_storage_bootstrap();
+    $directory = cms_order_chatgpt_private_root() . '/events/content';
+    if (is_link(dirname($directory)) || is_link($directory)) {
+        throw new RuntimeException('مسیر صف رویدادهای محتوا امن نیست.');
+    }
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('ساخت صف رویدادهای محتوا ممکن نشد.');
+    }
+    $path = $directory . DIRECTORY_SEPARATOR . $contentId . '-' . $fingerprint . '.json';
+    if (is_file($path) && !is_link($path)) {
+        return ['queued' => true, 'duplicate' => true, 'fingerprint' => $fingerprint];
+    }
+    cms_order_chatgpt_json_write($path, [
+        'schema_version' => 1,
+        'event_type' => 'published_content_changed',
+        'content_id' => $contentId,
+        'fingerprint' => $fingerprint,
+        'content' => $fingerprintInput,
+        'actor_id' => max(1, (int) ($content['author_id'] ?? 1)),
+        'status' => 'pending',
+        'created_at' => gmdate(DATE_ATOM),
+        'updated_at' => gmdate(DATE_ATOM),
+    ]);
+    return ['queued' => true, 'duplicate' => false, 'fingerprint' => $fingerprint];
+}
+
+/** Process a bounded batch of durable events from the CLI worker only. */
+function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
+{
+    if ($limit < 1 || $limit > 200 || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('محدوده پردازش صف خودکار معتبر نیست.');
+    }
+    $directory = cms_order_chatgpt_private_root() . '/events/content';
+    if (is_link($directory) || !is_dir($directory)) {
+        return ['processed' => 0, 'waiting' => 0, 'failed' => 0];
+    }
+    require_once dirname(__DIR__) . '/modules/seo/order-chatgpt.php';
+    $multilingualAdapter = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+    if (is_file($multilingualAdapter) && !is_link($multilingualAdapter)) {
+        require_once $multilingualAdapter;
+    }
+    $processed = 0;
+    $waiting = 0;
+    $failed = 0;
+    $files = glob($directory . DIRECTORY_SEPARATOR . '*.json') ?: [];
+    sort($files, SORT_STRING);
+    foreach (array_slice($files, 0, $limit) as $path) {
+        if (is_link($path) || !is_file($path)) continue;
+        try {
+            $event = cms_order_chatgpt_json_read($path);
+            if (($event['schema_version'] ?? null) !== 1
+                || ($event['event_type'] ?? '') !== 'published_content_changed'
+                || ($event['status'] ?? '') === 'processed'
+                || !is_string($event['content_id'] ?? null)
+                || !cms_content_json_id_is_valid($event['content_id'])
+                || !is_string($event['fingerprint'] ?? null)
+                || preg_match('/\A[a-f0-9]{64}\z/D', $event['fingerprint']) !== 1) {
+                continue;
+            }
+            $lookup = $pdo->prepare(
+                'SELECT public_id, content_type, title, slug, status, source_hash,
+                        seo_title, seo_description, seo_keyword, author_id
+                 FROM content_items WHERE public_id = :id LIMIT 1'
+            );
+            $lookup->execute(['id' => $event['content_id']]);
+            $current = $lookup->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($current) || ($current['status'] ?? '') !== 'published') {
+                $event['status'] = 'processed';
+                $event['result'] = 'content-not-published';
+            } else {
+                $hasSeo = trim((string) ($current['seo_title'] ?? '')) !== ''
+                    && trim((string) ($current['seo_description'] ?? '')) !== ''
+                    && trim((string) ($current['seo_keyword'] ?? '')) !== '';
+                if (!$hasSeo) {
+                    $result = cms_seo_create_auto_chatgpt_order($pdo, $event['content_id'], max(1, (int) ($current['author_id'] ?? 1)));
+                    $event['result'] = (string) ($result['status'] ?? 'seo-order-created');
+                    $event['order_id'] = (string) ($result['order_id'] ?? '');
+                } elseif (function_exists('cms_multilingual_create_auto_chatgpt_orders_for_content')) {
+                    $result = cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, $event['content_id'], max(1, (int) ($current['author_id'] ?? 1)));
+                    $event['result'] = (string) ($result['status'] ?? 'translation-checked');
+                    $event['order_ids'] = $result['created'] ?? [];
+                } else {
+                    $event['result'] = 'seo-complete-multilingual-unavailable';
+                }
+                $event['status'] = 'processed';
+            }
+            $event['updated_at'] = gmdate(DATE_ATOM);
+            cms_order_chatgpt_json_write($path, $event);
+            $processed++;
+        } catch (Throwable $exception) {
+            $failed++;
+            try {
+                $event = cms_order_chatgpt_json_read($path);
+                $event['attempts'] = min(255, (int) ($event['attempts'] ?? 0) + 1);
+                $event['last_error'] = substr($exception->getMessage(), 0, 1000);
+                $event['updated_at'] = gmdate(DATE_ATOM);
+                if ($event['attempts'] >= 10) $event['status'] = 'failed';
+                cms_order_chatgpt_json_write($path, $event);
+            } catch (Throwable $writeError) {
+                error_log('Could not persist ChatGPT automation event failure: ' . get_class($writeError));
+            }
+            error_log('ChatGPT content automation event failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+        }
+    }
+    return ['processed' => $processed, 'waiting' => $waiting, 'failed' => $failed];
+}
