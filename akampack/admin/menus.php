@@ -206,10 +206,14 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js')) ?>" defer></script>
 </head>
-<body>
-<?php $adminUser = $actor; $activeSection = 'menus'; $adminTitle = 'منو'; require __DIR__ . '/layout-start.php'; ?>
-<main>
-<header><div><p class="eyebrow">ساختار ناوبری سایت</p><h1>مدیریت منو</h1></div></header>
+<body class="menu-builder-page">
+<header class="footer-topbar">
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">نمای کلی</a>
+<div><span>ساختار سایت</span><strong>مدیریت منو</strong></div>
+<a class="menu-topbar-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/footer.php') ?>">ویرایش فوتر</a>
+</header>
+<main class="menu-workspace">
+<header class="menu-page-heading"><div><p class="eyebrow">ساختار ناوبری سایت</p><h1>مدیریت منو</h1><span>ساخت و مدیریت منوها، پیوندها و ساختار اختصاصی هر منو</span></div></header>
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
 <div class="menu-layout">
@@ -310,6 +314,5 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 </section>
 <?php endif; ?>
 </main>
-<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
