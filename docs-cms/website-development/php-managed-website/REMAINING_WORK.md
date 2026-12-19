@@ -46,7 +46,7 @@
 - [ ] اجرای تست multilingual_translation_test.php پس از اضافه‌شدن assertion قفل سفارش خودکار؛ سپس آزمون هم‌زمان دو درخواست/Worker و قطع GitHub API هنگام ساخت سفارش برای تأیید idempotency واقعی.
 - [ ] اجرای هم‌زمان `bin/multilingual.php` و `bin/multilingual-worker.php` روی Windows و Linux برای تأیید اینکه shim قدیمی از قفل canonical عبور می‌کند و پردازش موازی صف ایجاد نمی‌شود.
 - [ ] اجرای `multilingual_translation_test.php` و آزمون import واقعی با delivery کامل/ناقص؛ کد اکنون تطبیق مجموعه کامل packageها و source fingerprintها را پیش از هر write بررسی می‌کند، اما آزمون دیتابیس و filesystem واقعی هنوز اجرا نشده است.
-- [ ] **P0 — بازیابی انتشار ترجمه:** افزودن journal پایدار خصوصی برای ثبت مسیر stage/backup و hash مقصد پیش از rename؛ تشخیص وضعیت commit دیتابیس در اجرای بعدی؛ بازیابی یا تکمیل فایل عمومی؛ و هماهنگ‌کردن پاک‌سازی redirect با نتیجه انتشار. آزمون توقف اجباری فرایند بین rename و commit و پس از commit الزامی است.
+- [ ] **P0 — بازیابی انتشار ترجمه:** افزودن journal پایدار خصوصی برای ثبت مسیر stage/backup و hash مقصد پیش از rename؛ تشخیص وضعیت commit دیتابیس در اجرای بعدی؛ و بازیابی یا تکمیل فایل عمومی. پاک‌سازی redirect قدیمی اکنون پس از commit انجام می‌شود. آزمون توقف اجباری فرایند بین rename و commit و پس از commit همچنان لازم است.
 - [ ] تکمیل مهاجرت تنظیمات provider ترجمه: نام‌های عمومی `CMS_TRANSLATION_ENDPOINT`، `CMS_TRANSLATION_API_KEY` و `CMS_TRANSLATION_MODEL` اکنون اولویت دارند و نام‌های `KAVEH_TRANSLATION_*` فقط برای سازگاری موقت پشتیبانی می‌شوند؛ پس از انتقال تنظیمات همه نصب‌ها، fallback قدیمی با نسخه مهاجرتی حذف شود.
 
 ## ۴. موارد آینده و تعلیق‌شده
