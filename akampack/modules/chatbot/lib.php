@@ -47,10 +47,10 @@ function chatbot_config(): array {
     chatbot_storage_bootstrap();
     $path = chatbot_config_path();
     if (is_link($path)) throw new RuntimeException('تنظیمات چت‌بات معتبر نیست.');
-    if (!is_file($path)) return ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1];
+    if (!is_file($path)) return ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
     $data = json_decode((string)file_get_contents($path), true);
     if (!is_array($data) || array_is_list($data)) throw new RuntimeException('ساختار تنظیمات چت‌بات معتبر نیست.');
-    return $data + ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1];
+    return $data + ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
 }
 function chatbot_config_save(array $input): void {
     $current = chatbot_config();
@@ -59,7 +59,7 @@ function chatbot_config_save(array $input): void {
     if ($token === '') $token = (string)($current['telegram_token'] ?? '');
     $chatId = trim((string)($input['telegram_chat_id'] ?? ''));
     if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
-    $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1];
+    $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1, 'history_version' => (int)($current['history_version'] ?? 1)];
     $path = chatbot_config_path(); $tmp = $path . '.tmp.' . bin2hex(random_bytes(8));
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
     if (file_put_contents($tmp, $json, LOCK_EX) !== strlen($json)) { @unlink($tmp); throw new RuntimeException('ذخیره تنظیمات انجام نشد.'); }
