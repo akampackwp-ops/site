@@ -98,10 +98,7 @@
           "const": "kaveh-seo-package"
         },
         "schema": {
-          "enum": [
-            1,
-            2
-          ]
+          "const": 2
         },
         "items": {
           "type": "array",
