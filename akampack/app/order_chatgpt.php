@@ -270,7 +270,7 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
             if (is_link($path) || !is_file($path)) continue;
             try {
                 $item = cms_order_chatgpt_json_read($path);
-                if (($item['module'] ?? '') === $moduleName && is_string($item['order_id'] ?? null)) $items[] = $item;
+                if (($item['module'] ?? '') === $moduleName && cms_order_chatgpt_id_valid($item['order_id'] ?? null)) $items[] = $item;
             } catch (Throwable $exception) {
                 error_log('ChatGPT order index entry skipped: ' . get_class($exception));
             }
