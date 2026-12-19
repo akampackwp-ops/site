@@ -218,6 +218,10 @@ $assert(str_contains($translationService, "'schema' => 2") && str_contains($tran
 $assert(str_contains($translationService, "(\$bundle['schema'] ?? null) !== 2"), 'Metadata-aware translation bundles require schema version 2');
 $assert(str_contains($translationOrders, '$sourceMetaHash'), 'Automatic translation order identity includes the complete source metadata fingerprint');
 $assert(str_contains($translationOrders, 'metadata_sha256') && str_contains($translationOrders, 'Translate the SEO title'), 'Automatic translation instructions include SEO metadata and preserve its source fingerprint');
+$orderSchema = json_decode((string) file_get_contents($root . '/modules/multilingual/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
+$deliverySchema = json_decode((string) file_get_contents($root . '/modules/multilingual/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
+$assert(($orderSchema['properties']['bundle']['properties']['schema']['const'] ?? null) === 2, 'Multilingual order contract requires translation bundle schema version 2');
+$assert(($deliverySchema['properties']['bundle']['properties']['schema']['const'] ?? null) === 2, 'Multilingual delivery contract requires translation bundle schema version 2');
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
 $assert(($multilingualManifest['version'] ?? '') === '1.18.3', 'Multilingual metadata-aware translation package contract is versioned');
 
