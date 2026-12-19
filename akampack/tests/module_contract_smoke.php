@@ -213,6 +213,7 @@ $assert(str_contains($seoOrders, "unset(\$identityItem['status'])"), 'SEO order 
 $assert(str_contains($seoOrders, "\$identityItems = \$package['items']") && !str_contains($seoOrders, "\$identityPackage = \$package"), 'SEO order idempotency excludes volatile package timestamps');
 $seoPackageService = (string) file_get_contents($root . '/modules/seo/package_service.php');
 $assert(str_contains($seoPackageService, "in_array((\$current['status'] ?? ''), ['draft', 'published'], true)"), 'SEO delivery remains valid when a draft is published while its order is processing');
+$assert(str_contains($seoPackageService, "trim(\$seo[\$field]) === ''"), 'SEO delivery rejects empty title, description or keyword fields');
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
 $assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event') && str_contains($seoOrders, 'seo-delivery-'), 'A successfully imported SEO delivery enqueues a retryable translation event for the central worker');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
