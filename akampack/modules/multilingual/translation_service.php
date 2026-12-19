@@ -1302,11 +1302,11 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                 (source_content_id, content_type, locale, slug, title, source_revision, source_hash, status,
                  pending_category_id, pending_slug, pending_title, pending_excerpt,
                  pending_body_html_path, pending_body_html_hash, pending_source_revision,
-                 pending_source_hash, pending_seo_title, pending_seo_description, pending_seo_keyword)
+                 pending_source_hash, pending_source_seo_hash, pending_seo_title, pending_seo_description, pending_seo_keyword)
              VALUES
                 (:source_content_id, :content_type, :locale, :slug, :title, :source_revision, :source_hash, 'review',
                  :category_id, :slug, :title, :excerpt, :body_html_path, :body_html_hash,
-                  :source_revision, :source_hash, :seo_title, :seo_description, :seo_keyword)
+                   :source_revision, :source_hash, :source_seo_hash, :seo_title, :seo_description, :seo_keyword)
              ON DUPLICATE KEY UPDATE
                 pending_category_id = VALUES(pending_category_id),
                 pending_slug = VALUES(pending_slug),
@@ -1316,6 +1316,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                 pending_body_html_hash = VALUES(pending_body_html_hash),
                 pending_source_revision = VALUES(pending_source_revision),
                 pending_source_hash = VALUES(pending_source_hash),
+                pending_source_seo_hash = VALUES(pending_source_seo_hash),
                 pending_seo_title = VALUES(pending_seo_title),
                 pending_seo_description = VALUES(pending_seo_description),
                 pending_seo_keyword = VALUES(pending_seo_keyword)"
@@ -1332,6 +1333,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             'body_html_hash' => $htmlHash,
             'source_revision' => $result['source_revision'],
             'source_hash' => $result['source_hash'],
+            'source_seo_hash' => $result['source_seo_hash'],
             'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
             'seo_description' => $result['metadata']['seo_description'] !== '' ? $result['metadata']['seo_description'] : null,
             'seo_keyword' => $result['metadata']['seo_keyword'] !== '' ? $result['metadata']['seo_keyword'] : null,
