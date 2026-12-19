@@ -1,7 +1,8 @@
 document.addEventListener('DOMContentLoaded',()=>{
   const tabs=[
-    {button:document.getElementById('gr-tab-connections'),panel:document.getElementById('gr-connections-panel')},
-    {button:document.getElementById('gr-tab-reports'),panel:document.getElementById('gr-reports-panel')}
+    {button:document.getElementById('gr-tab-archive'),panel:document.getElementById('gr-archive-panel')},
+    {button:document.getElementById('gr-tab-reports'),panel:document.getElementById('gr-reports-panel')},
+    {button:document.getElementById('gr-tab-settings'),panel:document.getElementById('gr-settings-panel')}
   ].filter(item=>item.button&&item.panel);
   const activateTab=(activeButton)=>{
     tabs.forEach(({button,panel})=>{
@@ -13,8 +14,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   tabs.forEach(({button})=>button.addEventListener('click',()=>activateTab(button)));
   if(tabs.length){
-    const requested=document.querySelector('.gr-tabs')?.dataset.activeTab;
-    const initial=tabs.find(({button})=>button.id===(requested==='reports'?'gr-tab-reports':'gr-tab-connections'));
+    const requested=document.querySelector('.gr-tabs')?.dataset.activeTab||'archive';
+    const initial=tabs.find(({button})=>button.id===('gr-tab-'+requested));
     activateTab((initial||tabs[0]).button);
   }
 
