@@ -258,6 +258,7 @@ function content_studio_migrate_legacy_orders():array {
             $legacy['feedback_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
             $legacy['delivery_file']=$deliveryPath;
             $status=(string)($legacy['status']??'open');
+            if(!in_array($status,['received','duplicate_rejected'],true))$legacy['status']='open';
             if($status==='received'){
                 cms_order_chatgpt_json_write($localPath,['schema_version'=>CMS_ORDER_CHATGPT_SCHEMA,'module'=>'content_studio','order_id'=>$id,'status'=>'completed','created_at'=>(string)($legacy['created_at']??gmdate(DATE_ATOM)),'updated_at'=>gmdate(DATE_ATOM),'completed_at'=>(string)($legacy['received_at']??gmdate(DATE_ATOM)),'order_path'=>$orderPath,'delivery_path'=>$deliveryPath,'task_title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','migrated_from_legacy'=>true]);
                 $result['registered']++;continue;
