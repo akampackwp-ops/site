@@ -77,11 +77,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $token = $_POST['github_token'] ?? null;
             if (!is_string($token)) throw new InvalidArgumentException('توکن GitHub معتبر نیست.');
             $result = cms_github_connection_save($token);
-            $notice = 'اتصال GitHub با حساب ' . $result['account'] . ' برقرار و در فضای خصوصی ذخیره شد.';
+            $notice = 'توکن حساب ' . $result['account'] . ' به‌صورت رمزنگاری‌شده ذخیره شد؛ برای تأیید دسترسی مخزن خصوصی و شاخه اصلی، «تست اتصال» را اجرا کنید.';
             cms_security_audit_log('github_connection_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'test_github') {
             $result = cms_github_connection_test();
-            $notice = 'اتصال GitHub فعال است؛ حساب متصل: ' . $result['login'];
+            $notice = 'اتصال حساب، دسترسی نوشتن مخزن خصوصی و شاخه main با موفقیت تأیید شد؛ حساب متصل: ' . $result['login'];
             cms_security_audit_log('github_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'disconnect_github') {
             if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال، تأیید صریح لازم است.');
