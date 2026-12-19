@@ -245,7 +245,47 @@ function cms_github_connection_status(): array
     ];
 }
 
-function cms_github_http_request(string $method, string $url, string $token, array $payload = [], int $maxBytes = 12582912): array
+function cms_github_api_backoff_assert(bool $bypass = false): void
+{
+    if ($bypass) return;
+    $config = cms_github_config_read();
+    $retryAt = max(0, (int) ($config['api_retry_after'] ?? 0));
+    $remaining = $retryAt - time();
+    if ($remaining > 0) {
+        throw new RuntimeException('ارتباط GitHub موقتاً متوقف شده است؛ برای جلوگیری از کندی پنل، تلاش بعدی پس از پایان زمان انتظار انجام می‌شود (' . max(1, (int) ceil($remaining / 60)) . ' دقیقه).');
+    }
+}
+
+function cms_github_api_backoff_failure(string $reason, int $status = 0): void
+{
+    try {
+        $config = cms_github_config_read();
+        $attempt = min(8, max(0, (int) ($config['api_failure_count'] ?? 0)) + 1);
+        $delay = ($status === 401 || $status === 403)
+            ? 3600
+            : min(1800, 60 * (2 ** min(5, $attempt - 1)));
+        $config['api_failure_count'] = $attempt;
+        $config['api_last_failure_at'] = gmdate(DATE_ATOM);
+        $config['api_last_failure_reason'] = preg_replace('/[^a-z0-9_-]/i', '', $reason) ?: 'request_failed';
+        $config['api_retry_after'] = time() + $delay;
+        cms_github_config_write($config);
+    } catch (Throwable $stateError) {
+        error_log('GitHub API backoff state could not be saved: ' . get_class($stateError));
+    }
+}
+
+function cms_github_api_backoff_clear(): void
+{
+    try {
+        $config = cms_github_config_read();
+        unset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after']);
+        cms_github_config_write($config);
+    } catch (Throwable $stateError) {
+        error_log('GitHub API backoff state could not be cleared: ' . get_class($stateError));
+    }
+}
+
+function cms_github_http_request(string $method, string $url, string $token, array $payload = [], int $maxBytes = 12582912, bool $bypassBackoff = false): array
 {
     if (!function_exists('curl_init')) {
         throw new RuntimeException('برای اتصال امن GitHub افزونه cURL در PHP باید فعال باشد.');
@@ -253,22 +293,17 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     if ($token === '' || strlen($token) > 4096 || !in_array($method, ['GET', 'PUT'], true)) {
         throw new InvalidArgumentException('درخواست GitHub معتبر نیست.');
     }
-    $records = @dns_get_record('api.github.com', DNS_A | DNS_AAAA);
-    $resolve = [];
-    foreach (is_array($records) ? $records : [] as $record) {
-        $ip = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
-        if ($ip === '') {
-            continue;
-        }
-        $flags = (str_contains($ip, ':') ? FILTER_FLAG_IPV6 : FILTER_FLAG_IPV4)
-            | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
-        if (filter_var($ip, FILTER_VALIDATE_IP, $flags)) {
-            $resolve[] = 'api.github.com:443:' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip);
-        }
+    if (PHP_SAPI !== 'cli' && strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        throw new RuntimeException('درخواست شبکه‌ای GitHub از زمان بارگذاری صفحه مجاز نیست؛ این عملیات باید در Worker یا با اقدام صریح مدیر انجام شود.');
     }
-    if ($resolve === []) {
-        throw new RuntimeException('نشانی عمومی GitHub قابل تأیید نیست.');
+    $parts = parse_url($url);
+    if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+        || strtolower((string) ($parts['host'] ?? '')) !== 'api.github.com'
+        || (int) ($parts['port'] ?? 443) !== 443
+        || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
+        throw new InvalidArgumentException('نشانی درخواست GitHub معتبر نیست.');
     }
+    cms_github_api_backoff_assert($bypassBackoff);
 
     $headers = [
         'Accept: application/vnd.github+json',
@@ -282,13 +317,15 @@ function cms_github_http_request(string $method, string $url, string $token, arr
         CURLOPT_RETURNTRANSFER => false,
         CURLOPT_CUSTOMREQUEST => $method,
         CURLOPT_HTTPHEADER => $headers,
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 30,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_LOW_SPEED_LIMIT => 1,
+        CURLOPT_LOW_SPEED_TIME => 5,
+        CURLOPT_NOSIGNAL => 1,
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
-        CURLOPT_RESOLVE => array_values(array_unique($resolve)),
         CURLOPT_WRITEFUNCTION => static function ($curl, string $chunk) use (&$raw, &$tooLarge, $maxBytes): int {
             $length = strlen($chunk);
             if (strlen($raw) + $length > $maxBytes) {
@@ -314,25 +351,34 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     $curlError = curl_error($handle);
     curl_close($handle);
     if ($tooLarge || $ok !== true) {
+        cms_github_api_backoff_failure($tooLarge ? 'response_too_large' : 'network');
         throw new RuntimeException($tooLarge ? 'پاسخ GitHub از حد حجم مجاز بیشتر است.' : 'ارتباط امن با GitHub برقرار نشد: ' . substr($curlError, 0, 160));
     }
     $decoded = $raw === '' ? [] : json_decode($raw, true);
     if ($status < 200 || $status >= 300 || !is_array($decoded)) {
         $message = is_array($decoded) ? (string) ($decoded['message'] ?? '') : '';
         if ($status === 401 || $status === 403) {
-            throw new RuntimeException('دسترسی GitHub رد شد؛ اعتبار توکن و مجوز مخزن را بررسی کنید.');
+            cms_github_api_backoff_failure('authentication_or_permission', $status);
+            throw new RuntimeException('دسترسی GitHub رد شد؛ اعتبار توکن و مجوز مخزن را بررسی کنید. تلاش خودکار برای مدتی متوقف شد تا پنل کند نشود.');
+        }
+        if ($status === 429 || $status >= 500) {
+            cms_github_api_backoff_failure($status === 429 ? 'rate_limited' : 'server_error', $status);
         }
         if ($status === 404) {
             throw new RuntimeException('منبع در GitHub پیدا نشد.');
         }
+        if ($status >= 200 && $status < 300) {
+            cms_github_api_backoff_failure('invalid_response');
+        }
         throw new RuntimeException('درخواست GitHub ناموفق بود (HTTP ' . $status . '). ' . substr($message, 0, 160));
     }
+    cms_github_api_backoff_clear();
     return $decoded;
 }
 
-function cms_github_connection_test_token(string $token): array
+function cms_github_connection_test_token(string $token, bool $bypassBackoff = false): array
 {
-    $user = cms_github_http_request('GET', 'https://api.github.com/user', $token, [], 65536);
+    $user = cms_github_http_request('GET', 'https://api.github.com/user', $token, [], 65536, $bypassBackoff);
     $login = $user['login'] ?? null;
     if (!is_string($login) || preg_match('/\\A[a-zA-Z0-9-]{1,39}\\z/D', $login) !== 1) {
         throw new RuntimeException('پاسخ حساب GitHub معتبر نیست.');
@@ -352,6 +398,7 @@ function cms_github_connection_save(string $token): array
     $config['token'] = cms_github_encrypt_token($token);
     $config['account'] = $account['login'];
     $config['updated_at'] = gmdate(DATE_ATOM);
+    unset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after'], $config['repository_verified_at']);
     cms_github_config_write($config);
     return ['connected' => true, 'account' => $account['login']];
 }
@@ -362,7 +409,7 @@ function cms_github_connection_test(): array
     if ($token === '') {
         throw new RuntimeException('ابتدا اتصال GitHub را در صفحه گیت‌هاب برقرار کنید.');
     }
-    $account = cms_github_connection_test_token($token);
+    $account = cms_github_connection_test_token($token, true);
     $config = cms_github_config_read();
     $config['account'] = $account['login'];
     $config['last_checked_at'] = gmdate(DATE_ATOM);
