@@ -127,14 +127,21 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $notice='دسترسی Search Console تأیید شد و Property همین سایت انتخاب شد.';
         }elseif($action==='refresh_ga4_properties'){
             $properties=google_reports_discover_ga4_properties();
-            if(!$properties)throw new RuntimeException('این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.');
             $p=google_reports_config_path();$stored=google_reports_json_read($p,['schema'=>1]);
             $oldSelected=(string)($stored['selected_ga4_property']??'');$selectedValid=false;
             foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$selectedValid=true;break;}}
             $stored['ga4_properties']=$properties;
-            if(!$selectedValid){if(count($properties)===1)$stored['selected_ga4_property']=(string)$properties[0]['id'];else unset($stored['selected_ga4_property']);}
-            unset($stored['property_discovery_error']);
             $stored['properties_checked_at']=gmdate(DATE_ATOM);$stored['ga4_properties_checked_at']=$stored['properties_checked_at'];
+            if(!$properties) {
+                unset($stored['selected_ga4_property']);
+                $stored['ga4_discovery_status']='error';
+                $stored['ga4_properties_error']='این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.';
+                google_reports_json_write($p,$stored);
+                throw new RuntimeException($stored['ga4_properties_error']);
+            }
+            if(!$selectedValid){if(count($properties)===1)$stored['selected_ga4_property']=(string)$properties[0]['id'];else unset($stored['selected_ga4_property']);}
+            $stored['ga4_discovery_status']='ok';
+            unset($stored['ga4_properties_error'],$stored['property_discovery_error']);
             google_reports_json_write($p,$stored);
             $notice='فهرست '.count($properties).' شناسه و Property آنالیتیکس از گوگل دریافت و به‌روز شد.';
         }elseif($action==='save_ga4_property'){
