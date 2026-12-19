@@ -214,6 +214,7 @@ $assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio seriali
 $assert(str_contains($contentLib, "(\$order['order_id']??null)!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
 $assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
 $assert(str_contains($contentLib, 'content_studio_order_accepts_delivery') && str_contains($contentLib, '!content_studio_order_accepts_delivery($localOrder)'), 'Content Studio delivery sync skips terminal and superseded local orders');
+$assert(str_contains($contentLib, 'content_studio_draft_source_matches') && str_contains($contentLib, "'content_studio_source'=>['module'=>'content_studio'"), 'Content Studio can recover a CMS draft after its database commit but before article state persistence');
 
 if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '/akampack');
 require_once $root . '/modules/google_reports/lib.php';
