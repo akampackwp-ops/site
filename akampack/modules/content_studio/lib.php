@@ -21,7 +21,11 @@ function content_studio_storage_bootstrap(): void {
         if (!is_dir($dir) && !@mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
         $real=realpath($dir);
         if ($real===false || is_link($dir) || !is_dir($real) || !is_readable($real) || !is_writable($real)) throw new RuntimeException('فضای خصوصی ماژول معتبر نیست.');
-        if (PHP_OS_FAMILY!=='Windows' && !@chmod($dir,0700)) throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
+        if (PHP_OS_FAMILY!=='Windows') {
+            if(!@chmod($dir,0700))throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
+            clearstatcache(true,$dir);$mode=@fileperms($dir);
+            if(!is_int($mode)||($mode&0777)!==0700)throw new RuntimeException('مجوز فضای خصوصی پس از تنظیم قابل تأیید نیست.');
+        }
     }
 }
 function content_studio_json_read(string $path,array $default=[]):array {
