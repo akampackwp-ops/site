@@ -48,10 +48,14 @@ function content_studio_json_write(string $path,array $value):void {
     if(strlen($json)>CONTENT_STUDIO_MAX_JSON_BYTES) throw new RuntimeException('حجم اطلاعات از حد مجاز بیشتر است.');
     $tmp=$path.'.tmp.'.bin2hex(random_bytes(8)); $h=@fopen($tmp,'x+b');
     if(!is_resource($h)) throw new RuntimeException('فایل موقت JSON ساخته نشد.');
-    try { if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.'); $n=fwrite($h,$json); if($n!==strlen($json)||!fflush($h)) throw new RuntimeException('ذخیره JSON کامل نشد.'); }
+    try { if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.'); $n=fwrite($h,$json); if($n!==strlen($json)||!fflush($h)) throw new RuntimeException('ذخیره JSON کامل نشد.'); if(function_exists('fsync')&&!@fsync($h))throw new RuntimeException('پایدارسازی فایل موقت JSON روی دیسک ناموفق بود.'); }
     catch(Throwable $e){fclose($h);@unlink($tmp);throw $e;}
     fclose($h); if(!@rename($tmp,$path)){@unlink($tmp);throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');}
-    if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600)) throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
+    if(PHP_OS_FAMILY!=='Windows'){
+        if(!@chmod($path,0600))throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
+        clearstatcache(true,$path);$mode=@fileperms($path);
+        if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز فایل JSON خصوصی پس از ذخیره قابل تأیید نیست.');
+    }
 }
 
 function content_studio_topic_index_path():string{return content_studio_storage_root().'/topic-index.json';}
