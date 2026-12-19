@@ -21,6 +21,11 @@ try{
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
+    $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
+    $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items() as $stale)'):false;
+    $staleEnd=$staleOffset!==false?strpos($workerSource,'$start=DateTimeImmutable::createFromFormat',$staleOffset):false;
+    $staleSource=$staleOffset!==false&&$staleEnd!==false?substr($workerSource,$staleOffset,$staleEnd-$staleOffset):'';
+    $assert($staleOffset!==false&&str_contains($staleSource,"$"."startedAt=(string)($"."stale['started_at']??'')")&&str_contains($staleSource,"'status']='needs_review'")&&str_contains($staleSource,'زمان شروع پردازش معتبر نیست'),'processing queues with missing or malformed start timestamps are moved to manual review instead of remaining stuck');
     $assert(is_string($adminSource)&&!str_contains($adminSource,'schedule_social')&&!str_contains($libSource,'function content_studio_schedule_save('),'legacy user-selected schedule endpoint is removed; daily completion owns fixed scheduling');
     $assert(is_string($adminSource)&&str_contains($adminSource,'تلاش مجدد شبکه‌های ناموفق')&&str_contains($adminSource,"\$queueStatus==='needs_review'")&&str_contains($adminSource,"\$queueStatus,['failed','partial_failed']"),'social queue exposes retries only for definite failures and warns on uncertain delivery');
     $cancelOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_cancel('):false;
