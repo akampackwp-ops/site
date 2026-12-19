@@ -24,3 +24,7 @@ Do not forward suspected malware, publish personal data, pay or negotiate withou
 
 ## Open evidence
 Confirm incident contacts, hosting and email escalation routes, legal counsel, cyber-insurance conditions if any, and applicable data-breach notification deadlines.
+
+
+## Related control
+For personal/customer data breach assessment, legal review, and external notification decisions, use [security-incident-and-data-breach-response.md](security-incident-and-data-breach-response.md). This playbook remains the technical response procedure.
