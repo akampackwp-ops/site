@@ -148,7 +148,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         'segments' => $segments,
         'instructions' => [
             'The target locale is fixed by target.locale; translate only into that language.',
-            'Preserve every segment id, path and source value exactly.',
+            'Preserve every source identifier, revision, sha256, seo_sha256, segment id, path and source value exactly.',
             'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields, including seo_keyword.',
             'Use a lowercase ASCII hyphenated target.slug; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
