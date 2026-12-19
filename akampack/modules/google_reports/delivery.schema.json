@@ -116,6 +116,7 @@
               },
               "reason": {
                 "type": "string",
+                "minLength": 1,
                 "maxLength": 4000
               },
               "expected_effect": {
@@ -136,6 +137,7 @@
     },
     "evidence": {
       "type": "array",
+      "maxItems": 500,
       "items": {
         "type": "object"
       }
