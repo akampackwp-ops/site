@@ -70,12 +70,9 @@ try {
     $where = "e.locale = :locale AND e.content_type = 'article' AND e.status = 'published'";
     $params = ['locale' => $locale];
     if ($term !== '') {
-        $where .= " AND (INSTR(e.title, :search_title) > 0
-            OR INSTR(e.slug, :search_slug) > 0
-            OR INSTR(COALESCE(e.excerpt, ''), :search_excerpt) > 0)";
+        // Article search is intentionally title-only; slugs and excerpts are not searchable.
+        $where .= ' AND INSTR(e.title, :search_title) > 0';
         $params['search_title'] = $term;
-        $params['search_slug'] = $term;
-        $params['search_excerpt'] = $term;
     }
     if ($categoryId !== null) {
         $where .= ' AND e.category_id = :category_id';
