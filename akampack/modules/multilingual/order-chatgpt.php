@@ -433,7 +433,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 || ($delivery['status'] ?? '') !== 'ready'
                 || !is_array($delivery['bundle'] ?? null)
                 || ($delivery['bundle']['format'] ?? null) !== 'kaveh-translation-bundle'
-                || ($delivery['bundle']['schema'] ?? null) !== 1
+                || !in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)
                 || ($delivery['bundle']['source_locale'] ?? null) !== 'fa-IR'
                 || !is_string($delivery['source_bundle_sha256'] ?? null)
                 || !hash_equals((string) ($localOrder['bundle_sha256'] ?? ''), $delivery['source_bundle_sha256'])) {
