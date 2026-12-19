@@ -11,6 +11,21 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    cms_order_chatgpt_storage_bootstrap();
+    $localOrderId='20261220-120000-abcdef01';
+    $localPackage=['schema_version'=>1,'module'=>'content_studio','order_id'=>$localOrderId,'created_at'=>'2026-12-20T12:00:00+00:00','quantity'=>1,'package_type'=>'article','contract'=>'content-studio-delivery-v1'];
+    $localQueued=cms_order_chatgpt_queue_local('content_studio',$localOrderId,$localPackage,['title'=>'Regression test order']);
+    $assert(($localQueued['status']??'')==='queued'&&!empty($localQueued['local_outbox']),'local article order is queued without a GitHub request');
+    $moduleOrders=cms_order_chatgpt_local_orders('content_studio');
+    $assert(count($moduleOrders)===1&&($moduleOrders[0]['order_id']??'')===$localOrderId,'module-specific order lookup reads its private orders directory');
+    $sameOrder=cms_order_chatgpt_queue_local('content_studio',$localOrderId,$localPackage,['title'=>'Regression test order']);
+    $assert(($sameOrder['order_id']??'')===$localOrderId&&count(cms_order_chatgpt_local_orders('content_studio'))===1,'repeated local queue submission is idempotent');
+    $otherOrderId='20261220-120001-abcdef02';
+    $otherPackage=['schema_version'=>1,'module'=>'google_reports','order_id'=>$otherOrderId,'created_at'=>'2026-12-20T12:00:01+00:00','quantity'=>1,'package_type'=>'analysis'];
+    cms_order_chatgpt_queue_local('google_reports',$otherOrderId,$otherPackage,['title'=>'Regression test analysis']);
+    $assert(count(cms_order_chatgpt_local_orders('content_studio'))===1,'module-specific lookup excludes other modules');
+    $assert(count(cms_order_chatgpt_local_orders('google_reports'))===1,'second module lookup reads its own private directory');
+    $assert(count(cms_order_chatgpt_local_orders())===2,'global order lookup combines module directories');
     $sample=['schema'=>1,'value'=>'مقدار فارسی','items'=>[1,2,3]];
     $path=content_studio_storage_root().'/tests/roundtrip.json';
     if(!is_dir(dirname($path)))mkdir(dirname($path),0700,true);
