@@ -516,7 +516,7 @@ function google_reports_migrate_legacy_orders(): array
             'status' => !empty($request['imported']) ? 'completed' : 'pending',
             'created_at' => $createdAt,
             'updated_at' => gmdate(DATE_ATOM),
-            'order_path' => $remoteOrderPath,
+            'order_path' => '.kaveh/orders/google_reports/' . $id . '.json',
             'delivery_path' => $remoteDeliveryPath,
             'task_title' => 'تحلیل گزارش تلفیقی گوگل',
             'source_package_type' => 'analysis_request',
