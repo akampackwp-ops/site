@@ -17,11 +17,19 @@ $workers = @(
         Name = "Kaveh-CMS-ChatGPT-Orders"
         File = Join-Path $CmsPath "bin\order-chatgpt-worker.php"
         Description = "Publish automatic Kaveh orders to GitHub and import ChatGPT deliveries."
+        IntervalMinutes = 2
     },
     @{
         Name = "Kaveh-CMS-Multilingual-Build"
         File = Join-Path $CmsPath "bin\multilingual-worker.php"
         Description = "Build multilingual HTML, archives, sitemap and language switchers."
+        IntervalMinutes = 2
+    },
+    @{
+        Name = "Kaveh-CMS-Content-Studio"
+        File = Join-Path $CmsPath "modules\content_studio\worker.php"
+        Description = "Run scheduled website and social publishing jobs for Content Studio."
+        IntervalMinutes = 1
     }
 )
 
@@ -33,10 +41,10 @@ foreach ($worker in $workers) {
         throw "Worker file was not found: $($worker.File)"
     }
     $action = New-ScheduledTaskAction -Execute $PhpPath -Argument ('-f "' + $worker.File + '"') -WorkingDirectory $CmsPath
-    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Days 3650)
+    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $worker.IntervalMinutes) -RepetitionDuration (New-TimeSpan -Days 3650)
     Register-ScheduledTask -TaskName $worker.Name -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description $worker.Description -Force | Out-Null
     Write-Host "Registered: $($worker.Name)"
 }
 
-Write-Host "Both Kaveh workers are scheduled every 2 minutes while this Windows user is signed in."
+Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. Order and multilingual workers run every 2 minutes; Content Studio runs every minute."
 Write-Host "Check Task Scheduler > Task Scheduler Library for the two Kaveh tasks."
