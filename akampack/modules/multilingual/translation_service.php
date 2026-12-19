@@ -2136,54 +2136,126 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
 function cms_multilingual_build_source_archive(PDO $pdo): string
 {
     $settings = cms_settings_repository_get($pdo);
-    $rows = $pdo->query(
-        "SELECT title, slug, excerpt, content_type, published_at, source_hash
-         FROM content_items WHERE content_type = 'article' AND status = 'published'
-         ORDER BY published_at DESC, id DESC LIMIT 50"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    $pageSize = 12;
+    $basePath = cms_multilingual_base_path();
+    $archiveBase = $basePath . '/blog/';
     $heading = 'مطالب منتشرشده';
-    $body = '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1><div class="public-items">';
-    foreach ($rows as $entry) {
-        $type = $entry['content_type'] === 'article' ? 'article' : 'page';
-        $label = $type === 'article' ? 'مقاله' : 'برگه';
-        $url = cms_multilingual_base_path() . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
-        $body .= '<article class="public-item"><span>' . cms_content_render_escape($label) . '</span><h2><a href="'
-            . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
-        if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') {
-            $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
-        }
-        $body .= '</article>';
-    }
-    if ($rows === []) $body .= '<p>هنوز مطلبی منتشر نشده است.</p>';
-    $body .= '</div></section>';
-    $document = cms_multilingual_build_document(
-        $pdo,
-        'fa-IR',
-        'rtl',
-        (string) $settings['site_name'],
-        (string) $settings['site_tagline'],
-        $body,
-        '',
-        'article',
-        ''
-    );
+    $categories = $pdo->query(
+        "SELECT DISTINCT c.id, c.name, c.slug FROM content_categories c
+         INNER JOIN content_item_categories r ON r.category_id = c.id
+         INNER JOIN content_items i ON i.id = r.content_item_id
+         WHERE i.content_type = 'article' AND i.status = 'published'
+         ORDER BY c.name ASC LIMIT 100"
+    )->fetchAll(PDO::FETCH_ASSOC);
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
-    $directory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
-    cms_multilingual_write_html($directory, 'index.html', $document);
-    // The /blog dispatcher serves the dedicated articles archive, not the home index.
-    $archiveDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR', 'articles']);
-    cms_multilingual_write_html($archiveDirectory, 'index.html', $document);
-    $aggregateHash = hash('sha256', implode('|', array_column($rows, 'source_hash')));
-    cms_multilingual_store_source_output(
-        $pdo,
-        'site:home',
-        null,
-        $aggregateHash,
-        'published/fa-IR/index.html',
-        hash('sha256', $document)
+
+    $buildOne = static function (?array $category, int $page) use (
+        $pdo, $settings, $pageSize, $basePath, $archiveBase, $heading, $categories, $root
+    ): ?string {
+        $where = "content_type = 'article' AND status = 'published'";
+        if ($category !== null) $where .= ' AND EXISTS (
+            SELECT 1 FROM content_item_categories r WHERE r.content_item_id = content_items.id AND r.category_id = :category_id
+        )';
+        $count = $pdo->prepare('SELECT COUNT(*) FROM content_items WHERE ' . $where);
+        if ($category !== null) $count->bindValue(':category_id', (int) $category['id'], PDO::PARAM_INT);
+        $count->execute();
+        $total = (int) $count->fetchColumn();
+        $pages = max(1, (int) ceil($total / $pageSize));
+        if ($page > $pages) return null;
+        $rows = $pdo->prepare(
+            'SELECT title, slug, excerpt, published_at FROM content_items WHERE ' . $where
+            . ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
+        );
+        if ($category !== null) $rows->bindValue(':category_id', (int) $category['id'], PDO::PARAM_INT);
+        $rows->bindValue(':row_limit', $pageSize, PDO::PARAM_INT);
+        $rows->bindValue(':row_offset', ($page - 1) * $pageSize, PDO::PARAM_INT);
+        $rows->execute();
+        $entries = $rows->fetchAll(PDO::FETCH_ASSOC);
+        $categoryUrl = $category !== null
+            ? $archiveBase . 'category/' . rawurlencode((string) $category['slug']) . '/'
+            : $archiveBase;
+        $body = '<section class="public-list"><h1>' . cms_content_render_escape($category !== null ? (string) $category['name'] : $heading) . '</h1>';
+        if ($category === null) {
+            $body .= '<nav class="public-categories" aria-label="دسته‌بندی">';
+            foreach ($categories as $availableCategory) {
+                $body .= '<a href="' . cms_content_render_escape($archiveBase . 'category/' . rawurlencode((string) $availableCategory['slug']) . '/') . '">'
+                    . cms_content_render_escape((string) $availableCategory['name']) . '</a>';
+            }
+            $body .= '</nav>';
+        }
+        $body .= '<div class="public-items">';
+        foreach ($entries as $entry) {
+            $url = $basePath . '/article/' . rawurlencode((string) $entry['slug']) . '/';
+            $body .= '<article class="public-item"><span>مقاله</span><h2><a href="'
+                . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
+            if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
+            $body .= '</article>';
+        }
+        if ($entries === []) $body .= '<p>هنوز مطلبی منتشر نشده است.</p>';
+        $body .= '</div>';
+        if ($pages > 1) {
+            $body .= '<nav class="public-pagination" aria-label="صفحه‌بندی">';
+            if ($page > 1) $body .= '<a rel="prev" href="' . cms_content_render_escape($page === 2 ? $categoryUrl : $categoryUrl . 'page/' . ($page - 1) . '/') . '">مطالب جدیدتر</a>';
+            if ($page < $pages) $body .= '<a rel="next" href="' . cms_content_render_escape($categoryUrl . 'page/' . ($page + 1) . '/') . '">مطالب قدیمی‌تر</a>';
+            $body .= '</nav>';
+        }
+        $body .= '</section>';
+        $canonicalPath = $category !== null
+            ? '/blog/category/' . rawurlencode((string) $category['slug']) . ($page > 1 ? '/page/' . $page : '')
+            : '/blog' . ($page > 1 ? '/page/' . $page : '');
+        $document = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl',
+            ($category !== null ? (string) $category['name'] : (string) $settings['site_name']),
+            (string) $settings['site_tagline'], $body, $canonicalPath, 'article', ''
+        );
+        $segments = ['published', 'fa-IR', 'articles'];
+        if ($category !== null) {
+            $segments[] = 'category';
+            $segments[] = (string) $category['slug'];
+        }
+        if ($page > 1) {
+            $segments[] = 'page';
+            $segments[] = (string) $page;
+        }
+        $directory = cms_multilingual_ensure_directory($root, $segments);
+        cms_multilingual_write_html($directory, 'index.html', $document);
+        return $document;
+    };
+
+    $firstDocument = $buildOne(null, 1);
+    $countQuery = $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'");
+    $totalPages = max(1, (int) ceil((int) $countQuery->fetchColumn() / $pageSize));
+    for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
+    foreach ($categories as $category) {
+        $buildOne($category, 1);
+        $categoryCount = $pdo->prepare(
+            "SELECT COUNT(*) FROM content_items i
+             INNER JOIN content_item_categories r ON r.content_item_id = i.id
+             WHERE i.content_type = 'article' AND i.status = 'published' AND r.category_id = :category_id"
+        );
+        $categoryCount->execute(['category_id' => (int) $category['id']]);
+        $categoryPages = max(1, (int) ceil((int) $categoryCount->fetchColumn() / $pageSize));
+        for ($page = 2; $page <= $categoryPages; $page++) $buildOne($category, $page);
+    }
+
+    $homeDocument = cms_multilingual_build_document(
+        $pdo, 'fa-IR', 'rtl', (string) $settings['site_name'],
+        (string) $settings['site_tagline'],
+        '<section class="public-list"><h1>' . cms_content_render_escape((string) $settings['site_name']) . '</h1></section>',
+        '', 'article', ''
     );
-    return 'published/fa-IR/index.html';
+    $homeDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
+    cms_multilingual_write_html($homeDirectory, 'index.html', $homeDocument);
+    $aggregateHash = hash('sha256', implode('|', array_column(
+        $pdo->query("SELECT source_hash FROM content_items WHERE content_type = 'article' AND status = 'published' ORDER BY published_at DESC, id DESC")->fetchAll(PDO::FETCH_COLUMN),
+        null
+    )));
+    cms_multilingual_store_source_output(
+        $pdo, 'site:home', null, $aggregateHash,
+        'published/fa-IR/index.html', hash('sha256', $homeDocument)
+    );
+    return 'published/fa-IR/articles/index.html';
 }
 
 /** Build the Persian source HTML directly from the canonical private JSON document. */
