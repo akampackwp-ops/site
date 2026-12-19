@@ -107,7 +107,7 @@ function chatbot_detect_access_code(string $question): ?array {
     return $row;
 }
 function chatbot_knowledge_text(array $context): string {
-    $root = chatbot_root() . '/knowledge'; $rank = chatbot_level((string)($context['level'] ?? 'PUBLIC')); $codeHash = (string)($context['code_hash'] ?? ''); $chunks = []; $used = 0;
+    $root = chatbot_root() . '/knowledge'; $userLevel = (string)($context['level'] ?? 'PUBLIC'); $rank = chatbot_level($userLevel); $codeHash = (string)($context['code_hash'] ?? ''); $chunks = []; $used = 0;
     $append = static function (string $text) use (&$chunks, &$used): void {
         $limit = 80000;
         if ($used >= $limit) return;
@@ -115,7 +115,7 @@ function chatbot_knowledge_text(array $context): string {
         if ($piece !== '') { $chunks[] = $piece; $used += mb_strlen($piece); }
     };
     foreach (CHATBOT_LEVELS as $name => $requiredRank) {
-        if ($name === 'RESTRICTED' || $requiredRank > $rank) continue;
+        if ($name === 'RESTRICTED' || ($name !== 'PUBLIC' && $name !== $userLevel)) continue;
         $directory = $root . '/' . strtolower($name);
         foreach (glob($directory . '/*.txt') ?: [] as $path) {
             if (is_link($path) || !is_file($path) || !is_readable($path) || filesize($path) > 1048576) continue;
@@ -136,7 +136,13 @@ function chatbot_knowledge_text(array $context): string {
             if (is_string($text)) $append($text);
         }
     }
-    return implode("\n\n", array_slice($chunks, 0, 40));
+    $knowledge = implode("\n\n", array_slice($chunks, 0, 40));
+    foreach (CHATBOT_LEVELS as $levelName => $requiredRank) {
+        if ($levelName === 'RESTRICTED' || $rank >= $requiredRank) continue;
+        $pattern = '/\\[ACCESS:' . preg_quote($levelName, '/') . '\\](.*?)\\[\\/ACCESS:' . preg_quote($levelName, '/') . '\\]/s';
+        $knowledge = preg_replace($pattern, '', $knowledge) ?? $knowledge;
+    }
+    return $knowledge;
 }
 function chatbot_language(string $question): string {
     if (preg_match('/\p{Arabic}/u', $question)) return 'fa';
