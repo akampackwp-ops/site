@@ -100,8 +100,8 @@ function content_studio_worker_process(int $limit=10):array {
             if($type==='website'){
                 try{
                     $draft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
-                    $publicId=(string)($draft['public_id']??'');$sourceHash=(string)($draft['source_hash']??'');$actorId=(int)($draft['actor_id']??0);$contentType=(string)($draft['content_type']??'article');
-                    if($actorId<1||$publicId===''||preg_match('/\\A[a-f0-9]{64}\\z/D',$sourceHash)!==1)throw new RuntimeException('اطلاعات پیش‌نویس برای انتشار زمان‌بندی‌شده کامل نیست؛ پیش‌نویس را دوباره از ماژول بسازید.');
+                    $publicId=$draft['public_id']??null;$sourceHash=$draft['source_hash']??null;$actorId=$draft['actor_id']??null;$contentType=$draft['content_type']??null;
+                    if(!is_int($actorId)||$actorId<1||!is_string($publicId)||$publicId===''||!is_string($sourceHash)||preg_match('/\\A[a-f0-9]{64}\\z/D',$sourceHash)!==1||!is_string($contentType)||$contentType!=='article')throw new RuntimeException('اطلاعات پیش‌نویس برای انتشار زمان‌بندی‌شده کامل نیست؛ پیش‌نویس را دوباره از ماژول بسازید.');
                     $published=cms_content_repository_set_publish_state($pdo,$actorId,$publicId,$contentType,$sourceHash,'draft','published');
                     $result=['status'=>'published','queue_type'=>'website','public_id'=>$published['public_id'],'published_at'=>gmdate(DATE_ATOM),'source_hash'=>$published['source_hash']];
                     $item['status']='published';$item['completed_at']=$result['published_at'];$item['results']=$result;
