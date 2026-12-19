@@ -28,7 +28,7 @@ function content_studio_social_secret_key(): string {
                     clearstatcache(true,$path);$mode=@fileperms($path);
                     if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز فایل کلید پس از ذخیره قابل تأیید نیست.');
                 }
-            }catch(Throwable $e){fclose($handle);@unlink($path);throw $e;}
+            }catch(Throwable $e){fclose($handle);throw $e;}
             fclose($handle);return $key;
         }
         if(!is_file($path)||is_link($path))throw new RuntimeException('ساخت کلید امن شبکه‌ها ناموفق بود.');
