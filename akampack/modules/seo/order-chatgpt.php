@@ -123,7 +123,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
             'content_context' => $loaded['document']['content'] ?? [],
         ]],
         'instructions' => [
-            'Complete all three SEO fields for this published Persian content.',
+            'Complete all three SEO fields for this saved Persian content.',
             'Keep content_id, content_type, slug, title, excerpt, status, source_sha256 and source_metadata_sha256 unchanged.',
             'Edit only seo.title, seo.description and seo.keyword. Never change content_context.',
             'Do not invent facts, specifications, certifications, capacities or claims.',
@@ -191,7 +191,7 @@ function cms_order_chatgpt_import_seo(): array
                 || ($delivery['status'] ?? '') !== 'ready'
                 || !is_array($delivery['seo_package'] ?? null)
                 || ($delivery['seo_package']['format'] ?? null) !== 'kaveh-seo-package'
-                || ($delivery['seo_package']['schema'] ?? null) !== 1
+                || !in_array(($delivery['seo_package']['schema'] ?? null), [1, 2], true)
                 || !is_string($delivery['source_package_sha256'] ?? null)
                 || !hash_equals((string) ($localOrder['package_sha256'] ?? ''), $delivery['source_package_sha256'])) {
                 throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل سئو با سفارش اصلی مطابقت ندارد.');
