@@ -1,0 +1,19 @@
+#kaveh-chat-root{font-family:inherit;direction:rtl}
+#kaveh-chat-launcher{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border:0;border-radius:50%;background:#d92a23;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:999990}
+#kaveh-chat-launcher img{width:30px;height:30px}
+#kaveh-chat{position:fixed;right:20px;bottom:90px;width:360px;height:min(520px,calc(100vh - 120px));background:#fff;border:1px solid #e5e7eb;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;z-index:999991;box-shadow:0 12px 35px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
+#kaveh-chat.closed{opacity:0;transform:translateY(12px) scale(.98);pointer-events:none}
+#kaveh-chat-header{background:#d92a23;color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
+#kaveh-chat-close{background:transparent;border:0;color:#fff;font-size:23px;cursor:pointer}
+#kaveh-chat-body{flex:1;overflow:auto;padding:12px;background:#f7f9fc}
+.kaveh-chat-message{max-width:86%;padding:10px 13px;margin:8px 0;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+.kaveh-chat-message.user{margin-right:auto;background:#fdebea;color:#7f1d1d}
+.kaveh-chat-message.bot{margin-left:auto;background:#fff;color:#252525;border:1px solid #e5e7eb}
+.kaveh-chat-message.error{background:#fff1f2;color:#9f1239}
+#kaveh-chat-user,#kaveh-chat-form{padding:10px;display:flex;flex-direction:column;gap:8px;border-top:1px solid #e5e7eb;background:#fff}
+#kaveh-chat-user input,#kaveh-chat-form input{box-sizing:border-box;width:100%;min-width:0;border:1px solid #d1d5db;border-radius:8px;padding:11px;font:inherit;font-size:13px}
+#kaveh-chat-user button{border:0;border-radius:8px;padding:9px;background:#d92a23;color:#fff;font:inherit;cursor:pointer}
+#kaveh-chat-form{flex-direction:row}
+#kaveh-chat-form button{width:42px;flex:none;border:0;border-radius:8px;background:#d92a23;color:#fff;font-size:18px;cursor:pointer}
+#kaveh-chat-form input:focus,#kaveh-chat-user input:focus{outline:2px solid #fca5a5;outline-offset:1px}
+@media(max-width:480px){#kaveh-chat{right:10px;bottom:78px;width:calc(100vw - 20px);height:min(560px,calc(100vh - 100px))}#kaveh-chat-launcher{right:14px;bottom:14px}}
