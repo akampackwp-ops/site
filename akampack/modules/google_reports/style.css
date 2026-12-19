@@ -282,3 +282,12 @@
 .gr-analysis-section .seo-action-copy strong{font-size:12px}
 .gr-analysis-section .seo-action-copy small{display:block;font-size:12px;line-height:2}
 @media(max-width:760px){.gr-paired-tables{grid-template-columns:1fr}}
+
+.gr-expand-rows{display:grid;place-items:center;width:25px;height:25px;padding:0;border:1px solid #e6e0f0;border-radius:50%;background:#fff;color:#7054bd;font-size:18px;font-weight:500;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
+.gr-expand-rows:hover{background:#f5f1fc;border-color:#cfc2e9}
+.gr-progress-card .seo-report-progress-finish{display:flex;align-items:center;gap:10px;margin-top:15px;padding:12px 14px;border-radius:12px;background:#effaf4;color:#13794e}
+.gr-progress-card .seo-report-progress-finish[hidden]{display:none!important}
+.gr-progress-card .seo-report-progress-finish>i{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#1b9b68;color:#fff;font-size:20px;font-style:normal;font-weight:900}
+.gr-progress-card .seo-report-progress-finish>strong{font-size:12px}
+.gr-progress-card .seo-report-progress-finish.is-error{background:#fff5f5;color:#b42318}
+.gr-progress-card .seo-report-progress-finish.is-error>i{background:#d94b4b}
