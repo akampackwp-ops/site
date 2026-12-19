@@ -118,9 +118,9 @@ try {
     $assert(true,'Search Console accepts partial analytics results when at least one query succeeds');
     $warningList=google_reports_snapshot_warnings([
         'ga4'=>['reports'=>['daily'=>['_error'=>'timeout'],'pages'=>['_meta'=>['truncated'=>true]]]],
-        'gsc'=>['reports'=>['queries'=>['_error'=>'permission'],'sitemaps'=>['errors'=>['unavailable']],'indexing'=>['errors'=>[['url'=>'https://example.com/']]]]]
+        'gsc'=>['reports'=>['queries'=>['_error'=>'permission'],'sitemaps'=>['errors'=>['unavailable'],'truncated'=>true],'indexing'=>['errors'=>[['url'=>'https://example.com/']]]]]
     ]);
-    $assert(count($warningList)>=4,'partial report failures and truncation are retained as warnings');
+    $assert(count($warningList)>=5,'partial report failures and truncation are retained as warnings');
 
     $disabled=google_reports_schedule_save(['enabled'=>'','interval_days'=>'14','start_date'=>$futureJalali]);
     $assert(google_reports_next_due($disabled)===false,'disabled schedule never becomes due');
