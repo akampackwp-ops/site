@@ -82,6 +82,12 @@ try {
     $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
     $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
     $assert(!google_reports_delivery_is_valid($badDelivery,'gr-20261218-121212-abcdef12.json'),'invalid action priority rejected');
+    $extraDelivery=$delivery;$extraDelivery['unexpected']='field';
+    $assert(!google_reports_delivery_is_valid($extraDelivery,'gr-20261218-121212-abcdef12.json'),'unknown top-level delivery fields are rejected');
+    $badDateDelivery=$delivery;$badDateDelivery['created_at']='yesterday';
+    $assert(!google_reports_delivery_is_valid($badDateDelivery,'gr-20261218-121212-abcdef12.json'),'invalid delivery timestamp is rejected');
+    $badEvidenceDelivery=$delivery;$badEvidenceDelivery['evidence']='not-an-array';
+    $assert(!google_reports_delivery_is_valid($badEvidenceDelivery,'gr-20261218-121212-abcdef12.json'),'invalid evidence collection is rejected');
 
     google_reports_set_owner(202);
     google_reports_storage_bootstrap();
