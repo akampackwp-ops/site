@@ -194,7 +194,7 @@ return [
             do {
                 $backfill = $pdo->prepare(
                     "SELECT id, public_id FROM content_items
-                     WHERE status = 'published' AND id > :last_id
+                     WHERE status IN ('draft', 'published') AND id > :last_id
                      ORDER BY id ASC LIMIT 200"
                 );
                 $backfill->execute(['last_id' => $lastId]);
@@ -233,7 +233,7 @@ return [
             do {
                 $backfill = $pdo->prepare(
                     "SELECT id, public_id FROM content_items
-                     WHERE status = 'published' AND id > :last_id
+                     WHERE status IN ('draft', 'published') AND id > :last_id
                      ORDER BY id ASC LIMIT 200"
                 );
                 $backfill->execute(['last_id' => $lastId]);
@@ -430,13 +430,13 @@ return [
                 cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
                 cms_multilingual_queue_locale_url_rebuild($pdo, (string) $locale);
             }
-            // Re-evaluate every published item once after the metadata-aware translation schema migration.
+            // Re-evaluate every saved draft and published item once after the metadata-aware translation schema migration.
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
             $lastId = 0;
             do {
                 $backfill = $pdo->prepare(
                     "SELECT id, public_id FROM content_items
-                     WHERE status = 'published' AND id > :last_id
+                     WHERE status IN ('draft', 'published') AND id > :last_id
                      ORDER BY id ASC LIMIT 200"
                 );
                 $backfill->execute(['last_id' => $lastId]);
