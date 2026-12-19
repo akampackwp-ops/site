@@ -74,7 +74,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     try{
         $action=$postedOperation;
-        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request','receive_analysis'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
+        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
@@ -168,9 +168,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $latestSnapshot=google_reports_collect_snapshot('manual');$package=google_reports_create_analysis_package($latestSnapshot,'manual');$notice='بسته داده برای ChatGPT در GitHub ثبت شد: '.$package['request_id'];
         }elseif($action==='retry_request'){
             $id=$_POST['request_id']??'';if(!is_string($id))throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');$result=google_reports_retry_analysis_package($id);$notice='بسته تحلیل دوباره در GitHub ثبت شد: '.$result['request_id'];
-        }elseif($action==='receive_analysis'){
-            $cfg=google_reports_config();if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
-            $result=google_reports_sync_deliveries();$notice='دریافت تحلیل انجام شد؛ '.count($result['imported']).' تحلیل جدید وارد شد.';
         }elseif($action==='save_schedule'){
             if(($_POST['enabled']??'')==='1'){$cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('برای فعال‌کردن زمان‌بندی، اتصال گوگل، دسترسی هر دو منبع آماری و اتصال مرکزی GitHub را کامل کنید.');}
             google_reports_schedule_save($_POST);$notice='تنظیمات تحلیل دوره‌ای ذخیره شد.';
