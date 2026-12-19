@@ -86,6 +86,7 @@ try{
     $assert($cancelOffset!==false&&str_contains($cancelSource,'$item[\'queue_type\']')&&str_contains($cancelSource,'str_ends_with($queueFile,$suffix)')&&str_contains($cancelSource,'is_link($articlePath)')&&str_contains($cancelSource,'file_exists($articlePath)&&!is_file($articlePath)')&&str_contains($cancelSource,'$hadPreviousSchedule')&&str_contains($cancelSource,'$rollbackError')&&strpos($cancelSource,'content_studio_json_write($path,$item)')<strpos($cancelSource,'content_studio_json_write($articlePath,$article)'),'queue cancellation validates queue type and rejects unsafe article paths before mutation');
     $retrySource=is_string($libSource)?substr($libSource,strpos($libSource,'function content_studio_queue_retry(')?:0):'';
     $assert(str_contains($retrySource,'($item[\'schedule_policy\']??\'\')!==\'daily_content\'')&&str_contains($retrySource,'$settings[\'enabled\']'),'manual retry preserves the fixed daily-content schedule even when optional social scheduling is disabled');
+    $assert(str_contains($retrySource,'!is_int($retryCount)||$retryCount<0')&&str_contains($websiteRetrySource,'!is_int($retryCount)||$retryCount<0'),'manual retry paths reject malformed or negative retry counters');
     $websiteRetryOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_website_retry('):false;
     $websiteRetryEnd=$websiteRetryOffset!==false?strpos($libSource,'function content_studio_queue_cancel(',$websiteRetryOffset):false;
     $websiteRetrySource=$websiteRetryOffset!==false&&$websiteRetryEnd!==false?substr($libSource,$websiteRetryOffset,$websiteRetryEnd-$websiteRetryOffset):'';
@@ -217,6 +218,11 @@ try{
     $invalidRetryFile='20261218-121212-abcdef12-011-social.json';
     content_studio_json_write(content_studio_storage_root().'/queue/'.$invalidRetryFile,['schema_version'=>1,'queue_type'=>'social','status'=>'partial_failed','all_channels'=>['telegram','telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
     $throws(static fn()=>content_studio_queue_retry($invalidRetryFile),'manual retry rejects duplicate channel history');
+    $invalidCounterFile='20261218-121212-abcdef12-012-social.json';
+    content_studio_json_write(content_studio_storage_root().'/queue/'.$invalidCounterFile,['schema_version'=>1,'queue_type'=>'social','schedule_policy'=>'daily_content','status'=>'failed','retry_count'=>'not-a-number','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
+    $throws(static fn()=>content_studio_queue_retry($invalidCounterFile),'manual retry rejects a non-integer retry counter');
+    $invalidCounterState=content_studio_json_read(content_studio_storage_root().'/queue/'.$invalidCounterFile);
+    $assert(($invalidCounterState['status']??'')==='failed'&&($invalidCounterState['retry_count']??null)==='not-a-number','invalid retry counter is rejected without mutating the queue');
     $invalidRetryState=content_studio_json_read(content_studio_storage_root().'/queue/'.$invalidRetryFile);
     $assert(($invalidRetryState['status']??'')==='partial_failed'&&!isset($invalidRetryState['retry_count']),'invalid retry history is rejected without mutating the queue');
     $next=content_studio_social_schedule_next_slot();
