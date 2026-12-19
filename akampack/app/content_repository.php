@@ -182,6 +182,9 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
             );
             $statement->execute(['name' => $name, 'slug' => $slug, 'description' => $description === '' ? null : $description, 'id' => $categoryId]);
         }
+        if (function_exists('cms_multilingual_queue_archive_rebuilds')) {
+            cms_multilingual_queue_archive_rebuilds($pdo);
+        }
         $pdo->commit();
         return $categoryId;
     } catch (Throwable $exception) {
@@ -213,6 +216,9 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
         $delete = $pdo->prepare('DELETE FROM content_categories WHERE id = :id');
         $delete->execute(['id' => $categoryId]);
         if ($delete->rowCount() !== 1) throw new InvalidArgumentException('Category was not found.');
+        if (function_exists('cms_multilingual_queue_archive_rebuilds')) {
+            cms_multilingual_queue_archive_rebuilds($pdo);
+        }
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
