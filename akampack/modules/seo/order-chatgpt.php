@@ -197,26 +197,18 @@ function cms_order_chatgpt_import_seo(): array
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 throw $exception;
             }
-            // Translation is released only after the SEO metadata has been committed.
+            // Requeue each item only after SEO metadata is committed. The central worker
+            // creates translation orders and owns retry/backoff if GitHub submission fails.
             try {
-                $translationAdapter = dirname(__DIR__) . '/multilingual/order-chatgpt.php';
-                if (is_file($translationAdapter) && !is_link($translationAdapter)) {
-                    require_once $translationAdapter;
-                    if (function_exists('cms_multilingual_create_auto_chatgpt_orders_for_content')) {
-                        foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
-                            $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
-                            if ($contentId !== '') {
-                                cms_multilingual_create_auto_chatgpt_orders_for_content(
-                                    $pdo,
-                                    $contentId,
-                                    max(1, (int) ($localOrder['actor_id'] ?? 1))
-                                );
-                            }
-                        }
+                require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+                foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
+                    $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
+                    if ($contentId !== '') {
+                        cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-delivery-' . (string) $orderId);
                     }
                 }
-            } catch (Throwable $translationError) {
-                error_log('Automatic translation order creation deferred after SEO import: ' . get_class($translationError));
+            } catch (Throwable $translationQueueError) {
+                error_log('Automatic translation event enqueue deferred after SEO import: ' . get_class($translationQueueError));
             }
             $remotePath = cms_order_chatgpt_remote_directory('seo', 'orders') . '/' . $orderId . '.json';
             try {
