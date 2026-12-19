@@ -8,15 +8,32 @@ const GOOGLE_REPORTS_VERSION = 1;
 const GOOGLE_REPORTS_MAX_JSON_BYTES = 12582912;
 const GOOGLE_REPORTS_GITHUB_API = 'https://api.github.com';
 
-function google_reports_root(): string {
+function google_reports_set_owner(int $userId): void {
+    if ($userId < 1) throw new InvalidArgumentException('شناسه مالک داده‌های گزارش معتبر نیست.');
+    $GLOBALS['google_reports_owner_id'] = $userId;
+}
+function google_reports_owner_id(): int {
+    $userId = (int)($GLOBALS['google_reports_owner_id'] ?? 0);
+    if ($userId < 1) throw new RuntimeException('مالک فضای خصوصی ماژول مشخص نشده است.');
+    return $userId;
+}
+function google_reports_base_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
     return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'google_reports';
 }
+function google_reports_root(): string {
+    return google_reports_base_root() . DIRECTORY_SEPARATOR . 'users' . DIRECTORY_SEPARATOR . google_reports_owner_id();
+}
 function google_reports_storage_bootstrap(): void {
-    $private=(string)CMS_PRIVATE_PATH;if(is_link($private)||!is_dir($private)||realpath($private)===false)throw new RuntimeException('مسیر فضای خصوصی CMS معتبر نیست.');
-    $privateReal=realpath($private);$documentRootRaw=(string)($_SERVER['DOCUMENT_ROOT']??'');$documentRoot=$documentRootRaw!==''?realpath($documentRootRaw):false;if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
-    $root = google_reports_root();
-    foreach ([dirname($root), $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue', $root.'/oauth'] as $dir) {
+    $private=(string)CMS_PRIVATE_PATH;
+    if(is_link($private)||!is_dir($private)||realpath($private)===false)throw new RuntimeException('مسیر فضای خصوصی CMS معتبر نیست.');
+    $privateReal=realpath($private);
+    $documentRootRaw=(string)($_SERVER['DOCUMENT_ROOT']??'');
+    $documentRoot=$documentRootRaw!==''?realpath($documentRootRaw):false;
+    if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
+    $base=google_reports_base_root();
+    $root=google_reports_root();
+    foreach ([$base,$base.'/users', $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue', $root.'/oauth'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
         if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
         $real=realpath($dir);
