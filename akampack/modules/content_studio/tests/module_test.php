@@ -32,7 +32,7 @@ try{
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON')===false&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'@rename($p,$quarantine)'),'malformed queue files are quarantined without blocking other queue items');
-    $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)'),'quarantined queue files receive restrictive permissions on non-Windows systems');
+    $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)')&&str_contains($libSource,'مجوز فایل قرنطینه امن نشد')&&str_contains($libSource,'clearstatcache(true,$quarantine)')&&str_contains($libSource,'مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست'),'quarantine permission failures or unverifiable modes stop queue processing safely');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
     $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items() as $stale)'):false;
