@@ -3,43 +3,35 @@ declare(strict_types=1);
 
 require_once __DIR__.'/lib.php';
 
-function google_reports_resolve(string $host): array {
-    $allowed=['oauth2.googleapis.com','www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com'];
-    $host=strtolower($host);
-    if(!in_array($host,$allowed,true))throw new RuntimeException('مقصد Google API مجاز نیست.');
-    $records=@dns_get_record($host,DNS_A|DNS_AAAA);$resolve=[];
-    foreach(is_array($records)?$records:[] as $record){
-        $ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;
-        $resolve[]=$host.':443:'.(str_contains($ip,':')?'['.$ip.']':$ip);
-    }
-    $resolve=array_values(array_unique($resolve));if(!$resolve)throw new RuntimeException('نشانی امن سرویس گوگل قابل تأیید نیست.');
-    return $resolve;
-}
 function google_reports_http(string $url,string $method='GET',?array $body=null,string $access=''): array {
     $parts=parse_url($url);
-    if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass']))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
-    $host=(string)($parts['host']??'');$resolve=google_reports_resolve($host);$raw='';$max=8*1024*1024;
+    $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com'];
+    $host=strtolower((string)($parts['host']??''));
+    if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
+    $raw='';$max=8*1024*1024;
     $headers=['Accept: application/json'];if($access!=='')$headers[]='Authorization: Bearer '.$access;
-    $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>$resolve,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
+    $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
     if($body!==null){$options[CURLOPT_POSTFIELDS]=json_encode($body,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);$headers[]='Content-Type: application/json';$options[CURLOPT_HTTPHEADER]=$headers;}
-    $ch=curl_init($url);curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$error=curl_error($ch);curl_close($ch);
+    $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست ارتباط با گوگل ناموفق بود.');
+    curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);
     $data=$ok===true?json_decode($raw,true):null;
     if($ok!==true||$status<200||$status>=300||!is_array($data)){
         $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
-        throw new RuntimeException($message!==''?'Google: '.$message:'ارتباط با گوگل ناموفق بود (HTTP '.$status.').');
+        $detail=$curlError!==''?'خطای cURL شماره '.$curlNo.': '.$curlError:($message!==''?'Google: '.$message:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+        throw new RuntimeException('ارتباط با سرویس گوگل ناموفق بود. '.$detail);
     }
     return $data;
 }
 function google_reports_token_request(array $fields): array {
     $c=google_reports_config();$client=(string)($c['oauth_client_id']??'');$secret=(string)($c['oauth_client_secret']??'');
     if($client===''||$secret==='')throw new RuntimeException('تنظیمات OAuth گوگل کامل نیست.');
-    $resolve=google_reports_resolve('oauth2.googleapis.com');$raw='';$max=1048576;
-    $ch=curl_init('https://oauth2.googleapis.com/token');
-    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>$resolve,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}]);
-    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);curl_close($ch);$data=$ok===true?json_decode($raw,true):null;
-    if($status!==200||!is_array($data)||empty($data['access_token'])){
+    $raw='';$max=1048576;$url='https://www.googleapis.com/oauth2/v4/token';
+    $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست دریافت مجوز گوگل ناموفق بود.');
+    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}]);
+    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);$data=$ok===true?json_decode($raw,true):null;
+    if($ok!==true||$status!==200||!is_array($data)||empty($data['access_token'])){
         $googleError=is_array($data)?(string)($data['error_description']??$data['error']??''):'';
-        $detail=$googleError!==''?'Google OAuth: '.$googleError:($curlError!==''?'خطای ارتباط امن با گوگل: '.$curlError:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+        $detail=$curlError!==''?'خطای ارتباط با گوگل (cURL '.$curlNo.'): '.$curlError:($googleError!==''?'Google OAuth: '.$googleError:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
         throw new RuntimeException('دریافت یا تمدید مجوز گوگل ناموفق بود. '.$detail);
     }
     return $data;
