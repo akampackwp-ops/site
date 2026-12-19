@@ -478,6 +478,12 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $throws(static fn () => cms_content_repository_list($pdo, 'article', 10, -1), 'negative offset rejected');
     $tests += 2;
 
+    $multilingualQueueShouldFail = true;
+    $throws(static fn () => cms_content_repository_delete($pdo, 7, $second['public_id'], 'page', $second['source_hash']),
+        'deletion is rejected when generated-output cleanup cannot be queued');
+    $multilingualQueueShouldFail = false;
+    $assert(cms_content_repository_find($pdo, $second['public_id']) !== null,
+        'failed cleanup queue rolls back SQL deletion and preserves the source JSON');
     $deletedSecond = cms_content_repository_delete($pdo, 7, $second['public_id'], 'page', $second['source_hash']);
     $assert(end($multilingualDeletedSourceQueueCalls) === $second['public_id'],
         'deleted-source output cleanup is queued before the source SQL row is removed');
