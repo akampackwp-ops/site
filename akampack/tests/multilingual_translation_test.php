@@ -25,6 +25,33 @@ $source = [
     ],
 ];
 
+$metadataSource = [
+    'title' => 'عنوان فارسی',
+    'slug' => 'persian-title',
+    'excerpt' => 'خلاصه فارسی',
+    'seo_title' => 'عنوان سئو',
+    'seo_description' => 'توضیحات سئو',
+    'seo_keyword' => 'کلیدواژه',
+];
+$metadataHash = cms_multilingual_source_metadata_hash($metadataSource);
+if (preg_match('/\\A[a-f0-9]{64}\\z/D', $metadataHash) !== 1) {
+    throw new RuntimeException('Source metadata fingerprint must be a SHA-256 digest.');
+}
+foreach (array_keys($metadataSource) as $metadataField) {
+    $changedMetadata = $metadataSource;
+    $changedMetadata[$metadataField] .= '-changed';
+    if (hash_equals($metadataHash, cms_multilingual_source_metadata_hash($changedMetadata))) {
+        throw new RuntimeException('Changing ' . $metadataField . ' must invalidate translated content and SEO.');
+    }
+}
+$emptyMetadata = $metadataSource;
+$emptyMetadata['seo_keyword'] = null;
+$emptyMetadataHash = cms_multilingual_source_metadata_hash($emptyMetadata);
+$emptyMetadata['seo_keyword'] = '';
+if (!hash_equals($emptyMetadataHash, cms_multilingual_source_metadata_hash($emptyMetadata))) {
+    throw new RuntimeException('Null and empty source metadata must have the same normalized fingerprint.');
+}
+
 $segments = cms_multilingual_collect_segments($source);
 if (count($segments) !== 6) {
     throw new RuntimeException('Expected six user-facing translation segments.');
