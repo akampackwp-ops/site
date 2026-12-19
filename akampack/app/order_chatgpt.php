@@ -439,7 +439,9 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
         throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
     }
     $base = cms_order_chatgpt_private_root() . '/orders';
-    $modules = $module !== null ? [$module] : (glob($base . '/*', GLOB_ONLYDIR) ?: []);
+    // A module-specific lookup must scan its actual private directory, not the
+    // bare module slug relative to the current working directory.
+    $modules = $module !== null ? [$base . DIRECTORY_SEPARATOR . $module] : (glob($base . '/*', GLOB_ONLYDIR) ?: []);
     $items = [];
     foreach ($modules as $directory) {
         $moduleName = $module ?? basename($directory);
