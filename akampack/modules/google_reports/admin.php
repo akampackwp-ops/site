@@ -91,6 +91,40 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             http_response_code(200);
             echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url='.$safeStartUrl.'"><title>ادامه اتصال گوگل</title></head><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال آماده‌سازی اتصال گوگل…</h2><p><a href="'.$safeStartUrl.'">اگر انتقال خودکار انجام نشد، برای ادامه اتصال گوگل اینجا کلیک کنید.</a></p></body></html>';
             exit;
+        }elseif($action==='refresh_gsc_site'){
+            $stored=google_reports_config();
+            $enteredUrl=trim((string)($stored['site_url']??''));
+            if($enteredUrl==='')throw new RuntimeException('ابتدا آدرس سایت را ذخیره کنید.');
+            $access=google_reports_access_token();
+            $sitesResponse=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
+            $propertyType=(string)($stored['gsc_property_type']??'url-prefix');
+            if($propertyType==='domain') {
+                $host=strtolower(trim(preg_replace('~^https?://~i','',$enteredUrl)??$enteredUrl,'/'));
+                $target='sc-domain:'.preg_replace('/^www\\./i','',$host);
+            } else {
+                $target=$enteredUrl;
+            }
+            $matched='';
+            foreach(($sitesResponse['siteEntry']??[]) as $entry) {
+                if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))continue;
+                $candidate=(string)($entry['siteUrl']??'');
+                if($candidate===$target){$matched=$candidate;break;}
+            }
+            $path=google_reports_config_path();
+            $configData=google_reports_json_read($path,['schema'=>1]);
+            if($matched==='') {
+                unset($configData['selected_gsc_site']);
+                $configData['gsc_discovery_status']='error';
+                $configData['gsc_sites_error']='این حساب گوگل برای Property واردشده دسترسی مالک یا کاربر کامل ندارد؛ آدرس و نوع مالکیت را بررسی کنید.';
+                google_reports_json_write($path,$configData);
+                throw new RuntimeException($configData['gsc_sites_error']);
+            }
+            $configData['selected_gsc_site']=$matched;
+            $configData['gsc_discovery_status']='ok';
+            $configData['gsc_sites_checked_at']=gmdate(DATE_ATOM);
+            unset($configData['gsc_sites_error']);
+            google_reports_json_write($path,$configData);
+            $notice='دسترسی Search Console تأیید شد و Property همین سایت انتخاب شد.';
         }elseif($action==='refresh_ga4_properties'){
             $properties=google_reports_discover_ga4_properties();
             if(!$properties)throw new RuntimeException('این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.');
@@ -233,6 +267,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="gr-actions">
 <?php if(!empty($c['property_discovery_error'])||!empty($c['ga4_properties_error'])):?><p class="gr-error-inline"><?=cms_escape((string)($c['ga4_properties_error']??$c['property_discovery_error']))?></p><?php endif;?><?php if(!empty($c['gsc_sites_error'])):?><p class="gr-error-inline"><?=cms_escape((string)$c['gsc_sites_error'])?></p><?php endif;?>
 <?php if($connected):?>
+<form method="post" class="gr-form gr-property-refresh"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="refresh_gsc_site"><div class="gr-actions"><button type="submit">بررسی و دریافت Property سرچ کنسول</button><?php if(!empty($c['gsc_sites_checked_at'])):?><small class="gr-muted">آخرین بررسی: <?=cms_escape(cms_content_admin_tehran_datetime($c['gsc_sites_checked_at']))?></small><?php endif;?></div></form>
 <form method="post" class="gr-form gr-property-refresh"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="refresh_ga4_properties"><div class="gr-actions"><button type="submit">دریافت شناسه‌های آنالیتیکس</button><?php if(!empty($c['properties_checked_at'])):?><small class="gr-muted">آخرین به‌روزرسانی: <?=cms_escape(cms_content_admin_tehran_datetime($c['properties_checked_at']))?></small><?php endif;?></div></form>
 <?php endif;?>
 <?php if($connected&&!empty($c['ga4_properties'])&&is_array($c['ga4_properties'])):?>
