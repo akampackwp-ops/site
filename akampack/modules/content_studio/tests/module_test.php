@@ -25,6 +25,11 @@ try{
     $assert(is_string($adminSource)&&str_contains($adminSource,'تلاش مجدد شبکه‌های ناموفق')&&str_contains($adminSource,"\$queueStatus==='needs_review'")&&str_contains($adminSource,"\$queueStatus,['failed','partial_failed']"),'social queue exposes retries only for definite failures and warns on uncertain delivery');
     $retrySource=is_string($libSource)?substr($libSource,strpos($libSource,'function content_studio_queue_retry(')?:0):'';
     $assert(str_contains($retrySource,'($item[\'schedule_policy\']??\'\')!==\'daily_content\'')&&str_contains($retrySource,'$settings[\'enabled\']'),'manual retry preserves the fixed daily-content schedule even when optional social scheduling is disabled');
+    $websiteRetryOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_website_retry('):false;
+    $websiteRetryEnd=$websiteRetryOffset!==false?strpos($libSource,'function content_studio_queue_cancel(',$websiteRetryOffset):false;
+    $websiteRetrySource=$websiteRetryOffset!==false&&$websiteRetryEnd!==false?substr($libSource,$websiteRetryOffset,$websiteRetryEnd-$websiteRetryOffset):'';
+    $assert($websiteRetryOffset!==false&&str_contains($websiteRetrySource,'cms_content_repository_find')&&str_contains($websiteRetrySource,'hash_equals($sourceHash')&&str_contains($websiteRetrySource,"=== 'published'")&&str_contains($websiteRetrySource,"!== 'draft'")&&str_contains($websiteRetrySource,'$retryCount>=3'),'website queue recovery reconciles an already-published CMS item and only requeues the exact unchanged draft');
+    $assert(is_string($adminSource)&&str_contains($adminSource,"\$action==='retry_website_queue'")&&str_contains($adminSource,'بررسی و بازیابی انتشار'),'website queue recovery is exposed in the admin UI');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
     $assert(is_string($libSource)&&$completeOffset!==false
