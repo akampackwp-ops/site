@@ -98,8 +98,12 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
         require_once $multilingualAdapter;
     }
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
-    if (($moduleState['multilingual']['status'] ?? '') === 'active'
-        && function_exists('cms_multilingual_create_auto_shared_chatgpt_orders')) {
+    $multilingualManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
+    $multilingualReady = ($moduleState['multilingual']['status'] ?? '') === 'active'
+        && is_string($moduleState['multilingual']['version'] ?? null)
+        && is_string($multilingualManifest['version'] ?? null)
+        && hash_equals((string) $multilingualManifest['version'], (string) $moduleState['multilingual']['version']);
+    if ($multilingualReady && function_exists('cms_multilingual_create_auto_shared_chatgpt_orders')) {
         try {
             $actorQuery = $pdo->query("SELECT author_id FROM content_items WHERE status = 'published' ORDER BY id LIMIT 1");
             $sharedActorId = max(0, (int) $actorQuery->fetchColumn());
@@ -160,9 +164,14 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                     $event['order_id'] = (string) ($result['order_id'] ?? '');
                 } else {
                     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
-                    if (($moduleState['multilingual']['status'] ?? '') !== 'active') {
+                    $multilingualManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
+                    $multilingualReady = ($moduleState['multilingual']['status'] ?? '') === 'active'
+                        && is_string($moduleState['multilingual']['version'] ?? null)
+                        && is_string($multilingualManifest['version'] ?? null)
+                        && hash_equals((string) $multilingualManifest['version'], (string) $moduleState['multilingual']['version']);
+                    if (!$multilingualReady) {
                         $event['status'] = 'waiting';
-                        $event['result'] = 'multilingual-module-inactive';
+                        $event['result'] = 'multilingual-module-update-required-or-inactive';
                         $event['updated_at'] = gmdate(DATE_ATOM);
                         cms_order_chatgpt_json_write($path, $event);
                         $waiting++;
