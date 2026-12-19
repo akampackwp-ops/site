@@ -2041,6 +2041,9 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
     cms_multilingual_write_html($directory, 'index.html', $document);
+    // The /blog dispatcher serves the dedicated articles archive, not the home index.
+    $archiveDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR', 'articles']);
+    cms_multilingual_write_html($archiveDirectory, 'index.html', $document);
     $aggregateHash = hash('sha256', implode('|', array_column($rows, 'source_hash')));
     cms_multilingual_store_source_output(
         $pdo,
