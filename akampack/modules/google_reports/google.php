@@ -727,7 +727,7 @@ function google_reports_collect_snapshot(string $trigger='manual'): array {
     $start=$end->modify('-'.($reportDays-1).' days');
     $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>$reportDays,'timezone'=>'Asia/Tehran'];
     $errors=[];
-    try{$ga4=google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access);}
+    try{$ga4=google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access,$site);}
     catch(Throwable $error){$errors[]='GA4: '.$error->getMessage();}
     try{$gsc=google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access);}
     catch(Throwable $error){$errors[]='Search Console: '.$error->getMessage();}
