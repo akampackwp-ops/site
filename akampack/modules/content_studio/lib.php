@@ -636,6 +636,7 @@ function content_studio_queue_items():array {
             if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$name)!==1)continue;
             $quarantine=$p.'.invalid-'.bin2hex(random_bytes(6));
             if(!@rename($p,$quarantine))throw new RuntimeException('فایل صف خراب است و انتقال آن به قرنطینه ناموفق بود: '.$name,0,$error);
+            if(PHP_OS_FAMILY!=='Windows'&&!@chmod($quarantine,0600))error_log('Content Studio could not restrict quarantined queue file permissions: '.$name);
             error_log('Content Studio quarantined malformed queue file: '.$name);
         }
     }
