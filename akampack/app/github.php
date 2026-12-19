@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Core-owned GitHub connection shared by all installed modules.
  * Credentials are encrypted in private storage; modules only provide a
- * repository, branch and a namespace-scoped .kaveh content path.
+ * repository, branch and a validated Kaveh workspace path.
  */
 
 function cms_github_storage_directory(): string
@@ -355,7 +355,7 @@ function cms_github_connection_test(): array
 {
     $token = cms_github_token();
     if ($token === '') {
-        throw new RuntimeException('ابتدا اتصال GitHub را در بخش اتصالات ذخیره کنید.');
+        throw new RuntimeException('ابتدا اتصال GitHub را در صفحه گیت‌هاب برقرار کنید.');
     }
     $account = cms_github_connection_test_token($token);
     $config = cms_github_config_read();
@@ -410,7 +410,7 @@ function cms_github_repository_settings_save(string $repository, string $branch,
     if (preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $repository) !== 1
         || array_intersect(explode('/', $repository), ['.', '..'])
         || $branch === '' || strlen($branch) > 120
-        || preg_match('/[\\x00-\\x20~^:?*\\\\\\\\]/', $branch)) {
+        || preg_match('/[\\x00-\\x20~^:?*\\\\]/', $branch)) {
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
     $token = cms_github_token();
@@ -469,7 +469,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
     }
     $token = cms_github_token();
     if ($token === '') {
-        throw new RuntimeException('ابتدا اتصال مرکزی GitHub را در بخش اتصالات ذخیره کنید.');
+        throw new RuntimeException('ابتدا اتصال مرکزی GitHub را در صفحه گیت‌هاب ذخیره کنید.');
     }
     $url = 'https://api.github.com/repos/' . $repository . '/contents/'
         . implode('/', array_map('rawurlencode', explode('/', $path)));
