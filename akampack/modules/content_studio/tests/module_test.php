@@ -36,8 +36,8 @@ $assert(str_contains($publisherSource,'new CURLFile($preparedPath,$prepared[\'mi
 $invalidImagePath=$root.DIRECTORY_SEPARATOR.'invalid-social-image.bin';
 file_put_contents($invalidImagePath,str_repeat('not-an-image-',20));
 $throws(static fn()=>content_studio_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',["X-Test: safe\\r\\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],"bad\\r\\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
+$throws(static fn()=>content_studio_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
+$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
 $throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
 
 @unlink($invalidImagePath);
