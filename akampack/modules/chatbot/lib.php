@@ -38,6 +38,9 @@ function chatbot_tables_install(): void {
         active TINYINT(1) NOT NULL DEFAULT 1, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         KEY idx_chatbot_code_active (active, access_level)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS mod_chatbot_rate_limits (
+        ip_hash CHAR(64) NOT NULL PRIMARY KEY, window_started_at DATETIME NOT NULL, attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function chatbot_config_path(): string { return chatbot_root() . DIRECTORY_SEPARATOR . 'settings.json'; }
 function chatbot_config(): array {
@@ -136,7 +139,7 @@ function chatbot_handle_question(array $data): array {
     $access = chatbot_detect_access_code($question);
     if ($access !== null) { $salutation = $access['gender'] === 'M' ? 'آقای ' : ($access['gender'] === 'F' ? 'خانم ' : ''); return ['reply' => 'سلام ' . $salutation . $access['full_name'] . " 👋\nدر خدمتم.", 'session_id' => $sessionId]; }
     $context = chatbot_access_context(); $context['name'] = $name !== '' ? $name : $context['name']; $context['phone'] = $phone;
-    $hash = hash('sha256', mb_strtolower(trim($question)) . '|' . $context['level']);
+    $hash = hash('sha256', mb_strtolower(trim($question)) . '|' . $context['level'] . '|' . $context['code_hash'] . '|' . mb_strtolower((string)$context['name']));
     if (!empty($config['cache_enabled'])) {
         $stmt = chatbot_db()->prepare('SELECT answer FROM mod_chatbot_cache WHERE question_hash = :hash LIMIT 1'); $stmt->execute(['hash' => $hash]); $cached = $stmt->fetchColumn();
         if (is_string($cached) && $cached !== '') { chatbot_log($sessionId, $context, $question, $cached); return ['reply' => $cached, 'session_id' => $sessionId]; }
@@ -149,7 +152,10 @@ function chatbot_handle_question(array $data): array {
     $model = (string)($openai['model'] ?? ''); if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل API مرکزی معتبر نیست.');
     $response = cms_openai_http(cms_openai_api_key(), ['model' => $model, 'store' => false, 'input' => $input, 'max_output_tokens' => 900]);
     $answer = cms_openai_response_text($response); $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
-    try { cms_openai_usage_log(['module' => 'chatbot', 'order_id' => $sessionId, 'model' => $model, 'input_tokens' => max(0, (int)($usage['input_tokens'] ?? 0)), 'output_tokens' => max(0, (int)($usage['output_tokens'] ?? 0)), 'estimated_usd' => 0.0, 'response_id' => (string)($response['id'] ?? '')]); }
+    $inputTokens = max(0, (int)($usage['input_tokens'] ?? 0)); $outputTokens = max(0, (int)($usage['output_tokens'] ?? 0));
+    $rates = ['gpt-6-luna' => [0.10, 0.50], 'gpt-5.4-mini' => [0.75, 4.50]];
+    $estimated = isset($rates[$model]) ? (($inputTokens * $rates[$model][0]) + ($outputTokens * $rates[$model][1])) / 1000000 : 0.0;
+    try { cms_openai_usage_log(['module' => 'chatbot', 'order_id' => $sessionId, 'model' => $model, 'input_tokens' => $inputTokens, 'output_tokens' => $outputTokens, 'estimated_usd' => round($estimated, 8), 'response_id' => (string)($response['id'] ?? '')]); }
     catch (Throwable $e) { error_log('Chatbot API usage record failed: ' . get_class($e)); }
     if ($answer === 'NOT_FOUND' || $answer === '') {
         $answer = match ($language) { 'fa' => 'این سؤال نیاز به بررسی دارد، اپراتور با شما در تماس خواهد بود.', 'ru' => 'Этот вопрос требует проверки, оператор свяжется с вами.', default => 'This question needs review. An operator will contact you.' };
