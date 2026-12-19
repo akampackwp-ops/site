@@ -11,12 +11,17 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $validSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T11:00:00+03:30');
+    $assert($validSchedule->getTimezone()->getName()==='Asia/Tehran'&&$validSchedule->format('H:i:s')==='11:00:00','daily publication time is exactly 11 AM Tehran');
+    $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T10:59:00+03:30'),'daily schedule rejects any time other than 11 AM Tehran');
+    $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T11:00:00'),'daily schedule rejects timestamps without an explicit timezone');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
     $assert(is_string($libSource)&&$completeOffset!==false
         &&substr_count($completeSource,"if(!empty(\$article['feedback']['archived']))")>=2
         &&str_contains($completeSource,'content_studio_article_is_deleted($file)')
+        &&str_contains($completeSource,'content_studio_daily_schedule_local_datetime($schedule)')
         &&str_contains($completeSource,'foreach([$websitePath,$socialPath] as $queuePath)')
         &&str_contains($completeSource,'is_link($queuePath)')
         &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review']")
