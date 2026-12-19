@@ -9,6 +9,7 @@ $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Content Studio test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
 $workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
+$adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php');
 $librarySource=(string)file_get_contents(dirname(__DIR__).'/lib.php');
 $assert(str_contains($librarySource,'!is_string($contentType)||$contentType!==\'article\'')&&str_contains($librarySource,'!is_string($articleDraft[\'content_type\']??null)||$articleDraft[\'content_type\']!==\'article\''),'website retry requires explicit article content type in both queue and source article');
 
@@ -19,6 +20,7 @@ $assert(str_contains($workerSource,'$attemptCount=$item[\'attempts\']??0;')&&str
 $assert(str_contains($workerSource,'$articleFile=$item[\'article_file\']??null;')&&str_contains($workerSource,'content_studio_article_is_deleted($articleFile)')&&str_contains($workerSource,'is_link($articlePath)||!is_file($articlePath)'), 'worker validates the source article reference and file before processing a queue item');
 $assert(str_contains($workerSource,'$sourceArticle=content_studio_json_read($articlePath);')&&str_contains($workerSource,'!empty($sourceArticle[\'feedback\'][\'archived\'])')&&str_contains($workerSource,'hash_equals($queueSourceHash,$sourceHash)')&&str_contains($workerSource,'$sourceDraft[\'content_type\']!==\'article\''),'worker rejects archived source articles and mismatched draft identity before queue processing');
 $assert(str_contains($workerSource,'function content_studio_worker_update_article(string $file,string $stateKey,array $result):bool')&&str_contains($workerSource,'return false;')&&str_contains($workerSource,'ثبت نتیجه در فایل مقاله ناموفق بود')&&str_contains($workerSource,'همگام‌سازی فایل مقاله ناموفق بود'),'worker surfaces article-state persistence failures as needs_review instead of silently reporting a completed queue');
+$assert(substr_count($adminSource,"is_int($queued['retry_count']??0)&&($queued['retry_count']??0)>=0&&($queued['retry_count']??0)<3")===2,'admin only displays retry actions for a valid nonnegative integer retry counter below the retry cap');
 $assert(str_contains($workerSource,'!is_string($publicId)||!cms_media_public_id_is_valid($publicId)')&&str_contains($workerSource,'!is_string($media[\'stored_name\']??null)')&&str_contains($workerSource,'is_link($imagePath)||!is_file($imagePath)||!is_readable($imagePath)'), 'social worker validates image id, stored media filename, and resolved file before provider delivery');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
