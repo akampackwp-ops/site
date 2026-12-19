@@ -20,7 +20,13 @@
     "editorial_policy",
     "social_platforms",
     "social_policy",
-    "content_inventory_file"
+    "content_inventory_file",
+    "order_system",
+    "queue_status",
+    "task",
+    "order_path",
+    "status_path",
+    "expected_delivery_path"
   ],
   "properties": {
     "schema_version": {
@@ -30,7 +36,8 @@
       "const": "content_studio"
     },
     "order_id": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
     },
     "status": {
       "enum": [
@@ -62,7 +69,7 @@
       }
     },
     "duplicate_index_file": {
-      "type": "string"
+      "const": "akampack/order-chatgpt/content_studio/shared/topic-index.json"
     },
     "duplicate_policy": {
       "type": "object"
@@ -74,13 +81,14 @@
       "type": "string"
     },
     "delivery_file": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
     },
     "contract": {
       "const": "content-studio-delivery-v1"
     },
     "feedback_index_file": {
-      "type": "string"
+      "const": "akampack/order-chatgpt/content_studio/shared/feedback-index.json"
     },
     "editorial_policy": {
       "type": "object"
@@ -108,8 +116,47 @@
       }
     },
     "content_inventory_file": {
+      "const": "akampack/order-chatgpt/content_studio/shared/content-index.json"
+    },
+    "order_system": {
+      "const": "kaveh-order-chatgpt"
+    },
+    "queue_status": {
+      "enum": [
+        "pending",
+        "processing",
+        "needs_revision",
+        "failed",
+        "completed"
+      ]
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "title",
+        "instructions"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "order_path": {
       "type": "string",
-      "const": ".kaveh/orders/content-studio-content-index.json"
+      "pattern": "^akampack/order-chatgpt/content_studio/orders/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "status_path": {
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/content_studio/status/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "expected_delivery_path": {
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
     }
   }
 }
