@@ -5,7 +5,7 @@
 ## نقطه شروع
 1. [معماری و وضعیت CMS](./website-development/php-managed-website/README.md)
 2. [تصمیم‌های جاری](./website-development/php-managed-website/DECISIONS.md)
-3. [کارهای واقعاً باقی‌مانده](./website-development/php-managed-website/REMAINING_WORK.md)
+3. [کارهای واقعاً باقی‌مانده](../Remaining%20work.md)
 4. [نقشه راه سطح‌بالا](./website-development/php-managed-website/ROADMAP.md)
 5. [نمایه مستندات](./DOCUMENT_INDEX.md)
 
