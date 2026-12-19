@@ -169,15 +169,57 @@ function content_studio_social_send_instagram(string $apiKey,string $accountId,s
         if(is_array($tempIdentity)&&is_array($current)&&($current['dev']??null)===($tempIdentity['dev']??null)&&($current['ino']??null)===($tempIdentity['ino']??null)&&(($current['mode']??0)&0170000)===0100000)@unlink($temp);
     }
 }
+function content_studio_social_prepare_upload_image(string $imagePath):array {
+    if(is_link($imagePath)||!is_file($imagePath)||!is_readable($imagePath))throw new RuntimeException('فایل تصویر شبکه اجتماعی معتبر نیست.');
+    $source=@fopen($imagePath,'rb');
+    if(!$source)throw new RuntimeException('فایل تصویر شبکه اجتماعی قابل خواندن نیست.');
+    try{
+        $before=@fstat($source);$pathBefore=@lstat($imagePath);
+        if(!is_array($before)||!is_array($pathBefore)||(($before['mode']??0)&0170000)!==0100000||(($pathBefore['mode']??0)&0170000)!==0100000||($before['dev']??null)!==($pathBefore['dev']??null)||($before['ino']??null)!==($pathBefore['ino']??null)||!is_int($before['size']??null)||$before['size']<100||$before['size']>20971520)throw new RuntimeException('اندازه یا هویت فایل تصویر شبکه اجتماعی معتبر نیست.');
+        $bytes=@stream_get_contents($source,20971521);$after=@fstat($source);$pathAfter=@lstat($imagePath);
+        if(!is_string($bytes)||strlen($bytes)!==$before['size']||strlen($bytes)>20971520||!is_array($after)||!is_array($pathAfter)||($after['dev']??null)!==($before['dev']??null)||($after['ino']??null)!==($before['ino']??null)||($pathAfter['dev']??null)!==($before['dev']??null)||($pathAfter['ino']??null)!==($before['ino']??null)||($after['size']??null)!==($before['size']??null))throw new RuntimeException('فایل تصویر شبکه اجتماعی هنگام خواندن تغییر کرده است.');
+    }finally{fclose($source);}
+    $mime=(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+    $extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
+    if(!is_string($mime)||!isset($extensions[$mime]))throw new RuntimeException('فرمت واقعی تصویر شبکه اجتماعی پشتیبانی نمی‌شود.');
+    $dimensions=@getimagesizefromstring($bytes);
+    if(!is_array($dimensions)||($dimensions['mime']??null)!==$mime||!is_int($dimensions[0]??null)||!is_int($dimensions[1]??null)||$dimensions[0]<1||$dimensions[1]<1||$dimensions[0]*$dimensions[1]>12000000)throw new RuntimeException('محتوا یا ابعاد تصویر شبکه اجتماعی معتبر نیست.');
+    $temp=tempnam(sys_get_temp_dir(),'cs-social-');
+    if(!is_string($temp))throw new RuntimeException('فایل موقت تصویر شبکه اجتماعی ساخته نشد.');
+    $created=@lstat($temp);
+    if(!is_array($created)||(($created['mode']??0)&0170000)!==0100000){throw new RuntimeException('هویت فایل موقت تصویر شبکه اجتماعی معتبر نیست.');}
+    $handle=@fopen($temp,'r+b');
+    if(!$handle){
+        $current=@lstat($temp);
+        if(is_array($current)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);
+        throw new RuntimeException('فایل موقت تصویر شبکه اجتماعی قابل ایمن‌سازی نیست.');
+    }
+    try{
+        $opened=@fstat($handle);$openedPath=@lstat($temp);
+        if(!is_array($opened)||!is_array($openedPath)||($opened['dev']??null)!==($created['dev']??null)||($opened['ino']??null)!==($created['ino']??null)||($openedPath['dev']??null)!==($created['dev']??null)||($openedPath['ino']??null)!==($created['ino']??null)||!@chmod($temp,0600))throw new RuntimeException('هویت فایل موقت تصویر شبکه اجتماعی قابل تأیید نیست.');
+        clearstatcache(true,$temp);$secured=@fstat($handle);$securedPath=@lstat($temp);
+        if(!is_array($secured)||!is_array($securedPath)||($secured['dev']??null)!==($created['dev']??null)||($secured['ino']??null)!==($created['ino']??null)||($securedPath['dev']??null)!==($created['dev']??null)||($securedPath['ino']??null)!==($created['ino']??null)||(($secured['mode']??0)&0777)!==0600||(($securedPath['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز فایل موقت تصویر شبکه اجتماعی قابل تأیید نیست.');
+        $written=0;$length=strlen($bytes);
+        while($written<$length){$count=@fwrite($handle,substr($bytes,$written));if(!is_int($count)||$count<1)throw new RuntimeException('نوشتن تصویر موقت شبکه اجتماعی کامل نشد.');$written+=$count;}
+        if(!@fflush($handle))throw new RuntimeException('ثبت تصویر موقت شبکه اجتماعی ناموفق بود.');
+        $final=@fstat($handle);$finalPath=@lstat($temp);
+        if(!is_array($final)||!is_array($finalPath)||($final['dev']??null)!==($created['dev']??null)||($final['ino']??null)!==($created['ino']??null)||($finalPath['dev']??null)!==($created['dev']??null)||($finalPath['ino']??null)!==($created['ino']??null)||($final['size']??null)!==$length||(($final['mode']??0)&0777)!==0600||(($finalPath['mode']??0)&0777)!==0600)throw new RuntimeException('فایل موقت تصویر شبکه اجتماعی پس از نوشتن معتبر نیست.');
+    }catch(Throwable $error){
+        fclose($handle);$current=@lstat($temp);
+        if(is_array($current)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);
+        throw$error;
+    }
+    fclose($handle);
+    return['path'=>$temp,'mime'=>$mime,'extension'=>$extensions[$mime],'identity'=>['dev'=>$created['dev']??null,'ino'=>$created['ino']??null]];
+}
 function content_studio_social_send_platform(string $platform,array $connection,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
     $secret=is_array($connection['secret']??null)?content_studio_social_decrypt($connection['secret']):'';
     $target=trim((string)($connection['target']??''));
     if(empty($connection['enabled'])||$secret===''||$target==='')throw new RuntimeException('اتصال این شبکه فعال یا کامل نیست.');
     if($platform==='instagram')return content_studio_social_send_instagram($secret,$target,$imagePath,$caption,$altText,$idempotencyKey);
-    if(!is_file($imagePath)||is_link($imagePath))throw new RuntimeException('فایل تصویر شبکه اجتماعی معتبر نیست.');
-    $mime=(new finfo(FILEINFO_MIME_TYPE))->file($imagePath);
-    if(!in_array($mime,['image/jpeg','image/png','image/webp'],true))throw new RuntimeException('فرمت تصویر شبکه اجتماعی پشتیبانی نمی‌شود.');
-    $file=new CURLFile($imagePath,$mime,'article.'.(['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$mime]));
+    $prepared=content_studio_social_prepare_upload_image($imagePath);$preparedPath=$prepared['path'];$preparedIdentity=$prepared['identity'];
+    try{
+        $file=new CURLFile($preparedPath,$prepared['mime'],'article.'.$prepared['extension']);
     if($platform==='telegram'||$platform==='bale'){
         $base=$platform==='telegram'?'https://api.telegram.org/bot':'https://tapi.bale.ai/bot';
         $response=content_studio_social_http($base.rawurlencode($secret).'/sendPhoto',[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['chat_id'=>$target,'caption'=>$caption,'photo'=>$file]],60);
@@ -204,6 +246,10 @@ function content_studio_social_send_platform(string $platform,array $connection,
         return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)($send['data']['message_id']??'')];
     }
     throw new InvalidArgumentException('شبکه اجتماعی پشتیبانی نمی‌شود.');
+    }finally{
+        $current=@lstat($preparedPath);
+        if(is_array($current)&&($current['dev']??null)===($preparedIdentity['dev']??null)&&($current['ino']??null)===($preparedIdentity['ino']??null)&&(($current['mode']??0)&0170000)===0100000)@unlink($preparedPath);
+    }
 }
 
 function content_studio_social_test_connection(string $platform):array {
