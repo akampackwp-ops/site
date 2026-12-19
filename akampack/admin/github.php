@@ -20,6 +20,7 @@ $actor = cms_require_permission('settings.manage');
 $notice = '';
 $error = '';
 $repositorySettings = cms_github_repository_settings();
+$githubConfig = cms_github_config_read();
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('github_admin_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -35,9 +36,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $ai = cms_openai_config_read();
                 if (empty($ai['enabled']) || empty($ai['tested_at']) || cms_openai_api_key() === '') throw new InvalidArgumentException('برای فعال‌کردن حالت خودکار، ابتدا کلید OpenAI را در تنظیمات اصلی ذخیره، فعال و آزمایش کن.');
             }
-            $config = cms_github_config_read();
-            $config['order_execution_mode'] = $mode;
-            cms_github_config_write($config);
+            $githubConfig['order_execution_mode'] = $mode;
+            cms_github_config_write($githubConfig);
             $notice = $mode === 'openai' ? 'اجرای خودکار OpenAI فعال شد؛ GitHub و آرشیو سفارش‌ها همچنان فعال می‌مانند.' : 'حالت دستی فعال شد؛ سفارش‌ها برای انجام توسط ChatGPT در GitHub قرار می‌گیرند.';
             cms_security_audit_log('order_execution_mode_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'save_github') {
@@ -239,7 +239,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <section class="github-card github-card-wide">
 <h2>روش انجام سفارش‌ها</h2>
 <p class="hint">این انتخاب فقط روش انجام سفارش را تعیین می‌کند؛ ثبت سفارش، نگهداری تاریخچه، دریافت خروجی و همگام‌سازی همچنان از GitHub انجام می‌شود.</p>
-<?php $executionMode = (string)($repositorySettings['order_execution_mode'] ?? 'manual'); ?>
+<?php $executionMode = (string)($githubConfig['order_execution_mode'] ?? 'manual'); ?>
 <form method="post" class="github-fields">
 <input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>">
 <input type="hidden" name="action" value="save_execution_mode">
