@@ -165,7 +165,9 @@ function content_studio_worker_process(int $limit=10):array {
                 }catch(Throwable $publishError){
                     $result['error']=(function_exists('mb_substr')?mb_substr($publishError->getMessage(),0,700,'UTF-8'):substr($publishError->getMessage(),0,700));
                     $result['completed_at']=gmdate(DATE_ATOM);$item['status']='failed';$item['last_error']=$result['error'];$item['completed_at']=$result['completed_at'];
-                    content_studio_worker_update_article((string)($item['article_file']??''),'website_publish',$result);
+                    if(!content_studio_worker_update_article((string)($item['article_file']??''),'website_publish',$result)){
+                        $item['status']='needs_review';$item['last_error']='انتشار وب‌سایت با خطا متوقف شد و ثبت نتیجه خطا در فایل مقاله نیز ناموفق بود؛ وضعیت نهایی CMS باید دستی بررسی شود.';$item['review_required_at']=gmdate(DATE_ATOM);
+                    }
                 }
             }else{
                 try{
