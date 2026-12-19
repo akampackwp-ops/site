@@ -119,7 +119,18 @@ function content_studio_worker_process(int $limit=10):array {
                     if($validChannels&&!is_array($priorResults))$validChannels=false;
                     if($validChannels){
                         foreach($priorResults as $priorChannel=>$priorResult){
-                            if(!is_string($priorChannel)||!in_array($priorChannel,$allChannels,true)||!is_array($priorResult)||!is_bool($priorResult['ok']??null)){$validChannels=false;break;}
+                            if(!is_string($priorChannel)||!in_array($priorChannel,$allChannels,true)||!is_array($priorResult)||!is_bool($priorResult['ok']??null)||(!empty($priorResult['uncertain']))){$validChannels=false;break;}
+                        }
+                    }
+                    $isManualRetry=(int)($item['retry_count']??0)>0||array_key_exists('previous_results',$item);
+                    if($validChannels&&$isManualRetry){
+                        foreach($allChannels as $allChannel){
+                            if(!isset($priorResults[$allChannel])||!is_array($priorResults[$allChannel])||!is_bool($priorResults[$allChannel]['ok']??null)||!empty($priorResults[$allChannel]['uncertain'])){$validChannels=false;break;}
+                        }
+                        $expectedRetry=[];
+                        if($validChannels){
+                            foreach($allChannels as $allChannel)if(empty($priorResults[$allChannel]['ok']))$expectedRetry[]=$allChannel;
+                            if($expectedRetry!==$channels)$validChannels=false;
                         }
                     }
                     if(!$validChannels){
