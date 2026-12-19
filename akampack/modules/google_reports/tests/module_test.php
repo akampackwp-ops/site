@@ -12,11 +12,18 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {
-    google_reports_set_owner(101);
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
-    $assert(google_reports_remote_order_directory()==='.kaveh/orders/google_reports/users/101','remote orders are partitioned by CMS user');
-    $assert(google_reports_remote_delivery_directory()==='.kaveh/deliveries/google_reports/users/101','remote deliveries are partitioned by CMS user');
+    $assert($firstRoot===google_reports_base_root(),'all site data uses one shared private module root');
+    $assert(google_reports_remote_order_directory()==='.kaveh/orders/google_reports','orders use one site-wide GitHub folder');
+    $assert(google_reports_remote_delivery_directory()==='.kaveh/deliveries/google_reports','deliveries use one site-wide GitHub folder');
+    $assert(!is_dir($firstRoot.'/users'),'module does not create per-user storage directories');
+    $oauthState=bin2hex(random_bytes(32));
+    $oauthVerifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
+    google_reports_oauth_transaction_store($oauthState,$oauthVerifier);
+    $assert(google_reports_oauth_transaction_consume($oauthState)===$oauthVerifier,'OAuth state is consumed once without CMS-user ownership');
+    $throws(static fn()=>google_reports_oauth_transaction_consume($oauthState),'OAuth state cannot be replayed');
+
     $sample=['schema'=>1,'value'=>'گزارش آزمایشی','rows'=>[1,2]];
     $path=$firstRoot.'/snapshots/test.json';
     google_reports_json_write($path,$sample);
@@ -102,16 +109,6 @@ try {
     $badEvidenceDelivery=$delivery;$badEvidenceDelivery['evidence']='not-an-array';
     $assert(!google_reports_delivery_is_valid($badEvidenceDelivery,'gr-20261218-121212-abcdef12.json'),'invalid evidence collection is rejected');
 
-    google_reports_set_owner(202);
-    google_reports_storage_bootstrap();
-    $secondRoot=google_reports_root();
-    $assert($firstRoot!==$secondRoot,'each CMS user receives a distinct private directory');
-    $assert(google_reports_config_path()!==$firstRoot.'/config.json','second user config path is isolated');
-    google_reports_config_save(['repository'=>'other/repository','branch'=>'main']);
-    $assert((google_reports_config()['repository']??'')==='other/repository','second user settings saved independently');
-
-    google_reports_set_owner(101);
-    $assert((google_reports_config()['repository']??'')==='owner/repository','first user settings remain unchanged');
     $throws(static fn()=>google_reports_collect_snapshot('manual'),'collection requires selected GA4 and Search Console properties');
     $throws(static fn()=>google_reports_assert_gsc_analytics_available(0,8),'Search Console cannot be marked successful when every analytics query fails');
     google_reports_assert_gsc_analytics_available(1,8);
