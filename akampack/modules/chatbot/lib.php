@@ -152,7 +152,9 @@ function chatbot_handle_question(array $data): array {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
     $access = chatbot_detect_access_code($question);
     if ($access !== null) { $salutation = $access['gender'] === 'M' ? 'آقای ' : ($access['gender'] === 'F' ? 'خانم ' : ''); return ['reply' => 'سلام ' . $salutation . $access['full_name'] . " 👋\nدر خدمتم.", 'session_id' => $sessionId]; }
-    $context = chatbot_access_context(); $context['name'] = $name !== '' ? $name : $context['name']; $context['phone'] = $phone;
+    $context = chatbot_access_context();
+    if ($context['code_hash'] === '' && $name !== '') $context['name'] = $name;
+    $context['phone'] = $phone;
     $hash = hash('sha256', mb_strtolower(trim($question)) . '|' . $context['level'] . '|' . $context['code_hash'] . '|' . mb_strtolower((string)$context['name']));
     if (!empty($config['cache_enabled'])) {
         $stmt = chatbot_db()->prepare('SELECT answer FROM mod_chatbot_cache WHERE question_hash = :hash LIMIT 1'); $stmt->execute(['hash' => $hash]); $cached = $stmt->fetchColumn();
