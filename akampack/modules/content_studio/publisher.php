@@ -23,6 +23,7 @@ function content_studio_social_resolve_url(string $url): array {
     $parts=parse_url($url);
     if(!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment'])||(int)($parts['port']??443)!==443)throw new RuntimeException('آدرس سرویس انتشار معتبر نیست.');
     $host=strtolower((string)$parts['host']);
+    if(str_starts_with($host,'[')&&str_ends_with($host,']'))$host=substr($host,1,-1);
     if($host!==rtrim($host,'.')||$host===''||$host==='localhost'||str_ends_with($host,'.local')||str_ends_with($host,'.localhost'))throw new RuntimeException('دامنه سرویس انتشار مجاز نیست.');
     if(filter_var($host,FILTER_VALIDATE_IP)){if(!content_studio_social_safe_ip($host))throw new RuntimeException('IP مقصد خصوصی یا رزروشده است.');return[];}
     if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~D',$host)!==1)throw new RuntimeException('نام دامنه سرویس انتشار معتبر نیست.');
