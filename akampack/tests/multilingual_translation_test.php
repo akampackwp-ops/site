@@ -257,6 +257,10 @@ try {
         throw new RuntimeException('Republished slugs must clear stale 410 redirects without losing 301 history.');
     }
 } finally {
+    foreach (['previous-output.html', 'previous-output.backup', 'publish-journal.json'] as $temporaryName) {
+        $temporaryPath = $tempRoot . DIRECTORY_SEPARATOR . $temporaryName;
+        if (is_file($temporaryPath) && !is_link($temporaryPath)) @unlink($temporaryPath);
+    }
     $file = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
         . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'sample-123456789abc.html';
     if (is_file($file) && !is_link($file)) unlink($file);
