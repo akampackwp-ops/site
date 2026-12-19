@@ -197,22 +197,38 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
     $package['expected_delivery_path'] = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $orderId . '.json';
     $package['status_path'] = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $orderId . '.json';
     $package['order_path'] = $remotePath;
-    $remote = cms_order_chatgpt_github_write($remotePath, $package, 'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId);
+    $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
     $local = [
         'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
         'module' => $module,
         'order_id' => $orderId,
-        'status' => 'pending',
+        'status' => 'sending',
         'created_at' => (string) ($package['created_at'] ?? gmdate(DATE_ATOM)),
         'updated_at' => gmdate(DATE_ATOM),
         'order_path' => $remotePath,
         'delivery_path' => $package['expected_delivery_path'],
-        'github_commit' => (string) ($remote['commit']['sha'] ?? ''),
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
     ];
-    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', $module, $orderId), $local);
-    return $local;
+    cms_order_chatgpt_json_write($localPath, $local);
+    try {
+        $remote = cms_order_chatgpt_github_write($remotePath, $package, 'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId);
+        $local['status'] = 'pending';
+        $local['updated_at'] = gmdate(DATE_ATOM);
+        $local['github_commit'] = (string) ($remote['commit']['sha'] ?? '');
+        cms_order_chatgpt_json_write($localPath, $local);
+        return $local;
+    } catch (Throwable $exception) {
+        $local['status'] = 'send_failed';
+        $local['error'] = substr($exception->getMessage(), 0, 2000);
+        $local['failed_at'] = gmdate(DATE_ATOM);
+        try {
+            cms_order_chatgpt_json_write($localPath, $local);
+        } catch (Throwable $writeError) {
+            error_log('ChatGPT order local failure state could not be saved: ' . get_class($writeError));
+        }
+        throw $exception;
+    }
 }
 
 function cms_order_chatgpt_local_orders(?string $module = null): array
