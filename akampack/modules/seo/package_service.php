@@ -118,7 +118,9 @@ function cms_seo_import_package(PDO $pdo, array $package): int
             || !is_string($item['slug'] ?? null) || $current['slug'] !== $item['slug']
             || !is_string($item['title'] ?? null) || $current['title'] !== $item['title']
             || !is_string($item['excerpt'] ?? null) || (string) ($current['excerpt'] ?? '') !== $item['excerpt']
-            || !is_string($item['status'] ?? null) || $current['status'] !== $item['status']
+            || !is_string($item['status'] ?? null)
+            || !in_array($item['status'], ['draft', 'published'], true)
+            || !in_array(($current['status'] ?? ''), ['draft', 'published'], true)
             || !is_string($current['source_hash'])
             || !hash_equals((string) $current['source_hash'], $item['source_sha256'])) {
             throw new InvalidArgumentException('محتوا پس از دریافت بسته تغییر کرده است؛ بسته قدیمی است و قابل ورود نیست.');
