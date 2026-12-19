@@ -609,6 +609,15 @@ function cms_content_repository_update(
         throw $exception;
     }
 
+    if ($targetStatus === 'published') {
+        try {
+            require_once __DIR__ . '/order_chatgpt_automation.php';
+            cms_order_chatgpt_enqueue_content_event($pdo, $publicId);
+        } catch (Throwable $automationError) {
+            error_log('Published content automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
+        }
+    }
+
     return [
         'public_id' => $publicId,
         'content_type' => $existing['content_type'],
@@ -822,6 +831,15 @@ function cms_content_repository_set_publish_state(
         }
         throw $exception;
     }
+    if ($targetStatus === 'published') {
+        try {
+            require_once __DIR__ . '/order_chatgpt_automation.php';
+            cms_order_chatgpt_enqueue_content_event($pdo, $publicId);
+        } catch (Throwable $automationError) {
+            error_log('Published content automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
+        }
+    }
+
     return [
         'public_id' => $publicId,
         'content_type' => $contentType,
