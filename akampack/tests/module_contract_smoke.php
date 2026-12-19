@@ -218,6 +218,7 @@ $assert(str_contains($translationService, "'schema' => 2") && str_contains($tran
 $assert(str_contains($translationService, "!in_array((\$bundle['schema'] ?? null), [1, 2], true)"), 'Translation bundle imports accept only compatible schema versions');
 $assert(str_contains($translationOrders, '$sourceMetaHash'), 'Automatic translation order identity includes the complete source metadata fingerprint');
 $assert(str_contains($translationOrders, 'metadata_sha256') && str_contains($translationOrders, 'Translate the SEO title'), 'Automatic translation instructions include SEO metadata and preserve its source fingerprint');
+$assert(str_contains($translationOrders, "!in_array((\$delivery['bundle']['schema'] ?? null), [1, 2], true)"), 'Multilingual delivery importer accepts only compatible bundle schemas');
 $orderSchema = json_decode((string) file_get_contents($root . '/modules/multilingual/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $deliverySchema = json_decode((string) file_get_contents($root . '/modules/multilingual/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $assert(($orderSchema['properties']['bundle']['properties']['schema']['enum'] ?? null) === [1, 2], 'Multilingual order contract accepts compatible bundle schema versions');
