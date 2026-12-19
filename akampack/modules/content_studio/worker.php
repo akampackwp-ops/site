@@ -31,10 +31,12 @@ function content_studio_worker_process(int $limit=10):array {
         $staleBefore=$now->modify('-30 minutes');
         foreach(content_studio_queue_items() as $stale){
             if(!in_array(($stale['queue_type']??''),['social','website'],true)||($stale['status']??'')!=='processing')continue;
-            $startedAt=(string)($stale['started_at']??'');
+            $startedAt=$stale['started_at']??null;
             try{
-                if($startedAt==='')throw new RuntimeException('زمان شروع پردازش ثبت نشده است.');
-                $started=new DateTimeImmutable($startedAt);
+                if(!is_string($startedAt)||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}\\z/D',$startedAt)!==1)throw new RuntimeException('زمان شروع پردازش ثبت نشده یا قالب آن معتبر نیست.');
+                $started=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP',$startedAt);
+                $startErrors=DateTimeImmutable::getLastErrors();
+                if(!$started||($startErrors!==false&&($startErrors['warning_count']>0||$startErrors['error_count']>0)))throw new RuntimeException('تاریخ شروع پردازش معتبر نیست.');
             }catch(Throwable $e){
                 $stale['status']='needs_review';
                 $stale['last_error']='زمان شروع پردازش معتبر نیست؛ برای جلوگیری از انتشار تکراری، بررسی دستی لازم است.';
@@ -43,8 +45,15 @@ function content_studio_worker_process(int $limit=10):array {
                 if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)===1&&str_ends_with($staleFile,'-'.(string)$stale['queue_type'].'.json'))content_studio_json_write($queueDir.'/'.$staleFile,$stale);
                 continue;
             }
-            if($started>=$staleBefore)continue;
             $staleFile=(string)($stale['_file']??'');
+            if($started>$now){
+                $stale['status']='needs_review';
+                $stale['last_error']='زمان شروع پردازش در آینده ثبت شده است؛ اختلاف ساعت یا دستکاری داده باید بررسی شود.';
+                $stale['review_required_at']=gmdate(DATE_ATOM);
+                if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)===1&&str_ends_with($staleFile,'-'.(string)$stale['queue_type'].'.json'))content_studio_json_write($queueDir.'/'.$staleFile,$stale);
+                continue;
+            }
+            if($started>=$staleBefore)continue;
             if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)!==1||!str_ends_with($staleFile,'-'.(string)$stale['queue_type'].'.json'))continue;
             $stale['status']='needs_review';
             $stale['last_error']='اجرای قبلی Worker ناتمام مانده است؛ نتیجه انتشار ممکن است نامشخص باشد. برای جلوگیری از انتشار تکراری، بررسی دستی لازم است.';
