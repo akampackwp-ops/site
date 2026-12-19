@@ -738,10 +738,19 @@ function content_studio_queue_retry(string $queueFile):array {
         if(($item['queue_type']??'')!=='social'||!in_array(($item['status']??''),['failed','partial_failed'],true))throw new InvalidArgumentException('فقط ارسال اجتماعی ناموفق یا ناقص قابل تلاش مجدد است.');
         if(empty($settings['enabled'])&&($item['schedule_policy']??'')!=='daily_content')throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
         $retryCount=(int)($item['retry_count']??0);if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
-        $all=is_array($item['all_channels']??null)?$item['all_channels']:(is_array($item['channels']??null)?$item['channels']:[]);
-        $results=is_array($item['results']??null)?$item['results']:[];
-        $failed=[];foreach($all as$channel){if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel]))continue;if(empty($results[$channel]['ok']))$failed[]=$channel;}
-        $failed=array_values(array_unique($failed));if($failed===[])throw new RuntimeException('شبکه ناموفقی برای ارسال مجدد باقی نمانده است.');
+        $rawAll=$item['all_channels']??$item['channels']??null;
+        $all=is_array($rawAll)&&array_is_list($rawAll)?$rawAll:[];
+        $results=$item['results']??null;
+        if($all===[]||!is_array($results))throw new RuntimeException('سوابق شبکه‌های صف برای تلاش مجدد کامل نیست.');
+        if(count(array_unique($all))!==count($all))throw new RuntimeException('فهرست شبکه‌های صف دارای مقدار تکراری است.');
+        foreach($all as$channel){
+            if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel])||!isset($results[$channel])||!is_array($results[$channel])||!is_bool($results[$channel]['ok']??null)||!empty($results[$channel]['uncertain']))throw new RuntimeException('نتیجه یکی از شبکه‌ها ناقص یا نامطمئن است؛ تلاش مجدد خودکار مجاز نیست.');
+        }
+        foreach($results as$resultChannel=>$channelResult){
+            if(!is_string($resultChannel)||!in_array($resultChannel,$all,true)||!is_array($channelResult)||!is_bool($channelResult['ok']??null)||!empty($channelResult['uncertain']))throw new RuntimeException('سوابق شبکه‌های صف با فهرست کانال‌ها مطابقت ندارد.');
+        }
+        $failed=[];foreach($all as$channel)if($results[$channel]['ok']===false)$failed[]=$channel;
+        if($failed===[])throw new RuntimeException('شبکه ناموفقی برای ارسال مجدد باقی نمانده است.');
         $history=is_array($item['retry_history']??null)?$item['retry_history']:[];$history[]=['at'=>gmdate(DATE_ATOM),'status'=>(string)$item['status'],'results'=>$results];$item['retry_history']=array_slice($history,-5);
         $item['all_channels']=$all;$item['channels']=$failed;$item['previous_results']=$results;$item['retry_count']=$retryCount+1;$item['status']='queued';
         $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$item['schedule_at']=(new DateTimeImmutable('now',$zone))->modify('+2 minutes')->format(DATE_ATOM);
