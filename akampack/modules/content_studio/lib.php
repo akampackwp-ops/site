@@ -227,7 +227,7 @@ function content_studio_slot_order_plan(array $articles,array $orders,int $capac
     foreach($articles as $article){
         if(!is_array($article))continue;
         $id=(string)($article['order_id']??'');if($id!=='')$articleOrders[$id]=true;
-        if(empty($article['state']['completed_at']))$activeArticles++;
+        if(empty($article['state']['completed_at'])&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted']))$activeArticles++;
     }
     usort($orders,static function(array $a,array $b):int{
         $date=strcmp((string)($b['created_at']??''),(string)($a['created_at']??''));
@@ -260,7 +260,7 @@ function content_studio_ensure_open_slots():array {
         $plan=content_studio_slot_order_plan($articles,$localOrders,$capacity);
         $active=[];
         foreach($articles as $article){
-            if(empty($article['state']['completed_at']))$active['article:'.(string)($article['_file']??'')]=true;
+            if(empty($article['state']['completed_at'])&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted']))$active['article:'.(string)($article['_file']??'')]=true;
         }
         foreach($plan['active_order_ids'] as $id)$active['order:'.$id]=true;
         // Keep only five independent article slots. Superseded local orders are
