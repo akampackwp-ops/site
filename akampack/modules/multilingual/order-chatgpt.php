@@ -333,7 +333,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
 
     $bundle = [
         'format' => 'kaveh-translation-bundle',
-        'schema' => 1,
+        'schema' => 2,
         'source_locale' => 'fa-IR',
         'created_at' => gmdate(DATE_ATOM),
         'pending_count' => count($packages),
