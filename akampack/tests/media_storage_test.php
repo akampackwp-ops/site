@@ -190,6 +190,6 @@ $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']")
 $assert(str_contains($page, 'media/import') && str_contains($page, 'اسکن پوشه تصاویر'), 'media page explains the private import folder and provides a scan action');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
 $assert(str_contains($page, '$target = (int) $_GET[$key]') && str_contains($page, '$hasImportMore') && str_contains($page, 'name="cursor"') && str_contains($page, "cms_media_repository_import_directory(\$pdo, (int) \$actor['id'], 20, \$scanCursor)"), 'media import result and continuation cursor are wired through the authenticated form');
-$assert(str_contains($repository, "string \$cursor = ''") && str_contains($repository, "strcmp(\$entry, \$after) <= 0") && str_contains($repository, "'next_cursor'") && str_contains($repository, "\$result['remaining'] === 0"), 'media directory scan resumes after the last processed filename and ends cleanly');
+$assert(str_contains($repository, "string \$cursor = ''") && str_contains($repository, "usort(\$entries, 'strcmp')") && str_contains($repository, "strcmp(\$entry, \$after) <= 0") && str_contains($repository, "'next_cursor'") && str_contains($repository, "\$result['remaining'] === 0"), 'media directory scan resumes after the last processed filename and ends cleanly');
 
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";
