@@ -40,12 +40,12 @@ function content_studio_worker_process(int $limit=10):array {
                 $stale['last_error']='زمان شروع پردازش معتبر نیست؛ برای جلوگیری از انتشار تکراری، بررسی دستی لازم است.';
                 $stale['review_required_at']=gmdate(DATE_ATOM);
                 $staleFile=(string)($stale['_file']??'');
-                if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)===1)content_studio_json_write($queueDir.'/'.$staleFile,$stale);
+                if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)===1&&str_ends_with($staleFile,'-'.(string)$stale['queue_type'].'.json'))content_studio_json_write($queueDir.'/'.$staleFile,$stale);
                 continue;
             }
             if($started>=$staleBefore)continue;
             $staleFile=(string)($stale['_file']??'');
-            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)!==1)continue;
+            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)!==1||!str_ends_with($staleFile,'-'.(string)$stale['queue_type'].'.json'))continue;
             $stale['status']='needs_review';
             $stale['last_error']='اجرای قبلی Worker ناتمام مانده است؛ نتیجه انتشار ممکن است نامشخص باشد. برای جلوگیری از انتشار تکراری، بررسی دستی لازم است.';
             $stale['review_required_at']=gmdate(DATE_ATOM);
