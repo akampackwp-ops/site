@@ -316,7 +316,7 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
             $pageUrls[]=(preg_match('#\\Ahttps?://#i',$path)===1)?$path:rtrim($baseUrl,'/').'/'.ltrim($path,'/');
         }
         $headings=[];
-        google_reports_fetch_page_titles($pageUrls,$site,$headings);
+        try{google_reports_fetch_page_titles($pageUrls,$site,$headings);}catch(Throwable $headingError){$headings=[];error_log('Google Reports GA4 heading enrichment failed: '.get_class($headingError));}
         if($headings) {
             $out['landing_pages']['dimensionHeaders'][]=['name'=>'pageHeading'];
             foreach($out['landing_pages']['rows'] as &$landingRow) {
@@ -375,7 +375,16 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
     $results=[];
     foreach(array_chunk($requests,$concurrency,true) as $batch) {
         $multi=curl_multi_init();
-        if($multi===false)throw new RuntimeException('ساخت گروه درخواست‌های هم‌زمان گوگل ناموفق بود.');
+        if($multi===false) {
+            foreach($batch as $key=>$request) {
+                try {
+                    $results[$key]=google_reports_http((string)($request['url']??''),(string)($request['method']??'GET'),is_array($request['body']??null)?$request['body']:null,$access);
+                } catch(Throwable $error) {
+                    $results[$key]=['_error'=>mb_substr($error->getMessage(),0,500)];
+                }
+            }
+            continue;
+        }
         $handles=[];$buffers=[];
         foreach($batch as $key=>$request) {
             try {
@@ -585,7 +594,7 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         $pageUrl=(string)($pageRow['keys'][0]??'');
         if($pageUrl!=='')$pageUrlsForTitles[]=$pageUrl;
     }
-    $pageTitles=google_reports_fetch_page_titles($pageUrlsForTitles,$site);
+    try{$pageTitles=google_reports_fetch_page_titles($pageUrlsForTitles,$site);}catch(Throwable $titleError){$pageTitles=[];error_log('Google Reports Search Console page-title enrichment failed: '.get_class($titleError));}
     foreach($out['pages']['rows'] as &$pageRow) {
         $pageUrl=(string)($pageRow['keys'][0]??'');
         if(isset($pageTitles[$pageUrl]))$pageRow['pageTitle']=$pageTitles[$pageUrl];
@@ -641,7 +650,7 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
             'inspectionUrl'=>$inspectionUrl,'siteUrl'=>$site,'languageCode'=>'fa'
         ]];
     }
-    $inspectionResponses=google_reports_http_multi($inspectionRequests,$access,6);
+    try{$inspectionResponses=google_reports_http_multi($inspectionRequests,$access,6);}catch(Throwable $inspectionError){$inspectionResponses=[];error_log('Google Reports URL Inspection batch failed: '.get_class($inspectionError));}
     foreach($inspectionRequests as $inspectionUrl=>$request) {
         $inspection=$inspectionResponses[$inspectionUrl]??['_error'=>'پاسخی از URL Inspection دریافت نشد.'];
         if(!empty($inspection['_error'])) {
