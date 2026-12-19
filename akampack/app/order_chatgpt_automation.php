@@ -114,12 +114,21 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
             $event = cms_order_chatgpt_json_read($path);
             if (($event['schema_version'] ?? null) !== 1
                 || ($event['event_type'] ?? '') !== 'published_content_changed'
-                || ($event['status'] ?? '') === 'processed'
+                || in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
                 || !is_string($event['content_id'] ?? null)
                 || !cms_content_json_id_is_valid($event['content_id'])
                 || !is_string($event['fingerprint'] ?? null)
                 || preg_match('/\A[a-f0-9]{64}\z/D', $event['fingerprint']) !== 1) {
                 continue;
+            }
+            $attempts = max(0, (int) ($event['attempts'] ?? 0));
+            if ($attempts > 0) {
+                $lastAttempt = strtotime((string) ($event['updated_at'] ?? ''));
+                $delay = min(1800, 60 * (2 ** min(5, $attempts - 1)));
+                if ($lastAttempt !== false && time() < $lastAttempt + $delay) {
+                    $waiting++;
+                    continue;
+                }
             }
             $lookup = $pdo->prepare(
                 'SELECT public_id, content_type, title, slug, status, source_hash,
