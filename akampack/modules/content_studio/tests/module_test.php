@@ -11,6 +11,11 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $assert(content_studio_order_accepts_delivery(['status'=>'pending']),'pending article orders may receive a delivery');
+    $assert(content_studio_order_accepts_delivery(['status'=>'delivery_received']),'received article orders remain eligible for idempotent import');
+    foreach(['completed','cancelled','rejected','superseded'] as $terminalStatus){
+        $assert(!content_studio_order_accepts_delivery(['status'=>$terminalStatus]),'terminal article order status blocks late delivery: '.$terminalStatus);
+    }
     $slotArticles=[
         ['order_id'=>'article-order-1','state'=>[],'_file'=>'article-1.json'],
         ['order_id'=>'article-order-2','state'=>[],'_file'=>'article-2.json'],
