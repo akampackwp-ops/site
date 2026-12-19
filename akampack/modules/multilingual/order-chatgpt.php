@@ -275,6 +275,14 @@ function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actor
  */
 function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId): array
 {
+    $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
+    $moduleManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
+    if (($moduleState['multilingual']['status'] ?? '') !== 'active'
+        || !is_string($moduleState['multilingual']['version'] ?? null)
+        || !is_string($moduleManifest['version'] ?? null)
+        || !hash_equals((string) $moduleManifest['version'], (string) $moduleState['multilingual']['version'])) {
+        return ['status' => 'multilingual-module-not-ready', 'created' => []];
+    }
     if ($actorId < 1 || !cms_content_json_id_is_valid($contentId)) {
         throw new InvalidArgumentException('شناسه محتوا یا مدیر سفارش ترجمه معتبر نیست.');
     }
