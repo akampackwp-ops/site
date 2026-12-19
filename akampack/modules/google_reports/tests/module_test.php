@@ -37,6 +37,8 @@ try {
     $assert(($tls[CURLOPT_SSL_VERIFYPEER]??false)===true,'TLS peer verification remains enabled');
     $assert(($tls[CURLOPT_SSL_VERIFYHOST]??0)===2,'TLS hostname verification remains enabled');
     $assert(google_reports_http_multi([], '')===[],'empty concurrent Google request batches return an empty result');
+    $headingMap=[];
+    $assert(google_reports_fetch_page_titles([], 'sc-domain:example.com', $headingMap)===[]&&$headingMap===[],'empty page enrichment returns without network requests');
     $multiGuard=google_reports_http_multi(['invalid'=>['url'=>'https://not-google.example.com/','method'=>'GET']], '');
     $assert(isset($multiGuard['invalid']['_error']),'concurrent Google requests reject non-Google hosts before network access');
     $assert(google_reports_gsc_permission_allows_read('siteOwner')&&google_reports_gsc_permission_allows_read('siteFullUser'),'Search Console owner and full-user permissions are accepted');
