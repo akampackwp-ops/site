@@ -12,13 +12,19 @@ function cms_multilingual_provider_configuration(): ?array
     static $checked = false;
     static $cached = null;
     if ($checked) return $cached;
-    // Prefer portable CMS names; retain legacy names as a migration bridge.
+    // Prefer a complete portable CMS configuration; fall back as a complete
+    // legacy set so endpoint, key and model can never be mixed across installs.
     $endpoint = getenv('CMS_TRANSLATION_ENDPOINT');
     $apiKey = getenv('CMS_TRANSLATION_API_KEY');
     $model = getenv('CMS_TRANSLATION_MODEL');
-    if (!is_string($endpoint) || trim($endpoint) === '') $endpoint = getenv('KAVEH_TRANSLATION_ENDPOINT');
-    if (!is_string($apiKey) || trim($apiKey) === '') $apiKey = getenv('KAVEH_TRANSLATION_API_KEY');
-    if (!is_string($model) || trim($model) === '') $model = getenv('KAVEH_TRANSLATION_MODEL');
+    $portableConfigured = is_string($endpoint) && trim($endpoint) !== ''
+        && is_string($apiKey) && trim($apiKey) !== ''
+        && is_string($model) && trim($model) !== '';
+    if (!$portableConfigured) {
+        $endpoint = getenv('KAVEH_TRANSLATION_ENDPOINT');
+        $apiKey = getenv('KAVEH_TRANSLATION_API_KEY');
+        $model = getenv('KAVEH_TRANSLATION_MODEL');
+    }
     if (!is_string($endpoint) || trim($endpoint) === ''
         || !is_string($apiKey) || trim($apiKey) === ''
         || !is_string($model) || trim($model) === ''
