@@ -107,7 +107,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (isset($_GET['seo_orders_cre
     $notice = $created . ' سفارش سئو در صف مرکزی ChatGPT ثبت شد.' . ($failed > 0 ? ' تعداد سفارش‌های ناموفق: ' . $failed . '.' : '');
 }
 
-$status = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => ''];
+$status = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => '', 'api_retry_after' => 0, 'api_last_failure_at' => '', 'api_last_failure_reason' => ''];
 $currentGithubToken = '';
 try {
     $status = cms_github_connection_status();
@@ -253,6 +253,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <p>حساب متصل: <strong dir="ltr"><?= cms_escape((string) $status['account']) ?></strong></p>
 <?php if ($status['updated_at'] !== ''): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string) $status['updated_at']) ?></p><?php endif; ?>
 <?php if ($status['last_checked_at'] !== ''): ?><p class="hint">آخرین بررسی موفق: <?= cms_escape((string) $status['last_checked_at']) ?></p><?php endif; ?>
+<?php if ((int) $status['api_retry_after'] > time()): ?><p class="hint">به‌دلیل خطای اخیر ارتباط GitHub، تلاش خودکار تا <?= cms_escape(date('H:i:s', (int) $status['api_retry_after'])) ?> متوقف است تا پنل کند نشود. برای بررسی مجدد از دکمه «تست اتصال» استفاده کنید.</p><?php endif; ?>
 <form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="test_github"><button type="submit">بررسی اتصال</button></form>
 <form method="post" class="github-actions" onsubmit="return confirm('اتصال مرکزی GitHub قطع شود؟ سفارش‌ها و آرشیو محلی حذف نمی‌شوند، اما همگام‌سازی متوقف می‌شود.')"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="disconnect_github"><label class="hint"><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button">قطع اتصال</button></form>
 <?php endif; ?>
