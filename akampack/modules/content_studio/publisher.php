@@ -31,11 +31,15 @@ function content_studio_social_resolve_url(string $url): array {
 }
 function content_studio_social_http(string $url,array $options=[],int $timeout=60,int $maxBytes=16777216):array {
     if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL در PHP فعال نیست.');
-    $headers=$options[CURLOPT_HTTPHEADER]??[];
-    if(!is_array($headers))throw new InvalidArgumentException('هدرهای درخواست شبکه اجتماعی معتبر نیستند.');
-    foreach($headers as $header){if(!is_string($header)||str_contains($header,"\r")||str_contains($header,"\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی دارای مقدار نامعتبر است.');}
     $allowedOptions=[CURLOPT_POST,CURLOPT_HTTPHEADER,CURLOPT_POSTFIELDS];
-    foreach($options as $option=>$value){if(!is_int($option)||!in_array($option,$allowedOptions,true))throw new InvalidArgumentException('گزینه انتقال شبکه اجتماعی مجاز نیست.');}
+    foreach($options as $option=>$value){
+        if(!is_int($option)||!in_array($option,$allowedOptions,true))throw new InvalidArgumentException('گزینه انتقال شبکه اجتماعی مجاز نیست.');
+        if($option===CURLOPT_POST&&!is_bool($value))throw new InvalidArgumentException('روش ارسال شبکه اجتماعی معتبر نیست.');
+        if($option===CURLOPT_HTTPHEADER&&!is_array($value))throw new InvalidArgumentException('هدرهای درخواست شبکه اجتماعی معتبر نیستند.');
+        if($option===CURLOPT_POSTFIELDS&&!is_array($value)&&!is_string($value))throw new InvalidArgumentException('بدنه درخواست شبکه اجتماعی معتبر نیست.');
+    }
+    $headers=$options[CURLOPT_HTTPHEADER]??[];
+    foreach($headers as $header){if(!is_string($header)||str_contains($header,"\\r")||str_contains($header,"\\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی دارای مقدار نامعتبر است.');}
     if($maxBytes<1||$maxBytes>16777216)throw new InvalidArgumentException('محدودیت اندازه پاسخ شبکه اجتماعی معتبر نیست.');
     $resolve=content_studio_social_resolve_url($url);$raw='';$received=0;$tooLarge=false;$ch=curl_init($url);
     if($ch===false)throw new RuntimeException('ساخت درخواست امن شبکه اجتماعی ناموفق بود.');
