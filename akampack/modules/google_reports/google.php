@@ -479,14 +479,23 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
         } while($running&&$multiStatus===CURLM_OK);
         foreach($handles as $key=>$handle) {
             $status=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);
+            $contentType=(string)curl_getinfo($handle,CURLINFO_CONTENT_TYPE);
             $curlError=curl_error($handle);$curlNo=(int)curl_errno($handle);
             $raw=$buffers[$key]??'';
             $data=$curlNo===0?json_decode($raw,true):null;
             if($multiStatus!==CURLM_OK||$curlNo!==0||$status<200||$status>=300||!is_array($data)) {
-                $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
                 if($curlNo===60)error_log('[Google Reports TLS multi] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
-                $detail=$curlError!==''?'cURL '.$curlNo.': '.$curlError:($message!==''?$message:'Google API HTTP '.$status);
-                if($multiStatus!==CURLM_OK)$detail='خطای گروه‌بندی cURL: '.$multiStatus;
+                if($curlError!=='') {
+                    $detail='cURL '.$curlNo.': '.$curlError;
+                } elseif($multiStatus!==CURLM_OK) {
+                    $detail='خطای گروه‌بندی cURL: '.$multiStatus;
+                } elseif(is_array($data)) {
+                    $detail=google_reports_google_error_detail($data,$contentType,$status);
+                } else {
+                    $snippet=trim(preg_replace('/\\s+/u',' ',strip_tags(substr($raw,0,1200)))??substr($raw,0,300));
+                    $snippet=mb_substr($snippet,0,300);
+                    $detail='Google API HTTP '.$status.($contentType!==''?'؛ Content-Type: '.mb_substr($contentType,0,100):'').($snippet!==''?'؛ پاسخ: '.$snippet:'؛ بدنه پاسخ خالی یا غیرقابل‌خواندن است.');
+                }
                 $results[$key]=['_error'=>mb_substr($detail,0,500)];
             } else {
                 $results[$key]=$data;
