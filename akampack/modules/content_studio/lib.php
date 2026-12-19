@@ -307,6 +307,7 @@ function content_studio_sync_unlocked():array {
     $imported=[];$ignored=$sync['ignored']??[];
     foreach(cms_order_chatgpt_local_orders('content_studio')as$localOrder){
         $id=(string)($localOrder['order_id']??'');
+        $delivery=null;
         if(($localOrder['status']??'')==='completed')continue;
         $localDeliveryPath=cms_order_chatgpt_local_path('deliveries','content_studio',$id);
         if(($localOrder['status']??'')!=='delivery_received'&&!is_file($localDeliveryPath))continue;
