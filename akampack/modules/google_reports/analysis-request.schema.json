@@ -72,7 +72,9 @@
           "format": "date"
         },
         "days": {
-          "const": 60
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90
         },
         "timezone": {
           "type": "string"
@@ -97,6 +99,7 @@
               "enum": [
                 "ok",
                 "error",
+                "skipped",
                 "not_selected"
               ]
             },
