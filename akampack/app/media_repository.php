@@ -121,7 +121,7 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
         $decodedCursor = base64_decode(strtr($cursor, '-_', '+/') . $padding, true);
         if (!is_string($decodedCursor) || strlen($decodedCursor) > 255
             || $decodedCursor === '' || $decodedCursor === '.' || $decodedCursor === '..'
-            || str_contains($decodedCursor, '/') || str_contains($decodedCursor, '\\\\')) {
+            || str_contains($decodedCursor, '/') || str_contains($decodedCursor, '\\')) {
             throw new InvalidArgumentException('نشانگر ادامه اسکن معتبر نیست.');
         }
         $after = $decodedCursor;
