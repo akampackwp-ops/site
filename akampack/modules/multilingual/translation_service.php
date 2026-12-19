@@ -533,6 +533,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
             $pdo->prepare($sql)->execute(['locale' => $locale]);
         }
         $pdo->commit();
+        $databaseCommitted = true;
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
@@ -1736,9 +1737,149 @@ function cms_multilingual_clear_slug_redirect(
     );
 }
 
+/** Return the private directory used for crash-safe publication journals. */
+function cms_multilingual_publish_journal_directory(): string
+{
+    if (!defined('CMS_PRIVATE_PATH') || !is_string(CMS_PRIVATE_PATH)) {
+        throw new RuntimeException('فضای خصوصی برای ثبت عملیات انتشار در دسترس نیست.');
+    }
+    $root = realpath(CMS_PRIVATE_PATH);
+    if ($root === false || is_link(CMS_PRIVATE_PATH)) {
+        throw new RuntimeException('ریشه فضای خصوصی برای ثبت عملیات انتشار معتبر نیست.');
+    }
+    return cms_multilingual_ensure_directory($root, ['multilingual', 'publish-journal']);
+}
+
+/** Atomically persist one publication journal before changing a public file. */
+function cms_multilingual_write_publish_journal(string $path, array $journal): void
+{
+    $json = json_encode($journal, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $temporary = $path . '.tmp.' . bin2hex(random_bytes(8));
+    $handle = @fopen($temporary, 'x+b');
+    if ($handle === false) throw new RuntimeException('فایل موقت سابقه انتشار ساخته نشد.');
+    try {
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+            throw new RuntimeException('مجوز سابقه انتشار امن نشد.');
+        }
+        $length = strlen($json);
+        $written = 0;
+        while ($written < $length) {
+            $count = fwrite($handle, substr($json, $written));
+            if (!is_int($count) || $count < 1) throw new RuntimeException('ثبت سابقه انتشار کامل نشد.');
+            $written += $count;
+        }
+        if (!fflush($handle) || (function_exists('fsync') && !fsync($handle))) {
+            throw new RuntimeException('همگام‌سازی سابقه انتشار ناموفق بود.');
+        }
+    } catch (Throwable $exception) {
+        fclose($handle);
+        @unlink($temporary);
+        throw $exception;
+    }
+    fclose($handle);
+    if (!@rename($temporary, $path)) {
+        @unlink($temporary);
+        throw new RuntimeException('ثبت اتمیک سابقه انتشار ناموفق بود.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+}
+
+/**
+ * Recover an interrupted publication for one source/locale.
+ * The database row is the commit authority; an unavailable/ambiguous DB never triggers file changes.
+ */
+function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, string $locale): bool
+{
+    $directory = cms_multilingual_publish_journal_directory();
+    $journalPath = $directory . DIRECTORY_SEPARATOR . 'publish-' . hash('sha256', $sourceId . '|' . $locale) . '.json';
+    if (is_link($journalPath)) throw new RuntimeException('سابقه انتشار نمی‌تواند symlink باشد.');
+    if (!is_file($journalPath)) return false;
+    if (filesize($journalPath) > 16384) throw new RuntimeException('سابقه انتشار بیش از اندازه بزرگ است.');
+    $raw = file_get_contents($journalPath);
+    $journal = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($journal) || ($journal['version'] ?? null) !== 1
+        || ($journal['source_id'] ?? null) !== $sourceId || ($journal['locale'] ?? null) !== $locale
+        || !is_int($journal['entry_id'] ?? null)
+        || !is_string($journal['output_relative'] ?? null)
+        || !is_string($journal['stage_name'] ?? null)
+        || !is_string($journal['backup_name'] ?? null)
+        || !is_bool($journal['had_old'] ?? null)
+        || !is_string($journal['old_hash'] ?? null)
+        || !is_string($journal['new_hash'] ?? null)
+        || preg_match('/\Apublished\/[a-zA-Z0-9_-]+\/(?:page|article)\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html\z/D', $journal['output_relative']) !== 1
+        || preg_match('/\Aindex-stage-[a-f0-9]{16}\.html\z/D', $journal['stage_name']) !== 1
+        || preg_match('/\Aindex\.html\.backup\.[a-f0-9]{16}\z/D', $journal['backup_name']) !== 1
+        || preg_match('/\A[a-f0-9]{64}\z/D', $journal['new_hash']) !== 1
+        || ($journal['had_old'] && preg_match('/\A[a-f0-9]{64}\z/D', $journal['old_hash']) !== 1)
+        || (!$journal['had_old'] && $journal['old_hash'] !== '')) {
+        throw new RuntimeException('ساختار سابقه انتشار معتبر نیست؛ بازیابی خودکار متوقف شد.');
+    }
+
+    $rowQuery = $pdo->prepare(
+        'SELECT source_content_id, locale, status, html_path, html_hash FROM mod_multilingual_entries WHERE id = :id LIMIT 1'
+    );
+    $rowQuery->execute(['id' => $journal['entry_id']]);
+    $row = $rowQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($row) || (string) $row['source_content_id'] !== $sourceId || (string) $row['locale'] !== $locale) {
+        throw new RuntimeException('رکورد دیتابیس سابقه انتشار پیدا نشد؛ سابقه برای بررسی حفظ شد.');
+    }
+
+    $publicRoot = realpath(dirname(__DIR__, 2));
+    if ($publicRoot === false) throw new RuntimeException('ریشه عمومی برای بازیابی انتشار در دسترس نیست.');
+    $parts = explode('/', $journal['output_relative']);
+    $outputDirectory = cms_multilingual_ensure_directory($publicRoot, array_slice($parts, 0, 4));
+    $output = $outputDirectory . DIRECTORY_SEPARATOR . 'index.html';
+    $stage = $outputDirectory . DIRECTORY_SEPARATOR . $journal['stage_name'];
+    $backup = $outputDirectory . DIRECTORY_SEPARATOR . $journal['backup_name'];
+    foreach ([$output, $stage, $backup] as $candidate) {
+        if (is_link($candidate) || (file_exists($candidate) && !is_file($candidate))) {
+            throw new RuntimeException('یکی از فایل‌های بازیابی انتشار معتبر نیست.');
+        }
+    }
+
+    $committed = $row['status'] === 'published'
+        && $row['html_path'] === $journal['output_relative']
+        && is_string($row['html_hash'])
+        && hash_equals($journal['new_hash'], $row['html_hash']);
+
+    $outputHash = is_file($output) ? hash_file('sha256', $output) : false;
+    if ($committed) {
+        if (!is_string($outputHash) || !hash_equals($journal['new_hash'], $outputHash)) {
+            $stageHash = is_file($stage) ? hash_file('sha256', $stage) : false;
+            if (!is_string($stageHash) || !hash_equals($journal['new_hash'], $stageHash)
+                || !@rename($stage, $output)) {
+                throw new RuntimeException('نسخه commit‌شده HTML قابل بازیابی نیست؛ سابقه و نسخه پشتیبان حفظ شدند.');
+            }
+        }
+    } elseif ($journal['had_old']) {
+        if (!is_string($outputHash) || !hash_equals($journal['old_hash'], $outputHash)) {
+            $backupHash = is_file($backup) ? hash_file('sha256', $backup) : false;
+            if (!is_string($backupHash) || !hash_equals($journal['old_hash'], $backupHash)) {
+                throw new RuntimeException('نسخه قبلی HTML برای rollback معتبر یا در دسترس نیست؛ سابقه حفظ شد.');
+            }
+            $oldHtml = file_get_contents($backup);
+            if (!is_string($oldHtml)) throw new RuntimeException('خواندن نسخه پشتیبان انتشار ناموفق بود.');
+            cms_multilingual_write_html($outputDirectory, 'index.html', $oldHtml);
+        }
+    } elseif (is_string($outputHash) && hash_equals($journal['new_hash'], $outputHash)) {
+        if (!@unlink($output)) throw new RuntimeException('حذف خروجی انتشار commit‌نشده ناموفق بود.');
+    } elseif (is_string($outputHash)) {
+        throw new RuntimeException('فایل مقصد با هیچ‌یک از نسخه‌های ثبت‌شده مطابقت ندارد؛ سابقه حفظ شد.');
+    }
+
+    foreach ([$stage, $backup] as $temporaryFile) {
+        if (is_file($temporaryFile) && !@unlink($temporaryFile)) {
+            throw new RuntimeException('پاک‌سازی فایل موقت بازیابی انتشار ناموفق بود؛ سابقه حفظ شد.');
+        }
+    }
+    if (!@unlink($journalPath)) throw new RuntimeException('پاک‌سازی سابقه بازیابی انتشار ناموفق بود.');
+    return true;
+}
+
 /** Publish a reviewed translation into a locale-specific static HTML path. */
 function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
+    cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale);
     if (!cms_content_json_id_is_valid($sourceId) || $actorId < 0) {
         throw new InvalidArgumentException('شناسه محتوا یا کاربر معتبر نیست.');
     }
@@ -1833,8 +1974,46 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             throw new RuntimeException('نسخه پشتیبان خروجی قبلی ساخته نشد.');
         }
         if (PHP_OS_FAMILY !== 'Windows') @chmod($backupPath, 0600);
+        if (!hash_equals((string) $oldOutputHash, (string) hash_file('sha256', $backupPath))) {
+            @unlink($stagePath);
+            @unlink($backupPath);
+            @unlink($journalPath);
+            throw new RuntimeException('نسخه پشتیبان خروجی قبلی با فایل اصلی مطابقت ندارد.');
+        }
     }
     $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
+    $journalDirectory = cms_multilingual_publish_journal_directory();
+    $journalPath = $journalDirectory . DIRECTORY_SEPARATOR . 'publish-' . hash('sha256', $sourceId . '|' . $locale) . '.json';
+    if (is_link($journalPath) || file_exists($journalPath)) {
+        @unlink($stagePath);
+        if (is_string($backupPath) && is_file($backupPath)) @unlink($backupPath);
+        throw new RuntimeException('سابقه انتشار قبلی هنوز تعیین تکلیف نشده است؛ ابتدا بازیابی لازم است.');
+    }
+    $oldOutputHash = is_file($output) ? hash_file('sha256', $output) : false;
+    if (is_file($output) && (!is_string($oldOutputHash) || preg_match('/\A[a-f0-9]{64}\z/D', $oldOutputHash) !== 1)) {
+        @unlink($stagePath);
+        if (is_string($backupPath) && is_file($backupPath)) @unlink($backupPath);
+        throw new RuntimeException('محاسبه اثرانگشت خروجی قبلی ناموفق بود.');
+    }
+    $journal = [
+        'version' => 1,
+        'source_id' => $sourceId,
+        'locale' => $locale,
+        'entry_id' => (int) $entry['id'],
+        'output_relative' => $publicRelative,
+        'stage_name' => $stageName,
+        'backup_name' => basename((string) ($backupPath ?? ($output . '.backup.' . bin2hex(random_bytes(8))))),
+        'had_old' => is_file($output),
+        'old_hash' => is_file($output) ? (string) $oldOutputHash : '',
+        'new_hash' => hash('sha256', $document),
+    ];
+    try {
+        cms_multilingual_write_publish_journal($journalPath, $journal);
+    } catch (Throwable $exception) {
+        @unlink($stagePath);
+        if (is_string($backupPath) && is_file($backupPath)) @unlink($backupPath);
+        throw $exception;
+    }
     $slugChanged = ($entry['status'] ?? '') === 'published'
         && (string) $entry['slug'] !== $publishSlug
         && (string) ($entry['html_path'] ?? '') !== '';
@@ -1844,6 +2023,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         throw new RuntimeException('انتشار ترجمه به اتصال بدون تراکنش نیاز دارد.');
     }
     $transactionStarted = false;
+    $journalCreated = true;
     $swapped = false;
     try {
         $pdo->beginTransaction();
@@ -1935,7 +2115,25 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($transactionStarted && $pdo->inTransaction()) $pdo->rollBack();
+        $databaseCommitted = false;
+        $databaseStateKnown = false;
+        try {
+            $stateQuery = $pdo->prepare(
+                'SELECT status, html_path, html_hash FROM mod_multilingual_entries WHERE id = :id LIMIT 1'
+            );
+            $stateQuery->execute(['id' => (int) $entry['id']]);
+            $stateRow = $stateQuery->fetch(PDO::FETCH_ASSOC);
+            $databaseStateKnown = is_array($stateRow);
+            $databaseCommitted = $databaseStateKnown
+                && $stateRow['status'] === 'published'
+                && $stateRow['html_path'] === $publicRelative
+                && is_string($stateRow['html_hash'])
+                && hash_equals($journal['new_hash'], $stateRow['html_hash']);
+        } catch (Throwable $stateException) {
+            error_log('Multilingual publish recovery could not determine database commit state: ' . $stateException->getMessage());
+        }
         $backupRestored = false;
+        if ($swapped && $databaseStateKnown && !$databaseCommitted) {
         if ($swapped) {
             if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
                 $backupRestored = @copy($backupPath, $output);
@@ -1947,13 +2145,22 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
                 @unlink($output);
             }
         }
-        if (is_file($stagePath) && !is_link($stagePath)) @unlink($stagePath);
-        if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)
-            && (!$swapped || $backupRestored)) @unlink($backupPath);
+        if ($databaseStateKnown && !$databaseCommitted && (!$swapped || $backupRestored || !$journal['had_old'])) {
+            if (is_file($stagePath) && !is_link($stagePath)) @unlink($stagePath);
+            if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) @unlink($backupPath);
+            if (is_file($journalPath) && !is_link($journalPath)) @unlink($journalPath);
+        } elseif ($databaseCommitted) {
+            error_log('Multilingual publish committed despite an exception; recovery journal retained for reconciliation.');
+        } else {
+            error_log('Multilingual publish outcome is uncertain; recovery journal and backup retained.');
+        }
         throw $exception;
     }
     if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
         if (!@unlink($backupPath)) error_log('Multilingual publish backup cleanup failed: ' . $backupPath);
+    }
+    if (is_file($journalPath) && !is_link($journalPath) && !@unlink($journalPath)) {
+        error_log('Multilingual publish journal cleanup failed: ' . $journalPath);
     }
     // Clear a stale redirect only after the new public file and SQL metadata commit.
     if (!$slugChanged) {
