@@ -155,14 +155,17 @@ foreach ($moduleDefinitions as $module => $definition) {
 foreach ($orders as $order) {
     $module = (string) ($order['module'] ?? '');
     if (!isset($moduleCounts[$module])) continue;
-    // Content Studio orders represent a batch of articles, not a single article.
-    // Count the batch quantity so a ten-article request contributes ten pending items.
+    // Content Studio's pending figure is the fixed number of live production slots,
+    // not the sum of historical batch quantities or archived orders.
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     if (($order['status'] ?? '') === 'completed') {
         $moduleCounts[$module]['completed'] += $units;
-    } else {
+    } elseif ($module !== 'content_studio') {
         $moduleCounts[$module]['pending'] += $units;
     }
+}
+if (isset($moduleCounts['content_studio'])) {
+    $moduleCounts['content_studio']['pending'] = 5;
 }
 $retryableFailedCount = count(array_filter($orders, static fn(array $order): bool =>
     ($order['status'] ?? '') === 'send_failed'
@@ -274,7 +277,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <article class="github-module-card">
 <h3><?= cms_escape($moduleCount['label']) ?></h3>
 <div class="github-module-values">
-<div class="github-module-pending"><strong><?= (int) $moduleCount['pending'] ?></strong><span>انجام‌نشده</span></div>
+<div class="github-module-pending"><strong><?= (int) $moduleCount['pending'] ?></strong><span><?= $module === 'content_studio' ? 'جایگاه فعال' : 'انجام‌نشده' ?></span></div>
 <div class="github-module-completed"><strong><?= (int) $moduleCount['completed'] ?></strong><span>انجام‌شده</span></div>
 </div>
 </article>
