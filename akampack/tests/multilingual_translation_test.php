@@ -134,7 +134,13 @@ try {
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
-if (!is_string($serviceSource) || !is_string($staticSource)
+$moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
+if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
+    || !str_contains($serviceSource, "'categories' => \$sourceCategories")
+    || !str_contains($serviceSource, "'source_category_id' => \$sourceCategoryId")
+    || !str_contains($serviceSource, 'source_category_id = VALUES(source_category_id)')
+    || !str_contains($moduleSource, 'mod_multilingual_categories_source_fk')
+    || !str_contains($moduleSource, 'ADD COLUMN source_category_id BIGINT UNSIGNED NULL')
     || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
     || !str_contains($staticSource, "if (\$type === 'archive')")
     || !str_contains($staticSource, "'articles';")) {
