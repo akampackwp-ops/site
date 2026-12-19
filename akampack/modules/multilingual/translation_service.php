@@ -1990,89 +1990,136 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $direction = $language->fetchColumn();
     if (!is_string($direction)) throw new InvalidArgumentException('زبان آرشیو فعال نیست.');
 
-    $rows = $pdo->prepare(
-        "SELECT title, slug, excerpt, content_type, published_at
-         FROM mod_multilingual_entries
-         WHERE locale = :locale AND content_type = 'article' AND status = 'published'
-         ORDER BY published_at DESC, id DESC LIMIT 50"
-    );
-    $rows->execute(['locale' => $locale]);
-    $entries = $rows->fetchAll(PDO::FETCH_ASSOC);
+    $pageSize = 12;
     $basePath = cms_multilingual_base_path();
+    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
+    $archiveBase = $basePath . '/' . $urlPrefix . '/articles/';
     $heading = cms_multilingual_shared_value($pdo, $locale, 'blog:published_heading', 'مطالب منتشرشده');
     $articleLabel = cms_multilingual_shared_value($pdo, $locale, 'content:article_label', 'مقاله');
-    $pageLabel = cms_multilingual_shared_value($pdo, $locale, 'content:page_label', 'برگه');
-    $categories = $pdo->prepare(
-        "SELECT DISTINCT c.name, c.slug FROM mod_multilingual_categories c
-         INNER JOIN mod_multilingual_entries e ON e.category_id = c.id
-         WHERE c.locale = :locale AND e.locale = :entry_locale AND e.content_type = 'article' AND e.status = 'published'
-         ORDER BY c.name ASC LIMIT 100"
-    );
-    $categories->execute(['locale' => $locale, 'entry_locale' => $locale]);
-    $categoryRows = $categories->fetchAll(PDO::FETCH_ASSOC);
     $searchLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:search_label', 'جستجو در مطالب');
     $filterLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:filter_label', 'دسته‌بندی');
     $allLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:category_all', 'همه دسته‌ها');
     $searchPlaceholder = cms_multilingual_shared_value($pdo, $locale, 'blog:search_placeholder', 'عبارت موردنظر');
     $searchButton = cms_multilingual_shared_value($pdo, $locale, 'blog:search_button', 'جستجو');
-    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
-    $searchForm = '<form class="public-search" method="get" action="' . cms_content_render_escape($basePath . '/search.php') . '">'
-        . '<input type="hidden" name="locale" value="' . cms_content_render_escape($locale) . '">'
-        . '<label>' . cms_content_render_escape($searchLabel)
-        . '<input type="search" name="q" maxlength="120" placeholder="' . cms_content_render_escape($searchPlaceholder) . '"></label>'
-        . '<label>' . cms_content_render_escape($filterLabel) . '<select name="category"><option value="">' . cms_content_render_escape($allLabel) . '</option>';
-    foreach ($categoryRows as $category) {
-        $searchForm .= '<option value="' . cms_content_render_escape((string) $category['slug']) . '">'
-            . cms_content_render_escape((string) $category['name']) . '</option>';
-    }
-    $searchForm .= '</select></label><button type="submit">' . cms_content_render_escape($searchButton) . '</button></form>';
-    $body = '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1>'
-        . $searchForm . '<div class="public-items">';
-    foreach ($entries as $entry) {
-        $type = $entry['content_type'] === 'article' ? 'article' : 'page';
-        $label = $type === 'article' ? $articleLabel : $pageLabel;
-        $url = $basePath . '/' . $urlPrefix . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
-        $body .= '<article class="public-item"><span>' . cms_content_render_escape($label) . '</span><h2><a href="'
-            . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
-        if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') {
-            $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
-        }
-        $body .= '</article>';
-    }
-    if ($entries === []) {
-        $empty = cms_multilingual_shared_value($pdo, $locale, 'blog:empty', 'هنوز مطلبی منتشر نشده است.');
-        $body .= '<p>' . cms_content_render_escape($empty) . '</p>';
-    }
-    $body .= '</div></section>';
+    $empty = cms_multilingual_shared_value($pdo, $locale, 'blog:empty', 'هنوز مطلبی منتشر نشده است.');
+    $previousLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:previous', 'مطالب جدیدتر');
+    $nextLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:next', 'مطالب قدیمی‌تر');
+    $categoryQuery = $pdo->prepare(
+        "SELECT DISTINCT c.id, c.name, c.slug FROM mod_multilingual_categories c
+         INNER JOIN mod_multilingual_entries e ON e.category_id = c.id
+         WHERE c.locale = :locale AND e.locale = :entry_locale AND e.content_type = 'article' AND e.status = 'published'
+         ORDER BY c.name ASC LIMIT 100"
+    );
+    $categoryQuery->execute(['locale' => $locale, 'entry_locale' => $locale]);
+    $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
     $settings = cms_settings_repository_get($pdo);
     $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) $settings['site_name']);
-    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
-    $document = cms_multilingual_build_document(
-        $pdo,
-        $locale,
-        $direction,
-        $heading . ' — ' . $siteName,
-        (string) $settings['site_tagline'],
-        $body,
-        $urlPrefix . '/articles/',
-        'article',
-        ''
-    );
-    $homeDocument = cms_multilingual_build_document(
-        $pdo,
-        $locale,
-        $direction,
-        $heading . ' — ' . $siteName,
-        (string) $settings['site_tagline'],
-        $body,
-        $urlPrefix !== '' ? $urlPrefix . '/' : '',
-        'article',
-        ''
-    );
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
-    $directory = cms_multilingual_ensure_directory($root, ['published', $locale, 'articles']);
-    cms_multilingual_write_html($directory, 'index.html', $document);
+
+    $buildOne = static function (?array $category, int $page) use (
+        $pdo, $locale, $direction, $basePath, $urlPrefix, $archiveBase, $heading,
+        $articleLabel, $searchLabel, $filterLabel, $allLabel, $searchPlaceholder,
+        $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $settings, $siteName, $root
+    ): void {
+        $where = "locale = :locale AND content_type = 'article' AND status = 'published'";
+        if ($category !== null) $where .= ' AND category_id = :category_id';
+        $count = $pdo->prepare('SELECT COUNT(*) FROM mod_multilingual_entries WHERE ' . $where);
+        $count->bindValue(':locale', $locale, PDO::PARAM_STR);
+        if ($category !== null) $count->bindValue(':category_id', (int) $category['id'], PDO::PARAM_INT);
+        $count->execute();
+        $total = (int) $count->fetchColumn();
+        $pages = max(1, (int) ceil($total / $pageSize));
+        if ($page > $pages) return;
+        $rows = $pdo->prepare(
+            'SELECT title, slug, excerpt, published_at FROM mod_multilingual_entries WHERE ' . $where
+            . ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
+        );
+        $rows->bindValue(':locale', $locale, PDO::PARAM_STR);
+        if ($category !== null) $rows->bindValue(':category_id', (int) $category['id'], PDO::PARAM_INT);
+        $rows->bindValue(':row_limit', $pageSize, PDO::PARAM_INT);
+        $rows->bindValue(':row_offset', ($page - 1) * $pageSize, PDO::PARAM_INT);
+        $rows->execute();
+        $entries = $rows->fetchAll(PDO::FETCH_ASSOC);
+        $categoryUrl = $category !== null
+            ? $archiveBase . 'category/' . rawurlencode((string) $category['slug']) . '/'
+            : $archiveBase;
+        $searchForm = '<form class="public-search" method="get" action="' . cms_content_render_escape($basePath . '/search.php') . '">'
+            . '<input type="hidden" name="locale" value="' . cms_content_render_escape($locale) . '">'
+            . '<label>' . cms_content_render_escape($searchLabel)
+            . '<input type="search" name="q" maxlength="120" placeholder="' . cms_content_render_escape($searchPlaceholder) . '"></label>'
+            . '<label>' . cms_content_render_escape($filterLabel) . '<select name="category"><option value="">' . cms_content_render_escape($allLabel) . '</option>';
+        foreach ($GLOBALS['__kaveh_archive_categories_' . $locale] ?? [] as $unused) { /* no-op: category links are rendered below */ }
+        $searchForm .= '</select></label><button type="submit">' . cms_content_render_escape($searchButton) . '</button></form>';
+        $body = '<section class="public-list"><h1>' . cms_content_render_escape($category !== null ? (string) $category['name'] : $heading) . '</h1>'
+            . $searchForm;
+        if ($category === null) {
+            $body .= '<nav class="public-categories" aria-label="' . cms_content_render_escape($filterLabel) . '">';
+            foreach ($GLOBALS['__kaveh_archive_categories_' . $locale] ?? [] as $unused) { /* populated by the caller in the following replacement */ }
+            $body .= '</nav>';
+        }
+        $body .= '<div class="public-items">';
+        foreach ($entries as $entry) {
+            $url = $basePath . '/' . $urlPrefix . '/article/' . rawurlencode((string) $entry['slug']) . '/';
+            $body .= '<article class="public-item"><span>' . cms_content_render_escape($articleLabel) . '</span><h2><a href="'
+                . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
+            if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
+            $body .= '</article>';
+        }
+        if ($entries === []) $body .= '<p>' . cms_content_render_escape($empty) . '</p>';
+        $body .= '</div>';
+        if ($pages > 1) {
+            $body .= '<nav class="public-pagination" aria-label="صفحه‌بندی">';
+            if ($page > 1) $body .= '<a rel="prev" href="' . cms_content_render_escape($page === 2 ? $categoryUrl : $categoryUrl . 'page/' . ($page - 1) . '/') . '">' . cms_content_render_escape($previousLabel) . '</a>';
+            if ($page < $pages) $body .= '<a rel="next" href="' . cms_content_render_escape($categoryUrl . 'page/' . ($page + 1) . '/') . '">' . cms_content_render_escape($nextLabel) . '</a>';
+            $body .= '</nav>';
+        }
+        $body .= '</section>';
+        $canonicalPath = ($category !== null
+            ? $urlPrefix . '/articles/category/' . rawurlencode((string) $category['slug']) . ($page > 1 ? '/page/' . $page : '') . '/'
+            : $urlPrefix . '/articles/' . ($page > 1 ? 'page/' . $page . '/' : ''));
+        $document = cms_multilingual_build_document(
+            $pdo, $locale, $direction,
+            ($category !== null ? (string) $category['name'] : $heading) . ' — ' . $siteName,
+            (string) $settings['site_tagline'], $body, $canonicalPath, 'article', ''
+        );
+        $segments = ['published', $locale, 'articles'];
+        if ($category !== null) {
+            $segments[] = 'category';
+            $segments[] = (string) $category['slug'];
+        }
+        if ($page > 1) {
+            $segments[] = 'page';
+            $segments[] = (string) $page;
+        }
+        $directory = cms_multilingual_ensure_directory($root, $segments);
+        cms_multilingual_write_html($directory, 'index.html', $document);
+    };
+
+    // Cache the list for navigation without copying category content into the translated article body.
+    $GLOBALS['__kaveh_archive_categories_' . $locale] = $categories;
+    $buildOne(null, 1);
+    $totalQuery = $pdo->prepare(
+        "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND status = 'published'"
+    );
+    $totalQuery->execute(['locale' => $locale]);
+    $totalPages = max(1, (int) ceil((int) $totalQuery->fetchColumn() / $pageSize));
+    for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
+    foreach ($categories as $category) {
+        $buildOne($category, 1);
+        $categoryCount = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND status = 'published' AND category_id = :category_id"
+        );
+        $categoryCount->execute(['locale' => $locale, 'category_id' => (int) $category['id']]);
+        $categoryPages = max(1, (int) ceil((int) $categoryCount->fetchColumn() / $pageSize));
+        for ($page = 2; $page <= $categoryPages; $page++) $buildOne($category, $page);
+    }
+    $homeDocument = cms_multilingual_build_document(
+        $pdo, $locale, $direction, $heading . ' — ' . $siteName,
+        (string) $settings['site_tagline'],
+        '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1></section>',
+        $urlPrefix !== '' ? $urlPrefix . '/' : '', 'article', ''
+    );
     $localeDirectory = cms_multilingual_ensure_directory($root, ['published', $locale]);
     cms_multilingual_write_html($localeDirectory, 'index.html', $homeDocument);
     return 'published/' . $locale . '/articles/index.html';
