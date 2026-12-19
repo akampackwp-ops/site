@@ -1341,16 +1341,18 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 /* Automatic collection switch */
 .gr-tab:disabled{opacity:.42;cursor:not-allowed;background:transparent!important;color:#89969b!important;box-shadow:none!important}
 .gr-schedule-form{gap:14px}
-.gr-schedule-state{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e3eaed;border-radius:9px;background:#f7faf9;color:#52666c;font-size:12px}
-.gr-schedule-state strong{padding:5px 12px;border-radius:20px;font-size:11px}
-.gr-schedule-state strong.is-on{background:#e2f4e9;color:#28734a}
-.gr-schedule-state strong.is-off{background:#edf0f2;color:#69777d}
-.gr-schedule-actions{display:flex;gap:9px;flex-wrap:wrap}
-.gr-schedule-actions button{min-width:145px}
-.gr-schedule-actions .gr-schedule-on{background:#267b54;border-color:#267b54;color:#fff}
-.gr-schedule-actions .gr-schedule-off{background:#fff;border:1px solid #cbd6da;color:#52656b}
-.gr-schedule-actions button:disabled{opacity:.48;cursor:default}
-.gr-schedule-help{margin:0;color:#73838a;font-size:11px;line-height:1.9}
+.gr-card:not(.gr-wide)>.gr-schedule-form>.gr-schedule-state{grid-column:1/-1}
+.gr-schedule-state{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:11px 14px;border:1px solid #e3eaed;border-radius:11px;background:#f7faf9;color:#40565d;font-size:13px;font-weight:700}
+.gr-schedule-toggle{display:inline-flex;align-items:center;gap:9px;min-width:104px;justify-content:flex-end;padding:4px 5px 4px 10px!important;border:1px solid #d5e0e2!important;border-radius:30px!important;background:#fff!important;color:#65767a!important;cursor:pointer;transition:border-color .18s ease,background .18s ease,color .18s ease}
+.gr-schedule-toggle b{font-size:11px;font-weight:800;min-width:31px;text-align:center}
+.gr-schedule-toggle-track{position:relative;display:block;width:39px;height:22px;border-radius:20px;background:#cbd5d8;transition:background .18s ease}
+.gr-schedule-toggle-track i{position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,40,50,.2);transition:transform .18s ease}
+.gr-schedule-toggle.is-on{border-color:#b9dfca!important;background:#f2fbf5!important;color:#267348!important}
+.gr-schedule-toggle.is-on .gr-schedule-toggle-track{background:#26965c}
+.gr-schedule-toggle.is-on .gr-schedule-toggle-track i{transform:translateX(-17px)}
+.gr-schedule-toggle.is-off{border-color:#d5e0e2!important;background:#fff!important;color:#68777c!important}
+.gr-schedule-toggle:focus-visible{outline:3px solid #c8e3d3;outline-offset:3px}
+.gr-schedule-help{grid-column:1/-1;margin:0;color:#73838a;font-size:11px;line-height:1.9}
 @media(max-width:760px){
  .gr-tabs{gap:4px;padding:4px}
  .gr-tab{padding:9px 5px;font-size:11px}
