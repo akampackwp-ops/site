@@ -98,8 +98,22 @@ function content_studio_worker_process(int $limit=10):array {
                     if(!cms_media_public_id_is_valid($publicId))throw new RuntimeException('شناسه تصویر شبکه اجتماعی معتبر نیست.');
                     $media=cms_media_repository_find($pdo,$publicId);if(!is_array($media))throw new RuntimeException('تصویر شبکه اجتماعی در کتابخانه رسانه پیدا نشد.');
                     $imagePath=cms_media_resolve_stored_file((string)$media['stored_name']);
-                    $channels=is_array($item['channels']??null)?array_values(array_unique($item['channels'])):[];
-                    if($channels===[])throw new RuntimeException('هیچ شبکه‌ای در زمان ثبت صف انتخاب نشده است.');
+                    $rawChannels=$item['channels']??null;
+                    $channels=is_array($rawChannels)&&array_is_list($rawChannels)?$rawChannels:[];
+                    $validChannels=$channels!==[];
+                    foreach($channels as $channel){
+                        if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel])){$validChannels=false;break;}
+                    }
+                    if($validChannels&&count(array_unique($channels))!==count($channels))$validChannels=false;
+                    if(!$validChannels){
+                        $item['status']='needs_review';
+                        $item['last_error']='فهرست شبکه‌های صف خالی، تکراری یا نامعتبر است؛ پیش از ارسال باید تنظیم صف بررسی شود.';
+                        $item['review_required_at']=gmdate(DATE_ATOM);
+                        $item['completed_at']=gmdate(DATE_ATOM);
+                        content_studio_json_write($queuePath,$item);
+                        $items[]=['file'=>$queueFile,'queue_type'=>$type,'status'=>'needs_review','results'=>[],'error'=>$item['last_error']];
+                        continue;
+                    }
                     $stored=content_studio_social_connections_read();$platformRows=is_array($stored['platforms']??null)?$stored['platforms']:[];
                     $uncertainOutcome=false;
                     foreach($channels as$platform){
