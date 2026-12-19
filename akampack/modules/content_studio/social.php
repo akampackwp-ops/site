@@ -14,9 +14,20 @@ function content_studio_social_secret_key(): string {
         if($handle){
             $key=random_bytes(32);
             try{
+                $opened=@fstat($handle);$current=@lstat($path);
+                if(!is_array($opened)||(($opened['mode']??0)&0170000)!==0100000||!is_array($current)||(($current['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($current['dev']??null)||($opened['ino']??null)!==($current['ino']??null))throw new RuntimeException('هویت فایل کلید رمزنگاری قابل تأیید نیست.');
                 if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی تنظیم نشد.');
-                $written=fwrite($handle,$key);
-                if($written!==32||!fflush($handle))throw new RuntimeException('ساخت کلید رمزنگاری کامل نشد.');
+                $written=0;$length=strlen($key);
+                while($written<$length){$count=fwrite($handle,substr($key,$written));if(!is_int($count)||$count<1)throw new RuntimeException('ساخت کلید رمزنگاری کامل نشد.');$written+=$count;}
+                if(!fflush($handle))throw new RuntimeException('ذخیره کلید رمزنگاری کامل نشد.');
+                if(function_exists('fsync')&&!@fsync($handle))throw new RuntimeException('پایدارسازی کلید رمزنگاری روی دیسک ناموفق بود.');
+                $openedAfter=@fstat($handle);$pathAfter=@lstat($path);
+                if(!is_array($openedAfter)||!is_array($pathAfter)||($openedAfter['dev']??null)!==($opened['dev']??null)||($openedAfter['ino']??null)!==($opened['ino']??null)||($pathAfter['dev']??null)!==($opened['dev']??null)||($pathAfter['ino']??null)!==($opened['ino']??null)||(int)($openedAfter['size']??-1)!==32)throw new RuntimeException('فایل کلید هنگام ذخیره تغییر کرده است.');
+                if(PHP_OS_FAMILY!=='Windows'){
+                    if(!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی تنظیم نشد.');
+                    clearstatcache(true,$path);$mode=@fileperms($path);
+                    if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز فایل کلید پس از ذخیره قابل تأیید نیست.');
+                }
             }catch(Throwable $e){fclose($handle);@unlink($path);throw $e;}
             fclose($handle);return $key;
         }
@@ -27,8 +38,12 @@ function content_studio_social_secret_key(): string {
         $before=@fstat($handle);$pathStat=@lstat($path);
         if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(int)$before['size']!==32||(int)$before['dev']!==(int)$pathStat['dev']||(int)$before['ino']!==(int)$pathStat['ino'])throw new RuntimeException('فایل کلید رمزنگاری شبکه‌ها معتبر نیست.');
         $key=stream_get_contents($handle,33);$after=@fstat($handle);$pathAfter=@lstat($path);
-        if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
-        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی معتبر نیست.');
+        if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['dev']!==(int)$before['dev']||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['dev']!==(int)$before['dev']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
+        if(PHP_OS_FAMILY!=='Windows'){
+            if(!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی معتبر نیست.');
+            clearstatcache(true,$path);$mode=@fileperms($path);
+            if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز فایل کلید خصوصی قابل تأیید نیست.');
+        }
         return $key;
     }finally{fclose($handle);}
 }
