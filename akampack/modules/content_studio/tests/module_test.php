@@ -31,6 +31,13 @@ $assert(str_contains($publisherSource,'imagejpeg($dest,null,90)')&&str_contains(
 $assert(str_contains($publisherSource,'$valid=($encoded??false)&&is_array($after)')&&!str_contains($publisherSource,'$valid=$ok&&is_array($after)'),'Instagram JPEG final validation checks the actual encoder result');
 $assert(str_contains($publisherSource,'$bufferLevel=ob_get_level();')&&str_contains($publisherSource,'finally{while(ob_get_level()>$bufferLevel)@ob_end_clean();}'),'Instagram JPEG encoding always closes its temporary output buffers after encoder errors');
 $assert(str_contains($publisherSource,'if(!($source instanceof GdImage))')&&str_contains($publisherSource,'if(!($crop instanceof GdImage))')&&str_contains($publisherSource,'if(!($dest instanceof GdImage))'),'Instagram image processing checks GD allocation and decode results before use');
+$assert(str_contains($publisherSource,'function content_studio_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,"(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)")&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
+$assert(str_contains($publisherSource,'new CURLFile($preparedPath,$prepared[\'mime\']')&&str_contains($publisherSource,'finally{\n        $current=@lstat($preparedPath)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($preparedIdentity[\'ino\']??null)'),'social provider requests upload a verified private snapshot and clean it up only when file identity still matches');
+$invalidImagePath=$root.DIRECTORY_SEPARATOR.'invalid-social-image.bin';
+file_put_contents($invalidImagePath,str_repeat('not-an-image-',20));
+$throws(static fn()=>content_studio_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
+@unlink($invalidImagePath);
+
 $assert(str_contains($publisherSource,'$white===false||!@imagefill($dest,0,0,$white)')&&str_contains($publisherSource,'!@imagecopyresampled('),'Instagram image processing rejects background allocation/fill and resampling failures');
 
 $assert(str_contains($publisherSource,"\$idempotencyKey!==''?'cs-post-'.\$idempotencyKey:''")&&!str_contains($publisherSource,"'cs-post-'.\$idempotencyKey)"),'Instagram post requests omit the idempotency header when no key is supplied instead of sharing a constant key');
