@@ -1832,7 +1832,10 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
     $journalPath = $directory . DIRECTORY_SEPARATOR . 'publish-' . hash('sha256', $sourceId . '|' . $locale) . '.json';
     if (is_link($journalPath)) throw new RuntimeException('سابقه انتشار نمی‌تواند symlink باشد.');
     if (!is_file($journalPath)) return false;
-    if (filesize($journalPath) > 16384) throw new RuntimeException('سابقه انتشار بیش از اندازه بزرگ است.');
+    $journalSize = filesize($journalPath);
+    if (!is_int($journalSize) || $journalSize > 16384) {
+        throw new RuntimeException('اندازه سابقه انتشار معتبر نیست.');
+    }
     $raw = file_get_contents($journalPath);
     $journal = is_string($raw) ? json_decode($raw, true) : null;
     if (!is_array($journal) || ($journal['version'] ?? null) !== 1
