@@ -835,7 +835,8 @@ function content_studio_queue_retry(string $queueFile):array {
         if($failed===[])throw new RuntimeException('شبکه ناموفقی برای ارسال مجدد باقی نمانده است.');
         $history=is_array($item['retry_history']??null)?$item['retry_history']:[];$history[]=['at'=>gmdate(DATE_ATOM),'status'=>(string)$item['status'],'results'=>$results];$item['retry_history']=array_slice($history,-5);
         $item['all_channels']=$all;$item['channels']=$failed;$item['previous_results']=$results;$item['retry_count']=$retryCount+1;$item['status']='queued';
-        $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$item['schedule_at']=(new DateTimeImmutable('now',$zone))->modify('+2 minutes')->format(DATE_ATOM);
+        $retryTimezone=($item['schedule_policy']??'')==='daily_content'?'Asia/Tehran':(string)($settings['timezone']??'Asia/Tehran');
+        $zone=new DateTimeZone($retryTimezone);$item['schedule_at']=(new DateTimeImmutable('now',$zone))->modify('+2 minutes')->format(DATE_ATOM);
         unset($item['started_at'],$item['completed_at'],$item['last_error'],$item['review_required_at']);
         $item['manual_retry_at']=gmdate(DATE_ATOM);content_studio_json_write($path,$item);
         return ['file'=>$queueFile,'channels'=>$failed,'retry_count'=>$item['retry_count'],'schedule_at'=>$item['schedule_at']];
