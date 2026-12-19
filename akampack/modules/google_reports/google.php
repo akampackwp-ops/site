@@ -221,11 +221,14 @@ function google_reports_configure_sources(): void {
         $target=$propertyType==='domain'?'sc-domain:'.preg_replace('/^www\\./i','',$host):$enteredUrl;
         $siteUrl='';
         foreach(($sitesResponse['siteEntry']??[]) as $entry) {
-            if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true))continue;
+            if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))continue;
             $candidate=(string)($entry['siteUrl']??'');
             if($candidate===$target){$siteUrl=$candidate;break;}
         }
-        if($siteUrl==='')throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی ندارد. نوع مالکیت و آدرس را دقیقاً مطابق Property کنسول وارد کنید.');
+        if($siteUrl==='') {
+            unset($config['selected_gsc_site']);
+            throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی گزارش‌گیری ندارد. سطح دسترسی باید مالک یا کاربر کامل باشد و آدرس دقیقاً مطابق Property کنسول وارد شود.');
+        }
         $config['selected_gsc_site']=$siteUrl;
         $config['gsc_discovery_status']='ok';
         $config['gsc_sites_checked_at']=gmdate(DATE_ATOM);
