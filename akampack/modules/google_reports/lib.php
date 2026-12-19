@@ -466,6 +466,29 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     }
     return true;
 }
+function google_reports_mark_order_needs_revision(string $id, string $note): void
+{
+    if (preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $id) !== 1) return;
+    $note = substr(trim($note), 0, 1500);
+    try {
+        cms_order_chatgpt_update_local_order('google_reports', $id, [
+            'status' => 'needs_revision',
+            'status_note' => $note,
+        ]);
+        $statusPath = cms_order_chatgpt_remote_directory('google_reports', 'status') . '/' . $id . '.json';
+        google_reports_github_write($statusPath, [
+            'schema_version' => 1,
+            'module' => 'google_reports',
+            'order_id' => $id,
+            'status' => 'needs_revision',
+            'updated_at' => gmdate(DATE_ATOM),
+            'note' => $note,
+        ], 'Request revision for Google Reports order ' . $id);
+    } catch (Throwable $statusError) {
+        error_log('Google Reports revision status could not be published for ' . $id . ': ' . get_class($statusError));
+    }
+}
+
 function google_reports_migrate_legacy_orders(): array
 {
     cms_order_chatgpt_storage_bootstrap();
@@ -578,21 +601,21 @@ function google_reports_sync_deliveries_unlocked(): array {
         if (!preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D', $name)) continue;
         try {
             $delivery = cms_order_chatgpt_json_read($deliveryPath);
-            if (!google_reports_delivery_is_valid($delivery, $name)) { $ignored[] = $name; continue; }
+            if (!google_reports_delivery_is_valid($delivery, $name)) { google_reports_mark_order_needs_revision((string) pathinfo($name, PATHINFO_FILENAME), 'فایل تحویل با قرارداد delivery.schema.json سازگار نیست؛ خروجی را اصلاح کن.'); $ignored[] = $name; continue; }
             $requestPath = google_reports_root() . '/requests/' . $delivery['request_id'] . '.json';
             if (is_link($requestPath) || !is_file($requestPath)) { $ignored[] = $name; continue; }
             $local = google_reports_json_read($requestPath);
-            if (($local['request_id'] ?? '') !== $delivery['request_id']) { $ignored[] = $name; continue; }
+            if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
             if (!empty($local['imported'])) {
                 cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['already_imported' => true]);
                 continue;
             }
             $snapshotId = (string) ($local['snapshot_id'] ?? '');
-            if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1) { $ignored[] = $name; continue; }
+            if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'نسخه آمار اصلی برای این سفارش پیدا نشد.'); $ignored[] = $name; continue; }
             $snapshotPath = google_reports_root() . '/snapshots/' . $snapshotId . '.json';
-            if (is_link($snapshotPath) || !is_file($snapshotPath)) { $ignored[] = $name; continue; }
+            if (is_link($snapshotPath) || !is_file($snapshotPath)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'فایل آمار اصلی سفارش در فضای خصوصی پیدا نشد.'); $ignored[] = $name; continue; }
             $snapshot = google_reports_json_read($snapshotPath);
-            if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { $ignored[] = $name; continue; }
+            if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'مشخصات سایت یا بازه زمانی تحویل با سفارش اصلی یکسان نیست.'); $ignored[] = $name; continue; }
             $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', (string) $delivery['request_id']));
             $history = [
                 'schema_version' => 1,
