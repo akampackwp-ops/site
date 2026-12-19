@@ -127,8 +127,10 @@ $labels = [
 ];
 $moduleLabels = [
     'google_reports' => 'گزارش و تحلیل گوگل',
-    'languages' => 'مدیریت زبان‌ها',
+    'multilingual' => 'زبان‌ها و ترجمه‌ها',
     'seo' => 'سئو',
+    'content_studio' => 'استودیو محتوا و مقالات',
+    'languages' => 'مدیریت زبان‌ها',
     'articles' => 'مقالات',
 ];
 $counts = array_fill_keys(array_keys($labels), 0);
