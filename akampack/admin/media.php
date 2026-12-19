@@ -45,7 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $allowedPostFields = match ($action) {
             'upload' => ['csrf', 'action'],
-            'scan_import' => ['csrf', 'action'],
+            'scan_import' => ['csrf', 'action', 'cursor'],
             'update_alt' => ['csrf', 'action', 'public_id', 'alt_text'],
             'delete' => ['csrf', 'action', 'public_id'],
         };
@@ -139,16 +139,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             exit;
         }
         if ($action === 'scan_import') {
-            $importResult = cms_media_repository_import_directory($pdo, (int) $actor['id'], 20);
+            $scanCursor = $_POST['cursor'] ?? '';
+            if (!is_string($scanCursor)) {
+                throw new InvalidArgumentException('نشانگر ادامه اسکن معتبر نیست.');
+            }
+            $importResult = cms_media_repository_import_directory($pdo, (int) $actor['id'], 20, $scanCursor);
             cms_security_audit_log(
                 'media_directory_import',
                 (string) $actor['username'],
                 filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
                 'imported:' . (int) $importResult['imported'] . ';duplicates:' . (int) $importResult['duplicates'] . ';failed:' . (int) $importResult['failed']
             );
-            header('Location: ' . CMS_BASE_PATH . '/admin/media.php?imported=' . (int) $importResult['imported']
+            $hasMore = (int) $importResult['remaining'] > 0 && is_string($importResult['next_cursor'] ?? null);
+            $redirect = CMS_BASE_PATH . '/admin/media.php?imported=' . (int) $importResult['imported']
                 . '&duplicates=' . (int) $importResult['duplicates'] . '&import_failed=' . (int) $importResult['failed']
-                . '&more=' . ((int) $importResult['remaining'] > 0 ? '1' : '0'), true, 303);
+                . '&more=' . ($hasMore ? '1' : '0');
+            if ($hasMore) {
+                $redirect .= '&cursor=' . rawurlencode($importResult['next_cursor']);
+            }
+            header('Location: ' . $redirect, true, 303);
             exit;
         }
         if ($action === 'update_alt') {
@@ -266,16 +275,31 @@ foreach (['imported' => 'importedCount', 'duplicates' => 'duplicateCount', 'impo
     }
     $$target = (int) $_GET[$key];
 }
+$hasImportMore = false;
+$importCursor = '';
 if (isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['import_failed']) || isset($_GET['more'])) {
     if (isset($_GET['more']) && !in_array($_GET['more'], ['0', '1'], true)) {
         http_response_code(400);
         exit('وضعیت ادامه اسکن معتبر نیست.');
     }
+    $hasImportMore = ($_GET['more'] ?? '0') === '1';
+    if ($hasImportMore) {
+        $cursorValue = $_GET['cursor'] ?? null;
+        if (!is_string($cursorValue) || strlen($cursorValue) > 342
+            || preg_match('/\A[A-Za-z0-9_-]{1,342}\z/D', $cursorValue) !== 1) {
+            http_response_code(400);
+            exit('نشانگر ادامه اسکن معتبر نیست.');
+        }
+        $importCursor = $cursorValue;
+    } elseif (isset($_GET['cursor'])) {
+        http_response_code(400);
+        exit('نشانگر اسکن بدون ادامه معتبر نیست.');
+    }
     $notice = number_format($importedCount) . ' تصویر جدید وارد شد؛ '
         . number_format($duplicateCount) . ' مورد تکراری بود؛ '
         . number_format($importFailedCount) . ' مورد نامعتبر یا ناموفق بود.';
-    if (($_GET['more'] ?? '0') === '1') {
-        $notice .= ' فایل‌های بیشتری باقی مانده‌اند؛ برای ادامه، اسکن را دوباره اجرا کن.';
+    if ($hasImportMore) {
+        $notice .= ' فایل‌های بیشتری باقی مانده‌اند؛ برای ادامه، دکمه ادامه اسکن را بزن.';
     }
 }
 $pageInput = $_GET['page'] ?? '1';
@@ -339,8 +363,9 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <form method="post" class="media-import-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="scan_import">
+<?php if ($hasImportMore): ?><input type="hidden" name="cursor" value="<?= cms_escape($importCursor) ?>"><?php endif; ?>
 <p>برای ورود گروهی، تصاویر JPEG، PNG یا WebP را در پوشه خصوصی <code>media/import</code> قرار بده؛ فایل‌های اصلی حذف یا جابه‌جا نمی‌شوند و هر نوبت حداکثر ۲۰ فایل بررسی می‌شود.</p>
-<button type="submit">اسکن پوشه تصاویر</button>
+<button type="submit"><?= $hasImportMore ? 'ادامه اسکن (۲۰ فایل بعدی)' : 'اسکن پوشه تصاویر' ?></button>
 </form>
 </section>
 <section class="media-library">
