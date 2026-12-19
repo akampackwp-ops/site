@@ -85,7 +85,7 @@ function google_reports_key(): string {
                 $key=random_bytes(32);
                 if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی تنظیم نشد.');
                 if(fwrite($create,$key)!==32||!fflush($create))throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.');
-                if(function_exists('fsync')&&!@fsync($create))throw new RuntimeException('همگام‌سازی کلید رمزنگاری ناموفق بود.');
+                if(function_exists('fsync'))@fsync($create);
             } catch(Throwable $error) {
                 fclose($create);
                 @unlink($path);
