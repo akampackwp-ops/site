@@ -209,8 +209,11 @@ $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
 $orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
+$canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
     || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
+    || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
     || !str_contains($serviceSource, "'categories' => \$sourceCategories")
     || !str_contains($serviceSource, "'source_category_id' => \$sourceCategoryId")
     || !str_contains($serviceSource, 'نامک دسته مقصد قبلاً به دسته اصلی دیگری متصل شده است.')
@@ -220,6 +223,10 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($orderSource, 'flock($handle, LOCK_EX)')
     || !str_contains($orderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked')
     || !str_contains($orderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked')
+    || !str_contains($legacyWorkerSource, "require __DIR__ . '/multilingual-worker.php';")
+    || str_contains($legacyWorkerSource, 'multilingual.translation.process_queue')
+    || !str_contains($canonicalWorkerSource, 'flock($lock, LOCK_EX | LOCK_NB)')
+    || !str_contains($canonicalWorkerSource, 'PHP_VERSION_ID < 80500')
     || !str_contains($moduleSource, 'ADD COLUMN source_category_id BIGINT UNSIGNED NULL')
     || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
     || !str_contains($staticSource, "if (\$type === 'archive')")
