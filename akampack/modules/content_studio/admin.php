@@ -15,11 +15,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
  try{
   $action=$_POST['action']??'';
-  if($action==='save_settings'){
-   cms_require_permission('settings.manage');$siteUrl=$_POST['site_url']??'';
-   if(!is_string($siteUrl))throw new InvalidArgumentException('نشانی اصلی سایت معتبر نیست.');
-   content_studio_config_save(trim($siteUrl));$notice='نشانی اصلی سایت ذخیره شد.';
-  }elseif($action==='save_social_connections'&&isset($_POST['test_platform'])){
+  if($action==='save_social_connections'&&isset($_POST['test_platform'])){
    cms_require_permission('settings.manage');$platform=$_POST['test_platform'];if(!is_string($platform))throw new InvalidArgumentException('شبکه انتخاب‌شده معتبر نیست.');
    content_studio_social_test_connection($platform);$notice='پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
   }elseif($action==='save_social_connections'){
@@ -66,7 +62,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
-$config=content_studio_config();$socialConnections=content_studio_social_connections_summary();$scheduleSettings=content_studio_social_schedule_read();$articles=[];$queue=[];
+content_studio_config();$socialConnections=content_studio_social_connections_summary();$scheduleSettings=content_studio_social_schedule_read();$articles=[];$queue=[];
 try{$articles=content_studio_articles();}catch(Throwable $e){$error=$error!==''?$error:'خواندن بانک مقاله‌ها انجام نشد؛ فضای ذخیره‌سازی خصوصی را بررسی کنید.';}
 try{$queue=content_studio_queue_items();}catch(Throwable $e){$error=$error!==''?$error:'خواندن صف انتشار انجام نشد.';}
 $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_studio&module_asset=';
@@ -78,13 +74,10 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <main class="content-studio">
 <header class="cs-head"><div><p class="eyebrow">مدیریت سفارش و محتوای هوشمند</p><h1>استودیو محتوا</h1><p>درخواست مقاله در صف مرکزی ثبت می‌شود و خروجی پس از آماده‌شدن به‌صورت خودکار دریافت خواهد شد.</p></div></header>
 <?php if($notice!==''):?><div class="cs-notice success" role="status"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="cs-notice error" role="alert"><?=cms_escape($error)?></div><?php endif;?>
-<div class="cs-stats"><div><span>مقاله‌های دریافت‌شده</span><strong><?=count($articles)?></strong></div><div><span>پیش‌نویس‌های CMS</span><strong><?=count(array_filter($articles,static fn(array$a):bool=>is_array($a['state']['cms_draft']??null)))?></strong></div></div>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">ثبت درخواست جدید</p><h2>سفارش محتوا</h2></div></div>
 <form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="create_order">
 <label>تعداد مقاله<input type="number" name="quantity" min="1" max="100" value="10" required></label>
-<input type="hidden" name="content_type" value="both"><div class="cs-order-kind"><strong>مقاله وب‌سایت + محتوای شبکه‌های اجتماعی</strong><small>برای هر مقاله دو تصویر مستقل ثبت خواهد شد.</small></div>
-
-<label class="wide">توضیحات تکمیلی<textarea name="notes" rows="3" maxlength="4000" placeholder="موضوعات، اولویت‌ها یا نکات اختصاصی سفارش…"></textarea></label><button class="cs-primary" type="submit">ثبت سفارش در صف ChatGPT</button></form></section>
+<input type="hidden" name="content_type" value="both"><label class="wide">توضیحات تکمیلی<textarea name="notes" rows="3" maxlength="4000" placeholder="موضوعات، اولویت‌ها یا نکات اختصاصی سفارش…"></textarea></label><button class="cs-primary" type="submit">ثبت سفارش در صف ChatGPT</button></form></section>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">اتصال شبکه‌ها</p><h2>حساب‌های انتشار</h2><p>الگوی اتصال از s-main پیاده‌سازی شده است: اینستاگرام از طریق Chirpie و تلگرام، ایتا، بله و روبیکا. کلیدها با AES-256-GCM در فضای خصوصی رمزنگاری می‌شوند. ابتدا اتصال را ذخیره کنید؛ سپس برای پیام‌رسان‌ها پیام آزمایشی بفرستید و برای اینستاگرام حساب‌های فعال Chirpie را دریافت کنید. ارسال واقعی از طریق worker اختصاصی همین ماژول انجام می‌شود.</p></div></div>
 <form method="post" class="cs-social-connections"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_social_connections">
 <div class="cs-social-grid"><?php foreach(content_studio_social_platforms() as $platform=>$meta):$saved=$socialConnections[$platform]??[];$instagram=$platform==='instagram';?>
@@ -92,10 +85,6 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <label><?= $instagram?'شناسه حساب اینستاگرام':'شناسه یا آیدی کانال' ?><?php if($instagram&&!empty($saved['accounts'])):?><select name="channels[<?=cms_escape($platform)?>][account_id]"><option value="">انتخاب حساب اینستاگرام</option><?php foreach($saved['accounts'] as $account):?><option value="<?=cms_escape((string)$account['id'])?>" <?=((string)($saved['target']??''))===(string)$account['id']?'selected':''?>><?=cms_escape((string)($account['username']??$account['display_name']??$account['id']))?> · <?=cms_escape((string)$account['id'])?></option><?php endforeach;?></select><?php else:?><input name="channels[<?=cms_escape($platform)?>][<?= $instagram?'account_id':'channel_id' ?>]" dir="ltr" maxlength="512" value="<?=cms_escape((string)($saved['target']??''))?>" placeholder="<?= $instagram?'شناسه حساب از Chirpie':'شناسه کانال یا Chat ID' ?>"><?php endif;?></label>
 <label><?= $instagram?'کلید API سرویس Chirpie':'توکن ربات / سرویس' ?><input type="password" name="channels[<?=cms_escape($platform)?>][<?= $instagram?'api_key':'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?=!empty($saved['configured'])?'کلید ذخیره شده؛ برای حفظ آن خالی بگذارید':'کلید اتصال را وارد کنید'?>"></label><?php if(!$instagram):?><button class="cs-secondary cs-test-connection" type="submit" name="test_platform" value="<?=cms_escape($platform)?>" <?=empty($saved['configured'])?'disabled':''?>>ارسال پیام آزمایشی</button><?php endif;?>
 </div><?php endforeach;?></div><button class="cs-secondary" type="submit">ذخیره اتصال شبکه‌ها</button></form><form method="post" class="cs-refresh-instagram"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="cs-secondary" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form></section>
-<section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">تنظیمات سایت</p><h2>نشانی اصلی سایت</h2><p>نشانی اصلی سایت برای بررسی و ساخت پیوندهای داخلی محتوا استفاده می‌شود.</p></div></div>
-<form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings">
-<label>آدرس اصلی سایت<input name="site_url" type="url" dir="ltr" placeholder="https://example.com" value="<?=cms_escape((string)($config['site_url']??''))?>"><small>برای تأیید لینک‌های داخلی مطلق؛ مسیرهای نسبی امن هم پذیرفته می‌شوند.</small></label>
-<button class="cs-secondary" type="submit">ذخیره نشانی سایت</button></form></section>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">دریافت و آماده‌سازی</p><h2>مقاله‌های دریافت‌شده</h2><p>تصویر وب‌سایت برای ساخت پیش‌نویس و تصویر شبکه اجتماعی برای انتشار در کانال‌ها مستقل هستند؛ هرکدام را فقط برای مسیر مربوط به خودش بارگذاری کنید.</p></div></div>
 <?php if($articles===[]):?><p class="cs-empty">هنوز مقاله‌ای دریافت نشده است. پس از آماده‌شدن خروجی، مقاله‌ها به‌صورت خودکار در این بخش نمایش داده می‌شوند.</p><?php else:?><div class="cs-library-tools"><input type="search" data-cs-search placeholder="جست‌وجو در عنوان مقاله و کلیدواژه…"><select data-cs-filter><option value="active">مقاله‌های فعال</option><option value="all">همه مقاله‌ها</option><option value="like">پسندیده‌شده</option><option value="dislike">نپسندیده</option><option value="unrated">بدون بازخورد</option><option value="archived">بایگانی‌شده</option></select></div><div class="cs-articles"><?php foreach($articles as$a):$file=(string)$a['_file'];$state=is_array($a['state']??null)?$a['state']:[];?>
 <article class="cs-article" data-rating="<?=cms_escape((string)($a['feedback']['rating']??'unrated'))?>" data-archived="<?=!empty($a['feedback']['archived'])?'1':'0'?>"><div class="cs-article-head"><div><span class="cs-number">مقاله <?= (int)($a['article_number']??0)?></span><h3><?=cms_escape((string)($a['title']??'بدون عنوان'))?></h3><small dir="ltr"><?=cms_escape((string)($a['slug']??''))?></small></div><span class="cs-status"><?php if(($state['cms_draft']['status']??'')==='published'):?>منتشرشده در وب‌سایت<?php elseif(is_array($state['cms_draft']??null)):?>پیش‌نویس ساخته شد<?php else:?>در انتظار تکمیل<?php endif;?></span></div>
