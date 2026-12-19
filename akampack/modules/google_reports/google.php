@@ -358,7 +358,7 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
         $host=strtolower((string)$parts['host']);
         $port=(int)($parts['port']??($scheme==='https'?443:80));
         $hostAllowed=$domainProperty
-            ? in_array($host,[$expectedHost,'www.'.$expectedHost],true)
+            ? ($host===$expectedHost||str_ends_with($host,'.'.$expectedHost))
             : $host===$expectedHost;
         if(!$hostAllowed||!in_array($scheme,['http','https'],true)||$port!==($scheme==='https'?443:80))continue;
         if(!$domainProperty&&($scheme!==$expectedScheme||$port!==$expectedPort))continue;
