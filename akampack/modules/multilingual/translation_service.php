@@ -2938,7 +2938,6 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
     }
 }
 
-/** Queue source output, sibling locale shells and only stale translation jobs in bounded batches. */
 /** Queue every source and translated blog archive after a category definition changes. */
 function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'category-structure-changed'): int
 {
@@ -2961,6 +2960,7 @@ function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'cat
     return $source->rowCount() + $target->rowCount();
 }
 
+/** Queue source output, sibling locale shells and only stale translation jobs in bounded batches. */
 function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, string $reason = 'source-changed'): int
 {
     if (preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
