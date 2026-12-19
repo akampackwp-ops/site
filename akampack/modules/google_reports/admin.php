@@ -385,18 +385,20 @@ $analysisProgressText=match($orderStatus){
     'completed'=>'تحلیل تکمیل شد',
     default=>'در انتظار ثبت سفارش',
 };
-// A saved snapshot is not an active progress run by itself. Only show
-// completed stages after an analysis order exists (or while reporting an
-// error from the current POST), otherwise the page must start at 0%.
-$progressStarted=is_array($latestRequest)||$error!=='';
-$ga4StageError=$progressStarted&&$error!==''&&strpos($error,'GA4:')!==false;
-$gscStageError=$progressStarted&&$error!==''&&strpos($error,'Search Console:')!==false;
+// Historical snapshots and failed/completed orders must not appear as a
+// live progress run whenever the page is opened. Keep progress visible only
+// for the current collection/order POST or an order that is still in flight.
+$progressPostAction=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'],true)
+    &&($_SERVER['REQUEST_METHOD']??'')==='POST';
+$activeOrder=in_array($orderStatus,['pending','sent','sending','processing','delivery_received'],true);
+$progressStarted=($progressPostAction&&($latestRequest!==null||$error!==''))||$activeOrder;
+$ga4StageError=$progressPostAction&&$error!==''&&strpos($error,'GA4:')!==false;
+$gscStageError=$progressPostAction&&$error!==''&&strpos($error,'Search Console:')!==false;
 $ga4StageDone=$progressStarted&&($reportData['ga4']['status']??'')==='ok';
 $gscStageDone=$progressStarted&&($reportData['gsc']['status']??'')==='ok';
-if($error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
-if($error!==''&&!$latestSnapshot&&$gscStageError&&!$ga4StageError)$ga4StageDone=true;
-$analysisStageError=$progressStarted&&(( $error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError)
-    || in_array($orderStatus,['failed','send_failed','needs_revision'],true));
+if($progressPostAction&&$error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
+if($progressPostAction&&$error!==''&&!$latestSnapshot&&$gscStageError&&!$ga4StageError)$ga4StageDone=true;
+$analysisStageError=$progressPostAction&&$error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError;
 $progressStages=[
     ['label'=>'گوگل آنالیتیکس','done'=>$ga4StageDone,'error'=>$ga4StageError],
     ['label'=>'گوگل کنسول','done'=>$gscStageDone,'error'=>$gscStageError],
