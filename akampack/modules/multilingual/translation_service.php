@@ -1208,6 +1208,18 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
 
     try {
         $pdo->beginTransaction();
+        // Serialize translation import with source deletion/publication changes.
+        // If deletion acquired the source row lock first, this import must abort.
+        $lockedSource = $pdo->prepare(
+            'SELECT source_hash, status FROM content_items WHERE public_id = :id FOR UPDATE'
+        );
+        $lockedSource->execute(['id' => $result['source_content_id']]);
+        $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
+            || !is_string($lockedSourceRow['source_hash'])
+            || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])) {
+            throw new RuntimeException('محتوای منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
+        }
         $categoryId = null;
         if ($categorySlug !== null) {
             $mappedCategory = $pdo->prepare(
