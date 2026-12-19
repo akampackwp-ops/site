@@ -6,9 +6,9 @@
 
 گزارش تفصیلی در CMS_60_STAGE_AUDIT.md است. موارد زیر تا زمان آزمون موفق باز می‌مانند:
 
-- [ ] **P0 — CI:** بررسی علت failure workflowهای PHP، ماژول و remove-css؛ هر سه بلافاصله پس از شروع fail می‌شوند و log/step detail از اتصال فعلی قابل دریافت نیست. اجرای مجدد نیز failure را تکرار کرد؛ بررسی صفحه Actions مخزن لازم است.
+- [ ] **P0 — CI:** بررسی دسترسی/وضعیت GitHub Actions و تخصیص hosted runner برای workflowهای PHP، ماژول و remove-css؛ هر سه job با runner_id=0 و بدون هیچ step پایان یافته‌اند. اجرای مجدد همین وضعیت را تکرار کرد، پس هنوز تست PHP اجرا نشده است.
 - [ ] **P0 — سفارش مقاله:** اجرای واقعی bin/order-chatgpt-worker.php در XAMPP و مشاهده ثبت حداقل یک سفارش Content Studio در GitHub؛ پوشه orders فعلاً فقط .gitkeep دارد.
-- [ ] **P0 — رگرسیون مسیر سفارش:** اصلاح مسیر در app/order_chatgpt.php ثبت و تست اختصاصی برای خواندن سفارش‌های content_studio، جداسازی google_reports، خواندن کلی و idempotency صف محلی در modules/content_studio/tests/module_test.php اضافه شد؛ اجرای موفق تست تا رفع failure در CI تأیید نشده است.
+- [ ] **P0 — رگرسیون مسیر سفارش:** اصلاح مسیر در app/order_chatgpt.php ثبت و تست اختصاصی برای خواندن سفارش‌های content_studio، جداسازی google_reports، خواندن کلی و idempotency صف محلی در modules/content_studio/tests/module_test.php اضافه شد؛ اجرای موفق تست تا زمانی که GitHub Actions یک runner واقعی تخصیص دهد تأیید نشده است.
 - [ ] **P0 — ظرفیت پنج‌گانه:** تست مستقیم ensure_open_slots، تکمیل دو تصویر، ساخت پیش‌نویس، دو صف با زمان یکسان، idempotency و جلوگیری از آزادشدن جایگاه هنگام شکست.
 - [ ] **P1 — زمان‌بند:** نصب bin/install-workers-task.ps1 روی Windows و تأیید اجرای Worker مرکزی، Worker چندزبانه و Worker انتشار استودیو محتوا.
 - [ ] **P1 — مرزبندی SEO:** پوشه modules/seo فعلاً adapter و service است و manifest نصب‌پذیر ندارد؛ مستندات و رابط مدیریت باید با همین واقعیت سازگار بمانند تا تصمیم معماری جداگانه گرفته شود.
