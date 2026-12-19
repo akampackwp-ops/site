@@ -506,7 +506,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 
 </section>
 <section class="gr-panel" id="gr-archive-panel" role="tabpanel" aria-labelledby="gr-tab-archive" <?= $activeTab==='archive' ? '' : 'hidden' ?>>
-<?php if(($archiveReportSelected||$showTransientReport)&&$latestSnapshot):?>
+<?php if($activeTab==='reports'&&($archiveReportSelected||$showTransientReport)&&$latestSnapshot):?>
 <div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
 <?php if(!$latestSnapshot):?>
 <section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
