@@ -9,7 +9,7 @@
   let sessionId = sessionStorage.getItem('kaveh_chat_session') || '', visitor = null, messages = [];
   fetch(endpoint + '?asset=version').then(r => r.json()).then(data => {
     const current = String(data.version || '1'), previous = localStorage.getItem('kaveh_chat_version');
-    if (previous !== current) { localStorage.removeItem(storage); localStorage.removeItem(userKey); localStorage.setItem('kaveh_chat_version', current); }
+    if (previous !== current) { localStorage.removeItem(storage); localStorage.removeItem(userKey); localStorage.setItem('kaveh_chat_version', current); messages = []; visitor = null; body.replaceChildren(); userForm.hidden = false; userForm.reset(); }
   }).catch(() => {});
   try { visitor = JSON.parse(localStorage.getItem(userKey) || 'null'); } catch (_) {}
   try { messages = JSON.parse(localStorage.getItem(storage) || '[]'); } catch (_) {}
