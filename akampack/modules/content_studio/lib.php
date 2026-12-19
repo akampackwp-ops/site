@@ -241,7 +241,13 @@ function content_studio_ensure_open_slots():array {
         // Older excess orders are superseded locally (not deleted), so they cannot be
         // sent later from the outbox and remain available for audit if needed.
         $openOrders=[];
-        foreach(cms_order_chatgpt_local_orders('content_studio') as $order){
+        $localOrders=cms_order_chatgpt_local_orders('content_studio');
+        // Make ordering deterministic even when several orders share the same timestamp.
+        usort($localOrders,static function(array $a,array $b):int{
+            $date=strcmp((string)($b['created_at']??''),(string)($a['created_at']??''));
+            return $date!==0?$date:strcmp((string)($b['order_id']??''),(string)($a['order_id']??''));
+        });
+        foreach($localOrders as $order){
             $id=(string)($order['order_id']??'');
             if($id===''||isset($articlesByOrder[$id]))continue;
             if(in_array((string)($order['status']??''),['cancelled','rejected','completed','superseded'],true))continue;
