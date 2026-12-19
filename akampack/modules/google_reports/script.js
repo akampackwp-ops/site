@@ -76,8 +76,19 @@ document.addEventListener('DOMContentLoaded',()=>{
     form.addEventListener('submit',()=>{
       // OAuth must perform a normal top-level POST followed by Google's redirect.
       if(form.querySelector('input[name="operation"][value="connect_google"]'))return;
-      const button=form.querySelector('button[type="submit"],button:not([type])');
+      const button=event.submitter instanceof HTMLButtonElement
+        ? event.submitter
+        : form.querySelector('button[type="submit"],button:not([type])');
       if(!button||button.disabled)return;
+      // Disabled submit buttons are omitted from the POST payload. Preserve
+      // name/value (notably the schedule switch's enabled=0/1) before disabling.
+      if(button.name){
+        const submitted=document.createElement('input');
+        submitted.type='hidden';
+        submitted.name=button.name;
+        submitted.value=button.value;
+        form.appendChild(submitted);
+      }
       button.dataset.originalText=button.textContent;
       button.textContent='در حال انجام…';
       button.disabled=true;
