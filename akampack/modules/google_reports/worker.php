@@ -14,12 +14,6 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     fwrite(STDERR, "Kaveh CMS is not installed.\n");
     exit(1);
 }
-$configFile=dirname(__DIR__,2).'/config.php';
-$config=require $configFile;
-$pdo=cms_db($config);
-$userQuery=$pdo->query("SELECT id FROM users WHERE status='active' ORDER BY id");
-$userIds=array_map('intval',$userQuery->fetchAll(PDO::FETCH_COLUMN));
-
 function google_reports_worker_finalize_schedule(array $schedule,string $requestId,string $completedAt):array {
     $zone=new DateTimeZone('Asia/Tehran');
     $completed=(new DateTimeImmutable($completedAt))->setTimezone($zone);
@@ -33,8 +27,7 @@ function google_reports_worker_finalize_schedule(array $schedule,string $request
     return $schedule;
 }
 
-function google_reports_worker_process_user(int $userId): string {
-    google_reports_set_owner($userId);
+function google_reports_worker_process(): string {
     google_reports_storage_bootstrap();
     $lockPath=google_reports_root().'/worker.lock';
     if(is_link($lockPath))throw new RuntimeException('Worker lock path is not valid.');
@@ -49,7 +42,7 @@ function google_reports_worker_process_user(int $userId): string {
         if(!empty($userConfig['repository'])) {
             try {$received=google_reports_sync_deliveries();}
             catch(Throwable $syncError) {
-                error_log('Google Reports delivery sync failed for user '.$userId.': '.get_class($syncError));
+                error_log('Google Reports delivery sync failed: '.get_class($syncError));
             }
         }
         if(google_reports_next_due($schedule)) {
@@ -86,7 +79,7 @@ function google_reports_worker_process_user(int $userId): string {
         google_reports_worker_finalize_schedule($schedule,$package['request_id'],gmdate(DATE_ATOM));
         return 'created '.$package['request_id'];
     } catch(Throwable $error) {
-        error_log('Google Reports worker failed for user '.$userId.': '.get_class($error).' / '.$error->getMessage());
+        error_log('Google Reports worker failed: '.get_class($error).' / '.$error->getMessage());
         if(is_array($schedule)&&!empty($schedule['enabled'])) {
             try {
                 $zone=new DateTimeZone('Asia/Tehran');
@@ -96,7 +89,7 @@ function google_reports_worker_process_user(int $userId): string {
                 $schedule['last_failed_at']=gmdate(DATE_ATOM);
                 google_reports_json_write(google_reports_schedule_path(),$schedule);
             } catch(Throwable $stateError) {
-                error_log('Google Reports retry state could not be saved for user '.$userId.': '.get_class($stateError));
+                error_log('Google Reports retry state could not be saved: '.get_class($stateError));
             }
         }
         return 'failed';
@@ -106,21 +99,12 @@ function google_reports_worker_process_user(int $userId): string {
     }
 }
 
-$processed=0;
-$usersRoot=google_reports_base_root().DIRECTORY_SEPARATOR.'users';
-foreach($userIds as $userId) {
-    if($userId<1)continue;
-    $userDirectory=$usersRoot.DIRECTORY_SEPARATOR.$userId;
-    if(is_link($userDirectory)||!is_dir($userDirectory))continue;
-    try {
-        $result=google_reports_worker_process_user($userId);
-        if($result!=='not due; imported 0 delivery(s)') {
-            fwrite(STDOUT,'Google Reports user '.$userId.': '.$result.PHP_EOL);
-        }
-        $processed++;
-    } catch(Throwable $error) {
-        error_log('Google Reports worker bootstrap failed for user '.$userId.': '.get_class($error));
-        fwrite(STDERR,'Google Reports user '.$userId.': failed to initialize.'.PHP_EOL);
-    }
+try {
+    google_reports_storage_bootstrap();
+    $result=google_reports_worker_process();
+    fwrite(STDOUT,'Google Reports site worker: '.$result.PHP_EOL);
+} catch(Throwable $error) {
+    error_log('Google Reports site worker bootstrap failed: '.get_class($error).' / '.$error->getMessage());
+    fwrite(STDERR,'Google Reports site worker failed to initialize.'.PHP_EOL);
+    exit(1);
 }
-fwrite(STDOUT,'Google Reports worker completed for '.$processed.' active user(s).'.PHP_EOL);
