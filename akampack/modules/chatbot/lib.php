@@ -62,15 +62,6 @@ function chatbot_config_save(array $input): void {
     if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
     if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ثبت تنظیمات انجام نشد.'); }
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
-    if ($level === 'RESTRICTED') {
-        $allowedHashes = array_values(array_unique(array_filter($allowedHashes, static fn($v): bool => is_string($v) && preg_match('/\A[a-f0-9]{64}\z/D', $v) === 1)));
-        if ($allowedHashes === []) { @unlink($path); throw new InvalidArgumentException('برای فایل محدود، دست‌کم یک کد دسترسی فعال انتخاب کنید.'); }
-        $stmt = chatbot_db()->prepare('SELECT code_hash FROM mod_chatbot_access_codes WHERE active = 1 AND code_hash = :hash');
-        foreach ($allowedHashes as $hash) { $stmt->execute(['hash' => $hash]); if ($stmt->fetchColumn() === false) { @unlink($path); throw new InvalidArgumentException('یکی از کدهای انتخاب‌شده معتبر یا فعال نیست.'); } }
-        $meta = $path . '.json';
-        if (file_put_contents($meta, json_encode($allowedHashes, JSON_THROW_ON_ERROR), LOCK_EX) === false) { @unlink($path); throw new RuntimeException('ثبت محدودیت دسترسی فایل انجام نشد.'); }
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($meta, 0600);
-    }
 }
 function chatbot_csrf(): string {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
@@ -183,4 +174,13 @@ function chatbot_add_knowledge(array $file, string $level, array $allowedHashes 
     $path = chatbot_root() . '/knowledge/' . strtolower($level) . '/' . bin2hex(random_bytes(12)) . '.txt';
     if (file_put_contents($path, $content, LOCK_EX) !== strlen($content)) throw new RuntimeException('ذخیره فایل دانش انجام نشد.');
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    if ($level === 'RESTRICTED') {
+        $allowedHashes = array_values(array_unique(array_filter($allowedHashes, static fn($v): bool => is_string($v) && preg_match('/\\A[a-f0-9]{64}\\z/D', $v) === 1)));
+        if ($allowedHashes === []) { @unlink($path); throw new InvalidArgumentException('برای فایل محدود، دست‌کم یک کد دسترسی فعال انتخاب کنید.'); }
+        $stmt = chatbot_db()->prepare('SELECT code_hash FROM mod_chatbot_access_codes WHERE active = 1 AND code_hash = :hash');
+        foreach ($allowedHashes as $hash) { $stmt->execute(['hash' => $hash]); if ($stmt->fetchColumn() === false) { @unlink($path); throw new InvalidArgumentException('یکی از کدهای انتخاب‌شده معتبر یا فعال نیست.'); } }
+        $meta = $path . '.json';
+        if (file_put_contents($meta, json_encode($allowedHashes, JSON_THROW_ON_ERROR), LOCK_EX) === false) { @unlink($path); throw new RuntimeException('ثبت محدودیت دسترسی فایل انجام نشد.'); }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($meta, 0600);
+    }
 }
