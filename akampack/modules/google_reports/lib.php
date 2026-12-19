@@ -337,7 +337,7 @@ function google_reports_schedule_save(array $input): array {
     $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
     if(!$date||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع معتبر نیست.');
     $old=google_reports_schedule();$next=(string)($old['next_run_at']??'');
-    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??7)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
+    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??30)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
     $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'report_days'=>$reportDays,'start_date'=>$start,'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
