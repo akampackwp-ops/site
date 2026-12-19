@@ -31,7 +31,18 @@ function content_studio_worker_process(int $limit=10):array {
         $staleBefore=$now->modify('-30 minutes');
         foreach(content_studio_queue_items() as $stale){
             if(!in_array(($stale['queue_type']??''),['social','website'],true)||($stale['status']??'')!=='processing')continue;
-            try{$started=new DateTimeImmutable((string)($stale['started_at']??''));}catch(Throwable $e){continue;}
+            $startedAt=(string)($stale['started_at']??'');
+            try{
+                if($startedAt==='')throw new RuntimeException('زمان شروع پردازش ثبت نشده است.');
+                $started=new DateTimeImmutable($startedAt);
+            }catch(Throwable $e){
+                $stale['status']='needs_review';
+                $stale['last_error']='زمان شروع پردازش معتبر نیست؛ برای جلوگیری از انتشار تکراری، بررسی دستی لازم است.';
+                $stale['review_required_at']=gmdate(DATE_ATOM);
+                $staleFile=(string)($stale['_file']??'');
+                if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)===1)content_studio_json_write($queueDir.'/'.$staleFile,$stale);
+                continue;
+            }
             if($started>=$staleBefore)continue;
             $staleFile=(string)($stale['_file']??'');
             if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$staleFile)!==1)continue;
