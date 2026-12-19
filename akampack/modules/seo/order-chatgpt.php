@@ -131,12 +131,12 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     ];
     $packageJson = json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $packageHash = hash('sha256', $packageJson);
-    // Publication state may change while ChatGPT is working; it does not change
-    // the SEO source itself, so it must not create a duplicate order.
-    $identityPackage = $package;
-    foreach ($identityPackage['items'] as &$identityItem) unset($identityItem['status']);
+    // Hash only the source items: timestamps and publication state must not
+    // create duplicate orders for the same SEO input.
+    $identityItems = $package['items'];
+    foreach ($identityItems as &$identityItem) unset($identityItem['status']);
     unset($identityItem);
-    $identityHash = hash('sha256', json_encode($identityPackage, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    $identityHash = hash('sha256', json_encode($identityItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     $automationKey = 'seo:' . $contentId . ':' . $identityHash;
     foreach (cms_order_chatgpt_local_orders('seo') as $existing) {
         if (($existing['automation_key'] ?? '') === $automationKey) {
