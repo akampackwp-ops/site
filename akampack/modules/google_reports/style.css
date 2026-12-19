@@ -140,3 +140,93 @@
  .gr-card:not(.gr-wide)>.gr-form{grid-template-columns:1fr}
  .gr-card:not(.gr-wide)>.gr-form>.gr-actions{grid-column:auto}
 }
+
+
+/* Unified monthly Google report, following the original SEO report layout. */
+.gr-report-toolbar{display:grid;gap:14px;margin-bottom:14px}
+.gr-report-toolbar-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gr-report-toolbar-head h2{margin:0 0 5px;font-size:17px;color:#35246c}
+.gr-report-toolbar-head p{margin:0;color:#777187;font-size:12px;line-height:1.8}
+.gr-archive-link{color:#7054bd;font-size:12px;text-decoration:none;white-space:nowrap}
+.gr-archive-link:hover{text-decoration:underline}
+.gr-report-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.gr-report-actions form{margin:0}
+.gr-report-actions button{min-height:39px;padding:9px 16px;border:1px solid #e1dced;border-radius:9px;background:#faf9fd;color:#5a4b7a;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.gr-report-actions button.primary{border-color:#7054bd;background:#7054bd;color:#fff}
+.gr-report-actions button:disabled{opacity:.45;cursor:not-allowed}
+.gr-progress-card{margin-bottom:14px}
+.gr-progress-card .seo-report-progress-head{margin-bottom:13px}
+.gr-progress-note{margin:13px 0 0;color:#776d8a;font-size:12px;line-height:1.9}
+.gr-report-period{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px 15px;border:1px solid #e8e2f5;border-radius:11px;background:#faf9fd;color:#554477}
+.gr-report-period>span{font-size:11px;color:#8a819b}
+.gr-report-period>strong{font-size:13px;color:#473568}
+.gr-report-period>small{margin-inline-start:auto;font-size:11px;color:#8a819b}
+.gr-report-section{margin:0 0 15px}
+.gr-report-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.gr-report-section-title>div{display:flex;align-items:center;gap:11px}
+.gr-report-section-title h2{margin:0 0 4px;color:#35246c;font-size:16px}
+.gr-report-section-title p{margin:0;color:#858096;font-size:11px;line-height:1.8}
+.gr-section-index{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#eee9ff;color:#7655d9;font-size:12px;font-weight:800}
+.gr-report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.gr-report-metrics>.seo-metric-card{min-height:118px;padding:14px 12px;border-radius:12px}
+.gr-report-metrics>.seo-metric-card small{font-size:12px}
+.gr-report-metrics>.seo-metric-card strong{font-size:23px}
+.gr-report-metrics>.seo-metric-card em{font-size:10px;font-style:normal}
+.gr-report-data-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 16px;align-items:start}
+.gr-ga4-grid>.gr-data-block:first-child,.gr-ga4-grid>.gr-os-block{grid-column:1/-1}
+.gr-data-block{min-width:0}
+.gr-data-block h4{margin:0 0 9px;color:#493273;font-size:13px;font-weight:800}
+.gr-data-block .gr-table-wrap{border:1px solid #eeeaf4;border-radius:10px}
+.gr-data-block .gr-table{min-width:0;font-size:11px}
+.gr-data-block .gr-table th,.gr-data-block .gr-table td{padding:9px 10px;white-space:normal;overflow-wrap:anywhere}
+.gr-data-block .gr-table th{background:#f8f6fc;color:#5c5370}
+.gr-data-block .gr-table td{color:#514967}
+.gr-expandable-table{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.gr-expandable-table>.gr-table-wrap{width:100%}
+.gr-expand-rows{margin-top:-17px}
+.gr-paired-tables{grid-column:1/-1}
+.gr-gsc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gr-analysis-section{display:grid;gap:16px}
+.gr-analysis-section .gr-report-section-title{margin-bottom:0}
+.gr-analysis-section .seo-ai-panel{margin:0}
+.gr-analysis-section .seo-ai-result{padding:18px;border:1px solid #e3e9f1;border-radius:12px;background:#fff;color:#35313d;font-size:13px;line-height:2.1}
+.gr-analysis-findings h3{margin:0 0 9px;color:#6045a5;font-size:13px}
+.gr-findings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gr-findings-grid article{padding:12px;border:1px solid #ece8f4;border-radius:10px;background:#fff}
+.gr-findings-grid strong{color:#6045a5;font-size:12px}
+.gr-findings-grid p{margin:5px 0 0;color:#615b6e;font-size:11px;line-height:1.9}
+.gr-analysis-section .seo-action-plan{margin:0;padding:17px;border:1px solid #e9e7ee;border-radius:13px;background:#fff}
+.gr-analysis-section .seo-action-plan h5{margin:0 0 4px;color:#38265f;font-size:13px}
+.gr-analysis-section .seo-action-plan ul{gap:0}
+.gr-analysis-section .seo-action-plan li{align-items:flex-start;padding:12px 0;border-bottom:1px solid #f0eef3}
+.gr-analysis-section .seo-action-plan li:last-child{border-bottom:0;padding-bottom:0}
+.gr-analysis-section .seo-action-copy strong{color:#7049bb;font-size:12px}
+.gr-analysis-section .seo-action-copy small{color:#5e5969;font-size:12px;line-height:2}
+.gr-analysis-pending{margin-bottom:15px}
+.gr-analysis-pending h2{margin:0 0 7px;color:#6045a5;font-size:15px}
+.gr-analysis-pending p{margin:0;color:#777187;font-size:12px;line-height:2}
+.gr-os-block .ga4-os-list{display:grid;gap:14px;margin:0;padding:18px;border:1px solid #eeeaf3;border-radius:10px;background:#fff}
+.gr-os-block .ga4-os-heading strong{font-size:12px;color:#40345f}
+.gr-os-block .ga4-os-heading span{font-size:11px;color:#777187}
+.gr-os-block .ga4-os-track{height:9px;background:#f0edf4}
+.gr-snapshot{margin-top:0}
+.gr-history#gr-archive{scroll-margin-top:24px}
+@media(max-width:900px){
+ .gr-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gr-gsc-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .gr-report-toolbar-head{align-items:flex-start;flex-direction:column}
+ .gr-report-actions{align-items:stretch}
+ .gr-report-actions form{flex:1 1 100%}
+ .gr-report-actions button{width:100%}
+ .gr-report-data-grid,.gr-gsc-grid,.gr-findings-grid{grid-template-columns:1fr}
+ .gr-ga4-grid>.gr-data-block:first-child,.gr-ga4-grid>.gr-os-block,.gr-paired-tables{grid-column:auto}
+ .gr-report-period{align-items:flex-start;flex-direction:column;gap:5px}
+ .gr-report-period>small{margin:0}
+}
+@media(max-width:520px){
+ .gr-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .gr-report-metrics>.seo-metric-card{min-height:108px;padding:10px 8px}
+ .gr-report-metrics>.seo-metric-card strong{font-size:20px}
+}
