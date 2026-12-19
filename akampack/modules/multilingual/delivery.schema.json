@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kaveh multilingual ChatGPT delivery",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "module",
+    "order_id",
+    "package_type",
+    "delivery_type",
+    "status",
+    "source_bundle_sha256",
+    "bundle"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "module": {
+      "const": "multilingual"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "package_type": {
+      "const": "delivery"
+    },
+    "delivery_type": {
+      "const": "multilingual_translation_bundle"
+    },
+    "status": {
+      "const": "ready"
+    },
+    "source_bundle_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bundle": {
+      "type": "object",
+      "required": [
+        "format",
+        "schema",
+        "source_locale",
+        "content_packages",
+        "shared_packages"
+      ],
+      "properties": {
+        "format": {
+          "const": "kaveh-translation-bundle"
+        },
+        "schema": {
+          "const": 1
+        },
+        "source_locale": {
+          "const": "fa-IR"
+        },
+        "content_packages": {
+          "type": "array"
+        },
+        "shared_packages": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
