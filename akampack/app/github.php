@@ -164,6 +164,11 @@ function cms_github_config_read(): array
         throw new RuntimeException('حجم یا دسترسی تنظیمات GitHub معتبر نیست.');
     }
     $raw = file_get_contents($path);
+    if (is_string($raw) && str_ends_with($raw, '\\n')) {
+        // Older builds accidentally persisted the two literal characters "\\n"
+        // after the JSON document. Accept that exact legacy suffix once.
+        $raw = substr($raw, 0, -2);
+    }
     $config = is_string($raw) ? json_decode($raw, true, 16) : null;
     if (!is_array($config) || array_is_list($config) || (int) ($config['schema'] ?? 0) !== 1) {
         throw new RuntimeException('ساختار تنظیمات GitHub معتبر نیست.');
@@ -178,7 +183,7 @@ function cms_github_config_write(array $config): void
     if (is_link($directory) || !is_dir($directory) || is_link($path) || (file_exists($path) && !is_file($path))) {
         throw new RuntimeException('مسیر ذخیره اتصال GitHub معتبر نیست.');
     }
-    $json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\\n";
+    $json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > 16384) {
         throw new RuntimeException('تنظیمات GitHub بیش از حد مجاز است.');
     }
