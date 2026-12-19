@@ -4,8 +4,9 @@ declare(strict_types=1);
 /**
  * Kaveh module runtime.
  *
- * Discovery reads JSON manifests only. Executable module code is included only
- * for installed+active modules, or during an explicit lifecycle operation.
+ * Discovery reads JSON manifests only. Full module runtime code is included only
+ * for installed+active modules or explicit lifecycle operations. Public requests
+ * may load only the separate, manifest-declared public entrypoint.
  */
 const CMS_MODULE_API_VERSION = 1;
 
