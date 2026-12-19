@@ -144,6 +144,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'content_restored',
         'content_published',
         'media_upload_success',
+        'media_directory_import',
         'media_alt_updated',
         'media_deleted',
         'media_management_csrf_rejected',
