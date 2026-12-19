@@ -90,8 +90,8 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     );
     $query->execute(['id' => $contentId]);
     $row = $query->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($row) || ($row['status'] ?? '') !== 'published') {
-        return ['status' => 'not-published'];
+    if (!is_array($row) || !in_array(($row['status'] ?? ''), ['draft', 'published'], true)) {
+        return ['status' => 'not-eligible'];
     }
     $missing = trim((string) ($row['seo_title'] ?? '')) === ''
         || trim((string) ($row['seo_description'] ?? '')) === ''
@@ -112,7 +112,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
             'slug' => (string) $row['slug'],
             'title' => (string) $row['title'],
             'excerpt' => (string) ($row['excerpt'] ?? ''),
-            'status' => 'published',
+            'status' => (string) $row['status'],
             'source_sha256' => (string) $row['source_hash'],
             'seo' => [
                 'title' => (string) ($row['seo_title'] ?? ''),
