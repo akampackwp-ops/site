@@ -153,8 +153,11 @@ try {
     ]);
     $assert(count($warningList)>=5,'partial report failures and truncation are retained as warnings');
 
-    $disabled=google_reports_schedule_save(['enabled'=>'','interval_days'=>'14','start_date'=>$futureJalali]);
+    $disabled=google_reports_schedule_save(['enabled'=>'0','interval_days'=>'14','start_date'=>$futureJalali]);
+    $assert(empty($disabled['enabled']),'explicit OFF switch persists disabled schedule state');
     $assert(google_reports_next_due($disabled)===false,'disabled schedule never becomes due');
+    $reEnabled=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
+    $assert(!empty($reEnabled['enabled']),'explicit ON switch re-enables automatic collection');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
 } finally {
     $remove($root);
