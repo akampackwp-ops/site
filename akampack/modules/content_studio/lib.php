@@ -662,7 +662,7 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
         if(($articleDraft['public_id']??'')!==$publicId||!hash_equals($sourceHash,(string)($articleDraft['source_hash']??'')))throw new RuntimeException('مرجع پیش‌نویس مقاله و صف با یکدیگر مطابقت ندارند.');
         if(!function_exists('cms_content_repository_find'))throw new RuntimeException('مخزن محتوا برای بررسی وضعیت انتشار در دسترس نیست.');
         $content=cms_content_repository_find($pdo,$publicId);
-        if(!is_array($content)||($content['content_type']??'')!=='article'||!hash_equals($sourceHash,(string)($content['source_hash']??'')))throw new RuntimeException('نسخه محتوای CMS با صف انتشار یکسان نیست؛ بازیابی خودکار متوقف شد.');
+        if(!is_array($content)||($content['content_type']??'')!=='article'||!hash_equals($sourceHash,(string)($content['source_hash']??''))||!content_studio_draft_source_matches(is_array($content['source_document']['content']??null)?$content['source_document']['content']:[],$article,$articleFile))throw new RuntimeException('نسخه یا هویت مبدأ محتوای CMS با مقاله و صف انتشار یکسان نیست؛ بازیابی خودکار متوقف شد.');
         if(($content['status']??'')==='published'){
             $result=['status'=>'published','queue_type'=>'website','public_id'=>$publicId,'published_at'=>(string)($content['published_at']??gmdate(DATE_ATOM)),'source_hash'=>$sourceHash,'reconciled_at'=>gmdate(DATE_ATOM)];
             $item['status']='published';$item['results']=$result;$item['completed_at']=$result['reconciled_at'];$item['reconciled_after_uncertain_result']=true;
