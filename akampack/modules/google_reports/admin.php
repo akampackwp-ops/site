@@ -74,7 +74,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     try{
         $action=$postedOperation;
-        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_and_send','retry_request','receive_analysis'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
+        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request','receive_analysis'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
@@ -160,6 +160,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         }elseif($action==='collect_gsc_report'){
             google_reports_collect_source_snapshot('gsc','manual_gsc');
             $notice='گزارش Google Search Console دریافت و ذخیره شد.';
+        }elseif($action==='collect_report'){
+            $latestSnapshot=google_reports_collect_snapshot('manual_report');$notice='گزارش تلفیقی گوگل با موفقیت دریافت و ذخیره شد.';
         }elseif($action==='collect_and_send'){
             $cfg=google_reports_config();if(empty($cfg['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن مقصد این ماژول را تنظیم کنید.');
             $latestSnapshot=google_reports_collect_snapshot('manual');$package=google_reports_create_analysis_package($latestSnapshot,'manual');$notice='بسته داده برای ChatGPT در GitHub ثبت شد: '.$package['request_id'];
@@ -183,7 +185,7 @@ if($latestSnapshot===null){
     }
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
-$activeTab=in_array((string)($_POST['action']??''),['collect_ga4_report','collect_gsc_report','collect_and_send','retry_request','receive_analysis'],true)?'reports':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'connections':'reports');
+$activeTab=in_array((string)($_POST['action']??''),['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request','receive_analysis'],true)?'reports':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'connections':'reports');
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty($c['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??'')==='save_settings'&&is_string($_POST['redirect_uri']??null))$redirectDefault=$_POST['redirect_uri'];
@@ -194,57 +196,153 @@ $reportData=is_array($latestSnapshot['data']??null)?$latestSnapshot['data']:[];
 $gscReport=is_array($reportData['gsc']['reports']??null)?$reportData['gsc']['reports']:[];
 $ga4Report=is_array($reportData['ga4']['reports']??null)?$reportData['ga4']['reports']:[];
 $gscSummary=is_array($gscReport['summary']['rows'][0]??null)?$gscReport['summary']['rows'][0]:[];
-$ga4Summary=[];
-$ga4SummaryReport=is_array($ga4Report['summary']??null)?$ga4Report['summary']:[];
-$ga4MetricHeaders=is_array($ga4SummaryReport['metricHeaders']??null)?$ga4SummaryReport['metricHeaders']:[];
-$ga4MetricValues=is_array($ga4SummaryReport['rows'][0]['metricValues']??null)?$ga4SummaryReport['rows'][0]['metricValues']:[];
-foreach($ga4MetricHeaders as $index=>$header){$metricName=(string)($header['name']??'');if($metricName!=='')$ga4Summary[$metricName]=(string)($ga4MetricValues[$index]['value']??'0');}
-$ga4ExtraSummary=is_array($ga4Report['summary_extra']??null)?$ga4Report['summary_extra']:[];
-$ga4ExtraHeaders=is_array($ga4ExtraSummary['metricHeaders']??null)?$ga4ExtraSummary['metricHeaders']:[];
-$ga4ExtraValues=is_array($ga4ExtraSummary['rows'][0]['metricValues']??null)?$ga4ExtraSummary['rows'][0]['metricValues']:[];
-foreach($ga4ExtraHeaders as $index=>$header){$metricName=(string)($header['name']??'');if($metricName!=='')$ga4Summary[$metricName]=(string)($ga4ExtraValues[$index]['value']??'0');}
 
+$ga4Summary=[];
+foreach(['summary','summary_extra'] as $summaryKey){
+    $summaryReport=is_array($ga4Report[$summaryKey]??null)?$ga4Report[$summaryKey]:[];
+    $headers=is_array($summaryReport['metricHeaders']??null)?$summaryReport['metricHeaders']:[];
+    $values=is_array($summaryReport['rows'][0]['metricValues']??null)?$summaryReport['rows'][0]['metricValues']:[];
+    foreach($headers as $index=>$header){
+        $metricName=(string)($header['name']??'');
+        if($metricName!=='')$ga4Summary[$metricName]=(string)($values[$index]['value']??'0');
+    }
+}
+$ga4Labels=[
+    'landingPagePlusQueryString'=>'صفحه فرود','pageTitle'=>'عنوان صفحه','pageHeading'=>'عنوان اصلی صفحه','sessionDefaultChannelGroup'=>'کانال ورودی','sessionSourceMedium'=>'منبع / رسانه',
+    'city'=>'شهر','browser'=>'مرورگر','operatingSystem'=>'سیستم‌عامل','date'=>'تاریخ','eventName'=>'نام رویداد',
+    'totalUsers'=>'کل کاربران','activeUsers'=>'کاربران فعال','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود',
+    'engagedSessions'=>'جلسات درگیر','engagementRate'=>'نرخ تعامل','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات',
+    'eventCount'=>'تعداد رویداد','keyEvents'=>'رویدادهای کلیدی','averageSessionDuration'=>'میانگین مدت جلسه','totalRevenue'=>'درآمد'
+];
 $formatReportNumber=static function($value,int $precision=0):string{
     if(!is_numeric($value))return '—';
     return number_format((float)$value,$precision,'.',',');
 };
-$gscTable=static function(array $rows)use($formatReportNumber):string{
-    if(!$rows)return '<p class="gr-empty">داده‌ای برای نمایش وجود ندارد.</p>';
-    $html='<div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>صفحه یا عبارت</th><th>کلیک</th><th>نمایش</th><th>CTR</th><th>میانگین رتبه</th></tr></thead><tbody>';
-    foreach(array_slice($rows,0,12) as $row){
+$ga4Rows=static function(string $key)use($ga4Report):array{
+    $report=is_array($ga4Report[$key]??null)?$ga4Report[$key]:[];
+    $dimensionHeaders=is_array($report['dimensionHeaders']??null)?$report['dimensionHeaders']:[];
+    $metricHeaders=is_array($report['metricHeaders']??null)?$report['metricHeaders']:[];
+    $rows=[];
+    foreach(is_array($report['rows']??null)?$report['rows']:[] as $row){
         if(!is_array($row))continue;
-        $keyParts=is_array($row['keys']??null)?array_values(array_filter(array_map(static fn($value):string=>is_scalar($value)?(string)$value:'',$row['keys']))):[];$key=implode(' / ',$keyParts);
-        $title=trim((string)($row['pageTitle']??''));
-        $keyHtml=cms_escape($key).($title!==''?'<small class="gr-page-title">'.cms_escape($title).'</small>':'');
-        $html.='<tr><td dir="auto">'.$keyHtml.'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber((float)($row['ctr']??0)*100,1).'%</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
+        $item=[];
+        foreach($dimensionHeaders as $index=>$header){
+            $name=(string)($header['name']??'');
+            if($name!=='')$item[$name]=(string)($row['dimensionValues'][$index]['value']??'');
+        }
+        foreach($metricHeaders as $index=>$header){
+            $name=(string)($header['name']??'');
+            if($name!=='')$item[$name]=$row['metricValues'][$index]['value']??'0';
+        }
+        if($item)$rows[]=$item;
     }
-    return $html.'</tbody></table></div>';
+    return $rows;
 };
-$ga4Labels=[
-    'landingPagePlusQueryString'=>'مسیر صفحه فرود','pageTitle'=>'عنوان صفحه','pageHeading'=>'عنوان اصلی صفحه (H1)','sessionDefaultChannelGroup'=>'کانال ورودی','sessionSourceMedium'=>'منبع / رسانه',
-    'city'=>'شهر','browser'=>'مرورگر','operatingSystem'=>'سیستم‌عامل','date'=>'تاریخ','eventName'=>'نام رویداد',
-    'totalUsers'=>'کل کاربران','activeUsers'=>'کاربران فعال','newUsers'=>'کاربران جدید','sessions'=>'جلسات',
-    'engagedSessions'=>'جلسات درگیر','engagementRate'=>'نرخ تعامل','bounceRate'=>'نرخ خروج','screenPageViews'=>'بازدید صفحات',
-    'eventCount'=>'تعداد رویداد','keyEvents'=>'رویدادهای کلیدی','averageSessionDuration'=>'میانگین مدت جلسه','totalRevenue'=>'درآمد'
-];
-$ga4Table=static function(array $report)use($formatReportNumber,$ga4Labels):string{
-    $rows=is_array($report['rows']??null)?$report['rows']:[];
-    if(!$rows)return '<p class="gr-empty">داده‌ای برای نمایش وجود ندارد.</p>';
-    $dimensions=is_array($report['dimensionHeaders']??null)?$report['dimensionHeaders']:[];
-    $metrics=is_array($report['metricHeaders']??null)?$report['metricHeaders']:[];
-    $html='<div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
-    foreach($dimensions as $header){$name=(string)($header['name']??'شاخص');$html.='<th>'.cms_escape($ga4Labels[$name]??$name).'</th>';}
-    foreach($metrics as $header){$name=(string)($header['name']??'مقدار');$html.='<th>'.cms_escape($ga4Labels[$name]??$name).'</th>';}
+$cityNames=['Tehran'=>'تهران','Mashhad'=>'مشهد','Isfahan'=>'اصفهان','Shiraz'=>'شیراز','Tabriz'=>'تبریز','Karaj'=>'کرج','Qom'=>'قم','Ahvaz'=>'اهواز','Urmia'=>'ارومیه','Kerman'=>'کرمان','Yazd'=>'یزد','Rasht'=>'رشت','Sari'=>'ساری','Berlin'=>'برلین','Munich'=>'مونیخ','Hamburg'=>'هامبورگ','Frankfurt'=>'فرانکفورت','Paris'=>'پاریس','London'=>'لندن','New York'=>'نیویورک','Los Angeles'=>'لس‌آنجلس','Toronto'=>'تورنتو','Vancouver'=>'ونکوور','Istanbul'=>'استانبول','Dubai'=>'دبی','Abu Dhabi'=>'ابوظبی','Doha'=>'دوحه','Riyadh'=>'ریاض','Tokyo'=>'توکیو','Seoul'=>'سئول','Singapore'=>'سنگاپور','Barcelona'=>'بارسلونا','Madrid'=>'مادرید','Rome'=>'رم','Amsterdam'=>'آمستردام','Vienna'=>'وین','Zurich'=>'زوریخ','Stockholm'=>'استکهلم','Moscow'=>'مسکو','Baku'=>'باکو','Yerevan'=>'ایروان','Tbilisi'=>'تفلیس','(not set)'=>'نامشخص'];
+$osNames=['Windows'=>'ویندوز','Macintosh'=>'مک','macOS'=>'مک','Android'=>'اندروید','iOS'=>'آی‌او‌اس','Linux'=>'لینوکس','Chrome OS'=>'کروم‌اواس','(not set)'=>'نامشخص'];
+$browserNames=['Chrome'=>'کروم','Safari'=>'سافاری','Samsung Internet'=>'سامسونگ اینترنت','Firefox'=>'فایرفاکس','Edge'=>'اج','Opera'=>'اپرا','Android Webview'=>'مرورگر داخلی اندروید','Safari (in-app)'=>'سافاری داخل برنامه','YaBrowser'=>'یاندکس','(not set)'=>'نامشخص'];
+$channelNames=['Organic Search'=>'جستجوی طبیعی','Direct'=>'ورود مستقیم','Referral'=>'ورود از وب‌سایت‌ها','Organic Social'=>'شبکه‌های اجتماعی','Paid Search'=>'جستجوی پولی','Cross-network'=>'تبلیغات چندشبکه‌ای','Display'=>'تبلیغات نمایشی','Email'=>'ایمیل','Affiliates'=>'همکاری در فروش','Organic Shopping'=>'خرید طبیعی','Paid Social'=>'شبکه‌های اجتماعی پولی','Paid Video'=>'ویدئوی پولی','Organic Video'=>'ویدئوی طبیعی','SMS'=>'پیامک','Audio'=>'تبلیغات صوتی','Mobile Push Notifications'=>'اعلان‌های موبایل','Unassigned'=>'منبع نامشخص','(not set)'=>'منبع نامشخص','AI Assistant'=>'ابزارهای هوش مصنوعی'];
+$sourceNames=['google / organic'=>'گوگل','(direct) / (none)'=>'ورود مستقیم','bing / organic'=>'بینگ','(not set)'=>'منبع نامشخص','ig / social'=>'اینستاگرام','chatgpt.com / ai-assistant'=>'چت‌جی‌پی‌تی','t.co / referral'=>'ایکس','twitter / social'=>'ایکس','twitter.com / referral'=>'ایکس','x / social'=>'ایکس','x.com / referral'=>'ایکس'];
+$localizeGa4Value=static function(string $key,mixed $value)use($cityNames,$osNames,$browserNames,$channelNames,$sourceNames):string{
+    $text=(string)$value;
+    if($key==='city')return $cityNames[$text]??$text;
+    if($key==='operatingSystem')return $osNames[$text]??$text;
+    if($key==='browser')return $browserNames[$text]??$text;
+    if($key==='sessionDefaultChannelGroup')return $channelNames[$text]??$text;
+    if($key==='sessionSourceMedium')return $sourceNames[strtolower(trim($text))]??$text;
+    return $text;
+};
+$sharedRowCounts=[];
+foreach(['channels','sources','browsers','cities'] as $sharedKey){
+    $sharedRows=$ga4Rows($sharedKey);
+    if($sharedKey==='cities'){
+        $sharedRows=array_values(array_filter($sharedRows,static function(array $row):bool{
+            $city=strtolower(trim((string)($row['city']??'')));
+            return $city!==''&&!in_array($city,['(not set)','not set','unknown','نامشخص','undefined','null'],true);
+        }));
+    }
+    $sharedRowCounts[]=min(6,count($sharedRows));
+}
+$sharedRowLimit=$sharedRowCounts?min($sharedRowCounts):6;
+$renderGa4Table=static function(string $key,string $title,int $initialLimit=35)use($ga4Rows,$ga4Labels,$formatReportNumber,$localizeGa4Value):string{
+    $rows=$ga4Rows($key);
+    if($key==='cities'){
+        $rows=array_values(array_filter($rows,static function(array $row):bool{
+            $city=strtolower(trim((string)($row['city']??'')));
+            return $city!==''&&!in_array($city,['(not set)','not set','unknown','نامشخص','undefined','null'],true);
+        }));
+        usort($rows,static fn(array $a,array $b):int=>(float)($b['totalUsers']??0)<=>(float)($a['totalUsers']??0));
+    }
+    if(!$rows)return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
+    $columns=array_keys($rows[0]);
+    $hiddenColumns=['keyEvents','totalRevenue','pagePath','pageTitle','landingPage','engagedSessions'];
+    $columns=array_values(array_filter($columns,static fn(string $column):bool=>!in_array($column,$hiddenColumns,true)));
+    if(in_array($key,['cities','sources','channels'],true))$columns=array_values(array_filter($columns,static fn(string $column):bool=>$column!=='sessions'));
+    if($key==='browsers')$columns=array_values(array_filter($columns,static fn(string $column):bool=>in_array($column,['browser','totalUsers'],true)));
+    $rows=array_slice($rows,0,35);
+    $initialLimit=min(count($rows),max(0,$initialLimit));
+    $html='<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
+    foreach($columns as $column)$html.='<th>'.cms_escape($ga4Labels[$column]??$column).'</th>';
     $html.='</tr></thead><tbody>';
-    foreach(array_slice($rows,0,12) as $row){
-        if(!is_array($row))continue;
-        $html.='<tr>';
-        foreach(($row['dimensionValues']??[]) as $value)$html.='<td dir="auto">'.cms_escape((string)($value['value']??'')).'</td>';
-        foreach(($row['metricValues']??[]) as $value)$html.='<td>'.$formatReportNumber($value['value']??0,2).'</td>';
+    foreach($rows as $index=>$row){
+        $html.='<tr'.($index>=$initialLimit?' data-expand-row hidden':'').'>';
+        foreach($columns as $column){
+            $value=$row[$column]??'';
+            if(in_array($column,['totalUsers','activeUsers','newUsers','sessions','engagedSessions','screenPageViews','eventCount','averageSessionDuration','totalRevenue','keyEvents'],true))$value=$formatReportNumber($value,in_array($column,['averageSessionDuration','totalRevenue'],true)?1:0);
+            else $value=$localizeGa4Value($column,$value);
+            $html.='<td dir="auto">'.cms_escape((string)$value).'</td>';
+        }
         $html.='</tr>';
     }
-    return $html.'</tbody></table></div>';
+    $html.='</tbody></table></div>';
+    if(count($rows)>$initialLimit)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
+    return $html.'</div></section>';
 };
+$renderGscTable=static function(array $rows,string $title):string{
+    if(!$rows)return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
+    $rows=array_slice($rows,0,35);
+    $html='<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>صفحه یا عبارت</th><th>تعداد بازدید</th><th>نمایش در گوگل</th><th>درصد کلیک</th><th>رتبه گوگل</th></tr></thead><tbody>';
+    foreach($rows as $index=>$row){
+        if(!is_array($row))continue;
+        $keyParts=is_array($row['keys']??null)?array_values(array_filter(array_map(static fn($value):string=>is_scalar($value)?(string)$value:'',$row['keys']))):[];
+        $key=implode(' / ',$keyParts);
+        $titleText=trim((string)($row['pageTitle']??''));
+        if($titleText!=='')$key.=' — '.$titleText;
+        $ctr=(float)($row['ctr']??0)*100;
+        $html.='<tr'.($index>=10?' data-expand-row hidden':'').'><td dir="auto">'.cms_escape($key).'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber($ctr,1).'٪</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
+    }
+    $html.='</tbody></table></div>';
+    if(count($rows)>10)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
+    return $html.'</div></section>';
+};
+$history=google_reports_history();
+$latestAnalysis=null;
+if($latestSnapshot){
+    foreach($history as $historyItem){
+        if(($historyItem['site']??null)===($latestSnapshot['site']??null)&&($historyItem['period']??null)===($latestSnapshot['period']??null)){
+            $latestAnalysis=$historyItem;
+            break;
+        }
+    }
+}
+$progressStages=[
+    ['label'=>'گوگل آنالیتیکس','done'=>($reportData['ga4']['status']??'')==='ok'],
+    ['label'=>'گوگل کنسول','done'=>($reportData['gsc']['status']??'')==='ok'],
+    ['label'=>'تحلیل و راهکار','done'=>is_array($latestAnalysis)],
+];
+$progressDone=count(array_filter($progressStages,static fn(array $stage):bool=>$stage['done']));
+$progressPercent=$progressDone===3?100:$progressDone*33;
+if($progressDone===2)$progressPercent=66;
+if($progressDone===1)$progressPercent=33;
+$progressFa=static fn(int $value):string=>strtr((string)$value,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+$ga4MetricCards=[];
+foreach(['totalUsers','newUsers','sessions','bounceRate','screenPageViews','averageSessionDuration'] as $metricKey){
+    if(array_key_exists($metricKey,$ga4Summary))$ga4MetricCards[$metricKey]=$ga4Summary[$metricKey];
+}
+$gscCtr=(float)($gscSummary['ctr']??0)*100;
+$gscPosition=(float)($gscSummary['position']??0);
+$gscCtrState=$gscCtr>=4?'is-good':($gscCtr>=2?'is-warning':'is-bad');
+$gscPositionState=$gscPosition>0&&$gscPosition<=10?'is-good':($gscPosition>10&&$gscPosition<=20?'is-warning':'is-bad');
 $gscReady=!empty($c['selected_gsc_site']);
 $ga4Ready=!empty($c['selected_ga4_property']);
 
@@ -291,35 +389,86 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </section>
 </section>
 <section class="gr-panel" id="gr-reports-panel" role="tabpanel" aria-labelledby="gr-tab-reports" <?= $activeTab==='reports' ? '' : 'hidden' ?>>
-<article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">04</span><h2>دریافت گزارش و تحلیل هوشمند</h2></div></div>
-<div class="gr-control-row gr-report-actions">
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_ga4_report"><button type="submit" <?=(!$connected||!$ga4Ready)?'disabled':''?>>دریافت گزارش آنالیتیکس</button></form>
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_gsc_report"><button type="submit" <?=(!$connected||!$gscReady)?'disabled':''?>>دریافت گزارش Search Console</button></form>
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>دریافت هر دو گزارش و ارسال بسته تحلیل</button></form>
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>دریافت تحلیل‌های آماده</button></form></div></article>
-<section class="gr-card gr-history gr-snapshot"><div class="gr-card-title"><div><h2>گزارش آخر دریافت‌شده</h2></div><?php if($latestSnapshot):?><span class="gr-count"><?=cms_escape(cms_content_admin_tehran_datetime($latestSnapshot['created_at']??null))?></span><?php endif;?></div>
-<?php if(!$latestSnapshot):?><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p><?php else:?>
-<p class="gr-muted">بازه گزارش: <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['end_date']??'')))?></p>
-<div class="gr-report-group"><h3>Google Search Console</h3><?php if(($reportData['gsc']['status']??'')==='ok'):?><div class="gr-metrics"><article><small>کلیک</small><strong><?=$formatReportNumber($gscSummary['clicks']??0)?></strong></article><article><small>نمایش در گوگل</small><strong><?=$formatReportNumber($gscSummary['impressions']??0)?></strong></article><article><small>نرخ کلیک</small><strong><?=$formatReportNumber((float)($gscSummary['ctr']??0)*100,1)?>٪</strong></article><article><small>میانگین رتبه</small><strong><?=$formatReportNumber($gscSummary['position']??0,1)?></strong></article></div><div class="gr-report-tables"><div><h4>صفحات برتر</h4><?=$gscTable($gscReport['pages']['rows']??[])?></div><div><h4>عبارت‌های جست‌وجوشده</h4><?=$gscTable($gscReport['queries']['rows']??[])?></div><div><h4>روند روزانه</h4><?=$gscTable($gscReport['daily']['rows']??[])?></div><div><h4>دستگاه‌ها</h4><?=$gscTable($gscReport['devices']['rows']??[])?></div><div><h4>کشورها</h4><?=$gscTable($gscReport['countries']['rows']??[])?></div><div><h4>ظاهر در نتایج جست‌وجو</h4><?=$gscTable($gscReport['search_appearance']['rows']??[])?></div><div><h4>ترکیب صفحه و عبارت</h4><?=$gscTable($gscReport['page_queries']['rows']??[])?></div></div>
-<?php $sitemapReport=is_array($gscReport['sitemaps']??null)?$gscReport['sitemaps']:[];$indexingReport=is_array($gscReport['indexing']??null)?$gscReport['indexing']:[];?>
-<div class="gr-report-subsection"><h4>وضعیت نقشه‌های سایت</h4>
-<div class="gr-metrics"><article><small>URLهای ارسال‌شده</small><strong><?=$formatReportNumber($sitemapReport['submitted_urls']??0)?></strong></article><article><small>URLهای ایندکس‌شده</small><strong><?=$formatReportNumber($sitemapReport['indexed_urls']??0)?></strong></article><article><small>صفحات بررسی‌شده</small><strong><?=$formatReportNumber($indexingReport['checked_urls']??0)?></strong></article></div>
-<?php if(!empty($sitemapReport['items'])):?><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>مسیر Sitemap</th><th>آخرین ارسال</th><th>تعداد خطا</th><th>هشدار</th><th>وضعیت</th><th>جزئیات</th></tr></thead><tbody><?php foreach(array_slice($sitemapReport['items'],0,30) as $sitemapItem):if(!is_array($sitemapItem))continue;?><tr><td dir="ltr"><?=cms_escape((string)($sitemapItem['path']??''))?></td><td><?=cms_escape((string)($sitemapItem['last_submitted']??'—'))?></td><td><?=$formatReportNumber($sitemapItem['errors']??0)?></td><td><?=$formatReportNumber($sitemapItem['warnings']??0)?></td><td><?=!empty($sitemapItem['is_pending'])?'در انتظار پردازش':'ثبت‌شده'?></td><td><?php foreach(($sitemapItem['contents']??[]) as $contentItem):if(!is_array($contentItem))continue;?><small><?=cms_escape((string)($contentItem['type']??''))?>: <?=$formatReportNumber($contentItem['submitted']??0)?> / <?=$formatReportNumber($contentItem['indexed']??0)?><br></small><?php endforeach;?></td></tr><?php endforeach;?></tbody></table></div><?php else:?><p class="gr-empty">اطلاعات Sitemap از Search Console دریافت نشد یا موردی ثبت نشده است.</p><?php endif;?>
-<?php if(!empty($sitemapReport['errors'])):?><p class="gr-warning"><?=cms_escape(implode(' | ',array_map('strval',$sitemapReport['errors'])))?></p><?php endif;?></div>
-<div class="gr-report-subsection"><h4>بررسی وضعیت ایندکس صفحات</h4>
-<?php if(!empty($indexingReport['inspections'])):?><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>نشانی صفحه</th><th>نتیجه</th><th>وضعیت پوشش</th><th>وضعیت ایندکس</th><th>دسترسی ربات</th><th>دریافت صفحه</th><th>آخرین خزش</th><th>Canonical سایت</th><th>Canonical گوگل</th></tr></thead><tbody><?php foreach($indexingReport['inspections'] as $inspectionItem):if(!is_array($inspectionItem))continue;?><tr><td dir="ltr"><?=cms_escape((string)($inspectionItem['url']??''))?></td><td><?=cms_escape((string)($inspectionItem['verdict']??'نامشخص'))?></td><td><?=cms_escape((string)($inspectionItem['coverage_state']??''))?></td><td><?=cms_escape((string)($inspectionItem['indexing_state']??''))?></td><td><?=cms_escape((string)($inspectionItem['robots_txt_state']??''))?></td><td><?=cms_escape((string)($inspectionItem['page_fetch_state']??''))?></td><td><?=cms_escape((string)($inspectionItem['last_crawl_time']??'—'))?></td><td dir="ltr"><?=cms_escape((string)($inspectionItem['user_canonical']??''))?></td><td dir="ltr"><?=cms_escape((string)($inspectionItem['google_canonical']??''))?></td></tr><?php endforeach;?></tbody></table></div><?php else:?><p class="gr-empty">هنوز نتیجه‌ای از بررسی ایندکس صفحات دریافت نشده است.</p><?php endif;?>
-<?php if(!empty($indexingReport['errors'])):?><p class="gr-warning"><?php foreach(array_slice($indexingReport['errors'],0,8) as $inspectionError):if(!is_array($inspectionError))continue;?><?=cms_escape((string)($inspectionError['url']??''))?>: <?=cms_escape((string)($inspectionError['error']??''))?>؛ <?php endforeach;?></p><?php endif;?></div><?php else:?><p class="gr-error-inline"><?=cms_escape((string)($reportData['gsc']['message']??'این سرویس در گزارش انتخاب نشده است.'))?></p><?php endif;?></div>
-<div class="gr-report-group"><h3>Google Analytics 4</h3><?php if(($reportData['ga4']['status']??'')==='ok'):?><div class="gr-metrics"><article><small>کل کاربران</small><strong><?=$formatReportNumber($ga4Summary['totalUsers']??0)?></strong></article><article><small>کاربران فعال</small><strong><?=$formatReportNumber($ga4Summary['activeUsers']??0)?></strong></article><article><small>کاربران جدید</small><strong><?=$formatReportNumber($ga4Summary['newUsers']??0)?></strong></article><article><small>جلسات</small><strong><?=$formatReportNumber($ga4Summary['sessions']??0)?></strong></article><article><small>جلسات درگیر</small><strong><?=$formatReportNumber($ga4Summary['engagedSessions']??0)?></strong></article><article><small>بازدید صفحات</small><strong><?=$formatReportNumber($ga4Summary['screenPageViews']??0)?></strong></article><article><small>نرخ تعامل</small><strong><?=$formatReportNumber((float)($ga4Summary['engagementRate']??0)*100,1)?>٪</strong></article><article><small>میانگین مدت جلسه</small><strong><?=$formatReportNumber($ga4Summary['averageSessionDuration']??0,1)?></strong></article><article><small>نرخ خروج</small><strong><?=$formatReportNumber((float)($ga4Summary['bounceRate']??0)*100,1)?>٪</strong></article><article><small>رویدادها</small><strong><?=$formatReportNumber($ga4Summary['eventCount']??0)?></strong></article><article><small>رویدادهای کلیدی</small><strong><?=$formatReportNumber($ga4Summary['keyEvents']??0)?></strong></article><article><small>درآمد کل</small><strong><?=$formatReportNumber($ga4Summary['totalRevenue']??0,2)?></strong></article></div><div class="gr-report-tables"><div><h4>کانال‌های ورودی</h4><?=$ga4Table($ga4Report['channels']??[])?></div><div><h4>صفحات فرود</h4><?=$ga4Table($ga4Report['landing_pages']??[])?></div><div><h4>منابع و رسانه‌ها</h4><?=$ga4Table($ga4Report['sources']??[])?></div><div><h4>روند روزانه</h4><?=$ga4Table($ga4Report['daily']??[])?></div><div><h4>شهرها</h4><?=$ga4Table($ga4Report['cities']??[])?></div><div><h4>مرورگرها</h4><?=$ga4Table($ga4Report['browsers']??[])?></div><div><h4>سیستم‌عامل‌ها</h4><?=$ga4Table($ga4Report['operating_systems']??[])?></div><div><h4>رویدادها</h4><?=$ga4Table($ga4Report['events']??[])?></div></div><?php else:?><p class="gr-error-inline"><?=cms_escape((string)($reportData['ga4']['message']??'این سرویس در گزارش انتخاب نشده است.'))?></p><?php endif;?></div>
-<?php if(!empty($latestSnapshot['collection_warnings'])):?><p class="gr-warning"><?=cms_escape(implode(' | ',array_map('strval',$latestSnapshot['collection_warnings'])))?></p><?php endif;?>
-<?php endif;?></section>
+<article class="gr-card gr-report-toolbar">
+<div class="gr-report-toolbar-head"><div><h2>گزارش ماهانه سایت</h2><p>آمار گوگل آنالیتیکس و سرچ کنسول در یک گزارش یکپارچه</p></div><a class="gr-archive-link" href="#gr-archive">آرشیو گزارش‌ها</a></div>
+<div class="gr-report-actions">
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_report"><button type="submit" <?=(!$connected||!$sourceReady)?'disabled':''?>>دریافت گزارش تلفیقی</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>ثبت گزارش ماهانه و ارسال برای تحلیل</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>دریافت تحلیل آماده</button></form>
+</div>
+</article>
 
+<section class="gr-card gr-progress-card">
+<div class="seo-report-progress-head"><div><strong>آماده‌سازی گزارش‌های سایت</strong><small><?= $latestSnapshot ? 'وضعیت آخرین گزارش ثبت‌شده' : 'برای شروع، گزارش تلفیقی را دریافت کنید.' ?></small></div><b><?=$progressFa($progressPercent)?>٪</b></div>
+<div class="seo-report-progress-track"><span style="width:<?=$progressPercent?>%"></span></div>
+<div class="seo-report-progress-steps">
+<?php foreach($progressStages as $index=>$stage):$stageClass=$stage['done']?'is-success':($index===$progressDone&&$latestSnapshot?'is-active':'');$stageText=$stage['done']?'آماده شد':($index===$progressDone&&$latestSnapshot?'در انتظار':'در انتظار');?><div class="seo-report-progress-step <?=$stageClass?>"><i><?=$stage['done']?'✓':$index+1?></i><span><?=cms_escape($stage['label'])?></span><b><?=$stageText?></b></div><?php endforeach;?>
+</div>
+<?php if($progressDone===3):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ برای تکمیل مرحله تحلیل، بسته را در ChatGPT بررسی و سپس تحلیل آماده را دریافت کنید.</p><?php endif;?>
+</section>
+
+<?php if(!$latestSnapshot):?>
+<section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
+<?php else:?>
+<section class="gr-report-period"><span>بازه گزارش</span><strong><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['end_date']??'')))?></strong><small><?=cms_escape(cms_content_admin_tehran_datetime($latestSnapshot['created_at']??null))?></small></section>
+
+<?php if(($reportData['ga4']['status']??'')==='ok'):?>
+<section class="gr-card gr-report-section">
+<div class="gr-report-section-title"><div><span class="gr-section-index">01</span><div><h2>گزارش گوگل آنالیتیکس</h2><p>رفتار کاربران و نحوه ورود بازدیدکنندگان به سایت</p></div></div></div>
+<div class="seo-checker-metrics gr-report-metrics">
+<?php $metricLabels=['totalUsers'=>'کل کاربران','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات','averageSessionDuration'=>'میانگین مدت جلسه'];foreach($ga4MetricCards as $metricKey=>$metricValue):?>
+<article class="seo-metric-card is-info"><small><?=cms_escape($metricLabels[$metricKey]??$ga4Labels[$metricKey]??$metricKey)?></small><strong><?=$formatReportNumber($metricValue,in_array($metricKey,['bounceRate','averageSessionDuration'],true)?1:0)?><?= $metricKey==='bounceRate'?'٪':'' ?></strong></article>
+<?php endforeach;?>
+</div>
+<div class="gr-report-data-grid gr-ga4-grid">
+<?=$renderGa4Table('landing_pages','صفحات فرود',35)?>
+<div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('channels','کانال‌های ورودی',$sharedRowLimit)?><?=$renderGa4Table('sources','منابع و رسانه‌ها',$sharedRowLimit)?></div>
+<div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('browsers','مرورگرها',$sharedRowLimit)?><?=$renderGa4Table('cities','شهرها',$sharedRowLimit)?></div>
+<section class="gr-data-block gr-os-block"><h4>سیستم‌عامل‌ها</h4>
+<?php $osRows=$ga4Rows('operating_systems');usort($osRows,static fn(array $a,array $b):int=>(float)($b['totalUsers']??0)<=>(float)($a['totalUsers']??0));$osRows=array_slice($osRows,0,4);$osMax=max(1,...array_map(static fn(array $row):float=>(float)($row['totalUsers']??0),$osRows));$osColors=['#22a06b','#e6b422','#ed8b32','#df5555'];?>
+<?php if($osRows):?><div class="ga4-os-list"><?php foreach($osRows as $osIndex=>$osRow):$osUsers=(float)($osRow['totalUsers']??0);$osWidth=max(0,min(100,$osUsers/$osMax*100));$osName=(string)($osRow['operatingSystem']??'نامشخص');?><div class="ga4-os-item"><div class="ga4-os-heading"><strong><?=cms_escape($osNames[$osName]??$osName)?></strong><span><?=$formatReportNumber($osUsers)?> کاربر</span></div><div class="ga4-os-track"><span class="ga4-os-fill" style="width:<?=$osWidth?>%;background:<?=$osColors[$osIndex]?>"></span></div></div><?php endforeach;?></div><?php else:?><p class="gr-empty">داده‌ای وجود ندارد.</p><?php endif;?>
+</section>
+</div>
+</section>
+<?php else:?><section class="gr-card"><p class="gr-error-inline"><?=cms_escape((string)($reportData['ga4']['message']??'گزارش آنالیتیکس در این نوبت دریافت نشده است.'))?></p></section><?php endif;?>
+
+<?php if(($reportData['gsc']['status']??'')==='ok'):?>
+<section class="gr-card gr-report-section">
+<div class="gr-report-section-title"><div><span class="gr-section-index">02</span><div><h2>گزارش گوگل سرچ کنسول</h2><p>عملکرد صفحات و عبارت‌های جست‌وجو در نتایج گوگل</p></div></div></div>
+<div class="seo-checker-metrics gr-report-metrics">
+<article class="seo-metric-card is-good"><small>نمایش در گوگل</small><strong><?=$formatReportNumber($gscSummary['impressions']??0)?></strong></article>
+<article class="seo-metric-card is-info"><small>کلیک از گوگل</small><strong><?=$formatReportNumber($gscSummary['clicks']??0)?></strong></article>
+<article class="seo-metric-card <?=$gscCtrState?>"><small>درصد کلیک</small><strong><?=$formatReportNumber($gscCtr,1)?>٪</strong><em><?=$gscCtr>=4?'عملکرد مناسب':($gscCtr>=2?'نیازمند بهبود':'فرصت بهبود نرخ کلیک')?></em></article>
+<article class="seo-metric-card <?=$gscPositionState?>"><small>رتبه سایت در گوگل</small><strong><?=$formatReportNumber($gscPosition,1)?></strong><em><?=$gscPosition>0&&$gscPosition<=10?'حضور در صفحه اول':($gscPosition>10&&$gscPosition<=20?'نزدیک به صفحه اول':'نیازمند تقویت رتبه')?></em></article>
+</div>
+<div class="gr-report-data-grid gr-gsc-grid">
+<?=$renderGscTable($gscReport['pages']['rows']??[],'صفحات برتر گوگل')?>
+<?=$renderGscTable($gscReport['queries']['rows']??[],'عبارت‌های جست‌وجوشده')?>
+</div>
+</section>
+<?php else:?><section class="gr-card"><p class="gr-error-inline"><?=cms_escape((string)($reportData['gsc']['message']??'گزارش سرچ کنسول در این نوبت دریافت نشده است.'))?></p></section><?php endif;?>
+
+<?php if($latestAnalysis):?>
+<section class="gr-card gr-analysis-section" id="gr-ai-analysis">
+<div class="gr-report-section-title"><div><span class="gr-section-index">03</span><div><h2>تحلیل و راهکار</h2><p>جمع‌بندی داده‌های آنالیتیکس و سرچ کنسول</p></div></div></div>
+<div class="seo-ai-panel"><div class="seo-ai-result"><?=nl2br(cms_escape((string)($latestAnalysis['analysis']['overview']??'')))?></div></div>
+<?php $analysisFindings=is_array($latestAnalysis['analysis']['findings']??null)?$latestAnalysis['analysis']['findings']:[];if($analysisFindings):?><div class="gr-analysis-findings"><h3>نقاط قوت و فرصت‌ها</h3><div class="gr-findings-grid"><?php foreach(array_slice($analysisFindings,0,8) as $finding):if(!is_array($finding))continue;?><article><strong><?=cms_escape((string)($finding['title']??'یافته'))?></strong><p><?=cms_escape((string)($finding['interpretation']??''))?></p></article><?php endforeach;?></div></div><?php endif;?>
+<?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><div class="seo-action-plan"><div class="seo-action-title"><span>✓</span><div><h5>پیشنهادهای اجرایی</h5><small>اقدام‌های اولویت‌دار برای بهبود عملکرد سایت</small></div></div><ul><?php foreach(array_slice($analysisActions,0,4) as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape((string)($action['title']??'اقدام پیشنهادی'))?></strong><small><?=cms_escape((string)($action['reason']??''))?></small></span></li><?php endforeach;?></ul></div><?php endif;?>
+</section>
+<?php else:?>
+<section class="gr-card gr-analysis-pending"><h2>تحلیل و راهکار</h2><p>برای این گزارش هنوز تحلیل آماده‌ای دریافت نشده است. بسته گزارش را به ChatGPT ارسال کنید و پس از آماده‌شدن پاسخ، «دریافت تحلیل آماده» را بزنید.</p></section>
+<?php endif;?>
+
+<?php if(!empty($latestSnapshot['collection_warnings'])):?><p class="gr-warning"><?=cms_escape(implode(' | ',array_map('strval',$latestSnapshot['collection_warnings'])))?></p><?php endif;?>
+<?php endif;?>
 
 <section class="gr-card gr-history"><div class="gr-card-title"><div><span class="gr-step">05</span><h2>صف بسته‌های تحلیل</h2></div><span class="gr-count"><?=count($requests)?> بسته</span></div>
 <?php if(!$requests):?><p class="gr-empty">هنوز بسته‌ای برای ChatGPT ارسال نشده است.</p><?php else:foreach($requests as $request):$requestStatus=(string)($request['status']??'sent');$requestLabel=!empty($request['imported'])?'تحلیل دریافت شده':($requestStatus==='send_failed'?'ارسال بسته به GitHub ناموفق':($requestStatus==='sending'?'در حال ثبت سفارش':'منتظر تحویل ChatGPT'));?><article class="gr-history-item"><div><strong><?=cms_escape((string)($request['request_id']??''))?></strong><small><?=cms_escape(cms_content_admin_tehran_datetime($request['created_at']??null))?> · <?=cms_escape($requestLabel)?></small></div><?php if($githubReady&&in_array($requestStatus,['send_failed','sending'],true)&&empty($request['imported'])):?><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="retry_request"><input type="hidden" name="request_id" value="<?=cms_escape((string)($request['request_id']??''))?>"><button type="submit">ارسال مجدد بسته</button></form><?php endif;?></article><?php endforeach;endif;?>
 </section>
-<section class="gr-card gr-history"><div class="gr-card-title"><div><span class="gr-step">06</span><h2>آرشیو گزارش‌ها و تحلیل‌ها</h2></div><span class="gr-count"><?=count($history)?> مورد</span></div>
+<section class="gr-card gr-history" id="gr-archive"><div class="gr-card-title"><div><span class="gr-step">06</span><h2>آرشیو گزارش‌ها و تحلیل‌ها</h2></div><span class="gr-count"><?=count($history)?> مورد</span></div>
 <?php if(!$history):?><p class="gr-empty">هنوز تحلیلی دریافت نشده است.</p><?php else:foreach($history as $item):?><article class="gr-history-item"><div><strong><?=cms_escape((string)($item['site']['url']??$item['site']['gsc_property']??'گزارش گوگل'))?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($item['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($item['period']['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($item['received_at']??null))?></small></div><details><summary>مشاهده تحلیل</summary><div class="gr-analysis"><?=nl2br(cms_escape(is_string($item['analysis']['overview']??null)?$item['analysis']['overview']:(is_string($item['analysis']['summary']??null)?$item['analysis']['summary']:json_encode($item['analysis'],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT))))?></div><?php if(is_array($item['analysis']['findings']??null)&&$item['analysis']['findings']):?><div class="gr-findings"><strong>یافته‌ها</strong><ul><?php foreach($item['analysis']['findings'] as $finding):if(!is_array($finding))continue;?><li><strong><?=cms_escape((string)($finding['title']??'یافته'))?></strong> — <?=cms_escape((string)($finding['interpretation']??''))?><?php if(isset($finding['value'])):?> <small>(<?=cms_escape((string)$finding['value'])?>)</small><?php endif;?></li><?php endforeach;?></ul></div><?php endif;?><?php $savedActions=is_array($item['actions']??null)?$item['actions']:(is_array($item['analysis']['actions']??null)?$item['analysis']['actions']:[]);if($savedActions):?><div class="gr-findings"><strong>اقدام‌های پیشنهادی</strong><ul><?php foreach($savedActions as $action):?><li><?=cms_escape(is_string($action)?$action:(string)($action['title']??$action['action']??''))?></li><?php endforeach;?></ul></div><?php endif;?></details></article><?php endforeach;endif;?>
 </section>
 </section>
 
+</section>
 </main></body></html>
