@@ -574,7 +574,19 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
         $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
     }finally{content_studio_queue_control_unlock($lock);}
 }
-        $date=content_studio_daily_schedule_local_datetime($schedule);$localDate=$date->format('Y-m-d\\TH:i');
+function content_studio_daily_schedule_local_datetime(string $schedule): DateTimeImmutable {
+    if(preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})\z/D',$schedule)!==1){
+        throw new InvalidArgumentException('زمان صف باید تاریخ ISO 8601 همراه با منطقه زمانی معتبر باشد.');
+    }
+    try{$date=new DateTimeImmutable($schedule);}catch(Throwable $exception){
+        throw new InvalidArgumentException('زمان صف معتبر نیست.',0,$exception);
+    }
+    $local=$date->setTimezone(new DateTimeZone('Asia/Tehran'));
+    if($local->format('H:i:s')!=='11:00:00'){
+        throw new InvalidArgumentException('زمان انتشار محتوای روزانه باید دقیقاً ساعت ۱۱:۰۰ به وقت تهران باشد.');
+    }
+    return $local;
+}
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
@@ -617,7 +629,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
             }
             $schedule=$candidate->format(DATE_ATOM);
         }
-        $date=new DateTimeImmutable($schedule);$localDate=$date->setTimezone($zone)->format('Y-m-d\\TH:i');
+        $date=content_studio_daily_schedule_local_datetime($schedule);$localDate=$date->format('Y-m-d\TH:i');
         $base=['schema_version'=>1,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$schedule,'timezone'=>$zone->getName(),'schedule_policy'=>'daily_content','status'=>'queued','updated_at'=>gmdate(DATE_ATOM)];
         if(!is_file($websitePath)){
             content_studio_json_write($websitePath,$base+['queue_type'=>'website','channels'=>[],'social_content'=>[],'image'=>$state['website_image'],'cms_draft'=>$state['cms_draft']]);
