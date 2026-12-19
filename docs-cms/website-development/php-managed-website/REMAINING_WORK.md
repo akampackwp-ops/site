@@ -43,6 +43,7 @@
 ## ۳. سازگاری و عمومی‌سازی
 
 - [ ] مهاجرت سازگار شناسه‌های فنی تاریخی `.kaveh`، مقدار `kaveh-order-chatgpt` و پیشوند مخزن `akampack/order-chatgpt/` به namespace عمومی و قابل تنظیم؛ سفارش‌ها و تحویل‌های قدیمی باید تا پایان مهاجرت قابل خواندن بمانند و هیچ مسیر قدیمی بدون backup و آزمون حذف نشود.
+- [ ] اجرای تست multilingual_translation_test.php پس از اضافه‌شدن assertion قفل سفارش خودکار؛ سپس آزمون هم‌زمان دو درخواست/Worker و قطع GitHub API هنگام ساخت سفارش برای تأیید idempotency واقعی.
 - [ ] تکمیل مهاجرت تنظیمات provider ترجمه: نام‌های عمومی `CMS_TRANSLATION_ENDPOINT`، `CMS_TRANSLATION_API_KEY` و `CMS_TRANSLATION_MODEL` اکنون اولویت دارند و نام‌های `KAVEH_TRANSLATION_*` فقط برای سازگاری موقت پشتیبانی می‌شوند؛ پس از انتقال تنظیمات همه نصب‌ها، fallback قدیمی با نسخه مهاجرتی حذف شود.
 
 ## ۴. موارد آینده و تعلیق‌شده
