@@ -1876,8 +1876,28 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
     return true;
 }
 
-/** Publish a reviewed translation into a locale-specific static HTML path. */
+/** Serialize journal recovery and publication across all multilingual writers. */
 function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
+{
+    $directory = cms_multilingual_publish_journal_directory();
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'publish.lock';
+    if (is_link($lockPath) || (file_exists($lockPath) && !is_file($lockPath))) {
+        throw new RuntimeException('قفل انتشار ترجمه معتبر نیست.');
+    }
+    $lock = @fopen($lockPath, 'c+b');
+    if ($lock === false) throw new RuntimeException('قفل انتشار ترجمه در دسترس نیست.');
+    try {
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('دریافت قفل انتشار ترجمه ناموفق بود.');
+        return cms_multilingual_publish_entry_unlocked($pdo, $sourceId, $locale, $actorId, $deferRelatedBuilds);
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+/** Publish a reviewed translation into a locale-specific static HTML path. */
+function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
     cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale);
     if (!cms_content_json_id_is_valid($sourceId) || $actorId < 0) {
