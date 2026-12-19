@@ -37,6 +37,26 @@ try {
     $assert((glob($path.'.tmp.*')?:[])===[],'atomic JSON replacement leaves no temporary files behind');
     if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($path)&0777)===0600,'private JSON files retain restrictive 0600 permissions');
 
+    $snapshotIds=[];
+    for($index=0;$index<7;$index++){
+        $snapshotId='snap-20261219-'.sprintf('%06d',$index).'-'.str_pad(dechex($index+1),6,'0',STR_PAD_LEFT);
+        $snapshotIds[]=$snapshotId;
+        $snapshotFile=$firstRoot.'/snapshots/'.$snapshotId.'.json';
+        google_reports_json_write($snapshotFile,['module'=>'google_reports','snapshot_id'=>$snapshotId,'created_at'=>gmdate(DATE_ATOM,time()-6+$index),'site'=>['url'=>'example.com'],'period'=>['start_date'=>'2026-12-01','end_date'=>'2026-12-18'],'data'=>[]]);
+        touch($snapshotFile,time()-6+$index);
+    }
+    $pendingSnapshotId=$snapshotIds[0];
+    $pendingRequest=['request_id'=>'gr-20261219-121212-abcdef12','snapshot_id'=>$pendingSnapshotId,'status'=>'sent','imported'=>false,'created_at'=>gmdate(DATE_ATOM)];
+    google_reports_json_write($firstRoot.'/requests/'.$pendingRequest['request_id'].'.json',$pendingRequest);
+    $recentArchive=google_reports_snapshot_archive(5);
+    $assert(count($recentArchive)===5,'report archive exposes exactly the five most recent snapshots');
+    $assert(is_file($firstRoot.'/snapshots/'.$pendingSnapshotId.'.json'),'older snapshot is retained privately while an analysis order still depends on it');
+    $assert(!in_array($pendingSnapshotId,array_column($recentArchive,'snapshot_id'),true),'pending older snapshot is not shown in the five-report archive');
+    $pendingRequest['imported']=true;
+    google_reports_json_write($firstRoot.'/requests/'.$pendingRequest['request_id'].'.json',$pendingRequest);
+    google_reports_snapshot_archive(5);
+    $assert(!is_file($firstRoot.'/snapshots/'.$pendingSnapshotId.'.json'),'older snapshot is deleted after its analysis order is imported');
+
     $secret='google-module-secret-'.bin2hex(random_bytes(8));
     $box=google_reports_encrypt($secret);
     $assert(google_reports_decrypt($box)===$secret,'AES-GCM secret round trip');
