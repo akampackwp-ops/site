@@ -81,6 +81,11 @@ try {
     google_reports_set_owner(101);
     $assert((google_reports_config()['repository']??'')==='owner/repository','first user settings remain unchanged');
     $throws(static fn()=>google_reports_collect_snapshot('manual'),'collection requires selected GA4 and Search Console properties');
+    $warningList=google_reports_snapshot_warnings([
+        'ga4'=>['reports'=>['daily'=>['_error'=>'timeout'],'pages'=>['_meta'=>['truncated'=>true]]]],
+        'gsc'=>['reports'=>['queries'=>['_error'=>'permission'],'sitemaps'=>['errors'=>['unavailable']],'indexing'=>['errors'=>[['url'=>'https://example.com/']]]]]
+    ]);
+    $assert(count($warningList)>=4,'partial report failures and truncation are retained as warnings');
 
     $disabled=google_reports_schedule_save(['enabled'=>'','interval_days'=>'14','start_date'=>$futureJalali]);
     $assert(google_reports_next_due($disabled)===false,'disabled schedule never becomes due');
