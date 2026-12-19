@@ -578,8 +578,11 @@ function content_studio_daily_schedule_local_datetime(string $schedule): DateTim
     if(preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})\z/D',$schedule)!==1){
         throw new InvalidArgumentException('زمان صف باید تاریخ ISO 8601 همراه با منطقه زمانی معتبر باشد.');
     }
-    try{$date=new DateTimeImmutable($schedule);}catch(Throwable $exception){
+    try{$date=new DateTimeImmutable($schedule);$errors=DateTimeImmutable::getLastErrors();}catch(Throwable $exception){
         throw new InvalidArgumentException('زمان صف معتبر نیست.',0,$exception);
+    }
+    if(is_array($errors)&&($errors['warning_count']>0||$errors['error_count']>0)){
+        throw new InvalidArgumentException('تاریخ یا منطقه زمانی صف معتبر نیست.');
     }
     $local=$date->setTimezone(new DateTimeZone('Asia/Tehran'));
     if($local->format('H:i:s')!=='11:00:00'){
