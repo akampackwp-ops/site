@@ -73,6 +73,13 @@ try {
     $assert(google_reports_gsc_permission_allows_read('siteOwner')&&google_reports_gsc_permission_allows_read('siteFullUser'),'Search Console owner and full-user permissions are accepted');
     $assert(!google_reports_gsc_permission_allows_read('siteRestrictedUser')&&!google_reports_gsc_permission_allows_read('siteUnverifiedUser'),'restricted and unverified Search Console access are rejected');
 
+    google_reports_json_write(google_reports_schedule_path(),['enabled'=>false,'report_days'=>45]);
+    $legacySchedule=google_reports_schedule();
+    $assert($legacySchedule['interval_days']===30&&$legacySchedule['report_days']===45&&$legacySchedule['last_run_at']===''&&$legacySchedule['next_run_at']==='','partial legacy schedules inherit safe defaults without losing valid settings');
+    $badStoredSchedule=$legacySchedule;$badStoredSchedule['next_run_at']='2026-02-31T08:00:00+03:30';
+    google_reports_json_write(google_reports_schedule_path(),$badStoredSchedule);
+    $throws(static fn()=>google_reports_schedule(),'invalid persisted schedule timestamps are rejected before worker execution');
+    google_reports_json_write(google_reports_schedule_path(),['enabled'=>false,'report_days'=>45]);
     $futureJalali='1406/01/01';
     $schedule=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
     $assert($schedule['interval_days']===14,'automatic collection interval saved');
