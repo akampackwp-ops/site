@@ -481,7 +481,6 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php endforeach;?>
 </div>
 <div class="gr-report-data-grid gr-ga4-grid">
-<?=?>
 <div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('channels','منابع ورودی بازدیدکنندگان',$sharedRowLimit)?><?=$renderGa4Table('sources','لینک‌های خارجی به سایت',$sharedRowLimit)?></div>
 <div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('browsers','مرورگرهای بازدیدکنندگان',$sharedRowLimit)?><?=$renderGa4Table('cities','شهرهای بازدیدکنندگان',$sharedRowLimit)?></div>
 <section class="gr-data-block gr-os-block"><h4>سیستم‌عامل‌ها</h4>
