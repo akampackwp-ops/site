@@ -413,7 +413,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>">
 <button type="button" class="gr-tab <?= $activeTab==='archive'?'is-active':'' ?>" id="gr-tab-archive" role="tab" aria-selected="<?= $activeTab==='archive'?'true':'false' ?>" aria-controls="gr-archive-panel">آرشیو گزارش‌ها</button>
-<button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel" <?=!empty($schedule['enabled'])?'disabled aria-disabled="true"':''?>>گزارش‌گیری</button>
+<?php if(empty($schedule['enabled'])): ?><button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button><?php endif; ?>
 <button type="button" class="gr-tab <?= $activeTab==='settings'?'is-active':'' ?>" id="gr-tab-settings" role="tab" aria-selected="<?= $activeTab==='settings'?'true':'false' ?>" aria-controls="gr-settings-panel">تنظیمات</button>
 </nav>
 <section class="gr-panel" id="gr-settings-panel" role="tabpanel" aria-labelledby="gr-tab-settings" <?= $activeTab==='settings' ? '' : 'hidden' ?>>
