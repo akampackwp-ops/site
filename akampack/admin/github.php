@@ -5,8 +5,6 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
-require_once dirname(__DIR__) . '/modules/google_reports/order-chatgpt.php';
-require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
