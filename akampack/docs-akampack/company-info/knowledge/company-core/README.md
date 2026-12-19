@@ -113,8 +113,6 @@
 - [official-capacity-claims-and-product-scope-ambiguity](./official-capacity-claims-and-product-scope-ambiguity.md)
 - [official-export-monthly-volume-claims-homepage](./official-export-monthly-volume-claims-homepage.md)
 - [official-customer-logo-display-and-reference-boundary](./official-customer-logo-display-and-reference-boundary.md)
-- [official-pe-product-specification-current-page](./official-pe-product-specification-current-page.md)
-- [official-shrink-product-specification-current-page](./official-shrink-product-specification-current-page.md)
 
 ## تکمیل بر پایه بازبینی تازه سایت اصلی — 2026-11-08
 ده پرونده زیر از صفحات جاری رسمی «درباره ما» و «تماس با ما» و صفحه اصلی تهیه شده‌اند. این موارد ادعاهای منتشرشده شرکت را ثبت می‌کنند و در موارد لازم، نیاز به تأیید داخلی را جدا نگه می‌دارند.
