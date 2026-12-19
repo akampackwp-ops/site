@@ -71,28 +71,47 @@ function google_reports_json_write(string $path, array $value): void {
 }
 function google_reports_key(): string {
     $path=google_reports_root().'/secret.key';
-    if(is_link($path))throw new RuntimeException('کلید رمزنگاری معتبر نیست.');
-    if(!file_exists($path)){
-        $handle=@fopen($path,'x+b');
-        if($handle){
-            $key=random_bytes(32);
-            try{
+    $lockPath=$path.'.lock';
+    if(is_link($path)||is_link($lockPath))throw new RuntimeException('کلید رمزنگاری معتبر نیست.');
+    $lock=@fopen($lockPath,'c+b');
+    if(!$lock)throw new RuntimeException('قفل کلید رمزنگاری ساخته نشد.');
+    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل کلید رمزنگاری در دسترس نیست.');}
+    try {
+        if(!file_exists($path)) {
+            $create=@fopen($path,'x+b');
+            if(!$create)throw new RuntimeException('ساخت کلید رمزنگاری ناموفق بود.');
+            try {
+                $key=random_bytes(32);
                 if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی تنظیم نشد.');
-                if(fwrite($handle,$key)!==32||!fflush($handle))throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.');
-            }catch(Throwable $e){fclose($handle);@unlink($path);throw $e;}
-            fclose($handle);return $key;
+                if(fwrite($create,$key)!==32||!fflush($create))throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.');
+                if(function_exists('fsync')&&!@fsync($create))throw new RuntimeException('همگام‌سازی کلید رمزنگاری ناموفق بود.');
+            } catch(Throwable $error) {
+                fclose($create);
+                @unlink($path);
+                throw $error;
+            }
+            fclose($create);
         }
-        if(!is_file($path)||is_link($path))throw new RuntimeException('ساخت کلید رمزنگاری ناموفق بود.');
+        $handle=@fopen($path,'rb');
+        if(!$handle)throw new RuntimeException('خواندن کلید رمزنگاری ناموفق بود.');
+        try {
+            $before=@fstat($handle);
+            $pathStat=@lstat($path);
+            if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(int)$before['size']!==32||(int)$before['dev']!==(int)$pathStat['dev']||(int)$before['ino']!==(int)$pathStat['ino'])throw new RuntimeException('فایل کلید رمزنگاری معتبر نیست.');
+            $key=stream_get_contents($handle,33);
+            $after=@fstat($handle);
+            $pathAfter=@lstat($path);
+            if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
+            if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی معتبر نیست.');
+            return $key;
+        } finally {
+            fclose($handle);
+        }
+    } finally {
+        flock($lock,LOCK_UN);
+        fclose($lock);
     }
-    $handle=@fopen($path,'rb');if(!$handle)throw new RuntimeException('خواندن کلید رمزنگاری ناموفق بود.');
-    try{
-        $before=@fstat($handle);$pathStat=@lstat($path);
-        if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(int)$before['size']!==32||(int)$before['dev']!==(int)$pathStat['dev']||(int)$before['ino']!==(int)$pathStat['ino'])throw new RuntimeException('فایل کلید رمزنگاری معتبر نیست.');
-        $key=stream_get_contents($handle,33);$after=@fstat($handle);$pathAfter=@lstat($path);
-        if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
-        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی معتبر نیست.');
-        return $key;
-    }finally{fclose($handle);}
 }
 function google_reports_encrypt(string $plain): array {
     if ($plain === '') return [];
