@@ -11,6 +11,7 @@ require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
+require_once dirname(__DIR__) . '/app/openai.php';
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     fwrite(STDERR, "Kaveh CMS is not installed.\n");
@@ -66,6 +67,38 @@ function cms_order_chatgpt_worker_run(): string
             }
         }
         if ($contentStudioReady) $localQueue = cms_order_chatgpt_publish_queued(50);
+        $executionConfig = cms_github_config_read();
+        $executionMode = (string)($executionConfig['order_execution_mode'] ?? 'manual');
+        $openaiSummary = ['processed' => 0, 'failed' => 0];
+        if ($executionMode === 'openai') {
+            $aiConfig = cms_openai_config_read();
+            if (!empty($aiConfig['enabled']) && !empty($aiConfig['tested_at'])) {
+                foreach (cms_order_chatgpt_local_orders() as $candidate) {
+                    if ($openaiSummary['processed'] + $openaiSummary['failed'] >= 10) break;
+                    if (!in_array(($candidate['status'] ?? ''), ['pending', 'queued'], true)) continue;
+                    $moduleName = (string)($candidate['module'] ?? '');
+                    $candidateId = (string)($candidate['order_id'] ?? '');
+                    if (!cms_order_chatgpt_module_valid($moduleName) || !cms_order_chatgpt_id_valid($candidateId)) continue;
+                    $retryAt = strtotime((string)($candidate['openai_retry_at'] ?? ''));
+                    if ($retryAt !== false && $retryAt > time()) continue;
+                    try {
+                        cms_order_chatgpt_openai_execute($moduleName, $candidateId);
+                        $openaiSummary['processed']++;
+                    } catch (Throwable $openaiError) {
+                        $attempts = max(1, (int)($candidate['openai_attempts'] ?? 0) + 1);
+                        $terminal = $attempts >= 5;
+                        cms_order_chatgpt_update_local_order($moduleName, $candidateId, [
+                            'status' => $terminal ? 'failed' : 'pending',
+                            'status_note' => 'OpenAI: ' . substr($openaiError->getMessage(), 0, 1200),
+                            'openai_attempts' => $attempts,
+                            'openai_retry_at' => $terminal ? null : gmdate(DATE_ATOM, time() + min(3600, 120 * (2 ** min(4, $attempts - 1)))),
+                        ]);
+                        $openaiSummary['failed']++;
+                        error_log('OpenAI order execution failed for ' . $moduleName . '/' . $candidateId . ': ' . get_class($openaiError));
+                    }
+                }
+            }
+        }
         $orders = cms_order_chatgpt_local_orders();
         $modules = [];
         foreach ($orders as $order) {
@@ -105,7 +138,7 @@ function cms_order_chatgpt_worker_run(): string
                 $summary[$module] = 'failed: ' . get_class($moduleError);
             }
         }
-        return 'auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
+        return 'mode ' . $executionMode . '; OpenAI ' . (int)$openaiSummary['processed'] . ' delivered / ' . (int)$openaiSummary['failed'] . ' failed; auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
             static fn(string $module, string $message): string => $module . ': ' . $message,
             array_keys($summary),
             array_values($summary)
