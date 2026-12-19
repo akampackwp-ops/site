@@ -13,7 +13,15 @@
     "site",
     "period",
     "data",
-    "analysis_contract"
+    "analysis_contract",
+    "order_id",
+    "order_system",
+    "status",
+    "queue_status",
+    "task",
+    "order_path",
+    "status_path",
+    "expected_delivery_path"
   ],
   "properties": {
     "schema_version": {
@@ -192,6 +200,86 @@
         }
       },
       "additionalProperties": true
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "order_system": {
+      "const": "kaveh-order-chatgpt"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "processing",
+        "needs_revision",
+        "failed",
+        "completed"
+      ]
+    },
+    "queue_status": {
+      "enum": [
+        "pending",
+        "processing",
+        "needs_revision",
+        "failed",
+        "completed"
+      ]
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "title",
+        "instructions"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "order_path": {
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/google_reports/orders/gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "status_path": {
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/google_reports/status/gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "expected_delivery_path": {
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/google_reports/deliveries/gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "expected_artifacts": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "mime_type",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mime_type": {
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "additionalProperties": false
