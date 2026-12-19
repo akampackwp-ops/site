@@ -28,7 +28,7 @@ try{
     $websiteRetryOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_website_retry('):false;
     $websiteRetryEnd=$websiteRetryOffset!==false?strpos($libSource,'function content_studio_queue_cancel(',$websiteRetryOffset):false;
     $websiteRetrySource=$websiteRetryOffset!==false&&$websiteRetryEnd!==false?substr($libSource,$websiteRetryOffset,$websiteRetryEnd-$websiteRetryOffset):'';
-    $assert($websiteRetryOffset!==false&&str_contains($websiteRetrySource,'cms_content_repository_find')&&str_contains($websiteRetrySource,'hash_equals($sourceHash')&&str_contains($websiteRetrySource,"==='published'")&&str_contains($websiteRetrySource,"!=='draft'")&&str_contains($websiteRetrySource,'$retryCount>=3'),'website queue recovery reconciles an already-published CMS item and only requeues the exact unchanged draft');
+    $assert($websiteRetryOffset!==false&&str_contains($websiteRetrySource,'cms_content_repository_find')&&str_contains($websiteRetrySource,'hash_equals($sourceHash')&&str_contains($websiteRetrySource,'$articleDraft')&&str_contains($websiteRetrySource,"==='published'")&&str_contains($websiteRetrySource,"!=='draft'")&&str_contains($websiteRetrySource,'$retryCount>=3'),'website queue recovery reconciles an already-published CMS item and only requeues the exact unchanged draft');
     $assert(is_string($adminSource)&&str_contains($adminSource,"\$action==='retry_website_queue'")&&str_contains($adminSource,'بررسی و بازیابی انتشار'),'website queue recovery is exposed in the admin UI');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
