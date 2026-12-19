@@ -29,8 +29,37 @@ $multilingualActive = (($moduleState['multilingual']['status'] ?? '') === 'activ
 $multilingualLanguages = [];
 $languageListService = $GLOBALS['cms_module_services']['multilingual.translation.languages'] ?? null;
 $languageSaveService = $GLOBALS['cms_module_services']['multilingual.translation.save_language'] ?? null;
+$multilingualCatalog = [
+    'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
+    'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+    'de' => ['url_prefix' => 'de', 'native_name' => 'Deutsch', 'english_name' => 'German', 'direction' => 'ltr'],
+    'fr' => ['url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
+    'tr' => ['url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
+    'es' => ['url_prefix' => 'es', 'native_name' => 'Español', 'english_name' => 'Spanish', 'direction' => 'ltr'],
+    'it' => ['url_prefix' => 'it', 'native_name' => 'Italiano', 'english_name' => 'Italian', 'direction' => 'ltr'],
+    'ru' => ['url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
+    'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => '简体中文', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
+    'ja' => ['url_prefix' => 'ja', 'native_name' => '日本語', 'english_name' => 'Japanese', 'direction' => 'ltr'],
+    'ko' => ['url_prefix' => 'ko', 'native_name' => '한국어', 'english_name' => 'Korean', 'direction' => 'ltr'],
+    'pt-BR' => ['url_prefix' => 'pt-br', 'native_name' => 'Português (Brasil)', 'english_name' => 'Portuguese (Brazil)', 'direction' => 'ltr'],
+    'nl' => ['url_prefix' => 'nl', 'native_name' => 'Nederlands', 'english_name' => 'Dutch', 'direction' => 'ltr'],
+    'hi' => ['url_prefix' => 'hi', 'native_name' => 'हिन्दी', 'english_name' => 'Hindi', 'direction' => 'ltr'],
+];
+$multilingualOptions = [];
 if ($multilingualActive && is_callable($languageListService)) {
-    try { $multilingualLanguages = $languageListService($pdo); } catch (Throwable $languageError) { error_log('Multilingual settings read failed: ' . get_class($languageError)); }
+    try {
+        $multilingualLanguages = $languageListService($pdo);
+        $existingByLocale = [];
+        foreach ($multilingualLanguages as $language) $existingByLocale[(string) $language['locale']] = $language;
+        foreach ($multilingualCatalog as $locale => $defaults) {
+            $multilingualOptions[$locale] = array_merge($defaults, $existingByLocale[$locale] ?? [], ['locale' => $locale]);
+        }
+        foreach ($existingByLocale as $locale => $language) {
+            if (!isset($multilingualOptions[$locale]) && empty($language['is_source'])) $multilingualOptions[$locale] = $language;
+        }
+    } catch (Throwable $languageError) {
+        error_log('Multilingual settings read failed: ' . get_class($languageError));
+    }
 }
 
 if (isset($_GET['download'])) {
@@ -78,19 +107,34 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $selected[$locale] = true;
             }
             $currentLanguages = $languageListService($pdo);
-            $newlyEnabled = false;
+            $currentByLocale = [];
             foreach ($currentLanguages as $language) {
-                if (!empty($language['is_source'])) continue;
-                $locale = (string) $language['locale'];
+                if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
+            }
+            $allLocales = $multilingualCatalog;
+            foreach ($currentByLocale as $locale => $language) {
+                if (!isset($allLocales[$locale])) {
+                    $allLocales[$locale] = [
+                        'url_prefix' => (string) $language['url_prefix'],
+                        'native_name' => (string) $language['native_name'],
+                        'english_name' => (string) $language['english_name'],
+                        'direction' => (string) $language['direction'],
+                    ];
+                }
+            }
+            $newlyEnabled = false;
+            foreach ($allLocales as $locale => $defaults) {
+                $current = $currentByLocale[$locale] ?? [];
                 $enabled = isset($selected[$locale]);
-                if ($enabled && empty($language['is_enabled'])) $newlyEnabled = true;
+                if (!$enabled && $current === []) continue;
+                if ($enabled && empty($current['is_enabled'])) $newlyEnabled = true;
                 $languageSaveService($pdo, [
                     'locale' => $locale,
-                    'url_prefix' => (string) $language['url_prefix'],
-                    'native_name' => (string) $language['native_name'],
-                    'english_name' => (string) $language['english_name'],
-                    'direction' => (string) $language['direction'],
-                    'robots' => (string) $language['robots'],
+                    'url_prefix' => (string) ($current['url_prefix'] ?? $defaults['url_prefix']),
+                    'native_name' => (string) ($current['native_name'] ?? $defaults['native_name']),
+                    'english_name' => (string) ($current['english_name'] ?? $defaults['english_name']),
+                    'direction' => (string) ($current['direction'] ?? $defaults['direction']),
+                    'robots' => (string) ($current['robots'] ?? 'index,follow'),
                     'enabled' => $enabled,
                 ]);
             }
@@ -268,7 +312,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_multilingual_languages">
 <div class="fields">
-<?php foreach ($multilingualLanguages as $language): if (!empty($language['is_source'])) continue; ?>
+<?php foreach ($multilingualOptions as $language): if (!empty($language['is_source'])) continue; ?>
 <label class="check">
 <input type="checkbox" name="target_locales[]" value="<?= cms_escape((string) $language['locale']) ?>" <?= !empty($language['is_enabled']) ? 'checked' : '' ?>>
 <span><?= cms_escape((string) $language['native_name']) ?> <small dir="ltr"><?= cms_escape((string) $language['locale']) ?></small></span>
