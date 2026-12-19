@@ -20,10 +20,20 @@ function content_studio_worker_update_article(string $file,string $stateKey,arra
 }
 function content_studio_worker_process(int $limit=10):array {
     content_studio_storage_bootstrap();$queueDir=content_studio_storage_root().'/queue';$lockPath=$queueDir.'/.queue-worker.lock';
-    if(is_link($lockPath))throw new RuntimeException('قفل worker معتبر نیست.');
+    if(is_link($queueDir)||!is_dir($queueDir)||is_link($lockPath))throw new RuntimeException('مسیر قفل worker معتبر نیست.');
+    $lockBefore=@lstat($lockPath);
+    if($lockBefore!==false&&(($lockBefore['mode']??0)&0170000)!==0100000)throw new RuntimeException('نوع فایل قفل worker معتبر نیست.');
     $lock=@fopen($lockPath,'c+b');if(!$lock)throw new RuntimeException('فایل قفل worker ساخته نشد.');
-    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
-    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return['status'=>'locked','processed'=>0,'items'=>[]];}
+    try{
+        $lockOpened=@fstat($lock);$lockAfter=@lstat($lockPath);
+        if(!is_array($lockOpened)||(($lockOpened['mode']??0)&0170000)!==0100000||!is_array($lockAfter)||(($lockAfter['mode']??0)&0170000)!==0100000||($lockOpened['dev']??null)!==($lockAfter['dev']??null)||($lockOpened['ino']??null)!==($lockAfter['ino']??null))throw new RuntimeException('هویت فایل قفل worker قابل تأیید نیست.');
+        if(PHP_OS_FAMILY!=='Windows'){
+            if(!@chmod($lockPath,0600))throw new RuntimeException('تنظیم مجوز خصوصی قفل worker ناموفق بود.');
+            clearstatcache(true,$lockPath);$lockMode=@fileperms($lockPath);
+            if(!is_int($lockMode)||($lockMode&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل worker قابل تأیید نیست.');
+        }
+        if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return['status'=>'locked','processed'=>0,'items'=>[]];}
+    }catch(Throwable $e){fclose($lock);throw $e;}
     $items=[];$processed=0;
     try{
         $settings=content_studio_social_schedule_read();$socialEnabled=!empty($settings['enabled']);
