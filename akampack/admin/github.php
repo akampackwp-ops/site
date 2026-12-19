@@ -117,6 +117,11 @@ try {
 $orders = [];
 try {
     $orders = cms_order_chatgpt_local_orders();
+    // Superseded Content Studio duplicates stay in private storage for audit,
+    // but are excluded from the active GitHub order list.
+    $orders = array_values(array_filter($orders, static fn(array $order): bool =>
+        !(($order['module'] ?? '') === 'content_studio' && ($order['status'] ?? '') === 'superseded')
+    ));
 } catch (Throwable $exception) {
     error_log('CMS ChatGPT order list unavailable: ' . get_class($exception));
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
