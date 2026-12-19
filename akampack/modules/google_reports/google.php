@@ -347,6 +347,7 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
     }
     $titles=[];
     foreach(array_slice(array_values(array_unique($urls)),0,10) as $url) {
+        if(strlen($url)>2048||filter_var($url,FILTER_VALIDATE_URL)===false)continue;
         $parts=parse_url($url);
         if(!is_array($parts)||!is_string($parts['host']??null)||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment']))continue;
         $scheme=strtolower((string)($parts['scheme']??''));
