@@ -68,6 +68,9 @@ function google_reports_google_error_detail(mixed $data,string $contentType,int 
         return $detail.' [HTTP '.$status.']';
     }
     if($reason!=='')return 'کد علت گوگل: '.$reason.' [HTTP '.$status.']';
+    if($status===403&&str_contains($type,'text/html')){
+        return 'گوگل به‌جای پاسخ API صفحه HTML مسدودسازی برگرداند (HTTP 403). این پاسخ معمولاً به محدودیت مسیر خروجی شبکه، IP یا پراکسی مربوط است؛ VPN مرورگر لزوماً اتصال cURL در Apache را تغییر نمی‌دهد.';
+    }
     if($type!==''&&$type!=='application/json'&&$type!=='application/problem+json'){
         return 'گوگل به‌جای JSON پاسخ دیگری برگرداند (Content-Type: '.$type.'؛ HTTP '.$status.').';
     }
@@ -483,6 +486,22 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
             $curlError=curl_error($handle);$curlNo=(int)curl_errno($handle);
             $raw=$buffers[$key]??'';
             $data=$curlNo===0?json_decode($raw,true):null;
+            if($status===0&&$curlNo===0&&$multiStatus===CURLM_OK) {
+                // A completed multi handle with no HTTP status can occur with some
+                // Windows/libcurl proxy and TLS stacks. Retry this request through
+                // the single-request transport to obtain a real status or cURL error.
+                try {
+                    $results[$key]=google_reports_http((string)($batch[$key]['url']??''),(string)($batch[$key]['method']??'GET'),is_array($batch[$key]['body']??null)?$batch[$key]['body']:null,$access);
+                    curl_multi_remove_handle($multi,$handle);
+                    curl_close($handle);
+                    continue;
+                } catch(Throwable $retryError) {
+                    $results[$key]=['_error'=>mb_substr('تلاش مجدد تک‌درخواستی: '.$retryError->getMessage(),0,500)];
+                    curl_multi_remove_handle($multi,$handle);
+                    curl_close($handle);
+                    continue;
+                }
+            }
             if($multiStatus!==CURLM_OK||$curlNo!==0||$status<200||$status>=300||!is_array($data)) {
                 if($curlNo===60)error_log('[Google Reports TLS multi] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
                 if($curlError!=='') {
