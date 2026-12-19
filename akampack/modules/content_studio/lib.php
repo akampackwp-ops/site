@@ -264,7 +264,11 @@ function content_studio_migrate_legacy_orders():array {
                 $result['registered']++;continue;
             }
             if($status==='duplicate_rejected'){
-                cms_order_chatgpt_json_write($localPath,['schema_version'=>CMS_ORDER_CHATGPT_SCHEMA,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','status_note'=>'سفارش قدیمی به دلیل محتوای تکراری رد شده است.','created_at'=>(string)($legacy['created_at']??gmdate(DATE_ATOM)),'updated_at'=>gmdate(DATE_ATOM),'order_path'=>$orderPath,'delivery_path'=>$deliveryPath,'task_title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','migrated_from_legacy'=>true]);
+                $revisionNote='سفارش قدیمی به دلیل محتوای تکراری رد شده است؛ زاویه و موضوع مقاله را به‌طور معنادار تغییر بده.';
+                $legacy['status']='open';$legacy['revision_note']=$revisionNote;
+                cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'اصلاح سفارش محتوای تکراری','instructions'=>'گزارش تکراری‌بودن را بررسی کن و موضوعی واقعاً متفاوت بساز؛ متن قبلی را با واژه‌های دیگر بازنویسی نکن.']);
+                cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$revisionNote,'migrated_from_legacy'=>true]);
+                cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$revisionNote],'Reopen duplicate Content Studio order '.$id);
                 $result['registered']++;continue;
             }
             cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'طبق قرارداد content-studio-delivery-v1 و سیاست‌های سفارش، خروجی معتبر را در مسیر تحویل جدید ثبت کن.']);
