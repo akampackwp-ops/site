@@ -75,6 +75,9 @@ try {
     $siteConfig=google_reports_json_read(google_reports_config_path());
     $siteConfig['selected_gsc_site']='https://example.com/';
     google_reports_json_write(google_reports_config_path(),$siteConfig);
+    google_reports_config_save(['site_url'=>'https://example.com/']);
+    $sameSiteConfig=google_reports_json_read(google_reports_config_path());
+    $assert(($sameSiteConfig['selected_gsc_site']??'')==='https://example.com/','equivalent normalized site URL preserves the selected Search Console property');
     google_reports_config_save(['site_url'=>'another.example']);
     $siteChanged=google_reports_json_read(google_reports_config_path());
     $assert(empty($siteChanged['selected_gsc_site']),'changing the configured site clears the old Search Console property');
