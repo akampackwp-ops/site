@@ -33,6 +33,7 @@ $frontend = (string)file_get_contents($root . '/frontend.php');
 $htaccess = (string)file_get_contents($root . '/.htaccess');
 
 $assert(str_contains($lib, 'cms_openai_http(') && str_contains($lib, 'cms_openai_config_read()'), 'chatbot uses the shared CMS OpenAI gateway and configuration');
+$assert(!str_contains($lib, "empty(\$openai['enabled'])"), 'chatbot does not depend on the separate GitHub automatic-execution toggle');
 $assert(str_contains($lib, "'module' => 'chatbot'"), 'chatbot API usage is attributed to its module');
 $assert(!str_contains($lib, 'api.openai.com') && !str_contains($lib, 'ai_openai_key'), 'chatbot has no direct OpenAI endpoint or private API key');
 $assert(!preg_match('/\\bABSPATH\\b|\\badd_action\\s*\\(|\\bwp_remote_post\\s*\\(|\\$wpdb/', $lib . $admin . $public . $module . $frontend), 'module runtime contains no WordPress integration');
