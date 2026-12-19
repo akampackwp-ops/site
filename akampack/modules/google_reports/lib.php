@@ -465,7 +465,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     $imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');
-        if(!preg_match('/\\\\Agr-[a-zA-Z0-9-]+\\\\.json\\\\z/D',$name))continue;
+        if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
         $reportedPath=(string)($file['path']??'');
         $userPath=$deliveryDirectory.'/'.$name;
         $legacyPath='.kaveh/deliveries/google_reports/'.$name;
@@ -484,7 +484,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             if(!empty($local['imported']))continue;
 
             $snapshotId=(string)($local['snapshot_id']??'');
-            if(preg_match('/\\\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
+            if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
             $snapshotPath=google_reports_root().'/snapshots/'.$snapshotId.'.json';
             if(is_link($snapshotPath)||!is_file($snapshotPath)){$ignored[]=$name;continue;}
             $snapshot=google_reports_json_read($snapshotPath);
