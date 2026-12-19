@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 
 $source = [
@@ -33,6 +34,53 @@ $metadataSource = [
     'seo_description' => 'توضیحات سئو',
     'seo_keyword' => 'کلیدواژه',
 ];
+$requestedBundle = [
+    'format' => 'kaveh-translation-bundle',
+    'schema' => 2,
+    'source_locale' => 'fa-IR',
+    'content_packages' => [[
+        'format' => 'kaveh-translation-package',
+        'schema' => 2,
+        'source' => ['content_id' => 'article-001', 'sha256' => str_repeat('a', 64), 'metadata_sha256' => str_repeat('b', 64)],
+        'target' => ['locale' => 'en', 'title' => ''],
+        'segments' => [],
+    ]],
+    'shared_packages' => [[
+        'format' => 'kaveh-shared-translation-package',
+        'schema' => 1,
+        'source_locale' => 'fa-IR',
+        'target_locale' => 'en',
+        'segments' => [[
+            'key' => 'site:footer:title',
+            'id' => 'sh_' . substr(hash('sha256', 'site:footer:title'), 0, 20),
+            'source' => 'عنوان',
+            'source_hash' => hash('sha256', 'عنوان'),
+            'translation' => '',
+        ]],
+    ]],
+];
+$completeDeliveryBundle = $requestedBundle;
+$completeDeliveryBundle['content_packages'][0]['target']['title'] = 'Translated title';
+$completeDeliveryBundle['shared_packages'][0]['segments'][0]['translation'] = 'Translated footer';
+if (!cms_multilingual_delivery_matches_order_bundle($requestedBundle, $completeDeliveryBundle)) {
+    throw new RuntimeException('A complete translation delivery must preserve every requested source identity.');
+}
+$omittedDelivery = $completeDeliveryBundle;
+$omittedDelivery['content_packages'] = [];
+if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $omittedDelivery)) {
+    throw new RuntimeException('A delivery that omits a requested content package must be rejected.');
+}
+$alteredSourceDelivery = $completeDeliveryBundle;
+$alteredSourceDelivery['content_packages'][0]['source']['sha256'] = str_repeat('c', 64);
+if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $alteredSourceDelivery)) {
+    throw new RuntimeException('A delivery that changes the requested source fingerprint must be rejected.');
+}
+$omittedSharedDelivery = $completeDeliveryBundle;
+$omittedSharedDelivery['shared_packages'][0]['segments'] = [];
+if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $omittedSharedDelivery)) {
+    throw new RuntimeException('A delivery that omits a requested shared segment must be rejected.');
+}
+
 $metadataHash = cms_multilingual_source_metadata_hash($metadataSource);
 if (preg_match('/\\A[a-f0-9]{64}\\z/D', $metadataHash) !== 1) {
     throw new RuntimeException('Source metadata fingerprint must be a SHA-256 digest.');
