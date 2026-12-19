@@ -23,7 +23,7 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
 }
 require_once __DIR__ . '/app/assets.php';
 require_once __DIR__ . '/app/module_manager.php';
-cms_modules_public_boot();
+$hasPublicModuleEntrypoints = cms_modules_public_boot();
 require_once __DIR__ . '/app/seo.php';
 
 $root = realpath(__DIR__);
@@ -418,7 +418,7 @@ if ($canServe) {
     header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: public, max-age=0, must-revalidate');
-    header('Content-Length: ' . (string) strlen($html));
+    if (!$hasPublicModuleEntrypoints) header('Content-Length: ' . (string) strlen($html));
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
         echo $html;
     }
