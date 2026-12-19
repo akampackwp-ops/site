@@ -403,11 +403,54 @@ function google_reports_history(): array {
     usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
 }
 function google_reports_delivery_is_valid(array $delivery,string $filename):bool {
-    $id=$delivery['request_id']??null;$analysis=$delivery['analysis']??null;
-    if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($id)||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1||$id.'.json'!==$filename||!is_array($analysis)||!is_string($analysis['overview']??null)||trim($analysis['overview'])===''||strlen($analysis['overview'])>12000||!is_array($analysis['findings']??null)||!array_is_list($analysis['findings'])||count($analysis['findings'])>100||!is_array($analysis['actions']??null)||!array_is_list($analysis['actions'])||count($analysis['actions'])>100||!is_array($delivery['site']??null)||!is_array($delivery['period']??null)||!is_array($delivery['actions']??null)||!array_is_list($delivery['actions'])||count($delivery['actions'])>100)return false;
-    foreach($analysis['findings'] as $finding)if(!is_array($finding)||!is_string($finding['title']??null)||trim($finding['title'])===''||!is_string($finding['interpretation']??null)||trim($finding['interpretation'])===''||strlen($finding['title'])>500||strlen($finding['interpretation'])>4000||(isset($finding['source'])&&!in_array($finding['source'],['ga4','gsc','combined'],true)))return false;
-    foreach($analysis['actions'] as $action)if(!is_array($action)||!is_string($action['title']??null)||trim($action['title'])===''||!in_array($action['priority']??'', ['high','medium','low'],true)||!is_string($action['reason']??null)||trim($action['reason'])===''||strlen($action['title'])>1000||strlen($action['reason'])>4000)return false;
-    foreach($delivery['actions'] as $action)if(!is_array($action)||!is_string($action['title']??null)||trim($action['title'])===''||!in_array($action['priority']??'', ['high','medium','low'],true)||!is_string($action['reason']??null)||trim($action['reason'])===''||strlen($action['title'])>1000||strlen($action['reason'])>4000)return false;
+    $allowedFields=['schema_version','module','package_type','request_id','created_at','site','period','analysis','evidence','actions'];
+    if(array_diff(array_keys($delivery),$allowedFields))return false;
+    $id=$delivery['request_id']??null;
+    $analysis=$delivery['analysis']??null;
+    if(($delivery['schema_version']??null)!==1
+        ||($delivery['module']??'')!=='google_reports'
+        ||($delivery['package_type']??'')!=='analysis_delivery'
+        ||!is_string($id)
+        ||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1
+        ||$id.'.json'!==$filename
+        ||(isset($delivery['created_at'])&&(!is_string($delivery['created_at'])||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$delivery['created_at'])!==1||strtotime($delivery['created_at'])===false))
+        ||!is_array($analysis)
+        ||!is_string($analysis['overview']??null)
+        ||trim($analysis['overview'])===''
+        ||strlen($analysis['overview'])>12000
+        ||!is_array($analysis['findings']??null)
+        ||!array_is_list($analysis['findings'])
+        ||count($analysis['findings'])>100
+        ||!is_array($analysis['actions']??null)
+        ||!array_is_list($analysis['actions'])
+        ||count($analysis['actions'])>100
+        ||!is_array($delivery['site']??null)
+        ||!is_array($delivery['period']??null)
+        ||!is_array($delivery['actions']??null)
+        ||!array_is_list($delivery['actions'])
+        ||count($delivery['actions'])>100
+        ||(isset($delivery['evidence'])&&(!is_array($delivery['evidence'])||!array_is_list($delivery['evidence'])||count($delivery['evidence'])>500)))return false;
+    foreach($analysis['findings'] as $finding) {
+        if(!is_array($finding)
+            ||!is_string($finding['title']??null)
+            ||trim($finding['title'])===''
+            ||!is_string($finding['interpretation']??null)
+            ||trim($finding['interpretation'])===''
+            ||strlen($finding['title'])>500
+            ||strlen($finding['interpretation'])>4000
+            ||(isset($finding['source'])&&!in_array($finding['source'],['ga4','gsc','combined'],true)))return false;
+    }
+    foreach(array_merge($analysis['actions'],$delivery['actions']) as $action) {
+        if(!is_array($action)
+            ||!is_string($action['title']??null)
+            ||trim($action['title'])===''
+            ||!in_array($action['priority']??'', ['high','medium','low'],true)
+            ||!is_string($action['reason']??null)
+            ||trim($action['reason'])===''
+            ||strlen($action['title'])>1000
+            ||strlen($action['reason'])>4000)return false;
+    }
+    foreach($delivery['evidence']??[] as $evidenceItem)if(!is_array($evidenceItem))return false;
     return true;
 }
 function google_reports_sync_deliveries_unlocked(): array {
