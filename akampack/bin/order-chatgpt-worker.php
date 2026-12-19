@@ -9,6 +9,8 @@ if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     fwrite(STDERR, "Kaveh CMS is not installed.\n");
@@ -38,6 +40,7 @@ function cms_order_chatgpt_worker_run(): string
     }
 
     try {
+        $autoQueue = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50);
         $orders = cms_order_chatgpt_local_orders();
         $modules = [];
         foreach ($orders as $order) {
@@ -77,11 +80,11 @@ function cms_order_chatgpt_worker_run(): string
                 $summary[$module] = 'failed: ' . get_class($moduleError);
             }
         }
-        return $summary === [] ? 'no local orders' : implode('; ', array_map(
+        return 'auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
             static fn(string $module, string $message): string => $module . ': ' . $message,
             array_keys($summary),
             array_values($summary)
-        ));
+        )));
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
