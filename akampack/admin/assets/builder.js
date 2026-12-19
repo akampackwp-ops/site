@@ -625,9 +625,10 @@ importHomeButton?.addEventListener('click',async()=>{
   if(!manifestResponse.ok||!homeResponse.ok)throw new Error('فایل‌های قالب صفحه اصلی از مسیر عمومی قابل دریافت نیستند.');
   const manifest=await manifestResponse.json();
   const homeHtml=await homeResponse.text();
-  if(!manifest||manifest.version!==1||manifest.content_source!=='theme/home.html'||!Array.isArray(manifest.sections)||manifest.sections.length!==10)throw new Error('فهرست سکشن‌های صفحه اصلی معتبر نیست.');
+  if(utf8Bytes(homeHtml)>maxSourceBytes)throw new Error('حجم فایل قالب صفحه اصلی از محدوده مجاز بیشتر است.');
+  if(!manifest||manifest.version!==1||manifest.source!=='../home.html'||manifest.content_source!=='theme/home.html'||!Array.isArray(manifest.sections)||manifest.sections.length!==10)throw new Error('فهرست سکشن‌های صفحه اصلی معتبر نیست.');
   const entries=manifest.sections.slice().sort((a,b)=>a.source_order-b.source_order);
-  if(!entries.every((entry,index)=>entry&&typeof entry.id==='string'&&/^home-[a-z0-9-]+$/.test(entry.id)&&entry.source_order===index+1&&entry.source_selector==='[data-page-section-id="'+entry.id+'"]'&&entry.editable==='html'))throw new Error('ترتیب یا شناسه سکشن‌های قالب با manifest سازگار نیست.');
+  if(new Set(entries.map(entry=>entry?.id)).size!==10||!entries.every((entry,index)=>entry&&typeof entry.id==='string'&&/^home-[a-z0-9-]+$/.test(entry.id)&&entry.source_order===index+1&&entry.source_selector==='[data-page-section-id="'+entry.id+'"]'&&entry.editable==='html'))throw new Error('ترتیب یا شناسه سکشن‌های قالب با manifest سازگار نیست.');
   const sourceDoc=new DOMParser().parseFromString(homeHtml,'text/html');
   if(sourceDoc.querySelector('parsererror')||sourceDoc.querySelectorAll('[data-page-section-id]').length!==10)throw new Error('ساختار HTML صفحه اصلی با فهرست ۱۰ سکشن تطبیق ندارد.');
   const selectedSections=entries.map(entry=>{
