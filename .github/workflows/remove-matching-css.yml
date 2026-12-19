@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "*.html"
+      - "**/*.html"
+      - ".github/workflows/remove-matching-css.yml"
 
 permissions:
   contents: write
