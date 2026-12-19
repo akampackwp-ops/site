@@ -10,7 +10,7 @@ require_once __DIR__.'/publisher.php';
 cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
 $actor=cms_require_permission('content.manage');content_studio_storage_bootstrap();
-$activeTab=$_POST['tab']??$_GET['tab']??'orders';if(!in_array($activeTab,['orders','connections'],true))$activeTab='orders';
+$activeTab=$_POST['tab']??$_GET['tab']??'orders';if(!in_array($activeTab,['orders','connections','social'],true))$activeTab='orders';
 $notice='';$error='';
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
@@ -28,6 +28,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $qty=filter_var($_POST['quantity']??null,FILTER_VALIDATE_INT);$kind=$_POST['content_type']??'both';$notes=$_POST['notes']??'';
    if(!is_int($qty)||!is_string($kind)||!is_string($notes))throw new InvalidArgumentException('اطلاعات سفارش معتبر نیست.');
    $o=content_studio_create_order($qty,$kind,$notes,[]);$notice='درخواست مقاله در صف مرکزی ثبت شد: '.$o['order_id'];
+  }elseif($action==='save_slot_settings'){
+   $capacity=filter_var($_POST['slot_capacity']??null,FILTER_VALIDATE_INT);if(!is_int($capacity))throw new InvalidArgumentException('تعداد جایگاه‌ها معتبر نیست.');content_studio_slot_settings_save($capacity);$notice='تعداد جایگاه‌های سفارش ذخیره شد.';
   }elseif($action==='delete_article'){
    $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');$deleted=content_studio_article_delete($file);$notice='مقاله از بانک محلی حذف شد و سابقه جلوگیری از دریافت مجدد آن حفظ شد: '.$deleted['title'];
   }elseif(in_array($action,['feedback_like','feedback_dislike','edit_title','archive_article','restore_article'],true)){
@@ -61,7 +63,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
-content_studio_config();$socialConnections=content_studio_social_connections_summary();
+content_studio_config();$slotSettings=content_studio_slot_settings();$slotStatus=content_studio_ensure_open_slots();$socialConnections=content_studio_social_connections_summary();
 $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_studio&module_asset=';
 ?><!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استودیو محتوا</title>
@@ -73,6 +75,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <?php if($notice!==''):?><div class="cs-notice success" role="status"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="cs-notice error" role="alert"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="cs-tabs" aria-label="بخش‌های استودیو محتوا">
 <a href="?module=content_studio&amp;tab=orders" class="cs-tab<?= $activeTab==='orders'?' is-active':'' ?>"<?= $activeTab==='orders'?' aria-current="page"':'' ?>>سفارش‌ها</a>
+<a href="?module=content_studio&amp;tab=social" class="cs-tab<?= $activeTab==='social'?' is-active':'' ?>"<?= $activeTab==='social'?' aria-current="page"':'' ?>>ارسال سوشال</a>
 <a href="?module=content_studio&amp;tab=connections" class="cs-tab<?= $activeTab==='connections'?' is-active':'' ?>"<?= $activeTab==='connections'?' aria-current="page"':'' ?>>اتصالات</a>
 </nav>
 <div class="cs-tab-content" data-cs-tab-panel="connections"<?= $activeTab==='connections'?'':' hidden' ?>>
@@ -85,8 +88,8 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 </div><?php endforeach;?></div><button class="cs-secondary" type="submit">ذخیره اتصال شبکه‌ها</button></form><form method="post" class="cs-refresh-instagram"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="connections"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="cs-secondary" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form></section>
 </div>
 <div class="cs-tab-content" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>>
-<section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p><h2>مقاله‌های در انتظار دریافت</h2></div><span class="cs-slot-count">۰ از ۲ تکمیل‌شده</span></div>
-<div class="cs-slot-list"><?php for($slot=1;$slot<=2;$slot++):?>
+<section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p><h2>مقاله‌های در انتظار دریافت</h2></div><span class="cs-slot-count"><?=cms_escape((string)($slotStatus['active']??0))?> از <?=cms_escape((string)$slotSettings['capacity'])?> جایگاه فعال</span></div>
+<div class="cs-slot-list"><?php for($slot=1;$slot<=$slotSettings['capacity'];$slot++):?>
 <article class="cs-slot-card">
 <header class="cs-slot-head"><div class="cs-slot-number"><?=str_pad((string)$slot,2,'0',STR_PAD_LEFT)?></div><div class="cs-slot-heading"><strong>جایگاه مقاله <?=$slot?></strong><small>پس از دریافت خروجی ChatGPT، اطلاعات این ردیف تکمیل می‌شود.</small></div><span class="cs-slot-state">خالی · آماده دریافت</span></header>
 <div class="cs-slot-content">
