@@ -355,7 +355,7 @@ function google_reports_github_write(string $path,array $data,string $message): 
     return google_reports_github_request('PUT',$path,$payload);
 }
 function google_reports_analysis_package_build(array $snapshot,string $id,string $trigger):array {
-    return ['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'collection_warnings'=>$snapshot['collection_warnings']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'metric_notes'=>['GA4 engagementRate و bounceRate نسبت اعشاری هستند و برای نمایش درصد در ۱۰۰ ضرب می‌شوند.','GSC ctr نیز نسبت اعشاری است؛ position میانگین جایگاه است، نه رتبه ثابت. داده Search Console معمولاً با تأخیر چندروزه به‌روز می‌شود؛ روزهای انتهایی بازه را قطعی و کامل فرض نکن.','GA4 pageTitle از Analytics و pageHeading از نخستین H1 صفحه در صورت دسترسی امن به HTML می‌آید؛ خالی بودن pageHeading به معنی نبود عنوان صفحه نیست.'],'row_limits'=>['GA4 summary'=>1,'GA4 summary_extra'=>1,'GA4 daily'=>90,'GA4 landing_pages'=>50,'GA4 page headings'=>20,'GA4 channels'=>30,'GA4 sources'=>30,'GA4 cities'=>30,'GA4 browsers'=>20,'GA4 operating_systems'=>20,'GA4 events'=>50,'GSC daily'=>90,'GSC pages'=>50,'GSC queries'=>100,'GSC devices'=>20,'GSC countries'=>30,'GSC search_appearance'=>20,'GSC page_queries'=>100,'GSC sitemaps'=>100,'GSC URL inspections'=>12],'gsc_completeness'=>'Search Console ممکن است فقط ردیف‌های برتر را برگرداند؛ این فهرست‌ها را کل داده‌های سایت معرفی نکن. ترکیب page و query می‌تواند بخشی از داده را حذف کند. searchAppearance در این بسته فقط نوع ظاهر را فهرست می‌کند و برای جزئیات هر نوع به درخواست جداگانه با فیلتر همان appearance نیاز است. URL Inspection حداکثر ۱۲ صفحه برتر را نمونه‌گیری می‌کند و نماینده همه URLهای سایت نیست؛ آمار Sitemap از اطلاعات ثبت‌شده خود Search Console می‌آید.','no_openai_api'=>true]];
+    return ['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'collection_warnings'=>$snapshot['collection_warnings']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'metric_notes'=>['GA4 engagementRate و bounceRate نسبت اعشاری هستند و برای نمایش درصد در ۱۰۰ ضرب می‌شوند.','GSC ctr نیز نسبت اعشاری است؛ position میانگین جایگاه است، نه رتبه ثابت. داده Search Console معمولاً با تأخیر چندروزه به‌روز می‌شود؛ روزهای انتهایی بازه را قطعی و کامل فرض نکن.','GA4 pageTitle از Analytics و pageHeading از نخستین H1 صفحه در صورت دسترسی امن به HTML می‌آید؛ خالی بودن pageHeading به معنی نبود عنوان صفحه نیست.'],'row_limits'=>['GA4 summary'=>1,'GA4 summary_extra'=>1,'GA4 daily'=>90,'GA4 landing_pages'=>50,'GA4 page headings'=>20,'GA4 channels'=>30,'GA4 sources'=>30,'GA4 cities'=>30,'GA4 browsers'=>20,'GA4 operating_systems'=>20,'GA4 events'=>50,'GSC daily'=>90,'GSC pages'=>50,'GSC queries'=>100,'GSC devices'=>20,'GSC countries'=>30,'GSC search_appearance'=>20,'GSC page_queries'=>100,'GSC sitemaps'=>100,'GSC URL inspections'=>12],'gsc_completeness'=>'Search Console ممکن است فقط ردیف‌های برتر را برگرداند؛ این فهرست‌ها را کل داده‌های سایت معرفی نکن. ترکیب page و query می‌تواند بخشی از داده را حذف کند. searchAppearance در این بسته فقط نوع ظاهر را فهرست می‌کند و برای جزئیات هر نوع به درخواست جداگانه با فیلتر همان appearance نیاز است. URL Inspection حداکثر ۱۲ صفحه برتر را نمونه‌گیری می‌کند و نماینده همه URLهای سایت نیست؛ آمار Sitemap از اطلاعات ثبت‌شده خود Search Console می‌آید.','chart_outputs'=>['یک تصویر PNG خوانا و فارسی‌پسند از نمودارهای اصلی روند بازدید، کلیک و نمایش جست‌وجو بساز. فقط از داده‌های همین سفارش استفاده کن و مقدار یا روندی را حدس نزن.','نمودارها باید عنوان، بازه زمانی و واحد روشن داشته باشند.'],'expected_artifacts'=>[['name'=>'google-reports-charts.png','mime_type'=>'image/png','description'=>'نمودارهای کلیدی GA4 و Search Console']], 'no_openai_api'=>true]];
 }
 function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {
     $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));$package=google_reports_analysis_package_build($snapshot,$id,$trigger);
@@ -406,7 +406,7 @@ function google_reports_history(): array {
     usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
 }
 function google_reports_delivery_is_valid(array $delivery,string $filename):bool {
-    $allowedFields=['schema_version','module','package_type','request_id','created_at','site','period','analysis','evidence','actions'];
+    $allowedFields=['schema_version','module','package_type','request_id','created_at','site','period','analysis','evidence','actions','artifacts'];
     if(array_diff(array_keys($delivery),$allowedFields))return false;
     $id=$delivery['request_id']??null;
     $analysis=$delivery['analysis']??null;
@@ -454,6 +454,16 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||strlen($action['reason'])>4000)return false;
     }
     foreach($delivery['evidence']??[] as $evidenceItem)if(!is_array($evidenceItem))return false;
+    if (isset($delivery['artifacts']) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
+    foreach ($delivery['artifacts'] ?? [] as $artifact) {
+        if (!is_array($artifact)
+            || !is_string($artifact['name'] ?? null)
+            || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)\\z/iD', $artifact['name']) !== 1
+            || !in_array($artifact['mime_type'] ?? '', ['image/png','image/jpeg','image/webp'], true)
+            || !is_string($artifact['content_base64'] ?? null)
+            || strlen($artifact['content_base64']) > 5600000
+            || base64_decode($artifact['content_base64'], true) === false) return false;
+    }
     return true;
 }
 function google_reports_sync_deliveries_unlocked(): array {
@@ -496,6 +506,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             if (is_link($snapshotPath) || !is_file($snapshotPath)) { $ignored[] = $name; continue; }
             $snapshot = google_reports_json_read($snapshotPath);
             if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { $ignored[] = $name; continue; }
+            $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', (string) $delivery['request_id']));
             $history = [
                 'schema_version' => 1,
                 'request_id' => $delivery['request_id'],
@@ -506,6 +517,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                 'analysis' => $delivery['analysis'],
                 'evidence' => is_array($delivery['evidence'] ?? null) ? $delivery['evidence'] : [],
                 'actions' => is_array($delivery['actions'] ?? null) ? $delivery['actions'] : [],
+                'artifacts' => is_array($centralOrder['artifacts'] ?? null) ? $centralOrder['artifacts'] : [],
                 'source_file' => cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name,
             ];
             google_reports_json_write(google_reports_root() . '/history/' . $delivery['request_id'] . '.json', $history);
