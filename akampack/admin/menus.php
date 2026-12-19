@@ -203,6 +203,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js')) ?>" defer></script>
 </head>
