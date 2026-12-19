@@ -242,6 +242,9 @@ function cms_github_connection_status(): array
         'account' => is_string($config['account'] ?? null) ? (string) $config['account'] : '',
         'updated_at' => is_string($config['updated_at'] ?? null) ? (string) $config['updated_at'] : '',
         'last_checked_at' => is_string($config['last_checked_at'] ?? null) ? (string) $config['last_checked_at'] : '',
+        'api_retry_after' => max(0, (int) ($config['api_retry_after'] ?? 0)),
+        'api_last_failure_at' => is_string($config['api_last_failure_at'] ?? null) ? (string) $config['api_last_failure_at'] : '',
+        'api_last_failure_reason' => is_string($config['api_last_failure_reason'] ?? null) ? (string) $config['api_last_failure_reason'] : '',
     ];
 }
 
@@ -278,6 +281,7 @@ function cms_github_api_backoff_clear(): void
 {
     try {
         $config = cms_github_config_read();
+        if (!isset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after'])) return;
         unset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after']);
         cms_github_config_write($config);
     } catch (Throwable $stateError) {
@@ -410,6 +414,8 @@ function cms_github_connection_test(): array
         throw new RuntimeException('ابتدا اتصال GitHub را در صفحه گیت‌هاب برقرار کنید.');
     }
     $account = cms_github_connection_test_token($token, true);
+    $settings = cms_github_repository_settings();
+    cms_github_repository_settings_save($settings['repository'], $settings['branch'], true);
     $config = cms_github_config_read();
     $config['account'] = $account['login'];
     $config['last_checked_at'] = gmdate(DATE_ATOM);
