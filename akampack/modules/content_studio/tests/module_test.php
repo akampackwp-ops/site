@@ -11,6 +11,23 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $slotArticles=[
+        ['order_id'=>'article-order-1','state'=>[],'_file'=>'article-1.json'],
+        ['order_id'=>'article-order-2','state'=>[],'_file'=>'article-2.json'],
+        ['order_id'=>'article-order-3','state'=>[],'_file'=>'article-3.json'],
+    ];
+    $slotOrders=[
+        ['order_id'=>'20261220-120002-abcdef02','status'=>'queued','quantity'=>1,'created_at'=>'2026-12-20T12:00:02+00:00'],
+        ['order_id'=>'20261220-120001-abcdef01','status'=>'queued','quantity'=>2,'created_at'=>'2026-12-20T12:00:01+00:00'],
+        ['order_id'=>'20261220-120000-abcdef00','status'=>'queued','quantity'=>1,'created_at'=>'2026-12-20T12:00:00+00:00'],
+    ];
+    $slotPlan=content_studio_slot_order_plan($slotArticles,$slotOrders);
+    $assert($slotPlan['active_articles']===3&&$slotPlan['active_order_ids']===['20261220-120002-abcdef02','20261220-120000-abcdef00'],'slot plan fills remaining places only with independent one-article orders');
+    $assert($slotPlan['superseded_order_ids']===['20261220-120001-abcdef01']&&$slotPlan['missing']===0,'legacy multi-article order is retired as a whole without exceeding five slots');
+    $fullSlotPlan=content_studio_slot_order_plan(array_merge($slotArticles,[['order_id'=>'article-order-4','state'=>[]],['order_id'=>'article-order-5','state'=>[]]]),[['order_id'=>'20261220-120003-abcdef03','status'=>'queued','quantity'=>1]]);
+    $assert($fullSlotPlan['active_articles']===5&&$fullSlotPlan['active_order_ids']===[]&&$fullSlotPlan['superseded_order_ids']===['20261220-120003-abcdef03']&&$fullSlotPlan['missing']===0,'five unfinished delivered articles prevent a sixth active order');
+    $throws(static fn()=>content_studio_create_order(2,'both',''),'bulk Content Studio orders are rejected; one slot equals one article');
+    cms_order_chatgpt_storage_bootstrap();
     cms_order_chatgpt_storage_bootstrap();
     $localOrderId='20261220-120000-abcdef01';
     $localPackage=['schema_version'=>1,'module'=>'content_studio','order_id'=>$localOrderId,'created_at'=>'2026-12-20T12:00:00+00:00','quantity'=>1,'package_type'=>'article','contract'=>'content-studio-delivery-v1'];
