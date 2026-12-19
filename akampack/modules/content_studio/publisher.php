@@ -35,7 +35,7 @@ function content_studio_social_http(string $url,array $options=[],int $timeout=6
 class ContentStudioDeliveryUncertainException extends RuntimeException {}
 
 function content_studio_social_validate_idempotency_key(string $key):void {
-    if($key!==''&&(strlen($key)>192||preg_match('/\\A[A-Za-z0-9._:-]+\\z/D',$key)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
+    if($key!==''&&(strlen($key)>191||preg_match('/\\A[A-Za-z0-9._:-]+\\z/D',$key)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
 }
 
 function content_studio_social_decode(array $response):array {
