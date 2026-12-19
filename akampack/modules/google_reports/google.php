@@ -211,7 +211,7 @@ function google_reports_discover_ga4_properties(?string $accessToken=null): arra
 }
 
 function google_reports_gsc_permission_allows_read(mixed $permission): bool {
-    return is_string($permission)&&in_array($permission,['siteOwner','siteFullUser','siteRestrictedUser'],true);
+    return is_string($permission)&&in_array($permission,['siteOwner','siteFullUser'],true);
 }
 
 function google_reports_configure_sources(): void {
@@ -262,7 +262,7 @@ function google_reports_configure_sources(): void {
         }
         if($siteUrl==='') {
             unset($config['selected_gsc_site']);
-            throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی گزارش‌گیری ندارد. سطح دسترسی باید مالک، کاربر کامل یا کاربر محدودِ دارای دسترسی خواندن باشد و آدرس دقیقاً مطابق Property کنسول وارد شود.');
+            throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی گزارش‌گیری ندارد. سطح دسترسی باید مالک یا کاربر کامل باشد و آدرس دقیقاً مطابق Property کنسول وارد شود.');
         }
         $config['selected_gsc_site']=$siteUrl;
         $config['gsc_discovery_status']='ok';
