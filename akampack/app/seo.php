@@ -249,8 +249,14 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
 
     $imageUrlsForDocument = static function (array $document) use ($base, $pdo): array {
         $found = [];
+        $baseParts = parse_url($base);
+        $baseOrigin = is_array($baseParts)
+            ? strtolower((string) ($baseParts['scheme'] ?? 'https')) . '://' . (string) ($baseParts['host'] ?? '')
+                . (isset($baseParts['port']) ? ':' . (int) $baseParts['port'] : '')
+            : $base;
+        $basePath = is_array($baseParts) ? rtrim((string) ($baseParts['path'] ?? ''), '/') : '';
         $mediaLookup = $pdo->prepare('SELECT mime_type FROM media_items WHERE public_id = :public_id LIMIT 1');
-        $visit = static function (mixed $value, string $key = '') use (&$visit, &$found, $base, $mediaLookup): void {
+        $visit = static function (mixed $value, string $key = '') use (&$visit, &$found, $base, $baseOrigin, $basePath, $mediaLookup): void {
             if (is_array($value)) {
                 foreach ($value as $childKey => $child) {
                     $visit($child, is_string($childKey) ? strtolower($childKey) : '');
@@ -261,8 +267,13 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
             $candidate = trim($value);
             if ($candidate === '' || strlen($candidate) > 2048
                 || preg_match('/[\x00-\x20\x7f]/', $candidate) === 1) return;
-            if (str_starts_with($candidate, '//')) $candidate = 'https:' . $candidate;
-            elseif (str_starts_with($candidate, '/')) $candidate = $base . $candidate;
+            if (str_starts_with($candidate, '//')) {
+                $candidate = 'https:' . $candidate;
+            } elseif (str_starts_with($candidate, '/')) {
+                $alreadyBasePath = $basePath !== ''
+                    && ($candidate === $basePath || str_starts_with($candidate, $basePath . '/'));
+                $candidate = ($alreadyBasePath ? $baseOrigin : $base) . $candidate;
+            }
             $parts = parse_url($candidate);
             if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
                 || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) return;
