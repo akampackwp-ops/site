@@ -92,6 +92,46 @@ try {
     if (cms_multilingual_path_within($tempRoot . '-sibling', $tempRoot)) {
         throw new RuntimeException('Path containment accepted a sibling directory.');
     }
+    $purgeDirectory = cms_multilingual_ensure_directory($tempRoot, ['published', 'fa-IR', 'article', 'removed']);
+    $purgeFile = cms_multilingual_write_html($purgeDirectory, 'index.html', '<article>Removed</article>');
+    $purgeRoot = realpath($tempRoot);
+    if (!is_string($purgeRoot)) throw new RuntimeException('Could not resolve temporary purge root.');
+    $purgeRelative = 'published/fa-IR/article/removed/index.html';
+    $purgePattern = '/\\Apublished\\/fa-IR\\/article\\/[a-z0-9-]+\\/index\\.html\\z/D';
+    cms_multilingual_purge_generated_file($purgeRoot, $purgeRelative, $purgePattern);
+    cms_multilingual_purge_generated_file($purgeRoot, $purgeRelative, $purgePattern);
+    if (file_exists($purgeFile)) {
+        throw new RuntimeException('Generated-file cleanup did not remove the file idempotently.');
+    }
+    $traversalRejected = false;
+    try {
+        cms_multilingual_purge_generated_file($purgeRoot, '../outside.html', $purgePattern);
+    } catch (RuntimeException) {
+        $traversalRejected = true;
+    }
+    if (!$traversalRejected) {
+        throw new RuntimeException('Generated-file cleanup accepted a path traversal attempt.');
+    }
+    $outsideFile = $tempRoot . '-outside.html';
+    $symlinkPath = $purgeDirectory . DIRECTORY_SEPARATOR . 'linked.html';
+    file_put_contents($outsideFile, 'keep');
+    if (@symlink($outsideFile, $symlinkPath)) {
+        $symlinkRejected = false;
+        try {
+            cms_multilingual_purge_generated_file(
+                $purgeRoot,
+                'published/fa-IR/article/removed/linked.html',
+                '/\\Apublished\\/fa-IR\\/article\\/[a-z0-9-]+\\/[a-z0-9-]+\\.html\\z/D'
+            );
+        } catch (RuntimeException) {
+            $symlinkRejected = true;
+        }
+        if (!$symlinkRejected || file_get_contents($outsideFile) !== 'keep') {
+            throw new RuntimeException('Generated-file cleanup followed or removed a symlink target.');
+        }
+        unlink($symlinkPath);
+    }
+    @unlink($outsideFile);
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'resurrected', null, 410);
     cms_multilingual_clear_slug_redirect($tempRoot, 'en', 'article', 'resurrected');
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'old-slug', 'new-slug', 301);
@@ -121,6 +161,11 @@ try {
         . DIRECTORY_SEPARATOR . '_redirects.html';
     if (is_file($redirectFile) && !is_link($redirectFile)) unlink($redirectFile);
     foreach ([
+        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'removed',
+        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'article',
+        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR',
+        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR',
+        $tempRoot . DIRECTORY_SEPARATOR . 'published',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations',
