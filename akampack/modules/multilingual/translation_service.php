@@ -2020,7 +2020,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $buildOne = static function (?array $category, int $page) use (
         $pdo, $locale, $direction, $basePath, $urlPrefix, $archiveBase, $heading,
         $articleLabel, $searchLabel, $filterLabel, $allLabel, $searchPlaceholder,
-        $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $settings, $siteName, $root
+        $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $settings, $siteName, $root, $categories
     ): void {
         $where = "locale = :locale AND content_type = 'article' AND status = 'published'";
         if ($category !== null) $where .= ' AND category_id = :category_id';
@@ -2049,13 +2049,21 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
             . '<label>' . cms_content_render_escape($searchLabel)
             . '<input type="search" name="q" maxlength="120" placeholder="' . cms_content_render_escape($searchPlaceholder) . '"></label>'
             . '<label>' . cms_content_render_escape($filterLabel) . '<select name="category"><option value="">' . cms_content_render_escape($allLabel) . '</option>';
-        foreach ($GLOBALS['__kaveh_archive_categories_' . $locale] ?? [] as $unused) { /* no-op: category links are rendered below */ }
+        foreach ($categories as $availableCategory) {
+            $searchForm .= '<option value="' . cms_content_render_escape((string) $availableCategory['slug']) . '"'
+                . ($category !== null && (int) $category['id'] === (int) $availableCategory['id'] ? ' selected' : '') . '>'
+                . cms_content_render_escape((string) $availableCategory['name']) . '</option>';
+        }
         $searchForm .= '</select></label><button type="submit">' . cms_content_render_escape($searchButton) . '</button></form>';
         $body = '<section class="public-list"><h1>' . cms_content_render_escape($category !== null ? (string) $category['name'] : $heading) . '</h1>'
             . $searchForm;
         if ($category === null) {
             $body .= '<nav class="public-categories" aria-label="' . cms_content_render_escape($filterLabel) . '">';
-            foreach ($GLOBALS['__kaveh_archive_categories_' . $locale] ?? [] as $unused) { /* populated by the caller in the following replacement */ }
+            foreach ($categories as $availableCategory) {
+                $categoryLink = $archiveBase . 'category/' . rawurlencode((string) $availableCategory['slug']) . '/';
+                $body .= '<a href="' . cms_content_render_escape($categoryLink) . '">'
+                    . cms_content_render_escape((string) $availableCategory['name']) . '</a>';
+            }
             $body .= '</nav>';
         }
         $body .= '<div class="public-items">';
@@ -2097,7 +2105,6 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     };
 
     // Cache the list for navigation without copying category content into the translated article body.
-    $GLOBALS['__kaveh_archive_categories_' . $locale] = $categories;
     $buildOne(null, 1);
     $totalQuery = $pdo->prepare(
         "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND status = 'published'"
