@@ -102,6 +102,7 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
         if(!is_array($beforeWrite)||($beforeWrite['dev']??null)!==($created['dev']??null)||($beforeWrite['ino']??null)!==($created['ino']??null))throw new RuntimeException('فایل موقت تصویر پیش از ذخیره جایگزین شده است.');
         $ok=imagejpeg($dest,$temp,90);imagedestroy($dest);$dest=null;
     }catch(Throwable $error){
+        if(isset($dest)&&$dest instanceof GdImage)imagedestroy($dest);
         if(is_resource($tempHandle))fclose($tempHandle);
         $current=@lstat($temp);if(is_array($current)&&is_array($created??null)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);
         throw$error;
