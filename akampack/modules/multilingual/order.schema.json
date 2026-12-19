@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kaveh multilingual ChatGPT order",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "module",
+    "order_id",
+    "package_type",
+    "order_system",
+    "queue_status",
+    "task",
+    "order_path",
+    "status_path",
+    "expected_delivery_path",
+    "status",
+    "bundle_sha256",
+    "bundle"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "module": {
+      "const": "multilingual"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "package_type": {
+      "const": "translation_bundle_request"
+    },
+    "order_system": {
+      "const": "kaveh-order-chatgpt"
+    },
+    "queue_status": {
+      "enum": [
+        "pending",
+        "processing",
+        "needs_revision",
+        "failed",
+        "completed"
+      ]
+    },
+    "status": {
+      "const": "open"
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "title",
+        "instructions"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        }
+      }
+    },
+    "order_path": {
+      "type": "string"
+    },
+    "status_path": {
+      "type": "string"
+    },
+    "expected_delivery_path": {
+      "type": "string"
+    },
+    "chunk_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chunk_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "target_locales": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bundle": {
+      "type": "object",
+      "required": [
+        "format",
+        "schema",
+        "source_locale",
+        "content_packages",
+        "shared_packages"
+      ],
+      "properties": {
+        "format": {
+          "const": "kaveh-translation-bundle"
+        },
+        "schema": {
+          "const": 1
+        },
+        "source_locale": {
+          "const": "fa-IR"
+        },
+        "content_packages": {
+          "type": "array"
+        },
+        "shared_packages": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
