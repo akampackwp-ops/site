@@ -213,8 +213,16 @@ function cms_order_chatgpt_openai_execute(string $module, string $orderId): arra
         'openai_started_at' => gmdate(DATE_ATOM), 'openai_attempts' => (int)($local['openai_attempts'] ?? 0) + 1,
     ]);
     $task = is_array($package['task'] ?? null) ? $package['task'] : [];
+    $contract = match ($module) {
+        'seo' => 'schema_version=1,module=seo,order_id=' . $orderId . ',package_type=delivery,delivery_type=seo_package,status=ready,source_package_sha256 equals order.package_sha256.',
+        'multilingual' => 'schema_version=1,module=multilingual,order_id=' . $orderId . ',package_type=delivery,delivery_type=multilingual_translation_bundle,status=ready,source_bundle_sha256 equals order.bundle_sha256.',
+        'content_studio' => 'schema_version=1,module=content_studio,order_id=' . $orderId . ',contract=content-studio-delivery-v1,status=ready,articles count equals order.quantity.',
+        'google_reports' => 'schema_version=1,module=google_reports,package_type=analysis_delivery,request_id=' . $orderId . ',site and period copied exactly,analysis has overview/findings/actions and top-level actions.',
+        default => throw new RuntimeException('ماژول برای اجرای OpenAI پشتیبانی نشده است.'),
+    };
     $prompt = "You are the execution engine for Kaveh CMS. Complete the task below.\n"
         . "Return ONLY one valid JSON object representing the COMPLETE delivery envelope expected by this exact module.\n"
+        . "CONTRACT: " . $contract . "\n"
         . "Do not return markdown, explanations, or code fences. Keep module, order_id and all source hashes/identifiers unchanged.\n"
         . "The delivery must be compatible with the module's existing importer. If required information is absent, do not fabricate it; return a clear failure object with status failed and error.\n\n"
         . "MODULE: " . $module . "\nORDER ID: " . $orderId . "\nTASK TITLE: " . (string)($task['title'] ?? '') . "\nINSTRUCTIONS: " . (string)($task['instructions'] ?? '') . "\n"
@@ -225,10 +233,7 @@ function cms_order_chatgpt_openai_execute(string $module, string $orderId): arra
     ]);
     $decoded = json_decode(cms_openai_response_text($response), true, 96);
     if (!is_array($decoded) || array_is_list($decoded)) throw new RuntimeException('خروجی OpenAI یک شیء JSON معتبر نیست.');
-    if (($decoded['module'] ?? null) !== $module
-        || (string)($decoded['order_id'] ?? $decoded['request_id'] ?? '') !== $orderId) {
-        throw new RuntimeException('شناسه ماژول یا سفارش در خروجی OpenAI نادرست است.');
-    }
+    cms_order_chatgpt_openai_validate_delivery($module, $orderId, $package, $decoded);
     if (($decoded['status'] ?? '') === 'failed') {
         throw new RuntimeException((string)($decoded['error'] ?? 'مدل نتوانست سفارش را انجام دهد.'));
     }
