@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/order_chatgpt.php';
+require_once __DIR__ . '/content_json.php';
 
 /**
  * Durable local outbox for content automation.
