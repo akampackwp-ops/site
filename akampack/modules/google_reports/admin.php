@@ -174,7 +174,9 @@ $gscTable=static function(array $rows)use($formatReportNumber):string{
     foreach(array_slice($rows,0,12) as $row){
         if(!is_array($row))continue;
         $key=is_array($row['keys']??null)?(string)($row['keys'][0]??''):'';
-        $html.='<tr><td dir="auto">'.cms_escape($key).'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber((float)($row['ctr']??0)*100,1).'%</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
+        $title=trim((string)($row['pageTitle']??''));
+        $keyHtml=cms_escape($key).($title!==''?'<small class="gr-page-title">'.cms_escape($title).'</small>':'');
+        $html.='<tr><td dir="auto">'.$keyHtml.'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber((float)($row['ctr']??0)*100,1).'%</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
     }
     return $html.'</tbody></table></div>';
 };
