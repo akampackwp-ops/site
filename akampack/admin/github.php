@@ -31,6 +31,12 @@ $runSync = static function () use (&$syncSummary): void {
         if ($module !== '') $modules[$module] = true;
     }
     foreach (array_keys($modules) as $module) {
+        if (!cms_order_chatgpt_module_valid($module)) continue;
+        $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
+        $adapter = $moduleDirectory . '/order-chatgpt.php';
+        if (!is_link($moduleDirectory) && !is_link($adapter) && is_file($adapter)) {
+            require_once $adapter;
+        }
         $handler = 'cms_order_chatgpt_import_' . $module;
         if (function_exists($handler)) {
             $synced = $handler();
