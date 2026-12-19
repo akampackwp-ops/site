@@ -399,6 +399,9 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
     return $titles;
 }
 
+function google_reports_assert_gsc_analytics_available(int $successfulQueries,int $totalQueries): void {
+    if($totalQueries<1||$successfulQueries<1)throw new RuntimeException('هیچ‌یک از گزارش‌های آماری Search Console دریافت نشد؛ بسته به‌عنوان گزارش موفق ثبت نشد.');
+}
 function google_reports_run_gsc(string $site,string $start,string $end,string $access): array {
     if($site===''||strlen($site)>2048)throw new InvalidArgumentException('شناسه Search Console معتبر نیست.');
     $base='https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode($site).'/searchAnalytics/query';
@@ -426,6 +429,7 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         }
     }
 
+    google_reports_assert_gsc_analytics_available($successfulQueries,count($queries));
     $pageRowsForTitles=is_array($out['pages']['rows']??null)?$out['pages']['rows']:[];
     if(!isset($out['pages']['rows'])||!is_array($out['pages']['rows']))$out['pages']['rows']=[];
     $pageUrlsForTitles=[];
