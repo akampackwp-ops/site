@@ -488,9 +488,20 @@ function cms_order_chatgpt_sync_module(string $module): array
 
 function cms_order_chatgpt_mark_completed(string $module, string $orderId, array $metadata = []): array
 {
-    $changes = ['status' => 'completed', 'completed_at' => gmdate(DATE_ATOM)];
+    $completedAt = gmdate(DATE_ATOM);
+    $changes = ['status' => 'completed', 'completed_at' => $completedAt];
     if ($metadata !== []) $changes['completion'] = $metadata;
-    return cms_order_chatgpt_update_local_order($module, $orderId, $changes);
+    $local = cms_order_chatgpt_update_local_order($module, $orderId, $changes);
+    try {
+        $remotePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json';
+        $remoteOrder = cms_order_chatgpt_github_read($remotePath);
+        $remoteOrder['queue_status'] = 'completed';
+        $remoteOrder['completed_at'] = $completedAt;
+        cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Complete Kaveh ChatGPT order ' . $module . ' ' . $orderId);
+    } catch (Throwable $remoteError) {
+        error_log('ChatGPT order remote completion marker deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteError));
+    }
+    return $local;
 }
 
 function cms_order_chatgpt_mark_failed(string $module, string $orderId, string $message): array
