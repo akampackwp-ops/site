@@ -20,6 +20,8 @@ try{
     $utcSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T07:30:00Z');
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
+    $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
+    $assert(is_string($adminSource)&&!str_contains($adminSource,'schedule_social')&&!str_contains($libSource,'function content_studio_schedule_save('),'legacy user-selected schedule endpoint is removed; daily completion owns fixed scheduling');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
     $assert(is_string($libSource)&&$completeOffset!==false
