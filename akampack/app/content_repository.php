@@ -202,6 +202,9 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
             || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
+        $categoryLock = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id FOR UPDATE');
+        $categoryLock->execute(['id' => $categoryId]);
+        if (!$categoryLock->fetchColumn()) throw new InvalidArgumentException('Category was not found.');
         $usage = $pdo->prepare('SELECT COUNT(*) FROM content_item_categories WHERE category_id = :id');
         $usage->execute(['id' => $categoryId]);
         if ((int) $usage->fetchColumn() > 0) {
