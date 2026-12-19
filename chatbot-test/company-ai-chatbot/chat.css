@@ -1,0 +1,249 @@
+
+#ai-chat {
+    position: fixed;
+    bottom: 25px;
+    right: 20px;
+    width: 360px;
+    height: 520px;             
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 999999;
+    transition: transform .25s ease, opacity .25s ease;
+}
+#ai-chat-launcher {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 58px;
+    height: 58px;
+    background: #d92a23;
+    color: #fff;
+    font-size: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0,0,0,.25);
+    z-index: 999999;
+}
+#ai-chat.closed {
+    transform: scale(0.9);
+    opacity: 0;
+    pointer-events: none;
+}
+#ai-header {
+    background: #d92a23;
+    color: #fff;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#ai-close {
+    cursor: pointer;
+    font-size: 18px;
+    opacity: .9;
+}
+#ai-close:hover {
+    opacity: 1;
+}
+#ai-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background: #f7f9fc;
+}
+
+
+/* Ø§Ø³Ú©Ø±ÙˆÙ„ */
+#ai-body::-webkit-scrollbar {
+    width: 6px;
+}
+#ai-body::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+/* ===== Ù¾ÛŒØ§Ù…â€ŒÙ‡Ø§ ===== */
+.ai-msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    border-radius: 12px;
+    word-wrap: break-word;
+    white-space: pre-line;
+}
+
+/* Ù¾ÛŒØ§Ù… Ú©Ø§Ø±Ø¨Ø± */
+.ai-msg.me {
+    background: #fdebea;
+    color: #900b0a;
+    margin-left: auto;
+    border-bottom-right-radius: 6px;
+    text-align: right;
+    font-weight: 500;
+}
+
+/* Ù¾ÛŒØ§Ù… Ø¨Ø§Øª */
+.ai-msg.bot {
+    background: #ffffff;
+    color: #333333;
+    margin-right: auto;
+    border-bottom-left-radius: 6px;
+    border: 1px solid #e0e0e0;
+}
+
+/* Ù¾ÛŒØ§Ù… Ø®Ø·Ø§ */
+.ai-msg.error {
+    background: #ffe3e3;
+    color: #b02a37;
+    border: 1px solid #f5c2c7;
+}
+
+/* ===== ØªÛŒØªØ± Ø¯Ø§Ø®Ù„ Ù¾ÛŒØ§Ù… Ø¨Ø§Øª ===== */
+.ai-msg h4 {
+    font-size: 14px;
+    font-weight: bold;
+    margin: 6px 0 4px 0;
+    color: #d92a23;
+}
+
+/* ===== Ù„ÛŒØ³Øªâ€ŒÙ‡Ø§ ===== */
+.ai-msg ul {
+    padding-left: 20px;
+    margin: 4px 0 8px 0;
+}
+.ai-msg ul li {
+    margin: 4px 0;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+/* ===== Ù¾Ø§Ø±Ø§Ú¯Ø±Ø§Ù Ø¯Ø§Ø®Ù„ Ù¾ÛŒØ§Ù… ===== */
+.ai-msg p {
+    margin: 4px 0;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+/* ===== ÙØ±Ù… Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ú©Ø§Ø±Ø¨Ø± ===== */
+#ai-user-info {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border-top: 1px solid #e6e6e6;
+    background: #ffffff;
+}
+
+#ai-user-info input {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid #cccccc;
+    outline: none;
+}
+
+#ai-user-info input:focus {
+    border-color: #d92a23;
+}
+
+/* ===== ÙˆØ±ÙˆØ¯ÛŒ Ù¾ÛŒØ§Ù… ===== */
+#ai-input-box {
+    border-top: 1px solid #e6e6e6;
+    background: #ffffff;
+}
+
+#ai-input {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: none;
+    outline: none;
+}
+
+/* ===== Ø±ÛŒØ³Ù¾Ø§Ù†Ø³ÛŒÙˆ Ù…ÙˆØ¨Ø§ÛŒÙ„ ===== */
+@media (max-width: 480px) {
+    #ai-chat {
+        right: 10px;
+        bottom: 10px;
+        width: calc(100% - 20px);
+        max-height: 85vh;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =================== USER INFO =================== */
+#ai-user-info {
+    display: flex;
+    flex-direction: column; /* فیلدها زیر هم قرار بگیرن */
+    gap: 10px; /* فاصله بین فیلدها */
+    padding: 12px;
+    background: #ffffff;
+    border-top: 1px solid #e6e6e6;
+}
+
+#ai-user-info input {
+    width: 100%;
+    padding: 12px 14px; /* کادر بزرگتر */
+    font-size: 14px; /* نوشته بزرگتر */
+    border-radius: 10px;
+    border: 1px solid #cccccc;
+    outline: none;
+    box-sizing: border-box;
+}
+
+#ai-user-info input:focus {
+    border-color: #d92a23;
+    box-shadow: 0 0 5px rgba(217,42,35,0.4);
+}
+
+/* =================== INPUT BOX =================== */
+#ai-input-box {
+    border-top: 1px solid #e6e6e6;
+    background: #ffffff;
+    padding: 8px 12px;
+}
+
+#ai-input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14px;
+    border: none;
+    outline: none;
+    border-radius: 8px;
+    background: #f7f9fc;
+}
+
+/* =================== SMALLER SCREENS =================== */
+@media (max-width: 480px) {
+    #ai-chat {
+        right: 10px;
+        bottom: 10px;
+        width: calc(100% - 20px);
+        max-height: 85vh;
+    }
+}
+
