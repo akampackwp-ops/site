@@ -42,7 +42,7 @@
 
 ## ۳. سازگاری و عمومی‌سازی
 
-- [ ] **P0 — پذیرش یکپارچه چندزبانه:** اجرای تست `multilingual_translation_test.php` در XAMPP؛ آزمون import واقعی delivery کامل/ناقص، قفل سفارش خودکار و idempotency هنگام قطع GitHub API، round-trip journal و پشتیبان، شبیه‌سازی crash پیش/پس از commit، بازیابی HTML مفقود/خراب، تطبیق وضعیت SQL و فایل، و هم‌زمانی دو درخواست انتشار. کد تطبیق کامل packageها و source fingerprintها، journal خصوصی اتمیک، قفل سراسری انتشار، fsync پشتیبان، بازیابی همه journalهای معوق و کنترل مسیر بر اساس locale/type دیتابیس را دارد؛ اما این سناریوهای یکپارچه هنوز اجرا و تأیید نشده‌اند.
+- [ ] **P0 — پذیرش یکپارچه چندزبانه:** اجرای تست `multilingual_translation_test.php` در XAMPP؛ آزمون import واقعی delivery کامل/ناقص، قفل سفارش خودکار و idempotency هنگام قطع GitHub API، round-trip journal و پشتیبان و رد journal بیش‌ازحد بزرگ، شبیه‌سازی crash پیش/پس از commit، بازیابی HTML مفقود/خراب، تطبیق وضعیت SQL و فایل، و هم‌زمانی دو درخواست انتشار. کد تطبیق کامل packageها و source fingerprintها، journal خصوصی اتمیک، قفل سراسری انتشار، fsync پشتیبان، بازیابی همه journalهای معوق و کنترل مسیر بر اساس locale/type دیتابیس را دارد؛ اما این سناریوهای یکپارچه هنوز اجرا و تأیید نشده‌اند.
 
 - [ ] مهاجرت سازگار شناسه‌های فنی تاریخی `.kaveh`، مقدار `kaveh-order-chatgpt` و پیشوند مخزن `akampack/order-chatgpt/` به namespace عمومی و قابل تنظیم؛ سفارش‌ها و تحویل‌های قدیمی باید تا پایان مهاجرت قابل خواندن بمانند و هیچ مسیر قدیمی بدون backup و آزمون حذف نشود.
 
