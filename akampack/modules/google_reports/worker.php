@@ -37,14 +37,8 @@ function google_reports_worker_process(): string {
     $schedule=null;
     try {
         $schedule=google_reports_schedule();
-        $received=['imported'=>[],'ignored'=>[]];
-        $repositorySettings=cms_github_repository_settings();
-        if(!empty($repositorySettings['repository'])) {
-            try {$received=google_reports_sync_deliveries();}
-            catch(Throwable $syncError) {
-                error_log('Google Reports delivery sync failed: '.get_class($syncError));
-            }
-        }
+        // Delivery and status imports belong exclusively to the central order worker.
+        // This worker only collects and submits scheduled Google reports.
         if(google_reports_next_due($schedule)) {
             foreach(google_reports_requests() as $pending) {
                 if(($pending['trigger']??'')!=='scheduled'
@@ -73,7 +67,7 @@ function google_reports_worker_process(): string {
                 }
             }
         }
-        if(!google_reports_next_due($schedule))return 'not due; imported '.count($received['imported']).' delivery(s)';
+        if(!google_reports_next_due($schedule))return 'not due';
         $snapshot=google_reports_collect_snapshot('scheduled');
         $package=google_reports_create_analysis_package($snapshot,'scheduled');
         google_reports_worker_finalize_schedule($schedule,$package['request_id'],gmdate(DATE_ATOM));
