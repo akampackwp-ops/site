@@ -1823,8 +1823,6 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     if (is_link($output) || (file_exists($output) && !is_file($output))) {
         throw new RuntimeException('فایل خروجی مقصد معتبر نیست.');
     }
-    // Clear a stale 410 before the new slug becomes public.
-    cms_multilingual_clear_slug_redirect($publicRoot, $locale, (string) $entry['content_type'], $publishSlug);
     $stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';
     $stagePath = cms_multilingual_write_html($outputDir, $stageName, $document);
     $backupPath = null;
@@ -1956,6 +1954,14 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     }
     if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
         if (!@unlink($backupPath)) error_log('Multilingual publish backup cleanup failed: ' . $backupPath);
+    }
+    // Clear a stale redirect only after the new public file and SQL metadata commit.
+    if (!$slugChanged) {
+        try {
+            cms_multilingual_clear_slug_redirect($publicRoot, $locale, (string) $entry['content_type'], $publishSlug);
+        } catch (Throwable $exception) {
+            error_log('Multilingual stale slug redirect cleanup failed: ' . $exception->getMessage());
+        }
     }
     $redirectCreated = !$slugChanged;
     if ($slugChanged) {
