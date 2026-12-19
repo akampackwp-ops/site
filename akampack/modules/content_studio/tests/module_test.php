@@ -16,6 +16,9 @@ try{
     $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T10:59:00+03:30'),'daily schedule rejects any time other than 11 AM Tehran');
     $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T11:00:00'),'daily schedule rejects timestamps without an explicit timezone');
     $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-02-31T11:00:00+03:30'),'daily schedule rejects impossible calendar dates');
+    $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T11:00:00+99:99'),'daily schedule rejects impossible timezone offsets');
+    $utcSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T07:30:00Z');
+    $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
