@@ -291,3 +291,7 @@
 .gr-progress-card .seo-report-progress-finish>strong{font-size:12px}
 .gr-progress-card .seo-report-progress-finish.is-error{background:#fff5f5;color:#b42318}
 .gr-progress-card .seo-report-progress-finish.is-error>i{background:#d94b4b}
+
+.gr-expandable-table [data-expand-row][hidden]{display:none!important}
+.gr-data-block a{color:#7054bd;text-decoration:none}
+.gr-data-block a:hover{text-decoration:underline}
