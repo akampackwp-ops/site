@@ -465,6 +465,9 @@ function cms_github_api_request(string $repository, string $branch, string $meth
     $repository = trim($repository);
     $branch = trim($branch);
     $method = strtoupper($method);
+    if ($repository !== 'akampackwp-ops/site' || $branch !== 'main') {
+        throw new InvalidArgumentException('همه سفارش‌ها باید از مخزن مرکزی ثابت استفاده کنند.');
+    }
     if (preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $repository) !== 1
         || array_intersect(explode('/', $repository), ['.', '..'])
         || $branch === '' || strlen($branch) > 120
