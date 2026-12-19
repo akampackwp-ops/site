@@ -1,0 +1,163 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/app/assets.php';
+require_once dirname(__DIR__, 2) . '/app/authorization.php';
+require_once __DIR__ . '/lib.php';
+
+cms_admin_security_headers();
+$actor = cms_require_permission('settings.manage');
+chatbot_storage_bootstrap();
+chatbot_tables_install();
+$pdo = chatbot_db();
+$error = '';
+$notice = '';
+$tab = is_string($_GET['tab'] ?? null) ? (string)$_GET['tab'] : 'overview';
+$allowedTabs = ['overview', 'chats', 'knowledge', 'access', 'settings'];
+if (!in_array($tab, $allowedTabs, true)) $tab = 'overview';
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!chatbot_csrf_valid($_POST['csrf'] ?? null)) { http_response_code(403); exit('درخواست معتبر نیست.'); }
+    try {
+        $action = (string)($_POST['action'] ?? '');
+        if ($action === 'save_settings') {
+            chatbot_config_save($_POST);
+            $notice = 'تنظیمات ذخیره شد.';
+            $tab = 'settings';
+        } elseif ($action === 'upload_knowledge') {
+            chatbot_add_knowledge($_FILES['knowledge_file'] ?? [], (string)($_POST['level'] ?? 'PUBLIC'));
+            $notice = 'فایل دانش در فضای خصوصی ذخیره شد.';
+            $tab = 'knowledge';
+        } elseif ($action === 'add_code') {
+            $name = trim((string)($_POST['full_name'] ?? ''));
+            $level = (string)($_POST['access_level'] ?? 'PUBLIC');
+            $gender = (string)($_POST['gender'] ?? '');
+            if ($name === '' || mb_strlen($name) > 120 || !isset(CHATBOT_LEVELS[$level]) || !in_array($gender, ['', 'M', 'F'], true)) throw new InvalidArgumentException('اطلاعات کد دسترسی معتبر نیست.');
+            $code = strtolower(trim((string)($_POST['access_code'] ?? '')));
+            if ($code === '') $code = bin2hex(random_bytes(5));
+            if (!preg_match('/\A[a-z0-9]{6,32}\z/D', $code)) throw new InvalidArgumentException('کد باید ۶ تا ۳۲ نویسه انگلیسی یا عددی باشد.');
+            $stmt = $pdo->prepare('INSERT INTO mod_chatbot_access_codes (code_hash, display_code, full_name, access_level, gender, active) VALUES (:hash, :code, :name, :level, :gender, 1)');
+            $stmt->execute(['hash' => hash('sha256', $code), 'code' => $code, 'name' => $name, 'level' => $level, 'gender' => $gender]);
+            $_SESSION['chatbot_new_code'] = $code;
+            $notice = 'کد دسترسی ایجاد شد. کد یک‌بار در بالای صفحه نمایش داده می‌شود.';
+            $tab = 'access';
+        } elseif ($action === 'deactivate_code') {
+            $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+            if (!$id || $id < 1) throw new InvalidArgumentException('شناسه کد معتبر نیست.');
+            $stmt = $pdo->prepare('UPDATE mod_chatbot_access_codes SET active = 0 WHERE id = :id');
+            $stmt->execute(['id' => $id]);
+            $notice = 'کد دسترسی غیرفعال شد.';
+            $tab = 'access';
+        } elseif ($action === 'delete_phone') {
+            $phone = trim((string)($_POST['phone'] ?? ''));
+            if ($phone === '') throw new InvalidArgumentException('شماره تماس معتبر نیست.');
+            $stmt = $pdo->prepare('DELETE FROM mod_chatbot_chats WHERE visitor_phone = :phone');
+            $stmt->execute(['phone' => $phone]);
+            $notice = 'گفتگوهای این شماره حذف شد.';
+            $tab = 'chats';
+        } elseif ($action === 'delete_all') {
+            $pdo->exec('TRUNCATE TABLE mod_chatbot_chats');
+            $pdo->exec('DELETE FROM mod_chatbot_cache');
+            $config = chatbot_config(); $config['version'] = (int)($config['version'] ?? 1) + 1;
+            $tmp = chatbot_config_path() . '.tmp.' . bin2hex(random_bytes(6));
+            file_put_contents($tmp, json_encode($config, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+            if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
+            rename($tmp, chatbot_config_path());
+            $notice = 'تاریخچه گفتگوها و کش پاک شد.';
+            $tab = 'chats';
+        } elseif ($action === 'export_csv') {
+            $rows = $pdo->query('SELECT visitor_name, visitor_phone, question, answer, created_at FROM mod_chatbot_chats ORDER BY created_at ASC')->fetchAll(PDO::FETCH_ASSOC);
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename=chatbot-conversations-' . gmdate('Y-m-d') . '.csv');
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Name', 'Phone', 'Question', 'Answer', 'Date']);
+            foreach ($rows as $row) fputcsv($out, array_values($row));
+            fclose($out);
+            exit;
+        } else {
+            throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
+        }
+    } catch (Throwable $exception) {
+        $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات انجام نشد. گزارش خطای سرور را بررسی کنید.';
+        if (!$exception instanceof InvalidArgumentException) error_log('Chatbot admin operation failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+    }
+}
+
+$config = chatbot_config();
+$openai = cms_openai_config_read();
+$stats = $pdo->query('SELECT COUNT(*) AS chats, COUNT(DISTINCT visitor_phone) AS visitors, MAX(created_at) AS latest FROM mod_chatbot_chats')->fetch(PDO::FETCH_ASSOC) ?: [];
+$chats = [];
+if ($tab === 'chats') {
+    $stmt = $pdo->query("SELECT visitor_name, visitor_phone, COUNT(*) AS message_count, MAX(created_at) AS last_time FROM mod_chatbot_chats GROUP BY visitor_phone, visitor_name ORDER BY last_time DESC LIMIT 300");
+    $chats = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+$codes = $tab === 'access' ? $pdo->query('SELECT id, display_code, full_name, access_level, gender, active, created_at FROM mod_chatbot_access_codes ORDER BY active DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC) : [];
+$knowledge = [];
+if ($tab === 'knowledge') {
+    foreach (CHATBOT_LEVELS as $level => $rank) {
+        foreach (glob(chatbot_root() . '/knowledge/' . strtolower($level) . '/*.txt') ?: [] as $file) {
+            if (is_file($file) && !is_link($file)) $knowledge[] = ['name' => basename($file), 'level' => $level, 'size' => filesize($file)];
+        }
+    }
+}
+$newCode = $_SESSION['chatbot_new_code'] ?? '';
+unset($_SESSION['chatbot_new_code']);
+$base = CMS_BASE_PATH;
+?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>چت هوشمند</title>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
+<style>
+.chat-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.chat-tabs a{padding:9px 14px;border:1px solid #d9e0e5;border-radius:8px;text-decoration:none}.chat-tabs a.active{background:#263746;color:#fff}.chat-panel{background:#fff;border:1px solid #e3e8ec;border-radius:12px;padding:20px;margin:14px 0}.chat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.chat-grid label{display:flex;flex-direction:column;gap:7px}.chat-grid input,.chat-grid select{padding:10px;border:1px solid #ccd5dc;border-radius:7px;font:inherit}.chat-table{width:100%;border-collapse:collapse}.chat-table th,.chat-table td{padding:10px;border-bottom:1px solid #e7ecef;text-align:right}.chat-actions{display:flex;gap:8px;flex-wrap:wrap}.chat-notice{padding:12px;background:#edf7ef;border-radius:8px;margin:12px 0}.chat-error{padding:12px;background:#fff0f0;border-radius:8px;margin:12px 0}.chat-code{direction:ltr;display:inline-block;font:700 20px monospace;padding:8px 14px;background:#f2f5f7;border-radius:8px}
+</style>
+</head>
+<body>
+<?php $adminUser = $actor; $activeSection = 'modules'; $adminTitle = 'چت هوشمند'; require dirname(__DIR__, 2) . '/admin/layout-start.php'; ?>
+<main>
+<div class="heading"><div><p class="eyebrow">ماژول مستقل</p><h1>چت هوشمند</h1><p class="subtitle">مدیریت پاسخ‌گویی، دانش اختصاصی، دسترسی‌ها و گفتگوها</p></div></div>
+<?php if ($notice !== ''): ?><div class="chat-notice"><?= cms_escape($notice) ?></div><?php endif; ?>
+<?php if ($error !== ''): ?><div class="chat-error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
+<?php if ($newCode !== ''): ?><div class="chat-notice">کد دسترسی جدید؛ آن را ذخیره کنید، بعداً فقط هش آن نگهداری می‌شود: <span class="chat-code"><?= cms_escape($newCode) ?></span></div><?php endif; ?>
+<nav class="chat-tabs">
+<?php foreach (['overview'=>'نمای کلی','chats'=>'گفتگوها','knowledge'=>'پایگاه دانش','access'=>'سطح دسترسی','settings'=>'تنظیمات'] as $key=>$label): ?>
+<a class="<?= $tab === $key ? 'active' : '' ?>" href="<?= cms_escape($base . '/admin/modules.php?module=chatbot&tab=' . $key) ?>"><?= cms_escape($label) ?></a>
+<?php endforeach; ?>
+</nav>
+<?php if ($tab === 'overview'): ?>
+<div class="chat-grid">
+<div class="chat-panel"><strong>تعداد پیام‌های ثبت‌شده</strong><h2><?= (int)($stats['chats'] ?? 0) ?></h2></div>
+<div class="chat-panel"><strong>مخاطبان ثبت‌شده</strong><h2><?= (int)($stats['visitors'] ?? 0) ?></h2></div>
+<div class="chat-panel"><strong>وضعیت چت‌بات</strong><h2><?= !empty($config['enabled']) ? 'فعال' : 'غیرفعال' ?></h2></div>
+<div class="chat-panel"><strong>اتصال مرکزی هوش مصنوعی</strong><h2><?= !empty($openai['enabled']) && !empty($openai['tested_at']) ? 'فعال و آزمایش‌شده' : 'نیازمند تنظیم' ?></h2></div>
+</div>
+<div class="chat-panel"><h2>اتصال API</h2><p>چت‌بات از کلید و مدل مرکزی ثبت‌شده در تنظیمات سایت استفاده می‌کند و تنظیم یا کلید جداگانه ندارد.</p><p><a href="<?= cms_escape($base . '/admin/settings.php') ?>">رفتن به تنظیمات سایت</a> (بخش اتصال هوش مصنوعی)</p></div>
+<?php elseif ($tab === 'settings'): ?>
+<div class="chat-panel"><h2>تنظیمات چت</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="save_settings">
+<div class="chat-grid"><label>عنوان پنجره چت<input name="title" maxlength="80" value="<?= cms_escape((string)$config['title']) ?>"></label><label>Telegram Bot Token<input name="telegram_token" type="password" autocomplete="new-password" value="<?= cms_escape((string)$config['telegram_token']) ?>"></label><label>Telegram Chat ID<input name="telegram_chat_id" value="<?= cms_escape((string)$config['telegram_chat_id']) ?>"></label></div>
+<p><label><input type="checkbox" name="enabled" value="1" <?= !empty($config['enabled']) ? 'checked' : '' ?>> فعال بودن چت‌بات در سایت</label></p>
+<p><label><input type="checkbox" name="cache_enabled" value="1" <?= !empty($config['cache_enabled']) ? 'checked' : '' ?>> استفاده از کش پرسش‌های پرتکرار</label></p>
+<button type="submit">ذخیره تنظیمات</button></form></div>
+<?php elseif ($tab === 'knowledge'): ?>
+<div class="chat-panel"><h2>افزودن فایل به پایگاه دانش</h2><p>فقط TXT و MD با حجم حداکثر ۱ مگابایت. فایل‌ها در فضای خصوصی سایت ذخیره می‌شوند.</p>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="upload_knowledge">
+<div class="chat-grid"><label>سطح دسترسی<select name="level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>فایل متنی<input type="file" name="knowledge_file" accept=".txt,.md,text/plain" required></label></div><p><button type="submit">بارگذاری فایل دانش</button></p></form></div>
+<div class="chat-panel"><h2>فایل‌های دانش ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام فایل</th><th>سطح</th><th>حجم</th></tr></thead><tbody><?php foreach ($knowledge as $file): ?><tr><td><?= cms_escape($file['name']) ?></td><td><?= cms_escape($file['level']) ?></td><td><?= number_format((int)$file['size']) ?> بایت</td></tr><?php endforeach; ?><?php if (!$knowledge): ?><tr><td colspan="3">هنوز فایلی بارگذاری نشده است.</td></tr><?php endif; ?></tbody></table></div>
+<?php elseif ($tab === 'access'): ?>
+<div class="chat-panel"><h2>ایجاد کد دسترسی</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="add_code"><div class="chat-grid"><label>نام و نام خانوادگی<input name="full_name" maxlength="120" required></label><label>کد دلخواه (اختیاری)<input name="access_code" minlength="6" maxlength="32" pattern="[A-Za-z0-9]{6,32}"></label><label>سطح دسترسی<select name="access_level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>عنوان خطاب<select name="gender"><option value="">بدون عنوان</option><option value="M">آقای</option><option value="F">خانم</option></select></label></div><p><button type="submit">ایجاد کد دسترسی</button></p></form></div>
+<div class="chat-panel"><h2>کدهای ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام</th><th>کد</th><th>سطح</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody><?php foreach ($codes as $code): ?><tr><td><?= cms_escape($code['full_name']) ?></td><td><?= cms_escape($code['display_code']) ?></td><td><?= cms_escape($code['access_level']) ?></td><td><?= (int)$code['active'] ? 'فعال' : 'غیرفعال' ?></td><td><?php if ((int)$code['active']): ?><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="deactivate_code"><input type="hidden" name="id" value="<?= (int)$code['id'] ?>"><button type="submit">غیرفعال‌سازی</button></form><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$codes): ?><tr><td colspan="5">کدی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
+<?php elseif ($tab === 'chats'): ?>
+<div class="chat-panel"><div class="chat-actions"><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="export_csv"><button type="submit">خروجی CSV</button></form><form method="post" onsubmit="return confirm('تمام گفتگوها و کش پاک شود؟')"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_all"><button type="submit">حذف همه گفتگوها</button></form></div>
+<table class="chat-table"><thead><tr><th>نام</th><th>موبایل</th><th>تعداد پیام</th><th>آخرین گفتگو</th><th>عملیات</th></tr></thead><tbody>
+<?php foreach ($chats as $chat): ?><tr><td><?= cms_escape($chat['visitor_name']) ?></td><td><?= cms_escape($chat['visitor_phone']) ?></td><td><?= (int)$chat['message_count'] ?></td><td><?= cms_escape($chat['last_time']) ?></td><td><a href="<?= cms_escape($base . '/admin/modules.php?module=chatbot&tab=chats&phone=' . rawurlencode((string)$chat['visitor_phone'])) ?>">مشاهده</a> <form method="post" style="display:inline" onsubmit="return confirm('گفتگوهای این شماره حذف شود؟')"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_phone"><input type="hidden" name="phone" value="<?= cms_escape($chat['visitor_phone']) ?>"><button type="submit">حذف</button></form></td></tr><?php endforeach; ?><?php if (!$chats): ?><tr><td colspan="5">گفتگویی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
+<?php if (isset($_GET['phone']) && is_string($_GET['phone'])): $stmt=$pdo->prepare('SELECT question, answer, created_at FROM mod_chatbot_chats WHERE visitor_phone=:phone ORDER BY created_at ASC'); $stmt->execute(['phone'=>$_GET['phone']]); $messages=$stmt->fetchAll(PDO::FETCH_ASSOC); ?>
+<div class="chat-panel"><h2>متن گفتگو</h2><?php foreach ($messages as $message): ?><p><strong>کاربر:</strong> <?= nl2br(cms_escape($message['question'])) ?><br><small><?= cms_escape($message['created_at']) ?></small></p><p><strong>چت‌بات:</strong> <?= nl2br(cms_escape($message['answer'])) ?></p><hr><?php endforeach; ?></div>
+<?php endif; ?>
+<?php endif; ?>
+</main>
+</body></html>
