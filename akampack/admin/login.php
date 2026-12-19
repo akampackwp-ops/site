@@ -159,6 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/login.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 </head>
 <body>
 <main class="panel">
@@ -174,5 +175,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <button type="submit">ورود</button>
 </form>
 </main>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/form-controls.js')) ?>" defer></script>
 </body>
 </html>
