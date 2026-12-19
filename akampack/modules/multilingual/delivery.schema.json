@@ -59,7 +59,40 @@
           "const": "fa-IR"
         },
         "content_packages": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "format",
+              "schema",
+              "source",
+              "target",
+              "segments"
+            ],
+            "properties": {
+              "format": {
+                "const": "kaveh-translation-package"
+              },
+              "schema": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "source": {
+                "type": "object",
+                "required": [
+                  "metadata_sha256"
+                ],
+                "properties": {
+                  "metadata_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            }
+          }
         },
         "shared_packages": {
           "type": "array"
