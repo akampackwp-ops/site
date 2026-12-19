@@ -339,6 +339,13 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
         if ($onlyOrderKeys !== null && !in_array($orderKey, $onlyOrderKeys, true)) continue;
         $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
         try {
+            $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+            // Re-read immediately before publishing: slot reconciliation may have
+            // superseded this order after the worker built its initial queue snapshot.
+            $current = cms_order_chatgpt_json_read($localPath);
+            if (($current['status'] ?? '') !== 'queued' || empty($current['local_outbox'])) {
+                continue;
+            }
             $package = cms_order_chatgpt_json_read($outboxPath);
             if (($package['module'] ?? '') !== $module || ($package['order_id'] ?? '') !== $orderId
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json') {
@@ -349,8 +356,13 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 $package,
                 'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId
             );
-            $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
             $fresh = cms_order_chatgpt_json_read($localPath);
+            // Never resurrect an order that was superseded while the GitHub request
+            // was in flight. Its remote copy, if already created, is left for audit.
+            if (($fresh['status'] ?? '') === 'superseded') {
+                if (is_file($outboxPath) && !is_link($outboxPath)) @unlink($outboxPath);
+                continue;
+            }
             $fresh['status'] = 'pending';
             $fresh['quantity'] = max(1, (int) ($package['quantity'] ?? $fresh['quantity'] ?? 1));
             $fresh['updated_at'] = gmdate(DATE_ATOM);
@@ -363,11 +375,13 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
             try {
                 $fresh = cms_order_chatgpt_json_read($localPath);
-                $fresh['send_attempts'] = min(255, (int) ($fresh['send_attempts'] ?? 0) + 1);
-                $fresh['send_error'] = substr($exception->getMessage(), 0, 1500);
-                $fresh['updated_at'] = gmdate(DATE_ATOM);
-                if ($fresh['send_attempts'] >= 10) $fresh['status'] = 'send_failed';
-                cms_order_chatgpt_json_write($localPath, $fresh);
+                if (($fresh['status'] ?? '') !== 'superseded') {
+                    $fresh['send_attempts'] = min(255, (int) ($fresh['send_attempts'] ?? 0) + 1);
+                    $fresh['send_error'] = substr($exception->getMessage(), 0, 1500);
+                    $fresh['updated_at'] = gmdate(DATE_ATOM);
+                    if ($fresh['send_attempts'] >= 10) $fresh['status'] = 'send_failed';
+                    cms_order_chatgpt_json_write($localPath, $fresh);
+                }
             } catch (Throwable $writeError) {
                 error_log('Queued ChatGPT order failure state could not be saved: ' . get_class($writeError));
             }
