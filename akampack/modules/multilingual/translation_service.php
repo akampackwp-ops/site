@@ -2136,7 +2136,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
             : $urlPrefix . '/articles/' . ($page > 1 ? 'page/' . $page . '/' : ''));
         $document = cms_multilingual_build_document(
             $pdo, $locale, $direction,
-            ($category !== null ? (string) $category['name'] : $heading) . ' — ' . $siteName,
+            ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . $siteName,
             (string) $settings['site_tagline'], $body, $canonicalPath, 'article', ''
         );
         $segments = ['published', $locale, 'articles'];
@@ -2264,7 +2264,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
             : '/blog' . ($page > 1 ? '/page/' . $page : '');
         $document = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl',
-            ($category !== null ? (string) $category['name'] : (string) $settings['site_name']),
+            ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . (string) $settings['site_name'],
             (string) $settings['site_tagline'], $body, $canonicalPath, 'article', ''
         );
         $segments = ['published', 'fa-IR', 'articles'];
