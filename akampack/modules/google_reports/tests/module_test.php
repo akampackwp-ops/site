@@ -56,6 +56,13 @@ try {
     google_reports_config_save(['oauth_client_id'=>'987654321-newclient.apps.googleusercontent.com']);
     $rotated=google_reports_json_read(google_reports_config_path());
     $assert(empty($rotated['refresh_token'])&&empty($rotated['access_token'])&&empty($rotated['selected_ga4_property']),'changing OAuth client ID clears stale tokens and selections');
+    google_reports_config_save(['site_url'=>'example.com']);
+    $siteConfig=google_reports_json_read(google_reports_config_path());
+    $siteConfig['selected_gsc_site']='https://example.com/';
+    google_reports_json_write(google_reports_config_path(),$siteConfig);
+    google_reports_config_save(['site_url'=>'another.example']);
+    $siteChanged=google_reports_json_read(google_reports_config_path());
+    $assert(empty($siteChanged['selected_gsc_site']),'changing the configured site clears the old Search Console property');
 
     $delivery=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'gr-20261218-121212-abcdef12','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
     $assert(google_reports_delivery_is_valid($delivery,'gr-20261218-121212-abcdef12.json'),'valid analysis delivery accepted');
