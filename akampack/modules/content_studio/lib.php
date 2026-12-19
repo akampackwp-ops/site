@@ -237,15 +237,19 @@ function content_studio_ensure_open_slots():array {
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return ['capacity'=>$capacity,'active'=>null,'created'=>[],'locked'=>true];}
     $created=[];
     try{
-        $active=[];
-        foreach(cms_order_chatgpt_local_orders('content_studio') as $order){
-            $id=(string)($order['order_id']??'');if($id==='')continue;
-            if(($order['status']??'')!=='completed')$active[$id]=true;
+        $active=[];$articles=content_studio_articles();$articlesByOrder=[];
+        foreach($articles as $article){
+            $id=(string)($article['order_id']??'');if($id!=='')$articlesByOrder[$id][]=$article;
         }
-        foreach(content_studio_articles() as $article){
-            $id=(string)($article['order_id']??'');if($id==='')continue;
-            if(empty($article['state']['completed_at']))$active[$id]=true;
-            else unset($active[$id]);
+        foreach(cms_order_chatgpt_local_orders('content_studio') as $order){
+            $id=(string)($order['order_id']??'');if($id===''||isset($articlesByOrder[$id]))continue;
+            if(in_array((string)($order['status']??''),['cancelled','rejected'],true))continue;
+            if(($order['status']??'')==='completed')continue;
+            $quantity=max(1,min(100,(int)($order['quantity']??1)));
+            for($n=1;$n<=$quantity;$n++)$active['order:'.$id.':'.$n]=true;
+        }
+        foreach($articles as $article){
+            if(empty($article['state']['completed_at']))$active['article:'.(string)($article['_file']??'')]=true;
         }
         $missing=max(0,$capacity-count($active));
         for($i=0;$i<$missing;$i++){
