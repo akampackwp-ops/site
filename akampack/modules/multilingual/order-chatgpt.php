@@ -343,7 +343,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
         'ai_instructions' => [
             'Translate every included package into its fixed target.locale.',
             'Translate the SEO title, SEO description and SEO keyword along with the page content.',
-            'Preserve every source identifier, path, source string, source hash and structural field exactly.',
+            'Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.',
             'Do not omit, combine or invent content packages or segments.',
             'Return the same kaveh-translation-bundle structure with every required translation completed.',
         ],
@@ -352,8 +352,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
     $localesForKey = array_map('strval', $locales);
     $baseKey = 'multilingual:' . $contentId . ':' . hash(
         'sha256',
-        (string) $source['source_hash'] . '|' . (string) $source['seo_title'] . '|' .
-        (string) $source['seo_description'] . '|' . (string) $source['seo_keyword'] . '|' .
+        (string) $source['source_hash'] . '|' . $sourceMetaHash . '|' .
         implode(',', $localesForKey)
     );
     $created = [];
