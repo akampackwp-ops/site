@@ -673,6 +673,10 @@ function cms_content_repository_delete(
                 throw new RuntimeException('Content metadata changed; reload before deleting.');
             }
 
+            if (function_exists('cms_multilingual_queue_deleted_source')) {
+                cms_multilingual_queue_deleted_source($pdo, $publicId);
+            }
+
             $delete = $pdo->prepare(
                 'DELETE FROM content_items
                  WHERE public_id = :public_id
