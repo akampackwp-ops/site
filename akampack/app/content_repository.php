@@ -30,7 +30,7 @@ function cms_content_metadata_validate(array $input): array
         || ($seoKeyword !== null && !is_string($seoKeyword))
         || ($seoTitle !== null && !is_string($seoTitle))
         || ($seoDescription !== null && !is_string($seoDescription))
-        || !is_array($categoryIds)) {
+        || !is_array($categoryIds) || !array_is_list($categoryIds)) {
         throw new InvalidArgumentException('Content metadata fields have invalid types.');
     }
 
