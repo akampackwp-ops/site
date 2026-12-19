@@ -98,9 +98,9 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $oldSelected=(string)($stored['selected_ga4_property']??'');$selectedValid=false;
             foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$selectedValid=true;break;}}
             $stored['ga4_properties']=$properties;
-            if(!$selectedValid)unset($stored['selected_ga4_property']);
+            if(!$selectedValid){if(count($properties)===1)$stored['selected_ga4_property']=(string)$properties[0]['id'];else unset($stored['selected_ga4_property']);}
             unset($stored['property_discovery_error']);
-            $stored['properties_checked_at']=gmdate(DATE_ATOM);
+            $stored['properties_checked_at']=gmdate(DATE_ATOM);$stored['ga4_properties_checked_at']=$stored['properties_checked_at'];
             google_reports_json_write($p,$stored);
             $notice='فهرست '.count($properties).' شناسه و Property آنالیتیکس از گوگل دریافت و به‌روز شد.';
         }elseif($action==='save_ga4_property'){
