@@ -95,6 +95,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'عملیات GitHub انجام نشد؛ گزارش خطای سرور را بررسی کنید.';
     }
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (isset($_GET['seo_orders_created']) || isset($_GET['seo_orders_failed']))) {
+    $created = max(0, (int) ($_GET['seo_orders_created'] ?? 0));
+    $failed = max(0, (int) ($_GET['seo_orders_failed'] ?? 0));
+    $notice = $created . ' سفارش سئو در صف مرکزی ChatGPT ثبت شد.' . ($failed > 0 ? ' تعداد سفارش‌های ناموفق: ' . $failed . '.' : '');
+}
 
 $status = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => ''];
 try {
