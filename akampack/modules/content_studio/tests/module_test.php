@@ -11,6 +11,13 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $secretKey=content_studio_social_secret_key();
+    $secretPath=content_studio_storage_root().'/social-secret.key';
+    $assert(strlen($secretKey)===32&&is_file($secretPath)&&filesize($secretPath)===32,'social provider encryption key is created as exactly 32 bytes');
+    $assert(hash_equals($secretKey,content_studio_social_secret_key()),'social provider encryption key remains stable across reads');
+    if(PHP_OS_FAMILY!=='Windows'){$assert((fileperms($secretPath)&0777)===0600,'social provider encryption key has verified 0600 permissions');}
+    $secretBox=content_studio_social_encrypt('content-studio-secret-test');
+    $assert(content_studio_social_decrypt($secretBox)==='content-studio-secret-test','social provider credentials round-trip through authenticated encryption');
     if(PHP_OS_FAMILY!=='Windows'){
         foreach([dirname(content_studio_storage_root()),content_studio_storage_root(),content_studio_storage_root().'/articles',content_studio_storage_root().'/queue',content_studio_storage_root().'/deleted-articles'] as $privateDir){
             clearstatcache(true,$privateDir);
@@ -42,6 +49,8 @@ try{
     $assert(is_string($libSource)&&str_contains($libSource,'stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1)')&&str_contains($libSource,'fstat($handle)')&&str_contains($libSource,'lstat($path)')&&str_contains($libSource,"($stat['ino']??null)!==($pathStat['ino']??null)"),'JSON reads are bounded and reject path-to-handle replacement races');
     $assert(is_string($libSource)&&str_contains($libSource,'fsync($h)')&&str_contains($libSource,'مجوز فایل JSON خصوصی پس از ذخیره قابل تأیید نیست'),'atomic JSON writer flushes durable data and verifies restrictive final permissions');
     $assert(is_string($libSource)&&str_contains($libSource,'مجوز فضای خصوصی پس از تنظیم قابل تأیید نیست')&&str_contains($libSource,'clearstatcache(true,$dir)'),'private storage bootstrap verifies restrictive directory permissions after chmod');
+    $socialSource=file_get_contents(dirname(__DIR__).'/social.php');
+    $assert(is_string($socialSource)&&str_contains($socialSource,'هویت فایل کلید رمزنگاری قابل تأیید نیست')&&str_contains($socialSource,'fsync($handle)')&&str_contains($socialSource,'مجوز فایل کلید پس از ذخیره قابل تأیید نیست')&&str_contains($socialSource,'مجوز فایل کلید خصوصی قابل تأیید نیست'),'social encryption key creation and reads verify file identity, durability and restrictive permissions');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
     $assert(is_string($libSource)&&str_contains($libSource,'هویت فایل قفل صف انتشار قابل تأیید نیست')&&str_contains($libSource,"if(!@chmod($path,0600))")&&str_contains($libSource,'مجوز خصوصی قفل صف انتشار قابل تأیید نیست'),'queue control lock validates file identity and restrictive permissions');
     $assert(is_string($workerSource)&&str_contains($workerSource,'هویت فایل قفل worker قابل تأیید نیست')&&str_contains($workerSource,"if(!@chmod($lockPath,0600))")&&str_contains($workerSource,'مجوز خصوصی قفل worker قابل تأیید نیست'),'CLI worker validates lock file identity and restrictive permissions');
