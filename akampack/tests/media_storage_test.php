@@ -143,6 +143,7 @@ $assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 
 $assert(str_contains($pickerRoute, "header('Allow: GET')") && str_contains($pickerRoute, "!== 'GET'"), 'media picker is read-only');
 $assert(str_contains($pickerRoute, "header('Cache-Control: no-store, private')") && str_contains($pickerRoute, "header('Vary: Cookie')"), 'authenticated picker responses are not shared or cached');
 $assert(str_contains($pickerRoute, "'url' => CMS_BASE_PATH . '/media.php?id='") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns stable URLs for image and video media');
+$assert(str_contains($pickerRoute, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)") && str_contains($pickerRoute, "trim((string) \$item['alt_text']) !== ''"), 'picker uses the registered filename as default image ALT while preserving a custom ALT');
 $assert(str_contains($pickerRoute, "'width' => \$item['width'] === null ? null") && str_contains($pickerRoute, "'height' => \$item['height'] === null ? null"), 'picker preserves nullable dimensions for video records');
 $assert(!str_contains($pickerRoute, 'visibility') && !str_contains($pickerRoute, "'publish'"), 'picker has no visibility or publish operation');
 $assert(str_contains($builderPage, 'data-media-picker-url='), 'content editor supplies the picker endpoint');
