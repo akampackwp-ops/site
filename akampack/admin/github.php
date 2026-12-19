@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/openai.php';
+require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -116,6 +117,8 @@ try {
 
 $orders = [];
 try {
+    // Reconcile the fixed five Content Studio slots before rendering this dashboard.
+    content_studio_ensure_open_slots();
     $orders = cms_order_chatgpt_local_orders();
     // Superseded Content Studio duplicates stay in private storage for audit,
     // but are excluded from the active GitHub order list.
