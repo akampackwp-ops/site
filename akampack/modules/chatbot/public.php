@@ -3,6 +3,9 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) { http_response_code(503); exit; }
 require_once __DIR__ . '/lib.php';
+require_once dirname(__DIR__, 2) . '/app/rate_limit.php';
+$moduleState = cms_module_state_read();
+if (($moduleState['chatbot']['status'] ?? '') !== 'active') { http_response_code(404); exit; }
 $asset = $_GET['asset'] ?? '';
 if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
     if ($asset === 'css') { header('Content-Type: text/css; charset=utf-8'); readfile(__DIR__ . '/style.css'); exit; }
@@ -15,6 +18,19 @@ $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? ''); $host = preg_replace('/:\\d+$
 if ($origin !== '') { $originHost = parse_url($origin, PHP_URL_HOST); if (!is_string($originHost) || strcasecmp($originHost, $host) !== 0) { http_response_code(403); echo json_encode(['error' => 'درخواست نامعتبر است.']); exit; } }
 $raw = file_get_contents('php://input'); $data = is_string($raw) ? json_decode($raw, true) : null;
 if (!is_array($data)) { http_response_code(400); echo json_encode(['error' => 'درخواست معتبر نیست.']); exit; }
-try { echo json_encode(chatbot_handle_question($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); }
+try {
+    $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP);
+    if (!is_string($ip)) { http_response_code(400); echo json_encode(['error' => 'نشانی درخواست معتبر نیست.']); exit; }
+    $ipHash = hash_hmac('sha256', $ip, cms_rate_limit_secret());
+    $pdo = chatbot_db();
+    $stmt = $pdo->prepare("INSERT INTO mod_chatbot_rate_limits (ip_hash, window_started_at, attempts) VALUES (:ip, UTC_TIMESTAMP(), 1)
+        ON DUPLICATE KEY UPDATE attempts = IF(window_started_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE), 1, attempts + 1),
+        window_started_at = IF(window_started_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE), UTC_TIMESTAMP(), window_started_at)");
+    $stmt->execute(['ip' => $ipHash]);
+    $check = $pdo->prepare('SELECT attempts FROM mod_chatbot_rate_limits WHERE ip_hash = :ip');
+    $check->execute(['ip' => $ipHash]);
+    if ((int)$check->fetchColumn() > 15) { http_response_code(429); echo json_encode(['error' => 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.'], JSON_UNESCAPED_UNICODE); exit; }
+    echo json_encode(chatbot_handle_question($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+}
 catch (InvalidArgumentException $e) { http_response_code(422); echo json_encode(['error' => $e->getMessage()], JSON_UNESCAPED_UNICODE); }
 catch (Throwable $e) { error_log('Chatbot request failed: ' . get_class($e) . ' / ' . $e->getMessage()); http_response_code(503); echo json_encode(['error' => 'پاسخ‌گویی در حال حاضر ممکن نیست. اتصال هوش مصنوعی یا تنظیمات ماژول را بررسی کنید.'], JSON_UNESCAPED_UNICODE); }
