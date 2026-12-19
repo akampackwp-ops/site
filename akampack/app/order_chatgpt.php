@@ -620,6 +620,13 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $result['ignored'][] = $name;
                     continue;
                 }
+                $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                // Superseded Content Studio orders are terminal locally. Ignore any
+                // late status or delivery files so synchronization cannot revive them.
+                if (($currentOrder['status'] ?? '') === 'superseded') {
+                    $result['ignored'][] = $name;
+                    continue;
+                }
                 if ($kind === 'deliveries' && ($remote['status'] ?? '') === 'duplicate_rejected') {
                     cms_order_chatgpt_update_local_order($module, $id, [
                         'status' => 'needs_revision',
@@ -634,7 +641,6 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
-                    $currentOrder = cms_order_chatgpt_json_read($orderPath);
                     if (($currentOrder['status'] ?? '') !== 'completed') {
                         cms_order_chatgpt_update_local_order($module, $id, [
                             'status' => $status,
