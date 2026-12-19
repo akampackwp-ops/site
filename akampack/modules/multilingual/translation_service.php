@@ -79,7 +79,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         // Keep only the current source in memory; export rows are ordered by source ID and locale.
         $sourceCache = [];
         $query = $pdo->prepare(
-            'SELECT public_id, content_type, slug, title, excerpt, seo_keyword, seo_title, seo_description, status, source_hash
+            'SELECT id, public_id, content_type, slug, title, excerpt, seo_keyword, seo_title, seo_description, status, source_hash
              FROM content_items WHERE public_id = :public_id LIMIT 1'
         );
         $query->execute(['public_id' => $sourceContentId]);
@@ -91,10 +91,18 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         if (!is_string($source['source_hash']) || !hash_equals($source['source_hash'], $loaded['hash'])) {
             throw new RuntimeException('فراداده SQL با فایل JSON محتوای فارسی همگام نیست.');
         }
-        $sourceCache[$sourceCacheKey] = ['source' => $source, 'loaded' => $loaded];
+        $categoryQuery = $pdo->prepare(
+            'SELECT c.id, c.name, c.slug FROM content_item_categories r
+             INNER JOIN content_categories c ON c.id = r.category_id
+             WHERE r.content_item_id = :content_id ORDER BY c.name ASC, c.id ASC'
+        );
+        $categoryQuery->execute(['content_id' => (int) $source['id']]);
+        $sourceCategories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
+        $sourceCache[$sourceCacheKey] = ['source' => $source, 'loaded' => $loaded, 'categories' => $sourceCategories];
     }
     $source = $sourceCache[$sourceCacheKey]['source'];
     $loaded = $sourceCache[$sourceCacheKey]['loaded'];
+    $sourceCategories = $sourceCache[$sourceCacheKey]['categories'];
     $segments = cms_multilingual_collect_segments($loaded['document']['content']);
 
     return [
@@ -112,6 +120,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'seo_title' => $source['seo_title'],
             'seo_description' => $source['seo_description'],
             'seo_keyword' => $source['seo_keyword'],
+            'categories' => $sourceCategories,
         ],
         'target' => [
             'locale' => $targetLocale,
@@ -120,6 +129,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'slug' => '',
             'category' => '',
             'category_slug' => '',
+            'source_category_id' => null,
             'seo_title' => '',
             'seo_description' => '',
             'seo_keyword' => '',
@@ -129,7 +139,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'The target locale is fixed by target.locale; translate only into that language.',
             'Preserve every segment id, path and source value exactly.',
             'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields, including seo_keyword.',
-            'Use a lowercase ASCII hyphenated target.slug; if target.category is used, also provide target.category_slug.',
+            'Use a lowercase ASCII hyphenated target.slug; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
             'Return valid UTF-8 JSON using this same schema.',
         ],
@@ -278,6 +288,29 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         }
     }
 
+    $sourceCategoryQuery = $pdo->prepare(
+        'SELECT c.id FROM content_item_categories r
+         INNER JOIN content_categories c ON c.id = r.category_id
+         INNER JOIN content_items i ON i.id = r.content_item_id
+         WHERE i.public_id = :source_id ORDER BY c.id'
+    );
+    $sourceCategoryQuery->execute(['source_id' => $id]);
+    $availableSourceCategoryIds = array_map('intval', $sourceCategoryQuery->fetchAll(PDO::FETCH_COLUMN));
+    $sourceCategoryId = null;
+    if (trim((string) ($target['category'] ?? '')) !== '') {
+        $rawSourceCategoryId = $target['source_category_id'] ?? null;
+        if ($rawSourceCategoryId === null && count($availableSourceCategoryIds) === 1) {
+            $sourceCategoryId = $availableSourceCategoryIds[0];
+        } elseif ((is_int($rawSourceCategoryId) || (is_string($rawSourceCategoryId) && preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $rawSourceCategoryId) === 1))
+            && in_array((int) $rawSourceCategoryId, $availableSourceCategoryIds, true)) {
+            $sourceCategoryId = (int) $rawSourceCategoryId;
+        } else {
+            throw new InvalidArgumentException('برای دسته ترجمه‌شده باید شناسه یکی از دسته‌های مقاله فارسی در source_category_id مشخص شود.');
+        }
+    } elseif (isset($target['source_category_id']) && $target['source_category_id'] !== null) {
+        throw new InvalidArgumentException('شناسه دسته منبع بدون دسته ترجمه‌شده مجاز نیست.');
+    }
+
     return [
         'source_content_id' => $id,
         'content_type' => $type,
@@ -289,6 +322,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             'slug' => $target['slug'],
             'excerpt' => trim((string) ($target['excerpt'] ?? '')),
             'category' => trim((string) ($target['category'] ?? '')),
+            'source_category_id' => $sourceCategoryId,
             'seo_title' => trim((string) ($target['seo_title'] ?? '')),
             'seo_description' => trim((string) ($target['seo_description'] ?? '')),
             'seo_keyword' => trim((string) ($target['seo_keyword'] ?? '')),
@@ -1177,12 +1211,13 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         $categoryId = null;
         if ($categorySlug !== null) {
             $category = $pdo->prepare(
-                'INSERT INTO mod_multilingual_categories (locale, name, slug)
-                 VALUES (:locale, :name, :slug)
-                 ON DUPLICATE KEY UPDATE name = VALUES(name)'
+                'INSERT INTO mod_multilingual_categories (locale, source_category_id, name, slug)
+                 VALUES (:locale, :source_category_id, :name, :slug)
+                 ON DUPLICATE KEY UPDATE name = VALUES(name), source_category_id = VALUES(source_category_id)'
             );
             $category->execute([
                 'locale' => $result['locale'],
+                'source_category_id' => $result['metadata']['source_category_id'],
                 'name' => $result['metadata']['category'],
                 'slug' => $categorySlug,
             ]);
