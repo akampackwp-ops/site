@@ -34,6 +34,10 @@ try {
     $schedule=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
     $assert($schedule['interval_days']===14,'automatic collection interval saved');
     $assert($schedule['report_days']===60,'report period is independent and defaults to 60 days');
+    $requestSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/analysis-request.schema.json'),true,64,JSON_THROW_ON_ERROR);
+    $daysSchema=$requestSchema['properties']['period']['properties']['days']??[];
+    $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
+    foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
     $assert(!array_key_exists('timezone',$schedule),'schedule timezone is fixed by module policy');
     $assert(google_reports_next_due($schedule)===false,'scheduled report waits until start date');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'0','start_date'=>$futureJalali]),'zero-day interval rejected');
