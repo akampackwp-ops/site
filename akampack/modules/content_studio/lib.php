@@ -660,11 +660,23 @@ function content_studio_queue_items():array {
     return$items;
 }
 function content_studio_queue_control_lock() {
-    $path=content_studio_storage_root().'/queue/.queue-worker.lock';if(is_link($path))throw new RuntimeException('قفل صف انتشار معتبر نیست.');
-    $handle=@fopen($path,'c+b');if(!$handle)throw new RuntimeException('دسترسی به قفل صف انتشار ممکن نیست.');
-    if(PHP_OS_FAMILY!=='Windows')@chmod($path,0600);
-    if(!flock($handle,LOCK_EX|LOCK_NB)){fclose($handle);throw new RuntimeException('Worker در حال پردازش صف است؛ چند لحظه بعد دوباره تلاش کنید.');}
-    return $handle;
+    $path=content_studio_storage_root().'/queue/.queue-worker.lock';
+    if(is_link(dirname($path))||!is_dir(dirname($path))||is_link($path))throw new RuntimeException('مسیر قفل صف انتشار معتبر نیست.');
+    $before=@lstat($path);
+    if($before!==false&&(($before['mode']??0)&0170000)!==0100000)throw new RuntimeException('نوع فایل قفل صف انتشار معتبر نیست.');
+    $handle=@fopen($path,'c+b');
+    if(!$handle)throw new RuntimeException('دسترسی به قفل صف انتشار ممکن نیست.');
+    try{
+        $opened=@fstat($handle);$after=@lstat($path);
+        if(!is_array($opened)||(($opened['mode']??0)&0170000)!==0100000||!is_array($after)||(($after['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($after['dev']??null)||($opened['ino']??null)!==($after['ino']??null))throw new RuntimeException('هویت فایل قفل صف انتشار قابل تأیید نیست.');
+        if(PHP_OS_FAMILY!=='Windows'){
+            if(!@chmod($path,0600))throw new RuntimeException('تنظیم مجوز خصوصی قفل صف انتشار ناموفق بود.');
+            clearstatcache(true,$path);$mode=@fileperms($path);
+            if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل صف انتشار قابل تأیید نیست.');
+        }
+        if(!flock($handle,LOCK_EX|LOCK_NB))throw new RuntimeException('Worker در حال پردازش صف است؛ چند لحظه بعد دوباره تلاش کنید.');
+        return $handle;
+    }catch(Throwable $e){fclose($handle);throw $e;}
 }
 function content_studio_queue_control_unlock($handle):void {
     if(is_resource($handle)){flock($handle,LOCK_UN);fclose($handle);}
