@@ -1918,6 +1918,34 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
     return true;
 }
 
+/** Reconcile every pending publication journal before starting another publish operation. */
+function cms_multilingual_recover_all_publish_journals(PDO $pdo): int
+{
+    $directory = cms_multilingual_publish_journal_directory();
+    $recovered = 0;
+    foreach (glob($directory . DIRECTORY_SEPARATOR . 'publish-*.json') ?: [] as $journalPath) {
+        if (is_link($journalPath) || !is_file($journalPath)
+            || preg_match('/\\Apublish-[a-f0-9]{64}\\.json\\z/D', basename($journalPath)) !== 1) {
+            throw new RuntimeException('یک فایل سابقه انتشار ناشناخته یا ناامن پیدا شد.');
+        }
+        $size = filesize($journalPath);
+        if (!is_int($size) || $size > 16384) {
+            throw new RuntimeException('اندازه یکی از سوابق انتشار معتبر نیست.');
+        }
+        $raw = file_get_contents($journalPath);
+        $journal = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($journal) || !is_string($journal['source_id'] ?? null)
+            || !is_string($journal['locale'] ?? null)
+            || basename($journalPath) !== 'publish-' . hash('sha256', $journal['source_id'] . '|' . $journal['locale']) . '.json') {
+            throw new RuntimeException('هویت یکی از سوابق انتشار معتبر نیست؛ انتشار جدید متوقف شد.');
+        }
+        if (cms_multilingual_recover_publish_journal($pdo, $journal['source_id'], $journal['locale'])) {
+            $recovered++;
+        }
+    }
+    return $recovered;
+}
+
 /** Serialize journal recovery and publication across all multilingual writers. */
 function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
@@ -1931,7 +1959,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     try {
         if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
         if (!flock($lock, LOCK_EX)) throw new RuntimeException('دریافت قفل انتشار ترجمه ناموفق بود.');
-        cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale);
+        cms_multilingual_recover_all_publish_journals($pdo);
         return cms_multilingual_publish_entry_unlocked($pdo, $sourceId, $locale, $actorId, $deferRelatedBuilds);
     } finally {
         @flock($lock, LOCK_UN);
