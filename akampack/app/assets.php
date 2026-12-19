@@ -38,7 +38,7 @@ function cms_asset_url(string $path): string
  */
 function cms_theme_base_url(): string
 {
-    $cmsBasePath = trim(str_replace('\\\\', '/', (string) CMS_BASE_PATH), '/');
+    $cmsBasePath = trim(str_replace('\\', '/', (string) CMS_BASE_PATH), '/');
     if ($cmsBasePath === '') {
         return '/theme/';
     }
