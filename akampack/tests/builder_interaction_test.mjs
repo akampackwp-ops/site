@@ -86,7 +86,9 @@ assert.ok(source.includes('setTimeout(refreshCodePreview,320)') && source.includ
 
 assert.ok(createForm.includes('data-icon-picker-url') && editForm.includes('data-icon-picker-url'), 'create and edit forms must both configure the icon picker endpoint');
 assert.ok(createForm.includes('data-cms-base') && editForm.includes('data-cms-base'), 'create and edit forms must both expose the CMS base path for local subdirectory and hosted installations');
-assert.ok(createForm.includes("CMS_BASE_PATH === '' ? '/theme/'") && !createForm.includes('</label>\\n<p class="builder-status"'), 'create form must use the same root-safe theme path and valid markup as edit form');
+const publicIndex = readFileSync('akampack/index.php', 'utf8');
+const assetsSource = readFileSync('akampack/app/assets.php', 'utf8');
+assert.ok(createForm.includes('data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>"') && editForm.includes('data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>"') && publicIndex.includes('$themeBase = cms_theme_base_url();') && assetsSource.includes('function cms_theme_base_url(): string') && !createForm.includes('</label>\\n<p class="builder-status"'), 'public pages and both builder forms must resolve the sibling theme path consistently');
 
 assert.ok(createForm.includes('<details class="builder-structure"><summary>ساختار صفحه</summary>') && editForm.includes('<details class="builder-structure"><summary>ساختار صفحه</summary>'), 'both content forms must expose the same compact collapsible vertical section navigator');
 assert.ok(source.includes("const summary=structure?.querySelector('summary')") && source.includes("summary.textContent='ساختار صفحه · '+data.sections.length") && source.includes("outline.append(el('li','builder-outline-empty'"), 'section navigator must show a live section count and an empty state');
