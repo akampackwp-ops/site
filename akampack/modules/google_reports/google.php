@@ -37,6 +37,43 @@ function google_reports_curl_tls_diagnostic(): string {
     return 'TLS backend: '.$sslBackend.'; configured CA file: '.($caFile !== '' ? $caFile : 'PHP/libcurl default');
 }
 
+function google_reports_google_error_detail(mixed $data,string $contentType,int $status): string {
+    $error=is_array($data)?($data['error']??null):null;
+    $message='';
+    $reason='';
+    $errorStatus='';
+    if(is_array($error)){
+        $message=trim((string)($error['message']??''));
+        $errorStatus=trim((string)($error['status']??''));
+        foreach(($error['errors']??[]) as $item){
+            if(!is_array($item))continue;
+            $candidate=trim((string)($item['reason']??''));
+            if($candidate!==''){$reason=$candidate;break;}
+        }
+        if($reason===''){
+            foreach(($error['details']??[]) as $item){
+                if(!is_array($item))continue;
+                $candidate=trim((string)($item['reason']??$item['metadata']['reason']??''));
+                if($candidate!==''){$reason=$candidate;break;}
+            }
+        }
+    }elseif(is_string($error)){
+        $message=trim($error);
+    }
+    if($reason==='')$reason=$errorStatus;
+    $type=strtolower(trim(explode(';',$contentType)[0]));
+    if($message!==''){
+        $detail='Google: '.$message;
+        if($reason!=='')$detail.=' (reason: '.$reason.')';
+        return $detail.' [HTTP '.$status.']';
+    }
+    if($reason!=='')return 'کد علت گوگل: '.$reason.' [HTTP '.$status.']';
+    if($type!==''&&$type!=='application/json'&&$type!=='application/problem+json'){
+        return 'گوگل به‌جای JSON پاسخ دیگری برگرداند (Content-Type: '.$type.'؛ HTTP '.$status.').';
+    }
+    return 'پاسخ نامعتبر از گوگل (HTTP '.$status.').';
+}
+
 function google_reports_http(string $url,string $method='GET',?array $body=null,string $access=''): array {
     $parts=parse_url($url);
     $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com','searchconsole.googleapis.com'];
