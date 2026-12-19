@@ -387,7 +387,7 @@ function google_reports_retry_analysis_package(string $id):array {
         $created=strtotime((string)($request['created_at']??''));if($created===false||$created>time()-900)throw new RuntimeException('درخواست هنوز در حال ثبت است؛ کمی بعد دوباره بررسی کنید.');
     }elseif($status!=='send_failed')throw new RuntimeException('فقط بسته‌های ناموفق یا نیمه‌کاره قابل ارسال مجدد هستند.');
     $snapshotId=(string)($request['snapshot_id']??'');
-            if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
+    if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
     $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
     $package=google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual'));
     google_reports_github_write($path,$package,'Retry Google reports analysis request '.$id);
