@@ -359,6 +359,26 @@ try {
                 if ((int) $foreignCheck->fetchColumn() !== 2) {
                     throw new RuntimeException('Migration 018 category relationships failed verification.');
                 }
+                $engineCheck = $pdo->prepare(
+                    "SELECT COUNT(*) FROM information_schema.TABLES
+                     WHERE TABLE_SCHEMA = DATABASE()
+                       AND TABLE_NAME IN ('content_categories', 'content_item_categories')
+                       AND ENGINE = 'InnoDB' AND TABLE_COLLATION = 'utf8mb4_unicode_ci'"
+                );
+                $engineCheck->execute();
+                if ((int) $engineCheck->fetchColumn() !== 2) {
+                    throw new RuntimeException('Migration 018 category table storage settings failed verification.');
+                }
+                $indexCheck = $pdo->prepare(
+                    "SELECT COUNT(*) FROM information_schema.STATISTICS
+                     WHERE TABLE_SCHEMA = DATABASE()
+                       AND ((TABLE_NAME = 'content_categories' AND INDEX_NAME IN ('PRIMARY', 'content_categories_slug_unique', 'content_categories_name_index'))
+                         OR (TABLE_NAME = 'content_item_categories' AND INDEX_NAME IN ('PRIMARY', 'content_item_categories_category_index')))"
+                );
+                $indexCheck->execute();
+                if ((int) $indexCheck->fetchColumn() !== 5) {
+                    throw new RuntimeException('Migration 018 category indexes failed verification.');
+                }
             } elseif ($migration['version'] === $homepagePagesMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
                 $statements = is_array($statements)
