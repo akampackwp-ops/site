@@ -163,6 +163,15 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $notice='گزارش Google Search Console دریافت و ذخیره شد.';
         }elseif($action==='collect_report'){
             $latestSnapshot=google_reports_collect_snapshot('manual_report');$notice='گزارش تلفیقی گوگل با موفقیت دریافت و ذخیره شد.';
+        }elseif($action==='send_analysis_order'){
+            $snapshotId=$_POST['snapshot_id']??'';
+            if(!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه گزارش برای ثبت سفارش معتبر نیست.');
+            if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
+            $targetSnapshot=null;foreach(google_reports_snapshot_archive(5) as $candidate){if(($candidate['snapshot_id']??'')===$snapshotId){$targetSnapshot=$candidate;break;}}
+            if(!is_array($targetSnapshot))throw new RuntimeException('گزارش انتخاب‌شده دیگر در آرشیو پنج‌گانه موجود نیست؛ گزارش را دوباره دریافت کنید.');
+            foreach(google_reports_requests() as $existingRequest){if(($existingRequest['snapshot_id']??'')===$snapshotId&&!in_array((string)($existingRequest['status']??''),['send_failed'],true))throw new RuntimeException('برای این گزارش قبلاً سفارش تحلیل ثبت شده است. وضعیت همان سفارش را بررسی کنید.');}
+            $package=google_reports_create_analysis_package($targetSnapshot,'manual');
+            $latestSnapshot=$targetSnapshot;$notice='سفارش تحلیل گزارش در GitHub ثبت شد: '.$package['request_id'];
         }elseif($action==='collect_and_send'){
             $cfg=google_reports_config();if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
             $latestSnapshot=google_reports_collect_snapshot('manual');$package=google_reports_create_analysis_package($latestSnapshot,'manual');$notice='بسته داده برای ChatGPT در GitHub ثبت شد: '.$package['request_id'];
@@ -191,7 +200,7 @@ if($archiveReportSelected){
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
 $postedAction=is_string($_POST['action']??$_POST['operation']??null)?(string)($_POST['action']??$_POST['operation']):'';
-$defaultTab='archive';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;$activeTab=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','sync_analysis_status'],true)?'archive':($postedAction==='save_schedule'?(empty($schedule['enabled'])?'reports':'settings'):(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));if(!empty($schedule['enabled'])&&$activeTab==='reports')$activeTab='archive';
+$defaultTab='archive';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;$activeTab=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','sync_analysis_status'],true)?'archive':($postedAction==='save_schedule'?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));if(!empty($schedule['enabled'])&&$activeTab==='reports')$activeTab='archive';
 if(in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&$latestSnapshot!==null){$archiveReportSelected=true;$archiveRequested=(string)($latestSnapshot['snapshot_id']??'');}
 
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
@@ -454,7 +463,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <article class="gr-card gr-report-toolbar">
 <div class="gr-report-toolbar-head"><div><h2>گزارش‌گیری سایت</h2><p>دریافت و ذخیره آمار Google Analytics و Search Console</p></div></div>
 <div class="gr-report-actions">
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_report"><button type="submit" <?=(!$connected||!$sourceReady)?'disabled':''?>>دریافت گزارش تلفیقی</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button type="submit" <?=(!$connected||!$sourceReady||!$githubReady)?'disabled':''?>>دریافت گزارش و ارسال برای تحلیل</button></form>
 </div>
 </article>
 
@@ -527,7 +536,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><div class="seo-action-plan"><div class="seo-action-title"><span>✓</span><div><h5>پیشنهادهای اجرایی</h5><small>اقدام‌های اولویت‌دار برای بهبود عملکرد سایت</small></div></div><ul><?php foreach(array_slice($analysisActions,0,4) as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape((string)($action['title']??'اقدام پیشنهادی'))?></strong><small><?=cms_escape((string)($action['reason']??''))?></small></span></li><?php endforeach;?></ul></div><?php endif;?>
 </section>
 <?php else:?>
-<section class="gr-card gr-analysis-pending"><h2>تحلیل و راهکار</h2><p>برای این گزارش هنوز تحلیل آماده‌ای دریافت نشده است. وضعیت سفارش: <?=cms_escape($analysisProgressText)?>.</p><p>اگر تحلیل در ChatGPT تکمیل شده، وضعیت تحویل را بررسی کنید تا نتیجه از فضای سفارش‌ها دریافت و به آرشیو اضافه شود.</p><?php if($latestRequest):?><form method="post" class="gr-analysis-sync-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="sync_analysis_status"><button type="submit">بررسی وضعیت و دریافت تحلیل</button></form><?php endif;?></section>
+<section class="gr-card gr-analysis-pending"><h2>تحلیل و راهکار</h2><p>برای این گزارش هنوز تحلیل آماده‌ای دریافت نشده است. وضعیت سفارش: <?=cms_escape($analysisProgressText)?>.</p><p>اگر تحلیل در ChatGPT تکمیل شده، وضعیت تحویل را بررسی کنید تا نتیجه از فضای سفارش‌ها دریافت و به آرشیو اضافه شود.</p><?php if($latestRequest):?><form method="post" class="gr-analysis-sync-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="sync_analysis_status"><button type="submit">بررسی وضعیت و دریافت تحلیل</button></form><?php else:?><form method="post" class="gr-analysis-sync-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="send_analysis_order"><input type="hidden" name="snapshot_id" value="<?=cms_escape((string)($latestSnapshot['snapshot_id']??''))?>"><button type="submit" <?=!$githubReady?'disabled':''?>>ثبت سفارش تحلیل این گزارش</button></form><?php endif;?></section>
 <?php endif;?>
 
 <?php if(!empty($latestSnapshot['collection_warnings'])):?><p class="gr-warning"><?=cms_escape(implode(' | ',array_map('strval',$latestSnapshot['collection_warnings'])))?></p><?php endif;?>
