@@ -207,6 +207,54 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Generate platform-specific social copy for every social_platforms entry. Keep each caption native to that platform, concise and distinct, with a clear hook, useful teaser, appropriate CTA and restrained hashtags. Do not copy one identical caption across networks.'],'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json','content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json','editorial_policy'=>['read_feedback_before_drafting'=>true,'seo_requirements'=>['match_search_intent','one_clear_h1','logical_h2_h3_hierarchy','natural_focus_keyword_distribution','avoid_keyword_stuffing','readable_paragraphs_and_transitions','verified_internal_links_only','relevant_authoritative_external_sources','descriptive_image_alt','useful_metadata_and_slug','factual_accuracy_and_originality','final_editorial_review'],'keyword_rule'=>'Use the focus keyword naturally in the title, introduction and relevant headings only where it reads naturally; use related terms semantically, never force a density target.','link_rule'=>'Read content_inventory_file before drafting. Use only exact url values from items whose status is published; never derive URLs from slugs or invent internal links. If the inventory is truncated or no matching URL exists, omit the internal link and report the gap. External links must be relevant, authoritative and directly support claims.','readability_rule'=>'Write concise paragraphs, meaningful transitions, varied sentence lengths, descriptive headings and scannable lists only when useful.','seo_audit'=>'Return a concise seo_audit with checks passed, issues and human-review items; never fabricate a numeric SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'طبق قرارداد content-studio-delivery-v1، سیاست ضدتکرار، فهرست محتوای سایت و راهنمای ماژول، مقاله‌ها و محتوای اختصاصی هر شبکه را تولید کن و تحویل را در مسیر مشخص‌شده ثبت کن.']);return$order;
 }
+
+function content_studio_slot_settings_path():string{return content_studio_storage_root().'/slot-settings.json';}
+function content_studio_slot_settings():array {
+    $settings=content_studio_json_read(content_studio_slot_settings_path(),['schema'=>1,'capacity'=>3,'publish_time'=>'11:00','timezone'=>'Asia/Tehran']);
+    $capacity=(int)($settings['capacity']??3);
+    if($capacity<1||$capacity>20)$capacity=3;
+    $settings['capacity']=$capacity;
+    $settings['publish_time']='11:00';
+    $settings['timezone']='Asia/Tehran';
+    return $settings;
+}
+function content_studio_slot_settings_save(int $capacity):array {
+    if($capacity<1||$capacity>20)throw new InvalidArgumentException('تعداد جایگاه‌ها باید بین ۱ تا ۲۰ باشد.');
+    $settings=content_studio_slot_settings();$settings['capacity']=$capacity;$settings['updated_at']=gmdate(DATE_ATOM);
+    content_studio_json_write(content_studio_slot_settings_path(),$settings);
+    return $settings;
+}
+/**
+ * Keep a configurable number of independent one-article orders available.
+ * Delivered articles continue occupying a slot until their explicit completion.
+ */
+function content_studio_ensure_open_slots():array {
+    $settings=content_studio_slot_settings();$capacity=(int)$settings['capacity'];
+    $lockPath=content_studio_storage_root().'/slot-generation.lock';
+    if(is_link($lockPath))throw new RuntimeException('قفل ساخت سفارش‌های جایگاه معتبر نیست.');
+    $lock=@fopen($lockPath,'c+b');if(!$lock)throw new RuntimeException('قفل ساخت سفارش‌های جایگاه ایجاد نشد.');
+    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return ['capacity'=>$capacity,'active'=>null,'created'=>[],'locked'=>true];}
+    $created=[];
+    try{
+        $active=[];
+        foreach(cms_order_chatgpt_local_orders('content_studio') as $order){
+            $id=(string)($order['order_id']??'');if($id==='')continue;
+            if(($order['status']??'')!=='completed')$active[$id]=true;
+        }
+        foreach(content_studio_articles() as $article){
+            $id=(string)($article['order_id']??'');if($id==='')continue;
+            if(empty($article['state']['completed_at']))$active[$id]=true;
+            else unset($active[$id]);
+        }
+        $missing=max(0,$capacity-count($active));
+        for($i=0;$i<$missing;$i++){
+            $order=content_studio_create_order(1,'both','');
+            $created[]=$order['order_id'];$active[$order['order_id']]=true;
+        }
+        return ['capacity'=>$capacity,'active'=>count($active),'created'=>$created,'locked'=>false];
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
 function content_studio_import_delivery(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
     $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
