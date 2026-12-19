@@ -103,6 +103,7 @@ $activeSection = 'articles';
 $adminTitle = 'دسته‌بندی مقالات';
 require __DIR__ . '/layout-start.php';
 ?>
+<main>
 <section class="panel">
 <header class="panel-header"><div><h1>دسته‌بندی مقالات</h1><p class="hint">هر مقاله می‌تواند هم‌زمان در چند دسته قرار بگیرد. حذف دسته‌ای که مقاله دارد مجاز نیست.</p></div><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت به مقالات</a></header>
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
@@ -127,4 +128,5 @@ require __DIR__ . '/layout-start.php';
 </tbody></table>
 </div>
 </section>
+</main>
 <?php require __DIR__ . '/layout-end.php'; ?>
