@@ -5,7 +5,6 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
-require_once dirname(__DIR__) . '/modules/seo/order-chatgpt.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -26,20 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-    if ($action === 'create_chatgpt_orders') {
-        try {
-            $result = cms_seo_create_chatgpt_orders($pdo, (int) $actor['id']);
-            cms_security_audit_log('seo_chatgpt_orders_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            $query = http_build_query(['orders_created' => count($result['created']), 'orders_failed' => count($result['failed'])]);
-            header('Location: ' . CMS_BASE_PATH . '/admin/seo.php?' . $query, true, 303);
-            exit;
-        } catch (Throwable $exception) {
-            error_log('SEO ChatGPT order creation failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
-            $error = $exception instanceof InvalidArgumentException || $exception instanceof RuntimeException
-                ? $exception->getMessage()
-                : 'ساخت سفارش سئو انجام نشد.';
-        }
-    } elseif ($action === 'save_settings') {
+    if ($action === 'save_settings') {
     try {
         $pdo->beginTransaction();
         if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
@@ -59,11 +45,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     }
 }
-if (isset($_GET['orders_created']) || isset($_GET['orders_failed'])) {
-    $created = max(0, (int) ($_GET['orders_created'] ?? 0));
-    $failed = max(0, (int) ($_GET['orders_failed'] ?? 0));
-    $notice = $created . ' سفارش سئو در صف مرکزی ChatGPT ثبت شد.' . ($failed > 0 ? ' تعداد سفارش‌های ناموفق: ' . $failed : '');
-}
 try {
     $seoSettings = cms_seo_settings_get();
 } catch (Throwable $exception) {
@@ -71,15 +52,6 @@ try {
     $seoSettings = cms_seo_settings_defaults();
     $error = $error !== '' ? $error : 'فایل تنظیمات عمومی سئو قابل خواندن نیست.';
 }
-
-$summary = $pdo->query(
-    "SELECT COUNT(*) AS total,
-            SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published,
-            SUM(CASE WHEN status = 'published' AND (seo_title IS NULL OR TRIM(seo_title) = '') THEN 1 ELSE 0 END) AS missing_title,
-            SUM(CASE WHEN status = 'published' AND (seo_description IS NULL OR TRIM(seo_description) = '') THEN 1 ELSE 0 END) AS missing_description,
-            SUM(CASE WHEN status = 'published' AND (seo_keyword IS NULL OR TRIM(seo_keyword) = '') THEN 1 ELSE 0 END) AS missing_keyword
-     FROM content_items"
-)->fetch(PDO::FETCH_ASSOC) ?: [];
 
 $items = $pdo->query(
     "SELECT public_id, content_type, title, slug, status, seo_title, seo_description, seo_keyword, updated_at
@@ -138,27 +110,12 @@ $items = $pdo->query(
 <?php $adminUser = $actor; $activeSection = 'seo'; $adminTitle = 'سئو'; require __DIR__ . '/layout-start.php'; ?>
 <main class="seo-page">
 <header class="seo-head">
-<div><p class="eyebrow">بهینه‌سازی برای موتورهای جست‌وجو</p><h1>مدیریت سئو</h1><p>وضعیت اطلاعات سئوی برگه‌ها و مقالات را بررسی کنید. ویرایش عنوان و توضیحات هر محتوا از صفحه ویرایش همان محتوا انجام می‌شود.</p></div>
-<div class="seo-tools">
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/seo.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="create_chatgpt_orders">
-<button class="primary" type="submit">ارسال سئو برای ChatGPT</button>
-</form>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/github.php') ?>">پیگیری سفارش‌ها در گیت‌هاب</a>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-export.php') ?>">دریافت بسته سئو</a>
-</div>
+<div><p class="eyebrow">بهینه‌سازی برای موتورهای جست‌وجو</p><h1>مدیریت سئو</h1><p>اطلاعات سئوی برگه‌ها و مقالات را مدیریت کنید. سفارش تکمیل سئو پس از انتشار محتوا به‌صورت خودکار در صف مرکزی ثبت می‌شود.</p></div>
+
 </header>
 <?php if ($notice !== ''): ?><p class="seo-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
-<?php if (isset($_GET['imported']) && ctype_digit((string) $_GET['imported'])): ?><p class="seo-notice"><?= (int) $_GET['imported'] ?> ردیف اطلاعات سئو با موفقیت وارد شد. محتوای برگه‌ها و مقالات تغییر نکرد.</p><?php endif; ?>
-<section class="seo-stats" aria-label="خلاصه وضعیت سئو">
-<div class="seo-stat"><span>کل محتوا</span><strong><?= (int) ($summary['total'] ?? 0) ?></strong></div>
-<div class="seo-stat"><span>محتوای منتشرشده</span><strong><?= (int) ($summary['published'] ?? 0) ?></strong></div>
-<div class="seo-stat"><span>عنوان سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_title'] ?? 0) ?></strong></div>
-<div class="seo-stat"><span>توضیحات سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_description'] ?? 0) ?></strong></div>
-<div class="seo-stat"><span>کلیدواژه سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_keyword'] ?? 0) ?></strong></div>
-</section>
+
 <section class="seo-panel">
 <h2>تنظیمات عمومی SEO</h2>
 <form method="post" class="seo-settings-form">
@@ -183,15 +140,6 @@ $items = $pdo->query(
 <button type="submit">ذخیره تنظیمات SEO</button>
 </form>
 <p class="seo-hint">برای فعال‌شدن Canonical و Sitemap، نشانی HTTPS اصلی سایت را وارد کنید. حالت Noindex روی صفحات عمومی با meta robots اعمال می‌شود.</p>
-</section>
-<section class="seo-panel">
-<h2>ورود بسته تکمیل‌شده</h2>
-<p class="seo-hint">فایل JSON تکمیل‌شده را بارگذاری کن. فقط عنوان، توضیحات و کلیدواژه سئو به‌روزرسانی می‌شود؛ متن و ساختار برگه‌ها و مقالات دست‌نخورده می‌ماند. بسته‌های قدیمی، در صورت تغییر محتوای اصلی، پذیرفته نمی‌شوند.</p>
-<form class="seo-import" method="post" enctype="multipart/form-data" action="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-import.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<label>فایل بسته سئو<input type="file" name="package" accept=".json,application/json" required></label>
-<button type="submit">واردکردن اطلاعات سئو</button>
-</form>
 </section>
 <section class="seo-panel">
 <h2>بررسی سئوی محتوا</h2>
