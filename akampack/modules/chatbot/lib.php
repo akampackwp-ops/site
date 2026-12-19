@@ -107,7 +107,13 @@ function chatbot_detect_access_code(string $question): ?array {
     return $row;
 }
 function chatbot_knowledge_text(array $context): string {
-    $root = chatbot_root() . '/knowledge'; $rank = chatbot_level((string)($context['level'] ?? 'PUBLIC')); $codeHash = (string)($context['code_hash'] ?? ''); $chunks = [];
+    $root = chatbot_root() . '/knowledge'; $rank = chatbot_level((string)($context['level'] ?? 'PUBLIC')); $codeHash = (string)($context['code_hash'] ?? ''); $chunks = []; $used = 0;
+    $append = static function (string $text) use (&$chunks, &$used): void {
+        $limit = 80000;
+        if ($used >= $limit) return;
+        $piece = mb_substr($text, 0, $limit - $used);
+        if ($piece !== '') { $chunks[] = $piece; $used += mb_strlen($piece); }
+    };
     foreach (CHATBOT_LEVELS as $name => $requiredRank) {
         if ($name === 'RESTRICTED' || $requiredRank > $rank) continue;
         $directory = $root . '/' . strtolower($name);
@@ -115,7 +121,7 @@ function chatbot_knowledge_text(array $context): string {
             if (is_link($path) || !is_file($path) || !is_readable($path) || filesize($path) > 1048576) continue;
             $allowedPath = $path . '.json';
             if (is_file($allowedPath)) { $allowed = json_decode((string)file_get_contents($allowedPath), true); if (!is_array($allowed) || !in_array($codeHash, $allowed, true)) continue; }
-            $text = file_get_contents($path); if (is_string($text)) $chunks[] = $text;
+            $text = file_get_contents($path); if (is_string($text)) $append($text);
         }
     }
     $restrictedDirectory = $root . '/restricted';
@@ -127,7 +133,7 @@ function chatbot_knowledge_text(array $context): string {
             $allowed = json_decode((string)file_get_contents($allowedPath), true);
             if (!is_array($allowed) || !in_array($codeHash, $allowed, true)) continue;
             $text = file_get_contents($path);
-            if (is_string($text)) $chunks[] = $text;
+            if (is_string($text)) $append($text);
         }
     }
     return implode("\n\n", array_slice($chunks, 0, 40));
@@ -167,7 +173,8 @@ function chatbot_handle_question(array $data): array {
     $input = "You are a professional company assistant.\n\nUser greeting: {$greeting}\nUser access level: {$level} ({$rank})\nUser language: {$language}\n\nRULES:\n- Only answer information allowed for this access level.\n- If access is insufficient, reply with NOT_FOUND.\n- Keep answers short, friendly, and conversational.\n- Use emojis naturally 😊\n- Respond in the user's language.\n\nCOMPANY DATA:\n{$kb}\n\nUSER QUESTION:\n{$question}";
     $model = (string)($openai['model'] ?? ''); if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل API مرکزی معتبر نیست.');
     $response = cms_openai_http(cms_openai_api_key(), ['model' => $model, 'store' => false, 'input' => $input, 'max_output_tokens' => 900]);
-    $answer = cms_openai_response_text($response); $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
+    try { $answer = cms_openai_response_text($response); } catch (RuntimeException $emptyResponse) { $answer = ''; }
+    $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
     $inputTokens = max(0, (int)($usage['input_tokens'] ?? 0)); $outputTokens = max(0, (int)($usage['output_tokens'] ?? 0));
     $rates = ['gpt-6-luna' => [0.10, 0.50], 'gpt-5.4-mini' => [0.75, 4.50]];
     $estimated = isset($rates[$model]) ? (($inputTokens * $rates[$model][0]) + ($outputTokens * $rates[$model][1])) / 1000000 : 0.0;
