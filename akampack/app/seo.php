@@ -315,36 +315,23 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
     if ($map === 'index') {
         $groups = [];
         $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
-        $pageStatement = $pdo->prepare(
-            "SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published'
-             AND (:homepage_id = 0 OR id <> :homepage_id)
-             AND (:blog_id = 0 OR id <> :blog_id)"
-        );
-        $pageStatement->execute(['homepage_id' => $homepageId, 'blog_id' => $blogHomepageId]);
-        $pageCount = (int) $pageStatement->fetchColumn();
-        if ($postCount > 0) $groups[] = ['name' => 'post', 'lastmod' => $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn()];
-        if ($pageCount > 0 || $homepageId > 0 || $blogHomepageId > 0) {
-            $groups[] = ['name' => 'page', 'lastmod' => $pdo->query("SELECT MAX(updated_at) FROM content_items WHERE content_type = 'page' AND status = 'published'")->fetchColumn()];
-        }
+        $postLastmod = $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
+        $pageLastmod = $pdo->query("SELECT MAX(updated_at) FROM content_items WHERE content_type = 'page' AND status = 'published'")->fetchColumn();
+        $groups[] = ['name' => 'post', 'lastmod' => $postLastmod];
+        $groups[] = ['name' => 'page', 'lastmod' => $pageLastmod];
+        $categoryLastmod = null;
         $categoryReady = function_exists('cms_content_category_schema_ready')
             ? cms_content_category_schema_ready($pdo)
             : false;
         if ($categoryReady) {
-            $categoryCount = (int) $pdo->query(
-                "SELECT COUNT(DISTINCT c.id) FROM content_categories c
+            $categoryLastmod = $pdo->query(
+                "SELECT MAX(c.updated_at) FROM content_categories c
                  INNER JOIN content_item_categories ic ON ic.category_id = c.id
                  INNER JOIN content_items i ON i.id = ic.content_item_id
                  WHERE i.content_type = 'article' AND i.status = 'published'"
             )->fetchColumn();
-            if ($categoryCount > 0) {
-                $groups[] = ['name' => 'category', 'lastmod' => $pdo->query(
-                    "SELECT MAX(c.updated_at) FROM content_categories c
-                     INNER JOIN content_item_categories ic ON ic.category_id = c.id
-                     INNER JOIN content_items i ON i.id = ic.content_item_id
-                     WHERE i.content_type = 'article' AND i.status = 'published'"
-                )->fetchColumn()];
-            }
         }
+        $groups[] = ['name' => 'category', 'lastmod' => $categoryLastmod];
 
         $xml = $xmlHeader . $stylesheet . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($groups as $group) {
@@ -377,11 +364,16 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         $statement = $pdo->prepare(
             "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'page' AND status = 'published'
-             AND (:homepage_id = 0 OR id <> :homepage_id)
-             AND (:blog_id = 0 OR id <> :blog_id)
+             AND (:homepage_id_check = 0 OR id <> :homepage_id_exclude)
+             AND (:blog_id_check = 0 OR id <> :blog_id_exclude)
              ORDER BY published_at DESC, id DESC LIMIT 49998"
         );
-        $statement->execute(['homepage_id' => $homepageId, 'blog_id' => $blogHomepageId]);
+        $statement->execute([
+            'homepage_id_check' => $homepageId,
+            'homepage_id_exclude' => $homepageId,
+            'blog_id_check' => $blogHomepageId,
+            'blog_id_exclude' => $blogHomepageId,
+        ]);
         $rows = [];
         $homeLastmod = null;
         if ($homepageId > 0) {
