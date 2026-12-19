@@ -8,6 +8,9 @@ require_once dirname(__DIR__).'/lib.php';
 $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Content Studio test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
+$workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
+$assert(str_contains($workerSource,"!is_int($actorId)")&&str_contains($workerSource,"!is_string($contentType)||$contentType!=='article'"),'scheduled website publishing requires an explicit article content type and integer actor id');
+
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
