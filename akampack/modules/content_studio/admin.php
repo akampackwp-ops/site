@@ -87,8 +87,8 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 </div><?php endforeach;?></div><button class="cs-secondary" type="submit">ذخیره اتصال شبکه‌ها</button></form><form method="post" class="cs-refresh-instagram"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="connections"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="cs-secondary" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form></section>
 </div>
 <div class="cs-tab-content" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>>
-<section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p><h2>مقاله‌های در انتظار دریافت</h2></div><span class="cs-slot-count">۰ از ۱۰ تکمیل‌شده</span></div>
-<div class="cs-slot-list"><?php for($slot=1;$slot<=10;$slot++):?>
+<section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p><h2>مقاله‌های در انتظار دریافت</h2></div><span class="cs-slot-count">۰ از ۲ تکمیل‌شده</span></div>
+<div class="cs-slot-list"><?php for($slot=1;$slot<=2;$slot++):?>
 <article class="cs-slot-card">
 <header class="cs-slot-head"><div class="cs-slot-number"><?=str_pad((string)$slot,2,'0',STR_PAD_LEFT)?></div><div class="cs-slot-heading"><strong>جایگاه مقاله <?=$slot?></strong><small>پس از دریافت خروجی ChatGPT، اطلاعات این ردیف تکمیل می‌شود.</small></div><span class="cs-slot-state">خالی · آماده دریافت</span></header>
 <div class="cs-slot-content">
