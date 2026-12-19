@@ -189,21 +189,36 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
 }
 // Delivery synchronization runs in the background worker, never during page rendering.
 $snapshotArchive=google_reports_snapshot_archive(5);
-$archiveRequested=is_string($_GET['report']??null)?(string)$_GET['report']:'';
-// A report is an archive detail only when an explicit snapshot ID is requested.
-// The reports tab must continue to load the latest snapshot independently.
-$archiveReportSelected=$archiveRequested!=='';
-if($archiveReportSelected){
-    foreach($snapshotArchive as $archivedSnapshot){
-        if(($archivedSnapshot['snapshot_id']??'')===$archiveRequested){$latestSnapshot=$archivedSnapshot;break;}
+$postedAction=is_string($_POST['action']??$_POST['operation']??null)?(string)($_POST['action']??$_POST['operation']):'';
+$transientActions=['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'];
+// Use POST/Redirect/GET and a one-time session marker. Refreshing the result
+// page therefore cannot resubmit a collection or restore its transient analysis.
+if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedAction,$transientActions,true)){
+    if($latestSnapshot===null&&$postedAction==='sync_analysis_status')$latestSnapshot=$snapshotArchive[0]??null;
+    $flashSnapshotId=(string)($latestSnapshot['snapshot_id']??'');
+    if($flashSnapshotId!==''){
+        $_SESSION['google_reports_flash_snapshot_id']=$flashSnapshotId;
+        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&flash_report=1',true,303);
+        exit;
     }
-}elseif($latestSnapshot===null){
-    $latestSnapshot=$snapshotArchive[0]??null;
+}
+$flashReportId='';
+if(($_SERVER['REQUEST_METHOD']??'')==='GET'&&($_GET['flash_report']??'')==='1'){
+    $flashReportId=is_string($_SESSION['google_reports_flash_snapshot_id']??null)?(string)$_SESSION['google_reports_flash_snapshot_id']:'';
+    unset($_SESSION['google_reports_flash_snapshot_id']);
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
-$postedAction=is_string($_POST['action']??$_POST['operation']??null)?(string)($_POST['action']??$_POST['operation']):'';
-$defaultTab='reports';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;$activeTab=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'],true)?'reports':($postedAction==='save_schedule'?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));if(!empty($schedule['enabled'])&&$activeTab==='reports')$activeTab='archive';
-if(in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order'],true)&&$latestSnapshot!==null){$archiveReportSelected=true;$archiveRequested=(string)($latestSnapshot['snapshot_id']??'');}
+$defaultTab='reports';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;
+$archiveRequested=$requestedTab==='reports'&&is_string($_GET['report']??null)?(string)$_GET['report']:'';
+$archiveReportSelected=$archiveRequested!=='';
+$selectedSnapshotId=$flashReportId!==''?$flashReportId:$archiveRequested;
+if($selectedSnapshotId!==''){
+    foreach($snapshotArchive as $archivedSnapshot){
+        if(($archivedSnapshot['snapshot_id']??'')===$selectedSnapshotId){$latestSnapshot=$archivedSnapshot;break;}
+    }
+}
+$activeTab=in_array($postedAction,$transientActions,true)?'reports':($postedAction==='save_schedule'?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));if(!empty($schedule['enabled'])&&$activeTab==='reports')$activeTab='archive';
+$showTransientReport=$flashReportId!==''&&$latestSnapshot!==null;
 
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
@@ -364,16 +379,18 @@ $renderGscTable=static function(array $rows,string $title,bool $isPages=false)us
 $latestAnalysis=null;
 $latestRequest=null;
 if($latestSnapshot){
-    foreach($history as $historyItem){
-        if(($historyItem['site']??null)===($latestSnapshot['site']??null)&&($historyItem['period']??null)===($latestSnapshot['period']??null)){
-            $latestAnalysis=$historyItem;
-            break;
-        }
-    }
     foreach($requests as $requestItem){
         if(($requestItem['snapshot_id']??'')===($latestSnapshot['snapshot_id']??'')){
             $latestRequest=$requestItem;
             break;
+        }
+    }
+    if($showTransientReport&&$latestRequest){
+        foreach($history as $historyItem){
+            if(($historyItem['request_id']??'')===($latestRequest['request_id']??'')){
+                $latestAnalysis=$historyItem;
+                break;
+            }
         }
     }
 }
@@ -489,7 +506,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 
 </section>
 <section class="gr-panel" id="gr-archive-panel" role="tabpanel" aria-labelledby="gr-tab-archive" <?= $activeTab==='archive' ? '' : 'hidden' ?>>
-<?php if(($archiveReportSelected||$activeTab==='reports')&&$latestSnapshot):?>
+<?php if(($archiveReportSelected||$showTransientReport)&&$latestSnapshot):?>
 <div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
 <?php if(!$latestSnapshot):?>
 <section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
@@ -559,7 +576,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="gr-card-title"><div><span class="gr-step">01</span><h2>پنج گزارش آخر</h2></div><span class="gr-count"><?=count($snapshotArchive)?> گزارش</span></div>
 <?php if(!$snapshotArchive):?><p class="gr-empty">هنوز گزارشی دریافت نشده است. از تب «گزارش‌گیری» اولین گزارش را بسازید.</p>
 <?php else:foreach($snapshotArchive as $archiveItem):$archivePeriod=is_array($archiveItem['period']??null)?$archiveItem['period']:[];$archiveSite=(string)($archiveItem['site']['url']??$archiveItem['site']['gsc_property']??'گزارش گوگل');$archiveId=(string)($archiveItem['snapshot_id']??'');$archiveData=is_array($archiveItem['data']??null)?$archiveItem['data']:[];$archiveWarnings=is_array($archiveItem['collection_warnings']??null)?count($archiveItem['collection_warnings']):0;?>
-<a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive&report='.$archiveId)?>">
+<a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&report='.$archiveId)?>">
 <span class="gr-archive-icon">↗</span>
 <span class="gr-archive-copy"><strong><?=cms_escape($archiveSite)?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($archiveItem['created_at']??null))?></small></span>
 <span class="gr-archive-meta"><span><?=!empty($archiveData['ga4']['status'])&&$archiveData['ga4']['status']==='ok'?'GA4 ✓':'GA4 —'?></span><span><?=!empty($archiveData['gsc']['status'])&&$archiveData['gsc']['status']==='ok'?'GSC ✓':'GSC —'?></span><?php if($archiveWarnings):?><em><?=$progressFa($archiveWarnings)?> هشدار</em><?php endif;?></span>
