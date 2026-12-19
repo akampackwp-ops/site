@@ -107,7 +107,7 @@ function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
     $bundle['ai_ready'] = true;
     $bundle['ai_instructions'] = [
         'Translate every included package into its fixed target.locale.',
-        'Preserve every source identifier, path, source string, source hash and structural field exactly.',
+        'Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.',
         'Do not omit, combine or invent content packages or shared segments.',
         'Return the same kaveh-translation-bundle structure with every required translation completed.',
     ];
