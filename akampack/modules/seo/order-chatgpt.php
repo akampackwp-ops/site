@@ -199,16 +199,12 @@ function cms_order_chatgpt_import_seo(): array
             }
             // Requeue each item only after SEO metadata is committed. The central worker
             // creates translation orders and owns retry/backoff if GitHub submission fails.
-            try {
-                require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-                foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
-                    $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
-                    if ($contentId !== '') {
-                        cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-delivery-' . (string) $orderId);
-                    }
+            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
+                $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
+                if ($contentId !== '') {
+                    cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-delivery-' . (string) $orderId);
                 }
-            } catch (Throwable $translationQueueError) {
-                error_log('Automatic translation event enqueue deferred after SEO import: ' . get_class($translationQueueError));
             }
             $remotePath = cms_order_chatgpt_remote_directory('seo', 'orders') . '/' . $orderId . '.json';
             try {
