@@ -108,7 +108,7 @@
 .gr-secret-field{width:100%}
 .gr-secret-field input{width:100%}
 .gr-notice,.gr-error{margin-bottom:12px}
-.gr-muted,.gr-help,.gr-page-title,.gr-foot{display:none!important}
+.gr-help,.gr-page-title,.gr-foot{display:none!important}
 .gr-control-row .gr-form>label{min-width:220px}
 .gr-report-actions{align-items:center}
 .gr-report-actions form{flex:0 0 auto}
@@ -126,4 +126,17 @@
  .gr-property-row .gr-property-select,.gr-property-row .gr-ga4-report-shortcut{flex:1 1 100%}
  .gr-property-select label{min-width:0}
  .gr-history-item{grid-template-columns:1fr}
+}
+
+.gr-oauth-controls{display:grid;gap:8px;min-width:0}
+.gr-oauth-controls>form{width:100%;min-width:0}
+.gr-oauth-controls>.gr-control-row{margin-top:0}
+.gr-card:not(.gr-wide)>.gr-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.gr-card:not(.gr-wide)>.gr-form>.gr-actions{grid-column:1/-1;margin-top:2px}
+.gr-card:not(.gr-wide)>.gr-form>.gr-check{grid-column:1/-1}
+.gr-card:not(.gr-wide)>.gr-form>label{min-width:0}
+.gr-card:not(.gr-wide)>.gr-form>.gr-actions a{display:inline-flex;align-items:center;font-size:12px}
+@media(max-width:760px){
+ .gr-card:not(.gr-wide)>.gr-form{grid-template-columns:1fr}
+ .gr-card:not(.gr-wide)>.gr-form>.gr-actions{grid-column:auto}
 }
