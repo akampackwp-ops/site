@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/openai.php';
 require_once dirname(__DIR__, 2) . '/app/authorization.php';
+require_once dirname(__DIR__, 2) . '/app/rate_limit.php';
 const CHATBOT_VERSION = 1;
 const CHATBOT_LEVELS = ['PUBLIC' => 0, 'INTERNAL' => 1, 'MANAGER' => 2, 'SENIOR_MANAGER' => 3, 'CEO' => 4, 'MEDIA' => 5, 'RESTRICTED' => 0];
 
@@ -88,7 +89,8 @@ function chatbot_access_context(): array {
             unset($_SESSION['chatbot_name'], $_SESSION['chatbot_level'], $_SESSION['chatbot_gender'], $_SESSION['chatbot_code_hash']);
             $codeHash = '';
         } else {
-            $_SESSION['chatbot_name'] = (string)$row['full_name'];
+            if (session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(true);
+    $_SESSION['chatbot_name'] = (string)$row['full_name'];
             $_SESSION['chatbot_level'] = (string)$row['access_level'];
             $_SESSION['chatbot_gender'] = (string)$row['gender'];
         }
@@ -99,7 +101,7 @@ function chatbot_detect_access_code(string $question): ?array {
     if (!preg_match('/(?<![a-zA-Z0-9])[a-zA-Z0-9]{4,32}(?![a-zA-Z0-9])/', $question, $m)) return null;
     $code = strtolower($m[0]);
     $stmt = chatbot_db()->prepare('SELECT full_name, access_level, gender, code_hash FROM mod_chatbot_access_codes WHERE code_hash = :hash AND active = 1 LIMIT 1');
-    $stmt->execute(['hash' => hash('sha256', $code)]); $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    $stmt->execute(['hash' => hash_hmac('sha256', $code, cms_rate_limit_secret())]); $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!is_array($row) || !isset(CHATBOT_LEVELS[$row['access_level']])) return null;
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
     $_SESSION['chatbot_name'] = (string)$row['full_name']; $_SESSION['chatbot_level'] = (string)$row['access_level'];
