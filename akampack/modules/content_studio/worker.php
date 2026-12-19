@@ -95,7 +95,15 @@ function content_studio_worker_process(int $limit=10):array {
                 continue;
             }
             if($scheduled>$now)continue;
-            $queuePath=$queueDir.'/'.$queueFile;$item['status']='processing';$item['started_at']=gmdate(DATE_ATOM);$item['attempts']=(int)($item['attempts']??0)+1;content_studio_json_write($queuePath,$item);$processed++;
+            $attemptCount=$item['attempts']??0;
+            if(!is_int($attemptCount)||$attemptCount<0){
+                $item['status']='needs_review';
+                $item['last_error']='شمارنده تلاش پردازش صف معتبر نیست؛ برای جلوگیری از پردازش ناخواسته بررسی دستی لازم است.';
+                $item['review_required_at']=gmdate(DATE_ATOM);
+                content_studio_json_write($queueDir.'/'.$queueFile,$item);
+                continue;
+            }
+            $queuePath=$queueDir.'/'.$queueFile;$item['status']='processing';$item['started_at']=gmdate(DATE_ATOM);$item['attempts']=$attemptCount+1;content_studio_json_write($queuePath,$item);$processed++;
             $result=['status'=>'failed','queue_type'=>$type,'started_at'=>$item['started_at']];
             if($type==='website'){
                 try{
