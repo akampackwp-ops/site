@@ -287,7 +287,20 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
         'events'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'eventName']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['eventCount','totalUsers','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'eventCount'],'desc'=>true]],'limit'=>50],
     ];
     $limits=['summary'=>1,'summary_extra'=>1,'daily'=>90,'landing_pages'=>50,'channels'=>30,'sources'=>30,'cities'=>30,'browsers'=>20,'operating_systems'=>20,'events'=>50];
-    $out=[];foreach($reports as $name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$reported=(int)($response['rowCount']??count($rows));$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'reported_rows'=>$reported,'truncated'=>$reported>count($rows)];}
+    $out=[];$successful=0;
+    foreach($reports as $name=>$body) {
+        try {
+            $response=google_reports_http($base,'POST',$body,$access);
+            $rows=is_array($response['rows']??null)?$response['rows']:[];
+            $reported=(int)($response['rowCount']??count($rows));
+            $out[$name]=$response;
+            $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'reported_rows'=>$reported,'truncated'=>$reported>count($rows)];
+            $successful++;
+        } catch(Throwable $error) {
+            $out[$name]=['rows'=>[],'_error'=>mb_substr($error->getMessage(),0,500),'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'reported_rows'=>0,'truncated'=>false]];
+        }
+    }
+    if($successful===0)throw new RuntimeException('هیچ‌یک از گزارش‌های GA4 دریافت نشد.');
     return $out;
 }
 function google_reports_public_host_resolve(string $host,int $port): array {
@@ -395,7 +408,18 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         'page_queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page','query'],'rowLimit'=>100],
     ];
     $limits=['summary'=>1,'daily'=>90,'pages'=>50,'queries'=>100,'devices'=>20,'countries'=>30,'search_appearance'=>20,'page_queries'=>100];
-    $out=[];foreach($queries as$name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];}
+    $out=[];$successfulQueries=0;
+    foreach($queries as $name=>$body) {
+        try {
+            $response=google_reports_http($base,'POST',$body,$access);
+            $rows=is_array($response['rows']??null)?$response['rows']:[];
+            $out[$name]=$response;
+            $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];
+            $successfulQueries++;
+        } catch(Throwable $error) {
+            $out[$name]=['rows'=>[],'_error'=>mb_substr($error->getMessage(),0,500),'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'truncated'=>false]];
+        }
+    }
 
     $pageRowsForTitles=is_array($out['pages']['rows']??null)?$out['pages']['rows']:[];
     $pageUrlsForTitles=[];
