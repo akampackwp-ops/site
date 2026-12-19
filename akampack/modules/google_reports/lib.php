@@ -242,7 +242,7 @@ function google_reports_config_save(array $input): array {
     $credentialsChanged = $clientId !== $oldClientId || ($secret !== '' && !hash_equals($oldSecret,$secret));
 
     if ($credentialsChanged || $clientId === '') {
-        foreach (['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error'] as $key) {
+        foreach (['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','ga4_properties_error','gsc_sites_error','properties_checked_at','ga4_properties_checked_at','gsc_sites_checked_at','ga4_discovery_status','gsc_discovery_status'] as $key) {
             unset($saved[$key]);
         }
         if ($clientId === '' || $secret === '') {
@@ -256,7 +256,6 @@ function google_reports_config_save(array $input): array {
     if ($secret !== '') {
         $saved['oauth_client_secret'] = google_reports_encrypt($secret);
     }
-    unset($saved['ga4_properties'],$saved['gsc_sites'],$saved['ga4_properties_error'],$saved['gsc_sites_error'],$saved['properties_checked_at'],$saved['ga4_properties_checked_at'],$saved['gsc_sites_checked_at'],$saved['ga4_discovery_status'],$saved['gsc_discovery_status']);
     $saved['updated_at'] = gmdate(DATE_ATOM);
     google_reports_json_write(google_reports_config_path(),$saved);
     return google_reports_config();
