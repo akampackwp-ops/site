@@ -33,7 +33,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $retry = cms_order_chatgpt_retry_failed_sends(200);
             $sentCount = count($retry['published']);
             $failedCount = count($retry['failed']);
-            $remainingCount = max(0, count($retry['eligible']) - $sentCount);
+            $attempted = count($retry['eligible']);
+
+            // Google Reports creates its own retryable source package from the
+            // private snapshot; older direct-submit failures have no central outbox.
+            require_once dirname(__DIR__) . '/modules/google_reports/lib.php';
+            foreach (cms_order_chatgpt_local_orders() as $failedOrder) {
+                if (($failedOrder['status'] ?? '') !== 'send_failed'
+                    || !empty($failedOrder['local_outbox'])
+                    || ($failedOrder['module'] ?? '') !== 'google_reports') continue;
+                try {
+                    google_reports_retry_analysis_package((string) $failedOrder['order_id']);
+                    $sentCount++;
+                    $attempted++;
+                } catch (Throwable $retryError) {
+                    $failedCount++;
+                    $attempted++;
+                    error_log('Google Reports GitHub retry failed: ' . get_class($retryError));
+                }
+            }
+
+            $remainingCount = max(0, $attempted - $sentCount);
             $notice = $sentCount . ' سفارش ناموفق با موفقیت دوباره ارسال شد.'
                 . ($remainingCount > 0 ? ' ' . $remainingCount . ' سفارش هنوز ناموفق است؛ می‌توانید دوباره تلاش کنید.' : '');
             if ($remainingCount > 0 && $sentCount === 0) $notice = $remainingCount . ' سفارش همچنان ناموفق است؛ جزئیات خطا را در هر سفارش ببینید.';
@@ -144,7 +164,11 @@ foreach ($orders as $order) {
     }
 }
 $retryableFailedCount = count(array_filter($orders, static fn(array $order): bool =>
-    ($order['status'] ?? '') === 'send_failed' && !empty($order['local_outbox'])
+    ($order['status'] ?? '') === 'send_failed'
+    && (
+        !empty($order['local_outbox'])
+        || ($order['module'] ?? '') === 'google_reports'
+    )
 ));
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
