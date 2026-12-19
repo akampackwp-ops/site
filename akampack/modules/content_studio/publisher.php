@@ -85,7 +85,7 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
     $source=null;$crop=null;$dest=null;
     try{
         $source=@imagecreatefromstring($bytes);
-        if(!$source instanceof GdImage)throw new RuntimeException('خواندن تصویر اینستاگرام ناموفق بود.');
+        if(!($source instanceof GdImage))throw new RuntimeException('خواندن تصویر اینستاگرام ناموفق بود.');
         $sw=imagesx($source);$sh=imagesy($source);
         if($sw<1||$sh<1)throw new RuntimeException('ابعاد تصویر اینستاگرام معتبر نیست.');
         $ratio=4/5;$sourceRatio=$sw/$sh;
@@ -93,10 +93,10 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
         else{$cropW=$sw;$cropH=(int)round($sw/$ratio);$cropX=0;$cropY=(int)(($sh-$cropH)/2);}
         if($cropW<1||$cropH<1||$cropX<0||$cropY<0||$cropX+$cropW>$sw||$cropY+$cropH>$sh)throw new RuntimeException('ابعاد برش تصویر اینستاگرام معتبر نیست.');
         $crop=@imagecrop($source,['x'=>$cropX,'y'=>$cropY,'width'=>$cropW,'height'=>$cropH]);
-        if(!$crop instanceof GdImage)throw new RuntimeException('برش تصویر اینستاگرام ناموفق بود.');
+        if(!($crop instanceof GdImage))throw new RuntimeException('برش تصویر اینستاگرام ناموفق بود.');
         imagedestroy($source);$source=null;
         $dest=@imagecreatetruecolor(1080,1350);
-        if(!$dest instanceof GdImage)throw new RuntimeException('حافظه کافی برای آماده‌سازی تصویر اینستاگرام وجود ندارد.');
+        if(!($dest instanceof GdImage))throw new RuntimeException('حافظه کافی برای آماده‌سازی تصویر اینستاگرام وجود ندارد.');
         $white=@imagecolorallocate($dest,255,255,255);
         if($white===false||!@imagefill($dest,0,0,$white))throw new RuntimeException('آماده‌سازی پس‌زمینه تصویر اینستاگرام ناموفق بود.');
         if(!@imagecopyresampled($dest,$crop,0,0,0,0,1080,1350,imagesx($crop),imagesy($crop)))throw new RuntimeException('تغییر اندازه تصویر اینستاگرام ناموفق بود.');
