@@ -37,6 +37,7 @@ try {
     $assert((glob($path.'.tmp.*')?:[])===[],'atomic JSON replacement leaves no temporary files behind');
     if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($path)&0777)===0600,'private JSON files retain restrictive 0600 permissions');
 
+    @unlink($path);
     $snapshotIds=[];
     for($index=0;$index<7;$index++){
         $snapshotId='snap-20261219-'.sprintf('%06d',$index).'-'.str_pad(dechex($index+1),6,'0',STR_PAD_LEFT);
