@@ -2938,6 +2938,28 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
 }
 
 /** Queue source output, sibling locale shells and only stale translation jobs in bounded batches. */
+/** Queue every source and translated blog archive after a category definition changes. */
+function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'category-structure-changed'): int
+{
+    if ($pdo->inTransaction() || preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
+        throw new InvalidArgumentException('درخواست بازسازی آرشیو معتبر نیست.');
+    }
+    $source = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('site', 'source-chrome', 'fa-IR', :reason, 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $source->execute(['reason' => $reason]);
+    $target = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'site', 'shared-chrome', locale, :reason, 'pending'
+         FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $target->execute(['reason' => $reason]);
+    return $source->rowCount() + $target->rowCount();
+}
+
 function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, string $reason = 'source-changed'): int
 {
     if (preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
