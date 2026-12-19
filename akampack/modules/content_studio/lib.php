@@ -690,13 +690,25 @@ function content_studio_queue_cancel(string $queueFile):array {
     $lock=content_studio_queue_control_lock();
     try{
         if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف معتبر نیست.');
-        $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-        $item=content_studio_json_read($path);if(($item['status']??'')!=='queued')throw new InvalidArgumentException('فقط موردی که هنوز پردازش نشده است قابل لغو است.');
-        $articleFile=(string)($item['article_file']??'');$articlePath=content_studio_article_path($articleFile);
-        $item['status']='cancelled';$item['cancelled_at']=gmdate(DATE_ATOM);$item['updated_at']=$item['cancelled_at'];content_studio_json_write($path,$item);
-        if(is_file($articlePath)&&!is_link($articlePath)){
-            $article=content_studio_json_read($articlePath);$type=(string)($item['queue_type']??'');
-            if(in_array($type,['website','social'],true)){$article['state'][$type.'_schedule_at']='';content_studio_json_write($articlePath,$article);}
+        $path=content_studio_storage_root().'/queue/'.$queueFile;
+        if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
+        $item=content_studio_json_read($path);
+        if(($item['status']??'')!=='queued')throw new InvalidArgumentException('فقط موردی که هنوز پردازش نشده است قابل لغو است.');
+        $type=(string)($item['queue_type']??'');
+        $suffix=$type==='social'?'-social.json':($type==='website'?'-website.json':'');
+        if($suffix===''||!str_ends_with($queueFile,$suffix))throw new InvalidArgumentException('نوع صف با شناسه فایل آن مطابقت ندارد.');
+        $articleFile=(string)($item['article_file']??'');
+        $articlePath=content_studio_article_path($articleFile);
+        if(is_link($articlePath)||(file_exists($articlePath)&&!is_file($articlePath)))throw new RuntimeException('مسیر مقاله مرتبط با صف معتبر نیست.');
+        $articleExists=is_file($articlePath);
+        $item['status']='cancelled';
+        $item['cancelled_at']=gmdate(DATE_ATOM);
+        $item['updated_at']=$item['cancelled_at'];
+        content_studio_json_write($path,$item);
+        if($articleExists){
+            $article=content_studio_json_read($articlePath);
+            $article['state'][$type.'_schedule_at']='';
+            content_studio_json_write($articlePath,$article);
         }
         return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
     }finally{content_studio_queue_control_unlock($lock);}
