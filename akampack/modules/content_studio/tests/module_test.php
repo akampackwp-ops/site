@@ -19,7 +19,7 @@ try{
         &&str_contains($completeSource,'content_studio_article_is_deleted($file)')
         &&str_contains($completeSource,'foreach([$websitePath,$socialPath] as $queuePath)')
         &&str_contains($completeSource,'is_link($queuePath)')
-        &&str_contains($completeSource,"['queued','processing','published','failed','partial_failed','needs_review']")
+        &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review']")
         ,'article completion rechecks archived/deleted state and queue path safety before creating queues');
     $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
     $draftArticle=['order_id'=>'20261220-120011-abcdef11'];
