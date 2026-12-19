@@ -9,7 +9,7 @@ require_once __DIR__ . '/content_json.php';
  */
 function cms_content_metadata_validate(array $input): array
 {
-    $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description'];
+    $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description', 'category_ids'];
     foreach (array_keys($input) as $key) {
         if (!is_string($key) || !in_array($key, $allowedKeys, true)) {
             throw new InvalidArgumentException('Content metadata contains an unsupported field.');
@@ -22,13 +22,15 @@ function cms_content_metadata_validate(array $input): array
     $seoKeyword = $input['seo_keyword'] ?? null;
     $seoTitle = $input['seo_title'] ?? null;
     $seoDescription = $input['seo_description'] ?? null;
+    $categoryIds = $input['category_ids'] ?? [];
 
     if (!is_string($type) || !cms_content_json_type_is_valid($type)
         || !is_string($title) || !is_string($slug)
         || ($excerpt !== null && !is_string($excerpt))
         || ($seoKeyword !== null && !is_string($seoKeyword))
         || ($seoTitle !== null && !is_string($seoTitle))
-        || ($seoDescription !== null && !is_string($seoDescription))) {
+        || ($seoDescription !== null && !is_string($seoDescription))
+        || !is_array($categoryIds)) {
         throw new InvalidArgumentException('Content metadata fields have invalid types.');
     }
 
@@ -63,6 +65,20 @@ function cms_content_metadata_validate(array $input): array
         throw new InvalidArgumentException('Content title, slug, excerpt or SEO metadata is outside its allowed range.');
     }
 
+    $normalizedCategoryIds = [];
+    foreach ($categoryIds as $categoryId) {
+        if ((!is_int($categoryId) && !(is_string($categoryId) && preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $categoryId) === 1))
+            || (int) $categoryId < 1 || (string) (int) $categoryId !== (string) $categoryId) {
+            throw new InvalidArgumentException('Article categories contain an invalid identifier.');
+        }
+        $normalizedCategoryIds[] = (int) $categoryId;
+    }
+    if (count($normalizedCategoryIds) > 50
+        || count(array_unique($normalizedCategoryIds)) !== count($normalizedCategoryIds)
+        || ($type !== 'article' && $normalizedCategoryIds !== [])) {
+        throw new InvalidArgumentException('Article categories are invalid for this content type.');
+    }
+
     return [
         'content_type' => $type,
         'title' => $title,
@@ -71,7 +87,70 @@ function cms_content_metadata_validate(array $input): array
         'seo_keyword' => $seoKeyword === '' ? null : $seoKeyword,
         'seo_title' => $seoTitle === '' ? null : $seoTitle,
         'seo_description' => $seoDescription === '' ? null : $seoDescription,
+        'category_ids' => $normalizedCategoryIds,
     ];
+}
+
+
+/** Return the centrally managed categories in stable alphabetical order. */
+function cms_content_category_list(PDO $pdo): array
+{
+    return $pdo->query(
+        'SELECT id, name, slug, description, created_at, updated_at
+         FROM content_categories ORDER BY name ASC, id ASC'
+    )->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Ensure every selected category exists before any content source is written. */
+function cms_content_category_validate_ids(PDO $pdo, string $contentType, array $categoryIds): array
+{
+    if ($contentType !== 'article' && $categoryIds !== []) {
+        throw new InvalidArgumentException('Only articles can be assigned to categories.');
+    }
+    if ($categoryIds === []) return [];
+    $placeholders = [];
+    $parameters = [];
+    foreach (array_values($categoryIds) as $index => $categoryId) {
+        $key = 'category_' . $index;
+        $placeholders[] = ':' . $key;
+        $parameters[$key] = $categoryId;
+    }
+    $statement = $pdo->prepare(
+        'SELECT id FROM content_categories WHERE id IN (' . implode(',', $placeholders) . ')'
+    );
+    $statement->execute($parameters);
+    $found = array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
+    sort($found);
+    $expected = array_values(array_map('intval', $categoryIds));
+    sort($expected);
+    if ($found !== $expected) {
+        throw new InvalidArgumentException('One or more selected article categories no longer exist.');
+    }
+    return $expected;
+}
+
+/** Replace the many-to-many category relation inside the caller's SQL transaction. */
+function cms_content_category_sync(PDO $pdo, int $contentItemId, array $categoryIds): void
+{
+    $delete = $pdo->prepare('DELETE FROM content_item_categories WHERE content_item_id = :content_id');
+    $delete->execute(['content_id' => $contentItemId]);
+    if ($categoryIds === []) return;
+    $insert = $pdo->prepare(
+        'INSERT INTO content_item_categories (content_item_id, category_id) VALUES (:content_id, :category_id)'
+    );
+    foreach ($categoryIds as $categoryId) {
+        $insert->execute(['content_id' => $contentItemId, 'category_id' => $categoryId]);
+    }
+}
+
+/** Return category IDs assigned to one content item. */
+function cms_content_category_ids_for_item(PDO $pdo, int $contentItemId): array
+{
+    $statement = $pdo->prepare(
+        'SELECT category_id FROM content_item_categories WHERE content_item_id = :content_id ORDER BY category_id'
+    );
+    $statement->execute(['content_id' => $contentItemId]);
+    return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
 }
 
 /**
@@ -85,6 +164,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
         throw new InvalidArgumentException('A valid author and an idle database connection are required.');
     }
     $metadata = cms_content_metadata_validate($metadata);
+    $metadata['category_ids'] = cms_content_category_validate_ids($pdo, $metadata['content_type'], $metadata['category_ids']);
     $id = cms_content_json_new_id();
     $source = null;
     $commitAttempted = false;
@@ -118,6 +198,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
             'author_id' => $authorId,
         ]);
         $databaseId = (int) $pdo->lastInsertId();
+        cms_content_category_sync($pdo, $databaseId, $metadata['category_ids']);
         $commitAttempted = true;
         $pdo->commit();
     } catch (Throwable $exception) {
@@ -318,6 +399,7 @@ function cms_content_repository_update(
     }
     $metadata['content_type'] = $existing['content_type'];
     $metadata = cms_content_metadata_validate($metadata);
+    $metadata['category_ids'] = cms_content_category_validate_ids($pdo, $metadata['content_type'], $metadata['category_ids']);
 
     // Drafts must never carry a publication timestamp. When an already-published
     // item is edited without an explicit date, preserve its original publish date.
@@ -384,6 +466,7 @@ function cms_content_repository_update(
         if ($statement->rowCount() !== 1) {
             throw new RuntimeException('Draft metadata changed during the save; reload before retrying.');
         }
+        cms_content_category_sync($pdo, (int) $existing['id'], $metadata['category_ids']);
         if (function_exists('cms_multilingual_queue_source_change')) {
             cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
             if ($existing['status'] !== $targetStatus) {
