@@ -3202,25 +3202,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
         $markStale->execute($params);
         $affected += $markStale->rowCount();
 
-        $enqueueTranslations = $pdo->prepare(
-            "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
-             SELECT c.public_id, l.locale, c.source_hash, 'pending'
-             FROM content_items c
-             INNER JOIN mod_multilingual_languages l ON l.is_enabled = 1 AND l.is_source = 0
-             LEFT JOIN mod_multilingual_entries e
-               ON e.source_content_id = c.public_id AND e.locale = l.locale
-             WHERE c.public_id IN ($in) AND c.status = 'published'
-               AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
-                    OR e.status <> 'published' OR e.equivalence_verified <> 1)
-               AND NOT EXISTS (
-                   SELECT 1 FROM mod_multilingual_translation_jobs j
-                   WHERE j.source_content_id = c.public_id AND j.locale = l.locale
-                     AND j.source_hash = c.source_hash AND j.status IN ('pending','processing')
-               )
-             ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
-        );
-        $enqueueTranslations->execute($params);
-        $affected += $enqueueTranslations->rowCount();
+
     }
     return $affected;
 }
