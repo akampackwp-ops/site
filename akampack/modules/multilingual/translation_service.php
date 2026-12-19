@@ -227,9 +227,9 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     if (!is_array($sourceRow) || $sourceRow['content_type'] !== $type) {
         throw new InvalidArgumentException('نوع محتوای منبع با شناسه آن مطابقت ندارد.');
     }
-    $sourceSeoHash = cms_multilingual_source_metadata_hash($sourceRow);
-    if (!hash_equals($sourceSeoHash, (string) $source['metadata_sha256'])) {
-        throw new RuntimeException('اطلاعات SEO منبع پس از تهیه بسته ترجمه تغییر کرده است؛ سفارش ترجمه جدید لازم است.');
+    $sourceMetaHash = cms_multilingual_source_metadata_hash($sourceRow);
+    if (!hash_equals($sourceMetaHash, (string) $source['metadata_sha256'])) {
+        throw new RuntimeException('فراداده منبع پس از تهیه بسته ترجمه تغییر کرده است؛ سفارش ترجمه جدید لازم است.');
     }
     $localeCacheKey = $connectionKey . ':' . $locale;
     if (!array_key_exists($localeCacheKey, $enabledLocaleCache)) {
@@ -349,7 +349,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         ],
         'source_revision' => $loaded['document']['revision'],
         'source_hash' => $loaded['hash'],
-        'source_meta_hash' => $sourceSeoHash,
+        'source_meta_hash' => $sourceMetaHash,
     ];
 }
 
@@ -1240,7 +1240,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             || !is_string($lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_meta_hash'], cms_multilingual_source_metadata_hash($lockedSourceRow))) {
-            throw new RuntimeException('محتوا یا اطلاعات SEO منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
+            throw new RuntimeException('محتوا یا فراداده منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
         }
         $categoryId = null;
         if ($categorySlug !== null) {
