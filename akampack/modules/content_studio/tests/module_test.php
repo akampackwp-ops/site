@@ -11,6 +11,12 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    if(PHP_OS_FAMILY!=='Windows'){
+        foreach([dirname(content_studio_storage_root()),content_studio_storage_root(),content_studio_storage_root().'/articles',content_studio_storage_root().'/queue',content_studio_storage_root().'/deleted-articles'] as $privateDir){
+            clearstatcache(true,$privateDir);
+            $assert(is_dir($privateDir)&&(fileperms($privateDir)&0777)===0700,'private Content Studio directory has verified 0700 permissions: '.basename($privateDir));
+        }
+    }
     $queueRoot=content_studio_storage_root().'/queue';
     $validQueueName='20261220-120011-abcdef11-001-website.json';
     $brokenQueueName='20261220-120012-abcdef12-002-social.json';
@@ -35,6 +41,7 @@ try{
     $assert(is_string($libSource)&&str_contains($libSource,'ignored symbolic link in queue directory')&&str_contains($libSource,'malformed queue JSON filename and left it untouched'),'queue scanner logs suspicious links, non-files, and malformed names rather than silently ignoring them');
     $assert(is_string($libSource)&&str_contains($libSource,'stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1)')&&str_contains($libSource,'fstat($handle)')&&str_contains($libSource,'lstat($path)')&&str_contains($libSource,"($stat['ino']??null)!==($pathStat['ino']??null)"),'JSON reads are bounded and reject path-to-handle replacement races');
     $assert(is_string($libSource)&&str_contains($libSource,'fsync($h)')&&str_contains($libSource,'مجوز فایل JSON خصوصی پس از ذخیره قابل تأیید نیست'),'atomic JSON writer flushes durable data and verifies restrictive final permissions');
+    $assert(is_string($libSource)&&str_contains($libSource,'مجوز فضای خصوصی پس از تنظیم قابل تأیید نیست')&&str_contains($libSource,'clearstatcache(true,$dir)'),'private storage bootstrap verifies restrictive directory permissions after chmod');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
     $assert(is_string($libSource)&&str_contains($libSource,'هویت فایل قفل صف انتشار قابل تأیید نیست')&&str_contains($libSource,"if(!@chmod($path,0600))")&&str_contains($libSource,'مجوز خصوصی قفل صف انتشار قابل تأیید نیست'),'queue control lock validates file identity and restrictive permissions');
     $assert(is_string($workerSource)&&str_contains($workerSource,'هویت فایل قفل worker قابل تأیید نیست')&&str_contains($workerSource,"if(!@chmod($lockPath,0600))")&&str_contains($workerSource,'مجوز خصوصی قفل worker قابل تأیید نیست'),'CLI worker validates lock file identity and restrictive permissions');
