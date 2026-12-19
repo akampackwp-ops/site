@@ -590,6 +590,9 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
         $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
         $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=content_studio_storage_root().'/queue/'.$socialName;
+        foreach([$websitePath,$socialPath] as $queuePath){
+            if(is_link($queuePath)||(file_exists($queuePath)&&!is_file($queuePath)))throw new RuntimeException('مسیر یکی از صف‌های انتشار معتبر یا امن نیست.');
+        }
         $existingWebsite=is_file($websitePath)?content_studio_json_read($websitePath):null;
         $existingSocial=is_file($socialPath)?content_studio_json_read($socialPath):null;
         $schedule='';
