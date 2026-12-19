@@ -55,11 +55,22 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
             http_response_code(404);
             exit('فایل این بخش در دسترس نیست.');
         }
-        require $entryPath;
+        // Buffer module output until its entrypoint completes. If it throws after
+        // rendering layout-start.php, discard that partial HTML before returning
+        // the generic error response so headers can still be sent safely.
+        $moduleBufferLevel = ob_get_level();
+        ob_start();
+        try {
+            require $entryPath;
+            while (ob_get_level() > $moduleBufferLevel) ob_end_flush();
+        } catch (Throwable $moduleException) {
+            while (ob_get_level() > $moduleBufferLevel) ob_end_clean();
+            throw $moduleException;
+        }
         exit;
     } catch (Throwable $exception) {
         error_log('Module admin dispatch failed: ' . get_class($exception));
-        http_response_code(404);
+        if (!headers_sent()) http_response_code(404);
         exit('بخش درخواستی در دسترس نیست.');
     }
 }
