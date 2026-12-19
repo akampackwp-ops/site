@@ -396,7 +396,8 @@ function cms_github_connection_save(string $token): array
     if (strlen($token) < 20 || strlen($token) > 4096 || preg_match('/[\\x00-\\x20\\x7f]/', $token)) {
         throw new InvalidArgumentException('توکن GitHub معتبر نیست.');
     }
-    $account = cms_github_connection_test_token($token);
+    // Saving a replacement token is an explicit user action and must recover from a previous cooldown.
+    $account = cms_github_connection_test_token($token, true);
     $config = cms_github_config_read();
     $config['schema'] = 1;
     $config['token'] = cms_github_encrypt_token($token);
