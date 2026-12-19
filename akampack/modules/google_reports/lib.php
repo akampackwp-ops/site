@@ -465,8 +465,10 @@ function google_reports_sync_deliveries_unlocked(): array {
     $imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
-        $reportedPath=(string)($file['path']??'');$userPath=$deliveryDirectory.'/'.$name;$legacyPath='.kaveh/deliveries/google_reports/'.$name;$path=in_array($reportedPath,[$userPath,$legacyPath],true)?$reportedPath:$userPath;
-        $delivery=google_reports_github_read($path);
+        $reportedPath=(string)($file['path']??'');$userPath=$deliveryDirectory.'/'.$name;$legacyPath='.kaveh/deliveries/google_reports/'.$name;
+        if(!in_array($reportedPath,[$userPath,$legacyPath],true)){$ignored[]=$name;continue;}
+        $path=$reportedPath;
+        try{$delivery=google_reports_github_read($path);}catch(Throwable $readError){error_log('Google Reports delivery file rejected for user '.google_reports_owner_id().': '.get_class($readError));$ignored[]=$name;continue;}
         if(!google_reports_delivery_is_valid($delivery,$name)){ $ignored[]=$name;continue; }
         $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
         if(!is_file($requestPath)){$ignored[]=$name;continue;}
