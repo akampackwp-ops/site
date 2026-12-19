@@ -92,7 +92,7 @@ function cms_seo_import_package(PDO $pdo, array $package): int
         throw new LogicException('ورود بسته سئو باید داخل تراکنش انجام شود.');
     }
     if (($package['format'] ?? null) !== 'kaveh-seo-package'
-        || !in_array(($package['schema'] ?? null), [1, 2], true)
+        || ($package['schema'] ?? null) !== 2
         || !is_array($package['items'] ?? null)
         || !array_is_list($package['items'])
         || count($package['items']) > 10000) {
