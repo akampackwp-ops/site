@@ -273,7 +273,7 @@ function google_reports_configure_sources(): void {
 
     google_reports_json_write($path,$config);
 }
-function google_reports_run_ga4(string $propertyId,string $start,string $end,string $access): array {
+function google_reports_run_ga4(string $propertyId,string $start,string $end,string $access,string $site=''): array {
     if(!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه GA4 معتبر نیست.');
     $base='https://analyticsdata.googleapis.com/v1beta/properties/'.$propertyId.':runReport';
     $reports=[
@@ -306,6 +306,27 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
         $successful++;
     }
     if($successful===0)throw new RuntimeException('هیچ‌یک از گزارش‌های GA4 دریافت نشد.');
+    $landingRows=is_array($out['landing_pages']['rows']??null)?$out['landing_pages']['rows']:[];
+    if($site!==''&&$landingRows) {
+        $baseUrl=str_starts_with($site,'sc-domain:')?'https://'.substr($site,10):$site;
+        $pageUrls=[];
+        foreach(array_slice($landingRows,0,20) as $row) {
+            $path=(string)($row['dimensionValues'][0]['value']??'');
+            if($path==='')continue;
+            $pageUrls[]=(preg_match('#\\Ahttps?://#i',$path)===1)?$path:rtrim($baseUrl,'/').'/'.ltrim($path,'/');
+        }
+        $headings=[];
+        google_reports_fetch_page_titles($pageUrls,$site,$headings);
+        if($headings) {
+            $out['landing_pages']['dimensionHeaders'][]=['name'=>'pageHeading'];
+            foreach($out['landing_pages']['rows'] as &$landingRow) {
+                $path=(string)($landingRow['dimensionValues'][0]['value']??'');
+                $url=$path!==''&&preg_match('#\\Ahttps?://#i',$path)!==1?rtrim($baseUrl,'/').'/'.ltrim($path,'/'):$path;
+                $landingRow['dimensionValues'][]=['value'=>(string)($headings[$url]??'')];
+            }
+            unset($landingRow);
+        }
+    }
     return $out;
 }
 function google_reports_public_host_resolve(string $host,int $port): array {
@@ -433,7 +454,8 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
     return $results;
 }
 
-function google_reports_fetch_page_titles(array $urls,string $site): array {
+function google_reports_fetch_page_titles(array $urls,string $site,?array &$headings=null): array {
+    if($headings===null)$headings=[];
     if(!function_exists('curl_init')||!function_exists('curl_multi_init'))return [];
     $domainProperty=str_starts_with($site,'sc-domain:');
     if($domainProperty) {
@@ -510,6 +532,11 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
             $title=trim(html_entity_decode(strip_tags($match[1]),ENT_QUOTES|ENT_HTML5,'UTF-8'));
             $title=trim(preg_replace('/\\s+/u',' ',$title)??$title);
             if($title!=='')$titles[$url]=mb_substr($title,0,500);
+        }
+        if($ok&&$status>=200&&$status<300&&$html!==''&&preg_match('~<h1\\b[^>]*>(.*?)</h1>~is',$html,$headingMatch)) {
+            $heading=trim(html_entity_decode(strip_tags($headingMatch[1]),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+            $heading=trim(preg_replace('/\\s+/u',' ',$heading)??$heading);
+            if($heading!=='')$headings[$url]=mb_substr($heading,0,500);
         }
         curl_multi_remove_handle($multi,$handle);
         curl_close($handle);
@@ -680,7 +707,7 @@ function google_reports_collect_source_snapshot(string $source,string $trigger='
         'ga4'=>['status'=>'skipped','message'=>'در این نوبت گزارش آنالیتیکس درخواست نشده است.'],
         'gsc'=>['status'=>'skipped','message'=>'در این نوبت گزارش Search Console درخواست نشده است.']
     ];
-    if($source==='ga4')$data['ga4']=['status'=>'ok','property_id'=>$property,'reports'=>google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access)];
+    if($source==='ga4')$data['ga4']=['status'=>'ok','property_id'=>$property,'reports'=>google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access,$site)];
     else $data['gsc']=['status'=>'ok','property'=>$site,'reports'=>google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access)];
     $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>'snap-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)),'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>['url'=>(string)($config['site_url']??''),'ga4_property'=>$property,'gsc_property'=>$site],'period'=>$period,'data'=>$data,'collection_warnings'=>google_reports_snapshot_warnings($data)];
     google_reports_json_write(google_reports_root().'/snapshots/'.$snapshot['snapshot_id'].'.json',$snapshot);
