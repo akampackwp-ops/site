@@ -1979,6 +1979,53 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
 }
 
 
+/** Remove only stale numeric archive page folders created by this module. */
+function cms_multilingual_archive_prune_pages(string $root, string $directory, int $maxPage): void
+{
+    if (is_link($directory) || !is_dir($directory)) return;
+    $rootReal = realpath($root);
+    $directoryReal = realpath($directory);
+    if ($rootReal === false || $directoryReal === false
+        || !cms_multilingual_path_within($directoryReal, $rootReal)) return;
+    $pageRoot = $directoryReal . DIRECTORY_SEPARATOR . 'page';
+    if (is_link($pageRoot) || !is_dir($pageRoot)) return;
+    foreach (scandir($pageRoot) ?: [] as $name) {
+        if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $name) !== 1 || (int) $name <= $maxPage) continue;
+        $pageDirectory = $pageRoot . DIRECTORY_SEPARATOR . $name;
+        $index = $pageDirectory . DIRECTORY_SEPARATOR . 'index.html';
+        if (is_link($pageDirectory) || !is_dir($pageDirectory) || is_link($index) || !is_file($index)) continue;
+        $realIndex = realpath($index);
+        if ($realIndex === false || !cms_multilingual_path_within($realIndex, $rootReal)) continue;
+        if (@unlink($realIndex)) @rmdir($pageDirectory);
+    }
+    @rmdir($pageRoot);
+}
+
+/** Remove stale generated category archives only when their directories contain generated index files alone. */
+function cms_multilingual_archive_prune_categories(string $root, string $articlesDirectory, array $activeSlugs): void
+{
+    if (is_link($articlesDirectory) || !is_dir($articlesDirectory)) return;
+    $rootReal = realpath($root);
+    $articlesReal = realpath($articlesDirectory);
+    if ($rootReal === false || $articlesReal === false
+        || !cms_multilingual_path_within($articlesReal, $rootReal)) return;
+    $categoryRoot = $articlesReal . DIRECTORY_SEPARATOR . 'category';
+    if (is_link($categoryRoot) || !is_dir($categoryRoot)) return;
+    foreach (scandir($categoryRoot) ?: [] as $slug) {
+        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || in_array($slug, $activeSlugs, true)) continue;
+        $categoryDirectory = $categoryRoot . DIRECTORY_SEPARATOR . $slug;
+        if (is_link($categoryDirectory) || !is_dir($categoryDirectory)) continue;
+        $index = $categoryDirectory . DIRECTORY_SEPARATOR . 'index.html';
+        if (!is_link($index) && is_file($index)) {
+            $realIndex = realpath($index);
+            if ($realIndex !== false && cms_multilingual_path_within($realIndex, $rootReal)) @unlink($realIndex);
+        }
+        cms_multilingual_archive_prune_pages($rootReal, $categoryDirectory, 0);
+        @rmdir($categoryDirectory);
+    }
+    @rmdir($categoryRoot);
+}
+
 /** Generate the locale's latest-articles archive from SQL metadata, never from translated body text. */
 function cms_multilingual_build_archive(PDO $pdo, string $locale): string
 {
@@ -2113,6 +2160,8 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $totalQuery->execute(['locale' => $locale]);
     $totalPages = max(1, (int) ceil((int) $totalQuery->fetchColumn() / $pageSize));
     for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
+    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . 'articles';
+    cms_multilingual_archive_prune_pages($root, $articlesDirectory, $totalPages);
     foreach ($categories as $category) {
         $buildOne($category, 1);
         $categoryCount = $pdo->prepare(
@@ -2121,7 +2170,14 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $categoryCount->execute(['locale' => $locale, 'category_id' => (int) $category['id']]);
         $categoryPages = max(1, (int) ceil((int) $categoryCount->fetchColumn() / $pageSize));
         for ($page = 2; $page <= $categoryPages; $page++) $buildOne($category, $page);
+        $categoryDirectory = $articlesDirectory . DIRECTORY_SEPARATOR . 'category' . DIRECTORY_SEPARATOR . (string) $category['slug'];
+        cms_multilingual_archive_prune_pages($root, $categoryDirectory, $categoryPages);
     }
+    cms_multilingual_archive_prune_categories(
+        $root,
+        $articlesDirectory,
+        array_map(static fn (array $category): string => (string) $category['slug'], $categories)
+    );
     $homeDocument = cms_multilingual_build_document(
         $pdo, $locale, $direction, $heading . ' — ' . $siteName,
         (string) $settings['site_tagline'],
@@ -2228,6 +2284,8 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     $countQuery = $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'");
     $totalPages = max(1, (int) ceil((int) $countQuery->fetchColumn() / $pageSize));
     for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
+    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'articles';
+    cms_multilingual_archive_prune_pages($root, $articlesDirectory, $totalPages);
     foreach ($categories as $category) {
         $buildOne($category, 1);
         $categoryCount = $pdo->prepare(
@@ -2238,7 +2296,14 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
         $categoryCount->execute(['category_id' => (int) $category['id']]);
         $categoryPages = max(1, (int) ceil((int) $categoryCount->fetchColumn() / $pageSize));
         for ($page = 2; $page <= $categoryPages; $page++) $buildOne($category, $page);
+        $categoryDirectory = $articlesDirectory . DIRECTORY_SEPARATOR . 'category' . DIRECTORY_SEPARATOR . (string) $category['slug'];
+        cms_multilingual_archive_prune_pages($root, $categoryDirectory, $categoryPages);
     }
+    cms_multilingual_archive_prune_categories(
+        $root,
+        $articlesDirectory,
+        array_map(static fn (array $category): string => (string) $category['slug'], $categories)
+    );
 
     $homeDocument = cms_multilingual_build_document(
         $pdo, 'fa-IR', 'rtl', (string) $settings['site_name'],
