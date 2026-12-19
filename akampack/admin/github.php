@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/openai.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -27,7 +28,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        if ($action === 'save_github') {
+        if ($action === 'save_execution_mode') {
+            $mode = is_string($_POST['execution_mode'] ?? null) ? $_POST['execution_mode'] : 'manual';
+            if (!in_array($mode, ['manual', 'openai'], true)) throw new InvalidArgumentException('روش اجرای سفارش معتبر نیست.');
+            if ($mode === 'openai') {
+                $ai = cms_openai_config_read();
+                if (empty($ai['enabled']) || empty($ai['tested_at']) || cms_openai_api_key() === '') throw new InvalidArgumentException('برای فعال‌کردن حالت خودکار، ابتدا کلید OpenAI را در تنظیمات اصلی ذخیره، فعال و آزمایش کن.');
+            }
+            $config = cms_github_config_read();
+            $config['order_execution_mode'] = $mode;
+            cms_github_config_write($config);
+            $notice = $mode === 'openai' ? 'اجرای خودکار OpenAI فعال شد؛ GitHub و آرشیو سفارش‌ها همچنان فعال می‌مانند.' : 'حالت دستی فعال شد؛ سفارش‌ها برای انجام توسط ChatGPT در GitHub قرار می‌گیرند.';
+            cms_security_audit_log('order_execution_mode_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'save_github') {
             $token = $_POST['github_token'] ?? null;
             if (!is_string($token)) throw new InvalidArgumentException('توکن GitHub معتبر نیست.');
             $result = cms_github_connection_save($token);
@@ -120,7 +133,7 @@ foreach ($orders as $order) {
 }
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-$activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github'], true)
+$activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
     ? 'settings'
     : (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? 'orders' : (($_GET['tab'] ?? 'orders') === 'settings' ? 'settings' : 'orders'));
 ?>
@@ -223,6 +236,23 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 </section>
 <?php else: ?>
 <section class="github-tab-panel github-settings-grid">
+<section class="github-card github-card-wide">
+<h2>روش انجام سفارش‌ها</h2>
+<p class="hint">این انتخاب فقط روش انجام سفارش را تعیین می‌کند؛ ثبت سفارش، نگهداری تاریخچه، دریافت خروجی و همگام‌سازی همچنان از GitHub انجام می‌شود.</p>
+<?php $executionMode = (string)($repositorySettings['order_execution_mode'] ?? 'manual'); ?>
+<form method="post" class="github-fields">
+<input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>">
+<input type="hidden" name="action" value="save_execution_mode">
+<label class="field-wide">روش اجرا
+<select name="execution_mode">
+<option value="manual" <?= $executionMode === 'manual' ? 'selected' : '' ?>>دستی؛ ارسال بسته به ChatGPT و دریافت خروجی از GitHub</option>
+<option value="openai" <?= $executionMode === 'openai' ? 'selected' : '' ?>>خودکار؛ انجام سفارش با OpenAI API و ثبت نتیجه در GitHub</option>
+</select></label>
+<div class="github-actions field-wide"><button type="submit">ذخیره روش اجرا</button></div>
+</form>
+<p class="hint">وضعیت OpenAI: <?= !empty(($aiConfig = cms_openai_config_read())['enabled']) && !empty($aiConfig['tested_at']) ? 'فعال و آزمایش‌شده' : 'برای حالت خودکار آماده نیست؛ تنظیمات OpenAI را در تنظیمات اصلی تکمیل کن.' ?></p>
+</section>
+
 
 <section class="github-card">
 <h2>اتصال حساب GitHub</h2>
