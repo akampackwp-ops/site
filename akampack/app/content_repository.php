@@ -344,9 +344,6 @@ function cms_content_repository_list(
     $sql .= $status === 'published'
         ? ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
         : ' ORDER BY updated_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset';
-    if ($categoryId > 0) {
-        $sql .= ' AND EXISTS (SELECT 1 FROM content_item_categories category_link WHERE category_link.content_item_id = content_items.id AND category_link.category_id = :category_id)';
-    }
     $statement = $pdo->prepare($sql);
     $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
     if ($status !== 'all') {
@@ -392,6 +389,9 @@ function cms_content_repository_count(
             ? ' AND INSTR(title, :title_search) > 0'
             : ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
     }
+    if ($categoryId > 0) {
+        $sql .= ' AND EXISTS (SELECT 1 FROM content_item_categories category_link WHERE category_link.content_item_id = content_items.id AND category_link.category_id = :category_id)';
+    }
     $statement = $pdo->prepare($sql);
     $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
     if ($status !== 'all') {
@@ -403,6 +403,7 @@ function cms_content_repository_count(
             $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
         }
     }
+    if ($categoryId > 0) $statement->bindValue(':category_id', $categoryId, PDO::PARAM_INT);
     $statement->execute();
     return (int) $statement->fetchColumn();
 }
