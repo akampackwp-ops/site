@@ -68,6 +68,7 @@
 .gr-table tr:last-child td{border-bottom:0}
 .gr-error-inline,.gr-warning{font-size:12px;line-height:1.9;padding:10px 12px;border-radius:8px;background:#fbf4ed;color:#865b32}
 .gr-snapshot{margin-top:16px}
+.gr-report-subsection{display:grid;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid #e8edf0;min-width:0}.gr-report-subsection h4{margin:0;color:#354655;font-size:13px;font-weight:700}.gr-report-subsection .gr-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.gr-report-subsection .gr-table-wrap{max-width:100%}
 @media(max-width:900px){.gr-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gr-report-tables{grid-template-columns:1fr}}
 @media(max-width:760px){.gr-tabs{margin-inline:-2px}.gr-tab{padding:10px 14px}.gr-metrics article{padding:11px}.gr-metrics strong{font-size:18px}}
 
