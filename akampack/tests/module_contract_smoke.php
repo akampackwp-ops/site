@@ -42,6 +42,20 @@ foreach ($allModuleManifests as $slug => $requiredFiles) {
     foreach (($manifest['tables'] ?? []) as $table) {
         $assert(is_string($table) && str_starts_with($table, 'mod_' . $slug . '_'), "{$slug}: declared table uses the module-specific prefix");
     }
+    $modulePhp = (string) file_get_contents($directory . '/module.php');
+    foreach (($manifest['services'] ?? []) as $service) {
+        $assert(is_string($service) && str_contains($modulePhp, "'" . $service . "' =>"), "{$slug}: service {$service} is registered by module.php");
+    }
+    $modulePhpSources = '';
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
+    foreach ($iterator as $entry) {
+        if ($entry->isFile() && !$entry->isLink() && strtolower($entry->getExtension()) === 'php') {
+            $modulePhpSources .= (string) file_get_contents($entry->getPathname());
+        }
+    }
+    foreach (($manifest['tables'] ?? []) as $table) {
+        $assert(str_contains($modulePhpSources, 'CREATE TABLE IF NOT EXISTS ' . $table), "{$slug}: declared table {$table} has an installer definition");
+    }
     foreach ($requiredFiles as $file) {
         $filePath = $directory . '/' . $file;
         $assert(is_file($filePath) && !is_link($filePath), "{$slug}: required package file {$file} exists");
