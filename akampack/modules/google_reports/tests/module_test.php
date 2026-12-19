@@ -42,6 +42,12 @@ try {
     $assert((google_reports_config()['repository']??'')==='owner/repository','per-user repository setting saved');
     $storedConfig=google_reports_json_read(google_reports_config_path());
     $assert(!isset($storedConfig['github_token']),'module does not store a GitHub access token');
+    $storedConfig['ga4_properties']=[['id'=>'123456789','display_name'=>'Test property']];
+    $storedConfig['selected_ga4_property']='123456789';
+    google_reports_json_write(google_reports_config_path(),$storedConfig);
+    google_reports_config_save(['repository'=>'owner/repository']);
+    $preservedConfig=google_reports_json_read(google_reports_config_path());
+    $assert(!empty($preservedConfig['ga4_properties'])&&($preservedConfig['selected_ga4_property']??'')==='123456789','saving unrelated settings preserves discovered GA4 properties');
 
     $throws(static fn()=>google_reports_github_request('GET','.kaveh/orders/google_reports/../escape.json'),'GitHub path traversal rejected before network request');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
