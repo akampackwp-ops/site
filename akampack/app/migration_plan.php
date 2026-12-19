@@ -29,6 +29,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '015_add_user_profile_names',
         '016_menu_footer_builder',
         '017_site_homepage_pages',
+        '018_create_content_categories',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
