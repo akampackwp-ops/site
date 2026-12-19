@@ -639,14 +639,15 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
 function content_studio_queue_items():array {
     $items=[];
     foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){
-        if(is_link($p)||!is_file($p))continue;
+        $name=basename($p);
+        if(is_link($p)){error_log('Content Studio ignored symbolic link in queue directory: '.$name);continue;}
+        if(!is_file($p)){error_log('Content Studio ignored non-file entry in queue directory: '.$name);continue;}
         try{
             $item=content_studio_json_read($p);
             if(!is_array($item))throw new RuntimeException('ساختار صف JSON معتبر نیست.');
-            $item['_file']=basename($p);$items[]=$item;
+            $item['_file']=$name;$items[]=$item;
         }catch(Throwable $error){
-            $name=basename($p);
-            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$name)!==1)continue;
+            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$name)!==1){error_log('Content Studio found malformed queue JSON filename and left it untouched: '.$name);continue;}
             $quarantine=$p.'.invalid-'.bin2hex(random_bytes(6));
             if(!@rename($p,$quarantine))throw new RuntimeException('فایل صف خراب است و انتقال آن به قرنطینه ناموفق بود: '.$name,0,$error);
             if(PHP_OS_FAMILY!=='Windows'&&!@chmod($quarantine,0600)){error_log('Content Studio could not restrict quarantined queue file permissions: '.$name);throw new RuntimeException('مجوز فایل قرنطینه امن نشد؛ پردازش صف متوقف شد: '.$name);}
