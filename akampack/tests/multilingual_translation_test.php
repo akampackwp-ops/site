@@ -322,6 +322,9 @@ $backupHashOffset = is_string($serviceSource) && $publishFunctionOffset !== fals
     : false;
 $journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
 if ($publishWrapperOffset === false || $publishFunctionOffset === false
+    || substr_count($serviceSource, 'function cms_multilingual_publish_entry(') !== 1
+    || !str_contains($serviceSource, "\$stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';")
+    || !str_contains($serviceSource, '\$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
     || $journalSetupOffset === false || $backupHashOffset === false
     || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
     || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
