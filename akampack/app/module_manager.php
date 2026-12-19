@@ -85,15 +85,16 @@ function cms_module_manifest(string $slug): array
 }
 
 /** Load only explicitly declared public entrypoints; never boot module runtime PHP on public requests. */
-function cms_modules_public_boot(): void
+function cms_modules_public_boot(): bool
 {
-    if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) return;
+    if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) return false;
     try {
         $state = cms_module_state_read();
     } catch (Throwable $exception) {
         error_log('CMS public module state could not be loaded: ' . get_class($exception));
-        return;
+        return false;
     }
+    $loaded = false;
     foreach ($state as $slug => $record) {
         if (!is_array($record) || ($record['status'] ?? '') !== 'active'
             || !is_string($slug) || !cms_module_slug_valid($slug)) continue;
@@ -108,10 +109,12 @@ function cms_modules_public_boot(): void
                 throw new RuntimeException('فایل نقطه ورود عمومی ماژول امن یا قابل‌خواندن نیست.');
             }
             require_once $entry;
+            $loaded = true;
         } catch (Throwable $exception) {
             error_log('CMS public module entry failed (' . $slug . '): ' . get_class($exception));
         }
     }
+    return $loaded;
 }
 
 /** @return array<string,array{version:string,status:string,installed_at:string,updated_at:string}> */
