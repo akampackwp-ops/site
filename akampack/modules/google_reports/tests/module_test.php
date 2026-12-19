@@ -30,10 +30,12 @@ try {
 
     $futureJalali='1406/01/01';
     $schedule=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
-    $assert($schedule['interval_days']===14,'analysis interval saved');
+    $assert($schedule['interval_days']===14,'automatic collection interval saved');
+    $assert($schedule['report_days']===60,'report period is independent and defaults to 60 days');
     $assert(!array_key_exists('timezone',$schedule),'schedule timezone is fixed by module policy');
     $assert(google_reports_next_due($schedule)===false,'scheduled report waits until start date');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'0','start_date'=>$futureJalali]),'zero-day interval rejected');
+    $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','report_days'=>'0','start_date'=>$futureJalali]),'zero-day report period rejected');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','start_date'=>'1406/99/99']),'invalid Jalali date rejected');
 
     google_reports_config_save(['repository'=>'owner/repository','branch'=>'main']);
