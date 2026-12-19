@@ -25,6 +25,15 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId): a
     if (!is_array($content) || ($content['status'] ?? '') !== 'published') {
         return ['queued' => false, 'reason' => 'not-published'];
     }
+    $targetLocales = [];
+    try {
+        $targetLocales = $pdo->query(
+            'SELECT locale FROM mod_multilingual_languages
+             WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
+        )->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable $languageLookupError) {
+        $targetLocales = [];
+    }
     $fingerprintInput = [
         'content_id' => (string) $content['public_id'],
         'content_type' => (string) $content['content_type'],
@@ -34,6 +43,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId): a
         'seo_title' => trim((string) ($content['seo_title'] ?? '')),
         'seo_description' => trim((string) ($content['seo_description'] ?? '')),
         'seo_keyword' => trim((string) ($content['seo_keyword'] ?? '')),
+        'target_locales' => array_values(array_map('strval', $targetLocales)),
     ];
     $fingerprint = hash('sha256', json_encode($fingerprintInput, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     cms_order_chatgpt_storage_bootstrap();
