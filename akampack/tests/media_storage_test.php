@@ -180,13 +180,13 @@ $assert(!str_contains($audit, 'media_visibility_updated'), 'obsolete media visib
 $assert(str_contains($dropMigration, 'DROP COLUMN visibility'), 'database migration removes the obsolete visibility column');
 
 
-$assert(str_contains($storage, "$import = $media . DIRECTORY_SEPARATOR . 'import'") && str_contains($storage, "'import' => $import"), 'private media storage creates a dedicated import directory');
+$assert(str_contains($storage, "\$import = \$media . DIRECTORY_SEPARATOR . 'import'") && str_contains($storage, "'import' => $import"), 'private media storage creates a dedicated import directory');
 $assert(str_contains($repository, 'function cms_media_repository_import_directory') && str_contains($repository, '$limit > 20'), 'directory import is bounded to batches of at most twenty');
 $assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp']") && str_contains($repository, "['image/jpeg', 'image/png', 'image/webp']"), 'directory import accepts only JPEG PNG and WebP images');
-$assert(str_contains($repository, "hash_file('sha256', $source)") && str_contains($repository, "'stored_name' => $hash"), 'directory import uses a deterministic SHA-256 storage name for idempotency');
-$assert(str_contains($repository, "cms_authorization_lock_permission($pdo, $actorId, 'media.manage')") && str_contains($repository, '$pdo->beginTransaction()'), 'directory import rechecks media permission inside a database transaction');
+$assert(str_contains($repository, "hash_file('sha256', \$source)") && str_contains($repository, "'stored_name' => $hash"), 'directory import uses a deterministic SHA-256 storage name for idempotency');
+$assert(str_contains($repository, "cms_authorization_lock_permission(\$pdo, \$actorId, 'media.manage')") && str_contains($repository, '$pdo->beginTransaction()'), 'directory import rechecks media permission inside a database transaction');
 $assert(str_contains($repository, '@copy($source, $staging)') && !str_contains($repository, 'unlink($source)') && !str_contains($repository, 'rename($source'), 'directory import copies source files and never removes or moves them');
-$assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_directory($pdo"), 'authenticated media page exposes the private folder scanner');
+$assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_directory(\$pdo"), 'authenticated media page exposes the private folder scanner');
 $assert(str_contains($page, 'media/import') && str_contains($page, 'اسکن پوشه تصاویر'), 'media page explains the private import folder and provides a scan action');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
 
