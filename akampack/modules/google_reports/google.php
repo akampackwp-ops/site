@@ -316,7 +316,7 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
             $pageUrls[]=(preg_match('#\\Ahttps?://#i',$path)===1)?$path:rtrim($baseUrl,'/').'/'.ltrim($path,'/');
         }
         $headings=[];
-        try{google_reports_fetch_page_titles($pageUrls,$site,$headings);}catch(Throwable $headingError){$headings=[];error_log('Google Reports GA4 heading enrichment failed: '.get_class($headingError));}
+        try{google_reports_fetch_page_titles($pageUrls,$site,$headings,20);}catch(Throwable $headingError){$headings=[];error_log('Google Reports GA4 heading enrichment failed: '.get_class($headingError));}
         if($headings) {
             $out['landing_pages']['dimensionHeaders'][]=['name'=>'pageHeading'];
             foreach($out['landing_pages']['rows'] as &$landingRow) {
@@ -462,7 +462,7 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
     return $results;
 }
 
-function google_reports_fetch_page_titles(array $urls,string $site,?array &$headings=null): array {
+function google_reports_fetch_page_titles(array $urls,string $site,?array &$headings=null,int $limit=10): array {
     if($headings===null)$headings=[];
     if(!function_exists('curl_init')||!function_exists('curl_multi_init'))return [];
     $domainProperty=str_starts_with($site,'sc-domain:');
@@ -480,7 +480,7 @@ function google_reports_fetch_page_titles(array $urls,string $site,?array &$head
     $multi=curl_multi_init();
     if($multi===false)return [];
     $buffers=[];$handles=[];
-    foreach(array_slice(array_values(array_unique($urls)),0,10) as $url) {
+    foreach(array_slice(array_values(array_unique($urls)),0,max(1,min(20,$limit))) as $url) {
         if(!is_string($url)||strlen($url)>2048||filter_var($url,FILTER_VALIDATE_URL)===false)continue;
         $parts=parse_url($url);
         if(!is_array($parts)||!is_string($parts['host']??null)||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment']))continue;
