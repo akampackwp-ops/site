@@ -216,7 +216,8 @@ $ga4Labels=[
 ];
 $formatReportNumber=static function($value,int $precision=0):string{
     if(!is_numeric($value))return '—';
-    return number_format((float)$value,$precision,'.',',');
+    $formatted=number_format((float)$value,$precision,'.',',');
+    return strtr($formatted,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
 };
 $ga4Rows=static function(string $key)use($ga4Report):array{
     $report=is_array($ga4Report[$key]??null)?$ga4Report[$key]:[];
@@ -468,7 +469,5 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <section class="gr-card gr-history" id="gr-archive"><div class="gr-card-title"><div><span class="gr-step">06</span><h2>آرشیو گزارش‌ها و تحلیل‌ها</h2></div><span class="gr-count"><?=count($history)?> مورد</span></div>
 <?php if(!$history):?><p class="gr-empty">هنوز تحلیلی دریافت نشده است.</p><?php else:foreach($history as $item):?><article class="gr-history-item"><div><strong><?=cms_escape((string)($item['site']['url']??$item['site']['gsc_property']??'گزارش گوگل'))?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($item['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($item['period']['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($item['received_at']??null))?></small></div><details><summary>مشاهده تحلیل</summary><div class="gr-analysis"><?=nl2br(cms_escape(is_string($item['analysis']['overview']??null)?$item['analysis']['overview']:(is_string($item['analysis']['summary']??null)?$item['analysis']['summary']:json_encode($item['analysis'],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT))))?></div><?php if(is_array($item['analysis']['findings']??null)&&$item['analysis']['findings']):?><div class="gr-findings"><strong>یافته‌ها</strong><ul><?php foreach($item['analysis']['findings'] as $finding):if(!is_array($finding))continue;?><li><strong><?=cms_escape((string)($finding['title']??'یافته'))?></strong> — <?=cms_escape((string)($finding['interpretation']??''))?><?php if(isset($finding['value'])):?> <small>(<?=cms_escape((string)$finding['value'])?>)</small><?php endif;?></li><?php endforeach;?></ul></div><?php endif;?><?php $savedActions=is_array($item['actions']??null)?$item['actions']:(is_array($item['analysis']['actions']??null)?$item['analysis']['actions']:[]);if($savedActions):?><div class="gr-findings"><strong>اقدام‌های پیشنهادی</strong><ul><?php foreach($savedActions as $action):?><li><?=cms_escape(is_string($action)?$action:(string)($action['title']??$action['action']??''))?></li><?php endforeach;?></ul></div><?php endif;?></details></article><?php endforeach;endif;?>
 </section>
-</section>
-
 </section>
 </main></body></html>
