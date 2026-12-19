@@ -183,7 +183,11 @@ function content_studio_worker_process(int $limit=10):array {
                     $result['error']=(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,1000,'UTF-8'):substr($sendError->getMessage(),0,1000));
                     $result['status']='needs_review';$result['completed_at']=gmdate(DATE_ATOM);$result['review_required_at']=$result['completed_at'];
                     $item['status']='needs_review';
-                    $item['last_error']='اجرای صف اجتماعی با خطای پیش‌بینی‌نشده متوقف شد؛ برای جلوگیری از ارسال تکراری، نتیجه باید دستی بررسی شود.';
+                    $knownResults=is_array($result['channels']??null)?$result['channels']:[];
+                    $knownPrior=is_array($priorResults??null)?$priorResults:[];
+                    $item['results']=array_merge($knownPrior,$knownResults);
+                    if(is_array($allChannels??null)&&$allChannels!==[])$item['all_channels']=$allChannels;
+                    $item['last_error']='اجرای صف اجتماعی با خطای پیش‌بینی‌نشده متوقف شد؛ نتیجه‌های کانال‌های پردازش‌شده حفظ شده‌اند و ادامه کار نیازمند بررسی دستی است.';
                     $item['review_required_at']=$result['completed_at'];$item['completed_at']=$result['completed_at'];
                 }
                 content_studio_worker_update_article((string)($item['article_file']??''),'social_publish',$result);
