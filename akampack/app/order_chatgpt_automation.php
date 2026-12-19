@@ -56,6 +56,15 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId): a
     }
     $path = $directory . DIRECTORY_SEPARATOR . $contentId . '-' . $fingerprint . '.json';
     if (is_file($path) && !is_link($path)) {
+        $existingEvent = cms_order_chatgpt_json_read($path);
+        if (($existingEvent['status'] ?? '') === 'failed') {
+            $existingEvent['status'] = 'pending';
+            $existingEvent['attempts'] = 0;
+            unset($existingEvent['last_error']);
+            $existingEvent['updated_at'] = gmdate(DATE_ATOM);
+            cms_order_chatgpt_json_write($path, $existingEvent);
+            return ['queued' => true, 'duplicate' => false, 'retried' => true, 'fingerprint' => $fingerprint];
+        }
         return ['queued' => true, 'duplicate' => true, 'fingerprint' => $fingerprint];
     }
     cms_order_chatgpt_json_write($path, [
