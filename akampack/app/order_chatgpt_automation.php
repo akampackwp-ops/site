@@ -35,6 +35,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId): a
         $targetLocales = [];
     }
     $fingerprintInput = [
+        'automation_version' => 2,
         'content_id' => (string) $content['public_id'],
         'content_type' => (string) $content['content_type'],
         'title' => (string) $content['title'],
