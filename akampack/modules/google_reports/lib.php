@@ -206,7 +206,7 @@ function google_reports_config_save(array $input): array {
     $redirectUri = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
     $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
     $propertyType = trim((string)(array_key_exists('gsc_property_type',$input)?$input['gsc_property_type']:($old['gsc_property_type']??'url-prefix')));
-    $siteConfigurationChanged = $siteUrl !== trim((string)($old['site_url']??'')) || $propertyType !== (string)($old['gsc_property_type']??'url-prefix');
+    $siteConfigurationChanged = false;
     $googleEmail = trim((string)(array_key_exists('google_email',$input)?$input['google_email']:($old['google_email']??'')));
     $secret = trim((string)($input['oauth_client_secret']??''));
 
@@ -226,6 +226,7 @@ function google_reports_config_save(array $input): array {
     }
     if(!in_array($propertyType,['domain','url-prefix'],true)) throw new InvalidArgumentException('نوع مالکیت Search Console معتبر نیست.');
     if($siteUrl!==''&&$propertyType==='url-prefix'&&!str_ends_with($siteUrl,'/')) $siteUrl.='/';
+    $siteConfigurationChanged = $siteUrl !== trim((string)($old['site_url']??'')) || $propertyType !== (string)($old['gsc_property_type']??'url-prefix');
     if($googleEmail!==''&&!filter_var($googleEmail,FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('ایمیل حساب گوگل معتبر نیست.');
     if ($repo!=='' && (!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo) || array_intersect(explode('/',$repo),['.','..']))) {
         throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
