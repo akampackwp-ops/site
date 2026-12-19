@@ -29,7 +29,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        if ($action === 'save_execution_mode') {
+        if ($action === 'retry_failed_orders') {
+            $retry = cms_order_chatgpt_retry_failed_sends(200);
+            $sentCount = count($retry['published']);
+            $failedCount = count($retry['failed']);
+            $remainingCount = max(0, count($retry['eligible']) - $sentCount);
+            $notice = $sentCount . ' سفارش ناموفق با موفقیت دوباره ارسال شد.'
+                . ($remainingCount > 0 ? ' ' . $remainingCount . ' سفارش هنوز ناموفق است؛ می‌توانید دوباره تلاش کنید.' : '');
+            if ($remainingCount > 0 && $sentCount === 0) $notice = $remainingCount . ' سفارش همچنان ناموفق است؛ جزئیات خطا را در هر سفارش ببینید.';
+            cms_security_audit_log('github_failed_orders_retried', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'save_execution_mode') {
             $mode = is_string($_POST['execution_mode'] ?? null) ? $_POST['execution_mode'] : 'manual';
             if (!in_array($mode, ['manual', 'openai'], true)) throw new InvalidArgumentException('روش اجرای سفارش معتبر نیست.');
             if ($mode === 'openai') {
@@ -131,6 +140,9 @@ foreach ($orders as $order) {
         $moduleCounts[$module]['pending']++;
     }
 }
+$retryableFailedCount = count(array_filter($orders, static fn(array $order): bool =>
+    ($order['status'] ?? '') === 'send_failed' && !empty($order['local_outbox'])
+));
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
@@ -161,6 +173,11 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-card-wide{width:100%}
 .github-order-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .github-order-heading h2{margin:0}
+.github-retry-form{margin:0}
+.github-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 13px;border:1px solid #f0c9a8;border-radius:8px;background:#fff7ef;color:#a64d0b;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.github-retry-button:hover:not(:disabled){background:#ffeddb;border-color:#e9b27f}
+.github-retry-button:disabled{border-color:#e4e9e9;background:#f3f6f6;color:#9aa6a8;cursor:not-allowed;opacity:1}
+
 .github-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .github-fields label{display:grid;gap:7px}
 .github-fields .field-wide{grid-column:1/-1}
@@ -217,7 +234,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span></div></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
