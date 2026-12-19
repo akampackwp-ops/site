@@ -1,7 +1,7 @@
 {
   "slug": "google_reports",
   "name": "گزارش و تحلیل گوگل",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "api": 1,
   "entry": "module.php",
   "routes": [],
