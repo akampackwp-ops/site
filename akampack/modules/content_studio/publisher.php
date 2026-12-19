@@ -134,9 +134,9 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
     }
     try{
         $created=@fstat($tempHandle);$createdPath=@lstat($temp);
-        if(!is_array($created)||!is_array($createdPath)||(($created['mode']??0)&0170000)!==0100000||($created['dev']??null)!==($createdPath['dev']??null)||($created['ino']??null)!==($createdPath['ino']??null)||!@chmod($temp,0600))throw new RuntimeException('هویت فایل موقت تصویر قابل تأیید نیست.');
+        if(!is_array($created)||!is_array($createdPath)||(($created['mode']??0)&0170000)!==0100000||($created['dev']??null)!==($createdPath['dev']??null)||($created['ino']??null)!==($createdPath['ino']??null)||(PHP_OS_FAMILY!=='Windows'&&!@chmod($temp,0600)))throw new RuntimeException('هویت فایل موقت تصویر قابل تأیید نیست.');
         clearstatcache(true,$temp);$secured=@fstat($tempHandle);$securedPath=@lstat($temp);
-        if(!is_array($secured)||!is_array($securedPath)||($secured['dev']??null)!==($created['dev']??null)||($secured['ino']??null)!==($created['ino']??null)||($securedPath['dev']??null)!==($created['dev']??null)||($securedPath['ino']??null)!==($created['ino']??null)||(($secured['mode']??0)&0777)!==0600||(($securedPath['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز فایل موقت تصویر قابل تأیید نیست.');
+        if(!is_array($secured)||!is_array($securedPath)||($secured['dev']??null)!==($created['dev']??null)||($secured['ino']??null)!==($created['ino']??null)||($securedPath['dev']??null)!==($created['dev']??null)||($securedPath['ino']??null)!==($created['ino']??null)||(PHP_OS_FAMILY!=='Windows'&&((PHP_OS_FAMILY!=='Windows'&&((($secured['mode']??0)&0777)!==0600||(($securedPath['mode']??0)&0777)!==0600)))))throw new RuntimeException('مجوز فایل موقت تصویر قابل تأیید نیست.');
         $beforeWrite=@lstat($temp);
         if(!is_array($beforeWrite)||($beforeWrite['dev']??null)!==($created['dev']??null)||($beforeWrite['ino']??null)!==($created['ino']??null))throw new RuntimeException('فایل موقت تصویر پیش از ذخیره جایگزین شده است.');
         $bufferLevel=ob_get_level();
@@ -156,7 +156,7 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
         throw$error;
     }
     $after=@fstat($tempHandle);$afterPath=@lstat($temp);$size=is_array($after)?($after['size']??false):false;
-    $valid=($encoded??false)&&is_array($after)&&is_array($afterPath)&&($after['dev']??null)===($created['dev']??null)&&($after['ino']??null)===($created['ino']??null)&&($afterPath['dev']??null)===($created['dev']??null)&&($afterPath['ino']??null)===($created['ino']??null)&&(($after['mode']??0)&0777)===0600&&(($afterPath['mode']??0)&0777)===0600&&is_int($size)&&$size>=1000&&$size<=4194304;
+    $valid=($encoded??false)&&is_array($after)&&is_array($afterPath)&&($after['dev']??null)===($created['dev']??null)&&($after['ino']??null)===($created['ino']??null)&&($afterPath['dev']??null)===($created['dev']??null)&&($afterPath['ino']??null)===($created['ino']??null)&&(PHP_OS_FAMILY==='Windows'||((($after['mode']??0)&0777)===0600&&(($afterPath['mode']??0)&0777)===0600))&&is_int($size)&&$size>=1000&&$size<=4194304;
     fclose($tempHandle);
     if(!$valid){$current=@lstat($temp);if(is_array($current)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);throw new RuntimeException('تصویر نهایی اینستاگرام معتبر یا امن نیست.');}
     return$temp;
@@ -215,14 +215,14 @@ function content_studio_social_prepare_upload_image(string $imagePath):array {
     }
     try{
         $opened=@fstat($handle);$openedPath=@lstat($temp);
-        if(!is_array($opened)||!is_array($openedPath)||($opened['dev']??null)!==($created['dev']??null)||($opened['ino']??null)!==($created['ino']??null)||($openedPath['dev']??null)!==($created['dev']??null)||($openedPath['ino']??null)!==($created['ino']??null)||!@chmod($temp,0600))throw new RuntimeException('هویت فایل موقت تصویر شبکه اجتماعی قابل تأیید نیست.');
+        if(!is_array($opened)||!is_array($openedPath)||($opened['dev']??null)!==($created['dev']??null)||($opened['ino']??null)!==($created['ino']??null)||($openedPath['dev']??null)!==($created['dev']??null)||($openedPath['ino']??null)!==($created['ino']??null)||(PHP_OS_FAMILY!=='Windows'&&!@chmod($temp,0600)))throw new RuntimeException('هویت فایل موقت تصویر شبکه اجتماعی قابل تأیید نیست.');
         clearstatcache(true,$temp);$secured=@fstat($handle);$securedPath=@lstat($temp);
         if(!is_array($secured)||!is_array($securedPath)||($secured['dev']??null)!==($created['dev']??null)||($secured['ino']??null)!==($created['ino']??null)||($securedPath['dev']??null)!==($created['dev']??null)||($securedPath['ino']??null)!==($created['ino']??null)||(($secured['mode']??0)&0777)!==0600||(($securedPath['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز فایل موقت تصویر شبکه اجتماعی قابل تأیید نیست.');
         $written=0;$length=strlen($bytes);
         while($written<$length){$count=@fwrite($handle,substr($bytes,$written));if(!is_int($count)||$count<1)throw new RuntimeException('نوشتن تصویر موقت شبکه اجتماعی کامل نشد.');$written+=$count;}
         if(!@fflush($handle))throw new RuntimeException('ثبت تصویر موقت شبکه اجتماعی ناموفق بود.');
         $final=@fstat($handle);$finalPath=@lstat($temp);
-        if(!is_array($final)||!is_array($finalPath)||($final['dev']??null)!==($created['dev']??null)||($final['ino']??null)!==($created['ino']??null)||($finalPath['dev']??null)!==($created['dev']??null)||($finalPath['ino']??null)!==($created['ino']??null)||($final['size']??null)!==$length||(($final['mode']??0)&0777)!==0600||(($finalPath['mode']??0)&0777)!==0600)throw new RuntimeException('فایل موقت تصویر شبکه اجتماعی پس از نوشتن معتبر نیست.');
+        if(!is_array($final)||!is_array($finalPath)||($final['dev']??null)!==($created['dev']??null)||($final['ino']??null)!==($created['ino']??null)||($finalPath['dev']??null)!==($created['dev']??null)||($finalPath['ino']??null)!==($created['ino']??null)||($final['size']??null)!==$length||(PHP_OS_FAMILY!=='Windows'&&((($final['mode']??0)&0777)!==0600||(($finalPath['mode']??0)&0777)!==0600)))throw new RuntimeException('فایل موقت تصویر شبکه اجتماعی پس از نوشتن معتبر نیست.');
     }catch(Throwable $error){
         fclose($handle);$current=@lstat($temp);
         if(is_array($current)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);
