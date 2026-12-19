@@ -197,7 +197,7 @@ if($archiveReportSelected){
     $latestSnapshot=$snapshotArchive[0]??null;
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
-$postedAction=is_string($_POST['action']??null)?(string)$_POST['action']:'';
+$postedAction=is_string($_POST['action']??$_POST['operation']??null)?(string)($_POST['action']??$_POST['operation']):'';
 $activeTab=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','receive_analysis'],true)?'archive':(in_array($postedAction,['save_settings','connect_google','disconnect_google','save_schedule','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':(($_SERVER['REQUEST_METHOD']??'')==='POST'?'reports':(in_array((string)($_GET['tab']??'archive'),['archive','reports','settings'],true)?(string)($_GET['tab']??'archive'):'archive')));
 if(in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','receive_analysis'],true)&&$latestSnapshot!==null){$archiveReportSelected=true;$archiveRequested=(string)($latestSnapshot['snapshot_id']??'');}
 
