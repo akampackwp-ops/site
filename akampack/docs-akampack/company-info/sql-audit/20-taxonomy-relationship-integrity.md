@@ -4,12 +4,11 @@
 
 ## موجودی
 
-33 term، 33 term_taxonomy و 103 term_relationships ثبت شده است. ده taxonomy متمایز در snapshot وجود دارد. اتصال واقعی رابطه‌ها با شناسه term_taxonomy و سپس post type/status بازشماری شد.
+شمارش کلی term و relationship در [14-sql-count-reconciliation.md](14-sql-count-reconciliation.md) ثبت شده است. این پرونده فقط صحت اتصال‌ها و موارد orphan را تحلیل می‌کند؛ ده taxonomy متمایز در snapshot شناسایی شد.
 
 ## یافته‌های یکپارچگی
 
-- 100 رابطه از 103 رابطه به object موجود در posts متصل‌اند.
-- سه رابطه orphan به رنگ‌های taxonomy از نوع `pa_color` مربوط‌اند؛ object متناظر در جدول posts پیدا نشد.
+- از مجموعه رابطه‌های ثبت‌شده، 100 رابطه به object موجود در posts متصل‌اند و سه رابطه orphan به رنگ‌های taxonomy از نوع `pa_color` هستند؛ object متناظر در جدول posts پیدا نشد.
 - رابطه‌های taxonomyهای محصول عمدتاً به 30 محصولی متصل‌اند که وضعیت همه آن‌ها trash است.
 - نه رابطه category به نه post در trash متصل‌اند.
 - رابطه‌های منو به 14 آیتم منوی منتشرشده و یک دسته دیگر از منو به پنج آیتم منتشرشده متصل است.
