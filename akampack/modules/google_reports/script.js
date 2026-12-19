@@ -59,6 +59,18 @@ document.addEventListener('DOMContentLoaded',()=>{
     },true);
   }
 
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('.gr-expand-rows');
+    if(!button)return;
+    const wrap=button.closest('.gr-expandable-table');
+    if(!wrap)return;
+    const open=button.getAttribute('aria-expanded')==='true';
+    wrap.querySelectorAll('[data-expand-row]').forEach(row=>{row.hidden=open;});
+    button.setAttribute('aria-expanded',open?'false':'true');
+    button.textContent=open?'+':'−';
+    button.title=open?'نمایش ردیف‌های بیشتر':'بستن ردیف‌های اضافی';
+  });
+
   document.querySelectorAll('.google-reports form').forEach(form=>{
     form.addEventListener('submit',()=>{
       // OAuth must perform a normal top-level POST followed by Google's redirect.
