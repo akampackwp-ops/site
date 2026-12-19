@@ -156,6 +156,25 @@ if (!mkdir($tempRoot, 0700)) {
 $file = '';
 try {
     $directory = cms_multilingual_ensure_directory($tempRoot, ['translations', 'en', 'article']);
+    $journalPath = $tempRoot . DIRECTORY_SEPARATOR . 'publish-journal.json';
+    $journalSample = [
+        'version' => 1,
+        'source_id' => 'article-001',
+        'locale' => 'en',
+        'entry_id' => 7,
+        'output_relative' => 'published/en/article/example/index.html',
+        'stage_name' => 'index-stage-0123456789abcdef.html',
+        'backup_name' => 'index.html.backup.0123456789abcdef',
+        'had_old' => true,
+        'old_hash' => hash('sha256', 'old'),
+        'new_hash' => hash('sha256', 'new'),
+    ];
+    cms_multilingual_write_publish_journal($journalPath, $journalSample);
+    $journalRead = json_decode((string) file_get_contents($journalPath), true);
+    if ($journalRead !== $journalSample) {
+        throw new RuntimeException('Publication journal must round-trip without changing its recovery identity.');
+    }
+    unlink($journalPath);
     $file = cms_multilingual_write_html($directory, 'sample-123456789abc.html', '<article>Translated body</article>');
     $sitemap = cms_multilingual_write_html($directory, 'sitemap.xml', '<?xml version="1.0"?><urlset/>');
     $localeMap = cms_multilingual_write_html($directory, 'locale-map.html', '{"de":"de-DE"}');
@@ -268,7 +287,19 @@ $publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'fun
 $publishFunctionSource = $publishFunctionOffset !== false ? substr($serviceSource, $publishFunctionOffset) : '';
 $redirectCleanupOffset = strpos($publishFunctionSource, 'cms_multilingual_clear_slug_redirect($publicRoot');
 $publishCommitOffset = strpos($publishFunctionSource, '$pdo->commit();');
+$publishUnlockedOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry_unlocked(') : false;
+$journalSetupOffset = is_string($serviceSource) ? strpos($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);') : false;
+$backupHashOffset = is_string($serviceSource) ? strpos($serviceSource, '$backupHash = hash_file') : false;
+$journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
 if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
+if ($publishUnlockedOffset === false || $journalSetupOffset === false || $backupHashOffset === false
+    || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
+    || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
+    || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale)')
+    || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
+    || !str_contains($serviceSource, "cms_multilingual_write_html($outputDirectory, 'index.html', $stageHtml)")) {
+    throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
+}
     || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
     || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
     || !str_contains($serviceSource, "'categories' => \$sourceCategories")
