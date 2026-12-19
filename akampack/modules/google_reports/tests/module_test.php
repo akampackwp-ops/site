@@ -16,9 +16,11 @@ try {
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
     $assert($firstRoot===google_reports_base_root(),'all site data uses one shared private module root');
-    $assert(google_reports_remote_order_directory()==='.kaveh/orders/google_reports','orders use one site-wide GitHub folder');
-    $assert(google_reports_remote_delivery_directory()==='.kaveh/deliveries/google_reports','deliveries use one site-wide GitHub folder');
+    $assert(google_reports_remote_order_directory()==='akampack/order-chatgpt/google_reports/orders','orders use the shared ChatGPT workspace');
+    $assert(google_reports_remote_delivery_directory()==='akampack/order-chatgpt/google_reports/deliveries','deliveries use the shared ChatGPT workspace');
     $assert(!is_dir($firstRoot.'/users'),'module does not create per-user storage directories');
+    cms_order_chatgpt_storage_bootstrap();
+    $assert(is_dir(cms_order_chatgpt_private_root().'/orders')&&is_dir(cms_order_chatgpt_private_root().'/deliveries'),'central ChatGPT orders and deliveries use private local storage');
     $oauthState=bin2hex(random_bytes(32));
     $oauthVerifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
     google_reports_oauth_transaction_store($oauthState,$oauthVerifier);
@@ -65,10 +67,11 @@ try {
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','report_days'=>'0','start_date'=>$futureJalali]),'zero-day report period rejected');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','start_date'=>'1406/99/99']),'invalid Jalali date rejected');
 
-    google_reports_config_save(['repository'=>'owner/repository','branch'=>'main']);
-    $assert((google_reports_config()['repository']??'')==='owner/repository','site-wide repository setting saved');
+    $githubConfig=cms_github_config_read();$githubConfig['repository']='owner/repository';$githubConfig['branch']='main';cms_github_config_write($githubConfig);
+    $assert((cms_github_repository_settings()['repository']??'')==='owner/repository','central repository setting is shared by modules');
+    $assert(!array_key_exists('repository',google_reports_config())&&!array_key_exists('branch',google_reports_config()),'Google Reports does not retain module-specific GitHub destination settings');
     $storedConfig=google_reports_json_read(google_reports_config_path());
-    $assert(!isset($storedConfig['github_token']),'module does not store a GitHub access token');
+    $assert(!isset($storedConfig['github_token'])&&!isset($storedConfig['repository'])&&!isset($storedConfig['branch']),'module does not store GitHub credentials or destination settings');
     $storedConfig['ga4_properties']=[['id'=>'123456789','display_name'=>'Test property']];
     $storedConfig['selected_ga4_property']='123456789';
     google_reports_json_write(google_reports_config_path(),$storedConfig);
@@ -77,7 +80,8 @@ try {
     $assert(!empty($preservedConfig['ga4_properties'])&&($preservedConfig['selected_ga4_property']??'')==='123456789','saving unrelated settings preserves discovered GA4 properties');
     
 
-    $throws(static fn()=>google_reports_github_request('GET','.kaveh/orders/google_reports/../escape.json'),'GitHub path traversal rejected before network request');
+    $throws(static fn()=>google_reports_github_request('GET','akampack/order-chatgpt/google_reports/orders/../escape.json'),'ChatGPT workspace path traversal rejected before network request');
+    $throws(static fn()=>cms_order_chatgpt_remote_directory('../bad','orders'),'invalid module names are rejected by the shared order service');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
 
