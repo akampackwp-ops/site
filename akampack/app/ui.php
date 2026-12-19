@@ -8,7 +8,7 @@ function cms_ui_icon(string $name): string
         'layout-dashboard', 'files', 'newspaper', 'image', 'list',
         'users', 'shield-check', 'settings', 'log-out', 'plus',
         'pencil', 'archive', 'search', 'eye', 'menu', 'x', 'trash',
-        'rotate-ccw', 'blocks',
+        'rotate-ccw', 'blocks', 'github',
     ];
 
     if (!in_array($name, $allowed, true)) {
