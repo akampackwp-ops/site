@@ -1750,6 +1750,39 @@ function cms_multilingual_publish_journal_directory(): string
     return cms_multilingual_ensure_directory($root, ['multilingual', 'publish-journal']);
 }
 
+/** Copy and flush the previous public artifact before the journal makes it recoverable. */
+function cms_multilingual_copy_publish_backup(string $source, string $destination): void
+{
+    if (is_link($source) || !is_file($source) || is_link($destination) || file_exists($destination)) {
+        throw new RuntimeException('مسیر نسخه پشتیبان انتشار معتبر نیست.');
+    }
+    $input = @fopen($source, 'rb');
+    if ($input === false) throw new RuntimeException('فایل خروجی قبلی برای پشتیبان‌گیری باز نشد.');
+    $output = @fopen($destination, 'x+b');
+    if ($output === false) {
+        fclose($input);
+        throw new RuntimeException('فایل نسخه پشتیبان انتشار ساخته نشد.');
+    }
+    try {
+        $copied = stream_copy_to_stream($input, $output);
+        if (!is_int($copied) || !fflush($output)
+            || (function_exists('fsync') && !fsync($output))) {
+            throw new RuntimeException('ثبت پایدار نسخه پشتیبان انتشار ناموفق بود.');
+        }
+    } catch (Throwable $exception) {
+        fclose($input);
+        fclose($output);
+        @unlink($destination);
+        throw $exception;
+    }
+    fclose($input);
+    fclose($output);
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($destination, 0600)) {
+        @unlink($destination);
+        throw new RuntimeException('مجوز نسخه پشتیبان انتشار امن نشد.');
+    }
+}
+
 /** Atomically persist one publication journal before changing a public file. */
 function cms_multilingual_write_publish_journal(string $path, array $journal): void
 {
@@ -2008,11 +2041,12 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     $backupName = 'index.html.backup.' . bin2hex(random_bytes(8));
     if ($hadOldOutput) {
         $backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;
-        if (!@copy($output, $backupPath)) {
+        try {
+            cms_multilingual_copy_publish_backup($output, $backupPath);
+        } catch (Throwable $exception) {
             @unlink($stagePath);
-            throw new RuntimeException('نسخه پشتیبان خروجی قبلی ساخته نشد.');
+            throw $exception;
         }
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($backupPath, 0600);
         $backupHash = hash_file('sha256', $backupPath);
         if (!is_string($backupHash) || !hash_equals((string) $oldOutputHash, $backupHash)) {
             @unlink($stagePath);
