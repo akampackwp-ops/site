@@ -19,7 +19,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { header('Allow: POST'); http
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
 $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? ''); $host = preg_replace('/:\\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
 if ($origin !== '') { $originHost = parse_url($origin, PHP_URL_HOST); if (!is_string($originHost) || strcasecmp($originHost, $host) !== 0) { http_response_code(403); echo json_encode(['error' => 'درخواست نامعتبر است.']); exit; } }
-$raw = file_get_contents('php://input'); $data = is_string($raw) ? json_decode($raw, true) : null;
+$contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+if ($contentLength > 12000) { http_response_code(413); echo json_encode(['error' => 'حجم درخواست بیش از حد مجاز است.'], JSON_UNESCAPED_UNICODE); exit; }
+$raw = file_get_contents('php://input');
+if (is_string($raw) && strlen($raw) > 12000) { http_response_code(413); echo json_encode(['error' => 'حجم درخواست بیش از حد مجاز است.'], JSON_UNESCAPED_UNICODE); exit; }
+$data = is_string($raw) ? json_decode($raw, true) : null;
 if (!is_array($data)) { http_response_code(400); echo json_encode(['error' => 'درخواست معتبر نیست.']); exit; }
 try {
     $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP);
