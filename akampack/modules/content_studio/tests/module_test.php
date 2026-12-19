@@ -32,6 +32,7 @@ try{
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON')===false&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'@rename($p,$quarantine)'),'malformed queue files are quarantined without blocking other queue items');
+    $assert(is_string($libSource)&&str_contains($libSource,'stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1)')&&str_contains($libSource,'fstat($handle)'),'JSON reads are bounded and validate the opened regular file descriptor');
     $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)')&&str_contains($libSource,'مجوز فایل قرنطینه امن نشد')&&str_contains($libSource,'clearstatcache(true,$quarantine)')&&str_contains($libSource,'مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست'),'quarantine permission failures or unverifiable modes stop queue processing safely');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
@@ -136,6 +137,10 @@ try{
     if(!is_dir(dirname($path)))mkdir(dirname($path),0700,true);
     content_studio_json_write($path,$sample);
     $assert(content_studio_json_read($path)===$sample,'private JSON round trip');
+    $oversizedPath=content_studio_storage_root().'/tests/oversized.json';
+    file_put_contents($oversizedPath,str_repeat('x',CONTENT_STUDIO_MAX_JSON_BYTES+1));
+    $throws(static fn()=>content_studio_json_read($oversizedPath),'JSON reader rejects files larger than the configured limit');
+    @unlink($oversizedPath);
     $secret='module-secret-'.bin2hex(random_bytes(8));
     $box=content_studio_social_encrypt($secret);
     $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
