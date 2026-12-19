@@ -223,6 +223,8 @@ $orderSchema = json_decode((string) file_get_contents($root . '/modules/multilin
 $deliverySchema = json_decode((string) file_get_contents($root . '/modules/multilingual/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $assert(($orderSchema['properties']['bundle']['properties']['schema']['enum'] ?? null) === [1, 2], 'Multilingual order contract accepts compatible bundle schema versions');
 $assert(($deliverySchema['properties']['bundle']['properties']['schema']['enum'] ?? null) === [1, 2], 'Multilingual delivery contract accepts compatible bundle schema versions');
+$assert(in_array('metadata_sha256', $orderSchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual order schema requires the source metadata fingerprint');
+$assert(in_array('metadata_sha256', $deliverySchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual delivery schema requires the source metadata fingerprint');
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
 $assert(($multilingualManifest['version'] ?? '') === '1.18.3', 'Multilingual metadata-aware translation package contract is versioned');
 
