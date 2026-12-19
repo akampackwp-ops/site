@@ -6,7 +6,16 @@ require_once __DIR__ . '/social.php';
 function content_studio_social_safe_ip(string $ip): bool {
     $packed=@inet_pton($ip);
     if($packed===false)return false;
-    if(strlen($packed)===16&&substr($packed,0,12)===str_repeat("\0",10)."\xff\xff")return false;
+    if(strlen($packed)===16){
+        if(substr($packed,0,12)===str_repeat("\0",10)."\xff\xff")return false;
+        // Only ordinary global-unicast IPv6 is accepted. This excludes ULA,
+        // link-local, multicast, unspecified, and IPv4-compatible space.
+        if((ord($packed[0])&0xe0)!==0x20)return false;
+        $hex=bin2hex($packed);
+        // Reject documentation, 6to4, Teredo, and NAT64 translation prefixes:
+        // they can encode or route to non-public IPv4 destinations.
+        if(str_starts_with($hex,'20010db8')||str_starts_with($hex,'2002')||str_starts_with($hex,'20010000')||str_starts_with($hex,'0064ff9b0000000000000000')||str_starts_with($hex,'0064ff9b0001'))return false;
+    }
     $flags=(strlen($packed)===16?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
     return filter_var($ip,FILTER_VALIDATE_IP,$flags)!==false;
 }
