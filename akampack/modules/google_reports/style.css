@@ -295,3 +295,24 @@
 .gr-expandable-table [data-expand-row][hidden]{display:none!important}
 .gr-data-block a{color:#7054bd;text-decoration:none}
 .gr-data-block a:hover{text-decoration:underline}
+
+
+/* Exact report component rules copied from s/assets/css/app.css */
+@font-face{
+font-family:'Vazirmatn';
+src:url('../fonts/webfonts/Vazirmatn[wght].woff2') format('woff2');
+font-style:normal;
+font-weight:100 900;
+font-display:swap;
+}
+splay:swap;
+
+/* Exact dark report component rules copied from s/assets/css/app-dark.css */
+@font-face{
+font-family:'Vazirmatn';
+src:url('../fonts/webfonts/Vazirmatn[wght].woff2') format('woff2');
+font-style:normal;
+font-weight:100 900;
+font-display:swap;
+}
+splay:swap;
