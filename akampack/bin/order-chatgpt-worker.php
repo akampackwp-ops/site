@@ -43,23 +43,28 @@ function cms_order_chatgpt_worker_run(): string
         }
         $summary = [];
         foreach (array_keys($modules) as $module) {
-            $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
-            $adapter = $moduleDirectory . '/order-chatgpt.php';
-            if (is_link($moduleDirectory) || is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
-                $summary[$module] = 'invalid adapter path';
-                continue;
-            }
-            if (is_file($adapter)) {
-                require_once $adapter;
-                $handler = 'cms_order_chatgpt_import_' . $module;
-                if (function_exists($handler)) {
-                    $result = $handler();
-                    $summary[$module] = 'imported ' . count($result['imported'] ?? []) . ', ignored ' . count($result['ignored'] ?? []);
+            try {
+                $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
+                $adapter = $moduleDirectory . '/order-chatgpt.php';
+                if (is_link($moduleDirectory) || is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
+                    $summary[$module] = 'invalid adapter path';
                     continue;
                 }
+                if (is_file($adapter)) {
+                    require_once $adapter;
+                    $handler = 'cms_order_chatgpt_import_' . $module;
+                    if (function_exists($handler)) {
+                        $result = $handler();
+                        $summary[$module] = 'imported ' . count($result['imported'] ?? []) . ', ignored ' . count($result['ignored'] ?? []);
+                        continue;
+                    }
+                }
+                $result = cms_order_chatgpt_sync_module($module);
+                $summary[$module] = 'received ' . count($result['deliveries']) . ' delivery(s), updated ' . count($result['statuses']) . ' status(es)';
+            } catch (Throwable $moduleError) {
+                error_log('Kaveh ChatGPT module sync failed for ' . $module . ': ' . get_class($moduleError));
+                $summary[$module] = 'failed: ' . get_class($moduleError);
             }
-            $result = cms_order_chatgpt_sync_module($module);
-            $summary[$module] = 'received ' . count($result['deliveries']) . ' delivery(s), updated ' . count($result['statuses']) . ' status(es)';
         }
         return $summary === [] ? 'no local orders' : implode('; ', array_map(
             static fn(string $module, string $message): string => $module . ': ' . $message,
