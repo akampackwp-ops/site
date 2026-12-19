@@ -13,6 +13,26 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   };
   tabs.forEach(({button})=>button.addEventListener('click',()=>activateTab(button)));
+
+  // Keep the latest report visible below the collection controls while
+  // retaining the original copy in the archive panel.
+  const reportsPanel=document.getElementById('gr-reports-panel');
+  const archivePanel=document.getElementById('gr-archive-panel');
+  const progressCard=reportsPanel?.querySelector('.gr-progress-card');
+  if(reportsPanel&&archivePanel&&progressCard){
+    const detailNodes=archivePanel.querySelectorAll('.gr-report-period,.gr-report-section,.gr-analysis-pending,.gr-warning,.gr-snapshot');
+    if(detailNodes.length){
+      const inlineReport=document.createElement('div');
+      inlineReport.className='gr-latest-report-inline';
+      detailNodes.forEach(source=>{
+        const copy=source.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+        inlineReport.appendChild(copy);
+      });
+      progressCard.insertAdjacentElement('afterend',inlineReport);
+    }
+  }
   if(tabs.length){
     const requested=document.querySelector('.gr-tabs')?.dataset.activeTab||'archive';
     const initial=tabs.find(({button})=>button.id===('gr-tab-'+requested));
