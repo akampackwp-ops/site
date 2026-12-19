@@ -221,7 +221,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
             $match=content_studio_topic_match($sig,$old);
             if($match!==null){
                 $report=['article_number'=>$i+1,'title'=>$a['title'],'matched_title'=>(string)($old['title']??''),'matched_order_id'=>(string)($old['order_id']??''),'matched_file'=>(string)($old['article_file']??''),'match_type'=>$match['kind'],'similarity'=>$match['score'],'checked_at'=>gmdate(DATE_ATOM)];
-                $order['status']='duplicate_rejected';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
+                $order['status']='open';$order['revision_note']='خروجی قبلی به دلیل محتوای تکراری رد شد؛ گزارش duplicate_report را بررسی و موضوع را به‌طور معنادار تغییر بده.';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
                 content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate delivery '.$orderId,$orderEntry['sha']);
                 $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json';
                 try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate delivery '.$orderId,$de['sha']);}catch(Throwable $e){}
