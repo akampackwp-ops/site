@@ -31,9 +31,10 @@ function google_reports_storage_bootstrap(): void {
     $documentRootRaw=(string)($_SERVER['DOCUMENT_ROOT']??'');
     $documentRoot=$documentRootRaw!==''?realpath($documentRootRaw):false;
     if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
+    $moduleParent=$private.DIRECTORY_SEPARATOR.'modules';
     $base=google_reports_base_root();
     $root=google_reports_root();
-    foreach ([$base,$base.'/users', $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue', $root.'/oauth'] as $dir) {
+    foreach ([$moduleParent,$base,$base.'/users', $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue', $root.'/oauth'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
         if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
         $real=realpath($dir);
