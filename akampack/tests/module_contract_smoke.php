@@ -191,15 +191,32 @@ $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Go
 $assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
 $assert(str_contains($googleLib, "\$local['snapshot_id']"), 'Google Reports imports only analyses tied to a saved snapshot');
 $seoPage = (string) file_get_contents($root . '/admin/seo.php');
-$assert(str_contains($seoPage, "missing_keyword"), 'SEO overview displays the missing-keyword metric');
+$assert(!str_contains($seoPage, 'seo-import.php') && !str_contains($seoPage, 'seo-export.php'), 'SEO page has no manual package import or export controls');
+$assert(!str_contains($seoPage, 'seo-stats') && !str_contains($seoPage, 'seo-tools') && !str_contains($seoPage, 'seo-import'), 'SEO page has no obsolete manual actions or summary-stat panels');
+$assert(!str_contains($seoPage, 'ارسال سئو برای ChatGPT') && !str_contains($seoPage, 'پیگیری سفارش‌ها در گیت‌هاب'), 'SEO page does not duplicate central GitHub order actions');
 $seoImport = (string) file_get_contents($root . '/admin/seo-import.php');
-$assert(str_contains($seoImport, "cms_authorization_lock_permission"), 'SEO import rechecks authority inside its write transaction');
-$assert(str_contains($seoImport, "InvalidArgumentException ? 400 : 500"), 'SEO import distinguishes invalid packages from server errors');
 $seoExport = (string) file_get_contents($root . '/admin/seo-export.php');
-$assert(str_contains($seoExport, "http_response_code(500)"), 'SEO export reports server-side failures with HTTP 500');
-$seoService = (string) file_get_contents($root . '/modules/seo/package_service.php');
-$assert(str_contains($seoService, "\$current['slug'] !== \$item['slug']"), 'SEO import rejects packages with changed slugs');
-$assert(str_contains($seoService, "\$current['title'] !== \$item['title']"), 'SEO import rejects packages with changed titles');
-$assert(str_contains($seoService, "\$current['status'] !== \$item['status']"), 'SEO import rejects packages with changed publication status');
+$seoOrder = (string) file_get_contents($root . '/admin/seo-order.php');
+foreach ([$seoImport, $seoExport, $seoOrder] as $legacySeoEndpoint) {
+    $assert(str_contains($legacySeoEndpoint, "header('Location: ' . CMS_BASE_PATH . '/admin/seo.php'"), 'Legacy manual SEO endpoints safely redirect to the SEO overview');
+}
+$contentRepository = (string) file_get_contents($root . '/app/content_repository.php');
+$automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
+$seoOrders = (string) file_get_contents($root . '/modules/seo/order-chatgpt.php');
+$githubOrders = (string) file_get_contents($root . '/admin/github.php');
+$assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId)'), 'Publishing content automatically enqueues its SEO and translation workflow');
+$assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
+$assert(str_contains($seoOrders, 'cms_multilingual_create_auto_chatgpt_orders_for_content'), 'A successfully imported SEO delivery releases the automatic translation order');
+$assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
+$translationService = (string) file_get_contents($root . '/modules/multilingual/translation_service.php');
+$translationOrders = (string) file_get_contents($root . '/modules/multilingual/order-chatgpt.php');
+$multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
+$multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
+$assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
+$assert(str_contains($translationService, 'metadata_sha256'), 'Translation packages carry a source metadata fingerprint');
+$assert(str_contains($translationOrders, '$sourceMetaHash'), 'Automatic translation order identity includes the complete source metadata fingerprint');
+$assert(str_contains($translationOrders, 'metadata_sha256') && str_contains($translationOrders, 'Translate the SEO title'), 'Automatic translation instructions include SEO metadata and preserve its source fingerprint');
+$assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
+$assert(($multilingualManifest['version'] ?? '') === '1.18.2', 'Multilingual metadata-hash schema migration is versioned');
 
 echo "Module contract smoke checks passed: {$assertions} assertions.\n";
