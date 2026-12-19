@@ -34,6 +34,7 @@
 
 ## نقشه پرونده‌ها
 - [راهنمای بانک دانش](knowledge/README.md)
+- [نمایه موضوعی کامل](knowledge/INDEX.md)
 - [پرونده محصولات](knowledge/products/README.md)
 - [حقایق اصلی شرکت](knowledge/company-core/README.md)
 - [آرشیو صفحات فعلی](website-pages/README.md)

@@ -4,10 +4,11 @@
 
 ## برای شناخت شرکت و نوشتن مقاله
 1. [بانک دانش مرکزی شرکت](./company-info/COMPANY_KNOWLEDGE.md) — نقطه شروع و ترتیب اعتبار منابع.
-2. [راهنمای بانک دانش](./company-info/knowledge/README.md) — پیدا کردن پرونده‌های موضوعی.
-3. [پرونده محصولات](./company-info/knowledge/products/README.md) — اطلاعات و شواهد هر محصول.
-4. [استاندارد نگارش محتوای عمومی](./website-development/PUBLIC_WEBSITE_COPY_STANDARDS.md).
-5. [آرشیو صفحات فعلی سایت](./company-info/website-pages/README.md) — فقط برای شناخت محتوای منتشرشده، نه اثبات صحت فنی ادعاها.
+2. [راهنمای بانک دانش](./company-info/knowledge/README.md) — نقطه شروع.
+3. [نمایه موضوعی کامل](./company-info/knowledge/INDEX.md) — جست‌وجوی موضوعی میان پرونده‌ها.
+4. [پرونده محصولات](./company-info/knowledge/products/README.md) — اطلاعات و شواهد هر محصول.
+5. [استاندارد نگارش محتوای عمومی](./website-development/PUBLIC_WEBSITE_COPY_STANDARDS.md).
+6. [آرشیو صفحات فعلی سایت](./company-info/website-pages/README.md) — فقط برای شناخت محتوای منتشرشده، نه اثبات صحت فنی ادعاها.
 
 ## برای طراحی و توسعه سایت
 - [گردش کار و قواعد قالب](./website-development/THEME_WORKFLOW.md)
