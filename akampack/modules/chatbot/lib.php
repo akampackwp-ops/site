@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/openai.php';
 require_once dirname(__DIR__, 2) . '/app/authorization.php';
 const CHATBOT_VERSION = 1;
-const CHATBOT_LEVELS = ['PUBLIC' => 0, 'INTERNAL' => 1, 'MANAGER' => 2, 'SENIOR_MANAGER' => 3, 'CEO' => 4, 'MEDIA' => 5];
+const CHATBOT_LEVELS = ['PUBLIC' => 0, 'INTERNAL' => 1, 'MANAGER' => 2, 'SENIOR_MANAGER' => 3, 'CEO' => 4, 'MEDIA' => 5, 'RESTRICTED' => 0];
 
 function chatbot_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای خصوصی CMS در دسترس نیست.');
@@ -62,6 +62,15 @@ function chatbot_config_save(array $input): void {
     if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
     if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ثبت تنظیمات انجام نشد.'); }
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    if ($level === 'RESTRICTED') {
+        $allowedHashes = array_values(array_unique(array_filter($allowedHashes, static fn($v): bool => is_string($v) && preg_match('/\A[a-f0-9]{64}\z/D', $v) === 1)));
+        if ($allowedHashes === []) { @unlink($path); throw new InvalidArgumentException('برای فایل محدود، دست‌کم یک کد دسترسی فعال انتخاب کنید.'); }
+        $stmt = chatbot_db()->prepare('SELECT code_hash FROM mod_chatbot_access_codes WHERE active = 1 AND code_hash = :hash');
+        foreach ($allowedHashes as $hash) { $stmt->execute(['hash' => $hash]); if ($stmt->fetchColumn() === false) { @unlink($path); throw new InvalidArgumentException('یکی از کدهای انتخاب‌شده معتبر یا فعال نیست.'); } }
+        $meta = $path . '.json';
+        if (file_put_contents($meta, json_encode($allowedHashes, JSON_THROW_ON_ERROR), LOCK_EX) === false) { @unlink($path); throw new RuntimeException('ثبت محدودیت دسترسی فایل انجام نشد.'); }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($meta, 0600);
+    }
 }
 function chatbot_csrf(): string {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
@@ -91,13 +100,25 @@ function chatbot_detect_access_code(string $question): ?array {
 function chatbot_knowledge_text(array $context): string {
     $root = chatbot_root() . '/knowledge'; $rank = chatbot_level((string)($context['level'] ?? 'PUBLIC')); $codeHash = (string)($context['code_hash'] ?? ''); $chunks = [];
     foreach (CHATBOT_LEVELS as $name => $requiredRank) {
-        if ($requiredRank > $rank) continue;
+        if ($name === 'RESTRICTED' || $requiredRank > $rank) continue;
         $directory = $root . '/' . strtolower($name);
         foreach (glob($directory . '/*.txt') ?: [] as $path) {
             if (is_link($path) || !is_file($path) || !is_readable($path) || filesize($path) > 1048576) continue;
             $allowedPath = $path . '.json';
             if (is_file($allowedPath)) { $allowed = json_decode((string)file_get_contents($allowedPath), true); if (!is_array($allowed) || !in_array($codeHash, $allowed, true)) continue; }
             $text = file_get_contents($path); if (is_string($text)) $chunks[] = $text;
+        }
+    }
+    $restrictedDirectory = $root . '/restricted';
+    if ($codeHash !== '') {
+        foreach (glob($restrictedDirectory . '/*.txt') ?: [] as $path) {
+            if (is_link($path) || !is_file($path) || !is_readable($path) || filesize($path) > 1048576) continue;
+            $allowedPath = $path . '.json';
+            if (!is_file($allowedPath) || is_link($allowedPath)) continue;
+            $allowed = json_decode((string)file_get_contents($allowedPath), true);
+            if (!is_array($allowed) || !in_array($codeHash, $allowed, true)) continue;
+            $text = file_get_contents($path);
+            if (is_string($text)) $chunks[] = $text;
         }
     }
     return implode("\n\n", array_slice($chunks, 0, 40));
@@ -152,7 +173,7 @@ function chatbot_log(string $sessionId, array $context, string $question, string
     $stmt = chatbot_db()->prepare('INSERT INTO mod_chatbot_chats (session_id, visitor_name, visitor_phone, user_level, question, answer) VALUES (:session, :name, :phone, :level, :question, :answer)');
     $stmt->execute(['session' => $sessionId, 'name' => mb_substr((string)($context['name'] ?? ''), 0, 120), 'phone' => mb_substr((string)($context['phone'] ?? ''), 0, 40), 'level' => (string)($context['level'] ?? 'PUBLIC'), 'question' => $question, 'answer' => $answer]);
 }
-function chatbot_add_knowledge(array $file, string $level): void {
+function chatbot_add_knowledge(array $file, string $level, array $allowedHashes = []): void {
     chatbot_storage_bootstrap();
     if (!isset(CHATBOT_LEVELS[$level]) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int)$file['size'] > 1048576) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
     $extension = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
