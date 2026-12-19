@@ -1806,7 +1806,7 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
         || !is_bool($journal['had_old'] ?? null)
         || !is_string($journal['old_hash'] ?? null)
         || !is_string($journal['new_hash'] ?? null)
-        || preg_match('/\Apublished\/[a-zA-Z0-9_-]+\/(?:page|article)\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html\z/D', $journal['output_relative']) !== 1
+        || preg_match('/\\Apublished\\/[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_-]+\\/[a-z0-9]+(?:-[a-z0-9]+)*\\/index\\.html\\z/D', $journal['output_relative']) !== 1
         || preg_match('/\Aindex-stage-[a-f0-9]{16}\.html\z/D', $journal['stage_name']) !== 1
         || preg_match('/\Aindex\.html\.backup\.[a-f0-9]{16}\z/D', $journal['backup_name']) !== 1
         || preg_match('/\A[a-f0-9]{64}\z/D', $journal['new_hash']) !== 1
@@ -1899,7 +1899,6 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
 /** Publish a reviewed translation into a locale-specific static HTML path. */
 function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
-    cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale);
     if (!cms_content_json_id_is_valid($sourceId) || $actorId < 0) {
         throw new InvalidArgumentException('شناسه محتوا یا کاربر معتبر نیست.');
     }
@@ -1984,7 +1983,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     if (is_link($output) || (file_exists($output) && !is_file($output))) {
         throw new RuntimeException('فایل خروجی مقصد معتبر نیست.');
     }
-    $stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';
+    $stageName = 'index-stage-' . bin2hex(random_bytes(8));
     $stagePath = cms_multilingual_write_html($outputDir, $stageName, $document);
     $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
     $journalDirectory = cms_multilingual_publish_journal_directory();
@@ -1993,14 +1992,16 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         @unlink($stagePath);
         throw new RuntimeException('سابقه انتشار قبلی هنوز تعیین تکلیف نشده است؛ ابتدا بازیابی لازم است.');
     }
-    $oldOutputHash = is_file($output) ? hash_file('sha256', $output) : false;
-    if (is_file($output) && (!is_string($oldOutputHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $oldOutputHash) !== 1)) {
+    $hadOldOutput = is_file($output);
+    $oldOutputHash = $hadOldOutput ? hash_file('sha256', $output) : false;
+    if ($hadOldOutput && (!is_string($oldOutputHash) || preg_match('/\A[a-f0-9]{64}\z/D', $oldOutputHash) !== 1)) {
         @unlink($stagePath);
         throw new RuntimeException('محاسبه اثرانگشت خروجی قبلی ناموفق بود.');
     }
     $backupPath = null;
-    if (is_file($output)) {
-        $backupPath = $output . '.backup.' . bin2hex(random_bytes(8));
+    $backupName = 'index.html.backup.' . bin2hex(random_bytes(8));
+    if ($hadOldOutput) {
+        $backupPath = $outputDir . DIRECTORY_SEPARATOR . $backupName;
         if (!@copy($output, $backupPath)) {
             @unlink($stagePath);
             throw new RuntimeException('نسخه پشتیبان خروجی قبلی ساخته نشد.');
@@ -2020,9 +2021,9 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         'entry_id' => (int) $entry['id'],
         'output_relative' => $publicRelative,
         'stage_name' => $stageName,
-        'backup_name' => basename((string) ($backupPath ?? ($output . '.backup.' . bin2hex(random_bytes(8))))),
-        'had_old' => is_file($output),
-        'old_hash' => is_file($output) ? (string) $oldOutputHash : '',
+        'backup_name' => $backupName,
+        'had_old' => $hadOldOutput,
+        'old_hash' => $hadOldOutput ? (string) $oldOutputHash : '',
         'new_hash' => hash('sha256', $document),
     ];
     try {
