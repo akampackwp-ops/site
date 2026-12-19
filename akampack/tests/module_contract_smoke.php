@@ -199,6 +199,7 @@ $assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Stu
 $assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio serializes concurrent delivery imports');
 $assert(str_contains($contentLib, "(\$order['order_id']??null)!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
 $assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
+$assert(str_contains($contentLib, 'content_studio_order_accepts_delivery') && str_contains($contentLib, '!content_studio_order_accepts_delivery($localOrder)'), 'Content Studio delivery sync skips terminal and superseded local orders');
 
 if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '/akampack');
 require_once $root . '/modules/google_reports/lib.php';
