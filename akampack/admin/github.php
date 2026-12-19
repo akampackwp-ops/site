@@ -88,14 +88,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_github_connection_disconnect();
             $notice = 'توکن مرکزی GitHub حذف شد. تنظیم مخزن برای اتصال بعدی باقی می‌ماند.';
             cms_security_audit_log('github_connection_removed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } elseif ($action === 'save_repository') {
-            $repository = $_POST['repository'] ?? '';
-            $branch = $_POST['branch'] ?? 'main';
-            if (!is_string($repository) || !is_string($branch)) throw new InvalidArgumentException('مخزن یا شاخه معتبر نیست.');
-            $saved = cms_github_repository_settings_save($repository, $branch, true);
-            $repositorySettings = $saved;
-            $notice = 'مخزن مرکزی سفارش‌ها با موفقیت بررسی و ذخیره شد.';
-            cms_security_audit_log('github_repository_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'refresh_orders') {
             $runSync();
             $notice = 'بررسی سفارش‌ها انجام شد؛ ' . $syncSummary['deliveries'] . ' تحویل جدید و ' . $syncSummary['statuses'] . ' تغییر وضعیت دریافت شد.' . (count($syncSummary['errors']) > 0 ? ' همگام‌سازی ' . count($syncSummary['errors']) . ' ماژول با خطا مواجه شد؛ سایر ماژول‌ها مستقل بررسی شدند.' : '');
@@ -116,15 +108,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (isset($_GET['seo_orders_cre
 }
 
 $status = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => ''];
+$currentGithubToken = '';
 try {
     $status = cms_github_connection_status();
     $repositorySettings = cms_github_repository_settings();
     if ($status['connected'] && $repositorySettings['repository'] !== '') {
         $githubConfig = cms_github_config_read();
-        if (empty($githubConfig['repository_verified_at'])) {
+        if (($githubConfig['repository'] ?? '') !== $repositorySettings['repository']
+            || ($githubConfig['branch'] ?? 'main') !== $repositorySettings['branch']
+            || empty($githubConfig['repository_verified_at'])) {
             $repositorySettings = cms_github_repository_settings_save($repositorySettings['repository'], $repositorySettings['branch'], true);
         }
     }
+    $currentGithubToken = $status['connected'] ? cms_github_token() : '';
     cms_order_chatgpt_storage_bootstrap();
     if ($status['connected'] && $repositorySettings['repository'] !== '' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
         $runSync();
@@ -166,7 +162,7 @@ foreach ($orders as $order) {
 }
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-$activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_repository'], true)
+$activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github'], true)
     ? 'settings'
     : (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? 'orders' : (($_GET['tab'] ?? 'orders') === 'settings' ? 'settings' : 'orders'));
 ?>
@@ -192,6 +188,8 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-card{min-width:0;padding:24px;border:1px solid #e1e9ec;border-radius:14px;background:#fff}
 .github-card h2{margin:0 0 16px;color:#203e4a;font-size:16px}
 .github-card-wide{width:100%}
+.github-order-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.github-order-heading h2{margin:0}
 .github-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .github-fields label{display:grid;gap:7px}
 .github-fields .field-wide{grid-column:1/-1}
@@ -228,7 +226,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <body>
 <?php $adminUser = $actor; $activeSection = 'github'; $adminTitle = 'گیت‌هاب'; require __DIR__ . '/layout-start.php'; ?>
 <main class="github-page">
-<header class="github-head"><div><h1>گیت‌هاب</h1><p>اتصال مرکزی و مدیریت سفارش‌های ارسالی به ChatGPT</p></div><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span></header>
+<header class="github-head"><div><h1>گیت‌هاب</h1><p>اتصال مرکزی و مدیریت سفارش‌های ارسالی به ChatGPT</p></div></header>
 <?php if ($error !== ''): ?><p class="github-notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="github-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <nav class="github-tabs" aria-label="بخش‌های گیت‌هاب">
@@ -238,7 +236,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>وضعیت سفارش‌ها</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_orders"><button type="submit" <?= (!$status['connected'] || $repositorySettings['repository'] === '') ? 'disabled' : '' ?>>به‌روزرسانی سفارش‌ها</button></form></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span></div>
 <div class="github-stats">
 <div class="github-stat"><strong><?= count($orders) ?></strong><span>کل سفارش‌ها</span></div>
 <div class="github-stat"><strong><?= $counts['pending'] ?></strong><span>در انتظار انجام</span></div>
@@ -268,17 +266,9 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="test_github"><button type="submit">بررسی اتصال</button></form>
 <form method="post" class="github-actions" onsubmit="return confirm('اتصال مرکزی GitHub قطع شود؟ سفارش‌ها و آرشیو محلی حذف نمی‌شوند، اما همگام‌سازی متوقف می‌شود.')"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="disconnect_github"><label class="hint"><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button">قطع اتصال</button></form>
 <?php endif; ?>
-<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_github"><label style="grid-column:1/-1">توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= $status['connected'] ? 'برای جایگزینی اتصال، توکن جدید را وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label><div class="github-actions" style="grid-column:1/-1"><button type="submit"><?= $status['connected'] ? 'جایگزینی توکن' : 'اتصال GitHub' ?></button></div></form>
+<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_github"><label style="grid-column:1/-1">توکن دسترسی GitHub<input type="password" name="github_token" value="<?= cms_escape($currentGithubToken) ?>" dir="ltr" autocomplete="off" spellcheck="false" maxlength="4096" required placeholder="توکن با دسترسی Contents مخزن مقصد"></label><div class="github-actions" style="grid-column:1/-1"><button type="submit"><?= $status['connected'] ? 'ذخیره / جایگزینی توکن' : 'اتصال GitHub' ?></button></div></form>
 </section>
-<section class="github-card">
-<h2>مخزن مرکزی سفارش‌ها</h2>
-<p class="hint">همه ماژول‌ها از همین مخزن و شاخه استفاده می‌کنند؛ تنظیم مقصد در صفحه ماژول‌ها وجود ندارد. برای حفاظت از داده‌های گزارش و محتوای منتشرنشده، مخزن باید Private باشد.</p>
-<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_repository"><label>مخزن<input name="repository" value="<?= cms_escape($repositorySettings['repository']) ?>" placeholder="owner/repository" dir="ltr" required></label><label>شاخه<input name="branch" value="<?= cms_escape($repositorySettings['branch']) ?>" dir="ltr" required></label><div class="github-actions" style="grid-column:1/-1"><button type="submit" <?= !$status['connected'] ? 'disabled' : '' ?>>بررسی و ذخیره مخزن</button></div></form>
-<?php if ($repositorySettings['repository'] !== ''): ?><p class="hint" dir="ltr"><?= cms_escape($repositorySettings['repository']) ?> · <?= cms_escape($repositorySettings['branch']) ?></p><?php endif; ?>
-<p class="hint">مسیر سفارش‌ها در مخزن: <code>akampack/order-chatgpt/</code></p>
-<p class="hint">برای شروع پردازش کافی است به ChatGPT بگویی پوشه <code>akampack/order-chatgpt</code> را بررسی کند؛ پس از تحویل معتبر، سایت خودش خروجی را دریافت و ثبت می‌کند.</p>
-<p class="hint">دسترسی ChatGPT به مخزن باید جداگانه از طریق اتصال GitHub خود ChatGPT برقرار باشد؛ توکن این صفحه فقط برای اتصال سایت استفاده می‌شود.</p>
-</section>
+
 </section>
 <?php endif; ?>
 </main>
