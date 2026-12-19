@@ -35,7 +35,7 @@ try {
         exit;
     }
     if ($map === 'xsl') {
-        header('Content-Type: application/xslt+xml; charset=utf-8');
+        header('Content-Type: text/xsl; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: public, max-age=86400');
         $output = cms_seo_sitemap_xsl();
