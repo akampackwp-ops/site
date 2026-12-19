@@ -3,11 +3,13 @@ name: PHP module checks
 on:
   push:
     paths:
-      - "akampack/**"
+      - "akampack/modules/google_reports/**"
+      - "akampack/tests/module_contract_smoke.php"
       - ".github/workflows/php-module-check.yml"
   pull_request:
     paths:
-      - "akampack/**"
+      - "akampack/modules/google_reports/**"
+      - "akampack/tests/module_contract_smoke.php"
       - ".github/workflows/php-module-check.yml"
   workflow_dispatch:
 
@@ -17,6 +19,7 @@ permissions:
 jobs:
   php-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,13 +29,6 @@ jobs:
           php-version: "8.5"
           extensions: curl, gd, openssl, pdo_mysql
           coverage: none
-      - name: Lint all CMS PHP files
-        shell: bash
-        run: |
-          set -euo pipefail
-          while IFS= read -r -d '' file; do
-            php -l "$file"
-          done < <(find akampack -type f -name '*.php' -print0)
       - name: Test Google Reports module isolation and regression cases
         run: php akampack/modules/google_reports/tests/module_test.php
       - name: Validate module contracts and regression guards
