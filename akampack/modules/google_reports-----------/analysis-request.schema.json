@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "google-reports-analysis-request-v1",
+  "title": "Google Reports Analysis Request",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "module",
+    "package_type",
+    "request_id",
+    "created_at",
+    "trigger",
+    "site",
+    "period",
+    "data",
+    "analysis_contract"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "module": {
+      "const": "google_reports"
+    },
+    "package_type": {
+      "const": "analysis_request"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trigger": {
+      "enum": [
+        "manual",
+        "scheduled"
+      ]
+    },
+    "site": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "ga4_property": {
+          "type": "string"
+        },
+        "gsc_property": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "period": {
+      "type": "object",
+      "required": [
+        "start_date",
+        "end_date",
+        "days",
+        "timezone"
+      ],
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "days": {
+          "const": 60
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "ga4",
+        "gsc"
+      ],
+      "properties": {
+        "ga4": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "ok",
+                "error",
+                "not_selected"
+              ]
+            },
+            "property_id": {
+              "type": "string"
+            },
+            "reports": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": true
+        },
+        "gsc": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "ok",
+                "error",
+                "not_selected"
+              ]
+            },
+            "property": {
+              "type": "string"
+            },
+            "reports": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "collection_warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "analysis_contract": {
+      "type": "object",
+      "required": [
+        "language",
+        "requirements",
+        "sections",
+        "metric_notes",
+        "row_limits",
+        "no_openai_api"
+      ],
+      "properties": {
+        "language": {
+          "const": "fa"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "overview",
+              "findings",
+              "actions"
+            ]
+          }
+        },
+        "metric_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "row_limits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "no_openai_api": {
+          "const": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

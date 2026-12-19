@@ -3,6 +3,40 @@ declare(strict_types=1);
 
 require_once __DIR__.'/lib.php';
 
+/**
+ * Keep TLS verification enabled and use the CA bundle configured by the host
+ * when PHP exposes one. Never disable peer or hostname verification.
+ */
+function google_reports_curl_tls_options(): array {
+    $options = [CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2];
+    $candidates = [
+        (string)ini_get('curl.cainfo'),
+        (string)ini_get('openssl.cafile'),
+        (string)getenv('CURL_CA_BUNDLE'),
+        (string)getenv('SSL_CERT_FILE'),
+    ];
+    foreach ($candidates as $candidate) {
+        $candidate = trim($candidate);
+        if ($candidate === '' || str_contains($candidate, "\0")) continue;
+        $resolved = realpath($candidate);
+        if ($resolved !== false && is_file($resolved) && is_readable($resolved)) {
+            $options[CURLOPT_CAINFO] = $resolved;
+            break;
+        }
+    }
+    $capath = trim((string)ini_get('openssl.capath'));
+    if ($capath !== '' && is_dir($capath) && is_readable($capath)) $options[CURLOPT_CAPATH] = $capath;
+    return $options;
+}
+
+function google_reports_curl_tls_diagnostic(): string {
+    $version = function_exists('curl_version') ? curl_version() : [];
+    $sslBackend = is_array($version) ? (string)($version['ssl_version'] ?? 'unknown') : 'unknown';
+    $caFile = (string)ini_get('curl.cainfo');
+    if ($caFile === '') $caFile = (string)ini_get('openssl.cafile');
+    return 'TLS backend: '.$sslBackend.'; configured CA file: '.($caFile !== '' ? $caFile : 'PHP/libcurl default');
+}
+
 function google_reports_http(string $url,string $method='GET',?array $body=null,string $access=''): array {
     $parts=parse_url($url);
     $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com'];
@@ -10,14 +44,20 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
     if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
     $raw='';$max=8*1024*1024;
     $headers=['Accept: application/json'];if($access!=='')$headers[]='Authorization: Bearer '.$access;
-    $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
+    $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
     if($body!==null){$options[CURLOPT_POSTFIELDS]=json_encode($body,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);$headers[]='Content-Type: application/json';$options[CURLOPT_HTTPHEADER]=$headers;}
+    $options = array_replace($options, google_reports_curl_tls_options());
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست ارتباط با گوگل ناموفق بود.');
     curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);
     $data=$ok===true?json_decode($raw,true):null;
     if($ok!==true||$status<200||$status>=300||!is_array($data)){
         $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
-        $detail=$curlError!==''?'خطای cURL شماره '.$curlNo.': '.$curlError:($message!==''?'Google: '.$message:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+        if ($curlNo === 60) {
+            error_log('[Google Reports TLS] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
+            $detail = 'نشانی امن سرویس گوگل قابل تأیید نیست. گواهی CA هاست یا تنظیمات CA Bundle را بررسی کنید.';
+        } else {
+            $detail=$curlError!==''?'خطای cURL شماره '.$curlNo.': '.$curlError:($message!==''?'Google: '.$message:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+        }
         throw new RuntimeException('ارتباط با سرویس گوگل ناموفق بود. '.$detail);
     }
     return $data;
@@ -27,11 +67,18 @@ function google_reports_token_request(array $fields): array {
     if($client===''||$secret==='')throw new RuntimeException('تنظیمات OAuth گوگل کامل نیست.');
     $raw='';$max=1048576;$url='https://www.googleapis.com/oauth2/v4/token';
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست دریافت مجوز گوگل ناموفق بود.');
-    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}]);
+    $tokenOptions=[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
+    $tokenOptions = array_replace($tokenOptions, google_reports_curl_tls_options());
+    curl_setopt_array($ch,$tokenOptions);
     $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);$data=$ok===true?json_decode($raw,true):null;
     if($ok!==true||$status!==200||!is_array($data)||empty($data['access_token'])){
         $googleError=is_array($data)?(string)($data['error_description']??$data['error']??''):'';
-        $detail=$curlError!==''?'خطای ارتباط با گوگل (cURL '.$curlNo.'): '.$curlError:($googleError!==''?'Google OAuth: '.$googleError:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+        if ($curlNo === 60) {
+            error_log('[Google Reports OAuth TLS] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
+            $detail = 'نشانی امن سرویس گوگل قابل تأیید نیست. گواهی CA هاست یا تنظیمات CA Bundle را بررسی کنید.';
+        } else {
+            $detail=$curlError!==''?'خطای ارتباط با گوگل (cURL '.$curlNo.'): '.$curlError:($googleError!==''?'Google OAuth: '.$googleError:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+        }
         throw new RuntimeException('دریافت یا تمدید مجوز گوگل ناموفق بود. '.$detail);
     }
     return $data;
