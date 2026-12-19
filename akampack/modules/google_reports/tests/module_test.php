@@ -45,13 +45,13 @@ try {
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
 
-    google_reports_config_save(['oauth_client_id'=>'old-client.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
+    google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
     $rawConfig=google_reports_json_read(google_reports_config_path());
     $rawConfig['refresh_token']=google_reports_encrypt('old-refresh');
     $rawConfig['access_token']=google_reports_encrypt('old-access');
     $rawConfig['selected_ga4_property']='123456789';
     google_reports_json_write(google_reports_config_path(),$rawConfig);
-    google_reports_config_save(['oauth_client_id'=>'new-client.apps.googleusercontent.com']);
+    google_reports_config_save(['oauth_client_id'=>'987654321-newclient.apps.googleusercontent.com']);
     $rotated=google_reports_json_read(google_reports_config_path());
     $assert(empty($rotated['refresh_token'])&&empty($rotated['access_token'])&&empty($rotated['selected_ga4_property']),'changing OAuth client ID clears stale tokens and selections');
 
