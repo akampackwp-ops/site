@@ -79,6 +79,11 @@ function cms_order_chatgpt_worker_run(): string
                     $moduleName = (string)($candidate['module'] ?? '');
                     $candidateId = (string)($candidate['order_id'] ?? '');
                     if (!cms_order_chatgpt_module_valid($moduleName) || !cms_order_chatgpt_id_valid($candidateId)) continue;
+                    if (!in_array($moduleName, ['seo', 'multilingual', 'content_studio', 'google_reports'], true)) continue;
+                    if ($moduleName !== 'seo') {
+                        $states = cms_module_state_read();
+                        if (($states[$moduleName]['status'] ?? '') !== 'active') continue;
+                    }
                     $retryAt = strtotime((string)($candidate['openai_retry_at'] ?? ''));
                     if ($retryAt !== false && $retryAt > time()) continue;
                     try {
