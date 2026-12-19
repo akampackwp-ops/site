@@ -657,10 +657,11 @@ function content_studio_queue_retry(string $queueFile):array {
     $lock=content_studio_queue_control_lock();
     try{
         if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
-        $settings=content_studio_social_schedule_read();if(empty($settings['enabled']))throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
+        $settings=content_studio_social_schedule_read();
         $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
         $item=content_studio_json_read($path);
         if(($item['queue_type']??'')!=='social'||!in_array(($item['status']??''),['failed','partial_failed'],true))throw new InvalidArgumentException('فقط ارسال اجتماعی ناموفق یا ناقص قابل تلاش مجدد است.');
+        if(empty($settings['enabled'])&&($item['schedule_policy']??'')!=='daily_content')throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
         $retryCount=(int)($item['retry_count']??0);if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
         $all=is_array($item['all_channels']??null)?$item['all_channels']:(is_array($item['channels']??null)?$item['channels']:[]);
         $results=is_array($item['results']??null)?$item['results']:[];
