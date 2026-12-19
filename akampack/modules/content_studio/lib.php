@@ -599,7 +599,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         foreach([$existingWebsite,$existingSocial] as $existing){
             if(!is_array($existing))continue;
             if(($existing['article_file']??'')!==$file||($existing['schedule_policy']??'')!=='daily_content')throw new RuntimeException('یک صف قبلی با این مقاله وجود دارد که با چرخه انتشار روزانه سازگار نیست.');
-            if(!in_array(($existing['status']??''),['queued','processing','published','failed','needs_review'],true))throw new RuntimeException('وضعیت صف قبلی اجازه تکمیل مجدد را نمی‌دهد.');
+            if(!in_array(($existing['status']??''),['queued','processing','published','failed','partial_failed','needs_review'],true))throw new RuntimeException('وضعیت صف قبلی اجازه تکمیل مجدد را نمی‌دهد.');
             $candidate=(string)($existing['schedule_at']??'');if($candidate==='')throw new RuntimeException('زمان صف قبلی معتبر نیست.');
             if($schedule!==''&&$schedule!==$candidate)throw new RuntimeException('زمان صف وب‌سایت و شبکه اجتماعی یکسان نیست؛ نیاز به بررسی دستی دارد.');
             $schedule=$candidate;
