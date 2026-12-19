@@ -22,6 +22,33 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 
+$allModuleManifests = [
+    'chatbot' => ['admin.php', 'frontend.php', 'lib.php', 'module.php', 'public.php'],
+    'content_studio' => ['admin.php', 'lib.php', 'module.php', 'publisher.php', 'worker.php'],
+    'google_reports' => ['admin.php', 'google.php', 'lib.php', 'module.php', 'worker.php'],
+    'multilingual' => ['module.php', 'translation_service.php', 'provider_adapter.php'],
+];
+foreach ($allModuleManifests as $slug => $requiredFiles) {
+    $directory = $root . '/modules/' . $slug;
+    $manifestPath = $directory . '/module.json';
+    $assert(is_file($manifestPath) && !is_link($manifestPath), "{$slug}: installable module manifest exists");
+    $manifest = json_decode((string) file_get_contents($manifestPath), true, 32, JSON_THROW_ON_ERROR);
+    $assert(is_array($manifest) && !array_is_list($manifest), "{$slug}: manifest is a JSON object");
+    $assert(($manifest['slug'] ?? null) === $slug && ($manifest['api'] ?? null) === 1, "{$slug}: manifest identity and API version match");
+    $assert(($manifest['entry'] ?? null) === 'module.php', "{$slug}: manifest declares module.php entrypoint");
+    foreach (['routes', 'services', 'permissions', 'tables'] as $field) {
+        $assert(isset($manifest[$field]) && is_array($manifest[$field]) && array_is_list($manifest[$field]), "{$slug}: {$field} is a list");
+    }
+    foreach (($manifest['tables'] ?? []) as $table) {
+        $assert(is_string($table) && str_starts_with($table, 'mod_' . $slug . '_'), "{$slug}: declared table uses the module-specific prefix");
+    }
+    foreach ($requiredFiles as $file) {
+        $filePath = $directory . '/' . $file;
+        $assert(is_file($filePath) && !is_link($filePath), "{$slug}: required package file {$file} exists");
+        $assert(str_starts_with((string) realpath($filePath), (string) realpath($directory) . DIRECTORY_SEPARATOR), "{$slug}: {$file} resolves inside the module directory");
+    }
+}
+
 foreach ($modules as $slug => $requiredFiles) {
     $directory = $root . '/modules/' . $slug;
     $manifestPath = $directory . '/module.json';
@@ -57,8 +84,8 @@ $assert(str_contains($renderer, "if (\$rel !== 'stylesheet' || !cms_content_rend
 $assert(str_contains($renderer, "['fill', 'stroke', 'stop-color']") && str_contains($renderer, 'url\\\\(#[A-Za-z0-9_.:-]+\\\\)'), 'custom SVG paint attributes cannot reference remote resources');
 $assert(str_contains($renderer, "\$name === 'xmlns'") && str_contains($renderer, "http://www.w3.org/2000/svg"), 'custom SVG namespace is restricted to the standard SVG namespace');
 $publicIndex = (string) file_get_contents($root . '/index.php');
-$assert(str_contains($publicIndex, "!empty($settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
-$assert(str_contains($publicIndex, "!is_array($item) && $pageSlug === null && $articleSlug === null"), 'Configured homepage does not override explicit content URLs');
+$assert(str_contains($publicIndex, "!empty(\$settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
+$assert(str_contains($publicIndex, "!is_array(\$item) && \$pageSlug === null && \$articleSlug === null"), 'Configured homepage does not override explicit content URLs');
 
 $router = (string) file_get_contents($root . '/admin/modules.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
@@ -132,6 +159,7 @@ $assert(str_contains($userEdit, "'profile_and_password_updated' : 'profile_updat
 $assert(str_contains($userEdit, "(string) \$target['username']"), 'profile audit events identify the account by username rather than numeric database ID');
 $assert(str_contains($audit, "'subject_ref' => \$subjectUsername"), 'Audit records can distinguish the affected account from the acting account');
 $assert(str_contains($audit, "'menu_html_updated'"), 'custom menu HTML updates are accepted by the security audit allowlist');
+$menus = (string) file_get_contents($root . '/admin/menus.php');
 $assert(str_contains($menus, "cms_security_audit_log('menu_html_updated', (string) \$actor['username']") && str_contains($menus, "'menu:' . (string) \$id"), 'menu audit events identify the acting administrator and affected menu separately');
 $assert(str_contains($userEdit, "'user_role_changed'") && str_contains($userEdit, "(string) \$actor['username']") && str_contains($userEdit, "(string) \$target['username']"), 'Role-change audit records actor and affected account separately');
 $assert(str_contains($audit, "'backup_download_requested'"), 'backup download requests are accepted by the security audit allowlist');
