@@ -6,9 +6,9 @@
 
 گزارش تفصیلی در CMS_60_STAGE_AUDIT.md است. موارد زیر تا زمان آزمون موفق باز می‌مانند:
 
-- [ ] **P0 — CI:** بررسی علت failure سه check آخر روی commit مبنای ممیزی؛ لاگ/annotation در اتصال فعلی در دسترس نبود. تا روشن‌شدن علت، سبز بودن CI تأیید نشده است.
+- [ ] **P0 — CI:** بررسی علت failure workflowهای PHP، ماژول و remove-css؛ هر سه بلافاصله پس از شروع fail می‌شوند و log/step detail از اتصال فعلی قابل دریافت نیست. اجرای مجدد نیز failure را تکرار کرد؛ بررسی صفحه Actions مخزن لازم است.
 - [ ] **P0 — سفارش مقاله:** اجرای واقعی bin/order-chatgpt-worker.php در XAMPP و مشاهده ثبت حداقل یک سفارش Content Studio در GitHub؛ پوشه orders فعلاً فقط .gitkeep دارد.
-- [ ] **P0 — رگرسیون مسیر سفارش:** افزودن تست اختصاصی برای cms_order_chatgpt_local_orders('content_studio') تا سفارش‌های ذخیره‌شده خوانده شوند و Refresh باعث ساخت سفارش جایگزین تکراری نشود. اصلاح مسیر در app/order_chatgpt.php ثبت شده، اما تست آن هنوز اجرا نشده است.
+- [ ] **P0 — رگرسیون مسیر سفارش:** اصلاح مسیر در app/order_chatgpt.php ثبت و تست اختصاصی برای خواندن سفارش‌های content_studio، جداسازی google_reports، خواندن کلی و idempotency صف محلی در modules/content_studio/tests/module_test.php اضافه شد؛ اجرای موفق تست تا رفع failure در CI تأیید نشده است.
 - [ ] **P0 — ظرفیت پنج‌گانه:** تست مستقیم ensure_open_slots، تکمیل دو تصویر، ساخت پیش‌نویس، دو صف با زمان یکسان، idempotency و جلوگیری از آزادشدن جایگاه هنگام شکست.
 - [ ] **P1 — زمان‌بند:** نصب bin/install-workers-task.ps1 روی Windows و تأیید اجرای Worker مرکزی، Worker چندزبانه و Worker انتشار استودیو محتوا.
 - [ ] **P1 — مرزبندی SEO:** پوشه modules/seo فعلاً adapter و service است و manifest نصب‌پذیر ندارد؛ مستندات و رابط مدیریت باید با همین واقعیت سازگار بمانند تا تصمیم معماری جداگانه گرفته شود.
