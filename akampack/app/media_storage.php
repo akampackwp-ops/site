@@ -130,7 +130,8 @@ function cms_media_storage_directories(): array
     $media = $private . DIRECTORY_SEPARATOR . 'media';
     $files = $media . DIRECTORY_SEPARATOR . 'files';
     $temporary = $media . DIRECTORY_SEPARATOR . 'tmp';
-    foreach ([$media, $files, $temporary] as $directory) {
+    $import = $media . DIRECTORY_SEPARATOR . 'import';
+    foreach ([$media, $files, $temporary, $import] as $directory) {
         if (is_link($directory)) {
             throw new RuntimeException('پوشه رسانه نمی‌تواند symlink باشد.');
         }
@@ -150,7 +151,7 @@ function cms_media_storage_directories(): array
             throw new RuntimeException('محدودکردن مجوز پوشه رسانه ممکن نیست.');
         }
     }
-    return ['root' => $media, 'files' => $files, 'temporary' => $temporary];
+    return ['root' => $media, 'files' => $files, 'temporary' => $temporary, 'import' => $import];
 }
 
 /** Move a verified PHP upload to a random, extension-free private filename. */
