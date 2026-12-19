@@ -1966,6 +1966,18 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     }
     $stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';
     $stagePath = cms_multilingual_write_html($outputDir, $stageName, $document);
+    $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
+    $journalDirectory = cms_multilingual_publish_journal_directory();
+    $journalPath = $journalDirectory . DIRECTORY_SEPARATOR . 'publish-' . hash('sha256', $sourceId . '|' . $locale) . '.json';
+    if (is_link($journalPath) || file_exists($journalPath)) {
+        @unlink($stagePath);
+        throw new RuntimeException('سابقه انتشار قبلی هنوز تعیین تکلیف نشده است؛ ابتدا بازیابی لازم است.');
+    }
+    $oldOutputHash = is_file($output) ? hash_file('sha256', $output) : false;
+    if (is_file($output) && (!is_string($oldOutputHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $oldOutputHash) !== 1)) {
+        @unlink($stagePath);
+        throw new RuntimeException('محاسبه اثرانگشت خروجی قبلی ناموفق بود.');
+    }
     $backupPath = null;
     if (is_file($output)) {
         $backupPath = $output . '.backup.' . bin2hex(random_bytes(8));
@@ -1974,26 +1986,12 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             throw new RuntimeException('نسخه پشتیبان خروجی قبلی ساخته نشد.');
         }
         if (PHP_OS_FAMILY !== 'Windows') @chmod($backupPath, 0600);
-        if (!hash_equals((string) $oldOutputHash, (string) hash_file('sha256', $backupPath))) {
+        $backupHash = hash_file('sha256', $backupPath);
+        if (!is_string($backupHash) || !hash_equals((string) $oldOutputHash, $backupHash)) {
             @unlink($stagePath);
             @unlink($backupPath);
-            @unlink($journalPath);
             throw new RuntimeException('نسخه پشتیبان خروجی قبلی با فایل اصلی مطابقت ندارد.');
         }
-    }
-    $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
-    $journalDirectory = cms_multilingual_publish_journal_directory();
-    $journalPath = $journalDirectory . DIRECTORY_SEPARATOR . 'publish-' . hash('sha256', $sourceId . '|' . $locale) . '.json';
-    if (is_link($journalPath) || file_exists($journalPath)) {
-        @unlink($stagePath);
-        if (is_string($backupPath) && is_file($backupPath)) @unlink($backupPath);
-        throw new RuntimeException('سابقه انتشار قبلی هنوز تعیین تکلیف نشده است؛ ابتدا بازیابی لازم است.');
-    }
-    $oldOutputHash = is_file($output) ? hash_file('sha256', $output) : false;
-    if (is_file($output) && (!is_string($oldOutputHash) || preg_match('/\A[a-f0-9]{64}\z/D', $oldOutputHash) !== 1)) {
-        @unlink($stagePath);
-        if (is_string($backupPath) && is_file($backupPath)) @unlink($backupPath);
-        throw new RuntimeException('محاسبه اثرانگشت خروجی قبلی ناموفق بود.');
     }
     $journal = [
         'version' => 1,
