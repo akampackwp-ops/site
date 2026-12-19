@@ -230,3 +230,44 @@
  .gr-report-metrics>.seo-metric-card{min-height:108px;padding:10px 8px}
  .gr-report-metrics>.seo-metric-card strong{font-size:20px}
 }
+
+
+/* Visual language of the original SEO progress and metric cards. */
+.gr-progress-card{border:1px solid #e8e2f5;border-radius:15px;background:#fff}
+.gr-progress-card .seo-report-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.gr-progress-card .seo-report-progress-head>div{display:grid;gap:4px}
+.gr-progress-card .seo-report-progress-head strong{font-size:14px;color:#443267}
+.gr-progress-card .seo-report-progress-head small{font-size:11px;color:#858096}
+.gr-progress-card .seo-report-progress-head>b{font-size:23px;color:#7054c5;font-variant-numeric:tabular-nums}
+.gr-progress-card .seo-report-progress-track{height:9px;overflow:hidden;border-radius:20px;background:#eeeaf5}
+.gr-progress-card .seo-report-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8b70e8,#5dba91);transition:width .45s ease}
+.gr-progress-card .seo-report-progress-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px}
+.gr-progress-card .seo-report-progress-step{display:flex;align-items:center;gap:8px;min-width:0;padding:10px;border:1px solid #eeeaf4;border-radius:11px;background:#fff;color:#79748a;font-size:11px}
+.gr-progress-card .seo-report-progress-step i{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#f0edf5;color:#81798f;font-style:normal;font-weight:800}
+.gr-progress-card .seo-report-progress-step span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.gr-progress-card .seo-report-progress-step>b{font-size:10px;font-weight:600;white-space:nowrap;color:#9993a5}
+.gr-progress-card .seo-report-progress-step.is-active{border-color:#c9bafa;background:#faf8ff;color:#6048ad}
+.gr-progress-card .seo-report-progress-step.is-active i{background:#7259cf;color:#fff}
+.gr-progress-card .seo-report-progress-step.is-success{border-color:#bce8d1;background:#f5fcf8;color:#18764f}
+.gr-progress-card .seo-report-progress-step.is-success i{background:#209c69;color:#fff}
+.gr-progress-card .seo-report-progress-step.is-success>b{color:#188052}
+.gr-progress-card .seo-report-progress-step.is-error{border-color:#f2c6c6;background:#fff8f8;color:#b33d3d}
+.gr-progress-card .seo-report-progress-step.is-error i{background:#d94b4b;color:#fff}
+.gr-report-metrics>.seo-metric-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:112px;padding:14px;border:1px solid transparent;border-radius:12px;text-align:center;transition:transform .2s}
+.gr-report-metrics>.seo-metric-card:hover{transform:translateY(-2px)}
+.gr-report-metrics>.seo-metric-card small{font-size:12px;font-weight:700;color:#565656}
+.gr-report-metrics>.seo-metric-card strong{font-size:24px;line-height:1.35;color:#35246c;font-variant-numeric:tabular-nums}
+.gr-report-metrics>.seo-metric-card em{font-size:10px;font-style:normal;color:#777}
+.gr-report-metrics>.seo-metric-card.is-info{background:linear-gradient(145deg,#f0f6ff,#e7f0ff);border-color:#d9e7ff;color:#245a9b}
+.gr-report-metrics>.seo-metric-card.is-info strong{color:#245a9b}
+.gr-report-metrics>.seo-metric-card.is-good{background:linear-gradient(145deg,#effbf5,#dcf5e8);border-color:#ccebd9;color:#19734c}
+.gr-report-metrics>.seo-metric-card.is-good strong{color:#19734c}
+.gr-report-metrics>.seo-metric-card.is-warning{background:linear-gradient(145deg,#fff9e9,#fff0c9);border-color:#f4e3b2;color:#94630b}
+.gr-report-metrics>.seo-metric-card.is-warning strong{color:#94630b}
+.gr-report-metrics>.seo-metric-card.is-bad{background:linear-gradient(145deg,#fff1ed,#ffe1dc);border-color:#f4d1ca;color:#a33c30}
+.gr-report-metrics>.seo-metric-card.is-bad strong{color:#a33c30}
+@media(max-width:600px){
+ .gr-progress-card .seo-report-progress-steps{grid-template-columns:1fr}
+ .gr-progress-card .seo-report-progress-step{padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){.gr-report-metrics>.seo-metric-card{transition:none}}
