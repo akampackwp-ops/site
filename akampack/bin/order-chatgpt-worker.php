@@ -23,6 +23,9 @@ function cms_order_chatgpt_worker_run(): string
     if (empty($connection['connected']) || $settings['repository'] === '') {
         return 'GitHub connection or repository is not configured';
     }
+    if ((int) ($connection['api_retry_after'] ?? 0) > time()) {
+        return 'GitHub retry cooldown is active; waiting until ' . gmdate(DATE_ATOM, (int) $connection['api_retry_after']);
+    }
 
     $lockPath = cms_order_chatgpt_private_root() . '/worker.lock';
     if (is_link($lockPath)) throw new RuntimeException('ChatGPT worker lock path is not valid.');
