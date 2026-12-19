@@ -128,3 +128,10 @@ body:is(.page-editor,.article-editor){background:#fff}
 .article-editor .editor-publication-date{display:flex;align-items:center;gap:8px;color:#607581;font-size:11px;white-space:nowrap}
 .article-editor .editor-publication-date input{width:180px;min-height:32px;padding:5px 8px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#294858;font-size:11px}
 @media(max-width:760px){.article-editor .editor-publication-date{width:100%;flex-wrap:wrap}.article-editor .editor-publication-date input{flex:1;min-width:140px}}
+
+.category-fields{margin:12px 0;padding:12px 14px;border:1px solid #e2e9ed;border-radius:9px;background:#fff}
+.category-fields>h2{margin:0 0 10px;color:#405966;font-size:12px;font-weight:650}
+.category-options{display:flex;flex-wrap:wrap;gap:8px 14px}
+.category-options label{display:inline-flex;align-items:center;gap:7px;margin:0;color:#526b78;font-size:11px}
+.category-options input{width:15px;height:15px;margin:0;accent-color:#315c70}
+@media(max-width:760px){.category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
