@@ -102,6 +102,8 @@ $throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1:444/api'
 $throws(static fn()=>content_studio_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
 $throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
 $assert(content_studio_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
+$throws(static fn()=>content_studio_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
+$throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
 $assert(content_studio_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
