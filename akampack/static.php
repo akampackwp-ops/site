@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Serve prebuilt HTML using the validated core installation context,
- * without loading module code or connecting to the database.
+ * without loading module runtime code or connecting to the database; only explicitly
+ * declared public entrypoints are allowed to add their public UI.
  * If multilingual output is not active or a Persian source page has not been
  * built yet, fall back to the dynamic public renderer.
  */
@@ -21,6 +22,8 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     exit('سامانه نصب نشده یا فضای خصوصی آن در دسترس نیست.');
 }
 require_once __DIR__ . '/app/assets.php';
+require_once __DIR__ . '/app/module_manager.php';
+cms_modules_public_boot();
 require_once __DIR__ . '/app/seo.php';
 
 $root = realpath(__DIR__);
