@@ -154,7 +154,7 @@ function content_studio_github_file_read(string $path):array {
     return ['data'=>$data,'sha'=>(string)($file['sha']??'')];
 }
 function content_studio_github_file_write(string $path,array $data,string $message,?string $sha=null):array {
-    $cfg=content_studio_config();$json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";if(strlen($json)>CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES)throw new InvalidArgumentException('هر فایل سفارش یا تحویل باید کمتر از ۹۰۰ کیلوبایت باشد.');$payload=['message'=>$message,'content'=>base64_encode($json)];
+    $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";if(strlen($json)>CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES)throw new InvalidArgumentException('هر فایل سفارش یا تحویل باید کمتر از ۹۰۰ کیلوبایت باشد.');$payload=['message'=>$message,'content'=>base64_encode($json)];
     if($sha!==null&&$sha!=='')$payload['sha']=$sha;return content_studio_github_request('PUT',$path,$payload);
 }
 function content_studio_github_directory(string $path):array {
@@ -281,8 +281,12 @@ function content_studio_migrate_legacy_orders():array {
             error_log('Content Studio legacy order migration skipped: '.get_class($migrationError));
         }
     }
-    content_studio_topic_index_publish(content_studio_topic_index_read());
-    content_studio_feedback_index_publish(content_studio_feedback_index_read());
+    if ($result['migrated'] > 0 || $result['registered'] > 0 || $result['legacy_deliveries'] > 0) {
+        content_studio_topic_index_publish(content_studio_topic_index_read());
+        content_studio_feedback_index_publish(content_studio_feedback_index_read());
+        $contentIndex = content_studio_site_content_index_seed(cms_auth_db());
+        content_studio_site_content_index_publish($contentIndex);
+    }
     return$result;
 }
 function content_studio_sync_unlocked():array {
