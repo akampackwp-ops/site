@@ -807,6 +807,16 @@ function content_studio_queue_retry(string $queueFile):array {
         if(is_link($articlePath)||!is_file($articlePath))throw new RuntimeException('فایل مقاله مبدأ صف اجتماعی پیدا نشد.');
         $article=content_studio_json_read($articlePath);
         if(!empty($article['feedback']['archived']))throw new RuntimeException('مقاله بایگانی شده و قابل ارسال مجدد نیست.');
+        $queueDraft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
+        $articleDraft=is_array($article['state']['cms_draft']??null)?$article['state']['cms_draft']:[];
+        $queuePublicId=$queueDraft['public_id']??null;$articlePublicId=$articleDraft['public_id']??null;
+        $queueSourceHash=$queueDraft['source_hash']??null;$articleSourceHash=$articleDraft['source_hash']??null;
+        if(!is_string($queuePublicId)||$queuePublicId===''||!is_string($articlePublicId)||$articlePublicId!==$queuePublicId
+            ||!is_string($queueSourceHash)||preg_match('/\\A[a-f0-9]{64}\\z/D',$queueSourceHash)!==1
+            ||!is_string($articleSourceHash)||!hash_equals($queueSourceHash,$articleSourceHash)
+            ||($queueDraft['content_type']??'article')!=='article'||($articleDraft['content_type']??'article')!=='article'){
+            throw new RuntimeException('هویت پیش‌نویس صف اجتماعی با پیش‌نویس ثبت‌شده در مقاله مطابقت ندارد؛ ارسال مجدد متوقف شد.');
+        }
         if(empty($settings['enabled'])&&($item['schedule_policy']??'')!=='daily_content')throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
         $retryCount=$item['retry_count']??0;if(!is_int($retryCount)||$retryCount<0)throw new RuntimeException('شمارنده تلاش مجدد صف اجتماعی معتبر نیست.');if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
         $rawAll=$item['all_channels']??$item['channels']??null;
