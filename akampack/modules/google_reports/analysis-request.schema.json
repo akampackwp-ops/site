@@ -122,6 +122,7 @@
               "enum": [
                 "ok",
                 "error",
+                "skipped",
                 "not_selected"
               ]
             },
