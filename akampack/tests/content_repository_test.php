@@ -283,6 +283,10 @@ try {
     ], ['title' => 'محتوای مقاله']);
     $assert(cms_content_category_ids_for_item($pdo, (int) $articleSearchFixture['id']) === [$categoryId],
         'article creation stores its many-to-many category relation');
+    $assert(cms_content_repository_count($pdo, 'article', '', 'all', $categoryId) === 1,
+        'article count filters by central category');
+    $assert(count(cms_content_repository_list($pdo, 'article', 10, 0, '', 'all', $categoryId)) === 1,
+        'article list filters by central category');
     $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'article', 'title' => 'دسته نامعتبر', 'slug' => 'invalid-category', 'category_ids' => [9999],
     ], ['title' => 'نباید ذخیره شود']), 'article creation rejects missing category IDs');
@@ -294,7 +298,7 @@ try {
         'article count search matches title text');
     $assert(count(cms_content_repository_list($pdo, 'article', 10, 0, 'عنوان مستقل')) === 1,
         'article search matches title text');
-    $tests += 6;
+    $tests += 8;
 
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
