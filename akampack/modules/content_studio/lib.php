@@ -658,6 +658,8 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
         $sourceHash=(string)($draft['source_hash']??'');
         $contentType=(string)($draft['content_type']??'article');
         if($publicId===''||$contentType!=='article'||preg_match('/\\A[a-f0-9]{64}\\z/D',$sourceHash)!==1)throw new RuntimeException('مرجع پیش‌نویس صف معتبر نیست.');
+        $articleDraft=is_array($article['state']['cms_draft']??null)?$article['state']['cms_draft']:[];
+        if(($articleDraft['public_id']??'')!==$publicId||!hash_equals($sourceHash,(string)($articleDraft['source_hash']??'')))throw new RuntimeException('مرجع پیش‌نویس مقاله و صف با یکدیگر مطابقت ندارند.');
         if(!function_exists('cms_content_repository_find'))throw new RuntimeException('مخزن محتوا برای بررسی وضعیت انتشار در دسترس نیست.');
         $content=cms_content_repository_find($pdo,$publicId);
         if(!is_array($content)||($content['content_type']??'')!=='article'||!hash_equals($sourceHash,(string)($content['source_hash']??'')))throw new RuntimeException('نسخه محتوای CMS با صف انتشار یکسان نیست؛ بازیابی خودکار متوقف شد.');
