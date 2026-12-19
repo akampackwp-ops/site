@@ -205,6 +205,10 @@ $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.
 $seoOrders = (string) file_get_contents($root . '/modules/seo/order-chatgpt.php');
 $githubOrders = (string) file_get_contents($root . '/admin/github.php');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId)'), 'Publishing content automatically enqueues its SEO and translation workflow');
+$assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $id)'), 'Creating a draft automatically enqueues its SEO workflow');
+$assert(str_contains($automation, "in_array((\$content['status'] ?? ''), ['draft', 'published'], true)"), 'Automatic SEO events accept saved drafts and published content');
+$assert(str_contains($automation, "'waiting-for-publication'"), 'Automatic translation waits until a draft is published');
+$assert(str_contains($automation, "'automation_version' => 4"), 'Draft-aware automation uses a new event fingerprint version');
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
 $assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event') && str_contains($seoOrders, 'seo-delivery-'), 'A successfully imported SEO delivery enqueues a retryable translation event for the central worker');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
@@ -226,6 +230,7 @@ $assert(($deliverySchema['properties']['bundle']['properties']['schema']['enum']
 $assert(in_array('metadata_sha256', $orderSchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual order schema requires the source metadata fingerprint');
 $assert(in_array('metadata_sha256', $deliverySchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual delivery schema requires the source metadata fingerprint');
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
+$assert(str_contains($multilingualModule, "WHERE status IN ('draft', 'published') AND id > :last_id"), 'Multilingual upgrade backfills draft and published content into automatic SEO processing');
 $assert(($multilingualManifest['version'] ?? '') === '1.18.3', 'Multilingual metadata-aware translation package contract is versioned');
 
 echo "Module contract smoke checks passed: {$assertions} assertions.\n";
