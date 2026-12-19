@@ -37,7 +37,7 @@
 - [website-development/php-managed-website/CI_DIAGNOSTICS.md](./website-development/php-managed-website/CI_DIAGNOSTICS.md)
 - [website-development/php-managed-website/DECISIONS.md](./website-development/php-managed-website/DECISIONS.md)
 - [website-development/php-managed-website/README.md](./website-development/php-managed-website/README.md)
-- [website-development/php-managed-website/REMAINING_WORK.md](./website-development/php-managed-website/REMAINING_WORK.md)
+- [Remaining work.md](../Remaining%20work.md)
 - [website-development/php-managed-website/ROADMAP.md](./website-development/php-managed-website/ROADMAP.md)
 - [website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md](./website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md)
 
