@@ -56,6 +56,7 @@ try {
     google_reports_config_save(['repository'=>'owner/repository']);
     $preservedConfig=google_reports_json_read(google_reports_config_path());
     $assert(!empty($preservedConfig['ga4_properties'])&&($preservedConfig['selected_ga4_property']??'')==='123456789','saving unrelated settings preserves discovered GA4 properties');
+    $assert(google_reports_config()['oauth_client_secret']==='old-secret','leaving the OAuth secret field blank preserves the encrypted saved secret');
 
     $throws(static fn()=>google_reports_github_request('GET','.kaveh/orders/google_reports/../escape.json'),'GitHub path traversal rejected before network request');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
