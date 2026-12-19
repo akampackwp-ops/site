@@ -54,6 +54,7 @@ if (!in_array($item['status'], ['draft', 'published', 'archived'], true)) {
     http_response_code(409);
     exit('وضعیت این محتوا قابل ویرایش نیست.');
 }
+if ($item['content_type'] === 'article') cms_content_admin_require_category_schema($pdo, $actor);
 $categories = $item['content_type'] === 'article' ? cms_content_category_list($pdo) : [];
 $selectedCategoryIds = $item['content_type'] === 'article' ? cms_content_category_ids_for_item($pdo, (int) $item['id']) : [];
 $error = '';
