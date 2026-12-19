@@ -6,7 +6,7 @@ const CONTENT_STUDIO_MAX_JSON_BYTES = 8388608;
 const CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES = 900000;
 
 require_once __DIR__ . '/social.php';
-require_once dirname(__DIR__,2) . '/app/github.php';
+require_once dirname(__DIR__,2) . '/app/order_chatgpt.php';
 
 function content_studio_storage_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای ذخیره‌سازی خصوصی در دسترس نیست.');
@@ -104,7 +104,7 @@ function content_studio_topic_match(array $candidate,array $existing):?array {
     return null;
 }
 function content_studio_topic_index_publish(array $index):void {
-    $path='.kaveh/orders/content-studio-topic-index.json';
+    $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
     try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: update topic index',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create topic index');}
 }
@@ -112,34 +112,38 @@ function content_studio_topic_index_publish(array $index):void {
 function content_studio_config_path():string{return content_studio_storage_root().'/connection.json';}
 function content_studio_config():array {
     $path = content_studio_config_path();
-    $config = content_studio_json_read($path, ['schema'=>1,'repository'=>'','branch'=>'main','site_url'=>'']);
+    $config = content_studio_json_read($path, ['schema'=>1,'site_url'=>'']);
     $stored = $config['token'] ?? '';
     $legacyToken = is_array($stored) ? content_studio_social_decrypt($stored) : (is_string($stored) ? $stored : '');
-    if ($legacyToken !== '') {
-        cms_github_import_legacy_token($legacyToken);
-        unset($config['token']);
-        content_studio_json_write($path, $config);
+    if ($legacyToken !== '') cms_github_import_legacy_token($legacyToken);
+    $legacyRepository = is_string($config['repository'] ?? null) ? trim($config['repository']) : '';
+    $legacyBranch = is_string($config['branch'] ?? null) && trim($config['branch']) !== '' ? trim($config['branch']) : 'main';
+    $central = cms_github_repository_settings();
+    if ($central['repository'] === '' && $legacyRepository !== ''
+        && preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $legacyRepository) === 1) {
+        $githubConfig = cms_github_config_read();
+        $githubConfig['repository'] = $legacyRepository;
+        $githubConfig['branch'] = $legacyBranch;
+        $githubConfig['repository_updated_at'] = gmdate(DATE_ATOM);
+        cms_github_config_write($githubConfig);
     }
-    unset($config['token']);
+    unset($config['token'], $config['repository'], $config['branch']);
+    $config['schema'] = 1;
+    $config['site_url'] = is_string($config['site_url'] ?? null) ? $config['site_url'] : '';
+    content_studio_json_write($path, $config);
     return $config;
 }
-function content_studio_config_save(string $repository,string $branch,string $siteUrl=''):void {
-    if(preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repository)!==1||preg_match('/\\A[a-zA-Z0-9._\\/-]{1,120}\\z/D',$branch)!==1||str_contains($branch,'..')) throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
+function content_studio_config_save(string $siteUrl=''):void {
     $siteUrl=trim($siteUrl);
     if($siteUrl!==''){
         $parts=parse_url($siteUrl);
         if(!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['query'])||isset($parts['fragment'])||!in_array((string)($parts['path']??''),['','/'],true)||(int)($parts['port']??443)!==443||filter_var($siteUrl,FILTER_VALIDATE_URL)===false)throw new InvalidArgumentException('نشانی اصلی سایت باید یک دامنه HTTPS بدون مسیر اضافی باشد.');
         $siteUrl='https://'.strtolower((string)$parts['host']);
     }
-    $old=content_studio_config();
-    content_studio_json_write(content_studio_config_path(),['schema'=>1,'repository'=>$repository,'branch'=>$branch,'site_url'=>$siteUrl,'updated_at'=>gmdate(DATE_ATOM)]);
+    content_studio_json_write(content_studio_config_path(),['schema'=>1,'site_url'=>$siteUrl,'updated_at'=>gmdate(DATE_ATOM)]);
 }
 function content_studio_github_request(string $method,string $path,?array $payload=null):array {
-    $config=content_studio_config();
-    $repository=(string)($config['repository']??'');
-    $branch=(string)($config['branch']??'main');
-    if($repository==='')throw new RuntimeException('ابتدا مخزن مقصد این ماژول را در تنظیمات آن مشخص کنید.');
-    $result=cms_github_api_request($repository,$branch,strtoupper($method),$path,$payload??[]);
+    $result=cms_github_workspace_request(strtoupper($method),$path,$payload??[]);
     if(strtoupper($method)==='GET'&&$result===[])throw new RuntimeException('مسیر در GitHub پیدا نشد؛ پوشه یا فایل هنوز ایجاد نشده است.');
     return $result;
 }
@@ -150,7 +154,7 @@ function content_studio_github_file_read(string $path):array {
     return ['data'=>$data,'sha'=>(string)($file['sha']??'')];
 }
 function content_studio_github_file_write(string $path,array $data,string $message,?string $sha=null):array {
-    $cfg=content_studio_config();$json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";if(strlen($json)>CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES)throw new InvalidArgumentException('هر فایل سفارش یا تحویل باید کمتر از ۹۰۰ کیلوبایت باشد.');$payload=['message'=>$message,'content'=>base64_encode($json),'branch'=>(string)($cfg['branch']??'main')];
+    $cfg=content_studio_config();$json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";if(strlen($json)>CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES)throw new InvalidArgumentException('هر فایل سفارش یا تحویل باید کمتر از ۹۰۰ کیلوبایت باشد.');$payload=['message'=>$message,'content'=>base64_encode($json)];
     if($sha!==null&&$sha!=='')$payload['sha']=$sha;return content_studio_github_request('PUT',$path,$payload);
 }
 function content_studio_github_directory(string $path):array {
@@ -179,7 +183,7 @@ function content_studio_site_content_index_seed(PDO $pdo):array {
     content_studio_json_write(content_studio_site_content_index_path(),$index);return $index;
 }
 function content_studio_site_content_index_publish(array $index):void {
-    $path='.kaveh/orders/content-studio-content-index.json';
+    $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json';
     try{$current=content_studio_github_file_read($path);if(($current['data']['items']??[])===($index['items']??[])&&($current['data']['site_url']??'')===($index['site_url']??'')&&($current['data']['base_path']??'')===($index['base_path']??'')&&($current['data']['truncated']??false)===($index['truncated']??false))return;content_studio_github_file_write($path,$index,'content-studio: refresh published content inventory',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create published content inventory');}
 }
@@ -190,13 +194,13 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     $pdo=cms_auth_db();$index=content_studio_topic_index_seed_cms($pdo);content_studio_topic_index_publish($index);
     $contentIndex=content_studio_site_content_index_seed($pdo);content_studio_site_content_index_publish($contentIndex);
     $socialPlatforms=content_studio_social_enabled_channels();if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
-    $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'translation_targets'=>$translationTargets,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Generate platform-specific social copy for every social_platforms entry. Keep each caption native to that platform, concise and distinct, with a clear hook, useful teaser, appropriate CTA and restrained hashtags. Do not copy one identical caption across networks.'],'duplicate_index_file'=>'.kaveh/orders/content-studio-topic-index.json','content_inventory_file'=>'.kaveh/orders/content-studio-content-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'feedback_index_file'=>'.kaveh/orders/content-studio-feedback-index.json','editorial_policy'=>['read_feedback_before_drafting'=>true,'seo_requirements'=>['match_search_intent','one_clear_h1','logical_h2_h3_hierarchy','natural_focus_keyword_distribution','avoid_keyword_stuffing','readable_paragraphs_and_transitions','verified_internal_links_only','relevant_authoritative_external_sources','descriptive_image_alt','useful_metadata_and_slug','factual_accuracy_and_originality','final_editorial_review'],'keyword_rule'=>'Use the focus keyword naturally in the title, introduction and relevant headings only where it reads naturally; use related terms semantically, never force a density target.','link_rule'=>'Read content_inventory_file before drafting. Use only exact url values from items whose status is published; never derive URLs from slugs or invent internal links. If the inventory is truncated or no matching URL exists, omit the internal link and report the gap. External links must be relevant, authoritative and directly support claims.','readability_rule'=>'Write concise paragraphs, meaningful transitions, varied sentence lengths, descriptive headings and scannable lists only when useful.','seo_audit'=>'Return a concise seo_audit with checks passed, issues and human-review items; never fabricate a numeric SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>'.kaveh/deliveries/content_studio/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
-    content_studio_github_file_write('.kaveh/orders/content-studio-'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
+    $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'translation_targets'=>$translationTargets,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Generate platform-specific social copy for every social_platforms entry. Keep each caption native to that platform, concise and distinct, with a clear hook, useful teaser, appropriate CTA and restrained hashtags. Do not copy one identical caption across networks.'],'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json','content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json','editorial_policy'=>['read_feedback_before_drafting'=>true,'seo_requirements'=>['match_search_intent','one_clear_h1','logical_h2_h3_hierarchy','natural_focus_keyword_distribution','avoid_keyword_stuffing','readable_paragraphs_and_transitions','verified_internal_links_only','relevant_authoritative_external_sources','descriptive_image_alt','useful_metadata_and_slug','factual_accuracy_and_originality','final_editorial_review'],'keyword_rule'=>'Use the focus keyword naturally in the title, introduction and relevant headings only where it reads naturally; use related terms semantically, never force a density target.','link_rule'=>'Read content_inventory_file before drafting. Use only exact url values from items whose status is published; never derive URLs from slugs or invent internal links. If the inventory is truncated or no matching URL exists, omit the internal link and report the gap. External links must be relevant, authoritative and directly support claims.','readability_rule'=>'Write concise paragraphs, meaningful transitions, varied sentence lengths, descriptive headings and scannable lists only when useful.','seo_audit'=>'Return a concise seo_audit with checks passed, issues and human-review items; never fabricate a numeric SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
+    cms_order_chatgpt_submit('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'طبق قرارداد content-studio-delivery-v1، سیاست ضدتکرار، فهرست محتوای سایت و راهنمای ماژول، مقاله‌ها و محتوای اختصاصی هر شبکه را تولید کن و تحویل را در مسیر مشخص‌شده ثبت کن.']);return$order;
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
-    $orderPath='.kaveh/orders/content-studio-'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
-    if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!=='.kaveh/deliveries/content_studio/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
+    $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
+    if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
     $index=content_studio_topic_index_read();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
     foreach($delivery['articles']as$i=>$a){
@@ -219,7 +223,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
                 $report=['article_number'=>$i+1,'title'=>$a['title'],'matched_title'=>(string)($old['title']??''),'matched_order_id'=>(string)($old['order_id']??''),'matched_file'=>(string)($old['article_file']??''),'match_type'=>$match['kind'],'similarity'=>$match['score'],'checked_at'=>gmdate(DATE_ATOM)];
                 $order['status']='duplicate_rejected';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
                 content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate delivery '.$orderId,$orderEntry['sha']);
-                $deliveryPath='.kaveh/deliveries/content_studio/'.$orderId.'.json';
+                $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json';
                 try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate delivery '.$orderId,$de['sha']);}catch(Throwable $e){}
                 throw new InvalidArgumentException('مقاله تکراری یا بسیار مشابه شناسایی شد؛ سفارش رد شد. عنوان مشابه: '.(string)($old['title']??'نامشخص').' ('.$match['kind'].').');
             }
@@ -232,14 +236,94 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values(array_merge($known,$incoming));
     content_studio_json_write(content_studio_topic_index_path(),$index);content_studio_topic_index_publish($index);
 }
-function content_studio_sync_unlocked():array {
-    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-')||in_array((string)($f['name']??''),['content-studio-topic-index.json','content-studio-feedback-index.json','content-studio-content-index.json'],true))continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
-    usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
-    $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$deliveryName=(string)($f['name']??'');$deliveryPath=(string)($f['path']??'');if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D',$deliveryName)!==1||$deliveryPath!=='.kaveh/deliveries/content_studio/'.$deliveryName)continue;$d=content_studio_github_file_read($deliveryPath)['data'];$id=(string)($d['order_id']??'');
-        if($deliveryName!==$id.'.json'||($d['schema_version']??null)!==1||($d['module']??null)!=='content_studio'||($d['contract']??'')!=='content-studio-delivery-v1'||($d['status']??'')!=='ready'||!is_array($d['articles']??null)||!array_is_list($d['articles'])||count($d['articles'])<1||count($d['articles'])>100||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
-        $existing=array_values(array_filter(glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[],static fn(string $p):bool=>!is_link($p)&&is_file($p)));$deleted=array_values(array_filter(glob(content_studio_storage_root().'/deleted-articles/'.$id.'-*.json')?:[],static fn(string $p):bool=>!is_link($p)&&is_file($p)));$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)+count($deleted)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}content_studio_topic_index_publish(content_studio_topic_index_read());$orderPath='.kaveh/orders/content-studio-'.$id.'.json';$orderEntry=content_studio_github_file_read($orderPath);if(($orderEntry['data']['status']??'')!=='received'){$orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);}
+function content_studio_migrate_legacy_orders():array {
+    cms_order_chatgpt_storage_bootstrap();
+    $result=['migrated'=>0,'registered'=>0,'legacy_deliveries'=>0];
+    $repository=cms_github_repository_settings();
+    $connected=!empty(cms_github_connection_status()['connected']);
+    if(!$connected||$repository['repository']==='')return$result;
+    foreach(content_studio_github_directory('.kaveh/orders')as$file){
+        $name=(string)($file['name']??'');
+        if(!str_starts_with($name,'content-studio-')||in_array($name,['content-studio-topic-index.json','content-studio-feedback-index.json','content-studio-content-index.json'],true))continue;
+        try{
+            $legacy=content_studio_github_file_read((string)$file['path'])['data'];
+            $id=(string)($legacy['order_id']??'');
+            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1||($legacy['module']??'')!=='content_studio')continue;
+            $localPath=cms_order_chatgpt_local_path('orders','content_studio',$id);
+            if(is_file($localPath)&&!is_link($localPath))continue;
+            $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json';
+            $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json';
+            $legacy['duplicate_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
+            $legacy['content_inventory_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json';
+            $legacy['feedback_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
+            $legacy['delivery_file']=$deliveryPath;
+            $status=(string)($legacy['status']??'open');
+            if($status==='received'){
+                cms_order_chatgpt_json_write($localPath,['schema_version'=>CMS_ORDER_CHATGPT_SCHEMA,'module'=>'content_studio','order_id'=>$id,'status'=>'completed','created_at'=>(string)($legacy['created_at']??gmdate(DATE_ATOM)),'updated_at'=>gmdate(DATE_ATOM),'completed_at'=>(string)($legacy['received_at']??gmdate(DATE_ATOM)),'order_path'=>$orderPath,'delivery_path'=>$deliveryPath,'task_title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','migrated_from_legacy'=>true]);
+                $result['registered']++;continue;
+            }
+            if($status==='duplicate_rejected'){
+                cms_order_chatgpt_json_write($localPath,['schema_version'=>CMS_ORDER_CHATGPT_SCHEMA,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','status_note'=>'سفارش قدیمی به دلیل محتوای تکراری رد شده است.','created_at'=>(string)($legacy['created_at']??gmdate(DATE_ATOM)),'updated_at'=>gmdate(DATE_ATOM),'order_path'=>$orderPath,'delivery_path'=>$deliveryPath,'task_title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','migrated_from_legacy'=>true]);
+                $result['registered']++;continue;
+            }
+            cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'طبق قرارداد content-studio-delivery-v1 و سیاست‌های سفارش، خروجی معتبر را در مسیر تحویل جدید ثبت کن.']);
+            $legacyDeliveryPath='.kaveh/deliveries/content_studio/'.$id.'.json';
+            try{
+                $oldDelivery=content_studio_github_file_read($legacyDeliveryPath)['data'];
+                if(($oldDelivery['module']??'')==='content_studio'&&($oldDelivery['order_id']??'')===$id&&($oldDelivery['status']??'')==='ready'){
+                    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries','content_studio',$id),$oldDelivery);
+                    cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'delivery_received','migrated_legacy_delivery'=>true]);
+                    $result['legacy_deliveries']++;
+                }
+            }catch(Throwable $legacyDeliveryError){}
+            $result['migrated']++;
+        }catch(Throwable $migrationError){
+            error_log('Content Studio legacy order migration skipped: '.get_class($migrationError));
+        }
     }
-    return['orders'=>$orders,'imported'=>$imported];
+    content_studio_topic_index_publish(content_studio_topic_index_read());
+    content_studio_feedback_index_publish(content_studio_feedback_index_read());
+    return$result;
+}
+function content_studio_sync_unlocked():array {
+    content_studio_migrate_legacy_orders();
+    $sync=cms_order_chatgpt_sync_module('content_studio');
+    $orders=[];
+    foreach(content_studio_github_directory(cms_order_chatgpt_remote_directory('content_studio','orders'))as$file){
+        $name=(string)($file['name']??'');$path=(string)($file['path']??'');
+        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D',$name)!==1||$path!==cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$name)continue;
+        try{$order=content_studio_github_file_read($path)['data'];if(($order['module']??'')==='content_studio'&&($order['order_id']??'')===substr($name,0,-5))$orders[]=$order;}catch(Throwable $readError){}
+    }
+    usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
+    $imported=[];$ignored=$sync['ignored']??[];
+    foreach(cms_order_chatgpt_local_orders('content_studio')as$localOrder){
+        $id=(string)($localOrder['order_id']??'');
+        if(($localOrder['status']??'')!=='delivery_received'&&!is_file(cms_order_chatgpt_local_path('deliveries','content_studio',$id)))continue;
+        try{
+            $delivery=cms_order_chatgpt_local_delivery('content_studio',$id);
+            $existing=array_values(array_filter(glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[],static fn(string$p):bool=>!is_link($p)&&is_file($p)));
+            $deleted=array_values(array_filter(glob(content_studio_storage_root().'/deleted-articles/'.$id.'-*.json')?:[],static fn(string$p):bool=>!is_link($p)&&is_file($p)));
+            $expected=is_array($delivery['articles']??null)?count($delivery['articles']):0;
+            if(count($existing)+count($deleted)<$expected)content_studio_import_delivery($delivery,$id);
+            content_studio_topic_index_publish(content_studio_topic_index_read());
+            $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json';
+            $orderEntry=content_studio_github_file_read($orderPath);
+            if(($orderEntry['data']['status']??'')!=='received'){
+                $orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);
+                content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);
+            }
+            cms_order_chatgpt_mark_completed('content_studio',$id,['article_count'=>$expected]);
+            $imported[]=$id;
+        }catch(Throwable $importError){
+            $note=substr($importError->getMessage(),0,1500);
+            try{
+                cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$note]);
+                cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for Content Studio order '.$id);
+            }catch(Throwable $statusError){}
+            $ignored[]=$id;
+        }
+    }
+    return['orders'=>$orders,'imported'=>$imported,'statuses'=>$sync['statuses']??[],'ignored'=>$ignored];
 }
 function content_studio_sync():array {
     $lockPath=content_studio_storage_root().'/delivery-sync.lock';
@@ -271,7 +355,7 @@ function content_studio_feedback_index_read():array {
     return content_studio_json_read(content_studio_feedback_index_path(),['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>[]]);
 }
 function content_studio_feedback_index_publish(array $index):void {
-    $path='.kaveh/orders/content-studio-feedback-index.json';
+    $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
     try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: publish editorial feedback index',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create editorial feedback index');}
 }
