@@ -2021,7 +2021,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $pdo, $locale, $direction, $basePath, $urlPrefix, $archiveBase, $heading,
         $articleLabel, $searchLabel, $filterLabel, $allLabel, $searchPlaceholder,
         $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $settings, $siteName, $root, $categories
-    ): void {
+    ): string {
         $where = "locale = :locale AND content_type = 'article' AND status = 'published'";
         if ($category !== null) $where .= ' AND category_id = :category_id';
         $count = $pdo->prepare('SELECT COUNT(*) FROM mod_multilingual_entries WHERE ' . $where);
@@ -2030,7 +2030,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $count->execute();
         $total = (int) $count->fetchColumn();
         $pages = max(1, (int) ceil($total / $pageSize));
-        if ($page > $pages) return;
+        if ($page > $pages) return '';
         $rows = $pdo->prepare(
             'SELECT title, slug, excerpt, published_at FROM mod_multilingual_entries WHERE ' . $where
             . ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
@@ -2102,10 +2102,11 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         }
         $directory = cms_multilingual_ensure_directory($root, $segments);
         cms_multilingual_write_html($directory, 'index.html', $document);
+        return $body;
     };
 
     // Cache the list for navigation without copying category content into the translated article body.
-    $buildOne(null, 1);
+    $homeBody = $buildOne(null, 1);
     $totalQuery = $pdo->prepare(
         "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND status = 'published'"
     );
@@ -2124,7 +2125,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $homeDocument = cms_multilingual_build_document(
         $pdo, $locale, $direction, $heading . ' — ' . $siteName,
         (string) $settings['site_tagline'],
-        '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1></section>',
+        $homeBody,
         $urlPrefix !== '' ? $urlPrefix . '/' : '', 'article', ''
     );
     $localeDirectory = cms_multilingual_ensure_directory($root, ['published', $locale]);
@@ -2220,10 +2221,10 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
         }
         $directory = cms_multilingual_ensure_directory($root, $segments);
         cms_multilingual_write_html($directory, 'index.html', $document);
-        return $document;
+        return $body;
     };
 
-    $buildOne(null, 1);
+    $homeBody = $buildOne(null, 1) ?? '';
     $countQuery = $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'");
     $totalPages = max(1, (int) ceil((int) $countQuery->fetchColumn() / $pageSize));
     for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
@@ -2242,7 +2243,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     $homeDocument = cms_multilingual_build_document(
         $pdo, 'fa-IR', 'rtl', (string) $settings['site_name'],
         (string) $settings['site_tagline'],
-        '<section class="public-list"><h1>' . cms_content_render_escape((string) $settings['site_name']) . '</h1></section>',
+        $homeBody,
         '', 'article', ''
     );
     $homeDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
