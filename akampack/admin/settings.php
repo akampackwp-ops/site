@@ -122,13 +122,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ];
                 }
             }
+            foreach (array_keys($selected) as $locale) {
+                if (!isset($allLocales[$locale])) throw new InvalidArgumentException('یکی از زبان‌های انتخاب‌شده در فهرست مجاز نیست.');
+            }
             $newlyEnabled = false;
             foreach ($allLocales as $locale => $defaults) {
                 $current = $currentByLocale[$locale] ?? [];
                 $enabled = isset($selected[$locale]);
                 if (!$enabled && $current === []) continue;
-                if ($enabled && empty($current['is_enabled'])) $newlyEnabled = true;
-                $languageSaveService($pdo, [
+                $languageInput = [
                     'locale' => $locale,
                     'url_prefix' => (string) ($current['url_prefix'] ?? $defaults['url_prefix']),
                     'native_name' => (string) ($current['native_name'] ?? $defaults['native_name']),
@@ -136,7 +138,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'direction' => (string) ($current['direction'] ?? $defaults['direction']),
                     'robots' => (string) ($current['robots'] ?? 'index,follow'),
                     'enabled' => $enabled,
-                ]);
+                ];
+                if ($enabled && empty($current['is_enabled'])) $newlyEnabled = true;
+                if ($current !== []
+                    && (bool) ($current['is_enabled'] ?? false) === $enabled
+                    && (string) ($current['url_prefix'] ?? '') === $languageInput['url_prefix']
+                    && (string) ($current['native_name'] ?? '') === $languageInput['native_name']
+                    && (string) ($current['english_name'] ?? '') === $languageInput['english_name']
+                    && (string) ($current['direction'] ?? '') === $languageInput['direction']
+                    && (string) ($current['robots'] ?? '') === $languageInput['robots']) {
+                    continue;
+                }
+                $languageSaveService($pdo, $languageInput);
             }
             if ($newlyEnabled) {
                 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
