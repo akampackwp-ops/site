@@ -53,6 +53,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');
    $article=content_studio_json_read(content_studio_article_path($file));$created=content_studio_create_cms_draft(cms_auth_db(),(int)$actor['id'],$article,$file);
    $notice='پیش‌نویس مقاله در بخش مقالات CMS ساخته شد: '.$created['public_id'];
+  }elseif($action==='complete_article'){
+   $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');$completed=content_studio_complete_article(cms_auth_db(),(int)$actor['id'],$file);$notice='مقاله و پست‌های سوشال در یک زمان، ساعت ۱۱، وارد صف شدند. سفارش‌های جایگزین: '.count($completed['replacement_orders']);
   }elseif($action==='schedule_social'){
    $file=$_POST['article_file']??'';$when=$_POST['schedule_at']??'';if(!is_string($file)||!is_string($when))throw new InvalidArgumentException('اطلاعات زمان‌بندی معتبر نیست.');
    $article=content_studio_json_read(content_studio_article_path($file));$type=$_POST['queue_type']??'social';if(!is_string($type))throw new InvalidArgumentException('نوع صف معتبر نیست.');content_studio_schedule_save($article,$file,$when,$type);$notice='محتوا در صف JSON زمان‌بندی ثبت شد.';
