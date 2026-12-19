@@ -759,6 +759,7 @@ function google_reports_collect_source_snapshot(string $source,string $trigger='
     else $data['gsc']=['status'=>'ok','property'=>$site,'reports'=>google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access)];
     $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>'snap-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)),'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>['url'=>(string)($config['site_url']??''),'ga4_property'=>$property,'gsc_property'=>$site],'period'=>$period,'data'=>$data,'collection_warnings'=>google_reports_snapshot_warnings($data)];
     google_reports_json_write(google_reports_root().'/snapshots/'.$snapshot['snapshot_id'].'.json',$snapshot);
+    google_reports_snapshot_archive(5);
     return $snapshot;
 }
 
@@ -786,5 +787,6 @@ function google_reports_collect_snapshot(string $trigger='manual'): array {
     ];
     $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>'snap-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)),'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>['url'=>(string)($config['site_url']??''),'ga4_property'=>$property,'gsc_property'=>$site],'period'=>$period,'data'=>$data,'collection_warnings'=>google_reports_snapshot_warnings($data)];
     google_reports_json_write(google_reports_root().'/snapshots/'.$snapshot['snapshot_id'].'.json',$snapshot);
+    google_reports_snapshot_archive(5);
     return $snapshot;
 }
