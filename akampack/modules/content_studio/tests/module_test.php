@@ -16,6 +16,9 @@ try{
     foreach(['completed','cancelled','rejected','superseded'] as $terminalStatus){
         $assert(!content_studio_order_accepts_delivery(['status'=>$terminalStatus]),'terminal article order status blocks late delivery: '.$terminalStatus);
     }
+    $supersededId='20261220-120010-abcdef10';
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders','content_studio',$supersededId),['schema_version'=>1,'module'=>'content_studio','order_id'=>$supersededId,'status'=>'superseded']);
+    $throws(static fn()=>content_studio_import_delivery(['schema_version'=>1,'module'=>'content_studio','contract'=>'content-studio-delivery-v1','status'=>'ready','order_id'=>$supersededId,'articles'=>[[]]],$supersededId),'delivery import boundary rejects a superseded order before remote access');
     $slotArticles=[
         ['order_id'=>'article-order-1','state'=>[],'_file'=>'article-1.json'],
         ['order_id'=>'article-order-2','state'=>[],'_file'=>'article-2.json'],
