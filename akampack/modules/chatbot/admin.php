@@ -25,9 +25,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = 'تنظیمات ذخیره شد.';
             $tab = 'settings';
         } elseif ($action === 'upload_knowledge') {
-            chatbot_add_knowledge($_FILES['knowledge_file'] ?? [], (string)($_POST['level'] ?? 'PUBLIC'));
+            chatbot_add_knowledge($_FILES['knowledge_file'] ?? [], (string)($_POST['level'] ?? 'PUBLIC'), is_array($_POST['allowed_codes'] ?? null) ? $_POST['allowed_codes'] : []);
             $notice = 'فایل دانش در فضای خصوصی ذخیره شد.';
             $tab = 'knowledge';
+        } elseif ($action === 'delete_knowledge') {
+            $name = (string)($_POST['name'] ?? '');
+            $level = (string)($_POST['level'] ?? '');
+            if (!isset(CHATBOT_LEVELS[$level]) || preg_match('/\A[a-f0-9]{24}\.txt\z/D', $name) !== 1) throw new InvalidArgumentException('شناسه فایل دانش معتبر نیست.');
+            $path = chatbot_root() . '/knowledge/' . strtolower($level) . '/' . $name;
+            if (is_link($path) || !is_file($path)) throw new RuntimeException('فایل دانش پیدا نشد.');
+            @unlink($path); @unlink($path . '.json');
+            $notice = 'فایل دانش حذف شد.'; $tab = 'knowledge';
         } elseif ($action === 'add_code') {
             $name = trim((string)($_POST['full_name'] ?? ''));
             $level = (string)($_POST['access_level'] ?? 'PUBLIC');
@@ -146,8 +154,10 @@ $base = CMS_BASE_PATH;
 <?php elseif ($tab === 'knowledge'): ?>
 <div class="chat-panel"><h2>افزودن فایل به پایگاه دانش</h2><p>فقط TXT و MD با حجم حداکثر ۱ مگابایت. فایل‌ها در فضای خصوصی سایت ذخیره می‌شوند.</p>
 <form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="upload_knowledge">
-<div class="chat-grid"><label>سطح دسترسی<select name="level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>فایل متنی<input type="file" name="knowledge_file" accept=".txt,.md,text/plain" required></label></div><p><button type="submit">بارگذاری فایل دانش</button></p></form></div>
-<div class="chat-panel"><h2>فایل‌های دانش ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام فایل</th><th>سطح</th><th>حجم</th></tr></thead><tbody><?php foreach ($knowledge as $file): ?><tr><td><?= cms_escape($file['name']) ?></td><td><?= cms_escape($file['level']) ?></td><td><?= number_format((int)$file['size']) ?> بایت</td></tr><?php endforeach; ?><?php if (!$knowledge): ?><tr><td colspan="3">هنوز فایلی بارگذاری نشده است.</td></tr><?php endif; ?></tbody></table></div>
+<div class="chat-grid"><label>سطح دسترسی<select name="level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>فایل متنی<input type="file" name="knowledge_file" accept=".txt,.md,text/plain" required></label></div>
+<label>کدهای مجاز برای فایل محدود (فقط در سطح RESTRICTED)<select name="allowed_codes[]" multiple size="4"><?php foreach ($pdo->query('SELECT code_hash, full_name, access_level FROM mod_chatbot_access_codes WHERE active = 1 ORDER BY full_name') as $accessCode): ?><option value="<?= cms_escape($accessCode['code_hash']) ?>"><?= cms_escape($accessCode['full_name'] . ' · ' . $accessCode['access_level']) ?></option><?php endforeach; ?></select></label>
+<p><button type="submit">بارگذاری فایل دانش</button></p></form></div>
+<div class="chat-panel"><h2>فایل‌های دانش ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام فایل</th><th>سطح</th><th>حجم</th><th>عملیات</th></tr></thead><tbody><?php foreach ($knowledge as $file): ?><tr><td><?= cms_escape($file['name']) ?></td><td><?= cms_escape($file['level']) ?></td><td><?= number_format((int)$file['size']) ?> بایت</td><td><form method="post" onsubmit="return confirm('فایل دانش حذف شود؟')"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_knowledge"><input type="hidden" name="name" value="<?= cms_escape($file['name']) ?>"><input type="hidden" name="level" value="<?= cms_escape($file['level']) ?>"><button type="submit">حذف</button></form></td></tr><?php endforeach; ?><?php if (!$knowledge): ?><tr><td colspan="3">هنوز فایلی بارگذاری نشده است.</td></tr><?php endif; ?></tbody></table></div>
 <?php elseif ($tab === 'access'): ?>
 <div class="chat-panel"><h2>ایجاد کد دسترسی</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="add_code"><div class="chat-grid"><label>نام و نام خانوادگی<input name="full_name" maxlength="120" required></label><label>کد دلخواه (اختیاری)<input name="access_code" minlength="6" maxlength="32" pattern="[A-Za-z0-9]{6,32}"></label><label>سطح دسترسی<select name="access_level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>عنوان خطاب<select name="gender"><option value="">بدون عنوان</option><option value="M">آقای</option><option value="F">خانم</option></select></label></div><p><button type="submit">ایجاد کد دسترسی</button></p></form></div>
 <div class="chat-panel"><h2>کدهای ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام</th><th>کد</th><th>سطح</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody><?php foreach ($codes as $code): ?><tr><td><?= cms_escape($code['full_name']) ?></td><td><?= cms_escape($code['display_code']) ?></td><td><?= cms_escape($code['access_level']) ?></td><td><?= (int)$code['active'] ? 'فعال' : 'غیرفعال' ?></td><td><?php if ((int)$code['active']): ?><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="deactivate_code"><input type="hidden" name="id" value="<?= (int)$code['id'] ?>"><button type="submit">غیرفعال‌سازی</button></form><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$codes): ?><tr><td colspan="5">کدی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
