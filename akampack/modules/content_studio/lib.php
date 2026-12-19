@@ -624,8 +624,23 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
     return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>$slots['created']??[]];
 }
 function content_studio_queue_items():array {
-    $items=[];foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$item=content_studio_json_read($p);$item['_file']=basename($p);$items[]=$item;}
-    usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));return$items;
+    $items=[];
+    foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){
+        if(is_link($p)||!is_file($p))continue;
+        try{
+            $item=content_studio_json_read($p);
+            if(!is_array($item))throw new RuntimeException('ساختار صف JSON معتبر نیست.');
+            $item['_file']=basename($p);$items[]=$item;
+        }catch(Throwable $error){
+            $name=basename($p);
+            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$name)!==1)continue;
+            $quarantine=$p.'.invalid-'.bin2hex(random_bytes(6));
+            if(!@rename($p,$quarantine))throw new RuntimeException('فایل صف خراب است و انتقال آن به قرنطینه ناموفق بود: '.$name,0,$error);
+            error_log('Content Studio quarantined malformed queue file: '.$name);
+        }
+    }
+    usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));
+    return$items;
 }
 function content_studio_queue_control_lock() {
     $path=content_studio_storage_root().'/queue/.queue-worker.lock';if(is_link($path))throw new RuntimeException('قفل صف انتشار معتبر نیست.');
