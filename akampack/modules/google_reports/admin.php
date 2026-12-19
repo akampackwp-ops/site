@@ -316,7 +316,6 @@ $renderGscTable=static function(array $rows,string $title)use($formatReportNumbe
     if(count($rows)>10)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
     return $html.'</div></section>';
 };
-$history=google_reports_history();
 $latestAnalysis=null;
 if($latestSnapshot){
     foreach($history as $historyItem){
@@ -326,12 +325,20 @@ if($latestSnapshot){
         }
     }
 }
+$ga4StageError=$error!==''&&strpos($error,'GA4:')!==false;
+$gscStageError=$error!==''&&strpos($error,'Search Console:')!==false;
+$ga4StageDone=($reportData['ga4']['status']??'')==='ok';
+$gscStageDone=($reportData['gsc']['status']??'')==='ok';
+if($error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
+if($error!==''&&!$latestSnapshot&&$gscStageError&&!$ga4StageError)$ga4StageDone=true;
+$analysisStageError=$error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError;
 $progressStages=[
-    ['label'=>'گوگل آنالیتیکس','done'=>($reportData['ga4']['status']??'')==='ok'],
-    ['label'=>'گوگل کنسول','done'=>($reportData['gsc']['status']??'')==='ok'],
-    ['label'=>'تحلیل و راهکار','done'=>is_array($latestAnalysis)],
+    ['label'=>'گوگل آنالیتیکس','done'=>$ga4StageDone,'error'=>$ga4StageError],
+    ['label'=>'گوگل کنسول','done'=>$gscStageDone,'error'=>$gscStageError],
+    ['label'=>'تحلیل و راهکار','done'=>is_array($latestAnalysis),'error'=>$analysisStageError],
 ];
-$progressDone=count(array_filter($progressStages,static fn(array $stage):bool=>$stage['done']));
+$progressDone=count(array_filter($progressStages,static fn(array $stage):bool=>$stage['done']||$stage['error']));
+$progressHasErrors=(bool)array_filter($progressStages,static fn(array $stage):bool=>$stage['error']);
 $progressPercent=$progressDone===3?100:$progressDone*33;
 if($progressDone===2)$progressPercent=66;
 if($progressDone===1)$progressPercent=33;
@@ -403,9 +410,9 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="seo-report-progress-head"><div><strong>آماده‌سازی گزارش‌های سایت</strong><small><?= $latestSnapshot ? 'وضعیت آخرین گزارش ثبت‌شده' : 'برای شروع، گزارش تلفیقی را دریافت کنید.' ?></small></div><b><?=$progressFa($progressPercent)?>٪</b></div>
 <div class="seo-report-progress-track"><span style="width:<?=$progressPercent?>%"></span></div>
 <div class="seo-report-progress-steps">
-<?php foreach($progressStages as $index=>$stage):$stageClass=$stage['done']?'is-success':($index===$progressDone&&$latestSnapshot?'is-active':'');$stageText=$stage['done']?'آماده شد':($index===$progressDone&&$latestSnapshot?'در انتظار':'در انتظار');?><div class="seo-report-progress-step <?=$stageClass?>"><i><?=$stage['done']?'✓':$index+1?></i><span><?=cms_escape($stage['label'])?></span><b><?=$stageText?></b></div><?php endforeach;?>
+<?php foreach($progressStages as $index=>$stage):$stageClass=$stage['done']?'is-success':(!empty($stage['error'])?'is-error':($index===$progressDone&&$latestSnapshot?'is-active':''));$stageText=$stage['done']?'آماده شد':(!empty($stage['error'])?'ناموفق':'در انتظار');?><div class="seo-report-progress-step <?=$stageClass?>"><i><?=$stage['done']?'✓':(!empty($stage['error'])?'!':$index+1)?></i><span><?=cms_escape($stage['label'])?></span><b><?=$stageText?></b></div><?php endforeach;?>
 </div>
-<?php if($progressDone===3):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ برای تکمیل مرحله تحلیل، بسته را در ChatGPT بررسی و سپس تحلیل آماده را دریافت کنید.</p><?php endif;?>
+<?php if($progressDone===3&&!$progressHasErrors):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($progressDone===3&&$progressHasErrors):?><div class="seo-report-progress-finish is-error"><i>!</i><strong>دریافت گزارش یا تحلیل با خطا مواجه شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ برای تکمیل مرحله تحلیل، بسته را در ChatGPT بررسی و سپس تحلیل آماده را دریافت کنید.</p><?php endif;?>
 </section>
 
 <?php if(!$latestSnapshot):?>
