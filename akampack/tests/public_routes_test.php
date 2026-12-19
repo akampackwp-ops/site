@@ -7,6 +7,7 @@ $repository = file_get_contents($root . '/app/content_repository.php');
 $menuRepository = file_get_contents($root . '/app/menu_repository.php');
 $rewrite = file_get_contents($root . '/.htaccess');
 $static = file_get_contents($root . '/static.php');
+$search = file_get_contents($root . '/search.php');
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
     $assertions++;
@@ -41,6 +42,8 @@ $assert(str_contains($index, 'Cache-Control: public, max-age=0, must-revalidate'
 $assert(str_contains($index, 'X-Robots-Tag: noindex, nofollow'), 'missing content is excluded from search indexing');
 $assert(str_contains($index, 'og:title') && str_contains($index, 'twitter:card'), 'public content emits social sharing metadata');
 $assert(str_contains($index, 'mailto:') && str_contains($index, 'tel:'), 'validated public contact settings are rendered as contact links');
+$assert(str_contains($search, "INSTR(e.title, :search_title) > 0"), 'public article search matches titles only');
+$assert(!str_contains($search, 'search_slug') && !str_contains($search, 'search_excerpt'), 'public article search does not match slugs or excerpts');
 $assert(str_contains($index, "((\$settings['updated_at'] ?? null) === null ? 'primary' : '')"), 'legacy primary menu fallback is used only before settings are saved');
 $assert(str_contains($index, "\$config['site_name']"), 'installer site name is shown before the settings row is first saved');
 
