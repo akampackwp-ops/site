@@ -62,7 +62,7 @@ try {
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','start_date'=>'1406/99/99']),'invalid Jalali date rejected');
 
     google_reports_config_save(['repository'=>'owner/repository','branch'=>'main']);
-    $assert((google_reports_config()['repository']??'')==='owner/repository','per-user repository setting saved');
+    $assert((google_reports_config()['repository']??'')==='owner/repository','site-wide repository setting saved');
     $storedConfig=google_reports_json_read(google_reports_config_path());
     $assert(!isset($storedConfig['github_token']),'module does not store a GitHub access token');
     $storedConfig['ga4_properties']=[['id'=>'123456789','display_name'=>'Test property']];
