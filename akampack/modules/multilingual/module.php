@@ -401,7 +401,9 @@ return [
                  LEFT JOIN content_items c ON c.public_id = e.source_content_id
                  SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
                  WHERE e.status = 'published'
-                   AND (c.public_id IS NULL OR c.status <> 'published' OR e.source_hash <> c.source_hash)"
+                   AND (c.public_id IS NULL OR c.status <> 'published' OR e.source_hash <> c.source_hash
+                        OR e.source_seo_hash IS NULL
+                        OR e.source_seo_hash <> SHA2(CONCAT(COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
             );
             cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
             cms_multilingual_build_locale_map($pdo);
