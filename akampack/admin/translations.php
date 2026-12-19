@@ -9,11 +9,23 @@ require_once dirname(__DIR__) . '/app/module_manager.php';
 cms_admin_security_headers();
 $actor = cms_require_permission('settings.manage');
 $moduleState = cms_module_state_read();
-if (($moduleState['multilingual']['status'] ?? null) !== 'active') {
+if (($moduleState['modules']['multilingual']['status'] ?? null) !== 'active') {
     http_response_code(404);
     exit('ماژول چندزبانه فعال نیست.');
 }
-require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+$orderSyncError = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    try {
+        $githubRepository = cms_github_repository_settings();
+        if ($githubRepository['repository'] !== '' && !empty(cms_github_connection_status()['connected'])) {
+            cms_order_chatgpt_import_multilingual();
+        }
+    } catch (Throwable $syncError) {
+        error_log('Multilingual automatic order import failed: ' . get_class($syncError));
+        $orderSyncError = 'بررسی خودکار تحویل ترجمه انجام نشد؛ صفحه گیت‌هاب را بررسی کنید.';
+    }
+}
 $pdo = cms_auth_db();
 $languages = cms_multilingual_languages($pdo);
 $targets = array_values(array_filter($languages, static fn (array $row): bool => !(bool) $row['is_source']));
@@ -46,7 +58,7 @@ foreach ($enabledTargets as $language) {
     if ($sharedChanged) break;
 }
 if ($sharedChanged) $pendingChanges++;
-$notice = '';
+$notice = $orderSyncError;
 foreach ([
     'imported' => 'بسته ترجمه وارد شد و خروجی‌های زبان مقصد به‌روزرسانی شدند.',
     'language_saved' => 'تنظیم زبان ذخیره شد.',
