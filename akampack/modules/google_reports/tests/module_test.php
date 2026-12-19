@@ -18,9 +18,10 @@ try {
     $assert($firstRoot===google_reports_base_root(),'all site data uses one shared private module root');
     $assert(google_reports_remote_order_directory()==='akampack/order-chatgpt/google_reports/orders','orders use the shared ChatGPT workspace');
     $assert(google_reports_remote_delivery_directory()==='akampack/order-chatgpt/google_reports/deliveries','deliveries use the shared ChatGPT workspace');
+    $assert(cms_order_chatgpt_remote_directory('google_reports','shared')==='akampack/order-chatgpt/google_reports/shared','module shared reference files use the central workspace');
     $assert(!is_dir($firstRoot.'/users'),'module does not create per-user storage directories');
     cms_order_chatgpt_storage_bootstrap();
-    $assert(is_dir(cms_order_chatgpt_private_root().'/orders')&&is_dir(cms_order_chatgpt_private_root().'/deliveries'),'central ChatGPT orders and deliveries use private local storage');
+    $assert(is_dir(cms_order_chatgpt_private_root().'/orders')&&is_dir(cms_order_chatgpt_private_root().'/deliveries')&&is_dir(cms_order_chatgpt_private_root().'/artifacts'),'central orders, deliveries and artifacts use private local storage');
     $oauthState=bin2hex(random_bytes(32));
     $oauthVerifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
     google_reports_oauth_transaction_store($oauthState,$oauthVerifier);
@@ -82,6 +83,7 @@ try {
 
     $throws(static fn()=>google_reports_github_request('GET','akampack/order-chatgpt/google_reports/orders/../escape.json'),'ChatGPT workspace path traversal rejected before network request');
     $throws(static fn()=>cms_order_chatgpt_remote_directory('../bad','orders'),'invalid module names are rejected by the shared order service');
+    $throws(static fn()=>cms_order_chatgpt_artifact_path('google_reports','gr-20261218-121212-abcdef12','../escape.png'),'artifact path traversal is rejected');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
 
