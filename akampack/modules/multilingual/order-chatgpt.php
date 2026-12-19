@@ -308,7 +308,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
     if ($locales === []) return ['status' => 'no-enabled-target-languages', 'created' => []];
 
     $packages = [];
-    $sourceSeoHash = cms_multilingual_source_meta_hash($source);
+    $sourceMetaHash = cms_multilingual_source_metadata_hash($source);
     $currentLookup = $pdo->prepare(
         "SELECT source_hash, source_meta_hash, status, equivalence_verified
          FROM mod_multilingual_entries
@@ -324,7 +324,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
             && is_string($existing['source_hash'] ?? null)
             && hash_equals((string) $source['source_hash'], (string) $existing['source_hash'])
             && is_string($existing['source_meta_hash'] ?? null)
-            && hash_equals($sourceSeoHash, (string) $existing['source_meta_hash'])) {
+            && hash_equals($sourceMetaHash, (string) $existing['source_meta_hash'])) {
             continue;
         }
         $packages[] = cms_multilingual_export_package($pdo, $contentId, $locale);
