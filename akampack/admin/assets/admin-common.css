@@ -45,3 +45,32 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .admin-nav-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#78949d}
 .admin-nav-children a.active .admin-nav-dot{background:#9be0c6;box-shadow:0 0 0 3px rgba(155,224,198,.13)}
 @media(max-width:650px){.admin-nav-group{min-width:0}.admin-nav-children{grid-column:1/-1;margin-right:8px}.admin-nav-parent{min-width:0}}
+
+/* Shared form system: one control language across every admin screen. */
+:where(form) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]),select,textarea){
+  width:100%;min-width:0;min-height:44px;padding:10px 13px;border:1px solid #d5e0e5;border-radius:9px;
+  background:#fff;color:#203744;font:inherit;font-size:13px;line-height:1.7;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+:where(form) :where(input,select,textarea)::placeholder{color:#9aa8ae;opacity:1}
+:where(form) :where(input,select,textarea):hover{border-color:#b9cbd2}
+:where(form) :where(input,select,textarea):focus{border-color:#438b8a;outline:0;box-shadow:0 0 0 3px rgba(67,139,138,.12)}
+:where(form) :where(input,select,textarea):disabled{background:#f2f5f6;color:#89969c;cursor:not-allowed}
+:where(form) textarea{min-height:112px;resize:vertical}
+:where(form) label{color:#405762;font-size:12px;line-height:1.8}
+:where(form) input[type="checkbox"],:where(form) input[type="radio"]{width:16px;height:16px;accent-color:#287c78;vertical-align:middle}
+:where(form) button[type="submit"],:where(form) button:not([type]){
+  min-height:42px;padding:9px 17px;border:1px solid #245568;border-radius:9px;background:#245568;color:#fff;
+  font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+:where(form) button[type="submit"]:hover,:where(form) button:not([type]):hover{border-color:#1b454f;background:#1b454f}
+:where(form) button:disabled{opacity:.48;cursor:not-allowed}
+:where(form) button.danger-button{border-color:#b64b45;background:#b64b45}
+:where(form) button.danger-button:hover{border-color:#963b36;background:#963b36}
+:where(form) :where(input,select,textarea,button):focus-visible{outline:2px solid #438b8a;outline-offset:2px}
+.password-control{position:relative;display:block;width:100%;min-width:0}
+.password-control>input{padding-inline-end:48px!important}
+.password-visibility{position:absolute;inset-block:0;inset-inline-end:5px;display:grid;place-items:center;width:36px;height:100%;padding:0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#71858e!important;cursor:pointer}
+.password-visibility:hover{background:#edf4f4!important;color:#245b62!important}
+.password-visibility svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){:where(form) :where(input,select,textarea,button){transition:none}}
+
