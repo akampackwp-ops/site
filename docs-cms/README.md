@@ -6,6 +6,10 @@
 
 برای فهرست مسیرهای مستنداتی این پوشه، DOCUMENT_INDEX.md را ببین.
 
+## اسناد معماری تکمیلی
+- کتابخانه سکشن و صفحه‌ساز: website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md
+- مشخصات تاریخی چندزبانگی CMS: website-development/php-managed-website/architecture/TRANSLATION_CMS_SPEC.md
+
 ## ساختار مالکیت
 - معماری و وضعیت CMS: website-development/php-managed-website/README.md
 - تصمیم‌های معماری: website-development/php-managed-website/DECISIONS.md
