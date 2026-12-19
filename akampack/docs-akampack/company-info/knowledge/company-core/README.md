@@ -110,7 +110,6 @@
 - [sql-media-attachment-recovery-boundary](./sql-media-attachment-recovery-boundary.md)
 - [official-homepage-product-portfolio-and-brand-message](./official-homepage-product-portfolio-and-brand-message.md)
 - [official-contact-page-commercial-terms-and-warranty](./official-contact-page-commercial-terms-and-warranty.md)
-- [official-capacity-claims-and-product-scope-ambiguity](./official-capacity-claims-and-product-scope-ambiguity.md)
 - [official-export-monthly-volume-claims-homepage](./official-export-monthly-volume-claims-homepage.md)
 - [official-customer-logo-display-and-reference-boundary](./official-customer-logo-display-and-reference-boundary.md)
 
