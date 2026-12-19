@@ -151,6 +151,10 @@ try {
             UNIQUE(content_type, slug)
         )'
     );
+    $pdo->exec('CREATE TABLE content_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, description TEXT NULL)');
+    $pdo->exec('CREATE TABLE content_item_categories (content_item_id INTEGER NOT NULL, category_id INTEGER NOT NULL, PRIMARY KEY (content_item_id, category_id))');
+    $pdo->exec("INSERT INTO content_categories (name, slug) VALUES ('راهنمای خرید', 'buying-guide')");
+    $categoryId = (int) $pdo->lastInsertId();
 
     $pdo->beginTransaction();
     $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
@@ -275,7 +279,13 @@ try {
         'content_type' => 'article',
         'title' => 'عنوان مستقل مقاله',
         'slug' => 'private-slug-token',
+        'category_ids' => [$categoryId],
     ], ['title' => 'محتوای مقاله']);
+    $assert(cms_content_category_ids_for_item($pdo, (int) $articleSearchFixture['id']) === [$categoryId],
+        'article creation stores its many-to-many category relation');
+    $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'article', 'title' => 'دسته نامعتبر', 'slug' => 'invalid-category', 'category_ids' => [9999],
+    ], ['title' => 'نباید ذخیره شود']), 'article creation rejects missing category IDs');
     $assert(cms_content_repository_list($pdo, 'article', 10, 0, 'private-slug-token') === [],
         'article search does not match slug text');
     $assert(cms_content_repository_count($pdo, 'article', 'private-slug-token') === 0,
@@ -284,7 +294,7 @@ try {
         'article count search matches title text');
     $assert(count(cms_content_repository_list($pdo, 'article', 10, 0, 'عنوان مستقل')) === 1,
         'article search matches title text');
-    $tests += 4;
+    $tests += 6;
 
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
