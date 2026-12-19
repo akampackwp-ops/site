@@ -332,16 +332,19 @@ try {
                     'content_item_categories' => ['content_item_id', 'category_id', 'created_at'],
                 ];
                 foreach ($requiredColumns as $tableName => $columns) {
+                    $columnParameters = [];
+                    foreach ($columns as $index => $column) {
+                        $columnParameters['column_' . $index] = $column;
+                    }
                     $columnCheck = $pdo->prepare(
                         'SELECT COUNT(*) FROM information_schema.COLUMNS
                          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
-                           AND COLUMN_NAME IN (' . implode(',', array_fill(0, count($columns), '?')) . ')'
+                           AND COLUMN_NAME IN (' . implode(',', array_map(
+                               static fn (int $index): string => ':column_' . $index,
+                               array_keys($columns)
+                           )) . ')'
                     );
-                    $columnCheck->bindValue(1, $tableName, PDO::PARAM_STR);
-                    foreach ($columns as $index => $column) {
-                        $columnCheck->bindValue($index + 2, $column, PDO::PARAM_STR);
-                    }
-                    $columnCheck->execute();
+                    $columnCheck->execute(['table_name' => $tableName] + $columnParameters);
                     if ((int) $columnCheck->fetchColumn() !== count($columns)) {
                         throw new RuntimeException('Migration 018 category table columns failed verification.');
                     }
