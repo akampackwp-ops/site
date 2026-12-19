@@ -72,8 +72,7 @@ try {
         exit(0);
     }
     $buildService = $GLOBALS['cms_module_services']['multilingual.translation.process_queue'] ?? null;
-    $translationService = $GLOBALS['cms_module_services']['multilingual.translation.process_translation_jobs'] ?? null;
-    if (!is_callable($buildService) || !is_callable($translationService)) {
+    if (!is_callable($buildService)) {
         throw new RuntimeException('Multilingual worker services are not registered.');
     }
     $config = require dirname(__DIR__) . '/config.php';
@@ -93,34 +92,15 @@ try {
              SET status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP
              WHERE status = 'failed'"
         );
-        $pdo->exec(
-            "DELETE failed FROM mod_multilingual_translation_jobs failed
-             INNER JOIN mod_multilingual_translation_jobs active
-               ON active.source_content_id = failed.source_content_id
-              AND active.locale = failed.locale
-              AND active.source_hash = failed.source_hash
-              AND active.status IN ('pending','processing')
-             WHERE failed.status = 'failed'"
-        );
-        $pdo->exec(
-            "UPDATE mod_multilingual_translation_jobs
-             SET status = 'pending', attempts = 0, last_error = NULL, updated_at = CURRENT_TIMESTAMP
-             WHERE status = 'failed'"
-        );
     }
     $buildResult = $buildService($pdo, $limit);
-    $translationResult = $translationService($pdo, min($limit, 25));
     fwrite(
         STDOUT,
         sprintf(
-            "Build queue: processed=%d failed=%d pending=%d\nTranslation queue: processed=%d failed=%d pending=%d provider=%s\n",
+            "Multilingual build queue: processed=%d failed=%d pending=%d. Content translation is handled by the central GitHub ChatGPT order worker.\n",
             (int) ($buildResult['processed'] ?? 0),
             (int) ($buildResult['failed'] ?? 0),
-            (int) ($buildResult['remaining'] ?? 0),
-            (int) ($translationResult['processed'] ?? 0),
-            (int) ($translationResult['failed'] ?? 0),
-            (int) ($translationResult['remaining'] ?? 0),
-            !empty($translationResult['provider_configured']) ? 'configured' : 'not-configured'
+            (int) ($buildResult['remaining'] ?? 0)
         )
     );
 } catch (Throwable $exception) {
