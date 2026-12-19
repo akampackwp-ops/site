@@ -125,7 +125,7 @@ function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
             if ($locale !== '') $locales[$locale] = true;
         }
         foreach ($chunk['shared_packages'] as $package) {
-            $locale = (string) ($package['target_locale'] ?? '');
+            $locale = (string) ($package['locale'] ?? $package['target_locale'] ?? '');
             if ($locale !== '') $locales[$locale] = true;
         }
         $order = [
