@@ -287,9 +287,10 @@ function content_studio_slot_order_plan(array $articles,array $orders,int $capac
 function content_studio_ensure_open_slots():array {
     $settings=content_studio_slot_settings();$capacity=(int)$settings['capacity'];
     $lockPath=content_studio_storage_root().'/slot-generation.lock';
-    if(is_link($lockPath))throw new RuntimeException('قفل ساخت سفارش‌های جایگاه معتبر نیست.');
+    if(is_link(dirname($lockPath))||!is_dir(dirname($lockPath))||is_link($lockPath))throw new RuntimeException('مسیر قفل ساخت سفارش‌های جایگاه معتبر نیست.');
+    $before=@lstat($lockPath);if($before!==false&&(($before['mode']??0)&0170000)!==0100000)throw new RuntimeException('نوع فایل قفل ساخت سفارش‌های جایگاه معتبر نیست.');
     $lock=@fopen($lockPath,'c+b');if(!$lock)throw new RuntimeException('قفل ساخت سفارش‌های جایگاه ایجاد نشد.');
-    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    try{$opened=@fstat($lock);$after=@lstat($lockPath);if(!is_array($opened)||(($opened['mode']??0)&0170000)!==0100000||!is_array($after)||(($after['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($after['dev']??null)||($opened['ino']??null)!==($after['ino']??null))throw new RuntimeException('هویت فایل قفل ساخت سفارش‌های جایگاه قابل تأیید نیست.');if(PHP_OS_FAMILY!=='Windows'){if(!@chmod($lockPath,0600))throw new RuntimeException('تنظیم مجوز خصوصی قفل ساخت سفارش‌های جایگاه ناموفق بود.');clearstatcache(true,$lockPath);$mode=@fileperms($lockPath);if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل ساخت سفارش‌های جایگاه قابل تأیید نیست.');}}catch(Throwable $e){fclose($lock);throw $e;}
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return ['capacity'=>$capacity,'active'=>null,'created'=>[],'locked'=>true];}
     $created=[];
     try{
@@ -477,10 +478,11 @@ function content_studio_sync_unlocked():array {
 }
 function content_studio_sync():array {
     $lockPath=content_studio_storage_root().'/delivery-sync.lock';
-    if(is_link($lockPath))throw new RuntimeException('قفل همگام‌سازی تحویل‌ها معتبر نیست.');
+    if(is_link(dirname($lockPath))||!is_dir(dirname($lockPath))||is_link($lockPath))throw new RuntimeException('مسیر قفل همگام‌سازی تحویل‌ها معتبر نیست.');
+    $before=@lstat($lockPath);if($before!==false&&(($before['mode']??0)&0170000)!==0100000)throw new RuntimeException('نوع فایل قفل همگام‌سازی تحویل‌ها معتبر نیست.');
     $lock=@fopen($lockPath,'c+b');
     if(!$lock)throw new RuntimeException('قفل همگام‌سازی تحویل‌ها ساخته نشد.');
-    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    try{$opened=@fstat($lock);$after=@lstat($lockPath);if(!is_array($opened)||(($opened['mode']??0)&0170000)!==0100000||!is_array($after)||(($after['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($after['dev']??null)||($opened['ino']??null)!==($after['ino']??null))throw new RuntimeException('هویت فایل قفل همگام‌سازی تحویل‌ها قابل تأیید نیست.');if(PHP_OS_FAMILY!=='Windows'){if(!@chmod($lockPath,0600))throw new RuntimeException('تنظیم مجوز خصوصی قفل همگام‌سازی تحویل‌ها ناموفق بود.');clearstatcache(true,$lockPath);$mode=@fileperms($lockPath);if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل همگام‌سازی تحویل‌ها قابل تأیید نیست.');}}catch(Throwable $e){fclose($lock);throw $e;}
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('همگام‌سازی تحویل‌های استودیو محتوا در حال اجراست؛ کمی بعد دوباره تلاش کنید.');}
     try{return content_studio_sync_unlocked();}
     finally{flock($lock,LOCK_UN);fclose($lock);}
