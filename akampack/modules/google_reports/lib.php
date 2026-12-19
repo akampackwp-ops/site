@@ -458,6 +458,21 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
 }
 function google_reports_sync_deliveries_unlocked(): array {
     $synced = cms_order_chatgpt_sync_module('google_reports');
+    foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
+        $centralId = (string) ($centralOrder['order_id'] ?? '');
+        if (!preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $centralId)) continue;
+        $requestPath = google_reports_root() . '/requests/' . $centralId . '.json';
+        if (is_link($requestPath) || !is_file($requestPath)) continue;
+        try {
+            $request = google_reports_json_read($requestPath);
+            $request['order_status'] = (string) ($centralOrder['status'] ?? 'pending');
+            $request['order_status_note'] = (string) ($centralOrder['status_note'] ?? $centralOrder['error'] ?? '');
+            $request['order_status_updated_at'] = (string) ($centralOrder['updated_at'] ?? '');
+            google_reports_json_write($requestPath, $request);
+        } catch (Throwable $stateError) {
+            error_log('Google Reports order status update skipped: ' . get_class($stateError));
+        }
+    }
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
     $deliveryDirectory = cms_order_chatgpt_private_root() . '/deliveries/google_reports';
