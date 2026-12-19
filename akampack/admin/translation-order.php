@@ -18,7 +18,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
     exit('درخواست معتبر نیست.');
 }
 $state = cms_module_state_read();
-if (($state['multilingual']['status'] ?? null) !== 'active') {
+if (($state['modules']['multilingual']['status'] ?? null) !== 'active') {
     http_response_code(404);
     exit('ماژول چندزبانه فعال نیست.');
 }
