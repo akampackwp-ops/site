@@ -22,6 +22,9 @@ function content_studio_social_resolve_url(string $url): array {
 }
 function content_studio_social_http(string $url,array $options=[],int $timeout=60,int $maxBytes=16777216):array {
     if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL در PHP فعال نیست.');
+    $headers=$options[CURLOPT_HTTPHEADER]??[];
+    if(!is_array($headers))throw new InvalidArgumentException('هدرهای درخواست شبکه اجتماعی معتبر نیستند.');
+    foreach($headers as $header){if(!is_string($header)||str_contains($header,"\r")||str_contains($header,"\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی دارای مقدار نامعتبر است.');}
     $resolve=content_studio_social_resolve_url($url);$raw='';$tooLarge=false;$ch=curl_init($url);
     $safe=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>max(5,min($timeout,90)),CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>$maxBytes,CURLOPT_WRITEFUNCTION=>static function($handle,string $chunk)use(&$raw,&$tooLarge,$maxBytes):int{$len=strlen($chunk);if(strlen($raw)+$len>$maxBytes){$tooLarge=true;return 0;}$raw.=$chunk;return$len;}];
     if($resolve!==[])$safe[CURLOPT_RESOLVE]=$resolve;
@@ -63,6 +66,8 @@ function content_studio_social_caption(array $social,string $platform):string {
     return$caption;
 }
 function content_studio_social_api_json(string $url,array $headers,array $payload,string $idempotencyKey=''):array {
+    foreach($headers as $header){if(!is_string($header)||str_contains($header,"\r")||str_contains($header,"\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی معتبر نیست.');}
+    if($idempotencyKey!==''&&(strlen($idempotencyKey)>200||preg_match('/\\A[A-Za-z0-9._:-]+\\z/D',$idempotencyKey)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
     $headers[]='Content-Type: application/json';$headers[]='Accept: application/json';if($idempotencyKey!=='')$headers[]='Idempotency-Key: '.$idempotencyKey;
     $response=content_studio_social_http($url,[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>$headers,CURLOPT_POSTFIELDS=>json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)],60);
     return content_studio_social_decode($response);
