@@ -2,7 +2,7 @@
 
 این فهرست اسناد فنی موجود در docs-cms را نشان می‌دهد. اسناد اختصاصی شرکت و وب‌سایت آکام‌پک در akampack/docs-akampack/ هستند و در این نمایه وارد نمی‌شوند.
 
-**تعداد فایل‌های مستنداتی:** 73
+**تعداد فایل‌های مستنداتی:** 75
 
 - [DOCUMENT_INDEX.md](./DOCUMENT_INDEX.md)
 - [README.md](./README.md)
@@ -61,6 +61,8 @@
 - [website-development/php-managed-website/README.md](./website-development/php-managed-website/README.md)
 - [website-development/php-managed-website/REMAINING_WORK.md](./website-development/php-managed-website/REMAINING_WORK.md)
 - [website-development/php-managed-website/ROADMAP.md](./website-development/php-managed-website/ROADMAP.md)
+- [website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md](./website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md)
+- [website-development/php-managed-website/architecture/TRANSLATION_CMS_SPEC.md](./website-development/php-managed-website/architecture/TRANSLATION_CMS_SPEC.md)
 - [website-development/php-managed-website/deployment/INSTALLATION.md](./website-development/php-managed-website/deployment/INSTALLATION.md)
 - [website-development/php-managed-website/deployment/NGINX.md](./website-development/php-managed-website/deployment/NGINX.md)
 - [website-development/php-managed-website/deployment/SECURITY.md](./website-development/php-managed-website/deployment/SECURITY.md)
