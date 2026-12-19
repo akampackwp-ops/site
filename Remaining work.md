@@ -42,11 +42,13 @@
 
 ## ۳. سازگاری و عمومی‌سازی
 
+- [ ] **P0 — پذیرش یکپارچه چندزبانه:** اجرای تست `multilingual_translation_test.php` در XAMPP؛ آزمون import واقعی delivery کامل/ناقص، قفل سفارش خودکار و idempotency هنگام قطع GitHub API، round-trip journal و پشتیبان، شبیه‌سازی crash پیش/پس از commit، بازیابی HTML مفقود/خراب، تطبیق وضعیت SQL و فایل، و هم‌زمانی دو درخواست انتشار. کد تطبیق کامل packageها و source fingerprintها، journal خصوصی اتمیک، قفل سراسری انتشار، fsync پشتیبان، بازیابی همه journalهای معوق و کنترل مسیر بر اساس locale/type دیتابیس را دارد؛ اما این سناریوهای یکپارچه هنوز اجرا و تأیید نشده‌اند.
+
 - [ ] مهاجرت سازگار شناسه‌های فنی تاریخی `.kaveh`، مقدار `kaveh-order-chatgpt` و پیشوند مخزن `akampack/order-chatgpt/` به namespace عمومی و قابل تنظیم؛ سفارش‌ها و تحویل‌های قدیمی باید تا پایان مهاجرت قابل خواندن بمانند و هیچ مسیر قدیمی بدون backup و آزمون حذف نشود.
-- [ ] اجرای تست multilingual_translation_test.php پس از اضافه‌شدن assertion قفل سفارش خودکار؛ سپس آزمون هم‌زمان دو درخواست/Worker و قطع GitHub API هنگام ساخت سفارش برای تأیید idempotency واقعی.
+
 - [ ] اجرای هم‌زمان `bin/multilingual.php` و `bin/multilingual-worker.php` روی Windows و Linux برای تأیید اینکه shim قدیمی از قفل canonical عبور می‌کند و پردازش موازی صف ایجاد نمی‌شود.
-- [ ] اجرای `multilingual_translation_test.php` و آزمون import واقعی با delivery کامل/ناقص؛ کد اکنون تطبیق مجموعه کامل packageها و source fingerprintها را پیش از هر write بررسی می‌کند، اما آزمون دیتابیس و filesystem واقعی هنوز اجرا نشده است.
-- [ ] **P0 — آزمون بازیابی انتشار ترجمه:** journal خصوصی پایدار و اتمیک، قفل سراسری انتشار، ثبت hash و مسیر stage/backup، flush و fsync نسخه پشتیبان، تشخیص commit از روی SQL و بازیابی/rollback فایل عمومی پیاده‌سازی شد. پیش از هر انتشار، همه journalهای باقی‌مانده بررسی و بازیابی می‌شوند؛ مسیر هر journal نیز با locale و نوع محتوای SQL تطبیق داده می‌شود. تست round-trip journal، کپی/hash پشتیبان، رد symlink و assertionهای ساختاری اضافه شدند. اجرای `multilingual_translation_test.php`، شبیه‌سازی crash پیش/پس از commit، بازیابی فایل مفقود/خراب و آزمون هم‌زمانی روی XAMPP و Linux هنوز لازم است.
+
+
 - [ ] تکمیل مهاجرت تنظیمات provider ترجمه: نام‌های عمومی `CMS_TRANSLATION_ENDPOINT`، `CMS_TRANSLATION_API_KEY` و `CMS_TRANSLATION_MODEL` اکنون اولویت دارند و نام‌های `KAVEH_TRANSLATION_*` فقط برای سازگاری موقت پشتیبانی می‌شوند؛ پس از انتقال تنظیمات همه نصب‌ها، fallback قدیمی با نسخه مهاجرتی حذف شود.
 
 ## ۴. موارد آینده و تعلیق‌شده
