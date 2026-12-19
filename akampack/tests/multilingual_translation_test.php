@@ -132,6 +132,15 @@ try {
     if (is_dir($tempRoot)) rmdir($tempRoot);
 }
 
+$serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+$staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
+if (!is_string($serviceSource) || !is_string($staticSource)
+    || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
+    || !str_contains($staticSource, "if ($type === 'archive')")
+    || !str_contains($staticSource, "'articles';")) {
+    throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
+}
+
 $registry = cms_multilingual_shared_registry();
 if (array_keys($registry['components']) !== ['navigation', 'footer']
     || !cms_multilingual_shared_key_is_registered('menu:primary:item:12:title')
