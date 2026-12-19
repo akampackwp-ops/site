@@ -7,7 +7,7 @@
 - [پرونده محصولات](./products/README.md)
 - [ممیزی محتوای سایت و زبان‌ها](./site-content-audit/README.md)
 
-**تعداد پرونده‌های موضوعی فهرست‌شده: 275**
+**تعداد پرونده‌های موضوعی فهرست‌شده: 274**
 
 ## محتوا، برند و وب‌سایت
 
@@ -84,7 +84,6 @@
 - [production batch traceability template](./production-batch-traceability-template.md)
 
 - [production capacity and planning data template](./production-capacity-and-planning-data-template.md)
-- [production capacity by product and line study](./production-capacity-by-product-and-line-study.md)
 - [production capacity loss tree and oee baseline](./production-capacity-loss-tree-and-oee-baseline.md)
 - [production capacity validation and bottleneck study](./production-capacity-validation-and-bottleneck-study.md)
 - [production changeover time and loss study](./production-changeover-time-and-loss-study.md)
