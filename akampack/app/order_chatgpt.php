@@ -352,6 +352,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
             $fresh = cms_order_chatgpt_json_read($localPath);
             $fresh['status'] = 'pending';
+            $fresh['quantity'] = max(1, (int) ($package['quantity'] ?? $fresh['quantity'] ?? 1));
             $fresh['updated_at'] = gmdate(DATE_ATOM);
             $fresh['github_commit'] = (string) ($remote['commit']['sha'] ?? '');
             unset($fresh['send_error'], $fresh['local_outbox']);
@@ -433,7 +434,21 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
             if (is_link($path) || !is_file($path)) continue;
             try {
                 $item = cms_order_chatgpt_json_read($path);
-                if (($item['module'] ?? '') === $moduleName && cms_order_chatgpt_id_valid($item['order_id'] ?? null)) $items[] = $item;
+                if (($item['module'] ?? '') === $moduleName && cms_order_chatgpt_id_valid($item['order_id'] ?? null)) {
+                    // Backfill the batch size for older queued orders while their private outbox exists.
+                    if (!isset($item['quantity']) && $moduleName === 'content_studio') {
+                        $outbox = cms_order_chatgpt_private_root() . '/outbox/' . $moduleName . '/' . (string) $item['order_id'] . '.json';
+                        if (is_file($outbox) && !is_link($outbox)) {
+                            try {
+                                $package = cms_order_chatgpt_json_read($outbox);
+                                $item['quantity'] = max(1, (int) ($package['quantity'] ?? 1));
+                            } catch (Throwable $outboxException) {
+                                error_log('ChatGPT order batch size could not be read: ' . get_class($outboxException));
+                            }
+                        }
+                    }
+                    $items[] = $item;
+                }
             } catch (Throwable $exception) {
                 error_log('ChatGPT order index entry skipped: ' . get_class($exception));
             }
