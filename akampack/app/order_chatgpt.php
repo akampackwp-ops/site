@@ -434,11 +434,14 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
-                    cms_order_chatgpt_update_local_order($module, $id, [
-                        'status' => $status,
-                        'status_updated_at' => (string) ($remote['updated_at'] ?? gmdate(DATE_ATOM)),
-                        'status_note' => is_string($remote['note'] ?? null) ? substr($remote['note'], 0, 2000) : '',
-                    ]);
+                    $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                    if (($currentOrder['status'] ?? '') !== 'completed') {
+                        cms_order_chatgpt_update_local_order($module, $id, [
+                            'status' => $status,
+                            'status_updated_at' => (string) ($remote['updated_at'] ?? gmdate(DATE_ATOM)),
+                            'status_note' => is_string($remote['note'] ?? null) ? substr($remote['note'], 0, 2000) : '',
+                        ]);
+                    }
                     $result['statuses'][] = $id;
                 } else {
                     $packageType = $remote['package_type'] ?? null;
@@ -464,12 +467,14 @@ function cms_order_chatgpt_sync_module(string $module): array
                     }
                     $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
                     cms_order_chatgpt_json_write($deliveryPath, $remote);
-                    cms_order_chatgpt_update_local_order($module, $id, [
-                        'status' => 'delivery_received',
+                    $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                    $deliveryChanges = [
                         'delivery_received_at' => (string) ($remote['created_at'] ?? gmdate(DATE_ATOM)),
                         'remote_delivery_path' => $directory . '/' . $name,
                         'artifacts' => $artifactMetadata,
-                    ]);
+                    ];
+                    if (($currentOrder['status'] ?? '') !== 'completed') $deliveryChanges['status'] = 'delivery_received';
+                    cms_order_chatgpt_update_local_order($module, $id, $deliveryChanges);
                     $result['deliveries'][] = $id;
                 }
             } catch (Throwable $exception) {
