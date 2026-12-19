@@ -394,7 +394,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape((string) $item['alt_text']) ?>" placeholder="توضیح یا متن جایگزین رسانه" aria-label="توضیح رسانه" autocomplete="off">
+<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape(trim((string) $item['alt_text']) !== '' ? (string) $item['alt_text'] : (str_starts_with((string) $item['mime_type'], 'image/') ? pathinfo((string) $item['original_name'], PATHINFO_FILENAME) : '')) ?>" placeholder="نام تصویر (متن جایگزین)" aria-label="نام تصویر" autocomplete="off">
 <small class="media-edit-status" data-alt-status aria-live="polite"></small>
 </form>
 <form method="post" class="media-delete" data-media-delete>
