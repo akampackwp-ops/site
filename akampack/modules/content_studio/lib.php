@@ -653,17 +653,23 @@ function content_studio_queue_items():array {
         $name=basename($p);
         if(is_link($p)){error_log('Content Studio ignored symbolic link in queue directory: '.$name);continue;}
         if(!is_file($p)){error_log('Content Studio ignored non-file entry in queue directory: '.$name);continue;}
+        $queueFileStat=@lstat($p);
+        if(!is_array($queueFileStat)||(($queueFileStat['mode']??0)&0170000)!==0100000){error_log('Content Studio ignored queue entry with unverifiable file identity: '.$name);continue;}
         try{
             $item=content_studio_json_read($p);
             if(!is_array($item))throw new RuntimeException('ساختار صف JSON معتبر نیست.');
             $item['_file']=$name;$items[]=$item;
         }catch(Throwable $error){
             if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$name)!==1){error_log('Content Studio found malformed queue JSON filename and left it untouched: '.$name);continue;}
-            $quarantine=$p.'.invalid-'.bin2hex(random_bytes(6));
-            if(!@rename($p,$quarantine))throw new RuntimeException('فایل صف خراب است و انتقال آن به قرنطینه ناموفق بود: '.$name,0,$error);
+            clearstatcache(true,$p);$beforeQuarantine=@lstat($p);
+            if(!is_array($beforeQuarantine)||(($beforeQuarantine['mode']??0)&0170000)!==0100000||($beforeQuarantine['dev']??null)!==($queueFileStat['dev']??null)||($beforeQuarantine['ino']??null)!==($queueFileStat['ino']??null))throw new RuntimeException('هویت فایل صف پیش از قرنطینه تغییر کرده است؛ پردازش صف متوقف شد: '.$name,0,$error);
+            $quarantine=$p.'.invalid-'.bin2hex(random_bytes(12));
+            if(file_exists($quarantine)||is_link($quarantine)||!@rename($p,$quarantine))throw new RuntimeException('فایل صف خراب است و انتقال امن آن به قرنطینه ناموفق بود: '.$name,0,$error);
+            clearstatcache(true,$quarantine);$quarantineStat=@lstat($quarantine);
+            if(!is_array($quarantineStat)||(($quarantineStat['mode']??0)&0170000)!==0100000||($quarantineStat['dev']??null)!==($queueFileStat['dev']??null)||($quarantineStat['ino']??null)!==($queueFileStat['ino']??null))throw new RuntimeException('هویت فایل منتقل‌شده به قرنطینه قابل تأیید نیست: '.$name);
             if(PHP_OS_FAMILY!=='Windows'&&!@chmod($quarantine,0600)){error_log('Content Studio could not restrict quarantined queue file permissions: '.$name);throw new RuntimeException('مجوز فایل قرنطینه امن نشد؛ پردازش صف متوقف شد: '.$name);}
-            clearstatcache(true,$quarantine);
-            if(PHP_OS_FAMILY!=='Windows'&&(fileperms($quarantine)===false||(fileperms($quarantine)&0777)!==0600))throw new RuntimeException('مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست: '.$name);
+            clearstatcache(true,$quarantine);$verifiedQuarantine=@lstat($quarantine);
+            if(!is_array($verifiedQuarantine)||($verifiedQuarantine['dev']??null)!==($queueFileStat['dev']??null)||($verifiedQuarantine['ino']??null)!==($queueFileStat['ino']??null)||(PHP_OS_FAMILY!=='Windows'&&(($verifiedQuarantine['mode']??0)&0777)!==0600))throw new RuntimeException('هویت یا مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست: '.$name);
             error_log('Content Studio quarantined malformed queue file: '.$name);
         }
     }
