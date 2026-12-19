@@ -43,6 +43,7 @@ $throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],
 $throws(static fn()=>content_studio_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
 $throws(static fn()=>content_studio_social_validate_idempotency_key(str_repeat('a',192)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
 $assert(content_studio_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
+$assert(content_studio_social_validate_idempotency_key(str_repeat('a',191))===null&&strlen('cs-media-'.str_repeat('a',191))===200,'maximum social idempotency key remains within the provider-prefixed HTTP header limit');
 $assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_instagram'))<strpos($publisherSource,'$temp=content_studio_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
 $assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
 
