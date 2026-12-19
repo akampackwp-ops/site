@@ -87,6 +87,22 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
     if (is_file($multilingualAdapter) && !is_link($multilingualAdapter)) {
         require_once $multilingualAdapter;
     }
+    $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
+    if (($moduleState['multilingual']['status'] ?? '') === 'active'
+        && function_exists('cms_multilingual_create_auto_shared_chatgpt_orders')) {
+        try {
+            $actorQuery = $pdo->query("SELECT author_id FROM content_items WHERE status = 'published' ORDER BY id LIMIT 1");
+            $sharedActorId = max(0, (int) $actorQuery->fetchColumn());
+            if ($sharedActorId > 0) {
+                $sharedOrders = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, $sharedActorId);
+                if (!empty($sharedOrders['failed'])) {
+                    error_log('Some automatic multilingual shared-string orders could not be sent.');
+                }
+            }
+        } catch (Throwable $sharedOrderError) {
+            error_log('Automatic multilingual shared-string order check failed: ' . get_class($sharedOrderError));
+        }
+    }
     $processed = 0;
     $waiting = 0;
     $failed = 0;
