@@ -291,18 +291,21 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
         'events'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'eventName']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['eventCount','totalUsers','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'eventCount'],'desc'=>true]],'limit'=>50],
     ];
     $limits=['summary'=>1,'summary_extra'=>1,'daily'=>90,'landing_pages'=>50,'channels'=>30,'sources'=>30,'cities'=>30,'browsers'=>20,'operating_systems'=>20,'events'=>50];
+    $requests=[];
+    foreach($reports as $name=>$body)$requests[$name]=['url'=>$base,'method'=>'POST','body'=>$body];
+    $responses=google_reports_http_multi($requests,$access,5);
     $out=[];$successful=0;
     foreach($reports as $name=>$body) {
-        try {
-            $response=google_reports_http($base,'POST',$body,$access);
-            $rows=is_array($response['rows']??null)?$response['rows']:[];
-            $reported=(int)($response['rowCount']??count($rows));
-            $out[$name]=$response;
-            $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'reported_rows'=>$reported,'truncated'=>$reported>count($rows)];
-            $successful++;
-        } catch(Throwable $error) {
-            $out[$name]=['rows'=>[],'_error'=>mb_substr($error->getMessage(),0,500),'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'reported_rows'=>0,'truncated'=>false]];
+        $response=$responses[$name]??['_error'=>'پاسخی از Google Analytics دریافت نشد.'];
+        if(!empty($response['_error'])) {
+            $out[$name]=['rows'=>[],'_error'=>mb_substr((string)$response['_error'],0,500),'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'reported_rows'=>0,'truncated'=>false]];
+            continue;
         }
+        $rows=is_array($response['rows']??null)?$response['rows']:[];
+        $reported=(int)($response['rowCount']??count($rows));
+        $out[$name]=$response;
+        $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'reported_rows'=>$reported,'truncated'=>$reported>count($rows)];
+        $successful++;
     }
     if($successful===0)throw new RuntimeException('هیچ‌یک از گزارش‌های GA4 دریافت نشد.');
     return $out;
@@ -333,6 +336,104 @@ function google_reports_public_host_resolve(string $host,int $port): array {
     if(!$resolve)throw new RuntimeException('IP عمومی صفحه قابل تأیید نیست.');
     $cache[$cacheKey]=$resolve;
     return $resolve;
+}
+
+function google_reports_http_multi(array $requests,string $access,int $concurrency=8): array {
+    if(!$requests)return [];
+    $concurrency=max(1,min(10,$concurrency));
+    if(!function_exists('curl_multi_init')) {
+        $results=[];
+        foreach($requests as $key=>$request) {
+            try {
+                $results[$key]=google_reports_http((string)($request['url']??''),(string)($request['method']??'GET'),is_array($request['body']??null)?$request['body']:null,$access);
+            } catch(Throwable $error) {
+                $results[$key]=['_error'=>mb_substr($error->getMessage(),0,500)];
+            }
+        }
+        return $results;
+    }
+    $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com','searchconsole.googleapis.com'];
+    $results=[];
+    foreach(array_chunk($requests,$concurrency,true) as $batch) {
+        $multi=curl_multi_init();
+        if($multi===false)throw new RuntimeException('ساخت گروه درخواست‌های هم‌زمان گوگل ناموفق بود.');
+        $handles=[];
+        foreach($batch as $key=>$request) {
+            try {
+                $url=(string)($request['url']??'');
+                $method=strtoupper((string)($request['method']??(isset($request['body'])?'POST':'GET')));
+                $parts=parse_url($url);
+                $host=strtolower((string)($parts['host']??''));
+                if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true)||!in_array($method,['GET','POST'],true)) {
+                    throw new RuntimeException('نشانی یا روش درخواست گروهی Google معتبر نیست.');
+                }
+                $resolve=google_reports_public_host_resolve($host,443);
+                $raw='';$max=8*1024*1024;
+                $headers=['Accept: application/json'];
+                if($access!=='')$headers[]='Authorization: Bearer '.$access;
+                $options=[
+                    CURLOPT_RETURNTRANSFER=>false,
+                    CURLOPT_CUSTOMREQUEST=>$method,
+                    CURLOPT_HTTPHEADER=>$headers,
+                    CURLOPT_CONNECTTIMEOUT=>15,
+                    CURLOPT_TIMEOUT=>45,
+                    CURLOPT_FOLLOWLOCATION=>false,
+                    CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,
+                    CURLOPT_RESOLVE=>$resolve,
+                    CURLOPT_SSL_VERIFYPEER=>true,
+                    CURLOPT_SSL_VERIFYHOST=>2,
+                    CURLOPT_MAXFILESIZE=>$max,
+                    CURLOPT_WRITEFUNCTION=>static function($handle,$chunk)use(&$raw,$max):int {
+                        $length=strlen($chunk);
+                        if(strlen($raw)+$length>$max)return 0;
+                        $raw.=$chunk;
+                        return $length;
+                    }
+                ];
+                if(isset($request['body'])) {
+                    if(!is_array($request['body']))throw new InvalidArgumentException('بدنه درخواست Google باید آرایه باشد.');
+                    $options[CURLOPT_POSTFIELDS]=json_encode($request['body'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+                    $headers[]='Content-Type: application/json';
+                    $options[CURLOPT_HTTPHEADER]=$headers;
+                }
+                $handle=curl_init($url);
+                if($handle===false)throw new RuntimeException('ساخت یکی از درخواست‌های گروهی گوگل ناموفق بود.');
+                curl_setopt_array($handle,$options);
+                curl_multi_add_handle($multi,$handle);
+                $handles[$key]=['handle'=>$handle,'buffer'=>&$raw];
+            } catch(Throwable $error) {
+                $results[$key]=['_error'=>mb_substr($error->getMessage(),0,500)];
+            }
+        }
+        $running=0;$multiStatus=CURLM_OK;
+        do {
+            $multiStatus=curl_multi_exec($multi,$running);
+            if($running&&$multiStatus===CURLM_OK) {
+                $selected=curl_multi_select($multi,0.5);
+                if($selected===-1)usleep(1000);
+            }
+        } while($running&&$multiStatus===CURLM_OK);
+        foreach($handles as $key=>$item) {
+            $handle=$item['handle'];
+            $status=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);
+            $curlError=curl_error($handle);$curlNo=(int)curl_errno($handle);
+            $raw=$item['buffer'];
+            $data=$curlNo===0?json_decode($raw,true):null;
+            if($multiStatus!==CURLM_OK||$curlNo!==0||$status<200||$status>=300||!is_array($data)) {
+                $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
+                if($curlNo===60)error_log('[Google Reports TLS multi] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
+                $detail=$curlError!==''?'cURL '.$curlNo.': '.$curlError:($message!==''?$message:'Google API HTTP '.$status);
+                if($multiStatus!==CURLM_OK)$detail='خطای گروه‌بندی cURL: '.$multiStatus;
+                $results[$key]=['_error'=>mb_substr($detail,0,500)];
+            } else {
+                $results[$key]=$data;
+            }
+            curl_multi_remove_handle($multi,$handle);
+            curl_close($handle);
+        }
+        curl_multi_close($multi);
+    }
+    return $results;
 }
 
 function google_reports_fetch_page_titles(array $urls,string $site): array {
@@ -420,17 +521,20 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         'page_queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page','query'],'rowLimit'=>100],
     ];
     $limits=['summary'=>1,'daily'=>90,'pages'=>50,'queries'=>100,'devices'=>20,'countries'=>30,'search_appearance'=>20,'page_queries'=>100];
+    $requests=[];
+    foreach($queries as $name=>$body)$requests[$name]=['url'=>$base,'method'=>'POST','body'=>$body];
+    $responses=google_reports_http_multi($requests,$access,8);
     $out=[];$successfulQueries=0;
     foreach($queries as $name=>$body) {
-        try {
-            $response=google_reports_http($base,'POST',$body,$access);
-            $rows=is_array($response['rows']??null)?$response['rows']:[];
-            $out[$name]=$response;
-            $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];
-            $successfulQueries++;
-        } catch(Throwable $error) {
-            $out[$name]=['rows'=>[],'_error'=>mb_substr($error->getMessage(),0,500),'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'truncated'=>false]];
+        $response=$responses[$name]??['_error'=>'پاسخی از Search Console دریافت نشد.'];
+        if(!empty($response['_error'])) {
+            $out[$name]=['rows'=>[],'_error'=>mb_substr((string)$response['_error'],0,500),'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'truncated'=>false]];
+            continue;
         }
+        $rows=is_array($response['rows']??null)?$response['rows']:[];
+        $out[$name]=$response;
+        $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];
+        $successfulQueries++;
     }
 
     google_reports_assert_gsc_analytics_available($successfulQueries,count($queries));
@@ -491,29 +595,34 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         if($url!==''&&filter_var($url,FILTER_VALIDATE_URL)!==false)$inspectionUrls[$url]=true;
         if(count($inspectionUrls)>=12)break;
     }
+    $inspectionRequests=[];
     foreach(array_keys($inspectionUrls) as $inspectionUrl) {
-        try {
-            $inspection=google_reports_http('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','POST',[
-                'inspectionUrl'=>$inspectionUrl,'siteUrl'=>$site,'languageCode'=>'fa'
-            ],$access);
-            $result=is_array($inspection['inspectionResult']['indexStatusResult']??null)?$inspection['inspectionResult']['indexStatusResult']:[];
-            $indexing['inspections'][]=[
-                'url'=>$inspectionUrl,
-                'verdict'=>(string)($result['verdict']??''),
-                'coverage_state'=>(string)($result['coverageState']??''),
-                'indexing_state'=>(string)($result['indexingState']??''),
-                'robots_txt_state'=>(string)($result['robotsTxtState']??''),
-                'page_fetch_state'=>(string)($result['pageFetchState']??''),
-                'last_crawl_time'=>(string)($result['lastCrawlTime']??''),
-                'google_canonical'=>(string)($result['googleCanonical']??''),
-                'user_canonical'=>(string)($result['userCanonical']??''),
-                'sitemaps'=>array_values(array_filter(is_array($result['sitemap']??null)?$result['sitemap']:[],'is_string')),
-                'referring_urls'=>array_slice(array_values(array_filter(is_array($result['referringUrls']??null)?$result['referringUrls']:[],'is_string')),0,10)
-            ];
-            $indexing['checked_urls']++;
-        } catch(Throwable $error) {
-            $indexing['errors'][]=['url'=>$inspectionUrl,'error'=>mb_substr($error->getMessage(),0,300)];
+        $inspectionRequests[$inspectionUrl]=['url'=>'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','method'=>'POST','body'=>[
+            'inspectionUrl'=>$inspectionUrl,'siteUrl'=>$site,'languageCode'=>'fa'
+        ]];
+    }
+    $inspectionResponses=google_reports_http_multi($inspectionRequests,$access,6);
+    foreach($inspectionRequests as $inspectionUrl=>$request) {
+        $inspection=$inspectionResponses[$inspectionUrl]??['_error'=>'پاسخی از URL Inspection دریافت نشد.'];
+        if(!empty($inspection['_error'])) {
+            $indexing['errors'][]=['url'=>$inspectionUrl,'error'=>mb_substr((string)$inspection['_error'],0,300)];
+            continue;
         }
+        $result=is_array($inspection['inspectionResult']['indexStatusResult']??null)?$inspection['inspectionResult']['indexStatusResult']:[];
+        $indexing['inspections'][]=[
+            'url'=>$inspectionUrl,
+            'verdict'=>(string)($result['verdict']??''),
+            'coverage_state'=>(string)($result['coverageState']??''),
+            'indexing_state'=>(string)($result['indexingState']??''),
+            'robots_txt_state'=>(string)($result['robotsTxtState']??''),
+            'page_fetch_state'=>(string)($result['pageFetchState']??''),
+            'last_crawl_time'=>(string)($result['lastCrawlTime']??''),
+            'google_canonical'=>(string)($result['googleCanonical']??''),
+            'user_canonical'=>(string)($result['userCanonical']??''),
+            'sitemaps'=>array_values(array_filter(is_array($result['sitemap']??null)?$result['sitemap']:[],'is_string')),
+            'referring_urls'=>array_slice(array_values(array_filter(is_array($result['referringUrls']??null)?$result['referringUrls']:[],'is_string')),0,10)
+        ];
+        $indexing['checked_urls']++;
     }
     $out['sitemaps']=$sitemapData;
     $out['indexing']=$indexing;
