@@ -9,7 +9,7 @@ return [
             // User-scoped storage is initialized on the authenticated module screen or worker.
         },
         'activate' => static function (array $context): void {
-            google_reports_storage_bootstrap();
+            // Storage is user-scoped and is created after authentication.
         },
         'deactivate' => static function (array $context): void {},
     ],
