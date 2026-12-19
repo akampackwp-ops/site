@@ -122,10 +122,7 @@ try {
     }
     $currentGithubToken = $status['connected'] ? cms_github_token() : '';
     cms_order_chatgpt_storage_bootstrap();
-    if ($status['connected'] && $repositorySettings['repository'] !== '' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-        $runSync();
-        if ($syncSummary['errors'] !== []) $error = 'همگام‌سازی برخی ماژول‌ها انجام نشد؛ سایر سفارش‌ها بررسی شدند. گزارش خطای سرور را بررسی کنید.';
-    }
+    // Remote order synchronization is handled by the background worker, never during page rendering.
 } catch (Throwable $exception) {
     error_log('CMS GitHub dashboard data unavailable: ' . get_class($exception));
     if ($error === '') $error = 'وضعیت اتصال یا سفارش‌ها قابل خواندن نیست؛ فضای خصوصی و تنظیمات GitHub را بررسی کنید.';
