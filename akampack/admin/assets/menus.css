@@ -1,4 +1,11 @@
-main{width:min(1120px,100%);margin:0 auto;padding:32px 22px 60px}
+body.menu-builder-page{background:#f1f5f6;color:#233b47}
+.menu-workspace{width:100%;max-width:none;margin:0;padding:30px clamp(16px,3vw,48px) 64px}
+.menu-topbar-link{min-width:120px;padding:9px 14px;border:1px solid #dfe7ea;border-radius:8px;color:#526b76;text-align:center;text-decoration:none;font-size:11px}
+.menu-page-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid #dfe7ea}
+.menu-page-heading h1{margin:0;font-size:24px}
+.menu-page-heading>div>span{display:block;margin-top:8px;color:#7a8a91;font-size:11px}
+.menu-page-heading .eyebrow{margin:0 0 7px;color:#43837d;font-size:11px}
+
 h1{margin:0;font-size:23px}
 h2{margin:0 0 16px;font-size:17px}
 h3{margin:0 0 12px;font-size:14px}
@@ -82,3 +89,13 @@ td[dir=ltr]{max-width:330px;overflow-wrap:anywhere}
 .menu-html-form:has(textarea:not([hidden])) iframe{display:none}
 .menu-html-form .primary{justify-self:end;padding:10px 16px;border:0;border-radius:8px;background:#236d70;color:#fff;font:inherit;font-size:11px;cursor:pointer}
 @media(max-width:700px){.items-heading{align-items:flex-start;flex-direction:column}.menu-html-tabs{width:100%}.menu-html-tabs button{flex:1}}
+
+/* Full-width menu workspace, aligned with the page and footer editors. */
+.menu-layout{grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:18px}
+.menu-workspace .panel{border:1px solid #dfe7ea;border-radius:12px;box-shadow:none}
+.menu-editor{margin-top:18px}
+.menu-html-editor{padding:20px;border:1px solid #dfe7ea;border-radius:12px;background:#fff}
+.menu-html-form iframe{height:360px}
+.menu-item-card{border-color:#e1e8eb}
+@media(max-width:900px){.menu-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.menu-workspace{padding:22px 14px 40px}.menu-topbar-link{min-width:0;padding:8px 10px}.menu-html-editor{padding:14px}}
