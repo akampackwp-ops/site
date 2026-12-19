@@ -37,7 +37,7 @@ $assert(!str_contains($lib, "empty(\$openai['enabled'])"), 'chatbot does not dep
 $assert(str_contains($lib, "'module' => 'chatbot'"), 'chatbot API usage is attributed to its module');
 $assert(!str_contains($lib, 'api.openai.com') && !str_contains($lib, 'ai_openai_key'), 'chatbot has no direct OpenAI endpoint or private API key');
 $assert(!preg_match('/\\bABSPATH\\b|\\badd_action\\s*\\(|\\bwp_remote_post\\s*\\(|\\$wpdb/', $lib . $admin . $public . $module . $frontend), 'module runtime contains no WordPress integration');
-$assert(str_contains($lib, "hash('sha256'") && str_contains($lib, 'code_hash'), 'access codes are stored as hashes');
+$assert(str_contains($lib, "hash_hmac('sha256'") && str_contains($lib, 'code_hash'), 'access codes are stored as hashes');
 $assert(str_contains($lib, "name === 'RESTRICTED'") && str_contains($lib, 'allowedPath'), 'restricted knowledge files require per-user access metadata');
 $assert(str_contains($lib, '[ACCESS:') && str_contains($lib, 'preg_replace($pattern'), 'legacy inline knowledge access markers are filtered by user level');
 $assert(str_contains($public, "cms_module_state_read()") && str_contains($public, 'mod_chatbot_rate_limits'), 'public endpoint checks module state and rate-limits requests');
