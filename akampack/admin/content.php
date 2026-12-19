@@ -119,6 +119,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <input type="hidden" name="return_q" value="<?= cms_escape($search) ?>">
 <input type="hidden" name="return_status" value="<?= cms_escape($status) ?>">
 <input type="hidden" name="return_page" value="<?= (int) $page ?>">
+<input type="hidden" name="return_category" value="<?= (int) $categoryId ?>">
 <div class="content-bulk-toolbar">
 <label class="content-bulk-select">عملیات گروهی
 <select name="bulk_action">
