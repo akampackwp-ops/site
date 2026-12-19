@@ -195,7 +195,13 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
                 }
             } else {
                 $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . bin2hex(random_bytes(32)) . '.import';
-                if (file_exists($staging) || is_link($staging) || !@copy($source, $staging)) {
+                if (file_exists($staging) || is_link($staging)) {
+                    throw new RuntimeException('مسیر موقت تصویر از قبل وجود دارد.');
+                }
+                if (!@copy($source, $staging)) {
+                    if (is_file($staging) && !is_link($staging)) {
+                        @unlink($staging);
+                    }
                     throw new RuntimeException('کپی امن تصویر به فضای خصوصی انجام نشد.');
                 }
                 try {
