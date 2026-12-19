@@ -106,7 +106,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             }
             $matched='';
             foreach(($sitesResponse['siteEntry']??[]) as $entry) {
-                if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))continue;
+                if(!is_array($entry)||!google_reports_gsc_permission_allows_read($entry['permissionLevel']??null))continue;
                 $candidate=(string)($entry['siteUrl']??'');
                 if($candidate===$target){$matched=$candidate;break;}
             }
