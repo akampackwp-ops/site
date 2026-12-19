@@ -73,7 +73,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
     return $package;
 }
 
-/** Validate every item against the current content before changing any SEO field. */
+/** Hash all source metadata fields that must remain unchanged during an SEO handoff. */
 function cms_seo_source_metadata_hash(array $source): string
 {
     return hash('sha256', implode("\x1F", [
@@ -86,6 +86,7 @@ function cms_seo_source_metadata_hash(array $source): string
     ]));
 }
 
+/** Validate every item against the current content before changing any SEO field. */
 function cms_seo_import_package(PDO $pdo, array $package): int
 {
     if (!$pdo->inTransaction()) {
