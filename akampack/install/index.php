@@ -354,6 +354,7 @@ try {
         ['014_remove_media_visibility', 'media_items', 'createdMediaItemsTable'],
         ['015_add_user_profile_names', 'users', 'createdUsersTable'],
         ['016_menu_footer_builder', 'site_menus', 'createdSiteMenusTable'],
+        ['017_site_homepage_pages', 'site_settings', 'createdSiteSettingsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
