@@ -385,14 +385,18 @@ $analysisProgressText=match($orderStatus){
     'completed'=>'تحلیل تکمیل شد',
     default=>'در انتظار ثبت سفارش',
 };
-$ga4StageError=$error!==''&&strpos($error,'GA4:')!==false;
-$gscStageError=$error!==''&&strpos($error,'Search Console:')!==false;
-$ga4StageDone=($reportData['ga4']['status']??'')==='ok';
-$gscStageDone=($reportData['gsc']['status']??'')==='ok';
+// A saved snapshot is not an active progress run by itself. Only show
+// completed stages after an analysis order exists (or while reporting an
+// error from the current POST), otherwise the page must start at 0%.
+$progressStarted=is_array($latestRequest)||$error!=='';
+$ga4StageError=$progressStarted&&$error!==''&&strpos($error,'GA4:')!==false;
+$gscStageError=$progressStarted&&$error!==''&&strpos($error,'Search Console:')!==false;
+$ga4StageDone=$progressStarted&&($reportData['ga4']['status']??'')==='ok';
+$gscStageDone=$progressStarted&&($reportData['gsc']['status']??'')==='ok';
 if($error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
 if($error!==''&&!$latestSnapshot&&$gscStageError&&!$ga4StageError)$ga4StageDone=true;
-$analysisStageError=($error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError)
-    || in_array($orderStatus,['failed','send_failed','needs_revision'],true);
+$analysisStageError=$progressStarted&&(( $error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError)
+    || in_array($orderStatus,['failed','send_failed','needs_revision'],true));
 $progressStages=[
     ['label'=>'گوگل آنالیتیکس','done'=>$ga4StageDone,'error'=>$ga4StageError],
     ['label'=>'گوگل کنسول','done'=>$gscStageDone,'error'=>$gscStageError],
@@ -468,12 +472,12 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </article>
 
 <section class="gr-card gr-progress-card">
-<div class="seo-report-progress-head"><div><strong>آماده‌سازی گزارش‌های سایت</strong><small><?= $latestSnapshot ? 'وضعیت آخرین گزارش ثبت‌شده' : 'برای شروع، گزارش تلفیقی را دریافت کنید.' ?></small></div><b><?=$progressFa($progressPercent)?>٪</b></div>
+<div class="seo-report-progress-head"><div><strong>آماده‌سازی گزارش‌های سایت</strong><small><?= $progressStarted ? 'وضعیت سفارش تحلیل گزارش' : 'هنوز فرایند تازه‌ای شروع نشده است.' ?></small></div><b><?=$progressFa($progressPercent)?>٪</b></div>
 <div class="seo-report-progress-track"><span style="width:<?=$progressPercent?>%"></span></div>
 <div class="seo-report-progress-steps">
 <?php foreach($progressStages as $index=>$stage):$stageActive=$index===$progressDone&&($latestSnapshot||$error!=='')&&!$stage['done']&&empty($stage['error']);$stageClass=$stage['done']?'is-success':(!empty($stage['error'])?'is-error':($stageActive?'is-active':''));$stageText=$stage['done']?'آماده شد':(!empty($stage['error'])?'نیازمند بررسی':($stageActive?($index===2?$analysisProgressText:'در حال دریافت'):'در انتظار'));?><div class="seo-report-progress-step <?=$stageClass?>"><i><?=$stage['done']?'✓':(!empty($stage['error'])?'!':$index+1)?></i><span><?=cms_escape($stage['label'])?></span><b><?=$stageText?></b></div><?php endforeach;?>
 </div>
-<?php if($progressDone===3&&!$progressHasErrors):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($progressDone===3&&$progressHasErrors):?><div class="seo-report-progress-finish is-error"><i>!</i><strong>دریافت گزارش یا تحلیل با خطا مواجه شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ وضعیت مرحله سوم: <?=cms_escape($analysisProgressText)?>. پس از تحویل معتبر، سایت تحلیل را خودکار دریافت و ثبت می‌کند.</p><?php endif;?>
+<?php if(!$progressStarted):?><p class="gr-progress-note">برای شروع، گزارش را دریافت و برای تحلیل ارسال کنید. وضعیت گزارش‌های قبلی به‌عنوان اجرای جاری نمایش داده نمی‌شود.</p><?php elseif($progressDone===3&&!$progressHasErrors):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($progressDone===3&&$progressHasErrors):?><div class="seo-report-progress-finish is-error"><i>!</i><strong>دریافت گزارش یا تحلیل با خطا مواجه شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ وضعیت مرحله سوم: <?=cms_escape($analysisProgressText)?>. پس از تحویل معتبر، سایت تحلیل را خودکار دریافت و ثبت می‌کند.</p><?php endif;?>
 </section>
 
 
