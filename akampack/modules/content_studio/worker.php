@@ -167,10 +167,13 @@ function content_studio_worker_process(int $limit=10):array {
                 }
             }else{
                 try{
-                    $image=$item['image']??[];$publicId=is_array($image)?(string)($image['public_id']??''):'';
-                    if(!cms_media_public_id_is_valid($publicId))throw new RuntimeException('شناسه تصویر شبکه اجتماعی معتبر نیست.');
-                    $media=cms_media_repository_find($pdo,$publicId);if(!is_array($media))throw new RuntimeException('تصویر شبکه اجتماعی در کتابخانه رسانه پیدا نشد.');
-                    $imagePath=cms_media_resolve_stored_file((string)$media['stored_name']);
+                    $image=$item['image']??[];
+                    $publicId=is_array($image)?($image['public_id']??null):null;
+                    if(!is_string($publicId)||!cms_media_public_id_is_valid($publicId))throw new RuntimeException('شناسه تصویر شبکه اجتماعی معتبر نیست.');
+                    $media=cms_media_repository_find($pdo,$publicId);
+                    if(!is_array($media)||!is_string($media['stored_name']??null)||$media['stored_name']==='')throw new RuntimeException('اطلاعات فایل تصویر شبکه اجتماعی در کتابخانه رسانه معتبر نیست.');
+                    $imagePath=cms_media_resolve_stored_file($media['stored_name']);
+                    if(!is_string($imagePath)||$imagePath===''||is_link($imagePath)||!is_file($imagePath)||!is_readable($imagePath))throw new RuntimeException('فایل تصویر شبکه اجتماعی در مسیر امن و قابل‌خواندن پیدا نشد.');
                     $rawChannels=$item['channels']??null;
                     $channels=is_array($rawChannels)&&array_is_list($rawChannels)?$rawChannels:[];
                     $validChannels=$channels!==[];
