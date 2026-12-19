@@ -92,12 +92,35 @@ function google_reports_store_tokens(array $tokens): void {
     google_reports_json_write($path,$raw);
 }
 function google_reports_access_token(): string {
-    $c=google_reports_config();$access=google_reports_decrypt(is_array($c['access_token']??null)?$c['access_token']:[]);
-    $refresh=google_reports_decrypt(is_array($c['refresh_token']??null)?$c['refresh_token']:[]);
-    $expires=(int)($c['token_expires_at']??0);
-    if($refresh!==''&&($access===''||$expires<time()+90)){
-        $token=google_reports_token_request(['refresh_token'=>$refresh,'grant_type'=>'refresh_token']);
-        google_reports_store_tokens($token);$c=google_reports_config();$access=google_reports_decrypt($c['access_token']??[]);
+    $config=google_reports_config();
+    $access=google_reports_decrypt(is_array($config['access_token']??null)?$config['access_token']:[]);
+    $refresh=google_reports_decrypt(is_array($config['refresh_token']??null)?$config['refresh_token']:[]);
+    $expires=(int)($config['token_expires_at']??0);
+    if($refresh!==''&&($access===''||$expires<time()+90)) {
+        $lockPath=google_reports_root().'/token-refresh.lock';
+        if(is_link($lockPath))throw new RuntimeException('قفل تمدید مجوز گوگل معتبر نیست.');
+        $lock=@fopen($lockPath,'c+b');
+        if(!$lock)throw new RuntimeException('قفل تمدید مجوز گوگل ساخته نشد.');
+        if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+        if(!flock($lock,LOCK_EX)) { fclose($lock); throw new RuntimeException('قفل تمدید مجوز گوگل در دسترس نیست.'); }
+        try {
+            // Another request may have refreshed the token while this request waited.
+            $config=google_reports_config();
+            $access=google_reports_decrypt(is_array($config['access_token']??null)?$config['access_token']:[]);
+            $refresh=google_reports_decrypt(is_array($config['refresh_token']??null)?$config['refresh_token']:[]);
+            $expires=(int)($config['token_expires_at']??0);
+            if($refresh!==''&&($access===''||$expires<time()+90)) {
+                $token=google_reports_token_request(['refresh_token'=>$refresh,'grant_type'=>'refresh_token']);
+                google_reports_store_tokens($token);
+                $config=google_reports_config();
+                $access=google_reports_decrypt(is_array($config['access_token']??null)?$config['access_token']:[]);
+                $refresh=google_reports_decrypt(is_array($config['refresh_token']??null)?$config['refresh_token']:[]);
+                $expires=(int)($config['token_expires_at']??0);
+            }
+        } finally {
+            flock($lock,LOCK_UN);
+            fclose($lock);
+        }
     }
     if($access===''||($expires<time()+90&&$refresh===''))throw new RuntimeException('مجوز گوگل منقضی شده است؛ حساب را دوباره متصل کنید.');
     return $access;
