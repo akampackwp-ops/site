@@ -10,9 +10,9 @@
 
 | Workflow | Run ID | Job ID | نتیجه مشاهده‌شده |
 |---|---:|---:|---|
-| AkamPack PHP syntax and tests | 50543418097 | 155956151431 | failure؛ runner_id برابر 0؛ runner_name خالی؛ steps خالی |
+| AkamPack PHP syntax and tests | 50544083485 | 155958225559 | failure؛ runner_id برابر 0؛ runner_name خالی؛ steps خالی |
 
-اجرای اخیر در 2026-12-19 ثبت شده است. اطلاعات Job از GitHub API بازیابی شد؛ هیچ مرحله‌ای از checkout، setup PHP، lint یا test اجرا نشده است. علت دقیق تخصیص‌نیافتن Runner از metadata موجود قابل تعیین نیست.
+آخرین اجرای بررسی‌شده در 2026-12-19 ساعت 21:49:57 UTC ثبت شده است. اطلاعات Job از GitHub API بازیابی شد؛ هیچ مرحله‌ای از checkout، setup PHP، lint یا test اجرا نشده است. علت دقیق تخصیص‌نیافتن Runner از metadata موجود قابل تعیین نیست.
 
 ## تغییرات نگهداری workflow
 
