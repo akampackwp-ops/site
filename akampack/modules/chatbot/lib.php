@@ -167,7 +167,7 @@ function chatbot_handle_question(array $data): array {
         if (is_string($cached) && $cached !== '') { chatbot_log($sessionId, $context, $question, $cached); return ['reply' => $cached, 'session_id' => $sessionId]; }
     }
     $openai = cms_openai_config_read();
-    if (empty($openai['enabled']) || empty($openai['tested_at']) || cms_openai_api_key() === '') throw new RuntimeException('اتصال مرکزی هوش مصنوعی در تنظیمات سایت فعال و آزمایش نشده است.');
+    if (empty($openai['tested_at']) || cms_openai_api_key() === '') throw new RuntimeException('ابتدا کلید API مرکزی را در تنظیمات سایت ذخیره و اتصال را آزمایش کنید.');
     $level = (string)$context['level']; $rank = chatbot_level($level); $salutation = $context['gender'] === 'M' ? 'آقای ' : ($context['gender'] === 'F' ? 'خانم ' : '');
     $greeting = $salutation . (string)$context['name']; $kb = chatbot_knowledge_text($context); $language = chatbot_language($question);
     $input = "You are a professional company assistant.\n\nUser greeting: {$greeting}\nUser access level: {$level} ({$rank})\nUser language: {$language}\n\nRULES:\n- Only answer information allowed for this access level.\n- If access is insufficient, reply with NOT_FOUND.\n- Keep answers short, friendly, and conversational.\n- Use emojis naturally 😊\n- Respond in the user's language.\n\nCOMPANY DATA:\n{$kb}\n\nUSER QUESTION:\n{$question}";
