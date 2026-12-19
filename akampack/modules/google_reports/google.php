@@ -395,7 +395,6 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
                 if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true)||!in_array($method,['GET','POST'],true)) {
                     throw new RuntimeException('نشانی یا روش درخواست گروهی Google معتبر نیست.');
                 }
-                $resolve=google_reports_public_host_resolve($host,443);
                 $buffers[$key]='';$max=8*1024*1024;
                 $headers=['Accept: application/json'];
                 if($access!=='')$headers[]='Authorization: Bearer '.$access;
@@ -407,7 +406,6 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
                     CURLOPT_TIMEOUT=>45,
                     CURLOPT_FOLLOWLOCATION=>false,
                     CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,
-                    CURLOPT_RESOLVE=>$resolve,
                     CURLOPT_SSL_VERIFYPEER=>true,
                     CURLOPT_SSL_VERIFYHOST=>2,
                     CURLOPT_MAXFILESIZE=>$max,
@@ -424,6 +422,7 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
                     $headers[]='Content-Type: application/json';
                     $options[CURLOPT_HTTPHEADER]=$headers;
                 }
+                $options=array_replace($options,google_reports_curl_tls_options());
                 $handle=curl_init($url);
                 if($handle===false)throw new RuntimeException('ساخت یکی از درخواست‌های گروهی گوگل ناموفق بود.');
                 curl_setopt_array($handle,$options);
@@ -517,8 +516,7 @@ function google_reports_fetch_page_titles(array $urls,string $site,?array &$head
             }
         ];
         if($scheme==='https') {
-            $options[CURLOPT_SSL_VERIFYPEER]=true;
-            $options[CURLOPT_SSL_VERIFYHOST]=2;
+            $options=array_replace($options,google_reports_curl_tls_options());
         }
         curl_setopt_array($handle,$options);
         curl_multi_add_handle($multi,$handle);
