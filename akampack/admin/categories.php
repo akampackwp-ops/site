@@ -13,6 +13,25 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('content.manage');
+$allowedQuery = ['edit', 'saved', 'deleted'];
+if (array_diff(array_keys($_GET), $allowedQuery) !== []) {
+    http_response_code(400);
+    exit('پارامترهای نشانی دسته‌بندی معتبر نیستند.');
+}
+foreach ($_GET as $key => $value) {
+    if (!is_string($value)) {
+        http_response_code(400);
+        exit('مقدار پارامتر دسته‌بندی معتبر نیست.');
+    }
+    if ($key === 'edit' && preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $value) !== 1) {
+        http_response_code(400);
+        exit('شناسه دسته‌بندی معتبر نیست.');
+    }
+    if (in_array($key, ['saved', 'deleted'], true) && $value !== '1') {
+        http_response_code(400);
+        exit('وضعیت عملیات دسته‌بندی معتبر نیست.');
+    }
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     http_response_code(403);
     exit('درخواست معتبر نیست.');
@@ -102,7 +121,7 @@ require __DIR__ . '/layout-start.php';
 <div class="table-wrap">
 <table><thead><tr><th>نام</th><th>نشانی</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>
 <?php foreach ($categories as $category): ?>
-<tr><th scope="row"><?= cms_escape((string) $category['name']) ?></th><td dir="ltr"><?= cms_escape((string) $category['slug']) ?></td><td><?= cms_escape((string) ($category['description'] ?? '')) ?></td><td><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php?edit=' . (int) $category['id']) ?>">ویرایش</a><form method="post" class="inline-form" onsubmit="return confirm('این دسته‌بندی حذف شود؟')"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="<?= (int) $category['id'] ?>"><button class="secondary" type="submit">حذف</button></form></td></tr>
+<tr><th scope="row"><?= cms_escape((string) $category['name']) ?></th><td dir="ltr"><?= cms_escape((string) $category['slug']) ?></td><td><?= cms_escape((string) ($category['description'] ?? '')) ?></td><td><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php?edit=' . (int) $category['id']) ?>">ویرایش</a><form method="post" class="inline-form"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="<?= (int) $category['id'] ?>"><button class="secondary" type="submit">حذف</button></form></td></tr>
 <?php endforeach; ?>
 <?php if ($categories === []): ?><tr><td colspan="4">هنوز دسته‌بندی‌ای ساخته نشده است.</td></tr><?php endif; ?>
 </tbody></table>
