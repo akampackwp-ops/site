@@ -702,9 +702,13 @@ function content_studio_queue_cancel(string $queueFile):array {
         if(is_link($articlePath)||(file_exists($articlePath)&&!is_file($articlePath)))throw new RuntimeException('مسیر مقاله مرتبط با صف معتبر نیست.');
         $articleExists=is_file($articlePath);
         $article=null;
+        $previousSchedule=null;
+        $hadPreviousSchedule=false;
         if($articleExists){
             $article=content_studio_json_read($articlePath);
             if(!is_array($article['state']??null))throw new RuntimeException('وضعیت مقاله مرتبط با صف معتبر نیست.');
+            $hadPreviousSchedule=array_key_exists($type.'_schedule_at',$article['state']);
+            $previousSchedule=$article['state'][$type.'_schedule_at']??null;
         }
         $item['status']='cancelled';
         $item['cancelled_at']=gmdate(DATE_ATOM);
@@ -717,7 +721,7 @@ function content_studio_queue_cancel(string $queueFile):array {
             content_studio_json_write($path,$item);
         }catch(Throwable $e){
             if($articleExists&&is_array($article)){
-                $article['state'][$type.'_schedule_at']=$item['schedule_at']??'';
+                if($hadPreviousSchedule)$article['state'][$type.'_schedule_at']=$previousSchedule;else unset($article['state'][$type.'_schedule_at']);
                 try{content_studio_json_write($articlePath,$article);}catch(Throwable $rollbackError){throw new RuntimeException('لغو صف ناقص ماند و بازگردانی وضعیت مقاله نیز ناموفق بود؛ بررسی دستی لازم است.',0,$rollbackError);}
             }
             throw $e;
