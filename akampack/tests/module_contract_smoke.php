@@ -210,6 +210,7 @@ $assert(str_contains($automation, "in_array((\$content['status'] ?? ''), ['draft
 $assert(str_contains($automation, "'waiting-for-publication'"), 'Automatic translation waits until a draft is published');
 $assert(str_contains($automation, "'automation_version' => 4"), 'Draft-aware automation uses a new event fingerprint version');
 $assert(str_contains($seoOrders, "unset(\$identityItem['status'])"), 'SEO order idempotency ignores draft-to-published status transitions');
+$assert(str_contains($seoOrders, "\$identityItems = \$package['items']") && !str_contains($seoOrders, "\$identityPackage = \$package"), 'SEO order idempotency excludes volatile package timestamps');
 $seoPackageService = (string) file_get_contents($root . '/modules/seo/package_service.php');
 $assert(str_contains($seoPackageService, "in_array((\$current['status'] ?? ''), ['draft', 'published'], true)"), 'SEO delivery remains valid when a draft is published while its order is processing');
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
