@@ -11,6 +11,10 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
+    $draftArticle=['order_id'=>'20261220-120011-abcdef11'];
+    $assert(content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker matches its originating article and order');
+    $assert(!content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120012-abcdef12-001.json'),'draft marker cannot be reused by a different article file');
     $assert(content_studio_order_accepts_delivery(['status'=>'pending']),'pending article orders may receive a delivery');
     $assert(content_studio_order_accepts_delivery(['status'=>'delivery_received']),'received article orders remain eligible for idempotent import');
     foreach(['completed','cancelled','rejected','superseded'] as $terminalStatus){
