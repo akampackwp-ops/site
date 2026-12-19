@@ -151,7 +151,7 @@
           },
           "content_base64": {
             "type": "string",
-            "maxLength": 5600000
+            "maxLength": 180000
           }
         },
         "additionalProperties": false
