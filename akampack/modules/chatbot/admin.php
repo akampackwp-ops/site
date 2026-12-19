@@ -45,7 +45,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($code === '') $code = bin2hex(random_bytes(5));
             if (!preg_match('/\A[a-z0-9]{6,32}\z/D', $code)) throw new InvalidArgumentException('کد باید ۶ تا ۳۲ نویسه انگلیسی یا عددی باشد.');
             $stmt = $pdo->prepare('INSERT INTO mod_chatbot_access_codes (code_hash, display_code, full_name, access_level, gender, active) VALUES (:hash, :code, :name, :level, :gender, 1)');
-            $stmt->execute(['hash' => hash('sha256', $code), 'code' => $code, 'name' => $name, 'level' => $level, 'gender' => $gender]);
+            $maskedCode = str_repeat('*', max(0, strlen($code) - 4)) . substr($code, -4);
+            $stmt->execute(['hash' => hash('sha256', $code), 'code' => $maskedCode, 'name' => $name, 'level' => $level, 'gender' => $gender]);
             $_SESSION['chatbot_new_code'] = $code;
             $notice = 'کد دسترسی ایجاد شد. کد یک‌بار در بالای صفحه نمایش داده می‌شود.';
             $tab = 'access';
