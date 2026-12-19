@@ -11,3 +11,7 @@ FAQ رسمی ظرفیت ۱۵ تن روزانه را برای شرینک و PE ذ
 
 ## اقدام تکمیلی
 در صورت انتشار بیرونی یا استفاده در پیشنهاد فنی، دامنه ادعا و مدرک پشتیبان باید توسط مالک داده تأیید شود.
+
+
+## گزارش مرجع و حدود استفاده
+برای تطبیق هم‌زمان عبارت‌های ظرفیت در صفحات درباره ما و تماس، به [official-site-capacity-claims-crosscheck.md](official-site-capacity-claims-crosscheck.md) مراجعه کن. ظرفیت مستقل PE و نسبت ظرفیت سیلاژ به دو خط استرچ از منابع منتشرشده قابل نتیجه‌گیری نیست؛ مورد سیلاژ در [current-silage-page-capacity-claim-crosscheck.md](current-silage-page-capacity-claim-crosscheck.md) جداگانه بررسی شده است.
