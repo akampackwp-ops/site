@@ -25,6 +25,7 @@ function content_studio_social_resolve_url(string $url): array {
     $host=strtolower((string)$parts['host']);
     if($host!==rtrim($host,'.')||$host===''||$host==='localhost'||str_ends_with($host,'.local')||str_ends_with($host,'.localhost'))throw new RuntimeException('دامنه سرویس انتشار مجاز نیست.');
     if(filter_var($host,FILTER_VALIDATE_IP)){if(!content_studio_social_safe_ip($host))throw new RuntimeException('IP مقصد خصوصی یا رزروشده است.');return[];}
+    if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~D',$host)!==1)throw new RuntimeException('نام دامنه سرویس انتشار معتبر نیست.');
     $records=@dns_get_record($host,DNS_A|DNS_AAAA);$resolve=[];
     foreach(is_array($records)?$records:[]as$record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip==='')continue;if(!content_studio_social_safe_ip($ip))throw new RuntimeException('دامنه سرویس به IP خصوصی یا رزروشده متصل است.');$resolve[]=$host.':443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
     $resolve=array_values(array_unique($resolve));if($resolve===[])throw new RuntimeException('IP عمومی سرویس قابل تأیید نیست.');return$resolve;
