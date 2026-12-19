@@ -563,7 +563,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
             $now=new DateTimeImmutable('now',$zone);$candidate=$now->setTime(11,0);
             if($candidate<=$now)$candidate=$candidate->modify('+1 day');
             foreach(content_studio_queue_items() as $queued){
-                if(!in_array(($queued['queue_type']??''),['website','social'],true)||!in_array(($queued['status']??''),['queued','processing','needs_review','failed'],true))continue;
+                if(!in_array(($queued['queue_type']??''),['website','social'],true)||!in_array(($queued['status']??''),['queued','processing','needs_review','failed','partial_failed'],true))continue;
                 try{$at=(new DateTimeImmutable((string)$queued['schedule_at']))->setTimezone($zone);}catch(Throwable $e){continue;}
                 if($at>=$candidate)$candidate=$at->modify('+1 day')->setTime(11,0);
             }
