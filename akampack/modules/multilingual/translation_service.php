@@ -1849,7 +1849,7 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
     }
 
     $rowQuery = $pdo->prepare(
-        'SELECT source_content_id, locale, status, html_path, html_hash FROM mod_multilingual_entries WHERE id = :id LIMIT 1'
+        'SELECT source_content_id, locale, content_type, status, html_path, html_hash FROM mod_multilingual_entries WHERE id = :id LIMIT 1'
     );
     $rowQuery->execute(['id' => $journal['entry_id']]);
     $row = $rowQuery->fetch(PDO::FETCH_ASSOC);
@@ -1857,9 +1857,13 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
         throw new RuntimeException('رکورد دیتابیس سابقه انتشار پیدا نشد؛ سابقه برای بررسی حفظ شد.');
     }
 
+    $parts = explode('/', $journal['output_relative']);
+    if (count($parts) !== 5 || $parts[0] !== 'published' || $parts[1] !== $locale
+        || $parts[2] !== (string) $row['content_type']) {
+        throw new RuntimeException('مسیر ثبت‌شده با زبان و نوع محتوای رکورد انتشار مطابقت ندارد.');
+    }
     $publicRoot = realpath(dirname(__DIR__, 2));
     if ($publicRoot === false) throw new RuntimeException('ریشه عمومی برای بازیابی انتشار در دسترس نیست.');
-    $parts = explode('/', $journal['output_relative']);
     $outputDirectory = cms_multilingual_ensure_directory($publicRoot, array_slice($parts, 0, 4));
     $output = $outputDirectory . DIRECTORY_SEPARATOR . 'index.html';
     $stage = $outputDirectory . DIRECTORY_SEPARATOR . $journal['stage_name'];
