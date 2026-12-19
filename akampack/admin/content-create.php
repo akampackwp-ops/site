@@ -15,6 +15,9 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('content.manage');
+$pdo = cms_auth_db();
+$categories = cms_content_category_list($pdo);
+$selectedCategoryIds = [];
 $allowedQueryKeys = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? [] : ['type'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
@@ -47,12 +50,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $allowedPostFields = [
         'csrf', 'content_type', 'title', 'slug',
-        'seo_keyword', 'seo_title', 'seo_description', 'source_json',
+        'seo_keyword', 'seo_title', 'seo_description', 'source_json', 'category_ids',
     ];
     if (!$typeIsValid || array_diff(array_keys($_POST), $allowedPostFields) !== []
         || !isset($_POST['content_type']) || !is_string($_POST['content_type'])) {
         http_response_code(400);
         exit('نوع محتوا یا فیلدهای درخواست معتبر نیستند.');
+    }
+    $postedCategories = $_POST['category_ids'] ?? [];
+    if (!is_array($postedCategories) || count($postedCategories) > 50) {
+        $error = 'دسته‌بندی‌های انتخاب‌شده معتبر نیستند.';
+    } else {
+        foreach ($postedCategories as $categoryId) {
+            if (!is_string($categoryId) || preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $categoryId) !== 1) {
+                $error = 'شناسه یکی از دسته‌بندی‌ها معتبر نیست.';
+                break;
+            }
+            $selectedCategoryIds[] = (int) $categoryId;
+        }
     }
     foreach (array_keys($values) as $key) {
         $value = $_POST[$key] ?? '';
@@ -77,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_keyword' => $values['seo_keyword'],
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
+                'category_ids' => $selectedCategoryIds,
             ];
             $created = cms_content_repository_create_draft(cms_auth_db(), (int) $actor['id'], $metadata, $document);
             cms_security_audit_log('content_draft_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -117,6 +133,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">عنوان صفحه<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
 <label class="field">آدرس صفحه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
 </div>
+<?php if ($type === 'article'): ?>
+<section class="seo-fields category-fields" aria-label="دسته‌بندی مقاله">
+<h2>دسته‌بندی‌ها</h2>
+<?php if ($categories === []): ?><p class="hint">هنوز دسته‌ای ساخته نشده است. <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a></p><?php else: ?>
+<div class="category-options"><?php foreach ($categories as $category): ?><label><input type="checkbox" name="category_ids[]" value="<?= (int) $category['id'] ?>"<?= in_array((int) $category['id'], $selectedCategoryIds, true) ? ' checked' : '' ?>><?= cms_escape((string) $category['name']) ?></label><?php endforeach; ?></div>
+<?php endif; ?>
+</section>
+<?php endif; ?>
 <section class="seo-fields" aria-label="تنظیمات سئو">
 <h2>سئو</h2>
 <label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value="<?= cms_escape($values['seo_keyword']) ?>"></label>
