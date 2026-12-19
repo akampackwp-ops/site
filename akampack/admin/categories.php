@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
@@ -37,35 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csr
     exit('درخواست معتبر نیست.');
 }
 $pdo = cms_auth_db();
-if (!cms_content_category_schema_ready($pdo)) {
-    ?><!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نیاز به به‌روزرسانی دیتابیس</title>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
-</head>
-<body>
-<?php $adminUser = $actor; $activeSection = 'articles'; $adminTitle = 'دسته‌بندی مقالات'; require __DIR__ . '/layout-start.php'; ?>
-<main>
-<section class="empty" role="alert">
-<h1>به‌روزرسانی دیتابیس برای دسته‌بندی مقالات</h1>
-<p>جدول‌های دسته‌بندی در دیتابیس فعلی وجود ندارند. برای جلوگیری از خطای SQL، این بخش تا اجرای مهاجرت دیتابیس غیرفعال است؛ هیچ اطلاعاتی حذف نمی‌شود.</p>
-<p>ابتدا در CMD ویندوز، اجرای آزمایشی را انجام بده:</p>
-<pre dir="ltr">C:\xampp\php\php.exe C:\xampp\htdocs\akampack\bin\migrate.php</pre>
-<p>اگر مهاجرت 018 در فهرست Pending بود و خطایی گزارش نشد، آن را اجرا کن:</p>
-<pre dir="ltr">C:\xampp\php\php.exe C:\xampp\htdocs\akampack\bin\migrate.php --apply</pre>
-<p>پس از اجرای موفق، این صفحه را تازه‌سازی کن.</p>
-</section>
-</main>
-<?php require __DIR__ . '/layout-end.php'; ?>
-</body>
-</html><?php
-    exit;
-}
+cms_content_admin_require_category_schema($pdo, $actor);
 $error = '';
 $success = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
