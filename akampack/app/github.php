@@ -401,22 +401,16 @@ function cms_github_import_legacy_token(string $token): bool
 
 function cms_github_repository_settings(): array
 {
-    $config = cms_github_config_read();
-    return [
-        'repository' => is_string($config['repository'] ?? null) ? trim($config['repository']) : '',
-        'branch' => is_string($config['branch'] ?? null) && trim($config['branch']) !== '' ? trim($config['branch']) : 'main',
-    ];
+    // One fixed private repository is shared by every module and every order.
+    return ['repository' => 'akampackwp-ops/site', 'branch' => 'main'];
 }
 
 function cms_github_repository_settings_save(string $repository, string $branch, bool $verify = true): array
 {
     $repository = trim($repository);
     $branch = trim($branch);
-    if (preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $repository) !== 1
-        || array_intersect(explode('/', $repository), ['.', '..'])
-        || $branch === '' || strlen($branch) > 120
-        || preg_match('/[\\x00-\\x20~^:?*\\\\]/', $branch)) {
-        throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
+    if ($repository !== 'akampackwp-ops/site' || $branch !== 'main') {
+        throw new InvalidArgumentException('مخزن و شاخه سفارش‌ها ثابت هستند و امکان تغییر آن‌ها وجود ندارد.');
     }
     $token = cms_github_token();
     if ($token === '') {
