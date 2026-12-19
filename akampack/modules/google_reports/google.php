@@ -39,7 +39,7 @@ function google_reports_curl_tls_diagnostic(): string {
 
 function google_reports_http(string $url,string $method='GET',?array $body=null,string $access=''): array {
     $parts=parse_url($url);
-    $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com'];
+    $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com','searchconsole.googleapis.com'];
     $host=strtolower((string)($parts['host']??''));
     if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
     $raw='';$max=8*1024*1024;
@@ -271,6 +271,76 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
     ];
     $limits=['summary'=>1,'daily'=>90,'pages'=>50,'queries'=>100,'devices'=>20,'countries'=>30,'search_appearance'=>20,'page_queries'=>100];
     $out=[];foreach($queries as$name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];}
+
+    // Sitemap inventory is fetched from Search Console itself; failures remain
+    // isolated from Search Analytics so a partial report is still useful.
+    $sitemapData=['items'=>[],'errors'=>[],'submitted_urls'=>0,'indexed_urls'=>0];
+    try {
+        $sitemapUrl='https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode($site).'/sitemaps';
+        $sitemapResponse=google_reports_http($sitemapUrl,'GET',null,$access);
+        foreach(array_slice(is_array($sitemapResponse['sitemap']??null)?$sitemapResponse['sitemap']:[],0,100) as $item) {
+            if(!is_array($item))continue;
+            $contents=[];
+            foreach(array_slice(is_array($item['contents']??null)?$item['contents']:[],0,20) as $content) {
+                if(!is_array($content))continue;
+                $submitted=max(0,(int)($content['submitted']??0));
+                $indexed=max(0,(int)($content['indexed']??0));
+                $sitemapData['submitted_urls']+=$submitted;
+                $sitemapData['indexed_urls']+=$indexed;
+                $contents[]=['type'=>(string)($content['type']??''),'submitted'=>$submitted,'indexed'=>$indexed];
+            }
+            $sitemapData['items'][]=[
+                'path'=>(string)($item['path']??''),
+                'last_submitted'=>(string)($item['lastSubmitted']??''),
+                'last_downloaded'=>(string)($item['lastDownloaded']??''),
+                'is_pending'=>(bool)($item['isPending']??false),
+                'is_sitemap_index'=>(bool)($item['isSitemapsIndex']??false),
+                'type'=>(string)($item['type']??''),
+                'errors'=>max(0,(int)($item['errors']??0)),
+                'warnings'=>max(0,(int)($item['warnings']??0)),
+                'contents'=>$contents
+            ];
+        }
+    } catch(Throwable $error) {
+        $sitemapData['errors'][]=mb_substr($error->getMessage(),0,500);
+    }
+
+    // URL Inspection API is quota-sensitive. Inspect a bounded sample of the
+    // highest-traffic URLs and retain per-URL errors without failing the report.
+    $indexing=['inspections'=>[],'errors'=>[],'discovered_urls'=>count(is_array($out['pages']['rows']??null)?$out['pages']['rows']:[]),'checked_urls'=>0,'indexed_urls'=>$sitemapData['indexed_urls'],'submitted_urls'=>$sitemapData['submitted_urls']];
+    $pageRows=is_array($out['pages']['rows']??null)?$out['pages']['rows']:[];
+    $inspectionUrls=[];
+    foreach($pageRows as $row) {
+        $url=(string)($row['keys'][0]??'');
+        if($url!==''&&filter_var($url,FILTER_VALIDATE_URL)!==false)$inspectionUrls[$url]=true;
+        if(count($inspectionUrls)>=12)break;
+    }
+    foreach(array_keys($inspectionUrls) as $inspectionUrl) {
+        try {
+            $inspection=google_reports_http('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','POST',[
+                'inspectionUrl'=>$inspectionUrl,'siteUrl'=>$site,'languageCode'=>'fa'
+            ],$access);
+            $result=is_array($inspection['inspectionResult']['indexStatusResult']??null)?$inspection['inspectionResult']['indexStatusResult']:[];
+            $indexing['inspections'][]=[
+                'url'=>$inspectionUrl,
+                'verdict'=>(string)($result['verdict']??''),
+                'coverage_state'=>(string)($result['coverageState']??''),
+                'indexing_state'=>(string)($result['indexingState']??''),
+                'robots_txt_state'=>(string)($result['robotsTxtState']??''),
+                'page_fetch_state'=>(string)($result['pageFetchState']??''),
+                'last_crawl_time'=>(string)($result['lastCrawlTime']??''),
+                'google_canonical'=>(string)($result['googleCanonical']??''),
+                'user_canonical'=>(string)($result['userCanonical']??''),
+                'sitemaps'=>array_values(array_filter(is_array($result['sitemap']??null)?$result['sitemap']:[],'is_string')),
+                'referring_urls'=>array_slice(array_values(array_filter(is_array($result['referringUrls']??null)?$result['referringUrls']:[],'is_string')),0,10)
+            ];
+            $indexing['checked_urls']++;
+        } catch(Throwable $error) {
+            $indexing['errors'][]=['url'=>$inspectionUrl,'error'=>mb_substr($error->getMessage(),0,300)];
+        }
+    }
+    $out['sitemaps']=$sitemapData;
+    $out['indexing']=$indexing;
     return $out;
 }
 function google_reports_collect_source_snapshot(string $source,string $trigger='manual'): array {
