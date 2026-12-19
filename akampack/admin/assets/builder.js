@@ -615,7 +615,7 @@ importHomeButton?.addEventListener('click',async()=>{
   const themeBase=root.dataset.themeBase||'';
   const cmsBase=(root.dataset.cmsBase||'').replace(/\/$/,'');
   const cmsVersion=root.dataset.cmsVersion||'';
-  if(!themeBase||!/^\/(?:[a-zA-Z0-9._/-]*)$/.test(cmsBase)||cmsBase.includes('..')||!/^[0-9]+(?:\.[0-9]+){1,2}$/.test(cmsVersion))throw new Error('مسیر قالب یا نسخه دارایی‌های سایت معتبر نیست.');
+  if(!themeBase||!/^(?:\/[a-zA-Z0-9._/-]*)?$/.test(cmsBase)||cmsBase.includes('..')||!/^[0-9]+(?:\.[0-9]+){1,2}$/.test(cmsVersion))throw new Error('مسیر قالب یا نسخه دارایی‌های سایت معتبر نیست.');
   const manifestUrl=new URL('sections/home.json',themeBase);
   const sourceUrl=new URL('home.html',themeBase);
   const [manifestResponse,homeResponse]=await Promise.all([
