@@ -491,7 +491,7 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
         'authorized deletion removes content metadata after a previously denied attempt');
     $secondPaths = cms_content_json_paths('page', $second['public_id']);
     $assert(!file_exists($secondPaths['current']), 'authorized deletion purges private source after releasing the denied-attempt lock');
-    $tests += 2;
+    $tests += 5;
 
     echo 'Content repository tests passed (' . $tests . " assertions).\n";
 } finally {
