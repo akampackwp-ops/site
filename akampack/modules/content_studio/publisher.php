@@ -113,7 +113,7 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
         throw$error;
     }
     $after=@fstat($tempHandle);$afterPath=@lstat($temp);$size=is_array($after)?($after['size']??false):false;
-    $valid=$ok&&is_array($after)&&is_array($afterPath)&&($after['dev']??null)===($created['dev']??null)&&($after['ino']??null)===($created['ino']??null)&&($afterPath['dev']??null)===($created['dev']??null)&&($afterPath['ino']??null)===($created['ino']??null)&&(($after['mode']??0)&0777)===0600&&(($afterPath['mode']??0)&0777)===0600&&is_int($size)&&$size>=1000&&$size<=4194304;
+    $valid=($encoded??false)&&is_array($after)&&is_array($afterPath)&&($after['dev']??null)===($created['dev']??null)&&($after['ino']??null)===($created['ino']??null)&&($afterPath['dev']??null)===($created['dev']??null)&&($afterPath['ino']??null)===($created['ino']??null)&&(($after['mode']??0)&0777)===0600&&(($afterPath['mode']??0)&0777)===0600&&is_int($size)&&$size>=1000&&$size<=4194304;
     fclose($tempHandle);
     if(!$valid){$current=@lstat($temp);if(is_array($current)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);throw new RuntimeException('تصویر نهایی اینستاگرام معتبر یا امن نیست.');}
     return$temp;
