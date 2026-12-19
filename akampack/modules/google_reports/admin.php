@@ -74,7 +74,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     try{
         $action=$postedOperation;
-        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ برای دریافت دستی، ابتدا آن را خاموش کنید.');
+        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ گزارش‌های اجراشده را از این بخش ببینید. برای دریافت دستی، ابتدا زمان‌بندی را خاموش کنید.');
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
@@ -156,10 +156,10 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         }elseif($action==='disconnect_google'){
             $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_checked_at','gsc_sites_checked_at','ga4_discovery_status','gsc_discovery_status','ga4_properties_error','gsc_sites_error'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='collect_ga4_report'){
-            google_reports_collect_source_snapshot('ga4','manual_ga4');
+            $latestSnapshot=google_reports_collect_source_snapshot('ga4','manual_ga4');
             $notice='گزارش کامل Google Analytics 4 دریافت و ذخیره شد.';
         }elseif($action==='collect_gsc_report'){
-            google_reports_collect_source_snapshot('gsc','manual_gsc');
+            $latestSnapshot=google_reports_collect_source_snapshot('gsc','manual_gsc');
             $notice='گزارش Google Search Console دریافت و ذخیره شد.';
         }elseif($action==='collect_report'){
             $latestSnapshot=google_reports_collect_snapshot('manual_report');$notice='گزارش تلفیقی گوگل با موفقیت دریافت و ذخیره شد.';
@@ -218,7 +218,7 @@ if($selectedSnapshotId!==''){
         if(($archivedSnapshot['snapshot_id']??'')===$selectedSnapshotId){$latestSnapshot=$archivedSnapshot;break;}
     }
 }
-$activeTab=in_array($postedAction,$transientActions,true)?'reports':($postedAction==='save_schedule'?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));if(!empty($schedule['enabled'])&&$activeTab==='reports')$activeTab='archive';
+$activeTab=in_array($postedAction,$transientActions,true)?'reports':($postedAction==='save_schedule'?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'reports':$requestedTab)));
 $showTransientReport=$flashReportId!==''&&$latestSnapshot!==null;
 
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
@@ -454,7 +454,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>">
 <button type="button" class="gr-tab <?= $activeTab==='archive'?'is-active':'' ?>" id="gr-tab-archive" role="tab" aria-selected="<?= $activeTab==='archive'?'true':'false' ?>" aria-controls="gr-archive-panel">آرشیو گزارش‌ها</button>
-<?php if(empty($schedule['enabled'])): ?><button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button><?php endif; ?>
+<button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button>
 <button type="button" class="gr-tab <?= $activeTab==='settings'?'is-active':'' ?>" id="gr-tab-settings" role="tab" aria-selected="<?= $activeTab==='settings'?'true':'false' ?>" aria-controls="gr-settings-panel">تنظیمات</button>
 </nav>
 <section class="gr-panel" id="gr-settings-panel" role="tabpanel" aria-labelledby="gr-tab-settings" <?= $activeTab==='settings' ? '' : 'hidden' ?>>
@@ -491,7 +491,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <article class="gr-card gr-report-toolbar">
 <div class="gr-report-toolbar-head"><div><h2>گزارش‌گیری سایت</h2><p>دریافت و ذخیره آمار Google Analytics و Search Console</p></div></div>
 <div class="gr-report-actions">
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button type="submit" <?=(!$connected||!$sourceReady||!$githubReady)?'disabled':''?>>دریافت گزارش و ارسال برای تحلیل</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button type="submit" <?=(!$connected||!$sourceReady||!$githubReady||!empty($schedule['enabled']))?'disabled':''?>>دریافت گزارش و ارسال برای تحلیل</button></form>
 </div>
 </article>
 
