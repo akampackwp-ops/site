@@ -1747,7 +1747,11 @@ function cms_multilingual_publish_journal_directory(): string
     if ($root === false || is_link(CMS_PRIVATE_PATH)) {
         throw new RuntimeException('ریشه فضای خصوصی برای ثبت عملیات انتشار معتبر نیست.');
     }
-    return cms_multilingual_ensure_directory($root, ['multilingual', 'publish-journal']);
+    $directory = cms_multilingual_ensure_directory($root, ['multilingual', 'publish-journal']);
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($directory, 0700)) {
+        throw new RuntimeException('مجوز پوشه سابقه انتشار امن نیست.');
+    }
+    return $directory;
 }
 
 /** Copy and flush the previous public artifact before the journal makes it recoverable. */
@@ -1787,6 +1791,7 @@ function cms_multilingual_copy_publish_backup(string $source, string $destinatio
 function cms_multilingual_write_publish_journal(string $path, array $journal): void
 {
     $json = json_encode($journal, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($json) > 16384) throw new LengthException('سابقه انتشار بیش از اندازه بزرگ است.');
     $temporary = $path . '.tmp.' . bin2hex(random_bytes(8));
     $handle = @fopen($temporary, 'x+b');
     if ($handle === false) throw new RuntimeException('فایل موقت سابقه انتشار ساخته نشد.');
