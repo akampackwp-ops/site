@@ -8,21 +8,12 @@ const GOOGLE_REPORTS_VERSION = 1;
 const GOOGLE_REPORTS_MAX_JSON_BYTES = 12582912;
 const GOOGLE_REPORTS_GITHUB_API = 'https://api.github.com';
 
-function google_reports_set_owner(int $userId): void {
-    if ($userId < 1) throw new InvalidArgumentException('شناسه مالک داده‌های گزارش معتبر نیست.');
-    $GLOBALS['google_reports_owner_id'] = $userId;
-}
-function google_reports_owner_id(): int {
-    $userId = (int)($GLOBALS['google_reports_owner_id'] ?? 0);
-    if ($userId < 1) throw new RuntimeException('مالک فضای خصوصی ماژول مشخص نشده است.');
-    return $userId;
-}
 function google_reports_base_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
     return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'google_reports';
 }
 function google_reports_root(): string {
-    return google_reports_base_root() . DIRECTORY_SEPARATOR . 'users' . DIRECTORY_SEPARATOR . google_reports_owner_id();
+    return google_reports_base_root();
 }
 function google_reports_storage_bootstrap(): void {
     $private=(string)CMS_PRIVATE_PATH;
@@ -32,16 +23,16 @@ function google_reports_storage_bootstrap(): void {
     $documentRoot=$documentRootRaw!==''?realpath($documentRootRaw):false;
     if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
     $moduleParent=$private.DIRECTORY_SEPARATOR.'modules';
-    $base=google_reports_base_root();
     $root=google_reports_root();
-    foreach ([$moduleParent,$base,$base.'/users', $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue', $root.'/oauth'] as $dir) {
+    foreach ([$moduleParent,$root,$root.'/snapshots',$root.'/requests',$root.'/history',$root.'/queue',$root.'/oauth'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
-        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
+        if (!is_dir($dir) && !@mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
         $real=realpath($dir);
-        if ($real===false || is_link($dir) || !is_dir($real) || !is_readable($real) || !is_writable($real)) throw new RuntimeException('فضای خصوصی ماژول قابل دسترسی نیست.');
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($dir,0700)) throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
+        if ($real===false||is_link($dir)||!is_dir($real)||!is_readable($real)||!is_writable($real)) throw new RuntimeException('فضای خصوصی ماژول قابل دسترسی نیست.');
+        if (PHP_OS_FAMILY!=='Windows'&&!@chmod($dir,0700)) throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
     }
 }
+
 function google_reports_json_read(string $path, array $default = []): array {
     if (is_link($path)) throw new RuntimeException('فایل JSON ماژول معتبر نیست.');
     if (!is_file($path)) return $default;
@@ -318,10 +309,10 @@ function google_reports_schedule_save(array $input): array {
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
 function google_reports_remote_order_directory(): string {
-    return '.kaveh/orders/google_reports/users/'.google_reports_owner_id();
+    return '.kaveh/orders/google_reports';
 }
 function google_reports_remote_delivery_directory(): string {
-    return '.kaveh/deliveries/google_reports/users/'.google_reports_owner_id();
+    return '.kaveh/deliveries/google_reports';
 }
 function google_reports_github_list_optional(string $path): array {
     try {
@@ -457,19 +448,12 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
 function google_reports_sync_deliveries_unlocked(): array {
     $deliveryDirectory=google_reports_remote_delivery_directory();
     $files=google_reports_github_list_optional($deliveryDirectory);
-    // Import pre-isolation deliveries only when the matching request belongs
-    // to the current CMS user; all newly created files use the user folder.
-    foreach(google_reports_github_list_optional('.kaveh/deliveries/google_reports') as $legacyFile) {
-        if(($legacyFile['type']??'')==='file')$files[]=$legacyFile;
-    }
     $imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');
         if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
         $reportedPath=(string)($file['path']??'');
-        $userPath=$deliveryDirectory.'/'.$name;
-        $legacyPath='.kaveh/deliveries/google_reports/'.$name;
-        if(!in_array($reportedPath,[$userPath,$legacyPath],true)){$ignored[]=$name;continue;}
+        if($reportedPath!==$deliveryDirectory.'/'.$name){$ignored[]=$name;continue;}
 
         // A malformed local request or snapshot must not abort imports for
         // unrelated deliveries in this same synchronization pass.
@@ -499,7 +483,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             google_reports_json_write($requestPath,$local);
             $imported[]=$delivery['request_id'];
         } catch(Throwable $deliveryError) {
-            error_log('Google Reports delivery import skipped for user '.google_reports_owner_id().' file '.$name.': '.get_class($deliveryError));
+            error_log('Google Reports delivery import skipped for file '.$name.': '.get_class($deliveryError));
             $ignored[]=$name;
             continue;
         }
