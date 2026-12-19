@@ -45,7 +45,7 @@ function content_studio_social_http(string $url,array $options=[],int $timeout=6
     foreach($headers as $header){
         if(!is_string($header)||$header===''||strlen($header)>8192||str_contains($header,"\r")||str_contains($header,"\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی دارای مقدار نامعتبر است.');
         $separator=strpos($header,':');
-        if($separator===false||$separator===0||preg_match('/\\A[!#$%&\\'*+.^_`|~0-9A-Za-z-]+\\z/D',substr($header,0,$separator))!==1||preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/',$header)===1)throw new InvalidArgumentException('ساختار هدر درخواست شبکه اجتماعی معتبر نیست.');
+        if($separator===false||$separator===0||preg_match('/\\A[A-Za-z0-9!#$%&\\x27*+.^_`|~-]+\\z/D',substr($header,0,$separator))!==1||preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/',$header)===1)throw new InvalidArgumentException('ساختار هدر درخواست شبکه اجتماعی معتبر نیست.');
     }
     if($maxBytes<1||$maxBytes>16777216)throw new InvalidArgumentException('محدودیت اندازه پاسخ شبکه اجتماعی معتبر نیست.');
     $resolve=content_studio_social_resolve_url($url);$raw='';$received=0;$tooLarge=false;$ch=curl_init($url);
