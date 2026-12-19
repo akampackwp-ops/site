@@ -14,7 +14,7 @@ function content_studio_social_safe_ip(string $ip): bool {
         $hex=bin2hex($packed);
         // Reject documentation, 6to4, Teredo, and NAT64 translation prefixes:
         // they can encode or route to non-public IPv4 destinations.
-        if(str_starts_with($hex,'20010db8')||str_starts_with($hex,'20010002')||str_starts_with($hex,'20010010')||str_starts_with($hex,'20010020')||str_starts_with($hex,'2002')||str_starts_with($hex,'20010000')||str_starts_with($hex,'0064ff9b0000000000000000')||str_starts_with($hex,'0064ff9b0001'))return false;
+        if(str_starts_with($hex,'20010db8')||str_starts_with($hex,'200100')||str_starts_with($hex,'200101')||str_starts_with($hex,'2002')||str_starts_with($hex,'0064ff9b0000000000000000')||str_starts_with($hex,'0064ff9b0001'))return false;
     }
     $flags=(strlen($packed)===16?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
     return filter_var($ip,FILTER_VALIDATE_IP,$flags)!==false;
