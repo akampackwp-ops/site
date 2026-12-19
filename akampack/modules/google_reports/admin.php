@@ -210,7 +210,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='GET'&&($_GET['flash_report']??'')==='1'){
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
 $defaultTab='reports';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;
-$archiveRequested=$requestedTab==='reports'&&is_string($_GET['report']??null)?(string)$_GET['report']:'';
+$archiveRequested=$requestedTab==='archive'&&is_string($_GET['report']??null)?(string)$_GET['report']:'';
 $archiveReportSelected=$archiveRequested!=='';
 $selectedSnapshotId=$flashReportId!==''?$flashReportId:$archiveRequested;
 if($selectedSnapshotId!==''){
@@ -507,7 +507,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 
 </section>
 <section class="gr-panel" id="gr-archive-panel" role="tabpanel" aria-labelledby="gr-tab-archive" <?= $activeTab==='archive' ? '' : 'hidden' ?>>
-<?php if($activeTab==='reports'&&($archiveReportSelected||$showTransientReport)&&$latestSnapshot):?>
+<?php if((($activeTab==='archive'&&$archiveReportSelected)||($activeTab==='reports'&&$showTransientReport))&&$latestSnapshot):?>
 <div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
 <?php if(!$latestSnapshot):?>
 <section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
@@ -577,7 +577,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="gr-card-title"><div><span class="gr-step">01</span><h2>پنج گزارش آخر</h2></div><span class="gr-count"><?=count($snapshotArchive)?> گزارش</span></div>
 <?php if(!$snapshotArchive):?><p class="gr-empty">هنوز گزارشی دریافت نشده است. از تب «گزارش‌گیری» اولین گزارش را بسازید.</p>
 <?php else:foreach($snapshotArchive as $archiveItem):$archivePeriod=is_array($archiveItem['period']??null)?$archiveItem['period']:[];$archiveSite=(string)($archiveItem['site']['url']??$archiveItem['site']['gsc_property']??'گزارش گوگل');$archiveId=(string)($archiveItem['snapshot_id']??'');$archiveData=is_array($archiveItem['data']??null)?$archiveItem['data']:[];$archiveWarnings=is_array($archiveItem['collection_warnings']??null)?count($archiveItem['collection_warnings']):0;?>
-<a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&report='.$archiveId)?>">
+<a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive&report='.$archiveId)?>">
 <span class="gr-archive-icon">↗</span>
 <span class="gr-archive-copy"><strong><?=cms_escape($archiveSite)?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($archiveItem['created_at']??null))?></small></span>
 <span class="gr-archive-meta"><span><?=!empty($archiveData['ga4']['status'])&&$archiveData['ga4']['status']==='ok'?'GA4 ✓':'GA4 —'?></span><span><?=!empty($archiveData['gsc']['status'])&&$archiveData['gsc']['status']==='ok'?'GSC ✓':'GSC —'?></span><?php if($archiveWarnings):?><em><?=$progressFa($archiveWarnings)?> هشدار</em><?php endif;?></span>
