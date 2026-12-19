@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
@@ -96,15 +97,27 @@ $moduleLabels = [
     'languages' => 'مدیریت زبان‌ها',
     'articles' => 'مقالات',
 ];
-$counts = array_fill_keys(array_keys($labels), 0);
+$moduleDefinitions = [
+    'seo' => 'سئو',
+    'multilingual' => 'ترجمه',
+    'content_studio' => 'تولید مقاله',
+    'google_reports' => 'گزارش گوگل',
+];
+$moduleState = cms_module_state_read();
 $moduleCounts = [];
-foreach ($orders as $order) {
-    $state = (string) ($order['status'] ?? 'pending');
-    $module = (string) ($order['module'] ?? 'unknown');
-    if (isset($counts[$state])) $counts[$state]++;
-    if ($state !== 'completed') $moduleCounts[$module] = ($moduleCounts[$module] ?? 0) + 1;
+foreach ($moduleDefinitions as $module => $label) {
+    if (($moduleState[$module]['status'] ?? '') !== 'active') continue;
+    $moduleCounts[$module] = ['label' => $label, 'pending' => 0, 'completed' => 0];
 }
-arsort($moduleCounts);
+foreach ($orders as $order) {
+    $module = (string) ($order['module'] ?? '');
+    if (!isset($moduleCounts[$module])) continue;
+    if (($order['status'] ?? '') === 'completed') {
+        $moduleCounts[$module]['completed']++;
+    } else {
+        $moduleCounts[$module]['pending']++;
+    }
+}
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github'], true)
@@ -142,10 +155,15 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-actions label{display:flex;align-items:center;gap:8px}
 .github-status{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;background:#eaf7ef;color:#16743a;font-size:12px}
 .github-status.off{background:#fff1f0;color:#a52a22}
-.github-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:18px}.github-module-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.github-module-stat{padding:12px 14px;border:1px solid #e5ecee;border-radius:10px;background:#fff}.github-module-stat strong{display:block;color:#21434e;font-size:20px}.github-module-stat span{display:block;margin-top:4px;color:#74858d;font-size:11px}
-.github-stat{padding:14px;border:1px solid #e5ecee;border-radius:10px;background:#fbfdfd}
-.github-stat strong{display:block;margin-bottom:4px;color:#21434e;font-size:23px}
-.github-stat span{color:#74858d;font-size:11px}
+.github-module-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 22px}
+.github-module-card{padding:16px;border:1px solid #e3eaec;border-radius:12px;background:#fbfdfd}
+.github-module-card h3{margin:0 0 14px;color:#21434e;font-size:14px;font-weight:700}
+.github-module-values{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.github-module-values>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px}
+.github-module-values strong{font-size:22px;line-height:1}
+.github-module-values span{font-size:11px;font-weight:600}
+.github-module-pending{background:#fff3e5;color:#b85b08}
+.github-module-completed{background:#eaf7ee;color:#18713a}
 .github-order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid #e9eef0}
 .github-order:last-child{border-bottom:0}
 .github-order strong{display:block;direction:ltr;text-align:right;font-size:13px}
@@ -182,19 +200,16 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
 <div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span></div>
-<div class="github-stats">
-<div class="github-stat"><strong><?= count($orders) ?></strong><span>کل سفارش‌ها</span></div>
-<div class="github-stat"><strong><?= $counts['pending'] ?></strong><span>در انتظار انجام</span></div>
-<div class="github-stat"><strong><?= $counts['processing'] ?></strong><span>در حال انجام</span></div>
-<div class="github-stat"><strong><?= $counts['delivery_received'] ?></strong><span>تحویل دریافتی</span></div>
-<div class="github-stat"><strong><?= $counts['needs_revision'] ?></strong><span>نیازمند اصلاح</span></div>
-<div class="github-stat"><strong><?= $counts['failed'] + $counts['send_failed'] ?></strong><span>ناموفق</span></div>
-<div class="github-stat"><strong><?= $counts['completed'] ?></strong><span>تکمیل‌شده</span></div>
-</div>
 <?php if ($moduleCounts !== []): ?>
-<div class="github-module-stats" aria-label="سفارش‌های تکمیل‌نشده بر اساس ماژول">
-<?php foreach ($moduleCounts as $module => $pendingCount): ?>
-<div class="github-module-stat"><strong><?= (int) $pendingCount ?></strong><span><?= cms_escape($moduleLabels[$module] ?? $module) ?> · تکمیل‌نشده</span></div>
+<div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
+<?php foreach ($moduleCounts as $module => $moduleCount): ?>
+<article class="github-module-card">
+<h3><?= cms_escape($moduleCount['label']) ?></h3>
+<div class="github-module-values">
+<div class="github-module-pending"><strong><?= (int) $moduleCount['pending'] ?></strong><span>انجام‌نشده</span></div>
+<div class="github-module-completed"><strong><?= (int) $moduleCount['completed'] ?></strong><span>انجام‌شده</span></div>
+</div>
+</article>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
