@@ -46,3 +46,7 @@
 .content-studio .cs-test-connection{width:100%;margin-top:8px}
 
 .cs-delete-form{display:flex;justify-content:flex-start;margin:8px 0 0}.cs-delete-form button{border-color:#e4caca;color:#8b3e3e;background:#fffafa}.cs-delete-form button:hover{background:#fdf0f0}
+.content-studio .cs-tabs{display:flex;gap:8px;align-items:center;margin:18px 0 8px;padding:0 2px;border-bottom:1px solid #e3e9ee}
+.content-studio .cs-tab{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;margin-bottom:-1px;border-bottom:2px solid transparent;color:#687783;text-decoration:none;font-size:14px;font-weight:600}
+.content-studio .cs-tab.is-active{color:#183c55;border-bottom-color:#183c55}
+.content-studio [data-cs-tab-panel][hidden]{display:none!important}
