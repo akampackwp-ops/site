@@ -95,6 +95,22 @@ function content_studio_worker_process(int $limit=10):array {
                 continue;
             }
             if($scheduled>$now)continue;
+            $articleFile=$item['article_file']??null;
+            if(!is_string($articleFile)||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile)){
+                $item['status']='needs_review';
+                $item['last_error']='شناسه مقاله صف معتبر نیست یا مقاله حذف شده است؛ پردازش متوقف شد.';
+                $item['review_required_at']=gmdate(DATE_ATOM);
+                content_studio_json_write($queueDir.'/'.$queueFile,$item);
+                continue;
+            }
+            $articlePath=content_studio_article_path($articleFile);
+            if(is_link($articlePath)||!is_file($articlePath)){
+                $item['status']='needs_review';
+                $item['last_error']='فایل مقاله صف پیدا نشد یا مسیر آن معتبر نیست؛ پردازش متوقف شد.';
+                $item['review_required_at']=gmdate(DATE_ATOM);
+                content_studio_json_write($queueDir.'/'.$queueFile,$item);
+                continue;
+            }
             $attemptCount=$item['attempts']??0;
             if(!is_int($attemptCount)||$attemptCount<0){
                 $item['status']='needs_review';
