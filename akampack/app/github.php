@@ -486,7 +486,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         throw new RuntimeException('ابتدا اتصال مرکزی GitHub را در صفحه گیت‌هاب ذخیره کنید.');
     }
     $githubConfig = cms_github_config_read();
-    if (($githubConfig['repository'] ?? '') !== $repository || empty($githubConfig['repository_verified_at'])) {
+    if (($githubConfig['repository'] ?? '') !== $repository || ($githubConfig['branch'] ?? 'main') !== $branch || empty($githubConfig['repository_verified_at'])) {
         $parts = explode('/', $repository, 2);
         $repoData = cms_github_http_request('GET', 'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]), $token, [], 262144);
         if (!is_array($repoData) || ($repoData['full_name'] ?? '') !== $repository || ($repoData['private'] ?? false) !== true) {
