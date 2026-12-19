@@ -1857,7 +1857,7 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
     }
 
     $rowQuery = $pdo->prepare(
-        'SELECT source_content_id, locale, content_type, status, html_path, html_hash FROM mod_multilingual_entries WHERE id = :id LIMIT 1'
+        'SELECT source_content_id, locale, content_type, status, slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries WHERE id = :id LIMIT 1'
     );
     $rowQuery->execute(['id' => $journal['entry_id']]);
     $row = $rowQuery->fetch(PDO::FETCH_ASSOC);
@@ -1866,9 +1866,13 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
     }
 
     $parts = explode('/', $journal['output_relative']);
+    $expectedSlug = (string) (($row['pending_slug'] ?? '') !== ''
+        ? $row['pending_slug']
+        : $row['slug']);
     if (count($parts) !== 5 || $parts[0] !== 'published' || $parts[1] !== $locale
-        || $parts[2] !== (string) $row['content_type']) {
-        throw new RuntimeException('مسیر ثبت‌شده با زبان و نوع محتوای رکورد انتشار مطابقت ندارد.');
+        || $parts[2] !== (string) $row['content_type']
+        || $parts[3] !== $expectedSlug) {
+        throw new RuntimeException('مسیر ثبت‌شده با زبان، نوع محتوا و نامک مورد انتظار دیتابیس مطابقت ندارد.');
     }
     $publicRoot = realpath(dirname(__DIR__, 2));
     if ($publicRoot === false) throw new RuntimeException('ریشه عمومی برای بازیابی انتشار در دسترس نیست.');
