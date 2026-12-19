@@ -57,6 +57,7 @@ try {
 
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
     $rawConfig=google_reports_json_read(google_reports_config_path());
+    $assert(($rawConfig['oauth_client_secret']['value']??'')!==base64_encode('old-secret')&&google_reports_config()['oauth_client_secret']==='old-secret','OAuth client secret is encrypted at rest and decrypted only in server memory');
     $rawConfig['refresh_token']=google_reports_encrypt('old-refresh');
     $rawConfig['access_token']=google_reports_encrypt('old-access');
     $rawConfig['selected_ga4_property']='123456789';
