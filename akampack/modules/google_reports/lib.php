@@ -461,7 +461,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)\\z/iD', $artifact['name']) !== 1
             || !in_array($artifact['mime_type'] ?? '', ['image/png','image/jpeg','image/webp'], true)
             || !is_string($artifact['content_base64'] ?? null)
-            || strlen($artifact['content_base64']) > 5600000
+            || strlen($artifact['content_base64']) > 180000
             || base64_decode($artifact['content_base64'], true) === false) return false;
     }
     return true;
