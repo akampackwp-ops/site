@@ -341,6 +341,8 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
     || !str_contains($serviceSource, 'function cms_multilingual_recover_all_publish_journals(PDO $pdo)')
     || !str_contains($serviceSource, 'cms_multilingual_recover_all_publish_journals($pdo)')
     || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
+    || !str_contains($serviceSource, 'strlen($json) > 16384')
+    || !str_contains($serviceSource, '$journalSize = filesize($journalPath);')
     || !str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')
     || !str_contains($serviceSource, 'content_type, status, html_path, html_hash FROM mod_multilingual_entries')
     || !str_contains($serviceSource, "\$parts[1] !== \$locale")
