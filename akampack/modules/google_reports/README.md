@@ -58,7 +58,8 @@
 فاصله اجرای خودکار (۱ تا ۹۰ روز) و بازه گزارش آماری (۱ تا ۹۰ روز) دو تنظیم مستقل‌اند؛ مقدار پیش‌فرض فاصله اجرا ۳۰ روز و بازه گزارش ۶۰ روز است. تاریخ شروع شمسی نیز در پنل تعیین می‌شود و زمان‌بندی همیشه بر اساس ساعت تهران انجام می‌شود. Cron سرور باید Worker مرکزی سفارش‌ها را هر ۲ دقیقه و Worker جمع‌آوری دوره‌ای گوگل را هر ۵ دقیقه اجرا کند:
 
 ```cron
-*/2 * * * * /usr/bin/php /absolute/path/akampack/bin/order-chatgpt-worker.php\n*/5 * * * * /usr/bin/php /absolute/path/akampack/modules/google_reports/worker.php
+*/2 * * * * /usr/bin/php /absolute/path/akampack/bin/order-chatgpt-worker.php
+*/5 * * * * /usr/bin/php /absolute/path/akampack/modules/google_reports/worker.php
 ```
 
 مسیر PHP و نصب را با سرور واقعی جایگزین کنید. Worker مرکزی وضعیت سفارش‌ها و تحویل‌های ChatGPT را همگام می‌کند؛ Worker گزارش گوگل نیز در صورت سررسید، داده را جمع‌آوری و سفارش تازه را در فضای مرکزی GitHub ثبت می‌کند. ChatGPT باید سفارش را بررسی و فایل تحویل را ایجاد کند. در صفحه گیت‌هاب یا گزارش گوگل می‌توان بررسی دستی را نیز اجرا کرد؛ دریافت خودکار از طریق Worker مرکزی انجام می‌شود.
