@@ -34,6 +34,10 @@ function content_studio_social_http(string $url,array $options=[],int $timeout=6
 }
 class ContentStudioDeliveryUncertainException extends RuntimeException {}
 
+function content_studio_social_validate_idempotency_key(string $key):void {
+    if($key!==''&&(strlen($key)>192||preg_match('/\\A[A-Za-z0-9._:-]+\\z/D',$key)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
+}
+
 function content_studio_social_decode(array $response):array {
     $data=json_decode((string)$response['raw'],true);
     if($response['error']!==''||$response['status']<200||$response['status']>=300||!is_array($data)){
@@ -154,6 +158,7 @@ function content_studio_social_find_instagram_url($value):string {
     foreach($value as$child){$found=content_studio_social_find_instagram_url($child);if($found!=='')return$found;}return'';
 }
 function content_studio_social_send_instagram(string $apiKey,string $accountId,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
+    content_studio_social_validate_idempotency_key($idempotencyKey);
     $temp=content_studio_social_temp_instagram_image($imagePath);
     $tempIdentity=null;
     try{
@@ -218,6 +223,7 @@ function content_studio_social_prepare_upload_image(string $imagePath):array {
     return['path'=>$temp,'mime'=>$mime,'extension'=>$extensions[$mime],'identity'=>['dev'=>$created['dev']??null,'ino'=>$created['ino']??null]];
 }
 function content_studio_social_send_platform(string $platform,array $connection,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
+    content_studio_social_validate_idempotency_key($idempotencyKey);
     $secret=is_array($connection['secret']??null)?content_studio_social_decrypt($connection['secret']):'';
     $target=trim((string)($connection['target']??''));
     if(empty($connection['enabled'])||$secret===''||$target==='')throw new RuntimeException('اتصال این شبکه فعال یا کامل نیست.');
