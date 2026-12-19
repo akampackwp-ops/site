@@ -146,6 +146,53 @@ function cms_openai_usage_summary(): array
     return $summary;
 }
 
+function cms_order_chatgpt_openai_validate_delivery(string $module, string $orderId, array $package, array $delivery): void
+{
+    if (($delivery['schema_version'] ?? null) !== 1 || ($delivery['module'] ?? null) !== $module) {
+        throw new RuntimeException('نسخه قرارداد یا شناسه ماژول در تحویل OpenAI معتبر نیست.');
+    }
+    if ($module === 'seo') {
+        if (($delivery['order_id'] ?? null) !== $orderId || ($delivery['package_type'] ?? '') !== 'delivery'
+            || ($delivery['delivery_type'] ?? '') !== 'seo_package' || ($delivery['status'] ?? '') !== 'ready'
+            || !is_string($delivery['source_package_sha256'] ?? null)
+            || !hash_equals((string)($package['package_sha256'] ?? ''), $delivery['source_package_sha256'])
+            || ($delivery['seo_package']['format'] ?? '') !== 'kaveh-seo-package'
+            || ($delivery['seo_package']['schema'] ?? null) !== 2 || !is_array($delivery['seo_package']['items'] ?? null)) {
+            throw new RuntimeException('تحویل سئو با قرارداد و هش بسته سفارش تطبیق ندارد.');
+        }
+    } elseif ($module === 'multilingual') {
+        if (($delivery['order_id'] ?? null) !== $orderId || ($delivery['package_type'] ?? '') !== 'delivery'
+            || ($delivery['delivery_type'] ?? '') !== 'multilingual_translation_bundle' || ($delivery['status'] ?? '') !== 'ready'
+            || !is_string($delivery['source_bundle_sha256'] ?? null)
+            || !hash_equals((string)($package['bundle_sha256'] ?? ''), $delivery['source_bundle_sha256'])
+            || ($delivery['bundle']['format'] ?? '') !== 'kaveh-translation-bundle'
+            || !in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)
+            || !is_array($delivery['bundle']['content_packages'] ?? null)
+            || !is_array($delivery['bundle']['shared_packages'] ?? null)) {
+            throw new RuntimeException('تحویل ترجمه با قرارداد و هش بسته سفارش تطبیق ندارد.');
+        }
+    } elseif ($module === 'content_studio') {
+        if (($delivery['order_id'] ?? null) !== $orderId || ($delivery['contract'] ?? '') !== 'content-studio-delivery-v1'
+            || ($delivery['status'] ?? '') !== 'ready' || !is_array($delivery['articles'] ?? null)
+            || !array_is_list($delivery['articles']) || count($delivery['articles']) !== (int)($package['quantity'] ?? 0)
+            || count($delivery['articles']) < 1) {
+            throw new RuntimeException('تحویل استودیو محتوا با قرارداد یا تعداد مقاله‌های سفارش تطبیق ندارد.');
+        }
+    } elseif ($module === 'google_reports') {
+        if (($delivery['package_type'] ?? '') !== 'analysis_delivery'
+            || ($delivery['request_id'] ?? '') !== $orderId
+            || !is_array($delivery['site'] ?? null) || !is_array($delivery['period'] ?? null)
+            || !is_array($delivery['analysis'] ?? null) || !is_array($delivery['analysis']['findings'] ?? null)
+            || !is_array($delivery['analysis']['actions'] ?? null)
+            || trim((string)($delivery['analysis']['overview'] ?? '')) === ''
+            || !is_array($delivery['actions'] ?? null)) {
+            throw new RuntimeException('تحویل تحلیل گوگل با قرارداد سفارش تطبیق ندارد.');
+        }
+    } else {
+        throw new RuntimeException('اجرای خودکار برای این ماژول هنوز قرارداد معتبر ندارد.');
+    }
+}
+
 /** Execute one queued GitHub order and publish its result to the existing delivery inbox. */
 function cms_order_chatgpt_openai_execute(string $module, string $orderId): array
 {
