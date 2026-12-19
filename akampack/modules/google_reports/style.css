@@ -80,3 +80,50 @@
 .gr-form .gr-fields label input,.gr-form .gr-fields label select{width:100%;min-width:0}
 
 .gr-page-title{display:block;margin-top:4px;color:#7a8791;font-size:10px;white-space:normal;max-width:420px;line-height:1.7}
+
+/* Compact, aligned controls */
+.gr-head{align-items:center;margin-bottom:18px}
+.gr-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.gr-grid{gap:12px}
+.gr-card{padding:18px}
+.gr-card-title{margin-bottom:10px}
+.gr-form{gap:9px;margin-top:8px}
+.gr-fields{gap:10px}
+.gr-fields label,.gr-form>label{gap:5px}
+.gr-control-row{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;margin-top:10px}
+.gr-control-row form{display:flex;align-items:flex-end;gap:8px;margin:0;min-width:0}
+.gr-control-row .gr-form{margin:0}
+.gr-control-row .gr-actions{margin:0}
+.gr-inline-form{display:flex;align-items:center;gap:8px}
+.gr-property-row{align-items:flex-end}
+.gr-property-row .gr-property-select{flex:1 1 360px}
+.gr-property-row .gr-ga4-report-shortcut{flex:0 0 auto}
+.gr-property-select label{min-width:260px;flex:1}
+.gr-property-select select{min-width:0}
+.gr-connect-form,.gr-ga4-report-shortcut{margin:0}
+.gr-disconnect{margin-top:10px}
+.gr-actions{gap:7px;margin-top:8px}
+.gr-actions button,.gr-form button{min-height:36px;padding:8px 13px;white-space:nowrap}
+.gr-form input:not([type=checkbox]),.gr-form select{min-height:38px;padding:8px 10px}
+.gr-secret-field{width:100%}
+.gr-secret-field input{width:100%}
+.gr-notice,.gr-error{margin-bottom:12px}
+.gr-muted,.gr-help,.gr-page-title,.gr-foot{display:none!important}
+.gr-control-row .gr-form>label{min-width:220px}
+.gr-report-actions{align-items:center}
+.gr-report-actions form{flex:0 0 auto}
+.gr-report-actions button{min-height:38px}
+.gr-history-item{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.gr-history-item form{margin:0}
+.gr-history-item form button{white-space:nowrap}
+@media(max-width:760px){
+ .gr-head{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+ .gr-head-actions{justify-content:flex-start}
+ .gr-control-row{align-items:stretch}
+ .gr-control-row form,.gr-inline-form{flex:1 1 100%;width:100%}
+ .gr-control-row form .gr-actions{width:100%}
+ .gr-control-row form button{width:100%}
+ .gr-property-row .gr-property-select,.gr-property-row .gr-ga4-report-shortcut{flex:1 1 100%}
+ .gr-property-select label{min-width:0}
+ .gr-history-item{grid-template-columns:1fr}
+}
