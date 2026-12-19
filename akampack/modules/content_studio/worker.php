@@ -149,6 +149,13 @@ function content_studio_worker_process(int $limit=10):array {
                     $draft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
                     $publicId=$draft['public_id']??null;$sourceHash=$draft['source_hash']??null;$actorId=$draft['actor_id']??null;$contentType=$draft['content_type']??null;
                     if(!is_int($actorId)||$actorId<1||!is_string($publicId)||$publicId===''||!is_string($sourceHash)||preg_match('/\\A[a-f0-9]{64}\\z/D',$sourceHash)!==1||!is_string($contentType)||$contentType!=='article')throw new RuntimeException('اطلاعات پیش‌نویس برای انتشار زمان‌بندی‌شده کامل نیست؛ پیش‌نویس را دوباره از ماژول بسازید.');
+                    if(!function_exists('cms_content_repository_find'))throw new RuntimeException('مخزن محتوا برای بررسی نسخه پیش‌نویس در دسترس نیست.');
+                    $cmsContent=cms_content_repository_find($pdo,$publicId);
+                    if(!is_array($cmsContent)||($cmsContent['content_type']??'')!=='article'||($cmsContent['status']??'')!=='draft'
+                        ||!is_string($cmsContent['source_hash']??null)||!hash_equals($sourceHash,$cmsContent['source_hash'])
+                        ||!content_studio_draft_source_matches(is_array($cmsContent['source_document']['content']??null)?$cmsContent['source_document']['content']:[],$sourceArticle,$articleFile)){
+                        throw new RuntimeException('نسخه پیش‌نویس CMS با مقاله و صف انتشار یکسان نیست؛ انتشار متوقف شد.');
+                    }
                     $published=cms_content_repository_set_publish_state($pdo,$actorId,$publicId,$contentType,$sourceHash,'draft','published');
                     $result=['status'=>'published','queue_type'=>'website','public_id'=>$published['public_id'],'published_at'=>gmdate(DATE_ATOM),'source_hash'=>$published['source_hash']];
                     $item['status']='published';$item['completed_at']=$result['published_at'];$item['results']=$result;
