@@ -271,3 +271,14 @@
  .gr-progress-card .seo-report-progress-step{padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){.gr-report-metrics>.seo-metric-card{transition:none}}
+
+.gr-paired-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:start}
+.gr-analysis-section .seo-action-title{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.gr-analysis-section .seo-action-title>span{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#eee7ff;color:#7651b5;font-size:17px}
+.gr-analysis-section .seo-action-title>div{display:grid;gap:3px}
+.gr-analysis-section .seo-action-title small{color:#8a8298;font-size:10px}
+.gr-analysis-section .seo-action-icon{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#f0ebfa;color:#7049bb;font-size:11px;font-weight:800}
+.gr-analysis-section .seo-action-copy{display:grid;gap:4px;min-width:0}
+.gr-analysis-section .seo-action-copy strong{font-size:12px}
+.gr-analysis-section .seo-action-copy small{display:block;font-size:12px;line-height:2}
+@media(max-width:760px){.gr-paired-tables{grid-template-columns:1fr}}
