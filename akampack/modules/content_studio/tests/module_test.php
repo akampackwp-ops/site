@@ -27,11 +27,12 @@ try{
     $fullSlotPlan=content_studio_slot_order_plan(array_merge($slotArticles,[['order_id'=>'article-order-4','state'=>[]],['order_id'=>'article-order-5','state'=>[]]]),[['order_id'=>'20261220-120003-abcdef03','status'=>'queued','quantity'=>1]]);
     $assert($fullSlotPlan['active_articles']===5&&$fullSlotPlan['active_order_ids']===[]&&$fullSlotPlan['superseded_order_ids']===['20261220-120003-abcdef03']&&$fullSlotPlan['missing']===0,'five unfinished delivered articles prevent a sixth active order');
     $throws(static fn()=>content_studio_create_order(2,'both',''),'bulk Content Studio orders are rejected; one slot equals one article');
-    $archivedArticles=[
-        ['order_id'=>'archived-order','state'=>[],'feedback'=>['archived'=>true]],
-        ['order_id'=>'deleted-order','state'=>[],'feedback'=>['deleted'=>true]],
-    ];
-    $archivedPlan=content_studio_slot_order_plan($archivedArticles,[
+    $archivedArticles=[['order_id'=>'archived-order','state'=>[],'feedback'=>['archived'=>true]]];
+    $deletedFile='20261220-120009-abcdef09-001.json';
+    content_studio_json_write(content_studio_deleted_article_path($deletedFile),['article_file'=>$deletedFile,'order_id'=>'deleted-order','deleted_at'=>gmdate(DATE_ATOM)]);
+    $deletedRecords=content_studio_deleted_article_records();
+    $assert(count($deletedRecords)===1&&($deletedRecords[0]['order_id']??'')==='deleted-order','deleted article tombstone retains its source order identity');
+    $archivedPlan=content_studio_slot_order_plan(array_merge($archivedArticles,$deletedRecords),[
         ['order_id'=>'archived-order','status'=>'pending','quantity'=>1],
         ['order_id'=>'deleted-order','status'=>'pending','quantity'=>1],
         ['order_id'=>'20261220-120004-abcdef04','status'=>'queued','quantity'=>1],
