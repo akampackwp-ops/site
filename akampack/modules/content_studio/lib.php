@@ -596,6 +596,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         }
         $existingWebsite=is_file($websitePath)?content_studio_json_read($websitePath):null;
         $existingSocial=is_file($socialPath)?content_studio_json_read($socialPath):null;
+        if(!is_array($existingWebsite)&&($state['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً منتشر شده و صف وب‌سایت فعالی برای تکمیل ندارد.');
         $schedule='';
         foreach([$existingWebsite,$existingSocial] as $existing){
             if(!is_array($existing))continue;
