@@ -14,9 +14,9 @@ require_once dirname(__DIR__,2).'/app/media_repository.php';
 require_once __DIR__.'/lib.php';
 require_once __DIR__.'/publisher.php';
 
-function content_studio_worker_update_article(string $file,string $stateKey,array $result):void {
-    try{$path=content_studio_article_path($file);$article=content_studio_json_read($path);$article['state'][$stateKey]=$result;if($stateKey==='website_publish'&&($result['status']??'')==='published'&&is_array($article['state']['cms_draft']??null)){$article['state']['cms_draft']['status']='published';$article['state']['cms_draft']['published_at']=(string)($result['published_at']??gmdate(DATE_ATOM));}content_studio_json_write($path,$article);}
-    catch(Throwable $e){error_log('[Content Studio worker] Article status update failed: '.get_class($e));}
+function content_studio_worker_update_article(string $file,string $stateKey,array $result):bool {
+    try{$path=content_studio_article_path($file);$article=content_studio_json_read($path);$article['state'][$stateKey]=$result;if($stateKey==='website_publish'&&($result['status']??'')==='published'&&is_array($article['state']['cms_draft']??null)){$article['state']['cms_draft']['status']='published';$article['state']['cms_draft']['published_at']=(string)($result['published_at']??gmdate(DATE_ATOM));}content_studio_json_write($path,$article);return true;}
+    catch(Throwable $e){error_log('[Content Studio worker] Article status update failed: '.get_class($e));return false;}
 }
 function content_studio_worker_process(int $limit=10):array {
     content_studio_storage_bootstrap();$queueDir=content_studio_storage_root().'/queue';$lockPath=$queueDir.'/.queue-worker.lock';
@@ -159,7 +159,9 @@ function content_studio_worker_process(int $limit=10):array {
                     $published=cms_content_repository_set_publish_state($pdo,$actorId,$publicId,$contentType,$sourceHash,'draft','published');
                     $result=['status'=>'published','queue_type'=>'website','public_id'=>$published['public_id'],'published_at'=>gmdate(DATE_ATOM),'source_hash'=>$published['source_hash']];
                     $item['status']='published';$item['completed_at']=$result['published_at'];$item['results']=$result;
-                    content_studio_worker_update_article((string)($item['article_file']??''),'website_publish',$result);
+                    if(!content_studio_worker_update_article((string)($item['article_file']??''),'website_publish',$result)){
+                        $item['status']='needs_review';$item['last_error']='انتشار در CMS موفق شد، اما ثبت نتیجه در فایل مقاله ناموفق بود؛ برای همگام‌سازی وضعیت بررسی دستی لازم است.';$item['review_required_at']=gmdate(DATE_ATOM);
+                    }
                 }catch(Throwable $publishError){
                     $result['error']=(function_exists('mb_substr')?mb_substr($publishError->getMessage(),0,700,'UTF-8'):substr($publishError->getMessage(),0,700));
                     $result['completed_at']=gmdate(DATE_ATOM);$item['status']='failed';$item['last_error']=$result['error'];$item['completed_at']=$result['completed_at'];
@@ -261,7 +263,9 @@ function content_studio_worker_process(int $limit=10):array {
                     $item['last_error']='اجرای صف اجتماعی با خطای پیش‌بینی‌نشده متوقف شد؛ نتیجه‌های کانال‌های پردازش‌شده حفظ شده‌اند و ادامه کار نیازمند بررسی دستی است.';
                     $item['review_required_at']=$result['completed_at'];$item['completed_at']=$result['completed_at'];
                 }
-                content_studio_worker_update_article((string)($item['article_file']??''),'social_publish',$result);
+                if(!content_studio_worker_update_article((string)($item['article_file']??''),'social_publish',$result)){
+                    $item['status']='needs_review';$item['last_error']='نتیجه ارسال شبکه‌های اجتماعی در صف ثبت شد، اما همگام‌سازی فایل مقاله ناموفق بود؛ برای جلوگیری از ارسال تکراری بررسی دستی لازم است.';$item['review_required_at']=gmdate(DATE_ATOM);
+                }
             }
             content_studio_json_write($queuePath,$item);
             $items[]=['file'=>$queueFile,'queue_type'=>$type,'status'=>$item['status'],'results'=>$result['channels']??$result,'error'=>$result['error']??$item['last_error']??''];
