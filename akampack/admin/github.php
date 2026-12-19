@@ -228,7 +228,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'github'; $adminTitle = 'گیت‌هاب'; require __DIR__ . '/layout-start.php'; ?>
-<main class="settings-page github-page">
+<main class="github-page">
 <header class="github-head"><div><h1>گیت‌هاب</h1><p>اتصال مرکزی و مدیریت سفارش‌های ارسالی به ChatGPT</p></div><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span></header>
 <?php if ($error !== ''): ?><p class="github-notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="github-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
