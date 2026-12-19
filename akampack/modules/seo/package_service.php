@@ -73,13 +73,25 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
 }
 
 /** Validate every item against the current content before changing any SEO field. */
+function cms_seo_source_metadata_hash(array $source): string
+{
+    return hash('sha256', implode("\x1F", [
+        (string) ($source['title'] ?? ''),
+        (string) ($source['slug'] ?? ''),
+        (string) ($source['excerpt'] ?? ''),
+        (string) ($source['seo_title'] ?? ''),
+        (string) ($source['seo_description'] ?? ''),
+        (string) ($source['seo_keyword'] ?? ''),
+    ]));
+}
+
 function cms_seo_import_package(PDO $pdo, array $package): int
 {
     if (!$pdo->inTransaction()) {
         throw new LogicException('ورود بسته سئو باید داخل تراکنش انجام شود.');
     }
     if (($package['format'] ?? null) !== 'kaveh-seo-package'
-        || ($package['schema'] ?? null) !== 1
+        || !in_array(($package['schema'] ?? null), [1, 2], true)
         || !is_array($package['items'] ?? null)
         || !array_is_list($package['items'])
         || count($package['items']) > 10000) {
@@ -89,7 +101,7 @@ function cms_seo_import_package(PDO $pdo, array $package): int
     $seen = [];
     $validated = [];
     $lookup = $pdo->prepare(
-        'SELECT content_type, slug, title, excerpt, status, source_hash FROM content_items WHERE public_id = :id LIMIT 1 FOR UPDATE'
+        'SELECT content_type, slug, title, excerpt, status, source_hash, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id LIMIT 1 FOR UPDATE'
     );
     foreach ($package['items'] as $item) {
         if (!is_array($item) || !is_string($item['content_id'] ?? null)
@@ -98,6 +110,8 @@ function cms_seo_import_package(PDO $pdo, array $package): int
             || !cms_content_json_type_is_valid($item['content_type'])
             || !is_string($item['source_sha256'] ?? null)
             || preg_match('/\A[a-f0-9]{64}\z/D', $item['source_sha256']) !== 1
+            || !is_string($item['source_metadata_sha256'] ?? null)
+            || preg_match('/\A[a-f0-9]{64}\z/D', $item['source_metadata_sha256']) !== 1
             || !is_array($item['seo'] ?? null)) {
             throw new InvalidArgumentException('یکی از ردیف‌های بسته سئو ساختار معتبری ندارد.');
         }
@@ -122,7 +136,8 @@ function cms_seo_import_package(PDO $pdo, array $package): int
             || !in_array($item['status'], ['draft', 'published'], true)
             || !in_array(($current['status'] ?? ''), ['draft', 'published'], true)
             || !is_string($current['source_hash'])
-            || !hash_equals((string) $current['source_hash'], $item['source_sha256'])) {
+            || !hash_equals((string) $current['source_hash'], $item['source_sha256'])
+            || !hash_equals(cms_seo_source_metadata_hash($current), $item['source_metadata_sha256'])) {
             throw new InvalidArgumentException('محتوا پس از دریافت بسته تغییر کرده است؛ بسته قدیمی است و قابل ورود نیست.');
         }
         $validated[] = ['id' => $id, 'seo' => $seo];
