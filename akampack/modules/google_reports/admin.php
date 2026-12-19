@@ -208,8 +208,8 @@ foreach(['summary','summary_extra'] as $summaryKey){
     }
 }
 $ga4Labels=[
-    'landingPagePlusQueryString'=>'صفحه فرود','pageTitle'=>'عنوان صفحه','pageHeading'=>'عنوان اصلی صفحه','sessionDefaultChannelGroup'=>'کانال ورودی','sessionSourceMedium'=>'منبع / رسانه',
-    'city'=>'شهر','browser'=>'مرورگر','operatingSystem'=>'سیستم‌عامل','date'=>'تاریخ','eventName'=>'نام رویداد',
+    'landingPagePlusQueryString'=>'صفحه فرود','pageTitle'=>'عنوان صفحه','pageHeading'=>'عنوان اصلی صفحه','sessionDefaultChannelGroup'=>'منابع ورودی بازدیدکنندگان','sessionSourceMedium'=>'لینک‌های خارجی به سایت',
+    'city'=>'شهرهای بازدیدکنندگان','browser'=>'مرورگرهای بازدیدکنندگان','operatingSystem'=>'سیستم‌عامل‌های بازدیدکنندگان','date'=>'تاریخ','eventName'=>'نام رویداد',
     'totalUsers'=>'کل کاربران','activeUsers'=>'کاربران فعال','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود',
     'engagedSessions'=>'جلسات درگیر','engagementRate'=>'نرخ تعامل','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات',
     'eventCount'=>'تعداد رویداد','keyEvents'=>'رویدادهای کلیدی','averageSessionDuration'=>'میانگین مدت جلسه','totalRevenue'=>'درآمد'
@@ -456,8 +456,8 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </div>
 <div class="gr-report-data-grid gr-ga4-grid seo-checker-data-grid">
 <?=$renderGa4Table('landing_pages','صفحات فرود',35)?>
-<div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('channels','کانال‌های ورودی',$sharedRowLimit)?><?=$renderGa4Table('sources','منابع و رسانه‌ها',$sharedRowLimit)?></div>
-<div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('browsers','مرورگرها',$sharedRowLimit)?><?=$renderGa4Table('cities','شهرها',$sharedRowLimit)?></div>
+<div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('channels','منابع ورودی بازدیدکنندگان',$sharedRowLimit)?><?=$renderGa4Table('sources','لینک‌های خارجی به سایت',$sharedRowLimit)?></div>
+<div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('browsers','مرورگرهای بازدیدکنندگان',$sharedRowLimit)?><?=$renderGa4Table('cities','شهرهای بازدیدکنندگان',$sharedRowLimit)?></div>
 <section class="gr-data-block gr-os-block"><h4>سیستم‌عامل‌ها</h4>
 <?php $osRows=$ga4Rows('operating_systems');usort($osRows,static fn(array $a,array $b):int=>(float)($b['totalUsers']??0)<=>(float)($a['totalUsers']??0));$osRows=array_slice($osRows,0,4);$osMax=max(1,...array_map(static fn(array $row):float=>(float)($row['totalUsers']??0),$osRows));$osColors=['#22a06b','#e6b422','#ed8b32','#df5555'];?>
 <?php if($osRows):?><div class="ga4-os-list"><?php foreach($osRows as $osIndex=>$osRow):$osUsers=(float)($osRow['totalUsers']??0);$osWidth=max(0,min(100,$osUsers/$osMax*100));$osName=(string)($osRow['operatingSystem']??'نامشخص');?><div class="ga4-os-item"><div class="ga4-os-heading"><strong><?=cms_escape($osNames[$osName]??$osName)?></strong><span><?=$formatReportNumber($osUsers)?> کاربر</span></div><div class="ga4-os-track"><span class="ga4-os-fill" style="width:<?=$osWidth?>%;background:<?=$osColors[$osIndex]?>"></span></div></div><?php endforeach;?></div><?php else:?><p class="gr-empty">داده‌ای وجود ندارد.</p><?php endif;?>
