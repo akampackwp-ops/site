@@ -19,7 +19,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 $actor = cms_require_permission('settings.manage');
 $notice = '';
 $error = '';
-$syncSummary = ['checked' => 0, 'deliveries' => 0, 'statuses' => 0];
+$syncSummary = ['checked' => 0, 'deliveries' => 0, 'statuses' => 0, 'errors' => []];
 $repositorySettings = cms_github_repository_settings();
 
 $runSync = static function () use (&$syncSummary): void {
@@ -32,22 +32,27 @@ $runSync = static function () use (&$syncSummary): void {
     }
     foreach (array_keys($modules) as $module) {
         if (!cms_order_chatgpt_module_valid($module)) continue;
-        $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
-        $adapter = $moduleDirectory . '/order-chatgpt.php';
-        if (!is_link($moduleDirectory) && !is_link($adapter) && is_file($adapter)) {
-            require_once $adapter;
+        try {
+            $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
+            $adapter = $moduleDirectory . '/order-chatgpt.php';
+            if (!is_link($moduleDirectory) && !is_link($adapter) && is_file($adapter)) {
+                require_once $adapter;
+            }
+            $handler = 'cms_order_chatgpt_import_' . $module;
+            if (function_exists($handler)) {
+                $synced = $handler();
+                $syncSummary['deliveries'] += count($synced['imported'] ?? []);
+                $syncSummary['statuses'] += count($synced['statuses'] ?? []);
+            } else {
+                $synced = cms_order_chatgpt_sync_module($module);
+                $syncSummary['deliveries'] += count($synced['deliveries'] ?? []);
+                $syncSummary['statuses'] += count($synced['statuses'] ?? []);
+            }
+            $syncSummary['checked']++;
+        } catch (Throwable $moduleError) {
+            $syncSummary['errors'][$module] = get_class($moduleError);
+            error_log('Central GitHub order sync failed for ' . $module . ': ' . get_class($moduleError));
         }
-        $handler = 'cms_order_chatgpt_import_' . $module;
-        if (function_exists($handler)) {
-            $synced = $handler();
-            $syncSummary['deliveries'] += count($synced['imported'] ?? []);
-            $syncSummary['statuses'] += count($synced['statuses'] ?? []);
-        } else {
-            $synced = cms_order_chatgpt_sync_module($module);
-            $syncSummary['deliveries'] += count($synced['deliveries'] ?? []);
-            $syncSummary['statuses'] += count($synced['statuses'] ?? []);
-        }
-        $syncSummary['checked']++;
     }
 };
 
@@ -84,7 +89,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_security_audit_log('github_repository_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'refresh_orders') {
             $runSync();
-            $notice = 'بررسی سفارش‌ها انجام شد؛ ' . $syncSummary['deliveries'] . ' تحویل جدید و ' . $syncSummary['statuses'] . ' تغییر وضعیت دریافت شد.';
+            $notice = 'بررسی سفارش‌ها انجام شد؛ ' . $syncSummary['deliveries'] . ' تحویل جدید و ' . $syncSummary['statuses'] . ' تغییر وضعیت دریافت شد.' . (count($syncSummary['errors']) > 0 ? ' همگام‌سازی ' . count($syncSummary['errors']) . ' ماژول با خطا مواجه شد؛ سایر ماژول‌ها مستقل بررسی شدند.' : '');
         } else {
             throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
         }
@@ -114,6 +119,7 @@ try {
     cms_order_chatgpt_storage_bootstrap();
     if ($status['connected'] && $repositorySettings['repository'] !== '' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
         $runSync();
+        if ($syncSummary['errors'] !== []) $error = 'همگام‌سازی برخی ماژول‌ها انجام نشد؛ سایر سفارش‌ها بررسی شدند. گزارش خطای سرور را بررسی کنید.';
     }
 } catch (Throwable $exception) {
     error_log('CMS GitHub dashboard data unavailable: ' . get_class($exception));
