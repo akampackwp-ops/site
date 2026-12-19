@@ -34,7 +34,7 @@
 
 ## قالب تحویل
 
-یک فایل JSON معتبر با ساختار زیر بساز. تحویل را در مسیر واحد `.kaveh/deliveries/google_reports/<request_id>.json` قرار بده. برای این سایت هیچ پوشه کاربری یا تفکیک شناسه CMS وجود ندارد.
+یک فایل JSON معتبر با ساختار زیر بساز. تحویل را در مسیر `akampack/order-chatgpt/google_reports/deliveries/<request_id>.json` قرار بده. شناسه فایل باید دقیقاً با `request_id` و `order_id` سفارش برابر باشد.
 
 ```json
 {
