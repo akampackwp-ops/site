@@ -293,9 +293,35 @@ function google_reports_jalali_date_to_gregorian(mixed $value): string {
     return sprintf('%04d-%02d-%02d', $year, $month, $day);
 }
 function google_reports_schedule_path(): string { return google_reports_root().'/schedule.json'; }
+function google_reports_schedule_timestamp_is_valid(string $value): bool {
+    if($value==='')return true;
+    if(preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$value)!==1)return false;
+    try{$date=new DateTimeImmutable($value);$errors=DateTimeImmutable::getLastErrors();}
+    catch(Throwable){return false;}
+    if(is_array($errors)&&($errors['warning_count']>0||$errors['error_count']>0))return false;
+    $normalized=str_ends_with($value,'Z')?substr($value,0,-1).'+00:00':$value;
+    return $date->format('Y-m-d\\TH:i:sP')===$normalized;
+}
 function google_reports_schedule(): array {
-    $schedule = google_reports_json_read(google_reports_schedule_path(), ['schema'=>1,'enabled'=>false,'interval_days'=>30,'report_days'=>60,'start_date'=>date('Y-m-d'),'last_run_at'=>'','next_run_at'=>'']);
-    $schedule['report_days']=max(1,min(90,(int)($schedule['report_days']??60)));
+    $zone=new DateTimeZone('Asia/Tehran');
+    $defaults=['schema'=>1,'enabled'=>false,'interval_days'=>30,'report_days'=>60,'start_date'=>(new DateTimeImmutable('now',$zone))->format('Y-m-d'),'last_run_at'=>'','next_run_at'=>''];
+    $schedule=array_replace($defaults,google_reports_json_read(google_reports_schedule_path(),$defaults));
+    if(($schedule['schema']??null)!==1)throw new RuntimeException('نسخه تنظیمات زمان‌بندی گزارش معتبر نیست.');
+    $enabled=$schedule['enabled']??false;
+    if(!in_array($enabled,[true,false,1,0,'1','0'],true))throw new RuntimeException('وضعیت زمان‌بندی گزارش معتبر نیست.');
+    $schedule['enabled']=in_array($enabled,[true,1,'1'],true);
+    $interval=filter_var($schedule['interval_days']??null,FILTER_VALIDATE_INT);
+    $reportDays=filter_var($schedule['report_days']??null,FILTER_VALIDATE_INT);
+    if(!is_int($interval)||$interval<1||$interval>90||!is_int($reportDays)||$reportDays<1||$reportDays>90)throw new RuntimeException('فاصله اجرا یا بازه گزارش در تنظیمات ذخیره‌شده معتبر نیست.');
+    $schedule['interval_days']=$interval;
+    $schedule['report_days']=$reportDays;
+    $start=$schedule['start_date']??null;
+    if(!is_string($start)||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}\\z/D',$start)!==1)throw new RuntimeException('تاریخ شروع گزارش معتبر نیست.');
+    $startDate=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$startErrors=DateTimeImmutable::getLastErrors();
+    if(!$startDate||($startErrors!==false&&($startErrors['warning_count']>0||$startErrors['error_count']>0))||$startDate->format('Y-m-d')!==$start)throw new RuntimeException('تاریخ شروع گزارش معتبر نیست.');
+    foreach(['last_run_at','next_run_at'] as $field){
+        if(!is_string($schedule[$field]??null)||!google_reports_schedule_timestamp_is_valid($schedule[$field]))throw new RuntimeException('زمان ذخیره‌شده زمان‌بندی گزارش معتبر نیست.');
+    }
     unset($schedule['timezone']);
     return $schedule;
 }
