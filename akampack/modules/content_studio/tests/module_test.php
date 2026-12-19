@@ -37,6 +37,23 @@ $assert(str_contains($publisherSource,'new CURLFile($preparedPath,$prepared[\'mi
 $invalidImagePath=$root.DIRECTORY_SEPARATOR.'invalid-social-image.bin';
 file_put_contents($invalidImagePath,str_repeat('not-an-image-',20));
 $throws(static fn()=>content_studio_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
+$pngChunk=static fn(string $type,string $data):string=>pack('N',strlen($data)).$type.$data.pack('N',crc32($type.$data));
+$png="\\x89PNG\\r\\n\\x1a\\n";
+$png.=$pngChunk('IHDR',pack('NNCCCCC',1,1,8,2,0,0,0));
+$png.=$pngChunk('tEXt',"Comment\\0".str_repeat('A',64));
+$png.=$pngChunk('IDAT',gzcompress("\\0\\0\\0\\0"));
+$png.=$pngChunk('IEND','');
+$validImagePath=$root.DIRECTORY_SEPARATOR.'valid-social-image.png';
+file_put_contents($validImagePath,$png);
+$snapshot=content_studio_social_prepare_upload_image($validImagePath);
+try{
+    $assert($snapshot['mime']==='image/png'&&$snapshot['extension']==='png'&&is_file($snapshot['path'])&&filesize($snapshot['path'])===strlen($png),'valid PNG upload snapshot preserves detected MIME, extension, and exact bytes');
+    if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($snapshot['path'])&0777)===0600,'valid social upload snapshot has private 0600 permissions');
+}finally{
+    $snapshotStat=@lstat($snapshot['path']);
+    if(is_array($snapshotStat)&&($snapshotStat['dev']??null)===($snapshot['identity']['dev']??null)&&($snapshotStat['ino']??null)===($snapshot['identity']['ino']??null))@unlink($snapshot['path']);
+    @unlink($validImagePath);
+}
 $throws(static fn()=>content_studio_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
 $throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
 $throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
