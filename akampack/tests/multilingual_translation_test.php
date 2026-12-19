@@ -293,7 +293,7 @@ $backupHashOffset = is_string($serviceSource) ? strpos($serviceSource, '$backupH
 $journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
 if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
 if ($publishUnlockedOffset === false || $journalSetupOffset === false || $backupHashOffset === false
-    || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
+    || $journalLockOffset === false || $journalLockOffset > $publishUnlockedOffset
     || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
     || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale)')
     || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
