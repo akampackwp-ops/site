@@ -189,5 +189,6 @@ $assert(str_contains($repository, '@copy($source, $staging)') && !str_contains($
 $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_directory(\$pdo"), 'authenticated media page exposes the private folder scanner');
 $assert(str_contains($page, 'media/import') && str_contains($page, 'اسکن پوشه تصاویر'), 'media page explains the private import folder and provides a scan action');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
+$assert(str_contains($page, '$target = (int) $_GET[$key]') && str_contains($page, "'more' => ((int) \$importResult['remaining'] > 0 ? '1' : '0')"), 'media import result counters and remaining-batch notice are wired to the response');
 
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";
