@@ -814,7 +814,7 @@ function content_studio_queue_retry(string $queueFile):array {
         if(!is_string($queuePublicId)||$queuePublicId===''||!is_string($articlePublicId)||$articlePublicId!==$queuePublicId
             ||!is_string($queueSourceHash)||preg_match('/\\A[a-f0-9]{64}\\z/D',$queueSourceHash)!==1
             ||!is_string($articleSourceHash)||!hash_equals($queueSourceHash,$articleSourceHash)
-            ||($queueDraft['content_type']??'article')!=='article'||($articleDraft['content_type']??'article')!=='article'){
+            ||!is_string($queueDraft['content_type']??null)||$queueDraft['content_type']!=='article'||!is_string($articleDraft['content_type']??null)||$articleDraft['content_type']!=='article'){
             throw new RuntimeException('هویت پیش‌نویس صف اجتماعی با پیش‌نویس ثبت‌شده در مقاله مطابقت ندارد؛ ارسال مجدد متوقف شد.');
         }
         if(empty($settings['enabled'])&&($item['schedule_policy']??'')!=='daily_content')throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
