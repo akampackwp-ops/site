@@ -207,7 +207,9 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         || $locale === 'fa-IR'
         || !is_int($source['revision'] ?? null)
         || !is_string($source['sha256'] ?? null)
-        || preg_match('/\A[a-f0-9]{64}\z/D', $source['sha256']) !== 1) {
+        || preg_match('/\A[a-f0-9]{64}\z/D', $source['sha256']) !== 1
+        || !is_string($source['seo_sha256'] ?? null)
+        || preg_match('/\A[a-f0-9]{64}\z/D', $source['seo_sha256']) !== 1) {
         throw new InvalidArgumentException('فراداده منبع یا زبان مقصد معتبر نیست.');
     }
 
