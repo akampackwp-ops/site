@@ -742,9 +742,10 @@ function content_studio_queue_retry(string $queueFile):array {
         $all=is_array($rawAll)&&array_is_list($rawAll)?$rawAll:[];
         $results=$item['results']??null;
         if($all===[]||!is_array($results))throw new RuntimeException('سوابق شبکه‌های صف برای تلاش مجدد کامل نیست.');
+        foreach($all as$channel)if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel]))throw new RuntimeException('فهرست شبکه‌های صف دارای مقدار نامعتبر است.');
         if(count(array_unique($all))!==count($all))throw new RuntimeException('فهرست شبکه‌های صف دارای مقدار تکراری است.');
         foreach($all as$channel){
-            if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel])||!isset($results[$channel])||!is_array($results[$channel])||!is_bool($results[$channel]['ok']??null)||!empty($results[$channel]['uncertain']))throw new RuntimeException('نتیجه یکی از شبکه‌ها ناقص یا نامطمئن است؛ تلاش مجدد خودکار مجاز نیست.');
+            if(!isset($results[$channel])||!is_array($results[$channel])||!is_bool($results[$channel]['ok']??null)||!empty($results[$channel]['uncertain']))throw new RuntimeException('نتیجه یکی از شبکه‌ها ناقص یا نامطمئن است؛ تلاش مجدد خودکار مجاز نیست.');
         }
         foreach($results as$resultChannel=>$channelResult){
             if(!is_string($resultChannel)||!in_array($resultChannel,$all,true)||!is_array($channelResult)||!is_bool($channelResult['ok']??null)||!empty($channelResult['uncertain']))throw new RuntimeException('سوابق شبکه‌های صف با فهرست کانال‌ها مطابقت ندارد.');
