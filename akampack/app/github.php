@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Core-owned GitHub connection shared by all installed modules.
  * Credentials are encrypted in private storage; modules only provide a
- * repository, branch and a validated Kaveh workspace path.
+ * the fixed central repository and a validated Kaveh workspace path.
  */
 
 function cms_github_storage_directory(): string
@@ -455,7 +455,7 @@ function cms_github_workspace_request(string $method, string $path, array $paylo
 {
     $settings = cms_github_repository_settings();
     if ($settings['repository'] === '') {
-        throw new RuntimeException('مخزن مرکزی GitHub را در صفحه گیت‌هاب انتخاب کنید.');
+        throw new RuntimeException('مخزن مرکزی ثابت GitHub در دسترس نیست.');
     }
     return cms_github_api_request($settings['repository'], $settings['branch'], $method, $path, $payload);
 }
