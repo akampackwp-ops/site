@@ -7,7 +7,7 @@
 - [پرونده محصولات](./products/README.md)
 - [ممیزی محتوای سایت و زبان‌ها](./site-content-audit/README.md)
 
-**تعداد پرونده‌های موضوعی فهرست‌شده: 281**
+**تعداد پرونده‌های موضوعی فهرست‌شده: 278**
 
 ## محتوا، برند و وب‌سایت
 
@@ -16,7 +16,7 @@
 - [content review capacity industries customers exports 2026 11 22](./content-review-capacity-industries-customers-exports-2026-11-22.md)
 - [content review company products 2026 11 22](./content-review-company-products-2026-11-22.md)
 - [content review sustainability certificates copy management 2026 11 22](./content-review-sustainability-certificates-copy-management-2026-11-22.md)
-- [customer account and contact master data audit](./customer-account-and-contact-master-data-audit.md)
+- [customer master data and account governance](./customer-master-data-and-account-governance.md)
 - [first article inspection and approval](./first-article-inspection-and-approval.md)
 - [food contact and regulatory claims approval](./food-contact-and-regulatory-claims-approval.md)
 - [marketing claim review checklist](./marketing-claim-review-checklist.md)
@@ -78,7 +78,7 @@
 - [product performance claim evidence dossier](./product-performance-claim-evidence-dossier.md)
 - [product recall and field action playbook](./product-recall-and-field-action-playbook.md)
 - [product regulatory and customer compliance matrix](./product-regulatory-and-customer-compliance-matrix.md)
-- [product sample retention and reference library index](./product-sample-retention-and-reference-library-index.md)
+- [production sample retention and reference library](./production-sample-retention-and-reference-library.md)
 - [product selection guide](./product-selection-guide.md)
 - [product shelf life and storage validation](./product-shelf-life-and-storage-validation.md)
 - [product specification change control template](./product-specification-change-control-template.md)
@@ -86,7 +86,7 @@
 - [product specification template](./product-specification-template.md)
 - [product standard cost and bill of materials validation](./product-standard-cost-and-bill-of-materials-validation.md)
 - [production batch traceability template](./production-batch-traceability-template.md)
-- [production bottleneck identification and validation](./production-bottleneck-identification-and-validation.md)
+
 - [production capacity and planning data template](./production-capacity-and-planning-data-template.md)
 - [production capacity by product and line study](./production-capacity-by-product-and-line-study.md)
 - [production capacity loss tree and oee baseline](./production-capacity-loss-tree-and-oee-baseline.md)
