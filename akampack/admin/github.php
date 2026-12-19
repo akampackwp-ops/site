@@ -179,7 +179,6 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
 <style>
 .github-page{max-width:1180px;margin:0 auto}
 .github-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 22px}
