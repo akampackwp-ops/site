@@ -164,6 +164,107 @@ function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
 }
 
 /**
+ * Queue changed global navigation/footer/site strings for each enabled locale.
+ * The hash key prevents every content event from resending the same shared data.
+ */
+function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actorId): array
+{
+    if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر سفارش ترجمه مشترک معتبر نیست.');
+    $locales = $pdo->query(
+        'SELECT locale FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $created = [];
+    $failed = [];
+    foreach ($locales as $localeValue) {
+        $locale = (string) $localeValue;
+        $shared = cms_multilingual_export_shared($pdo, $locale);
+        $knownQuery = $pdo->prepare(
+            "SELECT component_key, source_hash FROM mod_multilingual_shared
+             WHERE locale = :locale AND status = 'approved'"
+        );
+        $knownQuery->execute(['locale' => $locale]);
+        $known = [];
+        foreach ($knownQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $known[(string) $row['component_key']] = (string) $row['source_hash'];
+        }
+        $deltaSegments = [];
+        foreach (($shared['segments'] ?? []) as $segment) {
+            if (!is_array($segment) || !is_string($segment['key'] ?? null) || !is_string($segment['source_hash'] ?? null)) continue;
+            $storedHash = $known[$segment['key']] ?? null;
+            if (!is_string($storedHash) || !hash_equals($segment['source_hash'], $storedHash)) $deltaSegments[] = $segment;
+        }
+        if ($deltaSegments === []) continue;
+        $shared['segments'] = $deltaSegments;
+        $shared['delta'] = true;
+        $bundle = [
+            'format' => 'kaveh-translation-bundle',
+            'schema' => 1,
+            'source_locale' => 'fa-IR',
+            'created_at' => gmdate(DATE_ATOM),
+            'pending_count' => count($deltaSegments),
+            'content_packages' => [],
+            'shared_packages' => [$shared],
+            'ai_ready' => true,
+            'ai_instructions' => [
+                'Translate every included shared segment into the fixed locale.',
+                'These are global navigation, footer and site strings; translate each key once.',
+                'Preserve every segment key, path, source string and source hash exactly.',
+                'Return the same kaveh-translation-bundle structure with all translations completed.',
+            ],
+        ];
+        $chunks = cms_multilingual_order_split_bundle($bundle);
+        foreach ($chunks as $index => $chunk) {
+            $chunkHash = hash('sha256', json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            $automationKey = 'multilingual-shared:' . $locale . ':' . $chunkHash;
+            $duplicate = false;
+            foreach (cms_order_chatgpt_local_orders('multilingual') as $existingOrder) {
+                if (($existingOrder['automation_key'] ?? '') === $automationKey) {
+                    $created[] = (string) $existingOrder['order_id'];
+                    $duplicate = true;
+                    break;
+                }
+            }
+            if ($duplicate) continue;
+            $orderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+            $order = [
+                'schema_version' => 1,
+                'module' => 'multilingual',
+                'order_id' => $orderId,
+                'package_type' => 'translation_bundle_request',
+                'status' => 'open',
+                'created_at' => gmdate(DATE_ATOM),
+                'automation_key' => $automationKey,
+                'chunk_index' => $index + 1,
+                'chunk_count' => count($chunks),
+                'target_locales' => [$locale],
+                'pending_count' => (int) ($chunk['pending_count'] ?? 0),
+                'bundle_sha256' => $chunkHash,
+                'bundle' => $chunk,
+            ];
+            try {
+                cms_order_chatgpt_submit('multilingual', $orderId, $order, [
+                    'title' => 'ترجمه خودکار اجزای مشترک سایت · ' . $locale,
+                    'instructions' => 'فقط رشته‌های مشترک بسته را به زبان مقصد ترجمه کن و شناسه‌ها و source hashها را بدون تغییر نگه دار.',
+                ]);
+                cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+                    'actor_id' => $actorId,
+                    'automation_key' => $automationKey,
+                    'target_locales' => [$locale],
+                    'pending_count' => (int) ($chunk['pending_count'] ?? 0),
+                    'bundle_sha256' => $chunkHash,
+                    'order_kind' => 'shared-strings',
+                ]);
+                $created[] = $orderId;
+            } catch (Throwable $exception) {
+                $failed[] = ['order_id' => $orderId, 'message' => substr($exception->getMessage(), 0, 1000)];
+            }
+        }
+    }
+    return ['created' => $created, 'failed' => $failed];
+}
+
+/**
  * Queue a translation order for one published Persian item after its SEO is ready.
  * Each enabled target locale is included once; current translations are skipped.
  */
