@@ -186,16 +186,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
         error_log('Google Reports automatic ChatGPT delivery check failed: ' . get_class($syncError));
     }
 }
-if($latestSnapshot===null){
-    $snapshotFiles=glob(google_reports_root().'/snapshots/*.json')?:[];
-    usort($snapshotFiles,static fn(string $a,string $b):int=>(filemtime($b)?:0)<=>(filemtime($a)?:0));
-    foreach(array_slice($snapshotFiles,0,1) as $snapshotPath){
-        try{$latestSnapshot=google_reports_json_read($snapshotPath);if(($latestSnapshot['module']??'')!=='google_reports')$latestSnapshot=null;}
-        catch(Throwable $snapshotError){$latestSnapshot=null;}
+$snapshotArchive=google_reports_snapshot_archive(5);
+$archiveRequested=is_string($_GET['report']??null)?(string)$_GET['report']:'';
+$archiveReportSelected=$archiveRequested!=='';
+if($archiveReportSelected){
+    foreach($snapshotArchive as $archivedSnapshot){
+        if(($archivedSnapshot['snapshot_id']??'')===$archiveRequested){$latestSnapshot=$archivedSnapshot;break;}
     }
+}elseif($latestSnapshot===null){
+    $latestSnapshot=$snapshotArchive[0]??null;
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
-$activeTab=in_array((string)($_POST['action']??''),['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request','receive_analysis'],true)?'reports':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'connections':'reports');
+$postedAction=is_string($_POST['action']??null)?(string)$_POST['action']:'';
+$activeTab=in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','receive_analysis'],true)?'archive':(in_array($postedAction,['save_settings','connect_google','disconnect_google','save_schedule','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':(($_SERVER['REQUEST_METHOD']??'')==='POST'?'reports':(in_array((string)($_GET['tab']??'archive'),['archive','reports','settings'],true)?(string)($_GET['tab']??'archive'):'archive')));
+if(in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','receive_analysis'],true)&&$latestSnapshot!==null){$archiveReportSelected=true;$archiveRequested=(string)($latestSnapshot['snapshot_id']??'');}
+
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??'')==='save_settings'&&is_string($_POST['redirect_uri']??null))$redirectDefault=$_POST['redirect_uri'];
@@ -417,8 +422,12 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <main class="google-reports seo-checker-page">
 <header class="gr-head"><div><h1>گزارش و تحلیل گوگل</h1></div><div class="gr-head-actions"><span class="gr-status <?= $connected?'is-on':'is-off' ?>"><?= $connected?'حساب گوگل متصل':'گوگل متصل نیست' ?></span><span class="gr-status <?= $gscReady?'is-on':'is-off' ?>"><?= $gscReady?'Search Console آماده':'Search Console در دسترس نیست' ?></span><span class="gr-status <?= $ga4Ready?'is-on':'is-off' ?>"><?= $ga4Ready?'Analytics آماده':'Analytics در دسترس نیست' ?></span></div></header>
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
-<nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>"><button type="button" class="gr-tab <?= $activeTab==='connections'?'is-active':'' ?>" id="gr-tab-connections" role="tab" aria-selected="<?= $activeTab==='connections'?'true':'false' ?>" aria-controls="gr-connections-panel">تنظیمات</button><button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button></nav>
-<section class="gr-panel" id="gr-connections-panel" role="tabpanel" aria-labelledby="gr-tab-connections" <?= $activeTab==='connections' ? '' : 'hidden' ?>>
+<nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>">
+<button type="button" class="gr-tab <?= $activeTab==='archive'?'is-active':'' ?>" id="gr-tab-archive" role="tab" aria-selected="<?= $activeTab==='archive'?'true':'false' ?>" aria-controls="gr-archive-panel">آرشیو گزارش‌ها</button>
+<button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button>
+<button type="button" class="gr-tab <?= $activeTab==='settings'?'is-active':'' ?>" id="gr-tab-settings" role="tab" aria-selected="<?= $activeTab==='settings'?'true':'false' ?>" aria-controls="gr-settings-panel">تنظیمات</button>
+</nav>
+<section class="gr-panel" id="gr-settings-panel" role="tabpanel" aria-labelledby="gr-tab-settings" <?= $activeTab==='settings' ? '' : 'hidden' ?>>
 <section class="gr-grid">
 <article class="gr-card gr-wide"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>اتصال و دسترسی گوگل</h2></div></div>
 
@@ -450,7 +459,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </section>
 <section class="gr-panel" id="gr-reports-panel" role="tabpanel" aria-labelledby="gr-tab-reports" <?= $activeTab==='reports' ? '' : 'hidden' ?>>
 <article class="gr-card gr-report-toolbar">
-<div class="gr-report-toolbar-head"><div><h2>گزارش ماهانه سایت</h2><p>آمار گوگل آنالیتیکس و سرچ کنسول در یک گزارش یکپارچه</p></div><a class="gr-archive-link" href="#gr-archive">آرشیو گزارش‌ها</a></div>
+<div class="gr-report-toolbar-head"><div><h2>گزارش‌گیری سایت</h2><p>دریافت آمار Google Analytics و Search Console و ارسال بسته برای تحلیل هوشمند</p></div></div>
 <div class="gr-report-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_report"><button type="submit" <?=(!$connected||!$sourceReady)?'disabled':''?>>دریافت گزارش تلفیقی</button></form>
 <form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>ثبت گزارش ماهانه و ارسال برای تحلیل</button></form>
@@ -467,6 +476,11 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php if($progressDone===3&&!$progressHasErrors):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($progressDone===3&&$progressHasErrors):?><div class="seo-report-progress-finish is-error"><i>!</i><strong>دریافت گزارش یا تحلیل با خطا مواجه شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ وضعیت مرحله سوم: <?=cms_escape($analysisProgressText)?>. پس از تحویل معتبر، سایت تحلیل را خودکار دریافت و ثبت می‌کند.</p><?php endif;?>
 </section>
 
+
+</section>
+<section class="gr-panel" id="gr-archive-panel" role="tabpanel" aria-labelledby="gr-tab-archive" <?= $activeTab==='archive' ? '' : 'hidden' ?>>
+<?php if($archiveReportSelected&&$latestSnapshot):?>
+<div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
 <?php if(!$latestSnapshot):?>
 <section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
 <?php else:?>
@@ -528,11 +542,22 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php if(!empty($latestSnapshot['collection_warnings'])):?><p class="gr-warning"><?=cms_escape(implode(' | ',array_map('strval',$latestSnapshot['collection_warnings'])))?></p><?php endif;?>
 <?php endif;?>
 
-<section class="gr-card gr-history"><div class="gr-card-title"><div><span class="gr-step">05</span><h2>صف بسته‌های تحلیل</h2></div><span class="gr-count"><?=count($requests)?> بسته</span></div>
-<?php if(!$requests):?><p class="gr-empty">هنوز بسته‌ای برای ChatGPT ارسال نشده است.</p><?php else:foreach($requests as $request):$requestStatus=(string)($request['status']??'sent');$orderStatus=(string)($request['order_status']??$requestStatus);$requestLabel=!empty($request['imported'])?'تحلیل دریافت شده':match($orderStatus){'pending','sent','sending'=>'منتظر بررسی ChatGPT','processing'=>'ChatGPT در حال تحلیل','delivery_received'=>'پاسخ دریافت شد؛ در حال اعتبارسنجی','needs_revision'=>'نیازمند اصلاح','failed','send_failed'=>'پردازش ناموفق','completed'=>'تحلیل تکمیل‌شده',default=>'منتظر تحویل ChatGPT'};?><article class="gr-history-item"><div><strong><?=cms_escape((string)($request['request_id']??''))?></strong><small><?=cms_escape(cms_content_admin_tehran_datetime($request['created_at']??null))?> · <?=cms_escape($requestLabel)?></small></div><?php if($githubReady&&in_array($requestStatus,['send_failed','sending'],true)&&empty($request['imported'])):?><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="retry_request"><input type="hidden" name="request_id" value="<?=cms_escape((string)($request['request_id']??''))?>"><button type="submit">ارسال مجدد بسته</button></form><?php endif;?></article><?php endforeach;endif;?>
+<?php elseif($archiveReportSelected):?>
+<article class="gr-card"><p class="gr-empty">این گزارش در آرشیو پنج‌گانه موجود نیست یا قبلاً حذف شده است.</p><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">بازگشت به آرشیو</a></article>
+<?php else:?>
+<article class="gr-card gr-archive-list-card">
+<div class="gr-card-title"><div><span class="gr-step">01</span><h2>پنج گزارش آخر</h2></div><span class="gr-count"><?=count($snapshotArchive)?> گزارش</span></div>
+<?php if(!$snapshotArchive):?><p class="gr-empty">هنوز گزارشی دریافت نشده است. از تب «گزارش‌گیری» اولین گزارش را بسازید.</p>
+<?php else:foreach($snapshotArchive as $archiveItem):$archivePeriod=is_array($archiveItem['period']??null)?$archiveItem['period']:[];$archiveSite=(string)($archiveItem['site']['url']??$archiveItem['site']['gsc_property']??'گزارش گوگل');$archiveId=(string)($archiveItem['snapshot_id']??'');$archiveData=is_array($archiveItem['data']??null)?$archiveItem['data']:[];$archiveWarnings=is_array($archiveItem['collection_warnings']??null)?count($archiveItem['collection_warnings']):0;?>
+<a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive&report='.$archiveId)?>">
+<span class="gr-archive-icon">↗</span>
+<span class="gr-archive-copy"><strong><?=cms_escape($archiveSite)?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($archiveItem['created_at']??null))?></small></span>
+<span class="gr-archive-meta"><span><?=!empty($archiveData['ga4']['status'])&&$archiveData['ga4']['status']==='ok'?'GA4 ✓':'GA4 —'?></span><span><?=!empty($archiveData['gsc']['status'])&&$archiveData['gsc']['status']==='ok'?'GSC ✓':'GSC —'?></span><?php if($archiveWarnings):?><em><?=$progressFa($archiveWarnings)?> هشدار</em><?php endif;?></span>
+<span class="gr-archive-open">مشاهده گزارش</span>
+</a>
+<?php endforeach;endif;?>
+</article>
+<?php endif;?>
 </section>
-<section class="gr-card gr-history" id="gr-archive"><div class="gr-card-title"><div><span class="gr-step">06</span><h2>آرشیو گزارش‌ها و تحلیل‌ها</h2></div><span class="gr-count"><?=count($history)?> مورد</span></div>
-<?php if(!$history):?><p class="gr-empty">هنوز تحلیلی دریافت نشده است.</p><?php else:foreach($history as $item):?><article class="gr-history-item"><div><strong><?=cms_escape((string)($item['site']['url']??$item['site']['gsc_property']??'گزارش گوگل'))?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($item['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($item['period']['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($item['received_at']??null))?></small></div><details><summary>مشاهده تحلیل</summary><div class="gr-analysis"><?=nl2br(cms_escape(is_string($item['analysis']['overview']??null)?$item['analysis']['overview']:(is_string($item['analysis']['summary']??null)?$item['analysis']['summary']:json_encode($item['analysis'],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT))))?></div><?php if(is_array($item['analysis']['findings']??null)&&$item['analysis']['findings']):?><div class="gr-findings"><strong>یافته‌ها</strong><ul><?php foreach($item['analysis']['findings'] as $finding):if(!is_array($finding))continue;?><li><strong><?=cms_escape((string)($finding['title']??'یافته'))?></strong> — <?=cms_escape((string)($finding['interpretation']??''))?><?php if(isset($finding['value'])):?> <small>(<?=cms_escape((string)$finding['value'])?>)</small><?php endif;?></li><?php endforeach;?></ul></div><?php endif;?><?php $savedActions=is_array($item['actions']??null)?$item['actions']:(is_array($item['analysis']['actions']??null)?$item['analysis']['actions']:[]);if($savedActions):?><div class="gr-findings"><strong>اقدام‌های پیشنهادی</strong><ul><?php foreach($savedActions as $action):?><li><?=cms_escape(is_string($action)?$action:(string)($action['title']??$action['action']??''))?></li><?php endforeach;?></ul></div><?php endif;?></details></article><?php endforeach;endif;?>
-</section>
-</section>
+
 </main></body></html>
