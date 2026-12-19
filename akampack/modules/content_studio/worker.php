@@ -180,7 +180,8 @@ function content_studio_worker_process(int $limit=10):array {
                     elseif($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ شبکه‌های ناموفق را پس از بررسی می‌توان به‌صورت دستی دوباره در صف گذاشت.';
                     else unset($item['last_error']);
                 }catch(Throwable $sendError){
-                    $result['error']=(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,1000,'UTF-8'):substr($sendError->getMessage(),0,1000));$result['completed_at']=gmdate(DATE_ATOM);
+                    $result['error']=(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,1000,'UTF-8'):substr($sendError->getMessage(),0,1000));
+                    $result['status']='needs_review';$result['completed_at']=gmdate(DATE_ATOM);$result['review_required_at']=$result['completed_at'];
                     $item['status']='needs_review';
                     $item['last_error']='اجرای صف اجتماعی با خطای پیش‌بینی‌نشده متوقف شد؛ برای جلوگیری از ارسال تکراری، نتیجه باید دستی بررسی شود.';
                     $item['review_required_at']=$result['completed_at'];$item['completed_at']=$result['completed_at'];
