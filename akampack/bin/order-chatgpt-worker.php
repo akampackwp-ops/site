@@ -43,8 +43,9 @@ function cms_order_chatgpt_worker_run(): string
         }
         $summary = [];
         foreach (array_keys($modules) as $module) {
-            $adapter = dirname(__DIR__) . '/modules/' . $module . '/order-chatgpt.php';
-            if (is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
+            $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
+            $adapter = $moduleDirectory . '/order-chatgpt.php';
+            if (is_link($moduleDirectory) || is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
                 $summary[$module] = 'invalid adapter path';
                 continue;
             }
