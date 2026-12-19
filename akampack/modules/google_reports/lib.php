@@ -144,7 +144,7 @@ function google_reports_redirect_uri_is_valid(string $redirectUri): bool {
     if (($isLocalhost && $scheme !== 'http' && $scheme !== 'https')
         || (!$isLocalhost && $scheme !== 'https')) return false;
     if (!$isLocalhost && (filter_var($host, FILTER_VALIDATE_IP) !== false || !str_contains($host, '.') || str_ends_with($host, '.local')
-        || preg_match('/\A(?=.{1,253}\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z/D', $host) !== 1)) return false;
+        || preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1)) return false;
     $port = isset($parts['port']) ? (int)$parts['port'] : ($scheme === 'https' ? 443 : 80);
     if ($port < 1 || $port > 65535) return false;
     parse_str((string)($parts['query'] ?? ''), $query);
@@ -169,7 +169,7 @@ function google_reports_expected_redirect_uri(string $siteUrl): string {
         || $host === 'localhost'
         || str_ends_with($host, '.localhost')
         || str_ends_with($host, '.local')
-        || preg_match('/\A(?=.{1,253}\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z/D', $host) !== 1) {
+        || preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1) {
         return '';
     }
     $port = isset($parts['port']) ? (int) $parts['port'] : 443;
@@ -228,13 +228,13 @@ function google_reports_config_save(array $input): array {
     if($siteUrl!==''&&$propertyType==='url-prefix'&&!str_ends_with($siteUrl,'/')) $siteUrl.='/';
     $siteConfigurationChanged = $siteUrl !== trim((string)($old['site_url']??'')) || $propertyType !== (string)($old['gsc_property_type']??'url-prefix');
     if($googleEmail!==''&&!filter_var($googleEmail,FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('ایمیل حساب گوگل معتبر نیست.');
-    if ($repo!=='' && (!preg_match('/\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\z/D',$repo) || array_intersect(explode('/',$repo),['.','..']))) {
+    if ($repo!=='' && (!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo) || array_intersect(explode('/',$repo),['.','..']))) {
         throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     }
     if ($branch==='' || strlen($branch)>120 || preg_match('/[\\x00-\\x20~^:?*\\\\\\\\]/',$branch)) {
         throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
     }
-    if ($clientId!=='' && (strlen($clientId)>512 || !preg_match('/\A[0-9]+-[a-zA-Z0-9-]+\\.apps\\.googleusercontent\\.com\z/D',$clientId))) {
+    if ($clientId!=='' && (strlen($clientId)>512 || !preg_match('/\\A[0-9]+-[a-zA-Z0-9-]+\\.apps\\.googleusercontent\\.com\\z/D',$clientId))) {
         throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
     }
     if ($redirectUri!=='' && !google_reports_redirect_uri_is_valid($redirectUri)) {
@@ -281,7 +281,7 @@ function google_reports_config_save(array $input): array {
     return google_reports_config();
 }
 function google_reports_jalali_date_from_gregorian(mixed $value): string {
-    if (!is_string($value) || preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/D', $value, $matches) !== 1) return '';
+    if (!is_string($value) || preg_match('/\\A([0-9]{4})-([0-9]{2})-([0-9]{2})\\z/D', $value, $matches) !== 1) return '';
     try {
         [$year, $month, $day] = cms_content_admin_gregorian_to_jalali((int)$matches[1], (int)$matches[2], (int)$matches[3]);
         return strtr(sprintf('%04d/%02d/%02d', $year, $month, $day), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
@@ -290,7 +290,7 @@ function google_reports_jalali_date_from_gregorian(mixed $value): string {
 function google_reports_jalali_date_to_gregorian(mixed $value): string {
     if (!is_string($value) || strlen($value) > 40 || preg_match('//u', $value) !== 1) throw new InvalidArgumentException('تاریخ شروع شمسی معتبر نیست.');
     $digits = strtr(trim($value), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']);
-    if (preg_match('/\A([0-9]{4})\\/([0-9]{2})\\/([0-9]{2})\z/D', $digits, $matches) !== 1) throw new InvalidArgumentException('تاریخ شروع را به شکل سال/ماه/روز شمسی وارد کنید.');
+    if (preg_match('/\\A([0-9]{4})\\/([0-9]{2})\\/([0-9]{2})\\z/D', $digits, $matches) !== 1) throw new InvalidArgumentException('تاریخ شروع را به شکل سال/ماه/روز شمسی وارد کنید.');
     [$year, $month, $day] = cms_content_admin_jalali_to_gregorian((int)$matches[1], (int)$matches[2], (int)$matches[3]);
     return sprintf('%04d-%02d-%02d', $year, $month, $day);
 }
@@ -412,9 +412,9 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||($delivery['module']??'')!=='google_reports'
         ||($delivery['package_type']??'')!=='analysis_delivery'
         ||!is_string($id)
-        ||preg_match('/\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1
+        ||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1
         ||$id.'.json'!==$filename
-        ||(isset($delivery['created_at'])&&(!is_string($delivery['created_at'])||preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\z/D',$delivery['created_at'])!==1||strtotime($delivery['created_at'])===false))
+        ||(isset($delivery['created_at'])&&(!is_string($delivery['created_at'])||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$delivery['created_at'])!==1||strtotime($delivery['created_at'])===false))
         ||!is_array($analysis)
         ||!is_string($analysis['overview']??null)
         ||trim($analysis['overview'])===''
@@ -465,7 +465,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     $imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');
-        if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
+        if(!preg_match('/\\\\Agr-[a-zA-Z0-9-]+\\\\.json\\\\z/D',$name))continue;
         $reportedPath=(string)($file['path']??'');
         $userPath=$deliveryDirectory.'/'.$name;
         $legacyPath='.kaveh/deliveries/google_reports/'.$name;
@@ -484,7 +484,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             if(!empty($local['imported']))continue;
 
             $snapshotId=(string)($local['snapshot_id']??'');
-            if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
+            if(preg_match('/\\\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
             $snapshotPath=google_reports_root().'/snapshots/'.$snapshotId.'.json';
             if(is_link($snapshotPath)||!is_file($snapshotPath)){$ignored[]=$name;continue;}
             $snapshot=google_reports_json_read($snapshotPath);
