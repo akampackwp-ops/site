@@ -23,6 +23,10 @@ try{
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($adminSource)&&!str_contains($adminSource,'schedule_social')&&!str_contains($libSource,'function content_studio_schedule_save('),'legacy user-selected schedule endpoint is removed; daily completion owns fixed scheduling');
     $assert(is_string($adminSource)&&str_contains($adminSource,'تلاش مجدد شبکه‌های ناموفق')&&str_contains($adminSource,"\$queueStatus==='needs_review'")&&str_contains($adminSource,"\$queueStatus,['failed','partial_failed']"),'social queue exposes retries only for definite failures and warns on uncertain delivery');
+    $cancelOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_cancel('):false;
+    $cancelEnd=$cancelOffset!==false?strpos($libSource,'function content_studio_queue_retry(',$cancelOffset):false;
+    $cancelSource=$cancelOffset!==false&&$cancelEnd!==false?substr($libSource,$cancelOffset,$cancelEnd-$cancelOffset):'';
+    $assert($cancelOffset!==false&&str_contains($cancelSource,'$item[\'queue_type\']')&&str_contains($cancelSource,'str_ends_with($queueFile,$suffix)')&&str_contains($cancelSource,'is_link($articlePath)')&&str_contains($cancelSource,'file_exists($articlePath)&&!is_file($articlePath)'),'queue cancellation validates queue type and rejects unsafe article paths before mutation');
     $retrySource=is_string($libSource)?substr($libSource,strpos($libSource,'function content_studio_queue_retry(')?:0):'';
     $assert(str_contains($retrySource,'($item[\'schedule_policy\']??\'\')!==\'daily_content\'')&&str_contains($retrySource,'$settings[\'enabled\']'),'manual retry preserves the fixed daily-content schedule even when optional social scheduling is disabled');
     $websiteRetryOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_website_retry('):false;
@@ -173,6 +177,11 @@ try{
     $otherFile='20261218-121212-abcdef12-003.json';$otherDraft=['title'=>'مقاله دوم','slug'=>'second-article','state'=>['social_image'=>['public_id'=>'social-media-two']]];
     content_studio_json_write(content_studio_article_path($otherFile),$otherDraft);
     $throws(static fn()=>content_studio_schedule_save($otherDraft,$otherFile,$future,'social'),'same social time slot cannot be reserved twice');
+    $mismatchQueue='20261218-121212-abcdef12-002-website.json';
+    content_studio_json_write(content_studio_storage_root().'/queue/'.$mismatchQueue,['schema_version'=>1,'queue_type'=>'social','article_file'=>$file,'status'=>'queued','title'=>'mismatched queue']);
+    $throws(static fn()=>content_studio_queue_cancel($mismatchQueue),'queue cancellation rejects a type that conflicts with its filename');
+    $mismatchItem=content_studio_json_read(content_studio_storage_root().'/queue/'.$mismatchQueue);
+    $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
     $cancelled=content_studio_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
     $afterCancel=content_studio_json_read(content_studio_article_path($file));
