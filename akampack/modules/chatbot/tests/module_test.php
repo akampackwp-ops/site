@@ -39,6 +39,7 @@ $assert(!str_contains($lib, 'api.openai.com') && !str_contains($lib, 'ai_openai_
 $assert(!preg_match('/\\bABSPATH\\b|\\badd_action\\s*\\(|\\bwp_remote_post\\s*\\(|\\$wpdb/', $lib . $admin . $public . $module . $frontend), 'module runtime contains no WordPress integration');
 $assert(str_contains($lib, "hash('sha256'") && str_contains($lib, 'code_hash'), 'access codes are stored as hashes');
 $assert(str_contains($lib, "name === 'RESTRICTED'") && str_contains($lib, 'allowedPath'), 'restricted knowledge files require per-user access metadata');
+$assert(str_contains($lib, '[ACCESS:') && str_contains($lib, 'preg_replace($pattern'), 'legacy inline knowledge access markers are filtered by user level');
 $assert(str_contains($public, "cms_module_state_read()") && str_contains($public, 'mod_chatbot_rate_limits'), 'public endpoint checks module state and rate-limits requests');
 $assert(str_contains($public, 'CMS_SKIP_MODULE_BOOT') && str_contains($public, 'app/module_manager.php'), 'chat endpoint avoids booting unrelated module runtime code');
 $assert(str_contains($frontend, 'ob_start') && str_contains($frontend, 'kaveh-chat-root'), 'declared public entrypoint injects the widget without editing the theme');
