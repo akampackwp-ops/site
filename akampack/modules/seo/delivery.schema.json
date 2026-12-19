@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kaveh SEO ChatGPT delivery",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "module",
+    "order_id",
+    "package_type",
+    "delivery_type",
+    "status",
+    "source_package_sha256",
+    "seo_package"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "module": {
+      "const": "seo"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^seo-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "package_type": {
+      "const": "delivery"
+    },
+    "delivery_type": {
+      "const": "seo_package"
+    },
+    "status": {
+      "const": "ready"
+    },
+    "source_package_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "seo_package": {
+      "type": "object",
+      "required": [
+        "format",
+        "schema",
+        "items"
+      ],
+      "properties": {
+        "format": {
+          "const": "kaveh-seo-package"
+        },
+        "schema": {
+          "const": 1
+        },
+        "items": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
