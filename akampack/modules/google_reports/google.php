@@ -85,7 +85,7 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
     if($body!==null){$options[CURLOPT_POSTFIELDS]=json_encode($body,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);$headers[]='Content-Type: application/json';$options[CURLOPT_HTTPHEADER]=$headers;}
     $options = array_replace($options, google_reports_curl_tls_options());
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست ارتباط با گوگل ناموفق بود.');
-    curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);
+    curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$contentType=(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);
     $data=$ok===true?json_decode($raw,true):null;
     if($ok!==true||$status<200||$status>=300||!is_array($data)){
         $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
@@ -93,7 +93,7 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
             error_log('[Google Reports TLS] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
             $detail = 'نشانی امن سرویس گوگل قابل تأیید نیست. گواهی CA هاست یا تنظیمات CA Bundle را بررسی کنید.';
         } else {
-            $detail=$curlError!==''?'خطای cURL شماره '.$curlNo.': '.$curlError:($message!==''?'Google: '.$message:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+            $detail=$curlError!==''?'خطای cURL شماره '.$curlNo.': '.$curlError:($message!==''?'Google: '.$message.' [HTTP '.$status.']':google_reports_google_error_detail($data,$contentType,$status));
         }
         throw new RuntimeException('ارتباط با سرویس گوگل ناموفق بود. '.$detail);
     }
