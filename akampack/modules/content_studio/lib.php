@@ -659,7 +659,7 @@ function content_studio_queue_items():array {
             $item=content_studio_json_read($p);
             if(!is_array($item))throw new RuntimeException('ساختار صف JSON معتبر نیست.');
             $item['_file']=$name;$items[]=$item;
-        }catch(Throwable $error){
+        }catch(JsonException $error){
             if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$name)!==1){error_log('Content Studio found malformed queue JSON filename and left it untouched: '.$name);continue;}
             clearstatcache(true,$p);$beforeQuarantine=@lstat($p);
             if(!is_array($beforeQuarantine)||(($beforeQuarantine['mode']??0)&0170000)!==0100000||($beforeQuarantine['dev']??null)!==($queueFileStat['dev']??null)||($beforeQuarantine['ino']??null)!==($queueFileStat['ino']??null))throw new RuntimeException('هویت فایل صف پیش از قرنطینه تغییر کرده است؛ پردازش صف متوقف شد: '.$name,0,$error);
@@ -671,6 +671,9 @@ function content_studio_queue_items():array {
             clearstatcache(true,$quarantine);$verifiedQuarantine=@lstat($quarantine);
             if(!is_array($verifiedQuarantine)||($verifiedQuarantine['dev']??null)!==($queueFileStat['dev']??null)||($verifiedQuarantine['ino']??null)!==($queueFileStat['ino']??null)||(PHP_OS_FAMILY!=='Windows'&&(($verifiedQuarantine['mode']??0)&0777)!==0600))throw new RuntimeException('هویت یا مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست: '.$name);
             error_log('Content Studio quarantined malformed queue file: '.$name);
+        }catch(Throwable $error){
+            error_log('Content Studio could not safely read queue file; left it untouched: '.$name.' ('.get_class($error).')');
+            continue;
         }
     }
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));
