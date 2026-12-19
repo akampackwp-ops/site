@@ -199,7 +199,7 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
 }
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[]):array {
-    if($quantity<1||$quantity>100||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1||count($translationTargets)>10)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
+    if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1||count($translationTargets)>10)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=[];
     $pdo=cms_auth_db();$index=content_studio_topic_index_seed_cms($pdo);
     $contentIndex=content_studio_site_content_index_seed($pdo);
@@ -221,6 +221,31 @@ function content_studio_slot_settings():array {
  * Keep a configurable number of independent one-article orders available.
  * Delivered articles continue occupying a slot until their explicit completion.
  */
+function content_studio_slot_order_plan(array $articles,array $orders,int $capacity=5):array {
+    if($capacity!==5)throw new InvalidArgumentException('ظرفیت جایگاه‌های استودیو محتوا ثابت و برابر پنج است.');
+    $articleOrders=[];$activeArticles=0;
+    foreach($articles as $article){
+        if(!is_array($article))continue;
+        $id=(string)($article['order_id']??'');if($id!=='')$articleOrders[$id]=true;
+        if(empty($article['state']['completed_at']))$activeArticles++;
+    }
+    usort($orders,static function(array $a,array $b):int{
+        $date=strcmp((string)($b['created_at']??''),(string)($a['created_at']??''));
+        return $date!==0?$date:strcmp((string)($b['order_id']??''),(string)($a['order_id']??''));
+    });
+    $available=max(0,$capacity-$activeArticles);$activeOrderIds=[];$supersededOrderIds=[];
+    foreach($orders as $order){
+        if(!is_array($order))continue;
+        $id=(string)($order['order_id']??'');
+        if($id===''||isset($articleOrders[$id])||in_array((string)($order['status']??''),['cancelled','rejected','completed','superseded'],true))continue;
+        $quantity=max(1,min(100,(int)($order['quantity']??1)));
+        // A production slot is always one independent article order. Legacy bulk
+        // orders cannot be partially counted: retire the whole order and replace it.
+        if($quantity!==1||$available<1){$supersededOrderIds[]=$id;continue;}
+        $activeOrderIds[]=$id;$available--;
+    }
+    return ['active_articles'=>$activeArticles,'active_order_ids'=>$activeOrderIds,'superseded_order_ids'=>$supersededOrderIds,'missing'=>$available];
+}
 function content_studio_ensure_open_slots():array {
     $settings=content_studio_slot_settings();$capacity=(int)$settings['capacity'];
     $lockPath=content_studio_storage_root().'/slot-generation.lock';
@@ -230,49 +255,27 @@ function content_studio_ensure_open_slots():array {
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return ['capacity'=>$capacity,'active'=>null,'created'=>[],'locked'=>true];}
     $created=[];
     try{
-        $active=[];$articles=content_studio_articles();$articlesByOrder=[];
-        foreach($articles as $article){
-            $id=(string)($article['order_id']??'');if($id!=='')$articlesByOrder[$id][]=$article;
-        }
+        $articles=content_studio_articles();
+        $localOrders=cms_order_chatgpt_local_orders('content_studio');
+        $plan=content_studio_slot_order_plan($articles,$localOrders,$capacity);
+        $active=[];
         foreach($articles as $article){
             if(empty($article['state']['completed_at']))$active['article:'.(string)($article['_file']??'')]=true;
         }
-        // Keep only enough newest undelivered orders to fill the five production slots.
-        // Older excess orders are superseded locally (not deleted), so they cannot be
-        // sent later from the outbox and remain available for audit if needed.
-        $openOrders=[];
-        $localOrders=cms_order_chatgpt_local_orders('content_studio');
-        // Make ordering deterministic even when several orders share the same timestamp.
-        usort($localOrders,static function(array $a,array $b):int{
-            $date=strcmp((string)($b['created_at']??''),(string)($a['created_at']??''));
-            return $date!==0?$date:strcmp((string)($b['order_id']??''),(string)($a['order_id']??''));
-        });
-        foreach($localOrders as $order){
-            $id=(string)($order['order_id']??'');
-            if($id===''||isset($articlesByOrder[$id]))continue;
-            if(in_array((string)($order['status']??''),['cancelled','rejected','completed','superseded'],true))continue;
-            $quantity=max(1,min(100,(int)($order['quantity']??1)));
-            for($n=1;$n<=$quantity;$n++)$openOrders[]=['order'=>$order,'unit'=>$n];
-        }
-        $available=max(0,$capacity-count($active));
-        foreach($openOrders as $index=>$entry){
-            $order=$entry['order'];$id=(string)$order['order_id'];
-            if($index<$available){
-                $active['order:'.$id.':'.$entry['unit']]=true;
-                continue;
-            }
-            if($entry['unit']!==1)continue;
+        foreach($plan['active_order_ids'] as $id)$active['order:'.$id]=true;
+        // Keep only five independent article slots. Superseded local orders are
+        // retained for audit but removed from the publishable outbox.
+        foreach($plan['superseded_order_ids'] as $id){
             cms_order_chatgpt_update_local_order('content_studio',$id,[
                 'status'=>'superseded',
-                'status_note'=>'این سفارش اضافه بود و برای حفظ ظرفیت ثابت پنج‌تایی از چرخه فعال خارج شد.'
+                'status_note'=>'این سفارش اضافه یا چندمقاله‌ای بود و برای حفظ ظرفیت ثابت پنج‌تایی از چرخه فعال خارج شد.'
             ]);
             $outbox=cms_order_chatgpt_private_root().'/outbox/content_studio/'.$id.'.json';
             if(is_file($outbox)&&!is_link($outbox))@unlink($outbox);
         }
-        $missing=max(0,$capacity-count($active));
-        for($i=0;$i<$missing;$i++){
+        for($i=0;$i<$plan['missing'];$i++){
             $order=content_studio_create_order(1,'both','');
-            $created[]=$order['order_id'];$active[$order['order_id']]=true;
+            $created[]=$order['order_id'];$active['order:'.$order['order_id']]=true;
         }
         return ['capacity'=>$capacity,'active'=>count($active),'created'=>$created,'locked'=>false];
     }finally{flock($lock,LOCK_UN);fclose($lock);}
