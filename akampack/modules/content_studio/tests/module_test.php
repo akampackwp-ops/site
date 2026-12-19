@@ -10,7 +10,7 @@ $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
 $workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
 $librarySource=(string)file_get_contents(dirname(__DIR__).'/lib.php');
-$assert(str_contains($librarySource,"!is_string($contentType)||$contentType!=='article'")&&str_contains($librarySource,"!is_string($articleDraft['content_type']??null)||$articleDraft['content_type']!=='article'"),'website retry requires explicit article content type in both queue and source article');
+$assert(str_contains($librarySource,'!is_string($contentType)||$contentType!==\'article\'')&&str_contains($librarySource,'!is_string($articleDraft[\'content_type\']??null)||$articleDraft[\'content_type\']!==\'article\''),'website retry requires explicit article content type in both queue and source article');
 
 $assert(str_contains($workerSource,'!is_int($actorId)')&&str_contains($workerSource,"!is_string($contentType)||$contentType!=='article'"),'scheduled website publishing requires an explicit article content type and integer actor id');
 
