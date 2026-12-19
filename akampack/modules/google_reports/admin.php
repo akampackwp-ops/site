@@ -419,7 +419,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/assets/typography.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/style-panel1.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/admin-common.css'))?>"><link rel="stylesheet" href="<?=cms_escape($asset.'style.css')?>">
 <script src="<?=cms_escape($asset.'script.js')?>" defer></script></head><body>
 <?php $adminUser=$actor;$activeSection='module-google_reports';$adminTitle='گزارش و تحلیل گوگل';require dirname(__DIR__,2).'/admin/layout-start.php';?>
-<main class="google-reports seo-checker-page">
+<main class="google-reports">
 <header class="gr-head"><div><h1>گزارش و تحلیل گوگل</h1></div><div class="gr-head-actions"><span class="gr-status <?= $connected?'is-on':'is-off' ?>"><?= $connected?'حساب گوگل متصل':'گوگل متصل نیست' ?></span><span class="gr-status <?= $gscReady?'is-on':'is-off' ?>"><?= $gscReady?'Search Console آماده':'Search Console در دسترس نیست' ?></span><span class="gr-status <?= $ga4Ready?'is-on':'is-off' ?>"><?= $ga4Ready?'Analytics آماده':'Analytics در دسترس نیست' ?></span></div></header>
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>">
@@ -459,11 +459,9 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </section>
 <section class="gr-panel" id="gr-reports-panel" role="tabpanel" aria-labelledby="gr-tab-reports" <?= $activeTab==='reports' ? '' : 'hidden' ?>>
 <article class="gr-card gr-report-toolbar">
-<div class="gr-report-toolbar-head"><div><h2>گزارش‌گیری سایت</h2><p>دریافت آمار Google Analytics و Search Console و ارسال بسته برای تحلیل هوشمند</p></div></div>
+<div class="gr-report-toolbar-head"><div><h2>گزارش‌گیری سایت</h2><p>دریافت و ذخیره آمار Google Analytics و Search Console</p></div></div>
 <div class="gr-report-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_report"><button type="submit" <?=(!$connected||!$sourceReady)?'disabled':''?>>دریافت گزارش تلفیقی</button></form>
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>ثبت گزارش ماهانه و ارسال برای تحلیل</button></form>
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>بررسی مجدد تحویل</button></form>
 </div>
 </article>
 
