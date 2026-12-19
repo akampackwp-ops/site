@@ -13,7 +13,7 @@ $librarySource=(string)file_get_contents(dirname(__DIR__).'/lib.php');
 $assert(str_contains($librarySource,'!is_string($contentType)||$contentType!==\'article\'')&&str_contains($librarySource,'!is_string($articleDraft[\'content_type\']??null)||$articleDraft[\'content_type\']!==\'article\''),'website retry requires explicit article content type in both queue and source article');
 
 $assert(str_contains($workerSource,'!is_int($actorId)')&&str_contains($workerSource,"!is_string($contentType)||$contentType!=='article'"),'scheduled website publishing requires an explicit article content type and integer actor id');
-$assert(str_contains($workerSource,"if(!is_int($retryCount)||$retryCount<0){$validChannels=false;}")&&str_contains($workerSource,"$isManualRetry=is_int($retryCount)&&$retryCount>0||array_key_exists('previous_results',$item);"),'social worker rejects malformed retry counters before provider calls');
+$assert(str_contains($workerSource,'if(!is_int($retryCount)||$retryCount<0){$validChannels=false;}')&&str_contains($workerSource,'$isManualRetry=is_int($retryCount)&&$retryCount>0||array_key_exists(\'previous_results\',$item);'),'social worker rejects malformed retry counters before provider calls');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
