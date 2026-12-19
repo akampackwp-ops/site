@@ -190,8 +190,9 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
 // Delivery synchronization runs in the background worker, never during page rendering.
 $snapshotArchive=google_reports_snapshot_archive(5);
 $archiveRequested=is_string($_GET['report']??null)?(string)$_GET['report']:'';
-$postedReportAction=is_string($_POST['action']??$_POST['operation']??null)?(string)($_POST['action']??$_POST['operation']):'';
-$archiveReportSelected=$archiveRequested!==''||((string)($_GET['tab']??'reports')==='reports')||in_array($postedReportAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'],true);
+// A report is an archive detail only when an explicit snapshot ID is requested.
+// The reports tab must continue to load the latest snapshot independently.
+$archiveReportSelected=$archiveRequested!=='';
 if($archiveReportSelected){
     foreach($snapshotArchive as $archivedSnapshot){
         if(($archivedSnapshot['snapshot_id']??'')===$archiveRequested){$latestSnapshot=$archivedSnapshot;break;}
@@ -395,8 +396,10 @@ $activeOrder=in_array($orderStatus,['pending','sent','sending','processing','del
 $progressStarted=($progressPostAction&&($latestRequest!==null||$error!==''))||$activeOrder;
 $ga4StageError=$progressPostAction&&$error!==''&&strpos($error,'GA4:')!==false;
 $gscStageError=$progressPostAction&&$error!==''&&strpos($error,'Search Console:')!==false;
-$ga4StageDone=$progressStarted&&($reportData['ga4']['status']??'')==='ok';
-$gscStageDone=$progressStarted&&($reportData['gsc']['status']??'')==='ok';
+// Never derive the current POST progress from a previously archived snapshot.
+$currentCollectionSnapshot=$progressPostAction&&$latestSnapshot!==null&&in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&$error==='';
+$ga4StageDone=$currentCollectionSnapshot&&($reportData['ga4']['status']??'')==='ok';
+$gscStageDone=$currentCollectionSnapshot&&($reportData['gsc']['status']??'')==='ok';
 if($progressPostAction&&$error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
 if($progressPostAction&&$error!==''&&!$latestSnapshot&&$gscStageError&&!$ga4StageError)$ga4StageDone=true;
 $analysisStageError=$progressPostAction&&$error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError;
@@ -486,7 +489,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 
 </section>
 <section class="gr-panel" id="gr-archive-panel" role="tabpanel" aria-labelledby="gr-tab-archive" <?= $activeTab==='archive' ? '' : 'hidden' ?>>
-<?php if($archiveReportSelected&&$latestSnapshot):?>
+<?php if(($archiveReportSelected||$activeTab==='reports')&&$latestSnapshot):?>
 <div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
 <?php if(!$latestSnapshot):?>
 <section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
