@@ -90,6 +90,18 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             http_response_code(200);
             echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url='.$safeStartUrl.'"><title>ادامه اتصال گوگل</title></head><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال آماده‌سازی اتصال گوگل…</h2><p><a href="'.$safeStartUrl.'">اگر انتقال خودکار انجام نشد، برای ادامه اتصال گوگل اینجا کلیک کنید.</a></p></body></html>';
             exit;
+        }elseif($action==='refresh_ga4_properties'){
+            $properties=google_reports_discover_ga4_properties();
+            if(!$properties)throw new RuntimeException('این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.');
+            $p=google_reports_config_path();$stored=google_reports_json_read($p,['schema'=>1]);
+            $oldSelected=(string)($stored['selected_ga4_property']??'');$selectedValid=false;
+            foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$selectedValid=true;break;}}
+            $stored['ga4_properties']=$properties;
+            if(!$selectedValid)unset($stored['selected_ga4_property']);
+            unset($stored['property_discovery_error']);
+            $stored['properties_checked_at']=gmdate(DATE_ATOM);
+            google_reports_json_write($p,$stored);
+            $notice='فهرست '.count($properties).' شناسه و Property آنالیتیکس از گوگل دریافت و به‌روز شد.';
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
             if(!is_string($propertyId)||!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه Property آنالیتیکس معتبر نیست.');
@@ -101,6 +113,12 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $notice='Property گوگل آنالیتیکس ذخیره شد.';
         }elseif($action==='disconnect_google'){
             $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_error','gsc_sites_error'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
+        }elseif($action==='collect_ga4_report'){
+            google_reports_collect_source_snapshot('ga4','manual_ga4');
+            $notice='گزارش کامل Google Analytics 4 دریافت و ذخیره شد.';
+        }elseif($action==='collect_gsc_report'){
+            google_reports_collect_source_snapshot('gsc','manual_gsc');
+            $notice='گزارش Google Search Console دریافت و ذخیره شد.';
         }elseif($action==='collect_and_send'){
             $cfg=google_reports_config();if(empty($cfg['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن مقصد این ماژول را تنظیم کنید.');
             $latestSnapshot=google_reports_collect_snapshot('manual');$package=google_reports_create_analysis_package($latestSnapshot,'manual');$notice='بسته داده برای ChatGPT در GitHub ثبت شد: '.$package['request_id'];
@@ -124,7 +142,7 @@ if($latestSnapshot===null){
     }
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
-$activeTab=in_array((string)($_POST['action']??''),['collect_and_send','retry_request','receive_analysis'],true)?'reports':'connections';
+$activeTab=in_array((string)($_POST['action']??''),['collect_ga4_report','collect_gsc_report','collect_and_send','retry_request','receive_analysis'],true)?'reports':'connections';
 $connected=!empty($c['refresh_token']['value']);$githubReady=!empty($c['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??'')==='save_settings'&&is_string($_POST['redirect_uri']??null))$redirectDefault=$_POST['redirect_uri'];
@@ -206,6 +224,9 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="gr-actions"><button class="primary" type="submit">ذخیره تنظیمات</button></div></form><form method="post" class="gr-form gr-connect-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="operation" value="connect_google"><div class="gr-actions"><button type="submit" <?=empty($c['oauth_client_id'])||empty($c['oauth_client_secret'])||empty($c['redirect_uri'])?'disabled':''?>><?= $connected?'اتصال مجدد به گوگل':'اتصال به گوگل' ?></button></div></form>
 <div class="gr-actions">
 <?php if(!empty($c['property_discovery_error'])):?><p class="gr-error-inline"><?=cms_escape((string)$c['property_discovery_error'])?></p><?php endif;?>
+<?php if($connected):?>
+<form method="post" class="gr-form gr-property-refresh"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="refresh_ga4_properties"><div class="gr-actions"><button type="submit">دریافت شناسه‌های آنالیتیکس</button><?php if(!empty($c['properties_checked_at'])):?><small class="gr-muted">آخرین به‌روزرسانی: <?=cms_escape(cms_content_admin_tehran_datetime($c['properties_checked_at']))?></small><?php endif;?></div></form>
+<?php endif;?>
 <?php if($connected&&!empty($c['ga4_properties'])&&is_array($c['ga4_properties'])):?>
 <form method="post" class="gr-form gr-property-select"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_ga4_property"><label>Property گوگل آنالیتیکس مربوط به همین سایت<select name="property_id" required><option value="">انتخاب Property</option><?php foreach($c['ga4_properties'] as $propertyOption): if(!is_array($propertyOption))continue; ?><option value="<?=cms_escape((string)($propertyOption['id']??''))?>" <?=((string)($c['selected_ga4_property']??''))===(string)($propertyOption['id']??'')?'selected':''?>><?=cms_escape((string)($propertyOption['display_name']??'GA4'))?> — <?=cms_escape((string)($propertyOption['account']??''))?> (<?=cms_escape((string)($propertyOption['id']??''))?>)</option><?php endforeach;?></select></label><div class="gr-actions"><button type="submit">ذخیره Property آنالیتیکس</button></div></form>
 <?php endif;?><?php if($connected):?><form method="post" onsubmit="return confirm('اتصال گوگل این ماژول پاک شود؟')"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="disconnect_google"><button class="danger" type="submit">پاک‌کردن اتصال محلی</button></form><?php endif;?></div></article>
@@ -218,7 +239,11 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </section>
 <section class="gr-panel" id="gr-reports-panel" role="tabpanel" aria-labelledby="gr-tab-reports" <?= $activeTab==='reports' ? '' : 'hidden' ?>>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">04</span><h2>دریافت گزارش و تحلیل هوشمند</h2></div></div>
-<div class="gr-actions gr-stack"><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>ثبت گزارش ماهانه</button></form><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>دریافت تحلیل‌های آماده</button></form></div></article>
+<div class="gr-actions gr-stack">
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_ga4_report"><button type="submit" <?=(!$connected||!$ga4Ready)?'disabled':''?>>دریافت گزارش آنالیتیکس</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_gsc_report"><button type="submit" <?=(!$connected||!$gscReady)?'disabled':''?>>دریافت گزارش Search Console</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>دریافت هر دو گزارش و ارسال بسته تحلیل</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>دریافت تحلیل‌های آماده</button></form></div></article>
 <section class="gr-card gr-history gr-snapshot"><div class="gr-card-title"><div><h2>گزارش آخر دریافت‌شده</h2></div><?php if($latestSnapshot):?><span class="gr-count"><?=cms_escape(cms_content_admin_tehran_datetime($latestSnapshot['created_at']??null))?></span><?php endif;?></div>
 <?php if(!$latestSnapshot):?><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p><?php else:?>
 <p class="gr-muted">بازه گزارش: <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['end_date']??'')))?></p>
