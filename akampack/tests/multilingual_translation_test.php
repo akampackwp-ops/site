@@ -164,6 +164,7 @@ try {
         || hash_file('sha256', $backupSource) !== hash_file('sha256', $backupTarget)) {
         throw new RuntimeException('Publication backup must be fully copied and hash-identical before swap.');
     }
+    unlink($backupTarget);
     $backupLink = $tempRoot . DIRECTORY_SEPARATOR . 'backup-source-link';
     if (@symlink($backupSource, $backupLink)) {
         $backupSymlinkRejected = false;
@@ -178,7 +179,7 @@ try {
         unlink($backupLink);
     }
     unlink($backupSource);
-    unlink($backupTarget);
+    @unlink($backupTarget);
     $journalPath = $tempRoot . DIRECTORY_SEPARATOR . 'publish-journal.json';
     $journalSample = [
         'version' => 1,
