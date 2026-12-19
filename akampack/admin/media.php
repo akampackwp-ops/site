@@ -40,11 +40,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($error !== '') {
             // The request exceeded the PHP POST body limit; keep the upload form visible.
         } else {
-        if (!is_string($action) || !in_array($action, ['upload', 'update_alt', 'delete'], true)) {
+        if (!is_string($action) || !in_array($action, ['upload', 'scan_import', 'update_alt', 'delete'], true)) {
             throw new InvalidArgumentException('عملیات رسانه معتبر نیست.');
         }
         $allowedPostFields = match ($action) {
             'upload' => ['csrf', 'action'],
+            'scan_import' => ['csrf', 'action'],
             'update_alt' => ['csrf', 'action', 'public_id', 'alt_text'],
             'delete' => ['csrf', 'action', 'public_id'],
         };
@@ -137,6 +138,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=' . $uploadedCount . '&failed=' . $failedCount, true, 303);
             exit;
         }
+        if ($action === 'scan_import') {
+            $importResult = cms_media_repository_import_directory($pdo, (int) $actor['id'], 20);
+            cms_security_audit_log(
+                'media_directory_import',
+                (string) $actor['username'],
+                filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                'imported:' . (int) $importResult['imported'] . ';duplicates:' . (int) $importResult['duplicates'] . ';failed:' . (int) $importResult['failed']
+            );
+            header('Location: ' . CMS_BASE_PATH . '/admin/media.php?imported=' . (int) $importResult['imported']
+                . '&duplicates=' . (int) $importResult['duplicates'] . '&import_failed=' . (int) $importResult['failed'], true, 303);
+            exit;
+        }
         if ($action === 'update_alt') {
             $id = $_POST['public_id'] ?? null;
             $pdo->beginTransaction();
@@ -195,7 +208,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'page', 'q', 'type'];
+$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'imported', 'duplicates', 'import_failed', 'page', 'q', 'type'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی رسانه معتبر نیستند.');
@@ -238,6 +251,24 @@ if ($uploadedCount > 0) {
     if ($failedCount > 0) {
         $notice .= ' بارگذاری ' . number_format($failedCount) . ' فایل ناموفق بود.';
     }
+}
+$importedCount = 0;
+$duplicateCount = 0;
+$importFailedCount = 0;
+foreach (['imported' => 'importedCount', 'duplicates' => 'duplicateCount', 'import_failed' => 'importFailedCount'] as $key => $target) {
+    if (!isset($_GET[$key])) {
+        continue;
+    }
+    if (preg_match('/\\A(?:0|[1-9][0-9]?)\\z/D', $_GET[$key]) !== 1 || (int) $_GET[$key] > 20) {
+        http_response_code(400);
+        exit('تعداد فایل‌های اسکن‌شده معتبر نیست.');
+    }
+    $target = (int) $_GET[$key];
+}
+if (isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['import_failed'])) {
+    $notice = number_format($importedCount) . ' تصویر جدید وارد شد؛ '
+        . number_format($duplicateCount) . ' مورد تکراری بود؛ '
+        . number_format($importFailedCount) . ' مورد نامعتبر یا ناموفق بود.';
 }
 $pageInput = $_GET['page'] ?? '1';
 if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $pageInput) !== 1) {
@@ -296,6 +327,12 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 </label>
 <p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
 <button type="submit" class="media-upload-submit">بارگذاری</button>
+</form>
+<form method="post" class="media-import-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="scan_import">
+<p>برای ورود گروهی، تصاویر JPEG، PNG یا WebP را در پوشه خصوصی <code>media/import</code> قرار بده؛ فایل‌های اصلی حذف یا جابه‌جا نمی‌شوند و هر نوبت حداکثر ۲۰ فایل بررسی می‌شود.</p>
+<button type="submit">اسکن پوشه تصاویر</button>
 </form>
 </section>
 <section class="media-library">
