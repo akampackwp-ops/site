@@ -29,13 +29,13 @@ CMS یک کدپایه عمومی و قابل انتقال است؛ هر مشتر
 وجود فایل یا مسیر به‌تنهایی به معنی پذیرش runtime نیست؛ وضعیت آزمون‌ها در [Remaining work.md](../../../Remaining%20work.md) مشخص می‌شود.
 
 ## اسناد اصلی
-0. CMS_60_STAGE_AUDIT.md — ممیزی ۶۰ مرحله‌ای، یافته‌های اولیه و ترتیب پذیرش.
-1. DECISIONS.md — فقط تصمیم‌های جاری.
+0. [CMS_60_STAGE_AUDIT.md](CMS_60_STAGE_AUDIT.md) — ممیزی ۶۰ مرحله‌ای، یافته‌های اولیه و ترتیب پذیرش.
+1. [DECISIONS.md](DECISIONS.md) — فقط تصمیم‌های جاری.
 2. [Remaining work.md](../../../Remaining%20work.md) — فهرست واحد کارهای باز و آزمون‌نشده؛ فایل REMAINING_WORK.md این پوشه فقط پیوند سازگاری است.
-3. ROADMAP.md — ترتیب سطح‌بالای توسعه.
+3. [ROADMAP.md](ROADMAP.md) — ترتیب سطح‌بالای توسعه.
 4. architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md — قرارداد سکشن و صفحه‌ساز.
-5. deployment/ — نصب، امنیت و Nginx.
-6. modules/ و order-chatgpt/ — قرارداد ماژول‌ها و API مرکزی.
+5. [deployment/](deployment/) — نصب، امنیت و Nginx.
+6. [modules/](modules/) و [order-chatgpt/](order-chatgpt/) — قرارداد ماژول‌ها و API مرکزی.
 
 ## قاعده نگهداری
 هر تصمیم جدید فقط یک‌بار در دفتر تصمیم‌ها ثبت شود. پس از پیاده‌سازی، چک‌لیست باز فقط در صورت نیاز آزمون باقی بماند؛ تاریخچه مرحله‌ای و گزارش‌های تکراری به مستندات جاری اضافه نشوند.
