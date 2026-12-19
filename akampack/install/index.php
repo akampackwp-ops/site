@@ -265,6 +265,7 @@ $createdPermissionsTable = false;
 $createdRolePermissionsTable = false;
 $createdUserRolesTable = false;
 $createdContentItemsTable = false;
+$createdContentCategoriesTable = false;
 $createdMediaItemsTable = false;
 $createdSiteMenusTable = false;
 $createdSiteSettingsTable = false;
@@ -355,6 +356,7 @@ try {
         ['015_add_user_profile_names', 'users', 'createdUsersTable'],
         ['016_menu_footer_builder', 'site_menus', 'createdSiteMenusTable'],
         ['017_site_homepage_pages', 'site_settings', 'createdSiteSettingsTable'],
+        ['018_create_content_categories', 'content_categories', 'createdContentCategoriesTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -616,6 +618,16 @@ try {
                     } catch (Throwable) {
                         $cleanupComplete = false;
                         error_log('CMS installer cleanup could not remove a newly-created menu table.');
+                    }
+                }
+            }
+            if ($createdContentCategoriesTable) {
+                foreach (['content_item_categories', 'content_categories'] as $categoryTable) {
+                    try {
+                        $pdo->exec('DROP TABLE IF EXISTS ' . $categoryTable);
+                    } catch (Throwable) {
+                        $cleanupComplete = false;
+                        error_log('CMS installer cleanup could not remove a newly-created category table.');
                     }
                 }
             }
