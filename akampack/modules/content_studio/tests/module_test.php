@@ -33,6 +33,7 @@ try{
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON')===false&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'@rename($p,$quarantine)'),'malformed queue files are quarantined without blocking other queue items');
     $assert(is_string($libSource)&&str_contains($libSource,'stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1)')&&str_contains($libSource,'fstat($handle)')&&str_contains($libSource,'lstat($path)')&&str_contains($libSource,"($stat['ino']??null)!==($pathStat['ino']??null)"),'JSON reads are bounded and reject path-to-handle replacement races');
+    $assert(is_string($libSource)&&str_contains($libSource,'fsync($h)')&&str_contains($libSource,'مجوز فایل JSON خصوصی پس از ذخیره قابل تأیید نیست'),'atomic JSON writer flushes durable data and verifies restrictive final permissions');
     $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)')&&str_contains($libSource,'مجوز فایل قرنطینه امن نشد')&&str_contains($libSource,'clearstatcache(true,$quarantine)')&&str_contains($libSource,'مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست'),'quarantine permission failures or unverifiable modes stop queue processing safely');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
@@ -137,6 +138,10 @@ try{
     if(!is_dir(dirname($path)))mkdir(dirname($path),0700,true);
     content_studio_json_write($path,$sample);
     $assert(content_studio_json_read($path)===$sample,'private JSON round trip');
+    if(PHP_OS_FAMILY!=='Windows'){
+        clearstatcache(true,$path);
+        $assert((fileperms($path)&0777)===0600,'private JSON writer enforces mode 0600');
+    }
     $oversizedPath=content_studio_storage_root().'/tests/oversized.json';
     file_put_contents($oversizedPath,str_repeat('x',CONTENT_STUDIO_MAX_JSON_BYTES+1));
     $throws(static fn()=>content_studio_json_read($oversizedPath),'JSON reader rejects files larger than the configured limit');
