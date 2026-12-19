@@ -20,6 +20,7 @@ function content_studio_social_safe_ip(string $ip): bool {
     return filter_var($ip,FILTER_VALIDATE_IP,$flags)!==false;
 }
 function content_studio_social_resolve_url(string $url): array {
+    if(strlen($url)>2048||preg_match('/[\\x00-\\x20\\x7f\\\\\\\\]/',$url)===1)throw new RuntimeException('طول یا نویسه‌های آدرس سرویس انتشار معتبر نیست.');
     $parts=parse_url($url);
     if(!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment'])||(int)($parts['port']??443)!==443)throw new RuntimeException('آدرس سرویس انتشار معتبر نیست.');
     $host=strtolower((string)$parts['host']);
