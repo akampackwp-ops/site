@@ -40,6 +40,11 @@ $throws(static fn()=>content_studio_social_prepare_upload_image($invalidImagePat
 $throws(static fn()=>content_studio_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
 $throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
 $throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
+$throws(static fn()=>content_studio_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
+$throws(static fn()=>content_studio_social_validate_idempotency_key(str_repeat('a',193)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
+$assert(content_studio_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
+$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_instagram'))<strpos($publisherSource,'$temp=content_studio_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
+$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
 
 @unlink($invalidImagePath);
 
