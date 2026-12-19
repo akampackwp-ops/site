@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/assets.php';
+require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
+
+cms_admin_security_headers();
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
+    header('Allow: GET, HEAD, POST');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+$actor = cms_require_permission('content.manage');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
+    http_response_code(403);
+    exit('درخواست معتبر نیست.');
+}
+$pdo = cms_auth_db();
+$error = '';
+$success = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $action = $_POST['action'] ?? null;
+    $fields = [
+        'save' => ['csrf', 'action', 'category_id', 'name', 'slug', 'description'],
+        'delete' => ['csrf', 'action', 'category_id'],
+    ];
+    if (!is_string($action) || !isset($fields[$action])
+        || array_diff(array_keys($_POST), $fields[$action]) !== []) {
+        http_response_code(400);
+        exit('فیلدهای درخواست دسته‌بندی معتبر نیستند.');
+    }
+    try {
+        $categoryId = null;
+        if ($action === 'save') {
+            $rawId = $_POST['category_id'] ?? '';
+            if (!is_string($rawId) || ($rawId !== '' && preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $rawId) !== 1)) {
+                throw new InvalidArgumentException('شناسه دسته‌بندی معتبر نیست.');
+            }
+            $categoryId = $rawId === '' ? null : (int) $rawId;
+            $savedId = cms_content_category_save(
+                $pdo,
+                (int) $actor['id'],
+                $categoryId,
+                $_POST['name'] ?? null,
+                $_POST['slug'] ?? null,
+                $_POST['description'] ?? null
+            );
+            cms_security_audit_log($categoryId === null ? 'content_category_created' : 'content_category_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'category:' . $savedId);
+            header('Location: ' . CMS_BASE_PATH . '/admin/categories.php?saved=1', true, 303);
+            exit;
+        }
+        $rawId = $_POST['category_id'] ?? null;
+        if (!is_string($rawId) || preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $rawId) !== 1) {
+            throw new InvalidArgumentException('شناسه دسته‌بندی معتبر نیست.');
+        }
+        cms_content_category_delete($pdo, (int) $actor['id'], (int) $rawId);
+        cms_security_audit_log('content_category_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'category:' . $rawId);
+        header('Location: ' . CMS_BASE_PATH . '/admin/categories.php?deleted=1', true, 303);
+        exit;
+    } catch (Throwable $exception) {
+        $error = $exception instanceof InvalidArgumentException || $exception instanceof RuntimeException
+            ? $exception->getMessage()
+            : 'عملیات دسته‌بندی انجام نشد؛ نشانی تکراری یا ارتباط فعال با مقاله‌ها را بررسی کنید.';
+    }
+}
+$categories = cms_content_category_list($pdo);
+$editingId = filter_var($_GET['edit'] ?? 0, FILTER_VALIDATE_INT);
+$editingId = is_int($editingId) && $editingId > 0 ? $editingId : 0;
+$editing = null;
+foreach ($categories as $category) {
+    if ((int) $category['id'] === $editingId) {
+        $editing = $category;
+        break;
+    }
+}
+if ($editingId > 0 && $editing === null) {
+    http_response_code(404);
+    exit('دسته‌بندی پیدا نشد.');
+}
+$adminUser = $actor;
+$activeSection = 'articles';
+$adminTitle = 'دسته‌بندی مقالات';
+require __DIR__ . '/layout-start.php';
+?>
+<section class="panel">
+<header class="panel-header"><div><h1>دسته‌بندی مقالات</h1><p class="hint">هر مقاله می‌تواند هم‌زمان در چند دسته قرار بگیرد. حذف دسته‌ای که مقاله دارد مجاز نیست.</p></div><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت به مقالات</a></header>
+<?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
+<?php if (isset($_GET['saved'])): ?><div class="notice" role="status">دسته‌بندی ذخیره شد.</div><?php endif; ?>
+<?php if (isset($_GET['deleted'])): ?><div class="notice" role="status">دسته‌بندی حذف شد.</div><?php endif; ?>
+<form method="post" class="category-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save">
+<input type="hidden" name="category_id" value="<?= $editing ? (int) $editing['id'] : '' ?>">
+<h2><?= $editing ? 'ویرایش دسته‌بندی' : 'افزودن دسته‌بندی' ?></h2>
+<label class="field">نام دسته‌بندی<input name="name" maxlength="190" required value="<?= cms_escape((string) ($editing['name'] ?? '')) ?>"></label>
+<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" required dir="ltr" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" value="<?= cms_escape((string) ($editing['slug'] ?? '')) ?>"></label>
+<label class="field">توضیحات<textarea name="description" maxlength="5000"><?= cms_escape((string) ($editing['description'] ?? '')) ?></textarea></label>
+<div class="form-actions"><button class="primary" type="submit"><?= $editing ? 'ذخیره تغییرات' : 'ایجاد دسته‌بندی' ?></button><?php if ($editing): ?><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">انصراف</a><?php endif; ?></div>
+</form>
+<div class="table-wrap">
+<table><thead><tr><th>نام</th><th>نشانی</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>
+<?php foreach ($categories as $category): ?>
+<tr><th scope="row"><?= cms_escape((string) $category['name']) ?></th><td dir="ltr"><?= cms_escape((string) $category['slug']) ?></td><td><?= cms_escape((string) ($category['description'] ?? '')) ?></td><td><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php?edit=' . (int) $category['id']) ?>">ویرایش</a><form method="post" class="inline-form" onsubmit="return confirm('این دسته‌بندی حذف شود؟')"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="<?= (int) $category['id'] ?>"><button class="secondary" type="submit">حذف</button></form></td></tr>
+<?php endforeach; ?>
+<?php if ($categories === []): ?><tr><td colspan="4">هنوز دسته‌بندی‌ای ساخته نشده است.</td></tr><?php endif; ?>
+</tbody></table>
+</div>
+</section>
+<?php require __DIR__ . '/layout-end.php'; ?>
