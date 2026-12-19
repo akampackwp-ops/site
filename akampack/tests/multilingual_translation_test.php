@@ -328,7 +328,8 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
     || $journalSetupOffset === false || $backupHashOffset === false
     || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
     || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
-    || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale)')
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_all_publish_journals(PDO $pdo)')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_all_publish_journals($pdo)')
     || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
     || !str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')
     || !str_contains($serviceSource, 'content_type, status, html_path, html_hash FROM mod_multilingual_entries')
