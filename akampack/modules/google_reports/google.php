@@ -264,6 +264,97 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
     $out=[];foreach($reports as $name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$reported=(int)($response['rowCount']??count($rows));$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'reported_rows'=>$reported,'truncated'=>$reported>count($rows)];}
     return $out;
 }
+function google_reports_public_host_resolve(string $host,int $port): array {
+    $host=strtolower(rtrim(trim($host),'.'));
+    if($host===''||$port<1||$port>65535||preg_match('/\\A[a-z0-9.-]+\\z/D',$host)!==1||!str_contains($host,'.')||filter_var($host,FILTER_VALIDATE_IP)!==false) {
+        throw new RuntimeException('دامنه صفحه برای بررسی عنوان معتبر نیست.');
+    }
+    $records=@dns_get_record($host,DNS_A|DNS_AAAA);
+    $resolve=[];
+    foreach(is_array($records)?$records:[] as $record) {
+        $ip=(string)($record['ip']??$record['ipv6']??'');
+        if($ip==='')continue;
+        $packed=@inet_pton($ip);
+        if($packed===false||(strlen($packed)===16&&substr($packed,0,12)===str_repeat("\\0",10)."\\xff\\xff")) {
+            throw new RuntimeException('نشانی IP صفحه معتبر نیست.');
+        }
+        $flags=(strlen($packed)===16?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
+        if(!filter_var($ip,FILTER_VALIDATE_IP,$flags))throw new RuntimeException('دامنه صفحه به IP خصوصی یا رزروشده متصل است.');
+        $address=str_contains($ip,':')?'['.$ip.']':$ip;
+        $resolve[]=$host.':'.$port.':'.$address;
+    }
+    $resolve=array_values(array_unique($resolve));
+    if(!$resolve)throw new RuntimeException('IP عمومی صفحه قابل تأیید نیست.');
+    return $resolve;
+}
+
+function google_reports_fetch_page_titles(array $urls,string $site): array {
+    if(!function_exists('curl_init'))return [];
+    $domainProperty=str_starts_with($site,'sc-domain:');
+    if($domainProperty) {
+        $expectedHost=strtolower(substr($site,10));
+        $expectedScheme='';
+        $expectedPort=0;
+    } else {
+        $siteParts=parse_url($site);
+        if(!is_array($siteParts)||empty($siteParts['host']))return [];
+        $expectedHost=strtolower((string)$siteParts['host']);
+        $expectedScheme=strtolower((string)($siteParts['scheme']??'https'));
+        $expectedPort=(int)($siteParts['port']??($expectedScheme==='https'?443:80));
+    }
+    $titles=[];
+    foreach(array_slice(array_values(array_unique($urls)),0,10) as $url) {
+        $parts=parse_url($url);
+        if(!is_array($parts)||!is_string($parts['host']??null)||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment']))continue;
+        $scheme=strtolower((string)($parts['scheme']??''));
+        $host=strtolower((string)$parts['host']);
+        $port=(int)($parts['port']??($scheme==='https'?443:80));
+        $hostAllowed=$domainProperty
+            ? in_array($host,[$expectedHost,'www.'.$expectedHost],true)
+            : $host===$expectedHost;
+        if(!$hostAllowed||!in_array($scheme,['http','https'],true)||$port!==($scheme==='https'?443:80))continue;
+        if(!$domainProperty&&($scheme!==$expectedScheme||$port!==$expectedPort))continue;
+        try{$resolve=google_reports_public_host_resolve($host,$port);}catch(Throwable $error){continue;}
+        $raw='';$max=1048576;
+        $ch=curl_init($url);
+        if($ch===false)continue;
+        $options=[
+            CURLOPT_RETURNTRANSFER=>false,
+            CURLOPT_FOLLOWLOCATION=>false,
+            CURLOPT_CONNECTTIMEOUT=>4,
+            CURLOPT_TIMEOUT=>8,
+            CURLOPT_MAXFILESIZE=>$max,
+            CURLOPT_PROTOCOLS=>$scheme==='https'?CURLPROTO_HTTPS:CURLPROTO_HTTP,
+            CURLOPT_RESOLVE=>$resolve,
+            CURLOPT_RANGE=>'0-262143',
+            CURLOPT_ENCODING=>'',
+            CURLOPT_HTTPHEADER=>['Accept: text/html,application/xhtml+xml'],
+            CURLOPT_USERAGENT=>'Kaveh-GoogleReports-PageTitle/1.0',
+            CURLOPT_WRITEFUNCTION=>static function($handle,$chunk)use(&$raw,$max):int {
+                $length=strlen($chunk);
+                if(strlen($raw)+$length>$max)return 0;
+                $raw.=$chunk;
+                return $length;
+            }
+        ];
+        if($scheme==='https') {
+            $options[CURLOPT_SSL_VERIFYPEER]=true;
+            $options[CURLOPT_SSL_VERIFYHOST]=2;
+        }
+        curl_setopt_array($ch,$options);
+        $ok=curl_exec($ch);
+        $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if($ok!==true||$status<200||$status>=300||$raw==='')continue;
+        if(preg_match('~<title[^>]*>(.*?)</title>~is',$raw,$match)) {
+            $title=trim(html_entity_decode(strip_tags($match[1]),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+            $title=trim(preg_replace('/\\s+/u',' ',$title)??$title);
+            if($title!=='')$titles[$url]=mb_substr($title,0,500);
+        }
+    }
+    return $titles;
+}
+
 function google_reports_run_gsc(string $site,string $start,string $end,string $access): array {
     if($site===''||strlen($site)>2048)throw new InvalidArgumentException('شناسه Search Console معتبر نیست.');
     $base='https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode($site).'/searchAnalytics/query';
@@ -279,6 +370,19 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
     ];
     $limits=['summary'=>1,'daily'=>90,'pages'=>50,'queries'=>100,'devices'=>20,'countries'=>30,'search_appearance'=>20,'page_queries'=>100];
     $out=[];foreach($queries as$name=>$body){$response=google_reports_http($base,'POST',$body,$access);$rows=is_array($response['rows']??null)?$response['rows']:[];$out[$name]=$response;$out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];}
+
+    $pageRowsForTitles=is_array($out['pages']['rows']??null)?$out['pages']['rows']:[];
+    $pageUrlsForTitles=[];
+    foreach($pageRowsForTitles as $pageRow) {
+        $pageUrl=(string)($pageRow['keys'][0]??'');
+        if($pageUrl!=='')$pageUrlsForTitles[]=$pageUrl;
+    }
+    $pageTitles=google_reports_fetch_page_titles($pageUrlsForTitles,$site);
+    foreach($out['pages']['rows']??[] as &$pageRow) {
+        $pageUrl=(string)($pageRow['keys'][0]??'');
+        if(isset($pageTitles[$pageUrl]))$pageRow['pageTitle']=$pageTitles[$pageUrl];
+    }
+    unset($pageRow);
 
     // Sitemap inventory is fetched from Search Console itself; failures remain
     // isolated from Search Analytics so a partial report is still useful.
