@@ -206,7 +206,7 @@ $seoOrders = (string) file_get_contents($root . '/modules/seo/order-chatgpt.php'
 $githubOrders = (string) file_get_contents($root . '/admin/github.php');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId)'), 'Publishing content automatically enqueues its SEO and translation workflow');
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
-$assert(str_contains($seoOrders, 'cms_multilingual_create_auto_chatgpt_orders_for_content'), 'A successfully imported SEO delivery releases the automatic translation order');
+$assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event') && str_contains($seoOrders, 'seo-delivery-'), 'A successfully imported SEO delivery enqueues a retryable translation event for the central worker');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
 $translationService = (string) file_get_contents($root . '/modules/multilingual/translation_service.php');
 $translationOrders = (string) file_get_contents($root . '/modules/multilingual/order-chatgpt.php');
