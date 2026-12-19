@@ -46,8 +46,8 @@ function content_studio_worker_process(int $limit=10):array {
             if($processed>=$limit)break;
             $type=(string)($item['queue_type']??'');
             if(!in_array($type,['social','website'],true)||($item['status']??'queued')!=='queued')continue;
-            if($type==='social'&&!$socialEnabled)continue;
-            if($type==='social'&&$start&&$now<$start->setTime(0,0))continue;
+            if($type==='social'&&!$socialEnabled&&($item['schedule_policy']??'')!=='daily_content')continue;
+            if($type==='social'&&($item['schedule_policy']??'')!=='daily_content'&&$start&&$now<$start->setTime(0,0))continue;
             try{$scheduled=new DateTimeImmutable((string)($item['schedule_at']??''));}catch(Throwable $e){continue;}
             if($scheduled>$now)continue;
             $queueFile=(string)($item['_file']??'');
