@@ -295,6 +295,8 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($serviceSource, 'Hold the source row lock through artifact generation and queue completion.')
     || !str_contains($serviceSource, 'if ($entryTransaction) $pdo->commit();')
     || !str_contains($serviceSource, 'if ($pdo->inTransaction()) $pdo->rollBack();')
+    || strpos($serviceSource, 'cms_multilingual_clear_slug_redirect($publicRoot') < strpos($serviceSource, '$pdo->commit();')
+    || strpos($serviceSource, '$pdo->commit();') === false
     || !str_contains($serviceSource, 'function cms_multilingual_purge_deleted_source(')
     || !str_contains($serviceSource, 'cms_multilingual_purge_generated_file(')
     || !str_contains($serviceSource, 'Serialize translation import with source deletion/publication changes.')
