@@ -402,7 +402,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     $imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
-        $path=(string)($file['path']??'');if($path===''||(!str_starts_with($path,$deliveryDirectory.'/')&&!str_starts_with($path,'.kaveh/deliveries/google_reports/')))$path=$deliveryDirectory.'/'.$name;
+        $reportedPath=(string)($file['path']??'');$userPath=$deliveryDirectory.'/'.$name;$legacyPath='.kaveh/deliveries/google_reports/'.$name;$path=in_array($reportedPath,[$userPath,$legacyPath],true)?$reportedPath:$userPath;
         $delivery=google_reports_github_read($path);
         if(!google_reports_delivery_is_valid($delivery,$name)){ $ignored[]=$name;continue; }
         $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
