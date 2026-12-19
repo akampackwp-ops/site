@@ -2334,11 +2334,14 @@ function cms_multilingual_purge_generated_file(string $root, string $relativePat
     if (preg_match($pattern, $relativePath) !== 1) {
         throw new RuntimeException('مسیر خروجی برای پاک‌سازی معتبر نیست.');
     }
-    $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
-    if (is_link($file)) {
-        throw new RuntimeException('خروجی دارای symlink است و برای جلوگیری از حذف ناامن دست‌نخورده باقی ماند.');
+    $file = $root;
+    foreach (explode('/', $relativePath) as $segment) {
+        $file .= DIRECTORY_SEPARATOR . $segment;
+        if (is_link($file)) {
+            throw new RuntimeException('مسیر خروجی دارای symlink است و برای جلوگیری از حذف ناامن دست‌نخورده باقی ماند.');
+        }
+        if (!file_exists($file)) return;
     }
-    if (!file_exists($file)) return;
     $resolved = realpath($file);
     if (!is_string($resolved) || !cms_multilingual_path_within($resolved, $root) || !is_file($resolved)) {
         throw new RuntimeException('مسیر فایل خروجی خارج از فضای مجاز است.');
