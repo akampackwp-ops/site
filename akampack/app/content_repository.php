@@ -143,6 +143,80 @@ function cms_content_category_sync(PDO $pdo, int $contentItemId, array $category
     }
 }
 
+/** Validate and persist one centrally managed article category. */
+function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mixed $name, mixed $slug, mixed $description): int
+{
+    if ($actorId < 1 || $pdo->inTransaction()
+        || !is_string($name) || !is_string($slug)
+        || ($description !== null && !is_string($description))) {
+        throw new InvalidArgumentException('Category fields or actor are invalid.');
+    }
+    $name = trim($name);
+    $slug = strtolower(trim($slug));
+    $description = $description === null ? '' : trim($description);
+    if ($name === '' || preg_match('//u', $name) !== 1
+        || (function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name)) > 190
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1
+        || strlen($slug) > 190 || strlen($description) > 5000 || preg_match('//u', $description) !== 1
+        || ($categoryId !== null && $categoryId < 1)) {
+        throw new InvalidArgumentException('Category name, slug or description is outside its allowed range.');
+    }
+    $pdo->beginTransaction();
+    try {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+            throw new RuntimeException('Content-management permission was revoked.');
+        }
+        if ($categoryId === null) {
+            $statement = $pdo->prepare(
+                'INSERT INTO content_categories (name, slug, description) VALUES (:name, :slug, :description)'
+            );
+            $statement->execute(['name' => $name, 'slug' => $slug, 'description' => $description === '' ? null : $description]);
+            $categoryId = (int) $pdo->lastInsertId();
+        } else {
+            $exists = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id FOR UPDATE');
+            $exists->execute(['id' => $categoryId]);
+            if (!$exists->fetchColumn()) throw new InvalidArgumentException('Category was not found.');
+            $statement = $pdo->prepare(
+                'UPDATE content_categories SET name = :name, slug = :slug, description = :description WHERE id = :id'
+            );
+            $statement->execute(['name' => $name, 'slug' => $slug, 'description' => $description === '' ? null : $description, 'id' => $categoryId]);
+        }
+        $pdo->commit();
+        return $categoryId;
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
+}
+
+/** Refuse category deletion while articles still reference it. */
+function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): void
+{
+    if ($actorId < 1 || $categoryId < 1 || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('Category deletion request is invalid.');
+    }
+    $pdo->beginTransaction();
+    try {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+            throw new RuntimeException('Content-management permission was revoked.');
+        }
+        $usage = $pdo->prepare('SELECT COUNT(*) FROM content_item_categories WHERE category_id = :id');
+        $usage->execute(['id' => $categoryId]);
+        if ((int) $usage->fetchColumn() > 0) {
+            throw new RuntimeException('دسته‌بندی به مقاله متصل است؛ ابتدا دسته را از مقاله‌ها بردارید.');
+        }
+        $delete = $pdo->prepare('DELETE FROM content_categories WHERE id = :id');
+        $delete->execute(['id' => $categoryId]);
+        if ($delete->rowCount() !== 1) throw new InvalidArgumentException('Category was not found.');
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
+}
+
 /** Return category IDs assigned to one content item. */
 function cms_content_category_ids_for_item(PDO $pdo, int $contentItemId): array
 {
