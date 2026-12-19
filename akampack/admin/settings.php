@@ -323,7 +323,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="panel" id="multilingual">
 <h2>زبان‌های سایت</h2>
 <p class="hint">فارسی زبان اصلی است. زبان‌های مقصد را انتخاب کن؛ پس از تکمیل اطلاعات سئو و انتشار هر محتوا، ترجمه آن‌ها به‌صورت خودکار برای ChatGPT سفارش می‌شود.</p>
-<?php if ($multilingualUpdateRequired): ?><p class="notice warning">نسخه جدید ماژول چندزبانه شامل به‌روزرسانی ساختار ذخیره hash سئو است. ابتدا از بخش <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>">ماژول‌ها</a> ماژول چندزبانه را یک‌بار به‌روزرسانی کن؛ تا آن زمان Worker سفارش ترجمه را در انتظار نگه می‌دارد.</p><?php endif; ?>
+<?php if ($multilingualUpdateRequired): ?><p class="notice warning">نسخه جدید ماژول چندزبانه شامل به‌روزرسانی ساختار ذخیره hash فراداده محتوا است. ابتدا از بخش <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>">ماژول‌ها</a> ماژول چندزبانه را یک‌بار به‌روزرسانی کن؛ تا آن زمان Worker سفارش ترجمه را در انتظار نگه می‌دارد.</p><?php endif; ?>
 <?php if ($multilingualLanguages === []): ?>
 <p class="hint">فهرست زبان‌های مقصد در دسترس نیست. ابتدا ماژول چندزبانه را به‌روزرسانی کن.</p>
 <?php else: ?>
