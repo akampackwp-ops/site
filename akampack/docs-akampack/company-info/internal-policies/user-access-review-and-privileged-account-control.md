@@ -1,25 +1,28 @@
 # User Access Review and Privileged Account Control
 
 ## Purpose and status
-Proposed governance for access to company email, website, hosting, GitHub, finance, sales, production, quality, and shared information systems. It does not claim that any specific identity platform is in use.
+Proposed control for periodic recertification of existing access and governance of privileged accounts. Initial access requests, role assignment, provisioning, and routine offboarding are covered separately in [user-access-provisioning-and-review.md](user-access-provisioning-and-review.md). This document does not claim that a specific identity platform is in use.
 
-## Access lifecycle
-1. A manager requests access for a defined business role and duration.
-2. The system owner approves the minimum permissions needed.
-3. IT or the authorized administrator provisions an individual account; shared accounts are avoided.
-4. Privileged access is limited to named administrators and protected with strong authentication.
-5. Temporary/vendor access has an expiry date and sponsor.
-6. Role changes trigger prompt access adjustment.
-7. Departures trigger timely revocation of sessions, tokens, keys, devices, and physical access.
-8. Review privileged accounts and sensitive permissions on a defined schedule.
-9. Log and investigate unusual access, failed logins, and privilege changes.
-10. Retain approval and review evidence.
+## Periodic access review
+1. Establish a complete, dated export of accounts and permissions for each in-scope system.
+2. Confirm each account has an identifiable owner, active business purpose, appropriate role, and valid employment/vendor relationship.
+3. Review dormant, duplicate, shared, orphaned, temporary, and service accounts separately.
+4. Ask each system owner to approve, reduce, suspend, or revoke access; silence is not approval.
+5. Record reviewer, decision, evidence, completion date, exceptions, and remediation owner.
+6. Reconcile approved changes to the system and verify their completion.
+7. Escalate overdue reviews and unresolved high-risk access.
 
-## Access matrix fields
-Person/role; system; access level; business justification; requestor; approver; provisioned by; start/end date; MFA status; last review; last login where appropriate; revocation date; evidence.
+## Privileged account controls
+- Maintain a named inventory of administrator, root, domain, hosting, finance, repository-owner, and other elevated accounts.
+- Limit privileged access to named individuals with a documented business need.
+- Use separate administrator identities where supported; do not use privileged accounts for routine browsing or email.
+- Require strong authentication/MFA where supported and protect recovery methods.
+- Review emergency/break-glass access after every use and test its recovery procedure under controlled conditions.
+- Log privilege grants, changes, elevation, failed access, and emergency use where the system supports it.
+- Never store passwords, API tokens, private keys, or recovery codes in repository documents or tickets.
 
-## Control requirements
-Use individual identities, least privilege, separate administrator accounts where supported, secure secret storage, and documented emergency access. Never put passwords, API tokens, private keys, or recovery codes in repository documents or tickets.
+## Review evidence
+System; review period; account identifier; person/service owner; role; privilege level; last activity where available; business justification; reviewer; decision; remediation ticket; completion evidence; exception expiry.
 
 ## Open evidence
-Confirm system owners, actual user list, role model, MFA coverage, offboarding SLA, access review cadence, and audit-log availability.
+Confirm system owners, actual account inventory, privileged-account list, MFA coverage, review cadence, exception approval, and audit-log availability. Until approved and evidenced, this remains a proposed framework.
