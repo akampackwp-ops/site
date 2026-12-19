@@ -106,7 +106,7 @@ function cms_seo_import_package(PDO $pdo, array $package): int
         $seen[$id] = true;
         $seo = $item['seo'];
         foreach (['title' => 255, 'description' => 1000, 'keyword' => 255] as $field => $limit) {
-            if (!is_string($seo[$field] ?? null) || strlen($seo[$field]) > $limit
+            if (!is_string($seo[$field] ?? null) || trim($seo[$field]) === '' || strlen($seo[$field]) > $limit
                 || preg_match('//u', $seo[$field]) !== 1) {
                 throw new InvalidArgumentException('یکی از فیلدهای سئو ناقص یا بیش از حد مجاز است.');
             }
