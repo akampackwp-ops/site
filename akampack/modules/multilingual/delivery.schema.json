@@ -50,7 +50,7 @@
           "const": "kaveh-translation-bundle"
         },
         "schema": {
-          "const": 1
+          "const": 2
         },
         "source_locale": {
           "const": "fa-IR"
