@@ -77,6 +77,12 @@ $assert(!content_studio_social_safe_ip('2001:db8::1')&&!content_studio_social_sa
 $assert(content_studio_social_safe_ip('1.1.1.1')&&content_studio_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
 $throws(static fn()=>content_studio_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
 $throws(static fn()=>content_studio_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
+$throws(static fn()=>content_studio_social_resolve_url('http://1.1.1.1/api'),'social HTTP URL resolver rejects plaintext HTTP');
+$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1:444/api'),'social HTTP URL resolver rejects nonstandard ports');
+$throws(static fn()=>content_studio_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
+$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
+$assert(content_studio_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
+$assert(content_studio_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
