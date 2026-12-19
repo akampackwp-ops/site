@@ -19,52 +19,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 $actor = cms_require_permission('settings.manage');
 $notice = '';
 $error = '';
-$syncSummary = ['checked' => 0, 'deliveries' => 0, 'statuses' => 0, 'errors' => []];
 $repositorySettings = cms_github_repository_settings();
-
-$runSync = static function () use (&$syncSummary): void {
-    cms_order_chatgpt_storage_bootstrap();
-    $orders = cms_order_chatgpt_local_orders();
-    $modules = [];
-    foreach ($orders as $order) {
-        $module = (string) ($order['module'] ?? '');
-        if ($module !== '') $modules[$module] = true;
-    }
-    $moduleRoot = dirname(__DIR__) . '/modules';
-    foreach (glob($moduleRoot . '/*/order-chatgpt.php') ?: [] as $adapterPath) {
-        $moduleDirectory = dirname($adapterPath);
-        $module = basename($moduleDirectory);
-        if (!is_link($moduleDirectory) && !is_link($adapterPath) && cms_order_chatgpt_module_valid($module)) $modules[$module] = true;
-    }
-    foreach (array_keys($modules) as $module) {
-        if (!cms_order_chatgpt_module_valid($module)) continue;
-        try {
-            $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
-            $adapter = $moduleDirectory . '/order-chatgpt.php';
-            if (is_link($moduleDirectory) || is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
-                throw new RuntimeException('مسیر adapter ماژول معتبر نیست.');
-            }
-            if (is_file($adapter)) {
-                require_once $adapter;
-            }
-            $handler = 'cms_order_chatgpt_import_' . $module;
-            if (function_exists($handler)) {
-                $synced = $handler();
-                $syncSummary['deliveries'] += count($synced['imported'] ?? []);
-                $syncSummary['statuses'] += count($synced['statuses'] ?? []);
-            } else {
-                $synced = cms_order_chatgpt_sync_module($module);
-                $syncSummary['deliveries'] += count($synced['deliveries'] ?? []);
-                $syncSummary['statuses'] += count($synced['statuses'] ?? []);
-            }
-            $syncSummary['checked']++;
-        } catch (Throwable $moduleError) {
-            $syncSummary['errors'][$module] = get_class($moduleError);
-            error_log('Central GitHub order sync failed for ' . $module . ': ' . get_class($moduleError));
-        }
-    }
-};
-
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('github_admin_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -88,9 +43,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_github_connection_disconnect();
             $notice = 'توکن مرکزی GitHub حذف شد. تنظیم مخزن برای اتصال بعدی باقی می‌ماند.';
             cms_security_audit_log('github_connection_removed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } elseif ($action === 'refresh_orders') {
-            $runSync();
-            $notice = 'بررسی سفارش‌ها انجام شد؛ ' . $syncSummary['deliveries'] . ' تحویل جدید و ' . $syncSummary['statuses'] . ' تغییر وضعیت دریافت شد.' . (count($syncSummary['errors']) > 0 ? ' همگام‌سازی ' . count($syncSummary['errors']) . ' ماژول با خطا مواجه شد؛ سایر ماژول‌ها مستقل بررسی شدند.' : '');
         } else {
             throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
         }
