@@ -199,6 +199,16 @@ try {
         throw new RuntimeException('Publication journal must round-trip without changing its recovery identity.');
     }
     unlink($journalPath);
+    $oversizedJournalPath = $tempRoot . DIRECTORY_SEPARATOR . 'oversized-publish-journal.json';
+    $oversizedJournalRejected = false;
+    try {
+        cms_multilingual_write_publish_journal($oversizedJournalPath, ['padding' => str_repeat('x', 17000)]);
+    } catch (LengthException) {
+        $oversizedJournalRejected = true;
+    }
+    if (!$oversizedJournalRejected || file_exists($oversizedJournalPath)) {
+        throw new RuntimeException('Oversized publication journals must be rejected before creating a file.');
+    }
     $file = cms_multilingual_write_html($directory, 'sample-123456789abc.html', '<article>Translated body</article>');
     $sitemap = cms_multilingual_write_html($directory, 'sitemap.xml', '<?xml version="1.0"?><urlset/>');
     $localeMap = cms_multilingual_write_html($directory, 'locale-map.html', '{"de":"de-DE"}');
