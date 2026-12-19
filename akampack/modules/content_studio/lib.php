@@ -683,7 +683,7 @@ function content_studio_queue_control_lock() {
         if(PHP_OS_FAMILY!=='Windows'){
             if(!@chmod($path,0600))throw new RuntimeException('تنظیم مجوز خصوصی قفل صف انتشار ناموفق بود.');
             clearstatcache(true,$path);$mode=@fstat($handle);$verifiedPath=@lstat($path);
-            if(!is_array($mode)||!is_array($verifiedPath)||($mode['dev']??null)!==($opened['dev']??null)||($mode['ino']??null)!==($opened['ino']??null)||($verifiedPath['dev']??null)!==($opened['dev']??null)||($verifiedPath['ino']??null)!==($opened['ino']??null)||(($mode['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل صف انتشار قابل تأیید نیست.')
+            if(!is_array($mode)||!is_array($verifiedPath)||($mode['dev']??null)!==($opened['dev']??null)||($mode['ino']??null)!==($opened['ino']??null)||($verifiedPath['dev']??null)!==($opened['dev']??null)||($verifiedPath['ino']??null)!==($opened['ino']??null)||(($mode['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل صف انتشار قابل تأیید نیست.');
         }
         if(!flock($handle,LOCK_EX|LOCK_NB))throw new RuntimeException('Worker در حال پردازش صف است؛ چند لحظه بعد دوباره تلاش کنید.');
         return $handle;
