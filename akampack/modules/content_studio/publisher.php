@@ -140,7 +140,7 @@ function content_studio_social_send_instagram(string $apiKey,string $accountId,s
         $mediaId=is_array($media)?trim((string)($media['id']??'')):'';
         if($mediaId==='')throw new RuntimeException('Chirpie شناسه رسانه را برنگرداند.');
         $mediaPayload=trim($altText)!==''?['media'=>[['id'=>$mediaId,'alt'=>function_exists('mb_substr')?mb_substr($altText,0,1000,'UTF-8'):substr($altText,0,1000)]]]:['media_ids'=>[$mediaId]];
-        $posted=content_studio_social_api_json('https://chirpie.ai/api/v1/posts',['Authorization: Bearer '.$apiKey,'Accept: application/json'],['account_id'=>$accountId,'text'=>$caption]+$mediaPayload+['draft'=>false],'cs-post-'.$idempotencyKey);
+        $posted=content_studio_social_api_json('https://chirpie.ai/api/v1/posts',['Authorization: Bearer '.$apiKey,'Accept: application/json'],['account_id'=>$accountId,'text'=>$caption]+$mediaPayload+['draft'=>false],$idempotencyKey!==''?'cs-post-'.$idempotencyKey:'');
         $postData=$posted['data']['data']??$posted['data']??$posted;
         $url=content_studio_social_find_instagram_url(is_array($postData)?$postData:[]);
         if($url===''){$shortcode=is_array($postData)?(string)($postData['shortcode']??$postData['short_code']??''):'';if(preg_match('/\A[A-Za-z0-9_-]{5,30}\z/D',$shortcode))$url='https://www.instagram.com/p/'.rawurlencode($shortcode).'/';}
