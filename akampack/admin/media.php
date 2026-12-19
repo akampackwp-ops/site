@@ -264,7 +264,7 @@ foreach (['imported' => 'importedCount', 'duplicates' => 'duplicateCount', 'impo
         http_response_code(400);
         exit('تعداد فایل‌های اسکن‌شده معتبر نیست.');
     }
-    $target = (int) $_GET[$key];
+    $$target = (int) $_GET[$key];
 }
 if (isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['import_failed']) || isset($_GET['more'])) {
     if (isset($_GET['more']) && !in_array($_GET['more'], ['0', '1'], true)) {
