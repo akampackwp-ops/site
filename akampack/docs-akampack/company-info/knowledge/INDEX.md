@@ -7,16 +7,12 @@
 - [پرونده محصولات](./products/README.md)
 - [ممیزی محتوای سایت و زبان‌ها](./site-content-audit/README.md)
 
-**تعداد پرونده‌های موضوعی فهرست‌شده: 278**
+**تعداد پرونده‌های موضوعی فهرست‌شده: 275**
 
 ## محتوا، برند و وب‌سایت
 
 - [blog and exhibitions](./blog-and-exhibitions.md)
 - [brand identity and messaging](./brand-identity-and-messaging.md)
-- [content review capacity industries customers exports 2026 11 22](./content-review-capacity-industries-customers-exports-2026-11-22.md)
-- [content review company products 2026 11 22](./content-review-company-products-2026-11-22.md)
-- [content review sustainability certificates copy management 2026 11 22](./content-review-sustainability-certificates-copy-management-2026-11-22.md)
-- [customer master data and account governance](./customer-master-data-and-account-governance.md)
 - [first article inspection and approval](./first-article-inspection-and-approval.md)
 - [food contact and regulatory claims approval](./food-contact-and-regulatory-claims-approval.md)
 - [marketing claim review checklist](./marketing-claim-review-checklist.md)
@@ -78,7 +74,6 @@
 - [product performance claim evidence dossier](./product-performance-claim-evidence-dossier.md)
 - [product recall and field action playbook](./product-recall-and-field-action-playbook.md)
 - [product regulatory and customer compliance matrix](./product-regulatory-and-customer-compliance-matrix.md)
-- [production sample retention and reference library](./production-sample-retention-and-reference-library.md)
 - [product selection guide](./product-selection-guide.md)
 - [product shelf life and storage validation](./product-shelf-life-and-storage-validation.md)
 - [product specification change control template](./product-specification-change-control-template.md)
@@ -107,7 +102,6 @@
 - [production order traveler and routing control](./production-order-traveler-and-routing-control.md)
 - [production plan variance and recovery action register](./production-plan-variance-and-recovery-action-register.md)
 - [production recipe and machine setting capture](./production-recipe-and-machine-setting-capture.md)
-- [production sample retention and reference library](./production-sample-retention-and-reference-library.md)
 - [production schedule adherence and attainment analysis](./production-schedule-adherence-and-attainment-analysis.md)
 - [production schedule freeze and change control](./production-schedule-freeze-and-change-control.md)
 - [production scrap segregation and material reconciliation](./production-scrap-segregation-and-material-reconciliation.md)
@@ -191,7 +185,6 @@
 - [customer data retention and record disposal schedule](./customer-data-retention-and-record-disposal-schedule.md)
 - [customer demand forecast and confidence register](./customer-demand-forecast-and-confidence-register.md)
 - [customer journey and after sales](./customer-journey-and-after-sales.md)
-- [customer master data and account governance](./customer-master-data-and-account-governance.md)
 - [customer onboarding and first order readiness playbook](./customer-onboarding-and-first-order-readiness-playbook.md)
 - [customer order amendment and cancellation control](./customer-order-amendment-and-cancellation-control.md)
 - [customer retention and churn risk plan](./customer-retention-and-churn-risk-plan.md)
