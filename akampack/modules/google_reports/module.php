@@ -6,7 +6,7 @@ require_once __DIR__ . '/lib.php';
 return [
     'lifecycle' => [
         'install' => static function (array $context): void {
-            google_reports_storage_bootstrap();
+            // User-scoped storage is initialized on the authenticated module screen or worker.
         },
         'activate' => static function (array $context): void {
             google_reports_storage_bootstrap();
