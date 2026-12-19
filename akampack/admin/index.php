@@ -26,6 +26,7 @@ $navigation = [
     ['label' => 'منو', 'icon' => 'list', 'permission' => 'menus.manage'],
     ['label' => 'فوتر', 'icon' => 'panel-bottom', 'permission' => 'menus.manage', 'target' => 'footer'],
     ['label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage'],
+    ['label' => 'گیت‌هاب', 'icon' => 'github', 'permission' => 'settings.manage', 'target' => 'github'],
     ['label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage'],
     ['label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'target' => 'modules'],
 ];
@@ -67,6 +68,8 @@ $visibleNavigation = array_values(array_filter(
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/translations.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif (($item['target'] ?? '') === 'modules'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<?php elseif (($item['target'] ?? '') === 'github'): ?>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/github.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'settings.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'roles.manage'): ?>
