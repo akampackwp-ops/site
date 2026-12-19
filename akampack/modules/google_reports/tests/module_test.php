@@ -15,6 +15,8 @@ try {
     google_reports_set_owner(101);
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
+    $assert(google_reports_remote_order_directory()==='.kaveh/orders/google_reports/users/101','remote orders are partitioned by CMS user');
+    $assert(google_reports_remote_delivery_directory()==='.kaveh/deliveries/google_reports/users/101','remote deliveries are partitioned by CMS user');
     $sample=['schema'=>1,'value'=>'گزارش آزمایشی','rows'=>[1,2]];
     $path=$firstRoot.'/snapshots/test.json';
     google_reports_json_write($path,$sample);
