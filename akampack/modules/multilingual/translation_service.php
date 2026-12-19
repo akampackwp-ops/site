@@ -1988,7 +1988,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     if (is_link($output) || (file_exists($output) && !is_file($output))) {
         throw new RuntimeException('فایل خروجی مقصد معتبر نیست.');
     }
-    $stageName = 'index-stage-' . bin2hex(random_bytes(8));
+    $stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';
     $stagePath = cms_multilingual_write_html($outputDir, $stageName, $document);
     $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
     $journalDirectory = cms_multilingual_publish_journal_directory();
@@ -2047,7 +2047,6 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         throw new RuntimeException('انتشار ترجمه به اتصال بدون تراکنش نیاز دارد.');
     }
     $transactionStarted = false;
-    $journalCreated = true;
     $swapped = false;
     try {
         $pdo->beginTransaction();
@@ -2156,20 +2155,38 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         } catch (Throwable $stateException) {
             error_log('Multilingual publish recovery could not determine database commit state: ' . $stateException->getMessage());
         }
-        $backupRestored = false;
-        if ($swapped && $databaseStateKnown && !$databaseCommitted) {
-        if ($swapped) {
-            if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
-                $backupRestored = @copy($backupPath, $output);
-                if (!$backupRestored) $backupRestored = @rename($backupPath, $output);
-                if (!$backupRestored) {
-                    error_log('Critical: previous multilingual output could not be restored from ' . $backupPath);
+
+        $rollbackSafe = $databaseStateKnown && !$databaseCommitted;
+        if ($rollbackSafe && $swapped) {
+            if ($journal['had_old']) {
+                $backupHash = is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)
+                    ? hash_file('sha256', $backupPath)
+                    : false;
+                $oldHtml = is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)
+                    ? file_get_contents($backupPath)
+                    : false;
+                if (!is_string($backupHash) || !hash_equals($journal['old_hash'], $backupHash)
+                    || !is_string($oldHtml)) {
+                    $rollbackSafe = false;
+                } else {
+                    try {
+                        cms_multilingual_write_html($outputDir, 'index.html', $oldHtml);
+                    } catch (Throwable $restoreException) {
+                        $rollbackSafe = false;
+                        error_log('Critical: previous multilingual output could not be restored: ' . $restoreException->getMessage());
+                    }
                 }
             } elseif (is_file($output) && !is_link($output)) {
-                @unlink($output);
+                $currentHash = hash_file('sha256', $output);
+                if (is_string($currentHash) && hash_equals($journal['new_hash'], $currentHash)) {
+                    $rollbackSafe = @unlink($output);
+                } else {
+                    $rollbackSafe = false;
+                }
             }
         }
-        if ($databaseStateKnown && !$databaseCommitted && (!$swapped || $backupRestored || !$journal['had_old'])) {
+
+        if ($rollbackSafe) {
             if (is_file($stagePath) && !is_link($stagePath)) @unlink($stagePath);
             if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) @unlink($backupPath);
             if (is_file($journalPath) && !is_link($journalPath)) @unlink($journalPath);
