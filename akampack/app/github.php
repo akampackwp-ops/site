@@ -157,7 +157,7 @@ function cms_github_config_read(): array
         throw new RuntimeException('فایل اتصال GitHub معتبر نیست.');
     }
     if (!is_file($path)) {
-        return ['schema' => 1, 'token' => [], 'account' => '', 'updated_at' => null];
+        return ['schema' => 1, 'token' => [], 'account' => '', 'updated_at' => null, 'repository' => '', 'branch' => 'main'];
     }
     $size = @filesize($path);
     if (!is_int($size) || $size < 2 || $size > 16384 || !is_readable($path)) {
@@ -168,7 +168,7 @@ function cms_github_config_read(): array
     if (!is_array($config) || array_is_list($config) || (int) ($config['schema'] ?? 0) !== 1) {
         throw new RuntimeException('ساختار تنظیمات GitHub معتبر نیست.');
     }
-    return $config + ['token' => [], 'account' => '', 'updated_at' => null];
+    return $config + ['token' => [], 'account' => '', 'updated_at' => null, 'repository' => '', 'branch' => 'main'];
 }
 
 function cms_github_config_write(array $config): void
@@ -394,6 +394,59 @@ function cms_github_import_legacy_token(string $token): bool
     return true;
 }
 
+function cms_github_repository_settings(): array
+{
+    $config = cms_github_config_read();
+    return [
+        'repository' => is_string($config['repository'] ?? null) ? trim($config['repository']) : '',
+        'branch' => is_string($config['branch'] ?? null) && trim($config['branch']) !== '' ? trim($config['branch']) : 'main',
+    ];
+}
+
+function cms_github_repository_settings_save(string $repository, string $branch, bool $verify = true): array
+{
+    $repository = trim($repository);
+    $branch = trim($branch);
+    if (preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $repository) !== 1
+        || array_intersect(explode('/', $repository), ['.', '..'])
+        || $branch === '' || strlen($branch) > 120
+        || preg_match('/[\\x00-\\x20~^:?*\\\\\\\\]/', $branch)) {
+        throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
+    }
+    $token = cms_github_token();
+    if ($token === '') {
+        throw new RuntimeException('ابتدا اتصال GitHub را برقرار کنید.');
+    }
+    if ($verify) {
+        $parts = explode('/', $repository, 2);
+        $repoData = cms_github_http_request('GET', 'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]), $token, [], 262144);
+        if (!is_array($repoData) || ($repoData['full_name'] ?? '') !== $repository) {
+            throw new RuntimeException('مخزن انتخاب‌شده در GitHub قابل تأیید نیست.');
+        }
+        if (isset($repoData['permissions']['push']) && $repoData['permissions']['push'] !== true) {
+            throw new RuntimeException('اتصال GitHub برای نوشتن سفارش‌ها در این مخزن مجوز ندارد.');
+        }
+        if (($repoData['archived'] ?? false) === true) {
+            throw new RuntimeException('مخزن آرشیوشده قابل استفاده برای سفارش‌ها نیست.');
+        }
+    }
+    $config = cms_github_config_read();
+    $config['repository'] = $repository;
+    $config['branch'] = $branch;
+    $config['repository_updated_at'] = gmdate(DATE_ATOM);
+    cms_github_config_write($config);
+    return ['repository' => $repository, 'branch' => $branch];
+}
+
+function cms_github_workspace_request(string $method, string $path, array $payload = []): array
+{
+    $settings = cms_github_repository_settings();
+    if ($settings['repository'] === '') {
+        throw new RuntimeException('مخزن مرکزی GitHub را در صفحه گیت‌هاب انتخاب کنید.');
+    }
+    return cms_github_api_request($settings['repository'], $settings['branch'], $method, $path, $payload);
+}
+
 function cms_github_api_request(string $repository, string $branch, string $method, string $path, array $payload = []): array
 {
     $repository = trim($repository);
@@ -406,7 +459,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
     if (!in_array($method, ['GET', 'PUT'], true)
-        || preg_match('#\\A\\.kaveh/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*\\z#D', $path) !== 1) {
+        || preg_match('#\\A(?:\\.kaveh/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|akampack/order-chatgpt/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*)\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
     }
     foreach (explode('/', $path) as $segment) {
