@@ -31,7 +31,7 @@ function cms_order_chatgpt_storage_bootstrap(): void
         throw new RuntimeException('مسیر فضای خصوصی سفارش‌ها معتبر نیست.');
     }
     $root = cms_order_chatgpt_private_root();
-    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/logs'] as $directory) {
+    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs'] as $directory) {
         if (is_link($directory)) {
             throw new RuntimeException('مسیر ذخیره سفارش‌ها امن نیست.');
         }
@@ -275,6 +275,104 @@ function cms_order_chatgpt_local_delivery(string $module, string $orderId): arra
     return cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('deliveries', $module, $orderId));
 }
 
+function cms_order_chatgpt_save_artifacts(string $module, string $orderId, array $delivery): array
+{
+    $artifacts = $delivery['artifacts'] ?? [];
+    if (!is_array($artifacts) || !array_is_list($artifacts) || count($artifacts) > 4) {
+        throw new RuntimeException('فهرست فایل‌های پیوست تحویل معتبر نیست.');
+    }
+    $prepared = [];
+    $totalBytes = 0;
+    $allowed = [
+        'image/png' => 'png',
+        'image/jpeg' => 'jpg',
+        'image/webp' => 'webp',
+    ];
+    foreach ($artifacts as $artifact) {
+        if (!is_array($artifact)) throw new RuntimeException('ساختار فایل پیوست معتبر نیست.');
+        $name = $artifact['name'] ?? null;
+        $mime = $artifact['mime_type'] ?? null;
+        $encoded = $artifact['content_base64'] ?? null;
+        if (!is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)\\z/iD', $name) !== 1
+            || !is_string($mime) || !isset($allowed[$mime])
+            || !is_string($encoded) || strlen($encoded) > 5600000) {
+            throw new RuntimeException('نام، نوع یا محتوای فایل پیوست مجاز نیست.');
+        }
+        $bytes = base64_decode($encoded, true);
+        if (!is_string($bytes) || $bytes === '' || strlen($bytes) > 4194304) {
+            throw new RuntimeException('حجم یا کدگذاری فایل پیوست معتبر نیست.');
+        }
+        $totalBytes += strlen($bytes);
+        if ($totalBytes > 10485760) throw new RuntimeException('حجم مجموع فایل‌های پیوست بیش از حد مجاز است.');
+        $image = @getimagesizefromstring($bytes);
+        if (!is_array($image) || ($image['mime'] ?? '') !== $mime) {
+            throw new RuntimeException('محتوای فایل با نوع تصویر اعلام‌شده مطابقت ندارد.');
+        }
+        $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
+        if (($allowed[$mime] ?? '') !== $extension && !($mime === 'image/jpeg' && $extension === 'jpeg')) {
+            throw new RuntimeException('پسوند فایل با نوع تصویر مطابقت ندارد.');
+        }
+        $prepared[] = ['name' => $name, 'mime_type' => $mime, 'bytes' => $bytes];
+    }
+
+    $directory = cms_order_chatgpt_private_root() . '/artifacts/' . $module . '/' . $orderId;
+    if (is_link($directory)) throw new RuntimeException('مسیر ذخیره فایل‌های پیوست امن نیست.');
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('ساخت پوشه فایل‌های پیوست ممکن نشد.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($directory, 0700);
+    $saved = [];
+    foreach ($prepared as $artifact) {
+        $path = $directory . DIRECTORY_SEPARATOR . $artifact['name'];
+        if (is_link($path) || (file_exists($path) && !is_file($path))) {
+            throw new RuntimeException('مسیر فایل پیوست معتبر نیست.');
+        }
+        $temporary = $path . '.tmp.' . bin2hex(random_bytes(10));
+        $handle = @fopen($temporary, 'x+b');
+        if (!is_resource($handle)) throw new RuntimeException('فایل موقت پیوست ساخته نشد.');
+        try {
+            if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+                throw new RuntimeException('مجوز فایل موقت پیوست تنظیم نشد.');
+            }
+            $length = strlen($artifact['bytes']);
+            $offset = 0;
+            while ($offset < $length) {
+                $written = fwrite($handle, substr($artifact['bytes'], $offset));
+                if (!is_int($written) || $written < 1) throw new RuntimeException('ذخیره فایل پیوست کامل نشد.');
+                $offset += $written;
+            }
+            if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
+                throw new RuntimeException('همگام‌سازی فایل پیوست ناموفق بود.');
+            }
+        } catch (Throwable $exception) {
+            fclose($handle);
+            @unlink($temporary);
+            throw $exception;
+        }
+        fclose($handle);
+        if (!@rename($temporary, $path)) {
+            @unlink($temporary);
+            throw new RuntimeException('ثبت نهایی فایل پیوست ناموفق بود.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+        $saved[] = [
+            'name' => $artifact['name'],
+            'mime_type' => $artifact['mime_type'],
+            'size' => $length,
+        ];
+    }
+    return $saved;
+}
+
+function cms_order_chatgpt_artifact_path(string $module, string $orderId, string $name): string
+{
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)
+        || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)\\z/iD', $name) !== 1) {
+        throw new InvalidArgumentException('مسیر فایل خروجی معتبر نیست.');
+    }
+    return cms_order_chatgpt_private_root() . '/artifacts/' . $module . '/' . $orderId . '/' . $name;
+}
+
 function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
@@ -324,12 +422,14 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
+                    $artifactMetadata = cms_order_chatgpt_save_artifacts($module, $id, $remote);
                     $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
                     cms_order_chatgpt_json_write($deliveryPath, $remote);
                     cms_order_chatgpt_update_local_order($module, $id, [
                         'status' => 'delivery_received',
                         'delivery_received_at' => (string) ($remote['created_at'] ?? gmdate(DATE_ATOM)),
                         'remote_delivery_path' => $directory . '/' . $name,
+                        'artifacts' => $artifactMetadata,
                     ]);
                     $result['deliveries'][] = $id;
                 }
