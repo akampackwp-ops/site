@@ -231,6 +231,15 @@ function cms_order_chatgpt_openai_execute(string $module, string $orderId): arra
         'model' => $model, 'input' => $prompt, 'max_output_tokens' => 24000,
         'text' => ['format' => ['type' => 'json_object']],
     ]);
+    try {
+        cms_openai_usage_log([
+            'module' => $module, 'order_id' => $orderId, 'model' => $model,
+            'input_tokens' => $inputTokens, 'output_tokens' => $outputTokens,
+            'estimated_usd' => round($estimated, 8), 'response_id' => (string)($response['id'] ?? ''),
+        ]);
+    } catch (Throwable $usageError) {
+        error_log('OpenAI usage record could not be saved: ' . get_class($usageError));
+    }
     $decoded = json_decode(cms_openai_response_text($response), true, 96);
     if (!is_array($decoded) || array_is_list($decoded)) throw new RuntimeException('خروجی OpenAI یک شیء JSON معتبر نیست.');
     cms_order_chatgpt_openai_validate_delivery($module, $orderId, $package, $decoded);
@@ -245,11 +254,6 @@ function cms_order_chatgpt_openai_execute(string $module, string $orderId): arra
     $estimated = (($inputTokens * $rates[$model][0]) + ($outputTokens * $rates[$model][1])) / 1000000;
     $deliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $orderId . '.json';
     cms_order_chatgpt_github_write($deliveryPath, $decoded, 'Deliver OpenAI order ' . $module . ' ' . $orderId);
-    cms_openai_usage_log([
-        'module' => $module, 'order_id' => $orderId, 'model' => $model,
-        'input_tokens' => $inputTokens, 'output_tokens' => $outputTokens,
-        'estimated_usd' => round($estimated, 8), 'response_id' => (string)($response['id'] ?? ''),
-    ]);
     cms_order_chatgpt_update_local_order($module, $orderId, [
         'status' => 'delivery_received', 'openai_model' => $model,
         'openai_input_tokens' => $inputTokens, 'openai_output_tokens' => $outputTokens,
