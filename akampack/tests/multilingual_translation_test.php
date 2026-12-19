@@ -156,6 +156,16 @@ if (!mkdir($tempRoot, 0700)) {
 $file = '';
 try {
     $directory = cms_multilingual_ensure_directory($tempRoot, ['translations', 'en', 'article']);
+    $backupSource = $tempRoot . DIRECTORY_SEPARATOR . 'previous-output.html';
+    $backupTarget = $tempRoot . DIRECTORY_SEPARATOR . 'previous-output.backup';
+    file_put_contents($backupSource, '<article>previous</article>');
+    cms_multilingual_copy_publish_backup($backupSource, $backupTarget);
+    if (file_get_contents($backupTarget) !== '<article>previous</article>'
+        || hash_file('sha256', $backupSource) !== hash_file('sha256', $backupTarget)) {
+        throw new RuntimeException('Publication backup must be fully copied and hash-identical before swap.');
+    }
+    unlink($backupSource);
+    unlink($backupTarget);
     $journalPath = $tempRoot . DIRECTORY_SEPARATOR . 'publish-journal.json';
     $journalSample = [
         'version' => 1,
@@ -294,6 +304,9 @@ $backupHashOffset = is_string($serviceSource) && $publishFunctionOffset !== fals
     : false;
 $journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
 if ($publishUnlockedOffset === false || $journalSetupOffset === false || $backupHashOffset === false
+if (!str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')) {
+    throw new RuntimeException('Publication backup must be flushed before the journal is used.');
+}
     || $journalLockOffset === false || $journalLockOffset > $publishUnlockedOffset
     || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
     || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale)')
