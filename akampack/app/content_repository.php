@@ -313,10 +313,12 @@ function cms_content_repository_list(
     int $limit = 30,
     int $offset = 0,
     string $search = '',
-    string $status = 'all'
+    string $status = 'all',
+    int $categoryId = 0
 ): array {
     if (!cms_content_json_type_is_valid($type) || $limit < 1 || $limit > 100
-        || $offset < 0 || $offset > 1000000
+        || $offset < 0 || $offset > 1000000 || $categoryId < 0
+        || ($categoryId > 0 && $type !== 'article')
         || !in_array($status, ['all', 'draft', 'published', 'archived'], true)
         || preg_match('//u', $search) !== 1
         || (function_exists('mb_strlen') ? mb_strlen($search, 'UTF-8') : strlen($search)) > 120) {
@@ -336,9 +338,15 @@ function cms_content_repository_list(
             ? ' AND INSTR(title, :title_search) > 0'
             : ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
     }
+    if ($categoryId > 0) {
+        $sql .= ' AND EXISTS (SELECT 1 FROM content_item_categories category_link WHERE category_link.content_item_id = content_items.id AND category_link.category_id = :category_id)';
+    }
     $sql .= $status === 'published'
         ? ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
         : ' ORDER BY updated_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset';
+    if ($categoryId > 0) {
+        $sql .= ' AND EXISTS (SELECT 1 FROM content_item_categories category_link WHERE category_link.content_item_id = content_items.id AND category_link.category_id = :category_id)';
+    }
     $statement = $pdo->prepare($sql);
     $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
     if ($status !== 'all') {
@@ -350,6 +358,7 @@ function cms_content_repository_list(
             $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
         }
     }
+    if ($categoryId > 0) $statement->bindValue(':category_id', $categoryId, PDO::PARAM_INT);
     $statement->bindValue(':row_limit', $limit, PDO::PARAM_INT);
     $statement->bindValue(':row_offset', $offset, PDO::PARAM_INT);
     $statement->execute();
@@ -361,9 +370,11 @@ function cms_content_repository_count(
     PDO $pdo,
     string $type,
     string $search = '',
-    string $status = 'all'
+    string $status = 'all',
+    int $categoryId = 0
 ): int {
-    if (!cms_content_json_type_is_valid($type)
+    if (!cms_content_json_type_is_valid($type) || $categoryId < 0
+        || ($categoryId > 0 && $type !== 'article')
         || !in_array($status, ['all', 'draft', 'published', 'archived'], true)
         || !is_string($search)
         || preg_match('//u', $search) !== 1
