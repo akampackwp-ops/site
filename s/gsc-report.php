@@ -43,7 +43,7 @@ foreach($siteEntries as $entry){
 }
 $site='';
 if($type==='domain'){
- $candidate='sc-domain:'.preg_replace('#^https?://#i','',rtrim($property,'/'));
+ $candidate=str_starts_with($property,'sc-domain:')?$property:'sc-domain:'.preg_replace('#^https?://#i','',rtrim($property,'/'));
  if(isset($usable[$candidate]))$site=$candidate;
 }else{
  if(isset($usable[$property]))$site=$property;
