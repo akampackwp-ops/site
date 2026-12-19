@@ -406,21 +406,21 @@ function google_reports_history(): array {
     usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
 }
 function google_reports_snapshot_archive(int $limit=5): array {
+    // The raw snapshot archive has a strict five-file retention limit.
+    // Analysis requests and delivered analysis history are stored separately.
     $limit=max(1,min(5,$limit));
     $files=[];
     foreach(glob(google_reports_root().'/snapshots/*.json')?:[] as $path){
         if(is_link($path)||!is_file($path))continue;
         $files[]=$path;
     }
-    usort($files,static fn(string $a,string $b):int=>(filemtime($b)?:0)<=>(filemtime($a)?:0));
+    usort($files,static function(string $a,string $b):int {
+        $timeA=(int)(filemtime($a)?:0);
+        $timeB=(int)(filemtime($b)?:0);
+        return $timeB<=>$timeA ?: strcmp(basename($b),basename($a));
+    });
     $keep=[];
     foreach(array_slice($files,0,$limit) as $path)$keep[basename($path,'.json')]=true;
-    // Keep hidden source snapshots while an analysis order still depends on them.
-    foreach(google_reports_requests() as $request){
-        if(!empty($request['imported'])||in_array((string)($request['order_status']??''),['completed','cancelled'],true))continue;
-        $id=(string)($request['snapshot_id']??'');
-        if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$id)===1)$keep[$id]=true;
-    }
     $archive=[];
     foreach($files as $path){
         $id=basename($path,'.json');
@@ -431,7 +431,8 @@ function google_reports_snapshot_archive(int $limit=5): array {
             }catch(Throwable $e){}
             continue;
         }
-        @unlink($path);
+        // Do not silently leave old JSON files behind when pruning fails.
+        if(!@unlink($path)&&is_file($path))throw new RuntimeException('حذف گزارش خام قدیمی از آرشیو ممکن نشد: '.$id);
     }
     usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     return array_slice($archive,0,$limit);
