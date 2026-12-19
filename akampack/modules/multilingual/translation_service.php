@@ -3055,6 +3055,8 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
            ON e.source_content_id = c.public_id AND e.locale = :entry_locale
          WHERE c.status = 'published'
            AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+                OR e.source_seo_hash IS NULL
+                OR e.source_seo_hash <> SHA2(CONCAT(COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256)
                 OR e.status <> 'published' OR e.equivalence_verified <> 1)
            AND NOT EXISTS (
                SELECT 1 FROM mod_multilingual_translation_jobs j
@@ -3221,7 +3223,8 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
              INNER JOIN content_items c ON c.public_id = e.source_content_id
              SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
              WHERE c.public_id IN ($in) AND e.status = 'published'
-               AND (c.status <> 'published' OR e.source_hash <> c.source_hash)"
+               AND (c.status <> 'published' OR e.source_hash <> c.source_hash
+                    OR COALESCE(e.source_seo_hash, '') <> SHA2(CONCAT(COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
         );
         $markStale->execute($params);
         $affected += $markStale->rowCount();
