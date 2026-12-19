@@ -33,7 +33,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $qty=filter_var($_POST['quantity']??null,FILTER_VALIDATE_INT);$kind=$_POST['content_type']??'both';$notes=$_POST['notes']??'';$languages=$_POST['translation_targets']??'';
    if(!is_int($qty)||!is_string($kind)||!is_string($notes)||!is_string($languages))throw new InvalidArgumentException('اطلاعات سفارش معتبر نیست.');
    $targets=array_values(array_filter(array_map('trim',explode(',',$languages)),static fn(string $v):bool=>$v!==''));
-   $o=content_studio_create_order($qty,$kind,$notes,$targets);$notice='سفارش در GitHub ثبت شد: '.$o['order_id'];
+   $o=content_studio_create_order($qty,$kind,$notes,$targets);$notice='سفارش در صف مرکزی ChatGPT ثبت شد: '.$o['order_id'];
   }elseif($action==='sync'){
    $result=content_studio_sync();$notice='همگام‌سازی انجام شد؛ '.count($result['orders']).' سفارش بررسی و '.count($result['imported']).' بسته جدید دریافت شد.';
   }elseif($action==='delete_article'){
