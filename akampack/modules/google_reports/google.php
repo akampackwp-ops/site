@@ -275,7 +275,7 @@ function google_reports_public_host_resolve(string $host,int $port): array {
         $ip=(string)($record['ip']??$record['ipv6']??'');
         if($ip==='')continue;
         $packed=@inet_pton($ip);
-        if($packed===false||(strlen($packed)===16&&substr($packed,0,12)===str_repeat("\\0",10)."\\xff\\xff")) {
+        if($packed===false||(strlen($packed)===16&&substr($packed,0,12)===str_repeat("\0",10)."\xff\xff")) {
             throw new RuntimeException('نشانی IP صفحه معتبر نیست.');
         }
         $flags=(strlen($packed)===16?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
