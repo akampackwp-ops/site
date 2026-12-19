@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__) . '/modules/google_reports/order-chatgpt.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
@@ -30,13 +31,17 @@ $runSync = static function () use (&$syncSummary): void {
         if ($module !== '') $modules[$module] = true;
     }
     foreach (array_keys($modules) as $module) {
-        $synced = cms_order_chatgpt_sync_module($module);
-        $syncSummary['checked']++;
-        $syncSummary['deliveries'] += count($synced['deliveries']);
-        $syncSummary['statuses'] += count($synced['statuses']);
-        if ($module === 'google_reports' && function_exists('google_reports_sync_deliveries')) {
-            google_reports_sync_deliveries();
+        $handler = 'cms_order_chatgpt_import_' . $module;
+        if (function_exists($handler)) {
+            $synced = $handler();
+            $syncSummary['deliveries'] += count($synced['imported'] ?? []);
+            $syncSummary['statuses'] += count($synced['statuses'] ?? []);
+        } else {
+            $synced = cms_order_chatgpt_sync_module($module);
+            $syncSummary['deliveries'] += count($synced['deliveries'] ?? []);
+            $syncSummary['statuses'] += count($synced['statuses'] ?? []);
         }
+        $syncSummary['checked']++;
     }
 };
 
