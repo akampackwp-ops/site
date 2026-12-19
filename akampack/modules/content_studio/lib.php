@@ -701,14 +701,26 @@ function content_studio_queue_cancel(string $queueFile):array {
         $articlePath=content_studio_article_path($articleFile);
         if(is_link($articlePath)||(file_exists($articlePath)&&!is_file($articlePath)))throw new RuntimeException('مسیر مقاله مرتبط با صف معتبر نیست.');
         $articleExists=is_file($articlePath);
+        $article=null;
+        if($articleExists){
+            $article=content_studio_json_read($articlePath);
+            if(!is_array($article['state']??null))throw new RuntimeException('وضعیت مقاله مرتبط با صف معتبر نیست.');
+        }
         $item['status']='cancelled';
         $item['cancelled_at']=gmdate(DATE_ATOM);
         $item['updated_at']=$item['cancelled_at'];
-        content_studio_json_write($path,$item);
         if($articleExists){
-            $article=content_studio_json_read($articlePath);
             $article['state'][$type.'_schedule_at']='';
             content_studio_json_write($articlePath,$article);
+        }
+        try{
+            content_studio_json_write($path,$item);
+        }catch(Throwable $e){
+            if($articleExists&&is_array($article)){
+                $article['state'][$type.'_schedule_at']=$item['schedule_at']??'';
+                try{content_studio_json_write($articlePath,$article);}catch(Throwable $rollbackError){throw new RuntimeException('لغو صف ناقص ماند و بازگردانی وضعیت مقاله نیز ناموفق بود؛ بررسی دستی لازم است.',0,$rollbackError);}
+            }
+            throw $e;
         }
         return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
     }finally{content_studio_queue_control_unlock($lock);}
