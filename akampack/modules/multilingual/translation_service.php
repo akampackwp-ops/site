@@ -2423,8 +2423,8 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
 /** Queue every locale's cleanup before deleting its source row, in the same SQL transaction. */
 function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
 {
-    if (!cms_content_json_id_is_valid($sourceId)) {
-        throw new InvalidArgumentException('شناسه محتوای حذف‌شده معتبر نیست.');
+    if (!cms_content_json_id_is_valid($sourceId) || !$pdo->inTransaction()) {
+        throw new InvalidArgumentException('شناسه محتوای حذف‌شده یا تراکنش صف معتبر نیست.');
     }
     $source = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
