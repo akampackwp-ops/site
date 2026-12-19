@@ -243,7 +243,7 @@ $cityNames=['Tehran'=>'تهران','Mashhad'=>'مشهد','Isfahan'=>'اصفها�
 $osNames=['Windows'=>'ویندوز','Macintosh'=>'مک','macOS'=>'مک','Android'=>'اندروید','iOS'=>'آی‌او‌اس','Linux'=>'لینوکس','Chrome OS'=>'کروم‌اواس','(not set)'=>'نامشخص'];
 $browserNames=['Chrome'=>'کروم','Safari'=>'سافاری','Samsung Internet'=>'سامسونگ اینترنت','Firefox'=>'فایرفاکس','Edge'=>'اج','Opera'=>'اپرا','Android Webview'=>'مرورگر داخلی اندروید','Safari (in-app)'=>'سافاری داخل برنامه','YaBrowser'=>'یاندکس','(not set)'=>'نامشخص'];
 $channelNames=['Organic Search'=>'جستجوی طبیعی','Direct'=>'ورود مستقیم','Referral'=>'ورود از وب‌سایت‌ها','Organic Social'=>'شبکه‌های اجتماعی','Paid Search'=>'جستجوی پولی','Cross-network'=>'تبلیغات چندشبکه‌ای','Display'=>'تبلیغات نمایشی','Email'=>'ایمیل','Affiliates'=>'همکاری در فروش','Organic Shopping'=>'خرید طبیعی','Paid Social'=>'شبکه‌های اجتماعی پولی','Paid Video'=>'ویدئوی پولی','Organic Video'=>'ویدئوی طبیعی','SMS'=>'پیامک','Audio'=>'تبلیغات صوتی','Mobile Push Notifications'=>'اعلان‌های موبایل','Unassigned'=>'منبع نامشخص','(not set)'=>'منبع نامشخص','AI Assistant'=>'ابزارهای هوش مصنوعی'];
-$sourceNames=['google / organic'=>'گوگل','(direct) / (none)'=>'ورود مستقیم','bing / organic'=>'بینگ','(not set)'=>'منبع نامشخص','ig / social'=>'اینستاگرام','chatgpt.com / ai-assistant'=>'چت‌جی‌پی‌تی','t.co / referral'=>'ایکس','twitter / social'=>'ایکس','twitter.com / referral'=>'ایکس','x / social'=>'ایکس','x.com / referral'=>'ایکس'];
+$sourceNames=['google / organic'=>'گوگل','(direct) / (none)'=>'ورود مستقیم','bing / organic'=>'بینگ','(not set)'=>'منبع نامشخص','ig / social'=>'اینستاگرام','alikave.ir / referral'=>'سایت alikave.ir','chatgpt.com / ai-assistant'=>'چت‌جی‌پی‌تی','t.co / referral'=>'ایکس','twitter / social'=>'ایکس','twitter.com / referral'=>'ایکس','x / social'=>'ایکس','x.com / referral'=>'ایکس'];
 $localizeGa4Value=static function(string $key,mixed $value)use($cityNames,$osNames,$browserNames,$channelNames,$sourceNames):string{
     $text=(string)$value;
     if($key==='city')return $cityNames[$text]??$text;
@@ -252,6 +252,20 @@ $localizeGa4Value=static function(string $key,mixed $value)use($cityNames,$osNam
     if($key==='sessionDefaultChannelGroup')return $channelNames[$text]??$text;
     if($key==='sessionSourceMedium')return $sourceNames[strtolower(trim($text))]??$text;
     return $text;
+};
+$siteUrlForReport=(string)($latestSnapshot['site']['url']??'');
+$safeLandingHref=static function(mixed $value)use($siteUrlForReport):string{
+    $base=trim($siteUrlForReport);
+    if($base==='')return '';
+    if(!preg_match('#\Ahttps?://#i',$base))$base='https://'.$base;
+    $baseParts=parse_url($base);
+    if(!is_array($baseParts)||empty($baseParts['host']))return '';
+    $raw=trim((string)$value);
+    if($raw==='')return '';
+    $target=preg_match('#\Ahttps?://#i',$raw)?$raw:rtrim($base,'/').'/'.ltrim($raw,'/');
+    $targetParts=parse_url($target);
+    if(!is_array($targetParts)||!in_array(strtolower((string)($targetParts['scheme']??'')),['http','https'],true)||strtolower((string)($targetParts['host']??''))!==strtolower((string)$baseParts['host'])||isset($targetParts['user'])||isset($targetParts['pass']))return '';
+    return $target;
 };
 $sharedRowCounts=[];
 foreach(['channels','sources','browsers','cities'] as $sharedKey){
@@ -265,7 +279,7 @@ foreach(['channels','sources','browsers','cities'] as $sharedKey){
     $sharedRowCounts[]=min(6,count($sharedRows));
 }
 $sharedRowLimit=$sharedRowCounts?min($sharedRowCounts):6;
-$renderGa4Table=static function(string $key,string $title,int $initialLimit=35)use($ga4Rows,$ga4Report,$ga4Labels,$formatReportNumber,$localizeGa4Value):string{
+$renderGa4Table=static function(string $key,string $title,int $initialLimit=35)use($ga4Rows,$ga4Report,$ga4Labels,$formatReportNumber,$localizeGa4Value,$safeLandingHref):string{
     $rows=$ga4Rows($key);
     if($key==='cities'){
         $rows=array_values(array_filter($rows,static function(array $row):bool{
@@ -276,17 +290,24 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     }
     if(!$rows){$reportError=trim((string)($ga4Report[$key]['_error']??''));$emptyMessage=$reportError!==''?'خطا: '.$reportError:'داده‌ای برنگشت.';return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">'.cms_escape($emptyMessage).'</p></section>';}
     $columns=array_keys($rows[0]);
-    $hiddenColumns=['keyEvents','totalRevenue','pagePath','pageTitle','landingPage','engagedSessions'];
+    $hiddenColumns=['keyEvents','totalRevenue','pagePath','pageTitle','landingPage','landingPagePlusQueryString','engagedSessions'];if($key==='landing_pages')$hiddenColumns[]='pageHeading';
     $columns=array_values(array_filter($columns,static fn(string $column):bool=>!in_array($column,$hiddenColumns,true)));
     if(in_array($key,['cities','sources','channels'],true))$columns=array_values(array_filter($columns,static fn(string $column):bool=>$column!=='sessions'));
     if($key==='browsers')$columns=array_values(array_filter($columns,static fn(string $column):bool=>in_array($column,['browser','totalUsers'],true)));
     $rows=array_slice($rows,0,35);
     $initialLimit=min(count($rows),max(0,$initialLimit));
     $html='<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
+    if($key==='landing_pages')$html.='<th>مسیرهای ورود بازدیدکنندگان</th>';
     foreach($columns as $column)$html.='<th>'.cms_escape($ga4Labels[$column]??$column).'</th>';
     $html.='</tr></thead><tbody>';
     foreach($rows as $index=>$row){
         $html.='<tr'.($index>=$initialLimit?' data-expand-row hidden':'').'>';
+        if($key==='landing_pages'){
+            $landingTitle=trim((string)($row['pageHeading']??''));if($landingTitle==='')$landingTitle=trim((string)($row['pageTitle']??''));if($landingTitle==='')$landingTitle='بدون عنوان';
+            $landingHref=$safeLandingHref($row['landingPagePlusQueryString']??'');
+            $landingCell=$landingHref!==''?'<a href="'.cms_escape($landingHref).'" target="_blank" rel="noopener noreferrer">'.cms_escape($landingTitle).'</a>':cms_escape($landingTitle);
+            $html.='<td dir="auto">'.$landingCell.'</td>';
+        }
         foreach($columns as $column){
             $value=$row[$column]??'';
             if(in_array($column,['totalUsers','activeUsers','newUsers','sessions','engagedSessions','screenPageViews','eventCount','averageSessionDuration','totalRevenue','keyEvents','bounceRate','engagementRate'],true)){$precision=in_array($column,['averageSessionDuration','totalRevenue','bounceRate','engagementRate'],true)?1:0;if(in_array($column,['bounceRate','engagementRate'],true))$value=(float)$value*100;$value=$formatReportNumber($value,$precision);}
@@ -299,7 +320,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     if(count($rows)>$initialLimit)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
     return $html.'</div></section>';
 };
-$renderGscTable=static function(array $rows,string $title)use($formatReportNumber):string{
+$renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber):string{
     if(!$rows)return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
     $rows=array_slice($rows,0,35);
     $html='<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>صفحه یا عبارت</th><th>تعداد بازدید</th><th>نمایش در گوگل</th><th>درصد کلیک</th><th>رتبه گوگل</th></tr></thead><tbody>';
@@ -310,7 +331,10 @@ $renderGscTable=static function(array $rows,string $title)use($formatReportNumbe
         $titleText=trim((string)($row['pageTitle']??''));
         if($titleText!=='')$key.=' — '.$titleText;
         $ctr=(float)($row['ctr']??0)*100;
-        $html.='<tr'.($index>=10?' data-expand-row hidden':'').'><td dir="auto">'.cms_escape($key).'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber($ctr,1).'٪</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
+        $href='';$display=$titleText!==''?$titleText:$key;
+        if($isPages&&filter_var($key,FILTER_VALIDATE_URL)!==false){$scheme=strtolower((string)parse_url($key,PHP_URL_SCHEME));if(in_array($scheme,['http','https'],true))$href=$key;}
+        $cell=$href!==''?'<a href="'.cms_escape($href).'" target="_blank" rel="noopener noreferrer">'.cms_escape($display).'</a>':cms_escape($display);
+        $html.='<tr'.($index>=10?' data-expand-row hidden':'').'><td dir="auto">'.$cell.'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber($ctr,1).'٪</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
     }
     $html.='</tbody></table></div>';
     if(count($rows)>10)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
@@ -450,7 +474,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <article class="seo-metric-card <?=$gscPositionState?>"><small>رتبه سایت در گوگل</small><strong><?=$formatReportNumber($gscPosition,1)?></strong><em><?='عدد کمتر یعنی رتبه بهتر در گوگل'?></em></article>
 </div>
 <div class="gr-report-data-grid gr-gsc-grid">
-<?=$renderGscTable($gscReport['pages']['rows']??[],'صفحات برتر گوگل')?>
+<?=$renderGscTable($gscReport['pages']['rows']??[],'صفحات برتر گوگل',true)?>
 <?=$renderGscTable($gscReport['queries']['rows']??[],'عبارت‌های جست‌وجوشده')?>
 </div>
 </section>
