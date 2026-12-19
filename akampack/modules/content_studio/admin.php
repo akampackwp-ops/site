@@ -10,7 +10,7 @@ require_once __DIR__.'/publisher.php';
 cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
 $actor=cms_require_permission('content.manage');content_studio_storage_bootstrap();
-$activeTab=$_POST['tab']??$_GET['tab']??'orders';if(!in_array($activeTab,['orders','connections','social'],true))$activeTab='orders';
+$activeTab=$_POST['tab']??$_GET['tab']??'orders';if(!in_array($activeTab,['orders','connections'],true))$activeTab='orders';
 $notice='';$error='';
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
@@ -75,7 +75,6 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <?php if($notice!==''):?><div class="cs-notice success" role="status"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="cs-notice error" role="alert"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="cs-tabs" aria-label="بخش‌های استودیو محتوا">
 <a href="?module=content_studio&amp;tab=orders" class="cs-tab<?= $activeTab==='orders'?' is-active':'' ?>"<?= $activeTab==='orders'?' aria-current="page"':'' ?>>سفارش‌ها</a>
-<a href="?module=content_studio&amp;tab=social" class="cs-tab<?= $activeTab==='social'?' is-active':'' ?>"<?= $activeTab==='social'?' aria-current="page"':'' ?>>ارسال سوشال</a>
 <a href="?module=content_studio&amp;tab=connections" class="cs-tab<?= $activeTab==='connections'?' is-active':'' ?>"<?= $activeTab==='connections'?' aria-current="page"':'' ?>>اتصالات</a>
 </nav>
 <div class="cs-tab-content" data-cs-tab-panel="connections"<?= $activeTab==='connections'?'':' hidden' ?>>
@@ -88,6 +87,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 </div><?php endforeach;?></div><button class="cs-secondary" type="submit">ذخیره اتصال شبکه‌ها</button></form><form method="post" class="cs-refresh-instagram"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="connections"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="cs-secondary" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form></section>
 </div>
 <div class="cs-tab-content" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>>
+<section class="cs-panel cs-slot-settings"><div class="cs-panel-head"><div><p class="eyebrow">ظرفیت سفارش‌سازی</p><h2>تعداد جایگاه‌های فعال</h2><p>هر جایگاه یک سفارش مستقل برای یک مقاله است. مقاله تحویل‌شده تا زمان تکمیل تصاویر همچنان جایگاه را اشغال می‌کند؛ با آزادشدن جایگاه، سفارش تازه ساخته می‌شود.</p></div></div><form method="post" class="cs-slot-settings-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="save_slot_settings"><label for="cs-slot-capacity">تعداد جایگاه‌ها</label><input id="cs-slot-capacity" type="number" name="slot_capacity" min="1" max="20" value="<?=cms_escape((string)$slotSettings['capacity'])?>"><button class="cs-secondary" type="submit">ذخیره تعداد جایگاه‌ها</button></form></section>
 <section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p><h2>مقاله‌های در انتظار دریافت</h2></div><span class="cs-slot-count"><?=cms_escape((string)($slotStatus['active']??0))?> از <?=cms_escape((string)$slotSettings['capacity'])?> جایگاه فعال</span></div>
 <div class="cs-slot-list"><?php for($slot=1;$slot<=$slotSettings['capacity'];$slot++):?>
 <article class="cs-slot-card">
