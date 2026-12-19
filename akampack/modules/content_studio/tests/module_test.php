@@ -125,6 +125,7 @@ $assert(content_studio_social_resolve_url('https://1.1.1.1/api')===[],'social HT
 $assert(content_studio_social_resolve_url('https://1.1.1.1:443/api')===[],'social HTTP URL resolver accepts an explicit standard HTTPS port');
 $assert(content_studio_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
 $throws(static fn()=>content_studio_social_resolve_url('https://'.str_repeat('a',64).'.example/api'),'social HTTP URL resolver rejects DNS labels longer than 63 characters before DNS lookup');
+$throws(static fn()=>content_studio_social_resolve_url('https://'.implode('.',array_fill(0,4,str_repeat('a',63))).'/api'),'social HTTP URL resolver rejects DNS hostnames longer than 253 characters before DNS lookup');
 $throws(static fn()=>content_studio_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
 $throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
 $assert(content_studio_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
