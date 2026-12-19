@@ -73,7 +73,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     }
     cms_order_chatgpt_json_write($path, [
         'schema_version' => 1,
-        'event_type' => 'published_content_changed',
+        'event_type' => 'saved_content_changed',
         'content_id' => $contentId,
         'fingerprint' => $fingerprint,
         'content' => $fingerprintInput,
@@ -130,7 +130,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
         try {
             $event = cms_order_chatgpt_json_read($path);
             if (($event['schema_version'] ?? null) !== 1
-                || ($event['event_type'] ?? '') !== 'published_content_changed'
+                || ($event['event_type'] ?? '') !== 'saved_content_changed'
                 || in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
                 || !is_string($event['content_id'] ?? null)
                 || !cms_content_json_id_is_valid($event['content_id'])
