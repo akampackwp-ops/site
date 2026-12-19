@@ -468,6 +468,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
 }
 function google_reports_migrate_legacy_orders(): array
 {
+    cms_order_chatgpt_storage_bootstrap();
     $result = ['registered' => 0, 'migrated' => 0, 'legacy_deliveries' => 0];
     $requests = google_reports_requests();
     $repository = cms_github_repository_settings();
