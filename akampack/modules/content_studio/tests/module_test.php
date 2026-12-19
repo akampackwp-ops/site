@@ -11,6 +11,13 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
+    $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
+    $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
+    $assert(is_string($libSource)&&$completeOffset!==false
+        &&substr_count($completeSource,"if(!empty(\$article['feedback']['archived']))")>=2
+        &&str_contains($completeSource,'content_studio_article_is_deleted($file)')
+        ,'article completion rechecks archived/deleted state before creating queues');
     $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
     $draftArticle=['order_id'=>'20261220-120011-abcdef11'];
     $assert(content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker matches its originating article and order');
