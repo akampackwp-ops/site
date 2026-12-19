@@ -52,9 +52,17 @@ function content_studio_json_write(string $path,array $value):void {
     if(strlen($json)>CONTENT_STUDIO_MAX_JSON_BYTES) throw new RuntimeException('حجم اطلاعات از حد مجاز بیشتر است.');
     $tmp=$path.'.tmp.'.bin2hex(random_bytes(8)); $h=@fopen($tmp,'x+b');
     if(!is_resource($h)) throw new RuntimeException('فایل موقت JSON ساخته نشد.');
-    try { if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.'); $n=fwrite($h,$json); if($n!==strlen($json)||!fflush($h)) throw new RuntimeException('ذخیره JSON کامل نشد.'); if(function_exists('fsync')&&!@fsync($h))throw new RuntimeException('پایدارسازی فایل موقت JSON روی دیسک ناموفق بود.'); }
-    catch(Throwable $e){fclose($h);@unlink($tmp);throw $e;}
-    fclose($h); if(!@rename($tmp,$path)){@unlink($tmp);throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');}
+    try {
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.');
+        $n=fwrite($h,$json);if($n!==strlen($json)||!fflush($h))throw new RuntimeException('ذخیره JSON کامل نشد.');
+        if(function_exists('fsync')&&!@fsync($h))throw new RuntimeException('پایدارسازی فایل موقت JSON روی دیسک ناموفق بود.');
+        $tempHandleStat=@fstat($h);$tempPathStat=@lstat($tmp);
+        if(!is_array($tempHandleStat)||!is_array($tempPathStat)||(($tempHandleStat['mode']??0)&0170000)!==0100000||(($tempPathStat['mode']??0)&0170000)!==0100000||($tempHandleStat['dev']??null)!==($tempPathStat['dev']??null)||($tempHandleStat['ino']??null)!==($tempPathStat['ino']??null)||(int)($tempHandleStat['size']??-1)!==strlen($json))throw new RuntimeException('هویت فایل موقت JSON قابل تأیید نیست.');
+    }catch(Throwable $e){fclose($h);$current=@lstat($tmp);if(is_array($current)&&is_array($tempPathStat??null)&&($current['dev']??null)===($tempPathStat['dev']??null)&&($current['ino']??null)===($tempPathStat['ino']??null))@unlink($tmp);throw $e;}
+    fclose($h);
+    if(!@rename($tmp,$path))throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');
+    $published=@lstat($path);
+    if(!is_array($published)||(($published['mode']??0)&0170000)!==0100000||($published['dev']??null)!==($tempHandleStat['dev']??null)||($published['ino']??null)!==($tempHandleStat['ino']??null)||(int)($published['size']??-1)!==strlen($json))throw new RuntimeException('هویت فایل JSON پس از انتشار اتمیک قابل تأیید نیست.');
     if(PHP_OS_FAMILY!=='Windows'){
         if(!@chmod($path,0600))throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
         clearstatcache(true,$path);$mode=@fileperms($path);
