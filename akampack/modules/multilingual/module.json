@@ -17,8 +17,6 @@
     "translation.queue_rebuild",
     "translation.publish_entry",
     "translation.process_queue",
-    "translation.process_translation_jobs",
-    "translation.cancel_translation_job",
     "translation.export_bundle",
     "translation.import_bundle"
   ],
