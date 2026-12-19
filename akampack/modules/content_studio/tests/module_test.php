@@ -5,6 +5,7 @@ $root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'content-studio-module-'.bin2hex(ra
 if(!mkdir($root,0700))throw new RuntimeException('Cannot create Content Studio test root.');
 define('CMS_PRIVATE_PATH',$root);
 require_once dirname(__DIR__).'/lib.php';
+require_once dirname(__DIR__).'/publisher.php';
 $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Content Studio test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
@@ -30,7 +31,11 @@ $assert(str_contains($publisherSource,'imagejpeg($dest,null,90)')&&str_contains(
 $assert(str_contains($publisherSource,'$valid=($encoded??false)&&is_array($after)')&&!str_contains($publisherSource,'$valid=$ok&&is_array($after)'),'Instagram JPEG final validation checks the actual encoder result');
 $assert(str_contains($publisherSource,"\$idempotencyKey!==''?'cs-post-'.\$idempotencyKey:''")&&!str_contains($publisherSource,"'cs-post-'.\$idempotencyKey)"),'Instagram post requests omit the idempotency header when no key is supplied instead of sharing a constant key');
 $assert(str_contains($publisherSource,'$tempCreated=@lstat($temp)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($tempCreated[\'ino\']??null)'),'failed Instagram temporary-handle opens clean up only the original tempnam file');
-$assert(str_contains($publisherSource,'$tempIdentity=null;')&&str_contains($publisherSource,'try{\n        $tempIdentity=@lstat($temp)')&&str_contains($publisherSource,'if(is_array($tempIdentity)&&is_array($current)'),'Instagram temporary image identity validation is inside try/finally and cleanup is conditional on a successfully captured identity');
+$assert(str_contains($publisherSource,'$tempIdentity=null;')&&str_contains($publisherSource,'try{' . "\n" . '        $tempIdentity=@lstat($temp)')&&str_contains($publisherSource,'if(is_array($tempIdentity)&&is_array($current)'),'Instagram temporary image identity validation is inside try/finally and cleanup is conditional on a successfully captured identity');
+$assert(!content_studio_social_safe_ip('127.0.0.1')&&!content_studio_social_safe_ip('10.0.0.1')&&!content_studio_social_safe_ip('::1')&&!content_studio_social_safe_ip('::ffff:127.0.0.1'),'social HTTP rejects loopback, private IPv4, loopback IPv6, and IPv4-mapped loopback addresses');
+$assert(content_studio_social_safe_ip('1.1.1.1')&&content_studio_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
+$throws(static fn()=>content_studio_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
+$throws(static fn()=>content_studio_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
