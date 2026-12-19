@@ -219,62 +219,245 @@ function cms_seo_canonical_url(array $settings, string $type = 'home', string $s
     return $base . '/' . $type . '/' . rawurlencode($slug);
 }
 
-function cms_seo_sitemap_xml(PDO $pdo, array $settings): string
+function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): string
 {
     $base = rtrim((string) ($settings['site_url'] ?? ''), '/');
     if ($base === '' || empty($settings['sitemap_enabled'])) {
         throw new RuntimeException('برای تولید Sitemap، نشانی canonical و فعال‌بودن Sitemap لازم است.');
     }
+    if (!in_array($map, ['index', 'post', 'page', 'category'], true)) {
+        throw new InvalidArgumentException('نوع نقشه سایت معتبر نیست.');
+    }
+
     $siteSettings = function_exists('cms_settings_repository_get') ? cms_settings_repository_get($pdo) : [];
     $homepageId = (int) ($siteSettings['homepage_page_id'] ?? 0);
-    $urls = [
-        ['loc' => $base . '/', 'lastmod' => null],
-        ['loc' => $base . '/blog', 'lastmod' => null],
-    ];
-    $statement = $pdo->query(
-        "SELECT id, content_type, slug, COALESCE(updated_at, published_at) AS last_modified
-         FROM content_items
-         WHERE status = 'published'
-         ORDER BY published_at DESC, id DESC
-         LIMIT 49999"
-    );
-    $contentRows = $statement->fetchAll(PDO::FETCH_ASSOC);
-    if (count($contentRows) > 49998) {
-        throw new RuntimeException('تعداد URLها از سقف یک Sitemap بیشتر است و به Sitemap Index نیاز دارد.');
-    }
-    foreach ($contentRows as $row) {
-        $type = ($row['content_type'] ?? '') === 'article' ? 'article' : 'page';
-        if ($type === 'page' && $homepageId > 0 && (int) $row['id'] === $homepageId) {
-            continue;
+    $blogHomepageId = (int) ($siteSettings['blog_homepage_page_id'] ?? 0);
+    $xmlHeader = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $stylesheet = '<?xml-stylesheet type="text/xsl" href="' .
+        htmlspecialchars($base . '/main-sitemap.xsl', ENT_XML1 | ENT_QUOTES, 'UTF-8') . '"?>' . "\n";
+
+    $formatDate = static function (mixed $value): ?string {
+        if (!is_string($value) || trim($value) === '') return null;
+        try {
+            $date = new DateTimeImmutable($value, new DateTimeZone('UTC'));
+            return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s+00:00');
+        } catch (Throwable $exception) {
+            return null;
         }
-        $slug = (string) ($row['slug'] ?? '');
-        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1) {
-            continue;
+    };
+    $escape = static fn(string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+
+    $imageUrlsForDocument = static function (array $document) use ($base): array {
+        $found = [];
+        $visit = static function (mixed $value, string $key = '') use (&$visit, &$found, $base): void {
+            if (is_array($value)) {
+                foreach ($value as $childKey => $child) {
+                    $visit($child, is_string($childKey) ? strtolower($childKey) : '');
+                }
+                return;
+            }
+            if (!is_string($value) || !in_array($key, ['image', 'images', 'src', 'image_url', 'url'], true)) return;
+            $candidate = trim($value);
+            if ($candidate === '' || strlen($candidate) > 2048
+                || preg_match('/[\x00-\x20\x7f]/', $candidate) === 1) return;
+            if (str_starts_with($candidate, '//')) $candidate = 'https:' . $candidate;
+            elseif (str_starts_with($candidate, '/')) $candidate = $base . $candidate;
+            $parts = parse_url($candidate);
+            if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+                || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) return;
+            $path = strtolower((string) ($parts['path'] ?? ''));
+            $isImage = preg_match('/\.(?:jpe?g|png|gif|webp|avif|svg)(?:$)/i', $path) === 1
+                || str_contains($path, '/media/') || str_contains($path, '/uploads/');
+            if (!$isImage) return;
+            $found[$candidate] = true;
+        };
+        $visit($document['content'] ?? []);
+        return array_slice(array_keys($found), 0, 100);
+    };
+
+    $renderUrlset = static function (array $rows, string $kind) use (
+        $pdo, $base, $xmlHeader, $stylesheet, $formatDate, $escape, $imageUrlsForDocument
+    ): string {
+        $xml = $xmlHeader . $stylesheet;
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+        if ($kind !== 'category') {
+            $xml .= ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"';
         }
-        $lastmod = null;
-        if (is_string($row['last_modified'] ?? null) && $row['last_modified'] !== '') {
-            $timestamp = strtotime($row['last_modified']);
-            if ($timestamp !== false) {
-                $lastmod = gmdate('Y-m-d', $timestamp);
+        $xml .= '>' . "\n";
+        $imageScans = 0;
+        foreach ($rows as $row) {
+            $loc = (string) ($row['loc'] ?? '');
+            if ($loc === '') continue;
+            $xml .= "  <url>\n    <loc>" . $escape($loc) . "</loc>\n";
+            $lastmod = $formatDate($row['last_modified'] ?? null);
+            if ($lastmod !== null) $xml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
+
+            if ($kind !== 'category' && $imageScans < 10000
+                && is_string($row['public_id'] ?? null)
+                && preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $row['public_id']) === 1
+                && function_exists('cms_content_json_load')) {
+                $imageScans++;
+                try {
+                    $source = cms_content_json_load($kind === 'post' ? 'article' : 'page', (string) $row['public_id']);
+                    foreach ($imageUrlsForDocument($source['document']) as $imageUrl) {
+                        $xml .= "    <image:image><image:loc>" . $escape($imageUrl) . "</image:loc></image:image>\n";
+                    }
+                } catch (Throwable $exception) {
+                    // A missing or unreadable optional source must not remove its public URL.
+                }
+            }
+            $xml .= "  </url>\n";
+        }
+        $xml .= "</urlset>\n";
+        return $xml;
+    };
+
+    if ($map === 'index') {
+        $groups = [];
+        $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
+        $pageStatement = $pdo->prepare(
+            "SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published'
+             AND (:homepage_id = 0 OR id <> :homepage_id)
+             AND (:blog_id = 0 OR id <> :blog_id)"
+        );
+        $pageStatement->execute(['homepage_id' => $homepageId, 'blog_id' => $blogHomepageId]);
+        $pageCount = (int) $pageStatement->fetchColumn();
+        if ($postCount > 0) $groups[] = ['name' => 'post', 'lastmod' => $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn()];
+        if ($pageCount > 0 || $homepageId > 0 || $blogHomepageId > 0) {
+            $groups[] = ['name' => 'page', 'lastmod' => $pdo->query("SELECT MAX(updated_at) FROM content_items WHERE content_type = 'page' AND status = 'published'")->fetchColumn()];
+        }
+        $categoryReady = function_exists('cms_content_category_schema_ready')
+            ? cms_content_category_schema_ready($pdo)
+            : false;
+        if ($categoryReady) {
+            $categoryCount = (int) $pdo->query(
+                "SELECT COUNT(DISTINCT c.id) FROM content_categories c
+                 INNER JOIN content_item_categories ic ON ic.category_id = c.id
+                 INNER JOIN content_items i ON i.id = ic.content_item_id
+                 WHERE i.content_type = 'article' AND i.status = 'published'"
+            )->fetchColumn();
+            if ($categoryCount > 0) {
+                $groups[] = ['name' => 'category', 'lastmod' => $pdo->query(
+                    "SELECT MAX(c.updated_at) FROM content_categories c
+                     INNER JOIN content_item_categories ic ON ic.category_id = c.id
+                     INNER JOIN content_items i ON i.id = ic.content_item_id
+                     WHERE i.content_type = 'article' AND i.status = 'published'"
+                )->fetchColumn()];
             }
         }
-        $urls[] = ['loc' => cms_seo_canonical_url($settings, $type, $slug), 'lastmod' => $lastmod];
-    }
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach ($urls as $url) {
-        if (!is_string($url['loc'] ?? null) || $url['loc'] === '') continue;
-        $xml .= '<url><loc>' . htmlspecialchars($url['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>';
-        if (is_string($url['lastmod'] ?? null)) {
-            $xml .= '<lastmod>' . htmlspecialchars($url['lastmod'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</lastmod>';
+
+        $xml = $xmlHeader . $stylesheet . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($groups as $group) {
+            $loc = $base . '/' . $group['name'] . '-sitemap.xml';
+            $xml .= "  <sitemap>\n    <loc>" . $escape($loc) . "</loc>\n";
+            $lastmod = $formatDate($group['lastmod']);
+            if ($lastmod !== null) $xml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
+            $xml .= "  </sitemap>\n";
         }
-        $xml .= '</url>' . "\n";
+        return $xml . "</sitemapindex>\n";
     }
-    $xml .= '</urlset>' . "\n";
-    if (strlen($xml) > 52428800) {
-        throw new RuntimeException('حجم Sitemap از سقف استاندارد ۵۰ مگابایت بیشتر است.');
+
+    if ($map === 'post') {
+        $statement = $pdo->query(
+            "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
+             FROM content_items WHERE content_type = 'article' AND status = 'published'
+             ORDER BY published_at DESC, id DESC LIMIT 50000"
+        );
+        $rows = [];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $slug = (string) ($row['slug'] ?? '');
+            if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) continue;
+            $row['loc'] = $base . '/article/' . rawurlencode($slug) . '/';
+            $rows[] = $row;
+        }
+        return $renderUrlset($rows, 'post');
     }
-    return $xml;
+
+    if ($map === 'page') {
+        $statement = $pdo->prepare(
+            "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
+             FROM content_items WHERE content_type = 'page' AND status = 'published'
+             AND (:homepage_id = 0 OR id <> :homepage_id)
+             AND (:blog_id = 0 OR id <> :blog_id)
+             ORDER BY published_at DESC, id DESC LIMIT 49998"
+        );
+        $statement->execute(['homepage_id' => $homepageId, 'blog_id' => $blogHomepageId]);
+        $rows = [];
+        $homeLastmod = null;
+        if ($homepageId > 0) {
+            $home = $pdo->prepare("SELECT updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+            $home->execute(['id' => $homepageId]);
+            $homeLastmod = $home->fetchColumn() ?: null;
+        }
+        $blogLastmod = null;
+        if ($blogHomepageId > 0) {
+            $blog = $pdo->prepare("SELECT updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+            $blog->execute(['id' => $blogHomepageId]);
+            $blogLastmod = $blog->fetchColumn() ?: null;
+        }
+        $rows = [
+            ['loc' => $base . '/', 'last_modified' => $homeLastmod, 'public_id' => null],
+            ['loc' => $base . '/blog/', 'last_modified' => $blogLastmod, 'public_id' => null],
+        ];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $slug = (string) ($row['slug'] ?? '');
+            if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) continue;
+            $row['loc'] = $base . '/page/' . rawurlencode($slug) . '/';
+            $rows[] = $row;
+        }
+        return $renderUrlset($rows, 'page');
+    }
+
+    if (!function_exists('cms_content_category_schema_ready') || !cms_content_category_schema_ready($pdo)) {
+        return $xmlHeader . $stylesheet . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>' . "\n";
+    }
+    $statement = $pdo->query(
+        "SELECT c.id, c.slug, c.updated_at AS last_modified
+         FROM content_categories c
+         WHERE EXISTS (
+            SELECT 1 FROM content_item_categories ic
+            INNER JOIN content_items i ON i.id = ic.content_item_id
+            WHERE ic.category_id = c.id AND i.content_type = 'article' AND i.status = 'published'
+         )
+         ORDER BY c.name ASC, c.id ASC LIMIT 50000"
+    );
+    $rows = [];
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $slug = (string) ($row['slug'] ?? '');
+        if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) continue;
+        $row['loc'] = $base . '/blog/category/' . rawurlencode($slug) . '/';
+        $rows[] = $row;
+    }
+    return $renderUrlset($rows, 'category');
+}
+
+function cms_seo_sitemap_xsl(): string
+{
+    return <<<'XSL'
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0"
+ xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+ xmlns:sitemap="http://www.sitemaps.org/schemas/sitemap/0.9"
+ xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+ exclude-result-prefixes="sitemap image">
+ <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+ <xsl:template match="/">
+ <html lang="fa" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <title>نقشه سایت</title><style>
+ *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#253342;font:14px/1.8 Tahoma,Arial,sans-serif}
+ .wrap{max-width:1100px;margin:48px auto;padding:0 20px}.head{background:#17384b;color:#fff;padding:26px 30px;border-radius:12px 12px 0 0}
+ h1{font-size:23px;margin:0 0 5px}.head p{margin:0;color:#d4e2e9}.panel{background:#fff;border:1px solid #e1e8ed;border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+ .meta{padding:15px 22px;color:#667785;border-bottom:1px solid #e7edf1}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:13px 20px;border-bottom:1px solid #edf1f4}
+ th{background:#f8fafb;color:#526473;font-weight:600}tr:last-child td{border-bottom:0}a{color:#176b91;text-decoration:none;overflow-wrap:anywhere}a:hover{text-decoration:underline}
+ .count{white-space:nowrap;color:#71818d}.foot{padding:14px 22px;color:#82909a;font-size:12px}
+ </style></head><body><main class="wrap"><header class="head"><h1>نقشه سایت</h1><p>فهرست نشانی‌های قابل بررسی برای موتورهای جست‌وجو</p></header><section class="panel">
+ <div class="meta"><xsl:choose><xsl:when test="sitemap:sitemapindex">فهرست نقشه‌های فرعی سایت</xsl:when><xsl:otherwise>نشانی‌های ثبت‌شده در این نقشه</xsl:otherwise></xsl:choose></div>
+ <table><thead><tr><th>نشانی</th><th>آخرین تغییر</th></tr></thead><tbody>
+ <xsl:for-each select="sitemap:sitemapindex/sitemap:sitemap"><tr><td><a><xsl:attribute name="href"><xsl:value-of select="sitemap:loc"/></xsl:attribute><xsl:value-of select="sitemap:loc"/></a></td><td><xsl:value-of select="sitemap:lastmod"/></td></tr></xsl:for-each>
+ <xsl:for-each select="sitemap:urlset/sitemap:url"><tr><td><a><xsl:attribute name="href"><xsl:value-of select="sitemap:loc"/></xsl:attribute><xsl:value-of select="sitemap:loc"/></a><xsl:for-each select="image:image"><div><a><xsl:attribute name="href"><xsl:value-of select="image:loc"/></xsl:attribute><xsl:value-of select="image:loc"/></a></div></xsl:for-each></td><td><xsl:value-of select="sitemap:lastmod"/></td></tr></xsl:for-each>
+ </tbody></table><div class="foot">XML Sitemap</div></section></main></body></html>
+ </xsl:template></xsl:stylesheet>
+XSL;
 }
 
 function cms_seo_robots_text(array $settings): string
