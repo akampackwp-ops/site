@@ -185,7 +185,9 @@ function content_studio_worker_process(int $limit=10):array {
                     $item['status']='needs_review';
                     $knownResults=is_array($result['channels']??null)?$result['channels']:[];
                     $knownPrior=is_array($priorResults??null)?$priorResults:[];
-                    $item['results']=array_merge($knownPrior,$knownResults);
+                    $result['channels']=array_merge($knownPrior,$knownResults);
+                    if(is_array($allChannels??null)&&$allChannels!==[])$result['all_channels']=$allChannels;
+                    $item['results']=$result['channels'];
                     if(is_array($allChannels??null)&&$allChannels!==[])$item['all_channels']=$allChannels;
                     $item['last_error']='اجرای صف اجتماعی با خطای پیش‌بینی‌نشده متوقف شد؛ نتیجه‌های کانال‌های پردازش‌شده حفظ شده‌اند و ادامه کار نیازمند بررسی دستی است.';
                     $item['review_required_at']=$result['completed_at'];$item['completed_at']=$result['completed_at'];
