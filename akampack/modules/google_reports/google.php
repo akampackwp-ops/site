@@ -65,7 +65,7 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
 function google_reports_token_request(array $fields): array {
     $c=google_reports_config();$client=(string)($c['oauth_client_id']??'');$secret=(string)($c['oauth_client_secret']??'');
     if($client===''||$secret==='')throw new RuntimeException('تنظیمات OAuth گوگل کامل نیست.');
-    $raw='';$max=1048576;$url='https://www.googleapis.com/oauth2/v4/token';
+    $raw='';$max=1048576;$url='https://oauth2.googleapis.com/token';
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست دریافت مجوز گوگل ناموفق بود.');
     $tokenOptions=[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
     $tokenOptions = array_replace($tokenOptions, google_reports_curl_tls_options());
