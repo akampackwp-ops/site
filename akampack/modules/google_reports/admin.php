@@ -288,7 +288,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
         $html.='<tr'.($index>=$initialLimit?' data-expand-row hidden':'').'>';
         foreach($columns as $column){
             $value=$row[$column]??'';
-            if(in_array($column,['totalUsers','activeUsers','newUsers','sessions','engagedSessions','screenPageViews','eventCount','averageSessionDuration','totalRevenue','keyEvents'],true))$value=$formatReportNumber($value,in_array($column,['averageSessionDuration','totalRevenue'],true)?1:0);
+            if(in_array($column,['totalUsers','activeUsers','newUsers','sessions','engagedSessions','screenPageViews','eventCount','averageSessionDuration','totalRevenue','keyEvents','bounceRate','engagementRate'],true)){$precision=in_array($column,['averageSessionDuration','totalRevenue','bounceRate','engagementRate'],true)?1:0;if(in_array($column,['bounceRate','engagementRate'],true))$value=(float)$value*100;$value=$formatReportNumber($value,$precision);}
             else $value=$localizeGa4Value($column,$value);
             $html.='<td dir="auto">'.cms_escape((string)$value).'</td>';
         }
@@ -298,7 +298,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     if(count($rows)>$initialLimit)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
     return $html.'</div></section>';
 };
-$renderGscTable=static function(array $rows,string $title):string{
+$renderGscTable=static function(array $rows,string $title)use($formatReportNumber):string{
     if(!$rows)return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
     $rows=array_slice($rows,0,35);
     $html='<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>صفحه یا عبارت</th><th>تعداد بازدید</th><th>نمایش در گوگل</th><th>درصد کلیک</th><th>رتبه گوگل</th></tr></thead><tbody>';
@@ -417,7 +417,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="gr-report-section-title"><div><span class="gr-section-index">01</span><div><h2>گزارش گوگل آنالیتیکس</h2><p>رفتار کاربران و نحوه ورود بازدیدکنندگان به سایت</p></div></div></div>
 <div class="seo-checker-metrics gr-report-metrics">
 <?php $metricLabels=['totalUsers'=>'کل کاربران','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات','averageSessionDuration'=>'میانگین مدت جلسه'];foreach($ga4MetricCards as $metricKey=>$metricValue):?>
-<article class="seo-metric-card is-info"><small><?=cms_escape($metricLabels[$metricKey]??$ga4Labels[$metricKey]??$metricKey)?></small><strong><?=$formatReportNumber($metricValue,in_array($metricKey,['bounceRate','averageSessionDuration'],true)?1:0)?><?= $metricKey==='bounceRate'?'٪':'' ?></strong></article>
+<article class="seo-metric-card is-info"><small><?=cms_escape($metricLabels[$metricKey]??$ga4Labels[$metricKey]??$metricKey)?></small><strong><?=$formatReportNumber($metricKey==='bounceRate'?(float)$metricValue*100:$metricValue,in_array($metricKey,['bounceRate','averageSessionDuration'],true)?1:0)?><?= $metricKey==='bounceRate'?'٪':'' ?></strong></article>
 <?php endforeach;?>
 </div>
 <div class="gr-report-data-grid gr-ga4-grid">
