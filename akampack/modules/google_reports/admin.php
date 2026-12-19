@@ -176,6 +176,16 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
     }catch(Throwable $e){$diagnosticId='GR-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports action failed ['.$diagnosticId.'] at stage ['.$diagnosticStage.']: '.get_class($e).' / '.$e->getMessage());$detail=trim($e->getMessage());$error='مرحله توقف: '.$diagnosticStage.' | شناسه: '.$diagnosticId.' | علت: '.($detail!==''?$detail:'خطای نامشخص از نوع '.get_class($e));}
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    try {
+        $githubRepository = cms_github_repository_settings();
+        if ($githubRepository['repository'] !== '' && !empty(cms_github_connection_status()['connected'])) {
+            google_reports_sync_deliveries();
+        }
+    } catch (Throwable $syncError) {
+        error_log('Google Reports automatic ChatGPT delivery check failed: ' . get_class($syncError));
+    }
+}
 if($latestSnapshot===null){
     $snapshotFiles=glob(google_reports_root().'/snapshots/*.json')?:[];
     usort($snapshotFiles,static fn(string $a,string $b):int=>(filemtime($b)?:0)<=>(filemtime($a)?:0));
