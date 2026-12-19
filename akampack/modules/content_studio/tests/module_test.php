@@ -61,7 +61,7 @@ try{
     if(is_array($snapshotStat)&&($snapshotStat['dev']??null)===($snapshot['identity']['dev']??null)&&($snapshotStat['ino']??null)===($snapshot['identity']['ino']??null))@unlink($snapshot['path']);
     @unlink($validImagePath);
 }
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\\r\\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
+$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\r\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
 $throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_POST=>'yes']),'social HTTP rejects a non-boolean POST option before DNS or network access');
 $throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['valid',"bad\r\nInjected: yes"]]),'social HTTP rejects CRLF in a later header before DNS or network access');
 $throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['X-Test: '.str_repeat('a',8193)]]),'social HTTP rejects oversized individual headers before DNS or network access');
@@ -91,6 +91,7 @@ $assert(!content_studio_social_safe_ip('127.0.0.1')&&!content_studio_social_safe
 $assert(!content_studio_social_safe_ip('fc00::1')&&!content_studio_social_safe_ip('fe80::1')&&!content_studio_social_safe_ip('ff02::1'),'social HTTP rejects IPv6 ULA, link-local, and multicast destinations');
 $assert(!content_studio_social_safe_ip('2001:db8::1')&&!content_studio_social_safe_ip('2001:2::1')&&!content_studio_social_safe_ip('2001:10::1')&&!content_studio_social_safe_ip('2001:20::1')&&!content_studio_social_safe_ip('2002:0808:0808::1')&&!content_studio_social_safe_ip('2001:0::1')&&!content_studio_social_safe_ip('64:ff9b::808:808')&&!content_studio_social_safe_ip('64:ff9b:1::1'),'social HTTP rejects IPv6 documentation, benchmarking, ORCHID, 6to4, Teredo, and NAT64 translation ranges');
 $assert(content_studio_social_safe_ip('1.1.1.1')&&content_studio_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
+$throws(static fn()=>content_studio_social_resolve_url('https://127.1/api'),'social HTTP URL resolver rejects ambiguous numeric IPv4 host forms before DNS lookup');
 $throws(static fn()=>content_studio_social_resolve_url('https://bad_host.example/api'),'social HTTP URL resolver rejects underscores in DNS hostnames before DNS lookup');
 $throws(static fn()=>content_studio_social_resolve_url('https://-bad.example/api'),'social HTTP URL resolver rejects DNS labels beginning with a hyphen before DNS lookup');
 $throws(static fn()=>content_studio_social_resolve_url('https://bad-.example/api'),'social HTTP URL resolver rejects DNS labels ending with a hyphen before DNS lookup');
