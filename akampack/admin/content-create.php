@@ -16,7 +16,6 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 
 $actor = cms_require_permission('content.manage');
 $pdo = cms_auth_db();
-$categories = cms_content_category_list($pdo);
 $selectedCategoryIds = [];
 $allowedQueryKeys = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? [] : ['type'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
@@ -38,6 +37,11 @@ if (!$typeIsValid && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     exit('نوع محتوای درخواستی معتبر نیست.');
 }
 $type = $typeIsValid ? $typeSource : 'page';
+$categories = [];
+if ($type === 'article') {
+    cms_content_admin_require_category_schema($pdo, $actor);
+    $categories = cms_content_category_list($pdo);
+}
 $error = '';
 $values = ['title' => '', 'slug' => '', 'seo_keyword' => '', 'seo_title' => '', 'seo_description' => ''];
 $sourceText = json_encode(['title' => 'عنوان محتوا', 'sections' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
