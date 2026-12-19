@@ -73,6 +73,20 @@ if (isset($_GET['locale_prefix'])) {
 }
 $type = $_GET['type'] ?? 'home';
 $slug = $_GET['slug'] ?? '';
+$archivePageValue = $_GET['archive_page'] ?? '1';
+$categorySlug = $_GET['category_slug'] ?? '';
+if (!is_string($archivePageValue) || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $archivePageValue) !== 1
+    || !is_string($categorySlug)
+    || ($categorySlug !== '' && (strlen($categorySlug) > 190
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $categorySlug) !== 1))
+    || (($archivePageValue !== '1' || $categorySlug !== '') && $type !== 'archive')) {
+    http_response_code(404);
+    exit('آرشیو موردنظر پیدا نشد.');
+}
+$archivePage = (int) $archivePageValue;
+$archiveRouteSuffix = 'articles/';
+if ($categorySlug !== '') $archiveRouteSuffix .= 'category/' . rawurlencode($categorySlug) . '/';
+if ($archivePage > 1) $archiveRouteSuffix .= 'page/' . $archivePage . '/';
 try {
     $seoSettings = cms_seo_settings_get();
 } catch (Throwable $seoException) {
@@ -119,7 +133,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     if ($type === 'home') {
         $target = $basePath . '/' . $prefixRedirectTarget . '/';
     } elseif ($type === 'archive') {
-        $target = $basePath . '/' . $prefixRedirectTarget . '/articles/';
+        $target = $basePath . '/' . $prefixRedirectTarget . '/' . $archiveRouteSuffix;
     } else {
         $target = $basePath . '/' . $prefixRedirectTarget . '/' . $type . '/' . rawurlencode($slug) . '/';
     }
@@ -144,7 +158,7 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
         if ($type === 'home') {
             $target = $basePath . '/' . $currentPrefix . '/';
         } elseif ($type === 'archive') {
-            $target = $basePath . '/' . $currentPrefix . '/articles/';
+            $target = $basePath . '/' . $currentPrefix . '/' . $archiveRouteSuffix;
         } else {
             $target = $basePath . '/' . $currentPrefix . '/' . $type . '/' . rawurlencode($slug) . '/';
         }
@@ -212,7 +226,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
 }
 
 // Resolve the two administrator-selected landing pages before serving generated home/archive files.
-if ($type === 'home' || $type === 'archive') {
+if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categorySlug === '')) {
     try {
         require_once __DIR__ . '/app/bootstrap.php';
         require_once __DIR__ . '/app/settings_repository.php';
@@ -255,6 +269,14 @@ if ($type === 'home' || $type === 'archive') {
 $segments = ['published', $locale];
 if ($type === 'archive') {
     $segments[] = 'articles';
+    if ($categorySlug !== '') {
+        $segments[] = 'category';
+        $segments[] = $categorySlug;
+    }
+    if ($archivePage > 1) {
+        $segments[] = 'page';
+        $segments[] = (string) $archivePage;
+    }
     $segments[] = 'index.html';
 } elseif ($type === 'page' || $type === 'article') {
     if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || strlen($slug) > 190) {
@@ -351,6 +373,8 @@ if ($canServe) {
             $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/' : '/';
         } elseif ($type === 'archive') {
             $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/articles' : '/blog';
+            if ($categorySlug !== '') $canonicalPath .= '/category/' . rawurlencode($categorySlug);
+            if ($archivePage > 1) $canonicalPath .= '/page/' . $archivePage;
         } else {
             $canonicalPath = ($localePrefix !== '' ? '/' . $localePrefix : '') . '/' . $type . '/' . rawurlencode($slug);
         }
