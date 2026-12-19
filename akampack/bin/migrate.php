@@ -370,7 +370,7 @@ try {
                     throw new RuntimeException('Migration 018 category table storage settings failed verification.');
                 }
                 $indexCheck = $pdo->prepare(
-                    "SELECT COUNT(*) FROM information_schema.STATISTICS
+                    "SELECT COUNT(DISTINCT CONCAT(TABLE_NAME, ':', INDEX_NAME)) FROM information_schema.STATISTICS
                      WHERE TABLE_SCHEMA = DATABASE()
                        AND ((TABLE_NAME = 'content_categories' AND INDEX_NAME IN ('PRIMARY', 'content_categories_slug_unique', 'content_categories_name_index'))
                          OR (TABLE_NAME = 'content_item_categories' AND INDEX_NAME IN ('PRIMARY', 'content_item_categories_category_index')))"
