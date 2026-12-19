@@ -531,6 +531,56 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
         $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
     }finally{content_studio_queue_control_unlock($lock);}
 }
+function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
+    if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
+    $article=content_studio_json_read(content_studio_article_path($file));
+    if(!is_array($article['state']['website_image']??null)||!is_array($article['state']['social_image']??null))throw new InvalidArgumentException('برای تکمیل، تصویر وب‌سایت و تصویر شبکه اجتماعی را بارگذاری کنید.');
+    if(!is_array($article['state']['cms_draft']??null))content_studio_create_cms_draft($pdo,$actorId,$article,$file);
+    $lock=content_studio_queue_control_lock();
+    try{
+        $path=content_studio_article_path($file);$article=content_studio_json_read($path);$state=$article['state']??[];
+        if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null)||!is_array($state['cms_draft']??null))throw new RuntimeException('اطلاعات تصاویر یا پیش‌نویس مقاله کامل نیست.');
+        $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
+        $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
+        $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=content_studio_storage_root().'/queue/'.$socialName;
+        $existingWebsite=is_file($websitePath)?content_studio_json_read($websitePath):null;
+        $existingSocial=is_file($socialPath)?content_studio_json_read($socialPath):null;
+        $schedule='';
+        foreach([$existingWebsite,$existingSocial] as $existing){
+            if(!is_array($existing))continue;
+            if(($existing['article_file']??'')!==$file||($existing['schedule_policy']??'')!=='daily_content')throw new RuntimeException('یک صف قبلی با این مقاله وجود دارد که با چرخه انتشار روزانه سازگار نیست.');
+            if(!in_array(($existing['status']??''),['queued','processing','published','failed','needs_review'],true))throw new RuntimeException('وضعیت صف قبلی اجازه تکمیل مجدد را نمی‌دهد.');
+            $candidate=(string)($existing['schedule_at']??'');if($candidate==='')throw new RuntimeException('زمان صف قبلی معتبر نیست.');
+            if($schedule!==''&&$schedule!==$candidate)throw new RuntimeException('زمان صف وب‌سایت و شبکه اجتماعی یکسان نیست؛ نیاز به بررسی دستی دارد.');
+            $schedule=$candidate;
+        }
+        $zone=new DateTimeZone('Asia/Tehran');
+        if($schedule===''){
+            $now=new DateTimeImmutable('now',$zone);$candidate=$now->setTime(11,0);
+            if($candidate<=$now)$candidate=$candidate->modify('+1 day');
+            foreach(content_studio_queue_items() as $queued){
+                if(!in_array(($queued['queue_type']??''),['website','social'],true)||!in_array(($queued['status']??''),['queued','processing','needs_review'],true))continue;
+                try{$at=(new DateTimeImmutable((string)$queued['schedule_at']))->setTimezone($zone);}catch(Throwable $e){continue;}
+                if($at>=$candidate)$candidate=$at->modify('+1 day')->setTime(11,0);
+            }
+            $schedule=$candidate->format(DATE_ATOM);
+        }
+        $date=new DateTimeImmutable($schedule);$localDate=$date->setTimezone($zone)->format('Y-m-d\\TH:i');
+        $base=['schema_version'=>1,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$schedule,'timezone'=>$zone->getName(),'schedule_policy'=>'daily_content','status'=>'queued','updated_at'=>gmdate(DATE_ATOM)];
+        if(!is_file($websitePath)){
+            content_studio_json_write($websitePath,$base+['queue_type'=>'website','channels'=>[],'social_content'=>[],'image'=>$state['website_image'],'cms_draft'=>$state['cms_draft']]);
+        }elseif(($existingWebsite['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف وب‌سایت با زمان انتشار مشترک مطابقت ندارد.');
+        if(!is_file($socialPath)){
+            content_studio_json_write($socialPath,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image'],'cms_draft'=>$state['cms_draft']]);
+        }elseif(($existingSocial['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف شبکه اجتماعی با زمان انتشار مشترک مطابقت ندارد.');
+        $article['state']['website_schedule_at']=$localDate;$article['state']['social_schedule_at']=$localDate;
+        $article['state']['completed_at']=$article['state']['completed_at']??gmdate(DATE_ATOM);
+        $article['state']['completion_schedule_at']=$schedule;
+        content_studio_json_write($path,$article);
+    }finally{content_studio_queue_control_unlock($lock);}
+    $slots=content_studio_ensure_open_slots();
+    return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>$slots['created']??[]];
+}
 function content_studio_queue_items():array {
     $items=[];foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$item=content_studio_json_read($p);$item['_file']=basename($p);$items[]=$item;}
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));return$items;
