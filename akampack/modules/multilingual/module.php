@@ -66,14 +66,14 @@ return [
                     pending_body_html_hash CHAR(64) NULL,
                     pending_source_revision INT UNSIGNED NULL,
                     pending_source_hash CHAR(64) NULL,
-                    pending_source_seo_hash CHAR(64) NULL,
+                    pending_source_meta_hash CHAR(64) NULL,
                     pending_seo_title VARCHAR(360) NULL,
                     pending_seo_description VARCHAR(500) NULL,
                     pending_seo_keyword VARCHAR(255) NULL,
                     html_hash CHAR(64) NULL,
                     source_revision INT UNSIGNED NOT NULL,
                     source_hash CHAR(64) NOT NULL,
-                    source_seo_hash CHAR(64) NULL,
+                    source_meta_hash CHAR(64) NULL,
                     seo_title VARCHAR(360) NULL,
                     seo_description VARCHAR(500) NULL,
                     seo_keyword VARCHAR(255) NULL,
@@ -342,8 +342,8 @@ return [
                 'pending_body_html_hash' => 'CHAR(64) NULL',
                 'pending_source_revision' => 'INT UNSIGNED NULL',
                 'pending_source_hash' => 'CHAR(64) NULL',
-                'pending_source_seo_hash' => 'CHAR(64) NULL',
-                'source_seo_hash' => 'CHAR(64) NULL',
+                'pending_source_meta_hash' => 'CHAR(64) NULL',
+                'source_meta_hash' => 'CHAR(64) NULL',
                 'pending_seo_title' => 'VARCHAR(360) NULL',
                 'pending_seo_description' => 'VARCHAR(500) NULL',
                 'pending_seo_keyword' => 'VARCHAR(255) NULL',
@@ -418,8 +418,8 @@ return [
                  SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
                  WHERE e.status = 'published'
                    AND (c.public_id IS NULL OR c.status <> 'published' OR e.source_hash <> c.source_hash
-                        OR e.source_seo_hash IS NULL
-                        OR e.source_seo_hash <> SHA2(CONCAT(COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
+                        OR e.source_meta_hash IS NULL
+                        OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
             );
             cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
             cms_multilingual_build_locale_map($pdo);
