@@ -236,7 +236,7 @@
 - [sql-snapshot-media-library-and-file-integrity](./sql-snapshot-media-library-and-file-integrity.md)
 - [sql-snapshot-company-content-authenticity-boundary](./sql-snapshot-company-content-authenticity-boundary.md)
 
-این اسناد فقط یافته‌های snapshot تاریخی را نگه می‌دارند؛ وضعیت زنده سایت یا حقیقت فعلی شرکت را اثبات نمی‌کنند. فایل خام پس از پایان ممیزی از شاخه فعلی حذف شده و گزارش‌های غیرحساس در `documents/company-info/sql-audit/` باقی‌اند.
+این اسناد فقط یافته‌های snapshot تاریخی را نگه می‌دارند؛ وضعیت زنده سایت یا حقیقت فعلی شرکت را اثبات نمی‌کنند. فایل خام پس از پایان ممیزی از شاخه فعلی حذف شده و گزارش‌های غیرحساس در `akampack/docs-akampack/company-info/sql-audit/` باقی‌اند.
 
 
 ## رقبای نام‌برده‌شده
@@ -251,7 +251,7 @@
 
 ## راهنمای تولید تصویر و ویدئو
 
-راهنمای بصری به‌صورت سند مستقل در `documents/company-info/visual-production/AI_VISUAL_PROMPT_BIBLE.md` نگهداری می‌شود؛ این سند برای تولید پرامپت، رندر محصول، تصویر مفهومی کارخانه و استوری‌بورد ویدئو است و جایگزین پرونده‌های فنی محصولات نیست.
+راهنمای بصری به‌صورت سند مستقل در `akampack/docs-akampack/company-info/visual-production/AI_VISUAL_PROMPT_BIBLE.md` نگهداری می‌شود؛ این سند برای تولید پرامپت، رندر محصول، تصویر مفهومی کارخانه و استوری‌بورد ویدئو است و جایگزین پرونده‌های فنی محصولات نیست.
 
 
 ## ممیزی وبلاگ، ویدئو و نسخه‌های چندزبانه — 2026-11-09
