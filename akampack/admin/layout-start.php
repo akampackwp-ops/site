@@ -16,6 +16,7 @@ $currentPageKey = match (true) {
     str_ends_with($requestPath, '/page-edit.php') => 'page-edit',
     str_ends_with($requestPath, '/article-create.php') => 'article-create',
     str_ends_with($requestPath, '/article-edit.php') => 'article-edit',
+    str_ends_with($requestPath, '/categories.php') => 'categories',
     default => '',
 };
 $adminNavigation = [
@@ -27,6 +28,7 @@ $adminNavigation = [
     ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php', 'children' => [
         ['key' => 'articles', 'label' => 'همه مقالات', 'url' => '/admin/articles.php'],
         ['key' => 'article-create', 'label' => 'افزودن مقاله', 'url' => '/admin/article-create.php'],
+        ['key' => 'categories', 'label' => 'دسته‌بندی‌ها', 'url' => '/admin/categories.php'],
     ]],
     ['key' => 'media', 'label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage', 'url' => '/admin/media.php'],
     ['key' => 'menus', 'label' => 'منو', 'icon' => 'list', 'permission' => 'menus.manage', 'url' => '/admin/menus.php'],
