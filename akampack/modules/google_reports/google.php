@@ -304,7 +304,10 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
     return $out;
 }
 function google_reports_public_host_resolve(string $host,int $port): array {
+    static $cache=[];
     $host=strtolower(rtrim(trim($host),'.'));
+    $cacheKey=$host.':'.$port;
+    if(isset($cache[$cacheKey]))return $cache[$cacheKey];
     if($host===''||$port<1||$port>65535||preg_match('/\\A[a-z0-9.-]+\\z/D',$host)!==1||!str_contains($host,'.')||filter_var($host,FILTER_VALIDATE_IP)!==false) {
         throw new RuntimeException('دامنه صفحه برای بررسی عنوان معتبر نیست.');
     }
@@ -324,6 +327,7 @@ function google_reports_public_host_resolve(string $host,int $port): array {
     }
     $resolve=array_values(array_unique($resolve));
     if(!$resolve)throw new RuntimeException('IP عمومی صفحه قابل تأیید نیست.');
+    $cache[$cacheKey]=$resolve;
     return $resolve;
 }
 
