@@ -120,7 +120,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
 
     return [
         'format' => 'kaveh-translation-package',
-        'schema' => 1,
+        'schema' => 2,
         'source' => [
             'content_id' => $sourceContentId,
             'content_type' => $source['content_type'],
@@ -190,7 +190,7 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
 function cms_multilingual_import_package(PDO $pdo, array $package): array
 {
     if (($package['format'] ?? null) !== 'kaveh-translation-package'
-        || ($package['schema'] ?? null) !== 1
+        || ($package['schema'] ?? null) !== 2
         || !is_array($package['source'] ?? null)
         || !is_array($package['target'] ?? null)
         || !is_array($package['segments'] ?? null)
@@ -3553,7 +3553,7 @@ function cms_multilingual_export_bundle(PDO $pdo): array
 
     return [
         'format' => 'kaveh-translation-bundle',
-        'schema' => 1,
+        'schema' => 2,
         'source_locale' => 'fa-IR',
         'created_at' => gmdate('c'),
         'pending_count' => $pending,
@@ -3573,7 +3573,7 @@ function cms_multilingual_export_bundle(PDO $pdo): array
 function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): array
 {
     if (($bundle['format'] ?? null) !== 'kaveh-translation-bundle'
-        || ($bundle['schema'] ?? null) !== 1
+        || ($bundle['schema'] ?? null) !== 2
         || ($bundle['source_locale'] ?? null) !== 'fa-IR'
         || !is_array($bundle['content_packages'] ?? null)
         || !array_is_list($bundle['content_packages'])
