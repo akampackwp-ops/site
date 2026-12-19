@@ -709,7 +709,8 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
         if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
         $item=content_studio_json_read($path);
         if(($item['queue_type']??'')!=='website'||!in_array(($item['status']??''),['failed','needs_review'],true))throw new InvalidArgumentException('فقط انتشار ناموفق یا نیازمند بررسی قابل بازیابی است.');
-        $retryCount=(int)($item['retry_count']??0);
+        $retryCount=$item['retry_count']??0;
+        if(!is_int($retryCount)||$retryCount<0)throw new RuntimeException('شمارنده تلاش بازیابی صف وب‌سایت معتبر نیست.');
         if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش بازیابی برای این انتشار انجام شده است.');
         $articleFile=(string)($item['article_file']??'');
         if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله مبدأ معتبر نیست یا حذف شده است.');
@@ -801,7 +802,7 @@ function content_studio_queue_retry(string $queueFile):array {
         $item=content_studio_json_read($path);
         if(($item['queue_type']??'')!=='social'||!in_array(($item['status']??''),['failed','partial_failed'],true))throw new InvalidArgumentException('فقط ارسال اجتماعی ناموفق یا ناقص قابل تلاش مجدد است.');
         if(empty($settings['enabled'])&&($item['schedule_policy']??'')!=='daily_content')throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
-        $retryCount=(int)($item['retry_count']??0);if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
+        $retryCount=$item['retry_count']??0;if(!is_int($retryCount)||$retryCount<0)throw new RuntimeException('شمارنده تلاش مجدد صف اجتماعی معتبر نیست.');if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
         $rawAll=$item['all_channels']??$item['channels']??null;
         $all=is_array($rawAll)&&array_is_list($rawAll)?$rawAll:[];
         $results=$item['results']??null;
