@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 17
+if (count($registeredMigrations) !== 18
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
@@ -26,7 +26,10 @@ if (count($registeredMigrations) !== 17
     || !str_contains($registeredMigrations[15]['sql'], 'ADD COLUMN footer_html')
     || ($registeredMigrations[16]['version'] ?? null) !== '017_site_homepage_pages'
     || !str_contains($registeredMigrations[16]['sql'], 'ADD COLUMN homepage_page_id')
-    || !str_contains($registeredMigrations[16]['sql'], 'ADD COLUMN blog_homepage_page_id')) {
+    || !str_contains($registeredMigrations[16]['sql'], 'ADD COLUMN blog_homepage_page_id')
+    || ($registeredMigrations[17]['version'] ?? null) !== '018_create_content_categories'
+    || !str_contains($registeredMigrations[17]['sql'], 'CREATE TABLE IF NOT EXISTS content_categories')
+    || !str_contains($registeredMigrations[17]['sql'], 'content_item_categories_category_fk')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
@@ -42,7 +45,9 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, '$userProfileNamesMigration')
     || !str_contains($runnerSource, 'cms_migration_user_profile_names_database_state($pdo)')
     || !str_contains($runnerSource, 'cms_migration_menu_footer_builder_database_state($pdo)')
-    || !str_contains($runnerSource, '$menuFooterBuilderMigration')) {
+    || !str_contains($runnerSource, '$menuFooterBuilderMigration')
+    || !str_contains($runnerSource, '$contentCategoriesMigration')
+    || !str_contains($runnerSource, 'Migration 018 category relationships failed verification')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
@@ -264,6 +269,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($installerSource, "['015_add_user_profile_names', 'users', 'createdUsersTable']")
     || !str_contains($installerSource, "['016_menu_footer_builder', 'site_menus', 'createdSiteMenusTable']")
     || !str_contains($installerSource, "['017_site_homepage_pages', 'site_settings', 'createdSiteSettingsTable']")
+    || !str_contains($installerSource, "['018_create_content_categories', 'content_categories', 'createdContentCategoriesTable']")
     || !str_contains($installerSource, "'media_items' => $createdMediaItemsTable")
     || !str_contains($installerSource, '${$createdFlag} = true;')
     || !str_contains($installerSource, '$createdSiteSettingsTable')
@@ -274,7 +280,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
-    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '017_site_homepage_pages') {
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '018_create_content_categories') {
     throw new RuntimeException('Media migration 008 or primary menu migration 012 is missing from the explicit registry.');
 }
 
