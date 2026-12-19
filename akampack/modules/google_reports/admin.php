@@ -223,7 +223,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 
 <div class="gr-actions"><button class="primary" type="submit">ذخیره تنظیمات</button></div></form><form method="post" class="gr-form gr-connect-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="operation" value="connect_google"><div class="gr-actions"><button type="submit" <?=empty($c['oauth_client_id'])||empty($c['oauth_client_secret'])||empty($c['redirect_uri'])?'disabled':''?>><?= $connected?'اتصال مجدد به گوگل':'اتصال به گوگل' ?></button></div></form>
 <div class="gr-actions">
-<?php if(!empty($c['property_discovery_error'])):?><p class="gr-error-inline"><?=cms_escape((string)$c['property_discovery_error'])?></p><?php endif;?>
+<?php if(!empty($c['property_discovery_error'])||!empty($c['ga4_properties_error'])):?><p class="gr-error-inline"><?=cms_escape((string)($c['ga4_properties_error']??$c['property_discovery_error']))?></p><?php endif;?><?php if(!empty($c['gsc_sites_error'])):?><p class="gr-error-inline"><?=cms_escape((string)$c['gsc_sites_error'])?></p><?php endif;?>
 <?php if($connected):?>
 <form method="post" class="gr-form gr-property-refresh"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="refresh_ga4_properties"><div class="gr-actions"><button type="submit">دریافت شناسه‌های آنالیتیکس</button><?php if(!empty($c['properties_checked_at'])):?><small class="gr-muted">آخرین به‌روزرسانی: <?=cms_escape(cms_content_admin_tehran_datetime($c['properties_checked_at']))?></small><?php endif;?></div></form>
 <?php endif;?>
