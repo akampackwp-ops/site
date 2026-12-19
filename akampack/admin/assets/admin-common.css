@@ -69,7 +69,7 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 :where(form) :where(input,select,textarea,button):focus-visible{outline:2px solid #438b8a;outline-offset:2px}
 .password-control{position:relative;display:block;width:100%;min-width:0}
 .password-control>input{padding-inline-end:48px!important}
-.password-visibility{position:absolute;inset-block:0;inset-inline-end:5px;display:grid;place-items:center;width:36px;height:100%;padding:0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#71858e!important;cursor:pointer}
+.password-visibility{position:absolute;inset-block:0;inset-inline-end:5px;display:grid;place-items:center;width:36px;max-width:36px;height:100%;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#71858e!important;cursor:pointer}
 .password-visibility:hover{background:#edf4f4!important;color:#245b62!important}
 .password-visibility svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){:where(form) :where(input,select,textarea,button){transition:none}}
