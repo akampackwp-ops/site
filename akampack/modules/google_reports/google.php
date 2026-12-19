@@ -601,11 +601,14 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
 
     // Sitemap inventory is fetched from Search Console itself; failures remain
     // isolated from Search Analytics so a partial report is still useful.
-    $sitemapData=['items'=>[],'errors'=>[],'submitted_urls'=>0,'indexed_urls'=>0];
+    $sitemapData=['items'=>[],'errors'=>[],'submitted_urls'=>0,'indexed_urls'=>0,'total_items'=>0,'truncated'=>false];
     try {
         $sitemapUrl='https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode($site).'/sitemaps';
         $sitemapResponse=google_reports_http($sitemapUrl,'GET',null,$access);
-        foreach(array_slice(is_array($sitemapResponse['sitemap']??null)?$sitemapResponse['sitemap']:[],0,100) as $item) {
+        $allSitemaps=is_array($sitemapResponse['sitemap']??null)?$sitemapResponse['sitemap']:[];
+        $sitemapData['total_items']=count($allSitemaps);
+        $sitemapData['truncated']=count($allSitemaps)>100;
+        foreach(array_slice($allSitemaps,0,100) as $item) {
             if(!is_array($item))continue;
             $contents=[];
             foreach(array_slice(is_array($item['contents']??null)?$item['contents']:[],0,20) as $content) {
@@ -689,6 +692,7 @@ function google_reports_snapshot_warnings(array $data): array {
         if($key==='gsc') {
             $sitemapErrors=is_array($reports['sitemaps']['errors']??null)?$reports['sitemaps']['errors']:[];
             foreach($sitemapErrors as $message)$warnings[]='Search Console / Sitemap: '.(string)$message;
+            if(!empty($reports['sitemaps']['truncated']))$warnings[]='Search Console / Sitemap: تعداد نقشه‌های سایت از سقف ۱۰۰ مورد بیشتر است.';
             $inspectionErrors=is_array($reports['indexing']['errors']??null)?$reports['indexing']['errors']:[];
             if($inspectionErrors)$warnings[]='Search Console / URL Inspection: خطای بررسی '.count($inspectionErrors).' صفحه؛ نتایج موفق دیگر حفظ شده‌اند.';
         }
