@@ -347,6 +347,8 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
     || !str_contains($serviceSource, 'content_type, status, html_path, html_hash FROM mod_multilingual_entries')
     || !str_contains($serviceSource, "\$parts[1] !== \$locale")
     || !str_contains($serviceSource, "\$parts[2] !== (string) \$row['content_type']")
+    || !str_contains($serviceSource, "\$parts[3] !== \$expectedSlug")
+    || !str_contains($serviceSource, 'slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
     || !str_contains($serviceSource, "cms_multilingual_write_html(\$outputDirectory, 'index.html', \$stageHtml)")) {
     throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
 }
