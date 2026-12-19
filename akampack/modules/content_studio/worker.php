@@ -29,8 +29,8 @@ function content_studio_worker_process(int $limit=10):array {
         if(!is_array($lockOpened)||(($lockOpened['mode']??0)&0170000)!==0100000||!is_array($lockAfter)||(($lockAfter['mode']??0)&0170000)!==0100000||($lockOpened['dev']??null)!==($lockAfter['dev']??null)||($lockOpened['ino']??null)!==($lockAfter['ino']??null))throw new RuntimeException('هویت فایل قفل worker قابل تأیید نیست.');
         if(PHP_OS_FAMILY!=='Windows'){
             if(!@chmod($lockPath,0600))throw new RuntimeException('تنظیم مجوز خصوصی قفل worker ناموفق بود.');
-            clearstatcache(true,$lockPath);$lockMode=@fileperms($lockPath);
-            if(!is_int($lockMode)||($lockMode&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل worker قابل تأیید نیست.');
+            clearstatcache(true,$lockPath);$lockMode=@fstat($lock);$verifiedLockPath=@lstat($lockPath);
+            if(!is_array($lockMode)||!is_array($verifiedLockPath)||($lockMode['dev']??null)!==($lockOpened['dev']??null)||($lockMode['ino']??null)!==($lockOpened['ino']??null)||($verifiedLockPath['dev']??null)!==($lockOpened['dev']??null)||($verifiedLockPath['ino']??null)!==($lockOpened['ino']??null)||(($lockMode['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل worker قابل تأیید نیست.');
         }
         if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return['status'=>'locked','processed'=>0,'items'=>[]];}
     }catch(Throwable $e){fclose($lock);throw $e;}
