@@ -210,18 +210,11 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
 
 function content_studio_slot_settings_path():string{return content_studio_storage_root().'/slot-settings.json';}
 function content_studio_slot_settings():array {
-    $settings=content_studio_json_read(content_studio_slot_settings_path(),['schema'=>1,'capacity'=>3,'publish_time'=>'11:00','timezone'=>'Asia/Tehran']);
-    $capacity=(int)($settings['capacity']??3);
-    if($capacity<1||$capacity>20)$capacity=3;
+    $settings=content_studio_json_read(content_studio_slot_settings_path(),['schema'=>1,'capacity'=>5,'publish_time'=>'11:00','timezone'=>'Asia/Tehran']);
+    $capacity=5;
     $settings['capacity']=$capacity;
     $settings['publish_time']='11:00';
     $settings['timezone']='Asia/Tehran';
-    return $settings;
-}
-function content_studio_slot_settings_save(int $capacity):array {
-    if($capacity<1||$capacity>20)throw new InvalidArgumentException('تعداد جایگاه‌ها باید بین ۱ تا ۲۰ باشد.');
-    $settings=content_studio_slot_settings();$settings['capacity']=$capacity;$settings['updated_at']=gmdate(DATE_ATOM);
-    content_studio_json_write(content_studio_slot_settings_path(),$settings);
     return $settings;
 }
 /**
