@@ -76,7 +76,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <?php if($notice!==''):?><div class="cs-notice success" role="status"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="cs-notice error" role="alert"><?=cms_escape($error)?></div><?php endif;?>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">ثبت درخواست جدید</p><h2>سفارش محتوا</h2></div></div>
 <form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="create_order">
-<label>تعداد مقاله<input type="number" name="quantity" min="1" max="100" value="10" required></label>
+<label>تعداد مقاله<input type="number" name="quantity" min="1" max="100" value="1" required></label>
 <input type="hidden" name="content_type" value="both"><label class="wide">توضیحات تکمیلی<textarea name="notes" rows="3" maxlength="4000" placeholder="موضوعات، اولویت‌ها یا نکات اختصاصی سفارش…"></textarea></label><button class="cs-primary" type="submit">ثبت سفارش در صف ChatGPT</button></form></section>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">اتصال شبکه‌ها</p><h2>حساب‌های انتشار</h2><p>الگوی اتصال از s-main پیاده‌سازی شده است: اینستاگرام از طریق Chirpie و تلگرام، ایتا، بله و روبیکا. کلیدها با AES-256-GCM در فضای خصوصی رمزنگاری می‌شوند. ابتدا اتصال را ذخیره کنید؛ سپس برای پیام‌رسان‌ها پیام آزمایشی بفرستید و برای اینستاگرام حساب‌های فعال Chirpie را دریافت کنید. ارسال واقعی از طریق worker اختصاصی همین ماژول انجام می‌شود.</p></div></div>
 <form method="post" class="cs-social-connections"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_social_connections">
