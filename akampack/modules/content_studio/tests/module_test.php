@@ -11,6 +11,16 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $queueRoot=content_studio_storage_root().'/queue';
+    $validQueueName='20261220-120011-abcdef11-001-website.json';
+    $brokenQueueName='20261220-120012-abcdef12-002-social.json';
+    content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
+    file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
+    $queueItems=content_studio_queue_items();
+    $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available when a separate queue JSON is malformed');
+    $assert(!is_file($queueRoot.'/'.$brokenQueueName)&&count(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[])===1,'malformed queue JSON is isolated in a preserved quarantine file');
+    @unlink($queueRoot.'/'.$validQueueName);
+    foreach(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[]as$quarantined)@unlink($quarantined);
     $validSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T11:00:00+03:30');
     $assert($validSchedule->getTimezone()->getName()==='Asia/Tehran'&&$validSchedule->format('H:i:s')==='11:00:00','daily publication time is exactly 11 AM Tehran');
     $throws(static fn()=>content_studio_daily_schedule_local_datetime('2026-12-20T10:59:00+03:30'),'daily schedule rejects any time other than 11 AM Tehran');
@@ -20,6 +30,7 @@ try{
     $utcSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T07:30:00Z');
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
+    $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON')===false&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'@rename($p,$quarantine)'),'malformed queue files are quarantined without blocking other queue items');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
     $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items() as $stale)'):false;
