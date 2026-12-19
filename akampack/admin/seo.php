@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/modules/seo/order-chatgpt.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -17,16 +18,39 @@ $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
 $notice = '';
 $error = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    try {
+        $githubSettings = cms_github_repository_settings();
+        if ($githubSettings['repository'] !== '' && !empty(cms_github_connection_status()['connected'])) {
+            $importResult = cms_order_chatgpt_import_seo();
+            if (($importResult['imported'] ?? []) !== []) $notice = count($importResult['imported']) . ' سفارش سئو به‌صورت خودکار دریافت و اعمال شد.';
+        }
+    } catch (Throwable $syncError) {
+        error_log('SEO automatic ChatGPT delivery import failed: ' . get_class($syncError));
+        $error = 'بررسی خودکار تحویل سئو انجام نشد؛ اتصال GitHub و صفحه گیت‌هاب را بررسی کنید.';
+    }
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('seo_settings_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
-    if (($_POST['action'] ?? '') !== 'save_settings') {
-        http_response_code(400);
-        exit('عملیات تنظیمات سئو معتبر نیست.');
-    }
+    $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
+    if ($action === 'create_chatgpt_orders') {
+        try {
+            $result = cms_seo_create_chatgpt_orders($pdo, (int) $actor['id']);
+            cms_security_audit_log('seo_chatgpt_orders_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $query = http_build_query(['orders_created' => count($result['created']), 'orders_failed' => count($result['failed'])]);
+            header('Location: ' . CMS_BASE_PATH . '/admin/seo.php?' . $query, true, 303);
+            exit;
+        } catch (Throwable $exception) {
+            error_log('SEO ChatGPT order creation failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            $error = $exception instanceof InvalidArgumentException || $exception instanceof RuntimeException
+                ? $exception->getMessage()
+                : 'ساخت سفارش سئو انجام نشد.';
+        }
+    } elseif ($action === 'save_settings') {
     try {
         $pdo->beginTransaction();
         if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
@@ -44,6 +68,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         error_log('SEO settings update failed: ' . get_class($exception));
         $error = 'ذخیره تنظیمات سئو انجام نشد.';
     }
+    }
+} else {
+    http_response_code(400);
+    exit('عملیات سئو معتبر نیست.');
+}
+if (isset($_GET['orders_created']) || isset($_GET['orders_failed'])) {
+    $created = max(0, (int) ($_GET['orders_created'] ?? 0));
+    $failed = max(0, (int) ($_GET['orders_failed'] ?? 0));
+    $notice = $created . ' سفارش سئو در صف مرکزی ChatGPT ثبت شد.' . ($failed > 0 ? ' تعداد سفارش‌های ناموفق: ' . $failed : '');
 }
 try {
     $seoSettings = cms_seo_settings_get();
@@ -121,8 +154,13 @@ $items = $pdo->query(
 <header class="seo-head">
 <div><p class="eyebrow">بهینه‌سازی برای موتورهای جست‌وجو</p><h1>مدیریت سئو</h1><p>وضعیت اطلاعات سئوی برگه‌ها و مقالات را بررسی کنید. ویرایش عنوان و توضیحات هر محتوا از صفحه ویرایش همان محتوا انجام می‌شود.</p></div>
 <div class="seo-tools">
-<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-export.php') ?>">دریافت بسته سئو</a>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-export.php?mode=ai') ?>">دریافت AI</a>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/seo.php') ?>">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="create_chatgpt_orders">
+<button class="primary" type="submit">ارسال سئو برای ChatGPT</button>
+</form>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/github.php') ?>">پیگیری سفارش‌ها در گیت‌هاب</a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-export.php') ?>">دریافت بسته سئو</a>
 </div>
 </header>
 <?php if ($notice !== ''): ?><p class="seo-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
