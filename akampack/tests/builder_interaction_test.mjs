@@ -104,7 +104,7 @@ assert.ok(editForm.includes('builder.js?v=page-editor-featured-1') && editForm.i
 assert.ok(adminSource.includes("array_diff(array_keys($featured), ['id', 'url', 'alt_text'])") && adminSource.includes("$featured['url'] !== $expectedUrl"), 'server-side source validation must bind featured image URLs to their internal media identifier');
 
 const contentRenderer = readFileSync('akampack/app/content_renderer.php', 'utf8');
-assert.ok(source.includes("root.querySelector('[data-import-home]')") && source.includes("manifest.sections.length!==10") && source.includes("template_assets:'akampack-home'"), 'builder must import exactly the manifest-backed ten Home sections');
+assert.ok(source.includes("root.querySelector('[data-import-home]')") && source.includes("manifest.sections.length!==10") && source.includes("new Set(entries.map(entry=>entry?.id)).size!==10") && source.includes("utf8Bytes(homeHtml)>maxSourceBytes") && source.includes("template_assets:'akampack-home'"), 'builder must import exactly the bounded, unique manifest-backed ten Home sections');
 assert.ok(source.includes("allowedStyles=new Set(['typography.css','site.css','rtl.css'])") && source.includes("cmsBase+'/assets/'+filename") && source.includes("selectedSections[selectedSections.length-1].append(lightbox[0].cloneNode(true))"), 'Home import must rewrite only approved stylesheets and preserve the certificate lightbox');
 assert.ok(createForm.includes('data-import-home') && createForm.includes('data-cms-version='), 'new page form must expose the Home import action and CMS asset version');
 assert.ok(adminSource.includes("!in_array($document['template_assets'], [null, 'akampack-home'], true)"), 'server must reject unapproved template asset profiles');
