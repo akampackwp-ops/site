@@ -39,7 +39,7 @@ function content_studio_social_http(string $url,array $options=[],int $timeout=6
         if($option===CURLOPT_POSTFIELDS&&!is_array($value)&&!is_string($value))throw new InvalidArgumentException('بدنه درخواست شبکه اجتماعی معتبر نیست.');
     }
     $headers=$options[CURLOPT_HTTPHEADER]??[];
-    foreach($headers as $header){if(!is_string($header)||str_contains($header,"\\r")||str_contains($header,"\\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی دارای مقدار نامعتبر است.');}
+    foreach($headers as $header){if(!is_string($header)||str_contains($header,"\r")||str_contains($header,"\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی دارای مقدار نامعتبر است.');}
     if($maxBytes<1||$maxBytes>16777216)throw new InvalidArgumentException('محدودیت اندازه پاسخ شبکه اجتماعی معتبر نیست.');
     $resolve=content_studio_social_resolve_url($url);$raw='';$received=0;$tooLarge=false;$ch=curl_init($url);
     if($ch===false)throw new RuntimeException('ساخت درخواست امن شبکه اجتماعی ناموفق بود.');
