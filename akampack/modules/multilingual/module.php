@@ -30,13 +30,18 @@ return [
                 "CREATE TABLE IF NOT EXISTS mod_multilingual_categories (
                     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
                     locale VARCHAR(35) NOT NULL,
+                    source_category_id BIGINT UNSIGNED NULL,
                     name VARCHAR(190) NOT NULL,
                     slug VARCHAR(190) NOT NULL,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                     PRIMARY KEY (id),
                     UNIQUE KEY mod_multilingual_categories_locale_slug_unique (locale, slug),
-                    KEY mod_multilingual_categories_locale_name_index (locale, name)
+                    UNIQUE KEY mod_multilingual_categories_source_locale_unique (locale, source_category_id),
+                    KEY mod_multilingual_categories_locale_name_index (locale, name),
+                    CONSTRAINT mod_multilingual_categories_source_fk
+                        FOREIGN KEY (source_category_id) REFERENCES content_categories (id)
+                        ON UPDATE RESTRICT ON DELETE SET NULL
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
             $pdo->exec(
@@ -263,6 +268,37 @@ return [
             $languageIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN, 2);
             if (!in_array('mod_multilingual_languages_prefix_unique', $languageIndexes, true)) {
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD UNIQUE KEY mod_multilingual_languages_prefix_unique (url_prefix)");
+            }
+            $categoryColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_categories')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('source_category_id', $categoryColumns, true)) {
+                $pdo->exec('ALTER TABLE mod_multilingual_categories ADD COLUMN source_category_id BIGINT UNSIGNED NULL AFTER locale');
+            }
+            $categoryIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_categories')->fetchAll(PDO::FETCH_ASSOC);
+            $hasSourceCategoryUnique = false;
+            foreach ($categoryIndexes as $indexRow) {
+                if (($indexRow['Key_name'] ?? '') === 'mod_multilingual_categories_source_locale_unique') {
+                    $hasSourceCategoryUnique = true;
+                    break;
+                }
+            }
+            if (!$hasSourceCategoryUnique) {
+                $pdo->exec('ALTER TABLE mod_multilingual_categories ADD UNIQUE KEY mod_multilingual_categories_source_locale_unique (locale, source_category_id)');
+            }
+            $sourceCategoryForeign = $pdo->prepare(
+                "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+                 WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_categories'
+                   AND CONSTRAINT_NAME = 'mod_multilingual_categories_source_fk'
+                   AND COLUMN_NAME = 'source_category_id'
+                   AND REFERENCED_TABLE_NAME = 'content_categories' AND REFERENCED_COLUMN_NAME = 'id'"
+            );
+            $sourceCategoryForeign->execute();
+            if ((int) $sourceCategoryForeign->fetchColumn() === 0) {
+                $pdo->exec(
+                    'ALTER TABLE mod_multilingual_categories
+                     ADD CONSTRAINT mod_multilingual_categories_source_fk
+                     FOREIGN KEY (source_category_id) REFERENCES content_categories (id)
+                     ON UPDATE RESTRICT ON DELETE SET NULL'
+                );
             }
             $pendingColumns = [
                 'pending_category_id' => 'BIGINT UNSIGNED NULL',
