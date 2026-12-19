@@ -47,4 +47,4 @@ foreach ($worker in $workers) {
 }
 
 Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. Order and multilingual workers run every 2 minutes; Content Studio runs every minute."
-Write-Host "Check Task Scheduler > Task Scheduler Library for the two Kaveh tasks."
+Write-Host "Check Task Scheduler > Task Scheduler Library for the three Kaveh tasks."
