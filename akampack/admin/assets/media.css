@@ -1,4 +1,12 @@
-.media-page{max-width:1180px;margin:32px auto;padding:0 20px}
+.admin-layout > .admin-main > main.media-page{width:min(1180px,100%);max-width:1180px;margin:32px auto;padding:0 20px}
+.media-page{min-width:0}
+.media-upload-panel{flex-direction:column;align-items:stretch;gap:18px}
+.media-upload{width:100%;min-width:0}
+.media-import-form{width:100%;min-width:0;padding-top:16px;border-top:1px solid #e5ecef}
+.media-import-form p{margin:0 0 12px;color:#687b85;font-size:12px;line-height:2;overflow-wrap:anywhere}
+.media-dropzone{min-width:0;min-height:132px}
+.media-dropzone span{display:block;line-height:1;font-family:Arial,sans-serif}
+.media-upload-status{max-width:100%;padding-inline:8px;overflow-wrap:anywhere}
 .media-page .eyebrow{margin:0 0 6px;color:#607987;font-size:12px}
 .media-page h2{margin:0 0 14px;font-size:18px}
 .media-page .notice{padding:12px 15px;border-radius:8px}
@@ -32,6 +40,6 @@
 .pagination{display:flex;justify-content:center;align-items:center;gap:18px;margin:22px 0;color:#71808a;font-size:12px}
 .pagination a{color:#31566a;text-decoration:none}
 @media(max-width:760px){.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.media-page{padding:0 12px}.media-upload-panel{padding:18px 12px}}
+@media(max-width:620px){.admin-layout > .admin-main > main.media-page{width:100%;margin:22px auto;padding:0 12px}.media-upload-panel{padding:18px 12px}}
 
 .media-card>video{display:block;width:100%;height:auto;max-height:320px;border-radius:5px;background:#111}
