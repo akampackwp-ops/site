@@ -436,7 +436,7 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
 }
 
 function google_reports_fetch_page_titles(array $urls,string $site): array {
-    if(!function_exists('curl_init'))return [];
+    if(!function_exists('curl_init')||!function_exists('curl_multi_init'))return [];
     $domainProperty=str_starts_with($site,'sc-domain:');
     if($domainProperty) {
         $expectedHost=strtolower(substr($site,10));
@@ -449,9 +449,11 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
         $expectedScheme=strtolower((string)($siteParts['scheme']??'https'));
         $expectedPort=(int)($siteParts['port']??($expectedScheme==='https'?443:80));
     }
-    $titles=[];
+    $multi=curl_multi_init();
+    if($multi===false)return [];
+    $buffers=[];$handles=[];
     foreach(array_slice(array_values(array_unique($urls)),0,10) as $url) {
-        if(strlen($url)>2048||filter_var($url,FILTER_VALIDATE_URL)===false)continue;
+        if(!is_string($url)||strlen($url)>2048||filter_var($url,FILTER_VALIDATE_URL)===false)continue;
         $parts=parse_url($url);
         if(!is_array($parts)||!is_string($parts['host']??null)||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment']))continue;
         $scheme=strtolower((string)($parts['scheme']??''));
@@ -463,9 +465,9 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
         if(!$hostAllowed||!in_array($scheme,['http','https'],true)||$port!==($scheme==='https'?443:80))continue;
         if(!$domainProperty&&($scheme!==$expectedScheme||$port!==$expectedPort))continue;
         try{$resolve=google_reports_public_host_resolve($host,$port);}catch(Throwable $error){continue;}
-        $raw='';$max=1048576;
-        $ch=curl_init($url);
-        if($ch===false)continue;
+        $buffers[$url]='';$max=1048576;
+        $handle=curl_init($url);
+        if($handle===false)continue;
         $options=[
             CURLOPT_RETURNTRANSFER=>false,
             CURLOPT_FOLLOWLOCATION=>false,
@@ -478,10 +480,10 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
             CURLOPT_ENCODING=>'',
             CURLOPT_HTTPHEADER=>['Accept: text/html,application/xhtml+xml'],
             CURLOPT_USERAGENT=>'Kaveh-GoogleReports-PageTitle/1.0',
-            CURLOPT_WRITEFUNCTION=>static function($handle,$chunk)use(&$raw,$max):int {
+            CURLOPT_WRITEFUNCTION=>static function($curl,$chunk)use(&$buffers,$url,$max):int {
                 $length=strlen($chunk);
-                if(strlen($raw)+$length>$max)return 0;
-                $raw.=$chunk;
+                if(strlen($buffers[$url])+$length>$max)return 0;
+                $buffers[$url].=$chunk;
                 return $length;
             }
         ];
@@ -489,20 +491,34 @@ function google_reports_fetch_page_titles(array $urls,string $site): array {
             $options[CURLOPT_SSL_VERIFYPEER]=true;
             $options[CURLOPT_SSL_VERIFYHOST]=2;
         }
-        curl_setopt_array($ch,$options);
-        $ok=curl_exec($ch);
-        $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        if($ok!==true||$status<200||$status>=300||$raw==='')continue;
-        if(preg_match('~<title[^>]*>(.*?)</title>~is',$raw,$match)) {
+        curl_setopt_array($handle,$options);
+        curl_multi_add_handle($multi,$handle);
+        $handles[$url]=$handle;
+    }
+    $running=0;$multiStatus=CURLM_OK;
+    do {
+        $multiStatus=curl_multi_exec($multi,$running);
+        if($running&&$multiStatus===CURLM_OK) {
+            $selected=curl_multi_select($multi,0.5);
+            if($selected===-1)usleep(1000);
+        }
+    } while($running&&$multiStatus===CURLM_OK);
+    $titles=[];
+    foreach($handles as $url=>$handle) {
+        $status=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);
+        $ok=curl_errno($handle)===0&&$multiStatus===CURLM_OK;
+        $html=$buffers[$url]??'';
+        if($ok&&$status>=200&&$status<300&&$html!==''&&preg_match('~<title[^>]*>(.*?)</title>~is',$html,$match)) {
             $title=trim(html_entity_decode(strip_tags($match[1]),ENT_QUOTES|ENT_HTML5,'UTF-8'));
             $title=trim(preg_replace('/\\s+/u',' ',$title)??$title);
             if($title!=='')$titles[$url]=mb_substr($title,0,500);
         }
+        curl_multi_remove_handle($multi,$handle);
+        curl_close($handle);
     }
+    curl_multi_close($multi);
     return $titles;
 }
-
 function google_reports_assert_gsc_analytics_available(int $successfulQueries,int $totalQueries): void {
     if($totalQueries<1||$successfulQueries<1)throw new RuntimeException('هیچ‌یک از گزارش‌های آماری Search Console دریافت نشد؛ بسته به‌عنوان گزارش موفق ثبت نشد.');
 }
