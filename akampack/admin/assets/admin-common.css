@@ -74,3 +74,10 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .password-visibility svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){:where(form) :where(input,select,textarea,button){transition:none}}
 
+
+/* Stable, subtle viewport scrollbar shared by every admin page. */
+html{overflow-y:scroll;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#607b83 #193c4b}
+html::-webkit-scrollbar{width:7px}
+html::-webkit-scrollbar-track{background:#193c4b}
+html::-webkit-scrollbar-thumb{background:#607b83;border:1px solid #193c4b;border-radius:8px}
+html::-webkit-scrollbar-thumb:hover{background:#78939b}
