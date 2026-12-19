@@ -3,9 +3,22 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/social.php';
 
+function content_studio_social_ip_in_cidr(string $ip,string $network,int $prefix):bool {
+    $address=@inet_pton($ip);$base=@inet_pton($network);
+    if($address===false||$base===false||strlen($address)!==strlen($base)||$prefix<0||$prefix>strlen($address)*8)return false;
+    $bytes=intdiv($prefix,8);$bits=$prefix%8;
+    if($bytes>0&&substr($address,0,$bytes)!==substr($base,0,$bytes))return false;
+    if($bits===0)return true;
+    $mask=(0xff<<(8-$bits))&0xff;
+    return(ord($address[$bytes])&$mask)===(ord($base[$bytes])&$mask);
+}
 function content_studio_social_safe_ip(string $ip): bool {
     $packed=@inet_pton($ip);
     if($packed===false)return false;
+    if(strlen($packed)===4){
+        // Exclude non-global IPv4 special-purpose space, including shared CGNAT.
+        foreach([['0.0.0.0',8],['10.0.0.0',8],['100.64.0.0',10],['127.0.0.0',8],['169.254.0.0',16],['172.16.0.0',12],['192.0.0.0',24],['192.0.2.0',24],['192.88.99.0',24],['192.168.0.0',16],['198.18.0.0',15],['198.51.100.0',24],['203.0.113.0',24],['224.0.0.0',4],['240.0.0.0',4]]as[$network,$prefix])if(content_studio_social_ip_in_cidr($ip,$network,$prefix))return false;
+    }
     if(strlen($packed)===16){
         if(substr($packed,0,12)===str_repeat("\0",10)."\xff\xff")return false;
         // Only ordinary global-unicast IPv6 is accepted. This excludes ULA,
