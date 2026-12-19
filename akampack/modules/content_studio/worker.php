@@ -61,10 +61,13 @@ function content_studio_worker_process(int $limit=10):array {
             if($type==='social'&&($item['schedule_policy']??'')!=='daily_content'&&$start&&$now<$start->setTime(0,0))continue;
             $queueFile=(string)($item['_file']??'');
             if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$queueFile)!==1)continue;
+            if(!str_ends_with($queueFile,'-'.$type.'.json'))continue;
             try{
                 $scheduleValue=$item['schedule_at']??null;
-                if(!is_string($scheduleValue)||$scheduleValue==='')throw new RuntimeException('زمان انتشار ثبت نشده است.');
-                $scheduled=new DateTimeImmutable($scheduleValue);
+                if(!is_string($scheduleValue)||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}\\z/D',$scheduleValue)!==1)throw new RuntimeException('زمان انتشار ثبت نشده یا قالب آن معتبر نیست.');
+                $scheduled=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP',$scheduleValue);
+                $dateErrors=DateTimeImmutable::getLastErrors();
+                if(!$scheduled||($dateErrors!==false&&($dateErrors['warning_count']>0||$dateErrors['error_count']>0)))throw new RuntimeException('تاریخ یا منطقه زمانی انتشار معتبر نیست.');
             }catch(Throwable $e){
                 $item['status']='needs_review';
                 $item['last_error']='زمان انتشار خالی یا نامعتبر است؛ برای جلوگیری از پردازش ناخواسته، بررسی دستی لازم است.';
@@ -73,7 +76,6 @@ function content_studio_worker_process(int $limit=10):array {
                 continue;
             }
             if($scheduled>$now)continue;
-            if(!str_ends_with($queueFile,'-'.$type.'.json'))continue;
             $queuePath=$queueDir.'/'.$queueFile;$item['status']='processing';$item['started_at']=gmdate(DATE_ATOM);$item['attempts']=(int)($item['attempts']??0)+1;content_studio_json_write($queuePath,$item);$processed++;
             $result=['status'=>'failed','queue_type'=>$type,'started_at'=>$item['started_at']];
             if($type==='website'){
