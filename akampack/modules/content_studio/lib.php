@@ -721,7 +721,7 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
         $draft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
         $publicId=(string)($draft['public_id']??'');
         $sourceHash=(string)($draft['source_hash']??'');
-        $contentType=(string)($draft['content_type']??'article');
+        $contentType=$draft['content_type']??null;
         if($publicId===''||$contentType!=='article'||preg_match('/\\A[a-f0-9]{64}\\z/D',$sourceHash)!==1)throw new RuntimeException('مرجع پیش‌نویس صف معتبر نیست.');
         $articleDraft=is_array($article['state']['cms_draft']??null)?$article['state']['cms_draft']:[];
         if(($articleDraft['public_id']??'')!==$publicId||!hash_equals($sourceHash,(string)($articleDraft['source_hash']??'')))throw new RuntimeException('مرجع پیش‌نویس مقاله و صف با یکدیگر مطابقت ندارند.');
