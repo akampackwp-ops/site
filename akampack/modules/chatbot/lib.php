@@ -79,7 +79,21 @@ function chatbot_csrf_valid(mixed $value): bool {
 function chatbot_level(string $level): int { return CHATBOT_LEVELS[$level] ?? 0; }
 function chatbot_access_context(): array {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-    return ['name' => (string)($_SESSION['chatbot_name'] ?? 'کاربر گرامی'), 'level' => (string)($_SESSION['chatbot_level'] ?? 'PUBLIC'), 'gender' => (string)($_SESSION['chatbot_gender'] ?? ''), 'code_hash' => (string)($_SESSION['chatbot_code_hash'] ?? '')];
+    $codeHash = (string)($_SESSION['chatbot_code_hash'] ?? '');
+    if ($codeHash !== '') {
+        $stmt = chatbot_db()->prepare('SELECT full_name, access_level, gender FROM mod_chatbot_access_codes WHERE code_hash = :hash AND active = 1 LIMIT 1');
+        $stmt->execute(['hash' => $codeHash]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($row) || !isset(CHATBOT_LEVELS[$row['access_level']]) || $row['access_level'] === 'RESTRICTED') {
+            unset($_SESSION['chatbot_name'], $_SESSION['chatbot_level'], $_SESSION['chatbot_gender'], $_SESSION['chatbot_code_hash']);
+            $codeHash = '';
+        } else {
+            $_SESSION['chatbot_name'] = (string)$row['full_name'];
+            $_SESSION['chatbot_level'] = (string)$row['access_level'];
+            $_SESSION['chatbot_gender'] = (string)$row['gender'];
+        }
+    }
+    return ['name' => (string)($_SESSION['chatbot_name'] ?? 'کاربر گرامی'), 'level' => (string)($_SESSION['chatbot_level'] ?? 'PUBLIC'), 'gender' => (string)($_SESSION['chatbot_gender'] ?? ''), 'code_hash' => $codeHash];
 }
 function chatbot_detect_access_code(string $question): ?array {
     if (!preg_match('/(?<![a-zA-Z0-9])[a-zA-Z0-9]{4,32}(?![a-zA-Z0-9])/', $question, $m)) return null;
