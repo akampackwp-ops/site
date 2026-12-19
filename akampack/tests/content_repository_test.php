@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 $contentPermissionAllowed = true;
 $multilingualQueueShouldFail = false;
+$multilingualDeletedSourceQueueCalls = [];
 
 if (!function_exists('cms_multilingual_queue_source_change')) {
     function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
@@ -11,6 +12,26 @@ if (!function_exists('cms_multilingual_queue_source_change')) {
         if ($multilingualQueueShouldFail) {
             throw new RuntimeException('Simulated multilingual queue failure.');
         }
+    }
+}
+
+if (!function_exists('cms_multilingual_queue_deleted_source')) {
+    function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
+    {
+        global $multilingualQueueShouldFail, $multilingualDeletedSourceQueueCalls;
+        if ($multilingualQueueShouldFail) {
+            throw new RuntimeException('Simulated deleted-source queue failure.');
+        }
+        if (!$pdo->inTransaction()) {
+            throw new RuntimeException('Deleted-source cleanup must be queued inside the deletion transaction.');
+        }
+        $exists = $pdo->prepare('SELECT 1 FROM content_items WHERE public_id = :id LIMIT 1');
+        $exists->execute(['id' => $sourceId]);
+        if ($exists->fetchColumn() === false) {
+            throw new RuntimeException('Deleted-source cleanup must be queued before removing source metadata.');
+        }
+        $multilingualDeletedSourceQueueCalls[] = $sourceId;
+        return 1;
     }
 }
 
@@ -458,6 +479,8 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $tests += 2;
 
     $deletedSecond = cms_content_repository_delete($pdo, 7, $second['public_id'], 'page', $second['source_hash']);
+    $assert(end($multilingualDeletedSourceQueueCalls) === $second['public_id'],
+        'deleted-source output cleanup is queued before the source SQL row is removed');
     $assert($deletedSecond['deleted'] === true && cms_content_repository_find($pdo, $second['public_id']) === null,
         'authorized deletion removes content metadata after a previously denied attempt');
     $secondPaths = cms_content_json_paths('page', $second['public_id']);
