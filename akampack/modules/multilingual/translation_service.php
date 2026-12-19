@@ -2941,7 +2941,7 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
 /** Queue every source and translated blog archive after a category definition changes. */
 function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'category-structure-changed'): int
 {
-    if ($pdo->inTransaction() || preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
+    if (preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
         throw new InvalidArgumentException('درخواست بازسازی آرشیو معتبر نیست.');
     }
     $source = $pdo->prepare(
