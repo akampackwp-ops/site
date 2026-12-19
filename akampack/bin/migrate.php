@@ -98,14 +98,15 @@ try {
     $userProfileNamesMigration = '015_add_user_profile_names';
     $menuFooterBuilderMigration = '016_menu_footer_builder';
     $homepagePagesMigration = '017_site_homepage_pages';
+    $contentCategoriesMigration = '018_create_content_categories';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 017; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 018; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -313,6 +314,47 @@ try {
                 }
                 if ($menuFooterBuilderState['status'] !== 'present') {
                     throw new RuntimeException('Migration 016 did not reach its complete verified schema; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $contentCategoriesMigration) {
+                $tableCheck = $pdo->prepare(
+                    "SELECT COUNT(*) FROM information_schema.TABLES
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('content_categories', 'content_item_categories')"
+                );
+                $tableCheck->execute();
+                $existingTables = (int) $tableCheck->fetchColumn();
+                if ($existingTables === 0) {
+                    $pdo->exec($migration['sql']);
+                } elseif ($existingTables !== 2) {
+                    throw new RuntimeException('Migration 018 found a partial category schema; inspect it before retrying.');
+                }
+                $requiredColumns = [
+                    'content_categories' => ['id', 'name', 'slug', 'description', 'created_at', 'updated_at'],
+                    'content_item_categories' => ['content_item_id', 'category_id', 'created_at'],
+                ];
+                foreach ($requiredColumns as $tableName => $columns) {
+                    $columnCheck = $pdo->prepare(
+                        'SELECT COUNT(*) FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
+                           AND COLUMN_NAME IN (' . implode(',', array_fill(0, count($columns), '?')) . ')'
+                    );
+                    $columnCheck->bindValue(1, $tableName, PDO::PARAM_STR);
+                    foreach ($columns as $index => $column) {
+                        $columnCheck->bindValue($index + 2, $column, PDO::PARAM_STR);
+                    }
+                    $columnCheck->execute();
+                    if ((int) $columnCheck->fetchColumn() !== count($columns)) {
+                        throw new RuntimeException('Migration 018 category table columns failed verification.');
+                    }
+                }
+                $foreignCheck = $pdo->prepare(
+                    "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+                     WHERE CONSTRAINT_SCHEMA = DATABASE()
+                       AND TABLE_NAME = 'content_item_categories'
+                       AND REFERENCED_TABLE_NAME IN ('content_items', 'content_categories')"
+                );
+                $foreignCheck->execute();
+                if ((int) $foreignCheck->fetchColumn() !== 2) {
+                    throw new RuntimeException('Migration 018 category relationships failed verification.');
                 }
             } elseif ($migration['version'] === $homepagePagesMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
