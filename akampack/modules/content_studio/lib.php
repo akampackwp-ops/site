@@ -545,35 +545,6 @@ function content_studio_article_delete(string $file):array {
     return ['article_file'=>$file,'title'=>(string)($article['title']??''),'deleted'=>true];
     }finally{content_studio_queue_control_unlock($lock);}
 }
-function content_studio_schedule_save(array $article,string $file,string $schedule,string $type):void {
-    if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل زمان‌بندی نیست.');
-    if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل زمان‌بندی نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
-    if(!in_array($type,['website','social'],true))throw new InvalidArgumentException('نوع صف انتشار معتبر نیست.');
-    $lock=content_studio_queue_control_lock();
-    try{
-        if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل زمان‌بندی نیست.');
-        $article=content_studio_json_read(content_studio_article_path($file));
-        if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل زمان‌بندی نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
-        $scheduleSettings=content_studio_social_schedule_read();$zone=new DateTimeZone((string)($scheduleSettings['timezone']??'Asia/Tehran'));
-        if($type==='social'&&empty($scheduleSettings['enabled']))throw new InvalidArgumentException('برای ارسال شبکه‌های اجتماعی ابتدا زمان‌بندی را فعال کنید.');
-        if($type==='social'&&trim($schedule)==='')$schedule=content_studio_social_schedule_next_slot();
-        if($type==='social'&&content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('ابتدا حداقل یک شبکه اجتماعی را در تنظیمات اتصال فعال کنید.');
-        $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule,$zone);$errors=DateTimeImmutable::getLastErrors();
-        if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\\TH:i')!==$schedule||$date<=new DateTimeImmutable('now',$zone))throw new InvalidArgumentException('زمان‌بندی باید در آینده و بر اساس منطقه زمانی انتخاب‌شده باشد.');
-        if($type==='social'&&$date->format('Y-m-d')<(string)($scheduleSettings['start_date']??'0000-00-00'))throw new InvalidArgumentException('تاریخ انتشار نمی‌تواند قبل از تاریخ شروع تعیین‌شده باشد.');
-        $imageKey=$type==='website'?'website_image':'social_image';
-        if(!is_array($article['state'][$imageKey]??null))throw new InvalidArgumentException('ابتدا تصویر مربوط به این صف را بارگذاری کنید.');
-        if($type==='website'&&!is_array($article['state']['cms_draft']??null))throw new InvalidArgumentException('ابتدا پیش‌نویس مقاله را در CMS بسازید.');
-        if($type==='website'&&($article['state']['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('مقاله منتشرشده دوباره وارد صف انتشار نمی‌شود.');
-        $queueName=str_replace('.json','',$file).'-'.$type.'.json';$queue=content_studio_storage_root().'/queue/'.$queueName;
-        if($type==='social')foreach(content_studio_queue_items()as$existing){if(($existing['queue_type']??'')!=='social'||!in_array(($existing['status']??''),['queued','pending','processing'],true)||($existing['_file']??'')===$queueName)continue;try{$occupied=(new DateTimeImmutable((string)$existing['schedule_at']))->setTimezone($zone);if($occupied->format('Y-m-d H:i')===$date->format('Y-m-d H:i'))throw new InvalidArgumentException('این ساعت قبلاً برای محتوای دیگری رزرو شده است؛ زمان دیگری انتخاب کنید.');}catch(InvalidArgumentException $e){throw $e;}catch(Throwable $e){}}
-        if(is_link($queue))throw new RuntimeException('فایل صف معتبر نیست.');
-        if(is_file($queue)){$existingQueue=content_studio_json_read($queue);if(!in_array(($existingQueue['status']??''),['queued','cancelled'],true))throw new InvalidArgumentException('این صف قبلاً پردازش شده است؛ برای جلوگیری از انتشار تکراری، آن را دوباره زمان‌بندی نکنید.');}
-        $channels=$type==='social'?content_studio_social_enabled_channels():[];
-        content_studio_json_write($queue,['schema_version'=>1,'queue_type'=>$type,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'timezone'=>$zone->getName(),'status'=>'queued','channels'=>$channels,'social_content'=>$type==='social'?($article['social']??[]):[],'image'=>$article['state'][$imageKey],'cms_draft'=>$article['state']['cms_draft']??null,'updated_at'=>gmdate(DATE_ATOM)]);
-        $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
-    }finally{content_studio_queue_control_unlock($lock);}
-}
 function content_studio_daily_schedule_local_datetime(string $schedule): DateTimeImmutable {
     if(preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})\z/D',$schedule)!==1){
         throw new InvalidArgumentException('زمان صف باید تاریخ ISO 8601 همراه با منطقه زمانی معتبر باشد.');
