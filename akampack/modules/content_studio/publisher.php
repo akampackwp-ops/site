@@ -125,9 +125,10 @@ function content_studio_social_find_instagram_url($value):string {
 }
 function content_studio_social_send_instagram(string $apiKey,string $accountId,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
     $temp=content_studio_social_temp_instagram_image($imagePath);
-    $tempIdentity=@lstat($temp);
-    if(!is_array($tempIdentity)||(($tempIdentity['mode']??0)&0170000)!==0100000||(($tempIdentity['mode']??0)&0777)!==0600)throw new RuntimeException('هویت یا مجوز فایل موقت اینستاگرام معتبر نیست.');
+    $tempIdentity=null;
     try{
+        $tempIdentity=@lstat($temp);
+        if(!is_array($tempIdentity)||(($tempIdentity['mode']??0)&0170000)!==0100000||(($tempIdentity['mode']??0)&0777)!==0600)throw new RuntimeException('هویت یا مجوز فایل موقت اینستاگرام معتبر نیست.');
         $upload=content_studio_social_http('https://chirpie.ai/api/v1/media',[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>array_values(array_filter(['Authorization: Bearer '.$apiKey,'Accept: application/json',$idempotencyKey!==''?'Idempotency-Key: cs-media-'.$idempotencyKey:''])),CURLOPT_POSTFIELDS=>['file'=>new CURLFile($temp,'image/jpeg','content-studio.jpg')]],90,10485760);
         $uploaded=content_studio_social_decode($upload);$media=$uploaded['data']['data']??$uploaded['data']??[];
         $mediaId=is_array($media)?trim((string)($media['id']??'')):'';
@@ -140,7 +141,7 @@ function content_studio_social_send_instagram(string $apiKey,string $accountId,s
         return['ok'=>true,'message'=>'درخواست انتشار به Chirpie ارسال شد.','url'=>$url,'provider_id'=>(string)($postData['id']??''),'provider_status'=>(string)($postData['status']??'accepted')];
     }finally{
         $current=@lstat($temp);
-        if(is_array($current)&&($current['dev']??null)===($tempIdentity['dev']??null)&&($current['ino']??null)===($tempIdentity['ino']??null)&&(($current['mode']??0)&0170000)===0100000)@unlink($temp);
+        if(is_array($tempIdentity)&&is_array($current)&&($current['dev']??null)===($tempIdentity['dev']??null)&&($current['ino']??null)===($tempIdentity['ino']??null)&&(($current['mode']??0)&0170000)===0100000)@unlink($temp);
     }
 }
 function content_studio_social_send_platform(string $platform,array $connection,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
