@@ -156,6 +156,44 @@ function cms_content_admin_jalali_datetime_to_utc(mixed $value): string
 require_once __DIR__ . '/content_repository.php';
 require_once __DIR__ . '/content_renderer.php';
 
+/** Stop article administration safely until the registered category migration is applied. */
+function cms_content_admin_require_category_schema(PDO $pdo, array $actor): void
+{
+    if (cms_content_category_schema_ready($pdo)) return;
+
+    http_response_code(503);
+    $adminUser = $actor;
+    $activeSection = 'articles';
+    $adminTitle = 'دسته‌بندی مقالات';
+    ?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نیاز به به‌روزرسانی دیتابیس</title>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
+</head>
+<body>
+<?php require dirname(__DIR__) . '/admin/layout-start.php'; ?>
+<main>
+<section class="empty" role="alert">
+<h1>به‌روزرسانی دیتابیس برای دسته‌بندی مقالات</h1>
+<p>جدول‌های دسته‌بندی در دیتابیس فعلی وجود ندارند. برای جلوگیری از خطای SQL، این بخش تا اجرای مهاجرت دیتابیس غیرفعال است؛ هیچ اطلاعاتی حذف نمی‌شود.</p>
+<p>ابتدا در CMD ویندوز، اجرای آزمایشی را انجام بده:</p>
+<pre dir="ltr">C:\xampp\php\php.exe C:\xampp\htdocs\akampack\bin\migrate.php</pre>
+<p>اگر مهاجرت 018 در فهرست Pending بود و خطایی گزارش نشد، آن را اجرا کن:</p>
+<pre dir="ltr">C:\xampp\php\php.exe C:\xampp\htdocs\akampack\bin\migrate.php --apply</pre>
+<p>پس از اجرای موفق، صفحه را تازه‌سازی کن.</p>
+</section>
+</main>
+<?php require dirname(__DIR__) . '/admin/layout-end.php'; ?>
+</body>
+</html><?php
+    exit;
+}
+
 /**
  * Decode a bounded JSON object for the private content repository.
  * Object/list identity is checked before conversion to PHP arrays.
