@@ -572,7 +572,7 @@ function google_reports_fetch_page_titles(array $urls,string $site,?array &$head
             CURLOPT_RANGE=>'0-262143',
             CURLOPT_ENCODING=>'',
             CURLOPT_HTTPHEADER=>['Accept: text/html,application/xhtml+xml'],
-            CURLOPT_USERAGENT=>'Kaveh-GoogleReports-PageTitle/1.0',
+            CURLOPT_USERAGENT=>'CMS-GoogleReports-PageTitle/1.0',
             CURLOPT_WRITEFUNCTION=>static function($curl,$chunk)use(&$buffers,$url,$max):int {
                 $length=strlen($chunk);
                 if(strlen($buffers[$url])+$length>$max)return 0;
