@@ -343,6 +343,7 @@ $renderGscTable=static function(array $rows,string $title,bool $isPages=false)us
     return $html.'</div></section>';
 };
 $latestAnalysis=null;
+$latestRequest=null;
 if($latestSnapshot){
     foreach($history as $historyItem){
         if(($historyItem['site']??null)===($latestSnapshot['site']??null)&&($historyItem['period']??null)===($latestSnapshot['period']??null)){
@@ -350,14 +351,31 @@ if($latestSnapshot){
             break;
         }
     }
+    foreach($requests as $requestItem){
+        if(($requestItem['snapshot_id']??'')===($latestSnapshot['snapshot_id']??'')){
+            $latestRequest=$requestItem;
+            break;
+        }
+    }
 }
+$orderStatus=(string)($latestRequest['order_status']??($latestRequest['status']??''));
+$analysisProgressText=match($orderStatus){
+    'pending','sent','sending'=>'منتظر بررسی ChatGPT',
+    'processing'=>'ChatGPT در حال تحلیل',
+    'delivery_received'=>'پاسخ دریافت شد؛ در حال اعتبارسنجی',
+    'needs_revision'=>'نیازمند اصلاح سفارش',
+    'failed','send_failed'=>'پردازش ناموفق',
+    'completed'=>'تحلیل تکمیل شد',
+    default=>'در انتظار ثبت سفارش',
+};
 $ga4StageError=$error!==''&&strpos($error,'GA4:')!==false;
 $gscStageError=$error!==''&&strpos($error,'Search Console:')!==false;
 $ga4StageDone=($reportData['ga4']['status']??'')==='ok';
 $gscStageDone=($reportData['gsc']['status']??'')==='ok';
 if($error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
 if($error!==''&&!$latestSnapshot&&$gscStageError&&!$ga4StageError)$ga4StageDone=true;
-$analysisStageError=$error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError;
+$analysisStageError=($error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError)
+    || in_array($orderStatus,['failed','send_failed','needs_revision'],true);
 $progressStages=[
     ['label'=>'گوگل آنالیتیکس','done'=>$ga4StageDone,'error'=>$ga4StageError],
     ['label'=>'گوگل کنسول','done'=>$gscStageDone,'error'=>$gscStageError],
@@ -426,7 +444,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="gr-report-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_report"><button type="submit" <?=(!$connected||!$sourceReady)?'disabled':''?>>دریافت گزارش تلفیقی</button></form>
 <form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>ثبت گزارش ماهانه و ارسال برای تحلیل</button></form>
-<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>دریافت تحلیل آماده</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>بررسی مجدد تحویل</button></form>
 </div>
 </article>
 
@@ -434,9 +452,9 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="seo-report-progress-head"><div><strong>آماده‌سازی گزارش‌های سایت</strong><small><?= $latestSnapshot ? 'وضعیت آخرین گزارش ثبت‌شده' : 'برای شروع، گزارش تلفیقی را دریافت کنید.' ?></small></div><b><?=$progressFa($progressPercent)?>٪</b></div>
 <div class="seo-report-progress-track"><span style="width:<?=$progressPercent?>%"></span></div>
 <div class="seo-report-progress-steps">
-<?php foreach($progressStages as $index=>$stage):$stageActive=$index===$progressDone&&($latestSnapshot||$error!=='')&&!$stage['done']&&empty($stage['error']);$stageClass=$stage['done']?'is-success':(!empty($stage['error'])?'is-error':($stageActive?'is-active':''));$stageText=$stage['done']?'آماده شد':(!empty($stage['error'])?'ناموفق':($stageActive?'در حال دریافت':'در انتظار'));?><div class="seo-report-progress-step <?=$stageClass?>"><i><?=$stage['done']?'✓':(!empty($stage['error'])?'!':$index+1)?></i><span><?=cms_escape($stage['label'])?></span><b><?=$stageText?></b></div><?php endforeach;?>
+<?php foreach($progressStages as $index=>$stage):$stageActive=$index===$progressDone&&($latestSnapshot||$error!=='')&&!$stage['done']&&empty($stage['error']);$stageClass=$stage['done']?'is-success':(!empty($stage['error'])?'is-error':($stageActive?'is-active':''));$stageText=$stage['done']?'آماده شد':(!empty($stage['error'])?'نیازمند بررسی':($stageActive?($index===2?$analysisProgressText:'در حال دریافت'):'در انتظار'));?><div class="seo-report-progress-step <?=$stageClass?>"><i><?=$stage['done']?'✓':(!empty($stage['error'])?'!':$index+1)?></i><span><?=cms_escape($stage['label'])?></span><b><?=$stageText?></b></div><?php endforeach;?>
 </div>
-<?php if($progressDone===3&&!$progressHasErrors):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($progressDone===3&&$progressHasErrors):?><div class="seo-report-progress-finish is-error"><i>!</i><strong>دریافت گزارش یا تحلیل با خطا مواجه شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ برای تکمیل مرحله تحلیل، ChatGPT سفارش را از پوشه order-chatgpt بررسی می‌کند و سایت پس از ثبت خروجی معتبر، آن را خودکار دریافت می‌کند.</p><?php endif;?>
+<?php if($progressDone===3&&!$progressHasErrors):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($progressDone===3&&$progressHasErrors):?><div class="seo-report-progress-finish is-error"><i>!</i><strong>دریافت گزارش یا تحلیل با خطا مواجه شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ وضعیت مرحله سوم: <?=cms_escape($analysisProgressText)?>. پس از تحویل معتبر، سایت تحلیل را خودکار دریافت و ثبت می‌کند.</p><?php endif;?>
 </section>
 
 <?php if(!$latestSnapshot):?>
@@ -488,7 +506,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><div class="seo-action-plan"><div class="seo-action-title"><span>✓</span><div><h5>پیشنهادهای اجرایی</h5><small>اقدام‌های اولویت‌دار برای بهبود عملکرد سایت</small></div></div><ul><?php foreach(array_slice($analysisActions,0,4) as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape((string)($action['title']??'اقدام پیشنهادی'))?></strong><small><?=cms_escape((string)($action['reason']??''))?></small></span></li><?php endforeach;?></ul></div><?php endif;?>
 </section>
 <?php else:?>
-<section class="gr-card gr-analysis-pending"><h2>تحلیل و راهکار</h2><p>برای این گزارش هنوز تحلیل آماده‌ای دریافت نشده است. سفارش در GitHub ثبت می‌شود و پس از تحویل معتبر ChatGPT، سایت تحلیل را خودکار وارد گزارش می‌کند.</p></section>
+<section class="gr-card gr-analysis-pending"><h2>تحلیل و راهکار</h2><p>برای این گزارش هنوز تحلیل آماده‌ای دریافت نشده است. وضعیت سفارش: <?=cms_escape($analysisProgressText)?>. پس از تحویل معتبر ChatGPT، سایت تحلیل را خودکار وارد گزارش می‌کند.</p></section>
 <?php endif;?>
 
 <?php if(!empty($latestSnapshot['collection_warnings'])):?><p class="gr-warning"><?=cms_escape(implode(' | ',array_map('strval',$latestSnapshot['collection_warnings'])))?></p><?php endif;?>
