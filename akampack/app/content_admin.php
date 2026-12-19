@@ -186,6 +186,7 @@ function cms_content_admin_require_category_schema(PDO $pdo, array $actor): void
 <p>اگر مهاجرت 018 در فهرست Pending بود و خطایی گزارش نشد، آن را اجرا کن:</p>
 <pre dir="ltr">C:\xampp\php\php.exe C:\xampp\htdocs\akampack\bin\migrate.php --apply</pre>
 <p>پس از اجرای موفق، صفحه را تازه‌سازی کن.</p>
+<p>اگر مهاجرت 018 در فهرست Pending نبود یا اجرای آزمایشی خطا داد، خروجی CMD را بفرست؛ SQL را دستی اجرا نکن.</p>
 </section>
 </main>
 <?php require dirname(__DIR__) . '/admin/layout-end.php'; ?>
