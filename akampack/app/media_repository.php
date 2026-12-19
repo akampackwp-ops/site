@@ -104,6 +104,178 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
     ];
 }
 
+/**
+ * Import a bounded batch of images from the private import directory.
+ * Source files are never moved or deleted. SHA-256 is used as the stored name,
+ * making repeated scans idempotent without changing the existing media schema.
+ */
+function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limit = 20): array
+{
+    if ($actorId < 1 || $pdo->inTransaction() || $limit < 1 || $limit > 20) {
+        throw new InvalidArgumentException('پارامترهای اسکن پوشه رسانه معتبر نیستند.');
+    }
+
+    $directories = cms_media_storage_directories();
+    $importRoot = realpath($directories['import']);
+    if ($importRoot === false || is_link($directories['import'])
+        || !is_dir($importRoot) || !is_readable($importRoot)) {
+        throw new RuntimeException('پوشه خصوصی ورود تصاویر در دسترس نیست.');
+    }
+
+    $entries = @scandir($importRoot);
+    if (!is_array($entries)) {
+        throw new RuntimeException('خواندن پوشه ورود تصاویر ممکن نیست.');
+    }
+
+    $result = ['scanned' => 0, 'imported' => 0, 'duplicates' => 0, 'failed' => 0, 'remaining' => 0];
+    $processed = 0;
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.')) {
+            continue;
+        }
+        $source = $importRoot . DIRECTORY_SEPARATOR . $entry;
+        clearstatcache(true, $source);
+        $sourceInfo = @lstat($source);
+        if (!is_array($sourceInfo) || (($sourceInfo['mode'] & 0170000) !== 0100000)
+            || is_link($source) || realpath(dirname($source)) !== $importRoot) {
+            continue;
+        }
+        if ($processed >= $limit) {
+            $result['remaining']++;
+            continue;
+        }
+        $processed++;
+        $result['scanned']++;
+
+        try {
+            $originalName = cms_media_original_name($entry);
+            $extension = strtolower((string) pathinfo($originalName, PATHINFO_EXTENSION));
+            if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                throw new InvalidArgumentException('پسوند فایل پشتیبانی نمی‌شود.');
+            }
+            $size = (int) $sourceInfo['size'];
+            if ($size < 1 || $size > CMS_MEDIA_MAX_BYTES || $size !== (int) filesize($source)) {
+                throw new InvalidArgumentException('حجم تصویر معتبر نیست یا از ۱۰ مگابایت بیشتر است.');
+            }
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($source);
+            $allowed = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!is_string($mime) || !in_array($mime, $allowed, true)) {
+                throw new InvalidArgumentException('محتوای فایل JPEG، PNG یا WebP معتبر نیست.');
+            }
+            $image = @getimagesize($source);
+            if (!is_array($image) || !isset($image[0], $image[1], $image['mime'])
+                || !is_int($image[0]) || !is_int($image[1])
+                || $image[0] < 1 || $image[1] < 1
+                || $image[0] > CMS_MEDIA_MAX_DIMENSION || $image[1] > CMS_MEDIA_MAX_DIMENSION
+                || ($image[0] * $image[1]) > CMS_MEDIA_MAX_PIXELS
+                || $image['mime'] !== $mime) {
+                throw new InvalidArgumentException('ساختار یا ابعاد تصویر معتبر نیست.');
+            }
+            $hash = hash_file('sha256', $source);
+            if (!is_string($hash) || preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) {
+                throw new RuntimeException('محاسبه شناسه محتوای تصویر ناموفق بود.');
+            }
+
+            $lookup = $pdo->prepare('SELECT public_id FROM media_items WHERE stored_name = :stored_name LIMIT 1');
+            $lookup->execute(['stored_name' => $hash]);
+            if ($lookup->fetchColumn() !== false) {
+                $result['duplicates']++;
+                continue;
+            }
+
+            $destination = $directories['files'] . DIRECTORY_SEPARATOR . $hash;
+            if (is_link($destination)) {
+                throw new RuntimeException('مسیر مقصد تصویر معتبر نیست.');
+            }
+            if (is_file($destination)) {
+                if ((int) filesize($destination) !== $size || hash_file('sha256', $destination) !== $hash
+                    || realpath(dirname($destination)) !== realpath($directories['files'])) {
+                    throw new RuntimeException('فایل هم‌نام موجود با محتوای مورد انتظار تطبیق ندارد.');
+                }
+            } else {
+                $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . bin2hex(random_bytes(32)) . '.import';
+                if (file_exists($staging) || is_link($staging) || !@copy($source, $staging)) {
+                    throw new RuntimeException('کپی امن تصویر به فضای خصوصی انجام نشد.');
+                }
+                try {
+                    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0600)) {
+                        throw new RuntimeException('تنظیم مجوز خصوصی تصویر ممکن نیست.');
+                    }
+                    clearstatcache(true, $staging);
+                    $stagedInfo = @lstat($staging);
+                    if (!is_array($stagedInfo) || (($stagedInfo['mode'] & 0170000) !== 0100000)
+                        || is_link($staging) || (int) $stagedInfo['size'] !== $size
+                        || hash_file('sha256', $staging) !== $hash
+                        || (new finfo(FILEINFO_MIME_TYPE))->file($staging) !== $mime) {
+                        throw new RuntimeException('بررسی فایل کپی‌شده ناموفق بود.');
+                    }
+                    if (!@rename($staging, $destination) && !is_file($destination)) {
+                        throw new RuntimeException('ثبت اتمیک تصویر در کتابخانه انجام نشد.');
+                    }
+                } finally {
+                    if (is_file($staging) && !is_link($staging)) {
+                        @unlink($staging);
+                    }
+                }
+            }
+
+            $commitAttempted = false;
+            try {
+                $pdo->beginTransaction();
+                if (!function_exists('cms_authorization_lock_permission')
+                    || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
+                    throw new RuntimeException('مجوز مدیریت رسانه لغو شده است.');
+                }
+                $lookup->execute(['stored_name' => $hash]);
+                if ($lookup->fetchColumn() !== false) {
+                    $pdo->rollBack();
+                    $result['duplicates']++;
+                    continue;
+                }
+                $publicId = cms_media_new_public_id();
+                $insert = $pdo->prepare(
+                    'INSERT INTO media_items
+                        (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_by)
+                     VALUES
+                        (:public_id, :stored_name, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
+                );
+                $insert->execute([
+                    'public_id' => $publicId,
+                    'stored_name' => $hash,
+                    'original_name' => $originalName,
+                    'mime_type' => $mime,
+                    'file_size' => $size,
+                    'width' => $image[0],
+                    'height' => $image[1],
+                    'alt_text' => '',
+                    'created_by' => $actorId,
+                ]);
+                $commitAttempted = true;
+                $pdo->commit();
+                $result['imported']++;
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                if (!$commitAttempted) {
+                    $lookup->execute(['stored_name' => $hash]);
+                    if ($lookup->fetchColumn() !== false) {
+                        $result['duplicates']++;
+                        continue;
+                    }
+                }
+                throw $exception;
+            }
+        } catch (Throwable $exception) {
+            $result['failed']++;
+            error_log('CMS media directory import failed: ' . $exception->getMessage());
+        }
+    }
+
+    return $result;
+}
+
 /** Fetch one media record using its public identifier. */
 function cms_media_repository_find(PDO $pdo, string $publicId): ?array
 {
