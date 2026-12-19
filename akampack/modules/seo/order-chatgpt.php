@@ -74,6 +74,97 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId): array
     return ['created' => $created, 'failed' => $failed, 'chunk_count' => $chunkCount];
 }
 
+/**
+ * Create one automatic SEO order for a published content revision.
+ * The order is idempotent for the same source and metadata fingerprint.
+ */
+function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $actorId): array
+{
+    if ($actorId < 1 || !cms_content_json_id_is_valid($contentId)) {
+        throw new InvalidArgumentException('شناسه محتوا یا مدیر سفارش سئو معتبر نیست.');
+    }
+    $query = $pdo->prepare(
+        "SELECT public_id, content_type, slug, title, excerpt, status, source_hash,
+                seo_title, seo_description, seo_keyword
+         FROM content_items WHERE public_id = :id LIMIT 1"
+    );
+    $query->execute(['id' => $contentId]);
+    $row = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($row) || ($row['status'] ?? '') !== 'published') {
+        return ['status' => 'not-published'];
+    }
+    $missing = trim((string) ($row['seo_title'] ?? '')) === ''
+        || trim((string) ($row['seo_description'] ?? '')) === ''
+        || trim((string) ($row['seo_keyword'] ?? '')) === '';
+    if (!$missing) return ['status' => 'seo-complete'];
+    $loaded = cms_content_json_load((string) $row['content_type'], $contentId);
+    if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
+        throw new RuntimeException('فایل منبع محتوا با نسخه پایگاه داده همگام نیست.');
+    }
+    $package = [
+        'format' => 'kaveh-seo-package',
+        'schema' => 1,
+        'created_at' => gmdate(DATE_ATOM),
+        'source_locale' => 'fa-IR',
+        'items' => [[
+            'content_id' => $contentId,
+            'content_type' => (string) $row['content_type'],
+            'slug' => (string) $row['slug'],
+            'title' => (string) $row['title'],
+            'excerpt' => (string) ($row['excerpt'] ?? ''),
+            'status' => 'published',
+            'source_sha256' => (string) $row['source_hash'],
+            'seo' => [
+                'title' => (string) ($row['seo_title'] ?? ''),
+                'description' => (string) ($row['seo_description'] ?? ''),
+                'keyword' => (string) ($row['seo_keyword'] ?? ''),
+            ],
+            'content_context' => $loaded['document']['content'] ?? [],
+        ]],
+        'instructions' => [
+            'Complete all three SEO fields for this published Persian content.',
+            'Keep content_id, content_type, slug, title, excerpt, status and source_sha256 unchanged.',
+            'Edit only seo.title, seo.description and seo.keyword. Never change content_context.',
+            'Do not invent facts, specifications, certifications, capacities or claims.',
+            'Return the complete valid kaveh-seo-package JSON structure.',
+        ],
+    ];
+    $packageJson = json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $packageHash = hash('sha256', $packageJson);
+    $automationKey = 'seo:' . $contentId . ':' . $packageHash;
+    foreach (cms_order_chatgpt_local_orders('seo') as $existing) {
+        if (($existing['automation_key'] ?? '') === $automationKey) {
+            return ['status' => 'already-queued', 'order_id' => (string) $existing['order_id']];
+        }
+    }
+    $orderId = 'seo-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+    $order = [
+        'schema_version' => 1,
+        'module' => 'seo',
+        'order_id' => $orderId,
+        'package_type' => 'seo_package_request',
+        'status' => 'open',
+        'created_at' => gmdate(DATE_ATOM),
+        'automation_key' => $automationKey,
+        'item_count' => 1,
+        'package_sha256' => $packageHash,
+        'seo_package' => $package,
+    ];
+    cms_order_chatgpt_submit('seo', $orderId, $order, [
+        'title' => 'تکمیل خودکار سئو · ' . (string) $row['title'],
+        'instructions' => 'فقط فیلدهای SEO بسته را تکمیل کن؛ شناسه‌ها و محتوای اصلی باید بدون تغییر بمانند.',
+    ]);
+    cms_order_chatgpt_update_local_order('seo', $orderId, [
+        'actor_id' => $actorId,
+        'automation_key' => $automationKey,
+        'content_id' => $contentId,
+        'content_title' => (string) $row['title'],
+        'source_hash' => (string) $row['source_hash'],
+        'item_count' => 1,
+    ]);
+    return ['status' => 'seo-order-created', 'order_id' => $orderId];
+}
+
 function cms_order_chatgpt_import_seo(): array
 {
     $sync = cms_order_chatgpt_sync_module('seo');
