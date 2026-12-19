@@ -323,6 +323,12 @@ function cms_order_chatgpt_publish_queued(int $limit = 50): array
     foreach (cms_order_chatgpt_local_orders() as $local) {
         if (count($published) + count($failed) >= $limit) break;
         if (($local['status'] ?? '') !== 'queued' || empty($local['local_outbox'])) continue;
+        $sendAttempts = max(0, (int) ($local['send_attempts'] ?? 0));
+        if ($sendAttempts > 0) {
+            $lastAttempt = strtotime((string) ($local['updated_at'] ?? ''));
+            $delay = min(1800, 120 * (2 ** min(4, $sendAttempts - 1)));
+            if ($lastAttempt !== false && time() < $lastAttempt + $delay) continue;
+        }
         $module = (string) ($local['module'] ?? '');
         $orderId = (string) ($local['order_id'] ?? '');
         if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) continue;
