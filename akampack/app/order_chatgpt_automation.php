@@ -10,7 +10,7 @@ require_once __DIR__ . '/content_json.php';
  * Content saves never call GitHub. The central CLI worker publishes these
  * events later, so editor requests remain fast and failures are retryable.
  */
-function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId): array
+function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?string $revisionKey = null): array
 {
     if (!cms_content_json_id_is_valid($contentId)) {
         throw new InvalidArgumentException('شناسه محتوای صف خودکار معتبر نیست.');
@@ -46,6 +46,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId): a
         'seo_keyword' => trim((string) ($content['seo_keyword'] ?? '')),
         'target_locales' => array_values(array_map('strval', $targetLocales)),
     ];
+    if (is_string($revisionKey) && $revisionKey !== '') $fingerprintInput['event_revision'] = substr($revisionKey, 0, 100);
     $fingerprint = hash('sha256', json_encode($fingerprintInput, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     cms_order_chatgpt_storage_bootstrap();
     $directory = cms_order_chatgpt_private_root() . '/events/content';
