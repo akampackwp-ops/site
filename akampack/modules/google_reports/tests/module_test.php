@@ -29,8 +29,8 @@ try {
     $tls=google_reports_curl_tls_options();
     $assert(($tls[CURLOPT_SSL_VERIFYPEER]??false)===true,'TLS peer verification remains enabled');
     $assert(($tls[CURLOPT_SSL_VERIFYHOST]??0)===2,'TLS hostname verification remains enabled');
-    $assert(google_reports_gsc_permission_allows_read('siteOwner')&&google_reports_gsc_permission_allows_read('siteFullUser')&&google_reports_gsc_permission_allows_read('siteRestrictedUser'),'all Search Console read permission levels are accepted');
-    $assert(!google_reports_gsc_permission_allows_read('siteUnverifiedUser'),'unverified Search Console access is rejected');
+    $assert(google_reports_gsc_permission_allows_read('siteOwner')&&google_reports_gsc_permission_allows_read('siteFullUser'),'Search Console owner and full-user permissions are accepted');
+    $assert(!google_reports_gsc_permission_allows_read('siteRestrictedUser')&&!google_reports_gsc_permission_allows_read('siteUnverifiedUser'),'restricted and unverified Search Console access are rejected');
 
     $futureJalali='1406/01/01';
     $schedule=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
