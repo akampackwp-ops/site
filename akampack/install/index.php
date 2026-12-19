@@ -378,6 +378,9 @@ try {
         if ($version === '013_add_content_seo_keyword') {
             $createdContentItemsTable = true;
         }
+        if ($version === '018_create_content_categories') {
+            $createdContentCategoriesTable = true;
+        }
         $pdo->exec($migrationSql);
         ${$createdFlag} = true;
         $migrationRecord->execute([
