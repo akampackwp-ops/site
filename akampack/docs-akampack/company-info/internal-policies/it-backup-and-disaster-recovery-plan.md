@@ -23,3 +23,7 @@ System; owner; data classification; RTO; RPO; backup frequency; retention; encry
 
 ## Open evidence
 Confirm actual systems, hosting/provider contracts, backup logs, restore-test results, recovery targets, and who holds emergency credentials. Never store passwords, secret keys, or recovery codes in this public knowledge repository.
+
+
+## Related control
+Operational restore-test execution and evidence are covered separately in [backup-restore-and-recovery-testing.md](backup-restore-and-recovery-testing.md). This plan defines what must be protected and recovered; the companion document defines how a restore test is performed and recorded.
