@@ -215,8 +215,13 @@ function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actor
         ];
         $chunks = cms_multilingual_order_split_bundle($bundle);
         foreach ($chunks as $index => $chunk) {
+            $sharedKeys = [];
+            foreach (($chunk['shared_packages'][0]['segments'] ?? []) as $segment) {
+                if (is_array($segment)) $sharedKeys[] = (string) ($segment['key'] ?? '') . ':' . (string) ($segment['source_hash'] ?? '');
+            }
+            $sharedFingerprint = hash('sha256', implode('|', $sharedKeys));
             $chunkHash = hash('sha256', json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
-            $automationKey = 'multilingual-shared:' . $locale . ':' . $chunkHash;
+            $automationKey = 'multilingual-shared:' . $locale . ':' . $sharedFingerprint;
             $duplicate = false;
             foreach (cms_order_chatgpt_local_orders('multilingual') as $existingOrder) {
                 if (($existingOrder['automation_key'] ?? '') === $automationKey) {
