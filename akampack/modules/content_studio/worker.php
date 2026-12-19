@@ -141,7 +141,9 @@ function content_studio_worker_process(int $limit=10):array {
                             if(!is_string($priorChannel)||!in_array($priorChannel,$allChannels,true)||!is_array($priorResult)||!is_bool($priorResult['ok']??null)||(!empty($priorResult['uncertain']))){$validChannels=false;break;}
                         }
                     }
-                    $isManualRetry=(int)($item['retry_count']??0)>0||array_key_exists('previous_results',$item);
+                    $retryCount=$item['retry_count']??0;
+                    if(!is_int($retryCount)||$retryCount<0){$validChannels=false;}
+                    $isManualRetry=is_int($retryCount)&&$retryCount>0||array_key_exists('previous_results',$item);
                     if($validChannels&&$isManualRetry){
                         foreach($allChannels as $allChannel){
                             if(!isset($priorResults[$allChannel])||!is_array($priorResults[$allChannel])||!is_bool($priorResults[$allChannel]['ok']??null)||!empty($priorResults[$allChannel]['uncertain'])){$validChannels=false;break;}
