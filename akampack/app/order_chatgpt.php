@@ -295,15 +295,15 @@ function cms_order_chatgpt_save_artifacts(string $module, string $orderId, array
         $encoded = $artifact['content_base64'] ?? null;
         if (!is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)\\z/iD', $name) !== 1
             || !is_string($mime) || !isset($allowed[$mime])
-            || !is_string($encoded) || strlen($encoded) > 5600000) {
+            || !is_string($encoded) || strlen($encoded) > 180000) {
             throw new RuntimeException('نام، نوع یا محتوای فایل پیوست مجاز نیست.');
         }
         $bytes = base64_decode($encoded, true);
-        if (!is_string($bytes) || $bytes === '' || strlen($bytes) > 4194304) {
+        if (!is_string($bytes) || $bytes === '' || strlen($bytes) > 131072) {
             throw new RuntimeException('حجم یا کدگذاری فایل پیوست معتبر نیست.');
         }
         $totalBytes += strlen($bytes);
-        if ($totalBytes > 10485760) throw new RuntimeException('حجم مجموع فایل‌های پیوست بیش از حد مجاز است.');
+        if ($totalBytes > 393216) throw new RuntimeException('حجم مجموع فایل‌های پیوست بیش از حد مجاز است.');
         $image = @getimagesizefromstring($bytes);
         if (!is_array($image) || ($image['mime'] ?? '') !== $mime) {
             throw new RuntimeException('محتوای فایل با نوع تصویر اعلام‌شده مطابقت ندارد.');
