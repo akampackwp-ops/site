@@ -216,6 +216,16 @@ $assert(str_contains($seoOrders, "!in_array((\$existing['status'] ?? ''), ['comp
 $seoPackageService = (string) file_get_contents($root . '/modules/seo/package_service.php');
 $assert(str_contains($seoPackageService, "in_array((\$current['status'] ?? ''), ['draft', 'published'], true)"), 'SEO delivery remains valid when a draft is published while its order is processing');
 $assert(str_contains($seoPackageService, "trim(\$seo[\$field]) === ''"), 'SEO delivery rejects empty title, description or keyword fields');
+$assert(str_contains($seoPackageService, 'function cms_seo_source_metadata_hash') && str_contains($seoPackageService, 'source_metadata_sha256'), 'SEO packages fingerprint all source metadata independently');
+$assert(str_contains($seoPackageService, 'cms_seo_source_metadata_hash($current)'), 'SEO import rejects deliveries created against changed metadata');
+$assert(str_contains($seoPackageService, "'schema' => 2"), 'New SEO package exports use schema version 2');
+$assert(str_contains($seoOrders, "!in_array((\$delivery['seo_package']['schema'] ?? null), [1, 2], true)"), 'SEO delivery importer accepts only compatible package schemas');
+$seoOrderSchema = json_decode((string) file_get_contents($root . '/modules/seo/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
+$seoDeliverySchema = json_decode((string) file_get_contents($root . '/modules/seo/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
+$assert(($seoOrderSchema['properties']['seo_package']['properties']['schema']['enum'] ?? null) === [1, 2], 'SEO order contract accepts compatible package schemas');
+$assert(($seoDeliverySchema['properties']['seo_package']['properties']['schema']['enum'] ?? null) === [1, 2], 'SEO delivery contract accepts compatible package schemas');
+$assert(in_array('source_metadata_sha256', $seoOrderSchema['properties']['seo_package']['properties']['items']['items']['required'] ?? [], true), 'SEO order schema requires the source metadata fingerprint');
+$assert(in_array('source_metadata_sha256', $seoDeliverySchema['properties']['seo_package']['properties']['items']['items']['required'] ?? [], true), 'SEO delivery schema requires the source metadata fingerprint');
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
 $assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event') && str_contains($seoOrders, 'seo-delivery-'), 'A successfully imported SEO delivery enqueues a retryable translation event for the central worker');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
