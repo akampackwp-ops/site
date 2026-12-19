@@ -43,12 +43,15 @@ function google_reports_worker_process_user(int $userId): string {
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return 'already-running';}
     $schedule=null;
     try {
-        $received=['imported'=>[],'ignored'=>[]];
-        try {$received=google_reports_sync_deliveries();}
-        catch(Throwable $syncError) {
-            error_log('Google Reports delivery sync failed for user '.$userId.': '.get_class($syncError));
-        }
         $schedule=google_reports_schedule();
+        $received=['imported'=>[],'ignored'=>[]];
+        $userConfig=google_reports_config();
+        if(!empty($userConfig['repository'])) {
+            try {$received=google_reports_sync_deliveries();}
+            catch(Throwable $syncError) {
+                error_log('Google Reports delivery sync failed for user '.$userId.': '.get_class($syncError));
+            }
+        }
         if(google_reports_next_due($schedule)) {
             foreach(google_reports_requests() as $pending) {
                 if(($pending['trigger']??'')!=='scheduled'
@@ -104,8 +107,11 @@ function google_reports_worker_process_user(int $userId): string {
 }
 
 $processed=0;
+$usersRoot=google_reports_base_root().DIRECTORY_SEPARATOR.'users';
 foreach($userIds as $userId) {
     if($userId<1)continue;
+    $userDirectory=$usersRoot.DIRECTORY_SEPARATOR.$userId;
+    if(is_link($userDirectory)||!is_dir($userDirectory))continue;
     try {
         $result=google_reports_worker_process_user($userId);
         if($result!=='not due; imported 0 delivery(s)') {
