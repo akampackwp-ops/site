@@ -7,6 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/rate_limit.php';
 $moduleState = cms_module_state_read();
 if (($moduleState['chatbot']['status'] ?? '') !== 'active') { http_response_code(404); exit; }
 $asset = $_GET['asset'] ?? '';
+if ($asset === 'version') { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode(['version' => (string)(chatbot_config()['history_version'] ?? 1)]); exit; }
 if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
     if ($asset === 'css') { header('Content-Type: text/css; charset=utf-8'); readfile(__DIR__ . '/style.css'); exit; }
     if ($asset === 'js') { header('Content-Type: application/javascript; charset=utf-8'); readfile(__DIR__ . '/script.js'); exit; }
