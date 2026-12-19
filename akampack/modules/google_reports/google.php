@@ -357,7 +357,7 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
     foreach(array_chunk($requests,$concurrency,true) as $batch) {
         $multi=curl_multi_init();
         if($multi===false)throw new RuntimeException('ساخت گروه درخواست‌های هم‌زمان گوگل ناموفق بود.');
-        $handles=[];
+        $handles=[];$buffers=[];
         foreach($batch as $key=>$request) {
             try {
                 $url=(string)($request['url']??'');
@@ -368,7 +368,7 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
                     throw new RuntimeException('نشانی یا روش درخواست گروهی Google معتبر نیست.');
                 }
                 $resolve=google_reports_public_host_resolve($host,443);
-                $raw='';$max=8*1024*1024;
+                $buffers[$key]='';$max=8*1024*1024;
                 $headers=['Accept: application/json'];
                 if($access!=='')$headers[]='Authorization: Bearer '.$access;
                 $options=[
@@ -383,10 +383,10 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
                     CURLOPT_SSL_VERIFYPEER=>true,
                     CURLOPT_SSL_VERIFYHOST=>2,
                     CURLOPT_MAXFILESIZE=>$max,
-                    CURLOPT_WRITEFUNCTION=>static function($handle,$chunk)use(&$raw,$max):int {
+                    CURLOPT_WRITEFUNCTION=>static function($handle,$chunk)use(&$buffers,$key,$max):int {
                         $length=strlen($chunk);
-                        if(strlen($raw)+$length>$max)return 0;
-                        $raw.=$chunk;
+                        if(strlen($buffers[$key])+$length>$max)return 0;
+                        $buffers[$key].=$chunk;
                         return $length;
                     }
                 ];
@@ -400,7 +400,7 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
                 if($handle===false)throw new RuntimeException('ساخت یکی از درخواست‌های گروهی گوگل ناموفق بود.');
                 curl_setopt_array($handle,$options);
                 curl_multi_add_handle($multi,$handle);
-                $handles[$key]=['handle'=>$handle,'buffer'=>&$raw];
+                $handles[$key]=$handle;
             } catch(Throwable $error) {
                 $results[$key]=['_error'=>mb_substr($error->getMessage(),0,500)];
             }
@@ -413,11 +413,10 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
                 if($selected===-1)usleep(1000);
             }
         } while($running&&$multiStatus===CURLM_OK);
-        foreach($handles as $key=>$item) {
-            $handle=$item['handle'];
+        foreach($handles as $key=>$handle) {
             $status=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);
             $curlError=curl_error($handle);$curlNo=(int)curl_errno($handle);
-            $raw=$item['buffer'];
+            $raw=$buffers[$key]??'';
             $data=$curlNo===0?json_decode($raw,true):null;
             if($multiStatus!==CURLM_OK||$curlNo!==0||$status<200||$status>=300||!is_array($data)) {
                 $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
