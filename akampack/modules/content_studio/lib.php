@@ -584,6 +584,10 @@ function content_studio_daily_schedule_local_datetime(string $schedule): DateTim
     if(is_array($errors)&&($errors['warning_count']>0||$errors['error_count']>0)){
         throw new InvalidArgumentException('تاریخ یا منطقه زمانی صف معتبر نیست.');
     }
+    $normalizedInput=str_ends_with($schedule,'Z')?substr($schedule,0,-1).'+00:00':$schedule;
+    if($date->format('Y-m-d\\TH:i:sP')!==$normalizedInput){
+        throw new InvalidArgumentException('تاریخ یا اختلاف ساعت صف معتبر و دقیق نیست.');
+    }
     $local=$date->setTimezone(new DateTimeZone('Asia/Tehran'));
     if($local->format('H:i:s')!=='11:00:00'){
         throw new InvalidArgumentException('زمان انتشار محتوای روزانه باید دقیقاً ساعت ۱۱:۰۰ به وقت تهران باشد.');
