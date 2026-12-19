@@ -54,6 +54,11 @@ foreach ([
 ] as $key => $message) {
     if (isset($_GET[$key])) { $notice = $message; break; }
 }
+if (isset($_GET['orders_created']) || isset($_GET['orders_failed'])) {
+    $created = max(0, (int) ($_GET['orders_created'] ?? 0));
+    $failed = max(0, (int) ($_GET['orders_failed'] ?? 0));
+    $notice = $created . ' سفارش ترجمه در صف مرکزی ChatGPT ثبت شد.' . ($failed > 0 ? ' تعداد سفارش‌های ناموفق: ' . $failed . '؛ جزئیات را در گزارش خطای سرور بررسی کنید.' : '');
+}
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -158,6 +163,11 @@ dialog.translation-dialog::backdrop{background:#10233188}
 </p>
 <div class="translation-actions">
 <div class="translation-inline">
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-order.php') ?>">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<button class="translation-main-button" type="submit" <?= $pendingChanges < 1 ? 'disabled' : '' ?>>ارسال تغییرات ترجمه برای ChatGPT</button>
+</form>
+<a class="translation-action" href="<?= cms_escape(CMS_BASE_PATH . '/admin/github.php') ?>">پیگیری سفارش‌ها در گیت‌هاب</a>
 <form method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-export.php') ?>">
 <button class="translation-main-button" type="submit">دریافت بسته ترجمه</button>
 </form>
@@ -172,7 +182,7 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <button class="translation-main-button" type="submit">ورود بسته ترجمه</button>
 </form>
 </div>
-<p class="hint">پس از ورود بسته، HTML زبان‌های مقصد به‌روزرسانی می‌شود. منو و فوتر مشترک فقط یک‌بار برای هر زبان ساخته می‌شوند و تغییرشان باعث بازسازی تکی‌تکی تمام صفحات نخواهد شد.</p>
+<p class="hint">با ارسال برای ChatGPT، بسته تغییرات به بخش‌های کوچک و قابل پردازش تقسیم می‌شود. پس از تحویل هر بخش، سایت آن را اعتبارسنجی و به‌صورت خودکار وارد می‌کند؛ HTML زبان‌های مقصد و اجزای مشترک بازسازی می‌شوند. پیگیری همه سفارش‌ها در صفحه گیت‌هاب انجام می‌شود.</p>
 </section>
 </main>
 
