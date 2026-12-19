@@ -430,7 +430,7 @@ return [
                 cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
                 cms_multilingual_queue_locale_url_rebuild($pdo, (string) $locale);
             }
-            // Re-evaluate every published item once after the SEO-aware translation schema migration.
+            // Re-evaluate every published item once after the metadata-aware translation schema migration.
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
             $lastId = 0;
             do {
