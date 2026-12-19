@@ -41,6 +41,7 @@ function cms_order_chatgpt_worker_run(): string
 
     try {
         $autoQueue = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50);
+        $localQueue = cms_order_chatgpt_publish_queued(50);
         $orders = cms_order_chatgpt_local_orders();
         $modules = [];
         foreach ($orders as $order) {
@@ -80,7 +81,7 @@ function cms_order_chatgpt_worker_run(): string
                 $summary[$module] = 'failed: ' . get_class($moduleError);
             }
         }
-        return 'auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
+        return 'auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
             static fn(string $module, string $message): string => $module . ': ' . $message,
             array_keys($summary),
             array_values($summary)
