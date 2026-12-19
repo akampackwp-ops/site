@@ -134,8 +134,11 @@ try {
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
+$rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
+$repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
 if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
+    || !is_string($rewriteSource) || !is_string($repositorySource)
     || !str_contains($serviceSource, "'categories' => \$sourceCategories")
     || !str_contains($serviceSource, "'source_category_id' => \$sourceCategoryId")
     || !str_contains($serviceSource, 'نامک دسته مقصد قبلاً به دسته اصلی دیگری متصل شده است.')
@@ -144,6 +147,19 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($moduleSource, 'ADD COLUMN source_category_id BIGINT UNSIGNED NULL')
     || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
     || !str_contains($staticSource, "if (\$type === 'archive')")
+    || !str_contains($serviceSource, 'LIMIT :row_limit OFFSET :row_offset')
+    || !str_contains($serviceSource, 'INNER JOIN content_item_categories r')
+    || !str_contains($serviceSource, "'category'")
+    || !str_contains($serviceSource, "'page'")
+    || !str_contains($serviceSource, 'cms_multilingual_archive_prune_categories')
+    || !str_contains($serviceSource, 'cms_multilingual_queue_archive_rebuilds')
+    || !str_contains($repositorySource, 'cms_multilingual_queue_archive_rebuilds($pdo)')
+    || !str_contains($staticSource, "\$archivePageValue = \$_GET['archive_page'] ?? '1'")
+    || !str_contains($staticSource, "\$categorySlug = \$_GET['category_slug'] ?? ''")
+    || !str_contains($rewriteSource, 'blog/category/')
+    || !str_contains($rewriteSource, 'blog/page/')
+    || !str_contains($rewriteSource, '/articles/category/')
+    || !str_contains($rewriteSource, '/articles/page/')
     || !str_contains($staticSource, "'articles';")) {
     throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
 }
