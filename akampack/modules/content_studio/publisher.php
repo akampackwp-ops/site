@@ -222,6 +222,7 @@ function content_studio_social_send_platform(string $platform,array $connection,
     $target=trim((string)($connection['target']??''));
     if(empty($connection['enabled'])||$secret===''||$target==='')throw new RuntimeException('اتصال این شبکه فعال یا کامل نیست.');
     if($platform==='instagram')return content_studio_social_send_instagram($secret,$target,$imagePath,$caption,$altText,$idempotencyKey);
+    if(!in_array($platform,['telegram','bale','eitaa','rubika'],true))throw new InvalidArgumentException('شبکه اجتماعی پشتیبانی نمی‌شود.');
     $prepared=content_studio_social_prepare_upload_image($imagePath);$preparedPath=$prepared['path'];$preparedIdentity=$prepared['identity'];
     try{
         $file=new CURLFile($preparedPath,$prepared['mime'],'article.'.$prepared['extension']);
