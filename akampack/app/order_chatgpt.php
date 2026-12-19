@@ -131,12 +131,34 @@ function cms_order_chatgpt_json_read(string $path): array
     if (is_link($path) || !is_file($path) || !is_readable($path)) {
         throw new RuntimeException('فایل سفارش پیدا نشد یا قابل خواندن نیست.');
     }
-    $size = @filesize($path);
-    if (!is_int($size) || $size < 2 || $size > CMS_ORDER_CHATGPT_MAX_BYTES) {
-        throw new RuntimeException('اندازه فایل سفارش معتبر نیست.');
+    $handle = @fopen($path, 'rb');
+    if (!is_resource($handle)) throw new RuntimeException('بازکردن فایل سفارش ممکن نشد.');
+    try {
+        $opened = @fstat($handle);
+        $entry = @lstat($path);
+        if (!is_array($opened) || !is_array($entry)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (int) $opened['size'] < 2 || (int) $opened['size'] > CMS_ORDER_CHATGPT_MAX_BYTES
+            || (int) $opened['dev'] !== (int) $entry['dev']
+            || (int) $opened['ino'] !== (int) $entry['ino']
+            || is_link($path)) {
+            throw new RuntimeException('ساختار یا اندازه فایل سفارش معتبر نیست.');
+        }
+        $raw = stream_get_contents($handle, CMS_ORDER_CHATGPT_MAX_BYTES + 1);
+        $after = @fstat($handle);
+        $entryAfter = @lstat($path);
+        if (!is_string($raw) || strlen($raw) !== (int) $opened['size']
+            || !is_array($after) || !is_array($entryAfter)
+            || (int) $after['ino'] !== (int) $opened['ino']
+            || (int) $entryAfter['ino'] !== (int) $opened['ino']
+            || (int) $after['size'] !== (int) $opened['size']
+            || is_link($path)) {
+            throw new RuntimeException('فایل سفارش هنگام خواندن تغییر کرده است.');
+        }
+    } finally {
+        fclose($handle);
     }
-    $raw = file_get_contents($path);
-    $data = is_string($raw) ? json_decode($raw, true, 64) : null;
+    $data = json_decode($raw, true, 64);
     if (!is_array($data) || array_is_list($data)) {
         throw new RuntimeException('ساختار فایل سفارش معتبر نیست.');
     }
