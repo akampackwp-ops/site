@@ -32,4 +32,4 @@ $throws(static fn () => cms_content_admin_decode_source('{"title":"bad"}' . "\xF
 $homeDocument = cms_content_admin_decode_source('{"template_assets":"akampack-home","sections":[{"type":"html","html":"<section><h1>Home</h1></section>"}]}');
 $assert(($homeDocument['template_assets'] ?? null) === 'akampack-home', 'allowlisted Home asset profile is accepted');
 $throws(static fn () => cms_content_admin_decode_source('{"template_assets":"https://example.com/evil.js","sections":[{"type":"text","body":"متن"}]}'), 'arbitrary script URLs are rejected');
-echo "Content admin input tests passed (11 assertions).\\n";
+echo "Content admin input tests passed (11 assertions).\n";
