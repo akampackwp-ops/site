@@ -423,6 +423,9 @@ function cms_github_repository_settings_save(string $repository, string $branch,
         if (!is_array($repoData) || ($repoData['full_name'] ?? '') !== $repository) {
             throw new RuntimeException('مخزن انتخاب‌شده در GitHub قابل تأیید نیست.');
         }
+        if (($repoData['private'] ?? false) !== true) {
+            throw new RuntimeException('برای حفاظت از آمار، سفارش‌ها و محتوای منتشرنشده، مخزن مقصد باید Private باشد.');
+        }
         if (isset($repoData['permissions']['push']) && $repoData['permissions']['push'] !== true) {
             throw new RuntimeException('اتصال GitHub برای نوشتن سفارش‌ها در این مخزن مجوز ندارد.');
         }
@@ -444,6 +447,7 @@ function cms_github_repository_settings_save(string $repository, string $branch,
     $config['repository'] = $repository;
     $config['branch'] = $branch;
     $config['repository_updated_at'] = gmdate(DATE_ATOM);
+    if ($verify) $config['repository_verified_at'] = gmdate(DATE_ATOM);
     cms_github_config_write($config);
     return ['repository' => $repository, 'branch' => $branch];
 }
@@ -453,6 +457,10 @@ function cms_github_workspace_request(string $method, string $path, array $paylo
     $settings = cms_github_repository_settings();
     if ($settings['repository'] === '') {
         throw new RuntimeException('مخزن مرکزی GitHub را در صفحه گیت‌هاب انتخاب کنید.');
+    }
+    $config = cms_github_config_read();
+    if (empty($config['repository_verified_at'])) {
+        cms_github_repository_settings_save($settings['repository'], $settings['branch'], true);
     }
     return cms_github_api_request($settings['repository'], $settings['branch'], $method, $path, $payload);
 }
