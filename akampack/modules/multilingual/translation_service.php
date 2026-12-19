@@ -13,7 +13,7 @@ require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
 require_once __DIR__ . '/provider_adapter.php';
 if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_JOB_ID', '00000000000000000000000000');
 
-/** Hash the three source SEO fields independently from the body JSON revision. */
+/** Hash every translatable source metadata field independently from the body JSON revision. */
 function cms_multilingual_source_metadata_hash(array $source): string
 {
     return hash('sha256', implode("\x1F", [
