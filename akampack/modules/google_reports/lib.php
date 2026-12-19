@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__,2).'/app/content_admin.php';
-require_once dirname(__DIR__,2).'/app/github.php';
+require_once dirname(__DIR__,2).'/app/order_chatgpt.php';
 
 const GOOGLE_REPORTS_VERSION = 1;
 const GOOGLE_REPORTS_MAX_JSON_BYTES = 12582912;
@@ -182,26 +182,32 @@ function google_reports_config(): array {
     $path = google_reports_config_path();
     $c = google_reports_json_read($path, ['schema'=>1]);
     $legacyToken = google_reports_decrypt(is_array($c['github_token'] ?? null) ? $c['github_token'] : []);
-    if ($legacyToken !== '') {
-        cms_github_import_legacy_token($legacyToken);
-        unset($c['github_token']);
-        google_reports_json_write($path, $c);
+    if ($legacyToken !== '') cms_github_import_legacy_token($legacyToken);
+    $legacyRepository = is_string($c['repository'] ?? null) ? trim($c['repository']) : '';
+    $legacyBranch = is_string($c['branch'] ?? null) && trim($c['branch']) !== '' ? trim($c['branch']) : 'main';
+    $central = cms_github_repository_settings();
+    if ($central['repository'] === '' && $legacyRepository !== ''
+        && preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $legacyRepository) === 1) {
+        $githubConfig = cms_github_config_read();
+        $githubConfig['repository'] = $legacyRepository;
+        $githubConfig['branch'] = $legacyBranch;
+        $githubConfig['repository_updated_at'] = gmdate(DATE_ATOM);
+        cms_github_config_write($githubConfig);
     }
-    unset($c['github_token']);
+    unset($c['github_token'], $c['repository'], $c['branch']);
+    google_reports_json_write($path, $c);
     $c['oauth_client_secret'] = google_reports_decrypt(is_array($c['oauth_client_secret'] ?? null) ? $c['oauth_client_secret'] : []);
     return $c;
 }
 function google_reports_config_save(array $input): array {
     google_reports_config(); // Import and remove any legacy module-owned GitHub credential.
-    foreach (['repository','branch','oauth_client_id','redirect_uri','oauth_client_secret','site_url'] as $field) {
+    foreach (['oauth_client_id','redirect_uri','oauth_client_secret','site_url'] as $field) {
         if (array_key_exists($field,$input) && !is_string($input[$field])) {
             throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
         }
     }
 
     $old = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
-    $repo = trim((string)(array_key_exists('repository',$input)?$input['repository']:($old['repository']??'')));
-    $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
     $redirectUri = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
     $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
@@ -228,12 +234,6 @@ function google_reports_config_save(array $input): array {
     if($siteUrl!==''&&$propertyType==='url-prefix'&&!str_ends_with($siteUrl,'/')) $siteUrl.='/';
     $siteConfigurationChanged = $siteUrl !== trim((string)($old['site_url']??'')) || $propertyType !== (string)($old['gsc_property_type']??'url-prefix');
     if($googleEmail!==''&&!filter_var($googleEmail,FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('ایمیل حساب گوگل معتبر نیست.');
-    if ($repo!=='' && (!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo) || array_intersect(explode('/',$repo),['.','..']))) {
-        throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
-    }
-    if ($branch==='' || strlen($branch)>120 || preg_match('/[\\x00-\\x20~^:?*\\\\\\\\]/',$branch)) {
-        throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
-    }
     if ($clientId!=='' && (strlen($clientId)>512 || !preg_match('/\\A[0-9]+-[a-zA-Z0-9-]+\\.apps\\.googleusercontent\\.com\\z/D',$clientId))) {
         throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
     }
@@ -247,15 +247,13 @@ function google_reports_config_save(array $input): array {
     // Preserve OAuth tokens, selected sources, and schedule state when saving settings.
     $saved = $old;
     $saved['schema'] = 1;
-    $saved['repository'] = $repo;
-    $saved['branch'] = $branch;
     $saved['oauth_client_id'] = $clientId;
     $saved['site_url'] = $siteUrl;
     $saved['gsc_property_type'] = $propertyType;
     $saved['google_email'] = $googleEmail;
     $saved['redirect_uri'] = $redirectUri;
     $saved['oauth_client_secret'] = is_array($old['oauth_client_secret']??null) ? $old['oauth_client_secret'] : [];
-    unset($saved['github_token']);
+    unset($saved['github_token'], $saved['repository'], $saved['branch']);
 
     $oldClientId = (string)($old['oauth_client_id']??'');
     $oldSecret = google_reports_decrypt($saved['oauth_client_secret']);
@@ -318,10 +316,10 @@ function google_reports_schedule_save(array $input): array {
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
 function google_reports_remote_order_directory(): string {
-    return '.kaveh/orders/google_reports';
+    return cms_order_chatgpt_remote_directory('google_reports', 'orders');
 }
 function google_reports_remote_delivery_directory(): string {
-    return '.kaveh/deliveries/google_reports';
+    return cms_order_chatgpt_remote_directory('google_reports', 'deliveries');
 }
 function google_reports_github_list_optional(string $path): array {
     try {
@@ -333,10 +331,7 @@ function google_reports_github_list_optional(string $path): array {
     }
 }
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
-    $config = google_reports_config();
-    $repository = (string)($config['repository'] ?? '');
-    $branch = (string)($config['branch'] ?? 'main');
-    return cms_github_api_request($repository, $branch, $method, $path, $payload);
+    return cms_github_workspace_request($method, $path, $payload);
 }
 function google_reports_github_list(string $path): array {
     $data=google_reports_github_request('GET',$path);
@@ -355,7 +350,7 @@ function google_reports_github_write(string $path,array $data,string $message): 
     $existing=google_reports_github_request('GET',$path);
     $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";
     if(strlen($json)>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
-    $payload=['message'=>$message,'content'=>base64_encode($json),'branch'=>(string)(google_reports_config()['branch']??'main')];
+    $payload=['message'=>$message,'content'=>base64_encode($json)];
     if(isset($existing['sha']))$payload['sha']=$existing['sha'];
     return google_reports_github_request('PUT',$path,$payload);
 }
@@ -368,7 +363,11 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
     $request=['request_id'=>$id,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>(string)($snapshot['snapshot_id']??'')];
     google_reports_json_write($local,$request);
     try {
-        google_reports_github_write($request['github_path'],$package,'Add Google reports analysis request '.$id);
+        $order = cms_order_chatgpt_submit('google_reports', $id, $package, [
+            'title' => 'تحلیل گزارش تلفیقی گوگل',
+            'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+        ]);
+        $request['github_path']=(string)($order['order_path']??$request['github_path']);
         $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);google_reports_json_write($local,$request);
     } catch(Throwable $e) {
         $request['status']='send_failed';$request['failed_at']=gmdate(DATE_ATOM);
@@ -390,7 +389,10 @@ function google_reports_retry_analysis_package(string $id):array {
     if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
     $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
     $package=google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual'));
-    google_reports_github_write($path,$package,'Retry Google reports analysis request '.$id);
+    cms_order_chatgpt_submit('google_reports', $id, $package, [
+        'title' => 'تحلیل گزارش تلفیقی گوگل',
+        'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+    ]);
     $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);$request['retry_count']=(int)($request['retry_count']??0)+1;
     google_reports_json_write($localPath,$request);
     return ['request_id'=>$id,'path'=>$path];
@@ -455,49 +457,55 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     return true;
 }
 function google_reports_sync_deliveries_unlocked(): array {
-    $deliveryDirectory=google_reports_remote_delivery_directory();
-    $files=google_reports_github_list_optional($deliveryDirectory);
-    $imported=[];$ignored=[];
-    foreach($files as $file){
-        $name=(string)($file['name']??'');
-        if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
-        $reportedPath=(string)($file['path']??'');
-        if($reportedPath!==$deliveryDirectory.'/'.$name){$ignored[]=$name;continue;}
-
-        // A malformed local request or snapshot must not abort imports for
-        // unrelated deliveries in this same synchronization pass.
+    $synced = cms_order_chatgpt_sync_module('google_reports');
+    $imported = [];
+    $ignored = $synced['ignored'] ?? [];
+    $deliveryDirectory = cms_order_chatgpt_private_root() . '/deliveries/google_reports';
+    foreach (glob($deliveryDirectory . '/*.json') ?: [] as $deliveryPath) {
+        $name = basename($deliveryPath);
+        if (!preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D', $name)) continue;
         try {
-            $delivery=google_reports_github_read($reportedPath);
-            if(!google_reports_delivery_is_valid($delivery,$name)){$ignored[]=$name;continue;}
-
-            $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
-            if(is_link($requestPath)||!is_file($requestPath)){$ignored[]=$name;continue;}
-            $local=google_reports_json_read($requestPath);
-            if(($local['request_id']??'')!==$delivery['request_id']){$ignored[]=$name;continue;}
-            if(!empty($local['imported']))continue;
-
-            $snapshotId=(string)($local['snapshot_id']??'');
-            if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
-            $snapshotPath=google_reports_root().'/snapshots/'.$snapshotId.'.json';
-            if(is_link($snapshotPath)||!is_file($snapshotPath)){$ignored[]=$name;continue;}
-            $snapshot=google_reports_json_read($snapshotPath);
-            if(($delivery['site']??null)!=($snapshot['site']??null)||($delivery['period']??null)!=($snapshot['period']??null)){$ignored[]=$name;continue;}
-
-            $site=$snapshot['site'];$period=$snapshot['period'];
-            $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$site,'period'=>$period,'analysis'=>$delivery['analysis'],'evidence'=>is_array($delivery['evidence']??null)?$delivery['evidence']:[],'actions'=>is_array($delivery['actions']??null)?$delivery['actions']:[],'source_file'=>$reportedPath];
-            google_reports_json_write(google_reports_root().'/history/'.$delivery['request_id'].'.json',$history);
-            $local['imported']=true;
-            $local['imported_at']=gmdate(DATE_ATOM);
-            $local['delivery_path']=$reportedPath;
-            google_reports_json_write($requestPath,$local);
-            $imported[]=$delivery['request_id'];
-        } catch(Throwable $deliveryError) {
-            error_log('Google Reports delivery import skipped for file '.$name.': '.get_class($deliveryError));
-            $ignored[]=$name;
-            continue;
+            $delivery = cms_order_chatgpt_json_read($deliveryPath);
+            if (!google_reports_delivery_is_valid($delivery, $name)) { $ignored[] = $name; continue; }
+            $requestPath = google_reports_root() . '/requests/' . $delivery['request_id'] . '.json';
+            if (is_link($requestPath) || !is_file($requestPath)) { $ignored[] = $name; continue; }
+            $local = google_reports_json_read($requestPath);
+            if (($local['request_id'] ?? '') !== $delivery['request_id']) { $ignored[] = $name; continue; }
+            if (!empty($local['imported'])) {
+                cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['already_imported' => true]);
+                continue;
+            }
+            $snapshotId = (string) ($local['snapshot_id'] ?? '');
+            if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1) { $ignored[] = $name; continue; }
+            $snapshotPath = google_reports_root() . '/snapshots/' . $snapshotId . '.json';
+            if (is_link($snapshotPath) || !is_file($snapshotPath)) { $ignored[] = $name; continue; }
+            $snapshot = google_reports_json_read($snapshotPath);
+            if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { $ignored[] = $name; continue; }
+            $history = [
+                'schema_version' => 1,
+                'request_id' => $delivery['request_id'],
+                'created_at' => (string) ($delivery['created_at'] ?? gmdate(DATE_ATOM)),
+                'received_at' => gmdate(DATE_ATOM),
+                'site' => $snapshot['site'],
+                'period' => $snapshot['period'],
+                'analysis' => $delivery['analysis'],
+                'evidence' => is_array($delivery['evidence'] ?? null) ? $delivery['evidence'] : [],
+                'actions' => is_array($delivery['actions'] ?? null) ? $delivery['actions'] : [],
+                'source_file' => cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name,
+            ];
+            google_reports_json_write(google_reports_root() . '/history/' . $delivery['request_id'] . '.json', $history);
+            $local['imported'] = true;
+            $local['imported_at'] = gmdate(DATE_ATOM);
+            $local['delivery_path'] = $history['source_file'];
+            google_reports_json_write($requestPath, $local);
+            cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['history_file' => $delivery['request_id'] . '.json']);
+            $imported[] = $delivery['request_id'];
+        } catch (Throwable $deliveryError) {
+            error_log('Google Reports delivery import skipped for file ' . $name . ': ' . get_class($deliveryError));
+            $ignored[] = $name;
         }
     }
-    return ['imported'=>$imported,'ignored'=>$ignored];
+    return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $synced['statuses'] ?? []];
 }
 function google_reports_sync_deliveries(): array {
     $lockPath=google_reports_root().'/delivery-sync.lock';
