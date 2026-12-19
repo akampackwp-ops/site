@@ -82,14 +82,29 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
         if(!is_string($bytes)||strlen($bytes)>20971520||!is_array($sourceAfter)||!is_array($pathAfter)||($sourceAfter['dev']??null)!==($sourceStat['dev']??null)||($sourceAfter['ino']??null)!==($sourceStat['ino']??null)||($pathAfter['dev']??null)!==($sourceStat['dev']??null)||($pathAfter['ino']??null)!==($sourceStat['ino']??null)||($sourceAfter['size']??null)!==($sourceStat['size']??null)||strlen($bytes)!==$sourceStat['size'])throw new RuntimeException('فایل تصویر اینستاگرام هنگام خواندن تغییر کرده یا از حد مجاز بزرگ‌تر است.');
     }finally{fclose($sourceHandle);}
     $info=@getimagesizefromstring($bytes);if(!is_array($info)||empty($info[0])||empty($info[1])||($info[0]*$info[1])>12000000)throw new RuntimeException('ابعاد تصویر اینستاگرام معتبر نیست.');
-    $source=@imagecreatefromstring($bytes);if(!$source)throw new RuntimeException('خواندن تصویر اینستاگرام ناموفق بود.');
-    $sw=imagesx($source);$sh=imagesy($source);$ratio=4/5;$sourceRatio=$sw/max(1,$sh);
-    if($sourceRatio>$ratio){$cropW=(int)round($sh*$ratio);$cropH=$sh;$cropX=(int)(($sw-$cropW)/2);$cropY=0;}
-    else{$cropW=$sw;$cropH=(int)round($sw/$ratio);$cropX=0;$cropY=(int)(($sh-$cropH)/2);}
-    $crop=imagecrop($source,['x'=>$cropX,'y'=>$cropY,'width'=>$cropW,'height'=>$cropH]);imagedestroy($source);
-    if(!$crop)throw new RuntimeException('برش تصویر اینستاگرام ناموفق بود.');
-    $dest=imagecreatetruecolor(1080,1350);$white=imagecolorallocate($dest,255,255,255);imagefill($dest,0,0,$white);
-    imagecopyresampled($dest,$crop,0,0,0,0,1080,1350,imagesx($crop),imagesy($crop));imagedestroy($crop);
+    $source=null;$crop=null;$dest=null;
+    try{
+        $source=@imagecreatefromstring($bytes);
+        if(!$source instanceof GdImage)throw new RuntimeException('خواندن تصویر اینستاگرام ناموفق بود.');
+        $sw=imagesx($source);$sh=imagesy($source);
+        if($sw<1||$sh<1)throw new RuntimeException('ابعاد تصویر اینستاگرام معتبر نیست.');
+        $ratio=4/5;$sourceRatio=$sw/$sh;
+        if($sourceRatio>$ratio){$cropW=(int)round($sh*$ratio);$cropH=$sh;$cropX=(int)(($sw-$cropW)/2);$cropY=0;}
+        else{$cropW=$sw;$cropH=(int)round($sw/$ratio);$cropX=0;$cropY=(int)(($sh-$cropH)/2);}
+        if($cropW<1||$cropH<1||$cropX<0||$cropY<0||$cropX+$cropW>$sw||$cropY+$cropH>$sh)throw new RuntimeException('ابعاد برش تصویر اینستاگرام معتبر نیست.');
+        $crop=@imagecrop($source,['x'=>$cropX,'y'=>$cropY,'width'=>$cropW,'height'=>$cropH]);
+        if(!$crop instanceof GdImage)throw new RuntimeException('برش تصویر اینستاگرام ناموفق بود.');
+        imagedestroy($source);$source=null;
+        $dest=@imagecreatetruecolor(1080,1350);
+        if(!$dest instanceof GdImage)throw new RuntimeException('حافظه کافی برای آماده‌سازی تصویر اینستاگرام وجود ندارد.');
+        $white=@imagecolorallocate($dest,255,255,255);
+        if($white===false||!@imagefill($dest,0,0,$white))throw new RuntimeException('آماده‌سازی پس‌زمینه تصویر اینستاگرام ناموفق بود.');
+        if(!@imagecopyresampled($dest,$crop,0,0,0,0,1080,1350,imagesx($crop),imagesy($crop)))throw new RuntimeException('تغییر اندازه تصویر اینستاگرام ناموفق بود.');
+        imagedestroy($crop);$crop=null;
+    }catch(Throwable $error){
+        foreach([$source,$crop,$dest]as$gdImage)if($gdImage instanceof GdImage)imagedestroy($gdImage);
+        throw$error;
+    }
     $temp=tempnam(sys_get_temp_dir(),'cs-ig-');if($temp===false){imagedestroy($dest);throw new RuntimeException('فایل موقت تصویر ساخته نشد.');}
     $tempCreated=@lstat($temp);
     if(!is_array($tempCreated)||(($tempCreated['mode']??0)&0170000)!==0100000){imagedestroy($dest);throw new RuntimeException('هویت فایل موقت تصویر معتبر نیست.');}
@@ -106,7 +121,11 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
         if(!is_array($secured)||!is_array($securedPath)||($secured['dev']??null)!==($created['dev']??null)||($secured['ino']??null)!==($created['ino']??null)||($securedPath['dev']??null)!==($created['dev']??null)||($securedPath['ino']??null)!==($created['ino']??null)||(($secured['mode']??0)&0777)!==0600||(($securedPath['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز فایل موقت تصویر قابل تأیید نیست.');
         $beforeWrite=@lstat($temp);
         if(!is_array($beforeWrite)||($beforeWrite['dev']??null)!==($created['dev']??null)||($beforeWrite['ino']??null)!==($created['ino']??null))throw new RuntimeException('فایل موقت تصویر پیش از ذخیره جایگزین شده است.');
-        ob_start();$encoded=imagejpeg($dest,null,90);$jpeg=ob_get_clean();imagedestroy($dest);$dest=null;
+        $bufferLevel=ob_get_level();
+        if(!ob_start())throw new RuntimeException('بافر موقت JPEG ایجاد نشد.');
+        try{$encoded=@imagejpeg($dest,null,90);$jpeg=ob_get_contents();}
+        finally{while(ob_get_level()>$bufferLevel)@ob_end_clean();}
+        imagedestroy($dest);$dest=null;
         if(!$encoded||!is_string($jpeg)||strlen($jpeg)<1000||strlen($jpeg)>4194304||!ftruncate($tempHandle,0)||fseek($tempHandle,0)!==0)throw new RuntimeException('تولید JPEG موقت ناموفق یا خارج از اندازه مجاز است.');
         $written=0;$jpegLength=strlen($jpeg);
         while($written<$jpegLength){$count=fwrite($tempHandle,substr($jpeg,$written));if(!is_int($count)||$count<1)throw new RuntimeException('نوشتن JPEG موقت کامل نشد.');$written+=$count;}
