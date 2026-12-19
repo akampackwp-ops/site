@@ -60,6 +60,14 @@
 - [ ] بازبینی و تکمیل ماژول Google Reports موجود بر اساس درخواست تازه مالک: مرور read-only ساختار و رفتار متناظر در مخزن مستقل `s-main`، تأیید زمان‌بندی قابل تنظیم، بسته‌بندی چهار شاخص فعلیِ فاقد تحلیل برای ارسال به ChatGPT، دریافت تحویل تحلیل و استفاده انحصاری از زیرساخت مرکزی سفارش‌ها و اتصال GitHub؛ هیچ وابستگی اجرایی به `s-main` ایجاد نشود. کد و تست موجود است، اما پذیرش کامل و اتصال زنده تأیید نشده است.
 - [ ] طراحی و تکمیل ماژول مستقل ارسال مقاله مطابق طرح جدید مالک؛ ماژول موجود Content Studio را بدون بازبینی، معادل طرح جدید فرض نکن. مرز فایل‌ها، چرخه عمر، API مشترک و قابلیت حذف/انتقال مستقل باید حفظ شود.
 
+## بررسی syntax فایل‌های تغییرکرده
+
+در CMD ویندوز، پیش از اجرای تست‌های یکپارچه:
+
+```cmd
+for %f in (C:\xampp\htdocs\akampack\modules\multilingual\translation_service.php C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php C:\xampp\htdocs\akampack\modules\content_studio\lib.php C:\xampp\htdocs\akampack\modules\content_studio\admin.php C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php) do C:\xampp\php\php.exe -l "%f"
+```
+
 ## آزمون‌های آماده برای اجرای مشترک
 
 برای اجرای آزمون چندزبانه در XAMPP:
