@@ -1,0 +1,165 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__, 2) . '/app/openai.php';
+require_once dirname(__DIR__, 2) . '/app/authorization.php';
+const CHATBOT_VERSION = 1;
+const CHATBOT_LEVELS = ['PUBLIC' => 0, 'INTERNAL' => 1, 'MANAGER' => 2, 'SENIOR_MANAGER' => 3, 'CEO' => 4, 'MEDIA' => 5];
+
+function chatbot_root(): string {
+    if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای خصوصی CMS در دسترس نیست.');
+    return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'chatbot';
+}
+function chatbot_storage_bootstrap(): void {
+    $root = chatbot_root();
+    foreach ([$root, $root . '/knowledge', $root . '/knowledge/public', $root . '/knowledge/internal', $root . '/knowledge/manager', $root . '/knowledge/senior_manager', $root . '/knowledge/ceo', $root . '/knowledge/media'] as $dir) {
+        if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی چت‌بات امن نیست.');
+        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی چت‌بات ممکن نشد.');
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($dir, 0700);
+    }
+}
+function chatbot_db(): PDO { return cms_auth_db(); }
+function chatbot_tables_install(): void {
+    $pdo = chatbot_db();
+    $pdo->exec("CREATE TABLE IF NOT EXISTS mod_chatbot_chats (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, session_id VARCHAR(96) NOT NULL,
+        visitor_name VARCHAR(120) NOT NULL DEFAULT '', visitor_phone VARCHAR(40) NOT NULL DEFAULT '',
+        user_level VARCHAR(24) NOT NULL DEFAULT 'PUBLIC', question TEXT NOT NULL, answer MEDIUMTEXT NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_chat_phone_time (visitor_phone, created_at), KEY idx_chat_session_time (session_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS mod_chatbot_cache (
+        question_hash CHAR(64) NOT NULL PRIMARY KEY, answer MEDIUMTEXT NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS mod_chatbot_access_codes (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, code_hash CHAR(64) NOT NULL UNIQUE,
+        display_code VARCHAR(32) NOT NULL, full_name VARCHAR(120) NOT NULL,
+        access_level VARCHAR(24) NOT NULL DEFAULT 'PUBLIC', gender VARCHAR(8) NOT NULL DEFAULT '',
+        active TINYINT(1) NOT NULL DEFAULT 1, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_chatbot_code_active (active, access_level)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function chatbot_config_path(): string { return chatbot_root() . DIRECTORY_SEPARATOR . 'settings.json'; }
+function chatbot_config(): array {
+    chatbot_storage_bootstrap();
+    $path = chatbot_config_path();
+    if (is_link($path)) throw new RuntimeException('تنظیمات چت‌بات معتبر نیست.');
+    if (!is_file($path)) return ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1];
+    $data = json_decode((string)file_get_contents($path), true);
+    if (!is_array($data) || array_is_list($data)) throw new RuntimeException('ساختار تنظیمات چت‌بات معتبر نیست.');
+    return $data + ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1];
+}
+function chatbot_config_save(array $input): void {
+    $current = chatbot_config();
+    $title = trim((string)($input['title'] ?? 'پشتیبانی آنلاین'));
+    $token = trim((string)($input['telegram_token'] ?? ''));
+    $chatId = trim((string)($input['telegram_chat_id'] ?? ''));
+    if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
+    $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1];
+    $path = chatbot_config_path(); $tmp = $path . '.tmp.' . bin2hex(random_bytes(8));
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+    if (file_put_contents($tmp, $json, LOCK_EX) !== strlen($json)) { @unlink($tmp); throw new RuntimeException('ذخیره تنظیمات انجام نشد.'); }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
+    if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ثبت تنظیمات انجام نشد.'); }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+}
+function chatbot_csrf(): string {
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    if (empty($_SESSION['chatbot_csrf'])) $_SESSION['chatbot_csrf'] = bin2hex(random_bytes(32));
+    return (string)$_SESSION['chatbot_csrf'];
+}
+function chatbot_csrf_valid(mixed $value): bool {
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    return is_string($value) && isset($_SESSION['chatbot_csrf']) && hash_equals((string)$_SESSION['chatbot_csrf'], $value);
+}
+function chatbot_level(string $level): int { return CHATBOT_LEVELS[$level] ?? 0; }
+function chatbot_access_context(): array {
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    return ['name' => (string)($_SESSION['chatbot_name'] ?? 'کاربر گرامی'), 'level' => (string)($_SESSION['chatbot_level'] ?? 'PUBLIC'), 'gender' => (string)($_SESSION['chatbot_gender'] ?? ''), 'code_hash' => (string)($_SESSION['chatbot_code_hash'] ?? '')];
+}
+function chatbot_detect_access_code(string $question): ?array {
+    if (!preg_match('/(?<![a-zA-Z0-9])[a-zA-Z0-9]{4,32}(?![a-zA-Z0-9])/', $question, $m)) return null;
+    $code = strtolower($m[0]);
+    $stmt = chatbot_db()->prepare('SELECT full_name, access_level, gender, code_hash FROM mod_chatbot_access_codes WHERE code_hash = :hash AND active = 1 LIMIT 1');
+    $stmt->execute(['hash' => hash('sha256', $code)]); $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($row) || !isset(CHATBOT_LEVELS[$row['access_level']])) return null;
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    $_SESSION['chatbot_name'] = (string)$row['full_name']; $_SESSION['chatbot_level'] = (string)$row['access_level'];
+    $_SESSION['chatbot_gender'] = (string)$row['gender']; $_SESSION['chatbot_code_hash'] = (string)$row['code_hash'];
+    return $row;
+}
+function chatbot_knowledge_text(array $context): string {
+    $root = chatbot_root() . '/knowledge'; $rank = chatbot_level((string)($context['level'] ?? 'PUBLIC')); $codeHash = (string)($context['code_hash'] ?? ''); $chunks = [];
+    foreach (CHATBOT_LEVELS as $name => $requiredRank) {
+        if ($requiredRank > $rank) continue;
+        $directory = $root . '/' . strtolower($name);
+        foreach (glob($directory . '/*.txt') ?: [] as $path) {
+            if (is_link($path) || !is_file($path) || !is_readable($path) || filesize($path) > 1048576) continue;
+            $allowedPath = $path . '.json';
+            if (is_file($allowedPath)) { $allowed = json_decode((string)file_get_contents($allowedPath), true); if (!is_array($allowed) || !in_array($codeHash, $allowed, true)) continue; }
+            $text = file_get_contents($path); if (is_string($text)) $chunks[] = $text;
+        }
+    }
+    return implode("\n\n", array_slice($chunks, 0, 40));
+}
+function chatbot_language(string $question): string {
+    if (preg_match('/\p{Arabic}/u', $question)) return 'fa';
+    if (preg_match('/[а-яА-ЯЁё]/u', $question)) return 'ru';
+    return 'en';
+}
+function chatbot_telegram(string $question, string $name, string $phone): void {
+    $config = chatbot_config(); $token = trim((string)($config['telegram_token'] ?? '')); $chatId = trim((string)($config['telegram_chat_id'] ?? ''));
+    if ($token === '' || $chatId === '' || !function_exists('curl_init')) return;
+    $ch = curl_init('https://api.telegram.org/bot' . rawurlencode($token) . '/sendMessage');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['chat_id' => $chatId, 'text' => "❗ سؤال نیازمند بررسی\nنام: {$name}\nموبایل: {$phone}\nسؤال: {$question}"]), CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 10]);
+    curl_exec($ch); curl_close($ch);
+}
+function chatbot_handle_question(array $data): array {
+    $config = chatbot_config(); if (empty($config['enabled'])) throw new RuntimeException('چت‌بات موقتاً غیرفعال است.');
+    $question = trim((string)($data['question'] ?? '')); $name = trim(strip_tags((string)($data['name'] ?? ''))); $phone = trim((string)($data['phone'] ?? '')); $sessionId = (string)($data['session_id'] ?? '');
+    if ($question === '' || mb_strlen($question) > 3000 || mb_strlen($name) > 100 || mb_strlen($phone) > 30) throw new InvalidArgumentException('متن پیام یا اطلاعات تماس معتبر نیست.');
+    if (!preg_match('/\A[a-zA-Z0-9_-]{12,96}\z/D', $sessionId)) $sessionId = bin2hex(random_bytes(20));
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    $access = chatbot_detect_access_code($question);
+    if ($access !== null) { $salutation = $access['gender'] === 'M' ? 'آقای ' : ($access['gender'] === 'F' ? 'خانم ' : ''); return ['reply' => 'سلام ' . $salutation . $access['full_name'] . " 👋\nدر خدمتم.", 'session_id' => $sessionId]; }
+    $context = chatbot_access_context(); $context['name'] = $name !== '' ? $name : $context['name']; $context['phone'] = $phone;
+    $hash = hash('sha256', mb_strtolower(trim($question)) . '|' . $context['level']);
+    if (!empty($config['cache_enabled'])) {
+        $stmt = chatbot_db()->prepare('SELECT answer FROM mod_chatbot_cache WHERE question_hash = :hash LIMIT 1'); $stmt->execute(['hash' => $hash]); $cached = $stmt->fetchColumn();
+        if (is_string($cached) && $cached !== '') { chatbot_log($sessionId, $context, $question, $cached); return ['reply' => $cached, 'session_id' => $sessionId]; }
+    }
+    $openai = cms_openai_config_read();
+    if (empty($openai['enabled']) || empty($openai['tested_at']) || cms_openai_api_key() === '') throw new RuntimeException('اتصال مرکزی هوش مصنوعی در تنظیمات سایت فعال و آزمایش نشده است.');
+    $level = (string)$context['level']; $rank = chatbot_level($level); $salutation = $context['gender'] === 'M' ? 'آقای ' : ($context['gender'] === 'F' ? 'خانم ' : '');
+    $greeting = $salutation . (string)$context['name']; $kb = chatbot_knowledge_text($context); $language = chatbot_language($question);
+    $input = "You are a professional company assistant.\n\nUser greeting: {$greeting}\nUser access level: {$level} ({$rank})\nUser language: {$language}\n\nRULES:\n- Only answer information allowed for this access level.\n- If access is insufficient, reply with NOT_FOUND.\n- Keep answers short, friendly, and conversational.\n- Use emojis naturally 😊\n- Respond in the user's language.\n\nCOMPANY DATA:\n{$kb}\n\nUSER QUESTION:\n{$question}";
+    $model = (string)($openai['model'] ?? ''); if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل API مرکزی معتبر نیست.');
+    $response = cms_openai_http(cms_openai_api_key(), ['model' => $model, 'store' => false, 'input' => $input, 'max_output_tokens' => 900]);
+    $answer = cms_openai_response_text($response); $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
+    try { cms_openai_usage_log(['module' => 'chatbot', 'order_id' => $sessionId, 'model' => $model, 'input_tokens' => max(0, (int)($usage['input_tokens'] ?? 0)), 'output_tokens' => max(0, (int)($usage['output_tokens'] ?? 0)), 'estimated_usd' => 0.0, 'response_id' => (string)($response['id'] ?? '')]); }
+    catch (Throwable $e) { error_log('Chatbot API usage record failed: ' . get_class($e)); }
+    if ($answer === 'NOT_FOUND' || $answer === '') {
+        $answer = match ($language) { 'fa' => 'این سؤال نیاز به بررسی دارد، اپراتور با شما در تماس خواهد بود.', 'ru' => 'Этот вопрос требует проверки, оператор свяжется с вами.', default => 'This question needs review. An operator will contact you.' };
+        chatbot_telegram($question, (string)$context['name'], $phone);
+    }
+    chatbot_log($sessionId, $context, $question, $answer);
+    if (!empty($config['cache_enabled']) && $answer !== '' && mb_strlen($answer) < 500 && !str_contains($answer, 'اپراتور با شما')) {
+        $stmt = chatbot_db()->prepare('INSERT INTO mod_chatbot_cache (question_hash, answer) VALUES (:hash, :answer) ON DUPLICATE KEY UPDATE answer = VALUES(answer), created_at = CURRENT_TIMESTAMP'); $stmt->execute(['hash' => $hash, 'answer' => $answer]);
+    }
+    return ['reply' => $answer, 'session_id' => $sessionId];
+}
+function chatbot_log(string $sessionId, array $context, string $question, string $answer): void {
+    $stmt = chatbot_db()->prepare('INSERT INTO mod_chatbot_chats (session_id, visitor_name, visitor_phone, user_level, question, answer) VALUES (:session, :name, :phone, :level, :question, :answer)');
+    $stmt->execute(['session' => $sessionId, 'name' => mb_substr((string)($context['name'] ?? ''), 0, 120), 'phone' => mb_substr((string)($context['phone'] ?? ''), 0, 40), 'level' => (string)($context['level'] ?? 'PUBLIC'), 'question' => $question, 'answer' => $answer]);
+}
+function chatbot_add_knowledge(array $file, string $level): void {
+    chatbot_storage_bootstrap();
+    if (!isset(CHATBOT_LEVELS[$level]) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int)$file['size'] > 1048576) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
+    $extension = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+    if (!in_array($extension, ['txt', 'md'], true) || !is_uploaded_file((string)$file['tmp_name'])) throw new InvalidArgumentException('فقط فایل متنی TXT یا MD مجاز است.');
+    $content = file_get_contents((string)$file['tmp_name']);
+    if (!is_string($content) || preg_match('//u', $content) !== 1 || trim($content) === '') throw new InvalidArgumentException('محتوای فایل باید متن UTF-8 معتبر باشد.');
+    $path = chatbot_root() . '/knowledge/' . strtolower($level) . '/' . bin2hex(random_bytes(12)) . '.txt';
+    if (file_put_contents($path, $content, LOCK_EX) !== strlen($content)) throw new RuntimeException('ذخیره فایل دانش انجام نشد.');
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+}
