@@ -101,14 +101,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $config = cms_openai_config_read();
             $key = $_POST['openai_api_key'] ?? '';
             if (!is_string($key) || strlen($key) > 4096) throw new InvalidArgumentException('کلید OpenAI معتبر نیست.');
-            if (trim($key) !== '') $config['api_key'] = cms_github_encrypt_token(trim($key));
+            $keyChanged = trim($key) !== '';
+            if ($keyChanged) $config['api_key'] = cms_github_encrypt_token(trim($key));
             $model = is_string($_POST['openai_model'] ?? null) ? $_POST['openai_model'] : '';
             if (!isset(cms_openai_models()[$model])) throw new InvalidArgumentException('مدل انتخاب‌شده معتبر نیست.');
+            $modelChanged = $model !== (string)($config['model'] ?? 'gpt-6-luna');
             $config['model'] = $model;
-            $config['enabled'] = ($_POST['openai_enabled'] ?? '') === '1';
+            if ($keyChanged || $modelChanged) { $config['tested_at'] = null; $config['enabled'] = false; }
+            else $config['enabled'] = ($_POST['openai_enabled'] ?? '') === '1';
             if ($config['enabled'] && (empty($config['api_key']) || empty($config['tested_at']))) throw new InvalidArgumentException('برای فعال‌کردن OpenAI ابتدا کلید را ذخیره و اتصال را آزمایش کن.');
             cms_openai_config_write($config);
-            $notice = 'تنظیمات OpenAI ذخیره شد.';
+            $notice = ($keyChanged || $modelChanged) ? 'کلید یا مدل تغییر کرد؛ برای امنیت، OpenAI موقتاً خاموش شد. اتصال را دوباره آزمایش کن و سپس فعالش کن.' : 'تنظیمات OpenAI ذخیره شد.';
             cms_security_audit_log('openai_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) { $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات OpenAI انجام نشد.'; }
     } elseif ($action === 'test_openai') {
