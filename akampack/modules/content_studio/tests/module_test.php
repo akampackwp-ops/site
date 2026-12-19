@@ -24,6 +24,7 @@ try{
         &&str_contains($completeSource,'content_studio_daily_schedule_local_datetime($schedule)')
         &&str_contains($completeSource,'foreach([$websitePath,$socialPath] as $queuePath)')
         &&str_contains($completeSource,'is_link($queuePath)')
+        &&str_contains($completeSource,"!is_array(\$existingWebsite)&& (\$state['cms_draft']['status']??'draft')!=='draft'")
         &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review']")
         ,'article completion rechecks archived/deleted state and queue path safety before creating queues');
     $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
