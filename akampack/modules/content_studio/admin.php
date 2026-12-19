@@ -87,9 +87,6 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 </div><?php endforeach;?></div><button class="cs-secondary" type="submit">ذخیره اتصال شبکه‌ها</button></form><form method="post" class="cs-refresh-instagram"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="connections"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="cs-secondary" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form></section>
 </div>
 <div class="cs-tab-content" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>>
-<section class="cs-panel cs-order-panel"><div class="cs-panel-head"><div><p class="eyebrow">تولید محتوای هوشمند</p><h2>درخواست ۱۰ مقاله</h2><p>هر بار ۱۰ جایگاه خالی برای دریافت خروجی ChatGPT آماده می‌شود. پس از آماده‌شدن محتوا، اطلاعات هر مقاله در جایگاه خودش نمایش داده خواهد شد.</p></div><span class="cs-capacity"><strong>۱۰</strong><small>جایگاه ثابت</small></span></div>
-<form method="post" class="cs-order-form cs-order-compact"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="create_order"><input type="hidden" name="quantity" value="10"><input type="hidden" name="content_type" value="both">
-<label class="wide">توضیحات تکمیلی سفارش<textarea name="notes" rows="2" maxlength="4000" placeholder="موضوعات، اولویت‌ها یا نکات اختصاصی سفارش…"></textarea></label><button class="cs-primary" type="submit">ارسال سفارش ۱۰ مقاله به ChatGPT</button></form></section>
 <section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p><h2>مقاله‌های در انتظار دریافت</h2></div><span class="cs-slot-count">۰ از ۱۰ تکمیل‌شده</span></div>
 <div class="cs-slot-list"><?php for($slot=1;$slot<=10;$slot++):?>
 <article class="cs-slot-card">
