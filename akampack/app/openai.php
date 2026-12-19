@@ -111,6 +111,18 @@ function cms_openai_test_connection(): array
     ]);
     $text = cms_openai_response_text($response);
     if (!str_contains($text, 'KAVEH_OPENAI_OK')) throw new RuntimeException('پاسخ آزمایشی OpenAI با انتظار مطابقت نداشت.');
+    $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
+    $inputTokens = max(0, (int)($usage['input_tokens'] ?? 0));
+    $outputTokens = max(0, (int)($usage['output_tokens'] ?? 0));
+    $rates = ['gpt-6-luna' => [0.10, 0.50], 'gpt-5.4-mini' => [0.75, 4.50]];
+    try {
+        cms_openai_usage_log([
+            'module' => 'settings_test', 'order_id' => 'connection-test', 'model' => $model,
+            'input_tokens' => $inputTokens, 'output_tokens' => $outputTokens,
+            'estimated_usd' => round((($inputTokens * $rates[$model][0]) + ($outputTokens * $rates[$model][1])) / 1000000, 8),
+            'response_id' => (string)($response['id'] ?? ''),
+        ]);
+    } catch (Throwable $usageError) { error_log('OpenAI test usage record could not be saved: ' . get_class($usageError)); }
     $config['tested_at'] = gmdate(DATE_ATOM);
     cms_openai_config_write($config);
     return ['model' => $model, 'usage' => $response['usage'] ?? []];
