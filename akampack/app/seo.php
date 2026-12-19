@@ -430,13 +430,12 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         return $xmlHeader . $stylesheet . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>' . "\n";
     }
     $statement = $pdo->query(
-        "SELECT c.id, c.slug, c.updated_at AS last_modified
+        "SELECT c.id, c.slug, MAX(COALESCE(i.updated_at, i.published_at)) AS last_modified
          FROM content_categories c
-         WHERE EXISTS (
-            SELECT 1 FROM content_item_categories ic
-            INNER JOIN content_items i ON i.id = ic.content_item_id
-            WHERE ic.category_id = c.id AND i.content_type = 'article' AND i.status = 'published'
-         )
+         INNER JOIN content_item_categories ic ON ic.category_id = c.id
+         INNER JOIN content_items i ON i.id = ic.content_item_id
+         WHERE i.content_type = 'article' AND i.status = 'published'
+         GROUP BY c.id, c.slug
          ORDER BY c.name ASC, c.id ASC LIMIT 50000"
     );
     $rows = [];
