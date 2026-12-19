@@ -264,6 +264,10 @@ $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/modu
 $orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
+$publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
+$publishFunctionSource = $publishFunctionOffset !== false ? substr($serviceSource, $publishFunctionOffset) : '';
+$redirectCleanupOffset = strpos($publishFunctionSource, 'cms_multilingual_clear_slug_redirect($publicRoot');
+$publishCommitOffset = strpos($publishFunctionSource, '$pdo->commit();');
 if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
     || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
     || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
@@ -295,8 +299,7 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($serviceSource, 'Hold the source row lock through artifact generation and queue completion.')
     || !str_contains($serviceSource, 'if ($entryTransaction) $pdo->commit();')
     || !str_contains($serviceSource, 'if ($pdo->inTransaction()) $pdo->rollBack();')
-    || strpos($serviceSource, 'cms_multilingual_clear_slug_redirect($publicRoot') < strpos($serviceSource, '$pdo->commit();')
-    || strpos($serviceSource, '$pdo->commit();') === false
+    || $redirectCleanupOffset === false || $publishCommitOffset === false || $redirectCleanupOffset < $publishCommitOffset
     || !str_contains($serviceSource, 'function cms_multilingual_purge_deleted_source(')
     || !str_contains($serviceSource, 'cms_multilingual_purge_generated_file(')
     || !str_contains($serviceSource, 'Serialize translation import with source deletion/publication changes.')
