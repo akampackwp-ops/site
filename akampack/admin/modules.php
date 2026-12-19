@@ -69,9 +69,10 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
         }
         exit;
     } catch (Throwable $exception) {
-        error_log('Module admin dispatch failed: ' . get_class($exception));
-        if (!headers_sent()) http_response_code(404);
-        exit('بخش درخواستی در دسترس نیست.');
+        $diagnosticId = 'MOD-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3));
+        error_log('Module admin dispatch failed [' . $diagnosticId . ']: ' . get_class($exception) . ' / ' . $exception->getMessage() . ' at ' . $exception->getFile() . ':' . $exception->getLine());
+        if (!headers_sent()) http_response_code(500);
+        exit('بخش درخواستی در دسترس نیست. شناسه خطا: ' . htmlspecialchars($diagnosticId, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
     }
 }
 
