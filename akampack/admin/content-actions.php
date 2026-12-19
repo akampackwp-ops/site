@@ -29,7 +29,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
     exit('درخواست معتبر نیست.');
 }
 
-$allowedFields = ['csrf', 'content_type', 'delete_one', 'bulk_action', 'selected_ids', 'source_hash', 'return_q', 'return_status', 'return_page'];
+$allowedFields = ['csrf', 'content_type', 'delete_one', 'bulk_action', 'selected_ids', 'source_hash', 'return_q', 'return_status', 'return_page', 'return_category'];
 if (array_diff(array_keys($_POST), $allowedFields) !== []) {
     http_response_code(400);
     exit('فیلدهای درخواست معتبر نیستند.');
@@ -98,6 +98,14 @@ if (!is_string($returnSearch) || preg_match('//u', $returnSearch) !== 1
 }
 $returnSearch = trim($returnSearch);
 $returnPage = (int) $returnPageValue;
+$returnCategoryValue = $_POST['return_category'] ?? '0';
+if (!is_string($returnCategoryValue)
+    || preg_match('/\\A(?:0|[1-9][0-9]{0,18})\\z/D', $returnCategoryValue) !== 1
+    || ($type !== 'article' && $returnCategoryValue !== '0')) {
+    http_response_code(400);
+    exit('دسته‌بندی بازگشت معتبر نیست.');
+}
+$returnCategory = (int) $returnCategoryValue;
 
 $pdo = cms_auth_db();
 $completed = 0;
@@ -168,6 +176,7 @@ $returnUrl = CMS_BASE_PATH . '/admin/' . $listPath . '?' . http_build_query([
     'q' => $returnSearch,
     'status' => $returnStatus,
     'page' => $returnPage,
+    'category' => $returnCategory > 0 ? $returnCategory : null,
 ]);
 header('Location: ' . $returnUrl, true, 303);
 exit;
