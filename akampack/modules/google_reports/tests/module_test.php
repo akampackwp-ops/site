@@ -12,6 +12,7 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {
+    $_SESSION=[];
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
     $assert($firstRoot===google_reports_base_root(),'all site data uses one shared private module root');
