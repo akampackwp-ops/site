@@ -17,7 +17,9 @@ try{
     $assert(is_string($libSource)&&$completeOffset!==false
         &&substr_count($completeSource,"if(!empty(\$article['feedback']['archived']))")>=2
         &&str_contains($completeSource,'content_studio_article_is_deleted($file)')
-        ,'article completion rechecks archived/deleted state before creating queues');
+        &&str_contains($completeSource,'foreach([$websitePath,$socialPath] as $queuePath)')
+        &&str_contains($completeSource,'is_link($queuePath)')
+        ,'article completion rechecks archived/deleted state and queue path safety before creating queues');
     $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
     $draftArticle=['order_id'=>'20261220-120011-abcdef11'];
     $assert(content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker matches its originating article and order');
