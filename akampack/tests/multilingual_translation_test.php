@@ -145,7 +145,7 @@ $homeSource = [
     'template_assets' => 'akampack-home',
     'sections' => [[
         'type' => 'html',
-        'html' => '<link rel="stylesheet" href="/akampack/assets/site.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/rtl.css?v=0.1.0"><section><h1>صفحه اصلی</h1></section>',
+        'html' => '<link rel="stylesheet" href="/akampack/assets/typography.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/site.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/rtl.css?v=0.1.0"><section><h1>صفحه اصلی</h1></section>',
     ]],
 ];
 $homeSegments = cms_multilingual_collect_segments($homeSource);
@@ -154,7 +154,7 @@ if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-h
 }
 $homeTranslated = $homeSource;
 $homeHtml = cms_content_render_document($homeTranslated);
-foreach (['/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
+foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
     if (!str_contains($homeHtml, $requiredAsset)) {
         throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
     }
