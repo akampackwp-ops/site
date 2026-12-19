@@ -191,14 +191,34 @@ function google_reports_configure_sources(): void {
     $access=google_reports_access_token();
     $path=google_reports_config_path();
     $config=google_reports_json_read($path,['schema'=>1]);
+
+    // Discover Analytics independently so a Search Console permission or network
+    // problem cannot discard a valid GA4 property list.
     try {
         $properties=google_reports_discover_ga4_properties($access);
+        if(!$properties)throw new RuntimeException('این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.');
+        $oldSelected=(string)($config['selected_ga4_property']??'');
+        $validSelected=false;
+        foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$validSelected=true;break;}}
+        $config['ga4_properties']=$properties;
+        if(!$validSelected)unset($config['selected_ga4_property']);
+        $config['ga4_discovery_status']='ok';
+        $config['ga4_properties_checked_at']=gmdate(DATE_ATOM);
+        unset($config['ga4_properties_error'],$config['property_discovery_error']);
+    } catch(Throwable $error) {
+        $config['ga4_discovery_status']='error';
+        $config['ga4_properties_error']=$error->getMessage();
+    }
+
+    // Search Console discovery has its own status and never controls GA4 readiness.
+    try {
         $sitesResponse=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
         $enteredUrl=trim((string)($config['site_url']??''));
         $propertyType=(string)($config['gsc_property_type']??'url-prefix');
         if($enteredUrl==='')throw new RuntimeException('ابتدا آدرس سایت را در تنظیمات اتصال وارد و ذخیره کنید.');
-        $parts=parse_url($enteredUrl);$host=strtolower((string)($parts['host']??''));
-        $target=$propertyType==='domain'?'sc-domain:'.preg_replace('/^www\./i','',$host):$enteredUrl;
+        $parts=parse_url($enteredUrl);
+        $host=strtolower((string)($parts['host']??''));
+        $target=$propertyType==='domain'?'sc-domain:'.preg_replace('/^www\\./i','',$host):$enteredUrl;
         $siteUrl='';
         foreach(($sitesResponse['siteEntry']??[]) as $entry) {
             if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true))continue;
@@ -206,18 +226,16 @@ function google_reports_configure_sources(): void {
             if($candidate===$target){$siteUrl=$candidate;break;}
         }
         if($siteUrl==='')throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی ندارد. نوع مالکیت و آدرس را دقیقاً مطابق Property کنسول وارد کنید.');
-        $oldSelected=(string)($config['selected_ga4_property']??'');
-        $validSelected=false;foreach($properties as $item){if($item['id']===$oldSelected){$validSelected=true;break;}}
-        $config['ga4_properties']=$properties;
-        if(!$validSelected)unset($config['selected_ga4_property']);
         $config['selected_gsc_site']=$siteUrl;
-        unset($config['property_discovery_error'],$config['properties_checked_at']);
-        google_reports_json_write($path,$config);
+        $config['gsc_discovery_status']='ok';
+        $config['gsc_sites_checked_at']=gmdate(DATE_ATOM);
+        unset($config['gsc_sites_error']);
     } catch(Throwable $error) {
-        $config['property_discovery_error']=$error->getMessage();
-        google_reports_json_write($path,$config);
-        throw new RuntimeException('دسترسی هم‌زمان به Google Analytics و Search Console الزامی است: '.$error->getMessage(),0,$error);
+        $config['gsc_discovery_status']='error';
+        $config['gsc_sites_error']=$error->getMessage();
     }
+
+    google_reports_json_write($path,$config);
 }
 function google_reports_run_ga4(string $propertyId,string $start,string $end,string $access): array {
     if(!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه GA4 معتبر نیست.');
