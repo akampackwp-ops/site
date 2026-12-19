@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+require_once dirname(__DIR__) . '/app/content_renderer.php';
 
 $source = [
     'title' => 'عنوان فارسی',
@@ -137,6 +138,26 @@ if (array_keys($registry['components']) !== ['navigation', 'footer']
     || !cms_multilingual_shared_key_is_registered('site:footer:site_name')
     || cms_multilingual_shared_key_is_registered('page:body:private')) {
     throw new RuntimeException('Shared component registration must follow the module manifest.');
+}
+
+
+$homeSource = [
+    'template_assets' => 'akampack-home',
+    'sections' => [[
+        'type' => 'html',
+        'html' => '<link rel="stylesheet" href="/akampack/assets/site.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/rtl.css?v=0.1.0"><section><h1>صفحه اصلی</h1></section>',
+    ]],
+];
+$homeSegments = cms_multilingual_collect_segments($homeSource);
+if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+}
+$homeTranslated = $homeSource;
+$homeHtml = cms_content_render_document($homeTranslated);
+foreach (['/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
+    if (!str_contains($homeHtml, $requiredAsset)) {
+        throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
+    }
 }
 
 echo "Multilingual translation tests passed.\n";
