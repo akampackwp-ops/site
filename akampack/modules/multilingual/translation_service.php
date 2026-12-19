@@ -2055,7 +2055,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         "SELECT DISTINCT c.id, c.name, c.slug FROM mod_multilingual_categories c
          INNER JOIN mod_multilingual_entries e ON e.category_id = c.id
          WHERE c.locale = :locale AND e.locale = :entry_locale AND e.content_type = 'article' AND e.status = 'published'
-         ORDER BY c.name ASC LIMIT 100"
+         ORDER BY c.name ASC"
     );
     $categoryQuery->execute(['locale' => $locale, 'entry_locale' => $locale]);
     $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
@@ -2104,15 +2104,16 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $searchForm .= '</select></label><button type="submit">' . cms_content_render_escape($searchButton) . '</button></form>';
         $body = '<section class="public-list"><h1>' . cms_content_render_escape($category !== null ? (string) $category['name'] : $heading) . '</h1>'
             . $searchForm;
-        if ($category === null) {
-            $body .= '<nav class="public-categories" aria-label="' . cms_content_render_escape($filterLabel) . '">';
-            foreach ($categories as $availableCategory) {
-                $categoryLink = $archiveBase . 'category/' . rawurlencode((string) $availableCategory['slug']) . '/';
-                $body .= '<a href="' . cms_content_render_escape($categoryLink) . '">'
-                    . cms_content_render_escape((string) $availableCategory['name']) . '</a>';
-            }
-            $body .= '</nav>';
+        $body .= '<nav class="public-categories" aria-label="' . cms_content_render_escape($filterLabel) . '">'
+            . '<a href="' . cms_content_render_escape($archiveBase) . '"' . ($category === null ? ' aria-current="page"' : '') . '>'
+            . cms_content_render_escape($allLabel) . '</a>';
+        foreach ($categories as $availableCategory) {
+            $categoryLink = $archiveBase . 'category/' . rawurlencode((string) $availableCategory['slug']) . '/';
+            $body .= '<a href="' . cms_content_render_escape($categoryLink) . '"'
+                . ($category !== null && (int) $category['id'] === (int) $availableCategory['id'] ? ' aria-current="page"' : '') . '>'
+                . cms_content_render_escape((string) $availableCategory['name']) . '</a>';
         }
+        $body .= '</nav>';
         $body .= '<div class="public-items">';
         foreach ($entries as $entry) {
             $url = $basePath . '/' . $urlPrefix . '/article/' . rawurlencode((string) $entry['slug']) . '/';
@@ -2233,14 +2234,14 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
             ? $archiveBase . 'category/' . rawurlencode((string) $category['slug']) . '/'
             : $archiveBase;
         $body = '<section class="public-list"><h1>' . cms_content_render_escape($category !== null ? (string) $category['name'] : $heading) . '</h1>';
-        if ($category === null) {
-            $body .= '<nav class="public-categories" aria-label="دسته‌بندی">';
-            foreach ($categories as $availableCategory) {
-                $body .= '<a href="' . cms_content_render_escape($archiveBase . 'category/' . rawurlencode((string) $availableCategory['slug']) . '/') . '">'
-                    . cms_content_render_escape((string) $availableCategory['name']) . '</a>';
-            }
-            $body .= '</nav>';
+        $body .= '<nav class="public-categories" aria-label="دسته‌بندی">'
+            . '<a href="' . cms_content_render_escape($archiveBase) . '"' . ($category === null ? ' aria-current="page"' : '') . '>همه مطالب</a>';
+        foreach ($categories as $availableCategory) {
+            $body .= '<a href="' . cms_content_render_escape($archiveBase . 'category/' . rawurlencode((string) $availableCategory['slug']) . '/') . '"'
+                . ($category !== null && (int) $category['id'] === (int) $availableCategory['id'] ? ' aria-current="page"' : '') . '>'
+                . cms_content_render_escape((string) $availableCategory['name']) . '</a>';
         }
+        $body .= '</nav>';
         $body .= '<div class="public-items">';
         foreach ($entries as $entry) {
             $url = $basePath . '/article/' . rawurlencode((string) $entry['slug']) . '/';
