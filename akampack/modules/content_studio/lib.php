@@ -294,6 +294,9 @@ function content_studio_ensure_open_slots():array {
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
+    $localOrderPath=cms_order_chatgpt_local_path('orders','content_studio',$orderId);
+    $localOrder=cms_order_chatgpt_json_read($localOrderPath);
+    if(!content_studio_order_accepts_delivery($localOrder))throw new RuntimeException('سفارش بسته شده یا از چرخه فعال خارج شده است و تحویل آن قابل ورود نیست.');
     $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
     if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
@@ -389,6 +392,9 @@ function content_studio_migrate_legacy_orders():array {
     }
     return$result;
 }
+function content_studio_order_accepts_delivery(array $order):bool {
+    return !in_array((string)($order['status']??''),['completed','cancelled','rejected','superseded'],true);
+}
 function content_studio_sync_unlocked():array {
     content_studio_migrate_legacy_orders();
     $sync=cms_order_chatgpt_sync_module('content_studio');
@@ -403,7 +409,7 @@ function content_studio_sync_unlocked():array {
     foreach(cms_order_chatgpt_local_orders('content_studio')as$localOrder){
         $id=(string)($localOrder['order_id']??'');
         $delivery=null;
-        if(($localOrder['status']??'')==='completed')continue;
+        if(!content_studio_order_accepts_delivery($localOrder))continue;
         $localDeliveryPath=cms_order_chatgpt_local_path('deliveries','content_studio',$id);
         if(($localOrder['status']??'')!=='delivery_received'&&!is_file($localDeliveryPath))continue;
         if(($localOrder['status']??'')==='needs_revision'&&is_file($localDeliveryPath)){
