@@ -14,9 +14,12 @@ require_once __DIR__ . '/provider_adapter.php';
 if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_JOB_ID', '00000000000000000000000000');
 
 /** Hash the three source SEO fields independently from the body JSON revision. */
-function cms_multilingual_source_seo_hash(array $source): string
+function cms_multilingual_source_metadata_hash(array $source): string
 {
     return hash('sha256', implode("\x1F", [
+        (string) ($source['title'] ?? ''),
+        (string) ($source['slug'] ?? ''),
+        (string) ($source['excerpt'] ?? ''),
         (string) ($source['seo_title'] ?? ''),
         (string) ($source['seo_description'] ?? ''),
         (string) ($source['seo_keyword'] ?? ''),
@@ -125,7 +128,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'locale' => 'fa-IR',
             'revision' => $loaded['document']['revision'],
             'sha256' => $loaded['hash'],
-            'seo_sha256' => cms_multilingual_source_seo_hash($source),
+            'metadata_sha256' => cms_multilingual_source_metadata_hash($source),
             'title' => $source['title'],
             'excerpt' => $source['excerpt'],
             'seo_title' => $source['seo_title'],
@@ -148,7 +151,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         'segments' => $segments,
         'instructions' => [
             'The target locale is fixed by target.locale; translate only into that language.',
-            'Preserve every source identifier, revision, sha256, seo_sha256, segment id, path and source value exactly.',
+            'Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.',
             'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields, including seo_keyword.',
             'Use a lowercase ASCII hyphenated target.slug; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
@@ -208,8 +211,8 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         || !is_int($source['revision'] ?? null)
         || !is_string($source['sha256'] ?? null)
         || preg_match('/\A[a-f0-9]{64}\z/D', $source['sha256']) !== 1
-        || !is_string($source['seo_sha256'] ?? null)
-        || preg_match('/\A[a-f0-9]{64}\z/D', $source['seo_sha256']) !== 1) {
+        || !is_string($source['metadata_sha256'] ?? null)
+        || preg_match('/\A[a-f0-9]{64}\z/D', $source['metadata_sha256']) !== 1) {
         throw new InvalidArgumentException('فراداده منبع یا زبان مقصد معتبر نیست.');
     }
 
@@ -217,15 +220,15 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     static $enabledLocaleCache = [];
     $connectionKey = (string) spl_object_id($pdo);
     $sourceRowQuery = $pdo->prepare(
-        'SELECT content_type, source_hash, status, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id LIMIT 1'
+        'SELECT content_type, source_hash, status, title, slug, excerpt, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id LIMIT 1'
     );
     $sourceRowQuery->execute(['id' => $id]);
     $sourceRow = $sourceRowQuery->fetch(PDO::FETCH_ASSOC);
     if (!is_array($sourceRow) || $sourceRow['content_type'] !== $type) {
         throw new InvalidArgumentException('نوع محتوای منبع با شناسه آن مطابقت ندارد.');
     }
-    $sourceSeoHash = cms_multilingual_source_seo_hash($sourceRow);
-    if (!hash_equals($sourceSeoHash, (string) $source['seo_sha256'])) {
+    $sourceSeoHash = cms_multilingual_source_metadata_hash($sourceRow);
+    if (!hash_equals($sourceSeoHash, (string) $source['metadata_sha256'])) {
         throw new RuntimeException('اطلاعات SEO منبع پس از تهیه بسته ترجمه تغییر کرده است؛ سفارش ترجمه جدید لازم است.');
     }
     $localeCacheKey = $connectionKey . ':' . $locale;
@@ -346,7 +349,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         ],
         'source_revision' => $loaded['document']['revision'],
         'source_hash' => $loaded['hash'],
-        'source_seo_hash' => $sourceSeoHash,
+        'source_meta_hash' => $sourceSeoHash,
     ];
 }
 
@@ -1229,14 +1232,14 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         // Serialize translation import with source deletion/publication changes.
         // If deletion acquired the source row lock first, this import must abort.
         $lockedSource = $pdo->prepare(
-            'SELECT source_hash, status, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE'
+            'SELECT source_hash, status, title, slug, excerpt, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE'
         );
         $lockedSource->execute(['id' => $result['source_content_id']]);
         $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
         if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
             || !is_string($lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])
-            || !hash_equals((string) $result['source_seo_hash'], cms_multilingual_source_seo_hash($lockedSourceRow))) {
+            || !hash_equals((string) $result['source_meta_hash'], cms_multilingual_source_metadata_hash($lockedSourceRow))) {
             throw new RuntimeException('محتوا یا اطلاعات SEO منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
         }
         $categoryId = null;
@@ -1305,11 +1308,11 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                 (source_content_id, content_type, locale, slug, title, source_revision, source_hash, status,
                  pending_category_id, pending_slug, pending_title, pending_excerpt,
                  pending_body_html_path, pending_body_html_hash, pending_source_revision,
-                 pending_source_hash, pending_source_seo_hash, pending_seo_title, pending_seo_description, pending_seo_keyword)
+                 pending_source_hash, pending_source_meta_hash, pending_seo_title, pending_seo_description, pending_seo_keyword)
              VALUES
                 (:source_content_id, :content_type, :locale, :slug, :title, :source_revision, :source_hash, 'review',
                  :category_id, :slug, :title, :excerpt, :body_html_path, :body_html_hash,
-                   :source_revision, :source_hash, :source_seo_hash, :seo_title, :seo_description, :seo_keyword)
+                   :source_revision, :source_hash, :source_meta_hash, :seo_title, :seo_description, :seo_keyword)
              ON DUPLICATE KEY UPDATE
                 pending_category_id = VALUES(pending_category_id),
                 pending_slug = VALUES(pending_slug),
@@ -1319,7 +1322,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                 pending_body_html_hash = VALUES(pending_body_html_hash),
                 pending_source_revision = VALUES(pending_source_revision),
                 pending_source_hash = VALUES(pending_source_hash),
-                pending_source_seo_hash = VALUES(pending_source_seo_hash),
+                pending_source_meta_hash = VALUES(pending_source_meta_hash),
                 pending_seo_title = VALUES(pending_seo_title),
                 pending_seo_description = VALUES(pending_seo_description),
                 pending_seo_keyword = VALUES(pending_seo_keyword)"
@@ -1336,7 +1339,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             'body_html_hash' => $htmlHash,
             'source_revision' => $result['source_revision'],
             'source_hash' => $result['source_hash'],
-            'source_seo_hash' => $result['source_seo_hash'],
+            'source_meta_hash' => $result['source_meta_hash'],
             'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
             'seo_description' => $result['metadata']['seo_description'] !== '' ? $result['metadata']['seo_description'] : null,
             'seo_keyword' => $result['metadata']['seo_keyword'] !== '' ? $result['metadata']['seo_keyword'] : null,
@@ -1761,7 +1764,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     $publishSeoKeyword = (string) (($entry['pending_seo_keyword'] ?? '') !== '' ? $entry['pending_seo_keyword'] : ($entry['seo_keyword'] ?? ''));
     $publishCategoryId = $entry['pending_category_id'] ?? $entry['category_id'];
     $publishSourceHash = (string) (($entry['pending_source_hash'] ?? '') !== '' ? $entry['pending_source_hash'] : $entry['source_hash']);
-    $publishSourceSeoHash = (string) (($entry['pending_source_seo_hash'] ?? '') !== '' ? $entry['pending_source_seo_hash'] : ($entry['source_seo_hash'] ?? ''));
+    $publishSourceSeoHash = (string) (($entry['pending_source_meta_hash'] ?? '') !== '' ? $entry['pending_source_meta_hash'] : ($entry['source_meta_hash'] ?? ''));
     $publishSourceRevision = $entry['pending_source_revision'] ?? $entry['source_revision'];
     if ($entry['source_type'] !== $entry['content_type'] || $entry['source_status'] !== 'published') {
         throw new RuntimeException('ابتدا محتوای فارسی را منتشر کنید.');
@@ -1773,7 +1776,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         || !is_string($currentSourceRow['source_hash'])
         || !hash_equals($publishSourceHash, $currentSourceRow['source_hash'])
         || $publishSourceSeoHash === ''
-        || !hash_equals($publishSourceSeoHash, cms_multilingual_source_seo_hash($currentSourceRow))) {
+        || !hash_equals($publishSourceSeoHash, cms_multilingual_source_metadata_hash($currentSourceRow))) {
         throw new RuntimeException('منبع فارسی تغییر کرده یا از انتشار خارج شده است؛ ترجمه باید به‌روزرسانی شود.');
     }
     $privateRoot = realpath(CMS_PRIVATE_PATH);
@@ -1855,7 +1858,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
             || !is_string($lockedSourceRow['source_hash'])
             || !hash_equals($publishSourceHash, $lockedSourceRow['source_hash'])
-            || !hash_equals($publishSourceSeoHash, cms_multilingual_source_seo_hash($lockedSourceRow))) {
+            || !hash_equals($publishSourceSeoHash, cms_multilingual_source_metadata_hash($lockedSourceRow))) {
             throw new RuntimeException('منبع فارسی هنگام انتشار تغییر کرده است؛ ترجمه باید دوباره ساخته شود.');
         }
         $lockedLanguage = $pdo->prepare(
@@ -1870,7 +1873,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             throw new RuntimeException('تنظیمات زبان مقصد هنگام انتشار تغییر کرده است؛ خروجی باید دوباره ساخته شود.');
         }
         $lockedEntry = $pdo->prepare(
-            'SELECT status, pending_body_html_path, pending_body_html_hash, pending_source_hash, pending_source_seo_hash
+            'SELECT status, pending_body_html_path, pending_body_html_hash, pending_source_hash, pending_source_meta_hash
              FROM mod_multilingual_entries WHERE id = :id FOR UPDATE'
         );
         $lockedEntry->execute(['id' => (int) $entry['id']]);
@@ -1880,18 +1883,18 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             || (string) ($lockedEntryRow['pending_body_html_path'] ?? '') !== (string) ($entry['pending_body_html_path'] ?? '')
             || (string) ($lockedEntryRow['pending_body_html_hash'] ?? '') !== (string) ($entry['pending_body_html_hash'] ?? '')
             || (string) ($lockedEntryRow['pending_source_hash'] ?? '') !== (string) ($entry['pending_source_hash'] ?? '')
-            || (string) ($lockedEntryRow['pending_source_seo_hash'] ?? '') !== (string) ($entry['pending_source_seo_hash'] ?? '')) {
+            || (string) ($lockedEntryRow['pending_source_meta_hash'] ?? '') !== (string) ($entry['pending_source_meta_hash'] ?? '')) {
             throw new RuntimeException('بسته ترجمه هنگام انتشار با نسخه جدیدتری جایگزین شده است.');
         }
         $update = $pdo->prepare(
             "UPDATE mod_multilingual_entries
              SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
                  body_html_path = :body_html_path, body_html_hash = :body_html_hash,
-                 source_revision = :source_revision, source_hash = :source_hash, source_seo_hash = :source_seo_hash,
+                 source_revision = :source_revision, source_hash = :source_hash, source_meta_hash = :source_meta_hash,
                  seo_title = :seo_title, seo_description = :seo_description, seo_keyword = :seo_keyword,
                  pending_category_id = NULL, pending_slug = NULL, pending_title = NULL,
                  pending_excerpt = NULL, pending_body_html_path = NULL, pending_body_html_hash = NULL,
-                 pending_source_revision = NULL, pending_source_hash = NULL, pending_source_seo_hash = NULL,
+                 pending_source_revision = NULL, pending_source_hash = NULL, pending_source_meta_hash = NULL,
                  pending_seo_title = NULL, pending_seo_description = NULL, pending_seo_keyword = NULL,
                  status = 'published', html_path = :html_path, html_hash = :html_hash,
                  equivalence_verified = 1, verified_by = :actor, verified_at = CURRENT_TIMESTAMP,
@@ -1907,7 +1910,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             'body_html_hash' => hash('sha256', $bodyHtml),
             'source_revision' => (int) $publishSourceRevision,
             'source_hash' => $publishSourceHash,
-            'source_seo_hash' => $publishSourceSeoHash,
+            'source_meta_hash' => $publishSourceSeoHash,
             'seo_title' => $publishSeoTitle !== '' ? $publishSeoTitle : null,
             'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
             'seo_keyword' => $publishSeoKeyword !== '' ? $publishSeoKeyword : null,
@@ -3058,8 +3061,8 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
            ON e.source_content_id = c.public_id AND e.locale = :entry_locale
          WHERE c.status = 'published'
            AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
-                OR e.source_seo_hash IS NULL
-                OR e.source_seo_hash <> SHA2(CONCAT(COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256)
+                OR e.source_meta_hash IS NULL
+                OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256)
                 OR e.status <> 'published' OR e.equivalence_verified <> 1)
            AND NOT EXISTS (
                SELECT 1 FROM mod_multilingual_translation_jobs j
@@ -3227,7 +3230,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
              SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
              WHERE c.public_id IN ($in) AND e.status = 'published'
                AND (c.status <> 'published' OR e.source_hash <> c.source_hash
-                    OR COALESCE(e.source_seo_hash, '') <> SHA2(CONCAT(COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
+                    OR COALESCE(e.source_meta_hash, '') <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
         );
         $markStale->execute($params);
         $affected += $markStale->rowCount();
