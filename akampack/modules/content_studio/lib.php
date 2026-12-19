@@ -637,6 +637,53 @@ function content_studio_queue_control_lock() {
 function content_studio_queue_control_unlock($handle):void {
     if(is_resource($handle)){flock($handle,LOCK_UN);fclose($handle);}
 }
+function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
+    $lock=content_studio_queue_control_lock();
+    try{
+        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-website\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف وب‌سایت معتبر نیست.');
+        $path=content_studio_storage_root().'/queue/'.$queueFile;
+        if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
+        $item=content_studio_json_read($path);
+        if(($item['queue_type']??'')!=='website'||!in_array(($item['status']??''),['failed','needs_review'],true))throw new InvalidArgumentException('فقط انتشار ناموفق یا نیازمند بررسی قابل بازیابی است.');
+        $retryCount=(int)($item['retry_count']??0);
+        if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش بازیابی برای این انتشار انجام شده است.');
+        $articleFile=(string)($item['article_file']??'');
+        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله مبدأ معتبر نیست یا حذف شده است.');
+        $articlePath=content_studio_article_path($articleFile);
+        if(is_link($articlePath)||!is_file($articlePath))throw new RuntimeException('فایل مقاله مبدأ پیدا نشد.');
+        $article=content_studio_json_read($articlePath);
+        if(!empty($article['feedback']['archived']))throw new RuntimeException('مقاله بایگانی شده و قابل بازیابی خودکار نیست.');
+        $draft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
+        $publicId=(string)($draft['public_id']??'');
+        $sourceHash=(string)($draft['source_hash']??'');
+        $contentType=(string)($draft['content_type']??'article');
+        if($publicId===''||$contentType!=='article'||preg_match('/\\A[a-f0-9]{64}\\z/D',$sourceHash)!==1)throw new RuntimeException('مرجع پیش‌نویس صف معتبر نیست.');
+        if(!function_exists('cms_content_repository_find'))throw new RuntimeException('مخزن محتوا برای بررسی وضعیت انتشار در دسترس نیست.');
+        $content=cms_content_repository_find($pdo,$publicId);
+        if(!is_array($content)||($content['content_type']??'')!=='article'||!hash_equals($sourceHash,(string)($content['source_hash']??'')))throw new RuntimeException('نسخه محتوای CMS با صف انتشار یکسان نیست؛ بازیابی خودکار متوقف شد.');
+        if(($content['status']??'')==='published'){
+            $result=['status'=>'published','queue_type'=>'website','public_id'=>$publicId,'published_at'=>(string)($content['published_at']??gmdate(DATE_ATOM)),'source_hash'=>$sourceHash,'reconciled_at'=>gmdate(DATE_ATOM)];
+            $item['status']='published';$item['results']=$result;$item['completed_at']=$result['reconciled_at'];$item['reconciled_after_uncertain_result']=true;
+            $article['state']['website_publish']=$result;
+            if(is_array($article['state']['cms_draft']??null)){$article['state']['cms_draft']['status']='published';$article['state']['cms_draft']['published_at']=$result['published_at'];}
+            content_studio_json_write($articlePath,$article);
+            content_studio_json_write($path,$item);
+            return ['file'=>$queueFile,'status'=>'published','reconciled'=>true,'retry_count'=>$retryCount];
+        }
+        if(($content['status']??'')!=='draft')throw new RuntimeException('وضعیت فعلی محتوا اجازه انتشار مجدد امن نمی‌دهد.');
+        $history=is_array($item['retry_history']??null)?$item['retry_history']:[];
+        $history[]=['at'=>gmdate(DATE_ATOM),'status'=>(string)$item['status'],'last_error'=>(string)($item['last_error']??'')];
+        $item['retry_history']=array_slice($history,-5);
+        $zone=new DateTimeZone('Asia/Tehran');
+        $item['retry_count']=$retryCount+1;$item['status']='queued';
+        $item['schedule_at']=(new DateTimeImmutable('now',$zone))->modify('+2 minutes')->format(DATE_ATOM);
+        unset($item['started_at'],$item['completed_at'],$item['last_error'],$item['review_required_at']);
+        $item['manual_retry_at']=gmdate(DATE_ATOM);
+        content_studio_json_write($path,$item);
+        return ['file'=>$queueFile,'status'=>'queued','reconciled'=>false,'retry_count'=>$item['retry_count'],'schedule_at'=>$item['schedule_at']];
+    }finally{content_studio_queue_control_unlock($lock);}
+}
+
 function content_studio_queue_cancel(string $queueFile):array {
     $lock=content_studio_queue_control_lock();
     try{
