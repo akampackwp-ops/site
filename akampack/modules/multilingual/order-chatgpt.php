@@ -414,6 +414,80 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
     return ['status' => $failed === [] ? 'translation-orders-created' : 'translation-orders-partially-failed', 'created' => $created, 'failed' => $failed];
 }
 
+/**
+ * Ensure a returned translation bundle contains every source package and
+ * shared segment from the immutable local request. Translation fields may
+ * change; source identities and source fingerprints may not.
+ */
+function cms_multilingual_delivery_matches_order_bundle(array $requested, array $delivered): bool
+{
+    foreach (['format', 'schema', 'source_locale'] as $field) {
+        if (($requested[$field] ?? null) !== ($delivered[$field] ?? null)) return false;
+    }
+    if (($requested['format'] ?? null) !== 'kaveh-translation-bundle'
+        || !in_array(($requested['schema'] ?? null), [1, 2], true)
+        || ($requested['source_locale'] ?? null) !== 'fa-IR') return false;
+
+    $contentIdentity = static function (array $packages): array|false {
+        if (!array_is_list($packages)) return false;
+        $identity = [];
+        foreach ($packages as $package) {
+            if (!is_array($package) || !is_array($package['source'] ?? null)
+                || !is_array($package['target'] ?? null)
+                || !is_string($package['source']['content_id'] ?? null)
+                || !is_string($package['target']['locale'] ?? null)
+                || $package['source']['content_id'] === '' || $package['target']['locale'] === '') return false;
+            $key = $package['source']['content_id'] . "\\0" . $package['target']['locale'];
+            if (isset($identity[$key])) return false;
+            $source = $package['source'];
+            $sort = static function (&$value) use (&$sort): void {
+                if (!is_array($value)) return;
+                if (!array_is_list($value)) ksort($value);
+                foreach ($value as &$child) $sort($child);
+                unset($child);
+            };
+            $sort($source);
+            $identity[$key] = json_encode($source, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        }
+        ksort($identity);
+        return $identity;
+    };
+
+    $sharedIdentity = static function (array $packages): array|false {
+        if (!array_is_list($packages)) return false;
+        $identity = [];
+        foreach ($packages as $package) {
+            if (!is_array($package) || !is_string($package['target_locale'] ?? null)
+                || !is_array($package['segments'] ?? null) || !array_is_list($package['segments'])) return false;
+            $locale = $package['target_locale'];
+            foreach ($package['segments'] as $segment) {
+                if (!is_array($segment) || !is_string($segment['key'] ?? null)
+                    || !is_string($segment['id'] ?? null) || !is_string($segment['source'] ?? null)
+                    || !is_string($segment['source_hash'] ?? null)) return false;
+                $key = $locale . "\\0" . $segment['key'];
+                if (isset($identity[$key])) return false;
+                $identity[$key] = [
+                    'id' => $segment['id'],
+                    'source' => $segment['source'],
+                    'source_hash' => $segment['source_hash'],
+                ];
+            }
+        }
+        ksort($identity);
+        return $identity;
+    };
+
+    $requestedContent = $contentIdentity($requested['content_packages'] ?? []);
+    $deliveredContent = $contentIdentity($delivered['content_packages'] ?? []);
+    $requestedShared = $sharedIdentity($requested['shared_packages'] ?? []);
+    $deliveredShared = $sharedIdentity($delivered['shared_packages'] ?? []);
+    if (!is_array($requestedContent) || !is_array($deliveredContent)
+        || !is_array($requestedShared) || !is_array($deliveredShared)
+        || ($requestedContent === [] && $requestedShared === [])
+        || $requestedContent !== $deliveredContent || $requestedShared !== $deliveredShared) return false;
+    return true;
+}
+
 function cms_order_chatgpt_import_multilingual(): array
 {
     $sync = cms_order_chatgpt_sync_module('multilingual');
@@ -436,7 +510,9 @@ function cms_order_chatgpt_import_multilingual(): array
                 || !in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)
                 || ($delivery['bundle']['source_locale'] ?? null) !== 'fa-IR'
                 || !is_string($delivery['source_bundle_sha256'] ?? null)
-                || !hash_equals((string) ($localOrder['bundle_sha256'] ?? ''), $delivery['source_bundle_sha256'])) {
+                || !hash_equals((string) ($localOrder['bundle_sha256'] ?? ''), $delivery['source_bundle_sha256'])
+                || !is_array($localOrder['bundle'] ?? null)
+                || !cms_multilingual_delivery_matches_order_bundle($localOrder['bundle'], $delivery['bundle'])) {
                 throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل ترجمه با سفارش اصلی مطابقت ندارد.');
             }
             $actorId = (int) ($localOrder['actor_id'] ?? 0);
