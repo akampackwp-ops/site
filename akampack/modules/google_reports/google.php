@@ -588,8 +588,11 @@ function google_reports_fetch_page_titles(array $urls,string $site,?array &$head
     curl_multi_close($multi);
     return $titles;
 }
-function google_reports_assert_gsc_analytics_available(int $successfulQueries,int $totalQueries): void {
-    if($totalQueries<1||$successfulQueries<1)throw new RuntimeException('هیچ‌یک از گزارش‌های آماری Search Console دریافت نشد؛ بسته به‌عنوان گزارش موفق ثبت نشد.');
+function google_reports_assert_gsc_analytics_available(int $successfulQueries,int $totalQueries,array $failures=[]): void {
+    if($totalQueries<1||$successfulQueries<1) {
+        $detail=$failures?(' جزئیات درخواست‌ها: '.implode(' | ',array_slice($failures,0,4))):'';
+        throw new RuntimeException('هیچ‌یک از گزارش‌های آماری Search Console دریافت نشد؛ بسته به‌عنوان گزارش موفق ثبت نشد.'.$detail);
+    }
 }
 function google_reports_run_gsc(string $site,string $start,string $end,string $access): array {
     if($site===''||strlen($site)>2048)throw new InvalidArgumentException('شناسه Search Console معتبر نیست.');
@@ -608,11 +611,13 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
     $requests=[];
     foreach($queries as $name=>$body)$requests[$name]=['url'=>$base,'method'=>'POST','body'=>$body];
     $responses=google_reports_http_multi($requests,$access,8);
-    $out=[];$successfulQueries=0;
+    $out=[];$successfulQueries=0;$failedQueries=[];
     foreach($queries as $name=>$body) {
         $response=$responses[$name]??['_error'=>'پاسخی از Search Console دریافت نشد.'];
         if(!empty($response['_error'])) {
-            $out[$name]=['rows'=>[],'_error'=>mb_substr((string)$response['_error'],0,500),'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'truncated'=>false]];
+            $failure=mb_substr((string)$response['_error'],0,350);
+            $failedQueries[]=$name.': '.$failure;
+            $out[$name]=['rows'=>[],'_error'=>$failure,'_meta'=>['row_limit'=>$limits[$name],'returned_rows'=>0,'truncated'=>false]];
             continue;
         }
         $rows=is_array($response['rows']??null)?$response['rows']:[];
@@ -621,7 +626,7 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         $successfulQueries++;
     }
 
-    google_reports_assert_gsc_analytics_available($successfulQueries,count($queries));
+    google_reports_assert_gsc_analytics_available($successfulQueries,count($queries),$failedQueries);
     $pageRowsForTitles=is_array($out['pages']['rows']??null)?$out['pages']['rows']:[];
     if(!isset($out['pages']['rows'])||!is_array($out['pages']['rows']))$out['pages']['rows']=[];
     $pageUrlsForTitles=[];
