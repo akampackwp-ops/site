@@ -66,7 +66,7 @@ function cms_order_chatgpt_id_valid(string $id): bool
 
 function cms_order_chatgpt_remote_directory(string $module, string $kind): string
 {
-    if (!cms_order_chatgpt_module_valid($module) || !in_array($kind, ['orders', 'status', 'deliveries'], true)) {
+    if (!cms_order_chatgpt_module_valid($module) || !in_array($kind, ['orders', 'status', 'deliveries', 'shared'], true)) {
         throw new InvalidArgumentException('مسیر سفارش ChatGPT معتبر نیست.');
     }
     return cms_order_chatgpt_remote_root() . '/' . $module . '/' . $kind;
@@ -211,7 +211,8 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
     $package['order_id'] = $orderId;
-    $package['status'] = 'pending';
+    if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
+    $package['queue_status'] = 'pending';
     $package['task'] = [
         'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
         'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
@@ -440,7 +441,8 @@ function cms_order_chatgpt_sync_module(string $module): array
                     ]);
                     $result['statuses'][] = $id;
                 } else {
-                    if (($remote['package_type'] ?? '') !== 'analysis_delivery' && ($remote['package_type'] ?? '') !== 'delivery') {
+                    $packageType = $remote['package_type'] ?? null;
+                    if ($packageType !== null && !in_array($packageType, ['analysis_delivery', 'delivery'], true)) {
                         $result['ignored'][] = $name;
                         continue;
                     }
