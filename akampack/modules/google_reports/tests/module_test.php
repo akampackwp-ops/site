@@ -29,6 +29,10 @@ try {
     $path=$firstRoot.'/snapshots/test.json';
     google_reports_json_write($path,$sample);
     $assert(google_reports_json_read($path)===$sample,'private JSON round trip');
+    google_reports_json_write($path,['schema'=>1,'value'=>'نسخه جایگزین']);
+    $assert(google_reports_json_read($path)===['schema'=>1,'value'=>'نسخه جایگزین'],'atomic JSON replacement preserves the complete new document');
+    $assert((glob($path.'.tmp.*')?:[])===[],'atomic JSON replacement leaves no temporary files behind');
+    if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($path)&0777)===0600,'private JSON files retain restrictive 0600 permissions');
 
     $secret='google-module-secret-'.bin2hex(random_bytes(8));
     $box=google_reports_encrypt($secret);
