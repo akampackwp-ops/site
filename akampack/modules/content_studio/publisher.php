@@ -37,8 +37,10 @@ function content_studio_social_http(string $url,array $options=[],int $timeout=6
     $allowedOptions=[CURLOPT_POST,CURLOPT_HTTPHEADER,CURLOPT_POSTFIELDS];
     foreach($options as $option=>$value){if(!is_int($option)||!in_array($option,$allowedOptions,true))throw new InvalidArgumentException('گزینه انتقال شبکه اجتماعی مجاز نیست.');}
     $resolve=content_studio_social_resolve_url($url);$raw='';$tooLarge=false;$ch=curl_init($url);
+    if($ch===false)throw new RuntimeException('ساخت درخواست امن شبکه اجتماعی ناموفق بود.');
     $safe=[CURLOPT_URL=>$url,CURLOPT_RESOLVE=>$resolve,CURLOPT_RETURNTRANSFER=>false,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>max(5,min($timeout,90)),CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_PROXY=>'',CURLOPT_NOPROXY=>'*',CURLOPT_MAXFILESIZE=>$maxBytes,CURLOPT_WRITEFUNCTION=>static function($handle,string $chunk)use(&$raw,&$tooLarge,$maxBytes):int{$len=strlen($chunk);if(strlen($raw)+$len>$maxBytes){$tooLarge=true;return 0;}$raw.=$chunk;return$len;}];
-    curl_setopt_array($ch,array_replace($options,$safe));$ok=curl_exec($ch);$error=curl_error($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
+    if(!curl_setopt_array($ch,array_replace($options,$safe))){curl_close($ch);throw new RuntimeException('اعمال تنظیمات امنیتی درخواست شبکه اجتماعی ناموفق بود.');}
+    $ok=curl_exec($ch);$error=curl_error($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
     if($tooLarge)$error='حجم پاسخ سرویس بیش از حد مجاز است.';elseif($ok!==true&&$error==='')$error='ارتباط با سرویس انتشار ناموفق بود.';
     return['raw'=>$raw,'status'=>$status,'error'=>$error];
 }
