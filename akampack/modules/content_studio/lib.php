@@ -690,6 +690,13 @@ function content_studio_internal_link_target(string $url):array {
     $slug=rawurldecode($segments[1]);if(preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D',$slug)!==1)throw new InvalidArgumentException('شناسه محتوای پیوند داخلی معتبر نیست.');
     return ['content_type'=>$segments[0],'slug'=>$slug,'path'=>$path];
 }
+function content_studio_draft_source_matches(array $content,array $article,string $file):bool {
+    $marker=$content['content_studio_source']??null;
+    return is_array($marker)
+        &&($marker['module']??'')==='content_studio'
+        &&($marker['article_file']??'')===$file
+        &&($marker['order_id']??'')===(string)($article['order_id']??'');
+}
 function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
     $lock=content_studio_queue_control_lock();
     try{
@@ -698,6 +705,20 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تبدیل به پیش‌نویس نیست؛ ابتدا آن را بازگردانید.');
     $state=$article['state']??[];if(!is_array($state['website_image']??null))throw new InvalidArgumentException('ابتدا تصویر مخصوص وب‌سایت را بارگذاری کنید.');
     if(is_array($state['cms_draft']??null))throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً ساخته شده است.');
+    // Recover a draft committed by the database if persisting its reference to the
+    // private article JSON failed after the SQL transaction completed.
+    $existingStatement=$pdo->prepare("SELECT public_id FROM content_items WHERE content_type = 'article' AND slug = :slug LIMIT 1");
+    $existingStatement->execute(['slug'=>(string)($article['slug']??'')]);
+    $existingId=$existingStatement->fetchColumn();
+    if(is_string($existingId)&&$existingId!==''){
+        $existingDraft=cms_content_repository_find($pdo,$existingId);
+        if(is_array($existingDraft)&&content_studio_draft_source_matches($existingDraft['source_document']['content']??[],$article,$file)){
+            $article['state']['cms_draft']=['public_id'=>$existingDraft['public_id'],'source_hash'=>$existingDraft['source_hash'],'actor_id'=>(int)$existingDraft['author_id'],'content_type'=>'article','created_at'=>(string)($existingDraft['created_at']??gmdate(DATE_ATOM)),'status'=>(string)$existingDraft['status']];
+            content_studio_json_write(content_studio_article_path($file),$article);
+            return ['id'=>(int)$existingDraft['id'],'public_id'=>(string)$existingDraft['public_id'],'content_type'=>'article','slug'=>(string)$existingDraft['slug'],'title'=>(string)$existingDraft['title'],'status'=>(string)$existingDraft['status'],'source_hash'=>(string)$existingDraft['source_hash'],'revision'=>(int)($existingDraft['source_document']['revision']??1)];
+        }
+        throw new RuntimeException('برای این نامک یک محتوا از قبل وجود دارد؛ مالکیت پیش‌نویس با مقاله استودیو قابل تأیید نیست.');
+    }
     $img=$state['website_image'];$imgId=(string)($img['public_id']??'');if(!function_exists('cms_media_public_id_is_valid')||!cms_media_public_id_is_valid($imgId))throw new InvalidArgumentException('تصویر وب‌سایت معتبر نیست.');
     $html='';foreach(($article['sections']??[])as$s){$h=trim((string)($s['heading']??''));$b=trim((string)($s['body']??''));$level=(int)($s['level']??2);if(!in_array($level,[2,3],true))$level=2;if($h!=='')$html.='<h'.$level.'>'.htmlspecialchars($h,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</h'.$level.'>';if($b!==''){foreach(preg_split('/\n\s*\n/u',$b)?:[$b]as$paragraph){$paragraph=trim($paragraph);if($paragraph!=='')$html.='<p>'.nl2br(htmlspecialchars($paragraph,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')).'</p>';}}}
     $links=[];
@@ -721,7 +742,7 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     $imageUrl=rtrim(CMS_BASE_PATH,'/').'/media.php?id='.rawurlencode($imgId);$imageAlt=(string)($img['alt_text']??$article['title']);
     $sections=[['type'=>'image_text','image_url'=>$imageUrl,'image_alt'=>$imageAlt,'image_position'=>'right','palette'=>'light'],['type'=>'html','html'=>$html]];
     $title=(string)$article['title'];$meta=['content_type'=>'article','title'=>$title,'slug'=>(string)$article['slug'],'excerpt'=>is_string($article['excerpt']??null)?$article['excerpt']:'','seo_keyword'=>is_string($article['focus_keyword']??null)?$article['focus_keyword']:'','seo_title'=>is_string($article['seo_title']??null)?$article['seo_title']:'','seo_description'=>is_string($article['meta_description']??null)?$article['meta_description']:''];
-    $content=['title'=>$title,'sections'=>$sections,'translation_targets'=>is_array($article['translation_targets']??null)?$article['translation_targets']:[],'related_keywords'=>is_array($article['related_keywords']??null)?$article['related_keywords']:[],'featured_image'=>['id'=>$imgId,'url'=>$imageUrl,'alt_text'=>$imageAlt],'categories'=>is_array($article['categories']??null)?$article['categories']:[],'tags'=>is_array($article['tags']??null)?$article['tags']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[]];
+    $content=['title'=>$title,'sections'=>$sections,'translation_targets'=>is_array($article['translation_targets']??null)?$article['translation_targets']:[],'related_keywords'=>is_array($article['related_keywords']??null)?$article['related_keywords']:[],'featured_image'=>['id'=>$imgId,'url'=>$imageUrl,'alt_text'=>$imageAlt],'categories'=>is_array($article['categories']??null)?$article['categories']:[],'tags'=>is_array($article['tags']??null)?$article['tags']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[],'content_studio_source'=>['module'=>'content_studio','article_file'=>$file,'order_id'=>(string)($article['order_id']??'')]];
     $created=cms_content_repository_create_draft($pdo,$actorId,$meta,$content);
     $article['state']['cms_draft']=['public_id'=>$created['public_id'],'source_hash'=>$created['source_hash'],'actor_id'=>$actorId,'content_type'=>'article','created_at'=>gmdate(DATE_ATOM),'status'=>'draft'];content_studio_json_write(content_studio_article_path($file),$article);return$created;
     }finally{content_studio_queue_control_unlock($lock);}
