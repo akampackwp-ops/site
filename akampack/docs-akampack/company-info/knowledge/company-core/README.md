@@ -161,65 +161,65 @@
 
 ## ممیزی نسخه‌های انگلیسی و عربی سایت — 2026-11-08
 ده پرونده زیر تطبیق محتوای عمومی زبان‌ها را ثبت می‌کنند:
-- [english-about-page-public-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/a/b/o/u/t/-/p/a/g/e/-/p/u/b/l/i/c/-/c/l/a/i/m/s/./m/d)
-- [english-contact-faq-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/c/o/n/t/a/c/t/-/f/a/q/-/c/l/a/i/m/s/./m/d)
-- [english-contact-phone-inventory](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/c/o/n/t/a/c/t/-/p/h/o/n/e/-/i/n/v/e/n/t/o/r/y/./m/d)
-- [english-product-navigation-inventory](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/p/r/o/d/u/c/t/-/n/a/v/i/g/a/t/i/o/n/-/i/n/v/e/n/t/o/r/y/./m/d)
-- [english-stretch-film-page-legacy-record](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/s/t/r/e/t/c/h/-/f/i/l/m/-/p/a/g/e/-/l/e/g/a/c/y/-/r/e/c/o/r/d/./m/d)
-- [english-industrial-stretch-page-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/i/n/d/u/s/t/r/i/a/l/-/s/t/r/e/t/c/h/-/p/a/g/e/-/c/l/a/i/m/s/./m/d)
-- [english-silage-page-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/s/i/l/a/g/e/-/p/a/g/e/-/c/l/a/i/m/s/./m/d)
-- [arabic-pages-access-status](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/p/a/g/e/s/-/a/c/c/e/s/s/-/s/t/a/t/u/s/./m/d)
-- [multilingual-public-content-parity-audit](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/p/u/b/l/i/c/-/c/o/n/t/e/n/t/-/p/a/r/i/t/y/-/a/u/d/i/t/./m/d)
-- [english-site-address-and-contact-parity](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/s/i/t/e/-/a/d/d/r/e/s/s/-/a/n/d/-/c/o/n/t/a/c/t/-/p/a/r/i/t/y/./m/d)
+- [english-about-page-public-claims](../site-content-audit/english-about-page-public-claims.md)
+- [english-contact-faq-claims](../site-content-audit/english-contact-faq-claims.md)
+- [english-contact-phone-inventory](../site-content-audit/english-contact-phone-inventory.md)
+- [english-product-navigation-inventory](../site-content-audit/english-product-navigation-inventory.md)
+- [english-stretch-film-page-legacy-record](../site-content-audit/english-stretch-film-page-legacy-record.md)
+- [english-industrial-stretch-page-claims](../site-content-audit/english-industrial-stretch-page-claims.md)
+- [english-silage-page-claims](../site-content-audit/english-silage-page-claims.md)
+- [arabic-pages-access-status](../site-content-audit/arabic-pages-access-status.md)
+- [multilingual-public-content-parity-audit](../site-content-audit/multilingual-public-content-parity-audit.md)
+- [english-site-address-and-contact-parity](../site-content-audit/english-site-address-and-contact-parity.md)
 
 **یافته مهم:** نسخه انگلیسی منوی متفاوتی از فارسی دارد؛ صفحات Industrial Stretch و Stretch Film Packaging در انگلیسی دیده شدند، درحالی‌که PE و Shrink در منوی بررسی‌شده انگلیسی ظاهر نشدند. دو مسیر عربی آزموده‌شده قابل بازیابی نبودند؛ این موضوع اثبات حذف نسخه عربی نیست. شماره تلفن‌های انگلیسی نیز بین صفحات اختلاف دارند.
 
 ## تکمیل ممیزی صفحه‌های اصلی انگلیسی و عربی — 2026-11-08
 ده پرونده زیر جزئیات محتوای دو صفحه اصلی زبان‌ها، مقصد CTA تماس، اطلاعات تماس، گونه‌های نام شرکت و تطبیق سبد محصولات را ثبت می‌کنند:
-- [english-homepage-current-content](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/h/o/m/e/p/a/g/e/-/c/u/r/r/e/n/t/-/c/o/n/t/e/n/t/./m/d)
-- [english-homepage-contact-cta-target](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/h/o/m/e/p/a/g/e/-/c/o/n/t/a/c/t/-/c/t/a/-/t/a/r/g/e/t/./m/d)
-- [arabic-homepage-current-content](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/h/o/m/e/p/a/g/e/-/c/u/r/r/e/n/t/-/c/o/n/t/e/n/t/./m/d)
-- [arabic-homepage-product-navigation](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/h/o/m/e/p/a/g/e/-/p/r/o/d/u/c/t/-/n/a/v/i/g/a/t/i/o/n/./m/d)
-- [arabic-homepage-contact-information](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/h/o/m/e/p/a/g/e/-/c/o/n/t/a/c/t/-/i/n/f/o/r/m/a/t/i/o/n/./m/d)
-- [english-homepage-contact-information](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/h/o/m/e/p/a/g/e/-/c/o/n/t/a/c/t/-/i/n/f/o/r/m/a/t/i/o/n/./m/d)
+- [english-homepage-current-content](../site-content-audit/english-homepage-current-content.md)
+- [english-homepage-contact-cta-target](../site-content-audit/english-homepage-contact-cta-target.md)
+- [arabic-homepage-current-content](../site-content-audit/arabic-homepage-current-content.md)
+- [arabic-homepage-product-navigation](../site-content-audit/arabic-homepage-product-navigation.md)
+- [arabic-homepage-contact-information](../site-content-audit/arabic-homepage-contact-information.md)
+- [english-homepage-contact-information](../site-content-audit/english-homepage-contact-information.md)
 - [company-name-translation-variants](./company-name-translation-variants.md)
-- [multilingual-product-portfolio-parity-matrix](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/p/r/o/d/u/c/t/-/p/o/r/t/f/o/l/i/o/-/p/a/r/i/t/y/-/m/a/t/r/i/x/./m/d)
-- [language-root-and-subpage-access-status](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///l/a/n/g/u/a/g/e/-/r/o/o/t/-/a/n/d/-/s/u/b/p/a/g/e/-/a/c/c/e/s/s/-/s/t/a/t/u/s/./m/d)
-- [multilingual-contact-and-legacy-link-risk](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/c/o/n/t/a/c/t/-/a/n/d/-/l/e/g/a/c/y/-/l/i/n/k/-/r/i/s/k/./m/d)
+- [multilingual-product-portfolio-parity-matrix](../site-content-audit/multilingual-product-portfolio-parity-matrix.md)
+- [language-root-and-subpage-access-status](../site-content-audit/language-root-and-subpage-access-status.md)
+- [multilingual-contact-and-legacy-link-risk](../site-content-audit/multilingual-contact-and-legacy-link-risk.md)
 
 **یافته مهم:** هر سه صفحه ریشه فارسی/انگلیسی/عربی قابل مشاهده‌اند؛ دو زیرصفحه عربی About/Contact از ابزار قابل دریافت نبودند. CTA اصلی صفحه انگلیسی به `new.akampack.com` اشاره دارد. منوها و کارت‌های محصولات بین سه زبان یکسان نیستند و گونه‌های ترجمه نام شرکت نیز نیازمند تأییدند.
 
 ## تکمیل ممیزی زیرصفحه‌های عربی و نسخه قدیمی About انگلیسی — 2026-11-08
 ده پرونده تکمیلی:
-- [arabic-about-page-current-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/a/b/o/u/t/-/p/a/g/e/-/c/u/r/r/e/n/t/-/c/l/a/i/m/s/./m/d)
-- [arabic-contact-faq-current-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/c/o/n/t/a/c/t/-/f/a/q/-/c/u/r/r/e/n/t/-/c/l/a/i/m/s/./m/d)
-- [english-about-legacy-content-variant](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///e/n/g/l/i/s/h/-/a/b/o/u/t/-/l/e/g/a/c/y/-/c/o/n/t/e/n/t/-/v/a/r/i/a/n/t/./m/d)
-- [multilingual-company-history-conflict-register](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/c/o/m/p/a/n/y/-/h/i/s/t/o/r/y/-/c/o/n/f/l/i/c/t/-/r/e/g/i/s/t/e/r/./m/d)
-- [multilingual-contact-phone-page-footer-variance](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/c/o/n/t/a/c/t/-/p/h/o/n/e/-/p/a/g/e/-/f/o/o/t/e/r/-/v/a/r/i/a/n/c/e/./m/d)
-- [multilingual-contact-faq-parity](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/c/o/n/t/a/c/t/-/f/a/q/-/p/a/r/i/t/y/./m/d)
-- [arabic-language-route-discovery](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/l/a/n/g/u/a/g/e/-/r/o/u/t/e/-/d/i/s/c/o/v/e/r/y/./m/d)
-- [multilingual-english-about-stale-vs-current-versions](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/e/n/g/l/i/s/h/-/a/b/o/u/t/-/s/t/a/l/e/-/v/s/-/c/u/r/r/e/n/t/-/v/e/r/s/i/o/n/s/./m/d)
-- [multilingual-contact-data-source-of-truth-needed](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///m/u/l/t/i/l/i/n/g/u/a/l/-/c/o/n/t/a/c/t/-/d/a/t/a/-/s/o/u/r/c/e/-/o/f/-/t/r/u/t/h/-/n/e/e/d/e/d/./m/d)
-- [arabic-contact-capacity-and-warranty-parity](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/c/o/n/t/a/c/t/-/c/a/p/a/c/i/t/y/-/a/n/d/-/w/a/r/r/a/n/t/y/-/p/a/r/i/t/y/./m/d)
+- [arabic-about-page-current-claims](../site-content-audit/arabic-about-page-current-claims.md)
+- [arabic-contact-faq-current-claims](../site-content-audit/arabic-contact-faq-current-claims.md)
+- [english-about-legacy-content-variant](../site-content-audit/english-about-legacy-content-variant.md)
+- [multilingual-company-history-conflict-register](../site-content-audit/multilingual-company-history-conflict-register.md)
+- [multilingual-contact-phone-page-footer-variance](../site-content-audit/multilingual-contact-phone-page-footer-variance.md)
+- [multilingual-contact-faq-parity](../site-content-audit/multilingual-contact-faq-parity.md)
+- [arabic-language-route-discovery](../site-content-audit/arabic-language-route-discovery.md)
+- [multilingual-english-about-stale-vs-current-versions](../site-content-audit/multilingual-english-about-stale-vs-current-versions.md)
+- [multilingual-contact-data-source-of-truth-needed](../site-content-audit/multilingual-contact-data-source-of-truth-needed.md)
+- [arabic-contact-capacity-and-warranty-parity](../site-content-audit/arabic-contact-capacity-and-warranty-parity.md)
 
 **اصلاح مهم:** مسیرهای `/ar/about-us/` و `/ar/contact-us/` با دنبال‌کردن پیوندهای منوی صفحه اصلی عربی باز شدند؛ خطای تلاش مستقیم اولیه به معنی نبودن صفحات نبود. یک خروجی قدیمی/کش‌شده از صفحه انگلیسی About تاریخچه ۱۳۸۰/۱۳۸۸ را نشان می‌دهد؛ این صرفاً سابقه محتوای قدیمی سایت است. مالک در 2026-11-16 آغاز فعالیت تولیدی آکام‌پک در ۱۴۰۰ را مجدداً تأیید کرد؛ بنابراین روایت قدیمی ۱۳۸۰/۱۳۸۸ مبنای تاریخچه جاری یا محتوای جدید نیست. عبارت «بیش از یک دهه فعالیت» نیز برای آکام‌پک استفاده نشود.
 
 ## ممیزی صفحات محصول عربی — 2026-11-08
 ده پرونده زیر محتوای صفحات محصول عربی و تفاوت آن با نسخه فارسی را ثبت می‌کنند:
-- [arabic-stretch-page-current-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/s/t/r/e/t/c/h/-/p/a/g/e/-/c/u/r/r/e/n/t/-/c/l/a/i/m/s/./m/d)
-- [arabic-stretch-page-biodegradable-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/s/t/r/e/t/c/h/-/p/a/g/e/-/b/i/o/d/e/g/r/a/d/a/b/l/e/-/c/l/a/i/m/s/./m/d)
-- [arabic-stretch-page-cellophane-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/s/t/r/e/t/c/h/-/p/a/g/e/-/c/e/l/l/o/p/h/a/n/e/-/c/l/a/i/m/s/./m/d)
-- [arabic-stretch-page-content-quality-review](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/s/t/r/e/t/c/h/-/p/a/g/e/-/c/o/n/t/e/n/t/-/q/u/a/l/i/t/y/-/r/e/v/i/e/w/./m/d)
-- [arabic-silage-page-content-review](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/s/i/l/a/g/e/-/p/a/g/e/-/c/o/n/t/e/n/t/-/r/e/v/i/e/w/./m/d)
-- [arabic-product-url-inventory](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/p/r/o/d/u/c/t/-/u/r/l/-/i/n/v/e/n/t/o/r/y/./m/d)
-- [arabic-industrial-stretch-route-access-status](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/i/n/d/u/s/t/r/i/a/l/-/s/t/r/e/t/c/h/-/r/o/u/t/e/-/a/c/c/e/s/s/-/s/t/a/t/u/s/./m/d)
-- [arabic-persian-product-claims-parity](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/p/e/r/s/i/a/n/-/p/r/o/d/u/c/t/-/c/l/a/i/m/s/-/p/a/r/i/t/y/./m/d)
+- [arabic-stretch-page-current-claims](../site-content-audit/arabic-stretch-page-current-claims.md)
+- [arabic-stretch-page-biodegradable-claims](../site-content-audit/arabic-stretch-page-biodegradable-claims.md)
+- [arabic-stretch-page-cellophane-claims](../site-content-audit/arabic-stretch-page-cellophane-claims.md)
+- [arabic-stretch-page-content-quality-review](../site-content-audit/arabic-stretch-page-content-quality-review.md)
+- [arabic-silage-page-content-review](../site-content-audit/arabic-silage-page-content-review.md)
+- [arabic-product-url-inventory](../site-content-audit/arabic-product-url-inventory.md)
+- [arabic-industrial-stretch-route-access-status](../site-content-audit/arabic-industrial-stretch-route-access-status.md)
+- [arabic-persian-product-claims-parity](../site-content-audit/arabic-persian-product-claims-parity.md)
 - [food-pharma-application-compliance-boundary](./food-pharma-application-compliance-boundary.md)
-- [arabic-product-page-contact-footer-claims](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///k/n/o/w/l/e/d/g/e///s/i/t/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t///a/r/a/b/i/c/-/p/r/o/d/u/c/t/-/p/a/g/e/-/c/o/n/t/a/c/t/-/f/o/o/t/e/r/-/c/l/a/i/m/s/./m/d)
+- [arabic-product-page-contact-footer-claims](../site-content-audit/arabic-product-page-contact-footer-claims.md)
 
 **نکات باز:** صفحه عربی استرچ ادعاهای زیست‌تخریب‌پذیری و سلفون صنعتی دارد که در سبد فارسی به‌عنوان محصول مستقل/دارای مدرک مشخص نشده‌اند؛ این موارد نیازمند تأیید فنی‌اند. نسخه عربی سیلاژ جدول مشخصات عددی صفحه فارسی را نشان نمی‌دهد. صفحه استرچ صنعتی عربی از ابزار timeout گرفت.
 
-- [database-published-page-content-audit](../../../../../a/k/a/m/p/a/c/k///d/o/c/s/-/a/k/a/m/p/a/c/k///c/o/m/p/a/n/y/-/i/n/f/o///s/q/l/-/a/u/d/i/t///d/a/t/a/b/a/s/e/-/p/u/b/l/i/s/h/e/d/-/p/a/g/e/-/c/o/n/t/e/n/t/-/a/u/d/i/t/./m/d) — بازخوانی دقیق صفحات منتشرشده در SQL تاریخی؛ شناسایی محتوای demo و placeholder و مرزبندی با سایت جاری.
+- [database-published-page-content-audit](../../sql-audit/database-published-page-content-audit.md) — بازخوانی دقیق صفحات منتشرشده در SQL تاریخی؛ شناسایی محتوای demo و placeholder و مرزبندی با سایت جاری.
 
 ## پرونده‌های تکمیلی SQL تاریخی — 2026-11-08
 
