@@ -362,5 +362,16 @@ function cms_content_render_document(array $content): string
             'palette' => 'light',
         ]];
     }
-    return cms_content_render_sections(['sections' => $sections]);
+    $rendered = cms_content_render_sections(['sections' => $sections]);
+    $templateAssets = $content['template_assets'] ?? null;
+    if ($templateAssets !== null && $templateAssets !== 'akampack-home') {
+        throw new InvalidArgumentException('Unsupported trusted content asset profile.');
+    }
+    if ($templateAssets === 'akampack-home') {
+        $scriptUrl = function_exists('cms_asset_url')
+            ? cms_asset_url('/assets/site.js')
+            : (rtrim(defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '', '/') . '/assets/site.js');
+        $rendered .= '<script src="' . cms_content_render_escape($scriptUrl) . '" defer></script>';
+    }
+    return $rendered;
 }
