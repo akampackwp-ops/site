@@ -183,7 +183,7 @@ if($latestSnapshot===null){
     }
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
-$activeTab=in_array((string)($_POST['action']??''),['collect_ga4_report','collect_gsc_report','collect_and_send','retry_request','receive_analysis'],true)?'reports':'connections';
+$activeTab=in_array((string)($_POST['action']??''),['collect_ga4_report','collect_gsc_report','collect_and_send','retry_request','receive_analysis'],true)?'reports':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'connections':'reports');
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty($c['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??'')==='save_settings'&&is_string($_POST['redirect_uri']??null))$redirectDefault=$_POST['redirect_uri'];
@@ -257,7 +257,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <main class="google-reports">
 <header class="gr-head"><div><h1>گزارش و تحلیل گوگل</h1></div><div class="gr-head-actions"><span class="gr-status <?= $connected?'is-on':'is-off' ?>"><?= $connected?'حساب گوگل متصل':'گوگل متصل نیست' ?></span><span class="gr-status <?= $gscReady?'is-on':'is-off' ?>"><?= $gscReady?'Search Console آماده':'Search Console در دسترس نیست' ?></span><span class="gr-status <?= $ga4Ready?'is-on':'is-off' ?>"><?= $ga4Ready?'Analytics آماده':'Analytics در دسترس نیست' ?></span></div></header>
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
-<nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>"><button type="button" class="gr-tab <?= $activeTab==='connections'?'is-active':'' ?>" id="gr-tab-connections" role="tab" aria-selected="<?= $activeTab==='connections'?'true':'false' ?>" aria-controls="gr-connections-panel" >تنظیمات</button><button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button></nav>
+<nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>"><button type="button" class="gr-tab <?= $activeTab==='connections'?'is-active':'' ?>" id="gr-tab-connections" role="tab" aria-selected="<?= $activeTab==='connections'?'true':'false' ?>" aria-controls="gr-connections-panel">تنظیمات</button><button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button></nav>
 <section class="gr-panel" id="gr-connections-panel" role="tabpanel" aria-labelledby="gr-tab-connections" <?= $activeTab==='connections' ? '' : 'hidden' ?>>
 <section class="gr-grid">
 <article class="gr-card gr-wide"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>اتصال و دسترسی گوگل</h2></div></div>
