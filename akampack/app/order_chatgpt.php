@@ -428,6 +428,14 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $result['ignored'][] = $name;
                     continue;
                 }
+                if ($kind === 'deliveries' && ($remote['status'] ?? '') === 'duplicate_rejected') {
+                    cms_order_chatgpt_update_local_order($module, $id, [
+                        'status' => 'needs_revision',
+                        'status_note' => 'تحویل به دلیل محتوای تکراری رد شده و نیازمند اصلاح است.',
+                    ]);
+                    $result['ignored'][] = $name;
+                    continue;
+                }
                 if ($kind === 'status') {
                     $status = (string) ($remote['status'] ?? '');
                     if (!in_array($status, ['processing', 'needs_revision', 'failed'], true)) {
