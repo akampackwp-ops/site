@@ -264,7 +264,7 @@ $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/modu
 $orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
-$publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
+$publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry_unlocked(') : false;
 $publishFunctionSource = $publishFunctionOffset !== false ? substr($serviceSource, $publishFunctionOffset) : '';
 $redirectCleanupOffset = strpos($publishFunctionSource, 'cms_multilingual_clear_slug_redirect($publicRoot');
 $publishCommitOffset = strpos($publishFunctionSource, '$pdo->commit();');
@@ -299,6 +299,14 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($serviceSource, 'Hold the source row lock through artifact generation and queue completion.')
     || !str_contains($serviceSource, 'if ($entryTransaction) $pdo->commit();')
     || !str_contains($serviceSource, 'if ($pdo->inTransaction()) $pdo->rollBack();')
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, string $locale): bool')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $sourceId, $locale);')
+    || !str_contains($serviceSource, 'flock($handle, LOCK_EX)')
+    || !str_contains($serviceSource, "'publish.lock'")
+    || !str_contains($serviceSource, "'backup_name' => \$backupName")
+    || !str_contains($serviceSource, '$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
+    || !str_contains($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);')
+    || !str_contains($serviceSource, "'new_hash' => hash('sha256', \$document)")
     || $redirectCleanupOffset === false || $publishCommitOffset === false || $redirectCleanupOffset < $publishCommitOffset
     || !str_contains($serviceSource, 'function cms_multilingual_purge_deleted_source(')
     || !str_contains($serviceSource, 'cms_multilingual_purge_generated_file(')
