@@ -138,6 +138,7 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
     if (!is_array($entries)) {
         throw new RuntimeException('خواندن پوشه ورود تصاویر ممکن نیست.');
     }
+    usort($entries, 'strcmp');
 
     $result = ['scanned' => 0, 'imported' => 0, 'duplicates' => 0, 'failed' => 0, 'remaining' => 0];
     $processed = 0;
