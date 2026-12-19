@@ -104,4 +104,16 @@ if (class_exists(DOMDocument::class)) {
     $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{background:url(https://evil.test/a)}</style></section>']]]), 'HTML section rejects CSS external resource loading');
 }
 
+
+$homeProfile = cms_content_render_document([
+    'template_assets' => 'akampack-home',
+    'sections' => [['type' => 'html', 'html' => '<section class="hero"><h1>صفحه اصلی</h1><script>alert(1)</script></section>']],
+]);
+$assert(str_contains($homeProfile, 'class="hero"') && str_contains($homeProfile, '<script src="/assets/site.js" defer></script>'), 'Home profile adds only the fixed first-party interaction script after sanitized sections');
+$assert(!str_contains($homeProfile, 'alert(1)'), 'Home profile does not preserve scripts embedded in imported HTML');
+$throws(static fn () => cms_content_render_document([
+    'template_assets' => 'https://example.com/evil.js',
+    'sections' => [['type' => 'text', 'body' => 'متن']],
+]), 'document renderer rejects arbitrary trusted asset URLs');
+
 echo 'OK: ' . $checks . " assertions\n";
