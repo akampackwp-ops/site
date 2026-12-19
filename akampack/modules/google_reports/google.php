@@ -216,9 +216,14 @@ function google_reports_configure_sources(): void {
         $enteredUrl=trim((string)($config['site_url']??''));
         $propertyType=(string)($config['gsc_property_type']??'url-prefix');
         if($enteredUrl==='')throw new RuntimeException('ابتدا آدرس سایت را در تنظیمات اتصال وارد و ذخیره کنید.');
-        $parts=parse_url($enteredUrl);
-        $host=strtolower((string)($parts['host']??''));
-        $target=$propertyType==='domain'?'sc-domain:'.preg_replace('/^www\\./i','',$host):$enteredUrl;
+        if($propertyType==='domain') {
+            $host=strtolower(trim(preg_replace('~^https?://~i','',$enteredUrl)??$enteredUrl,'/'));
+            $target='sc-domain:'.preg_replace('/^www\\./i','',$host);
+        } else {
+            $parts=parse_url($enteredUrl);
+            $host=strtolower((string)($parts['host']??''));
+            $target=$enteredUrl;
+        }
         $siteUrl='';
         foreach(($sitesResponse['siteEntry']??[]) as $entry) {
             if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))continue;
