@@ -139,7 +139,8 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     $identityHash = hash('sha256', json_encode($identityItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     $automationKey = 'seo:' . $contentId . ':' . $identityHash;
     foreach (cms_order_chatgpt_local_orders('seo') as $existing) {
-        if (($existing['automation_key'] ?? '') === $automationKey) {
+        if (($existing['automation_key'] ?? '') === $automationKey
+            && !in_array(($existing['status'] ?? ''), ['completed', 'failed', 'send_failed'], true)) {
             return ['status' => 'already-queued', 'order_id' => (string) $existing['order_id']];
         }
     }
