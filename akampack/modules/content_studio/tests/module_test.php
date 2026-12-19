@@ -22,6 +22,7 @@ try{
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($adminSource)&&!str_contains($adminSource,'schedule_social')&&!str_contains($libSource,'function content_studio_schedule_save('),'legacy user-selected schedule endpoint is removed; daily completion owns fixed scheduling');
+    $assert(is_string($adminSource)&&str_contains($adminSource,'تلاش مجدد شبکه‌های ناموفق')&&str_contains($adminSource,"\$queueStatus==='needs_review'")&&str_contains($adminSource,"\$queueStatus,['failed','partial_failed']"),'social queue exposes retries only for definite failures and warns on uncertain delivery');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
     $assert(is_string($libSource)&&$completeOffset!==false
