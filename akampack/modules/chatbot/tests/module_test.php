@@ -29,16 +29,17 @@ $lib = (string)file_get_contents($root . '/lib.php');
 $admin = (string)file_get_contents($root . '/admin.php');
 $public = (string)file_get_contents($root . '/public.php');
 $module = (string)file_get_contents($root . '/module.php');
+$frontend = (string)file_get_contents($root . '/frontend.php');
 $htaccess = (string)file_get_contents($root . '/.htaccess');
 
 $assert(str_contains($lib, 'cms_openai_http(') && str_contains($lib, 'cms_openai_config_read()'), 'chatbot uses the shared CMS OpenAI gateway and configuration');
 $assert(str_contains($lib, "'module' => 'chatbot'"), 'chatbot API usage is attributed to its module');
 $assert(!str_contains($lib, 'api.openai.com') && !str_contains($lib, 'ai_openai_key'), 'chatbot has no direct OpenAI endpoint or private API key');
-$assert(!preg_match('/\\bABSPATH\\b|\\badd_action\\s*\\(|\\bwp_remote_post\\s*\\(|\\$wpdb/', $lib . $admin . $public . $module), 'module runtime contains no WordPress integration');
+$assert(!preg_match('/\\bABSPATH\\b|\\badd_action\\s*\\(|\\bwp_remote_post\\s*\\(|\\$wpdb/', $lib . $admin . $public . $module . $frontend), 'module runtime contains no WordPress integration');
 $assert(str_contains($lib, "hash('sha256'") && str_contains($lib, 'code_hash'), 'access codes are stored as hashes');
 $assert(str_contains($lib, "name === 'RESTRICTED'") && str_contains($lib, 'allowedPath'), 'restricted knowledge files require per-user access metadata');
 $assert(str_contains($public, "cms_module_state_read()") && str_contains($public, 'mod_chatbot_rate_limits'), 'public endpoint checks module state and rate-limits requests');
-$assert(str_contains($module, 'register_shutdown_function') && str_contains($module, 'kaveh-chat-root'), 'active module injects the public chat widget without editing the theme');
+$assert(str_contains($frontend, 'ob_start') && str_contains($frontend, 'kaveh-chat-root'), 'declared public entrypoint injects the widget without editing the theme');
 $assert(str_contains($htaccess, 'public\\.php') && str_contains($htaccess, 'Require all denied'), 'direct module files are blocked by Apache except the public gateway');
 $assert(!str_contains($lib, 'CompanyAI_AccessControl') && !str_contains($lib, 'علی رضایی'), 'legacy hardcoded identities are not migrated');
 
