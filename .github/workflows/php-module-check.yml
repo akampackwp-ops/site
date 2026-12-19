@@ -33,5 +33,7 @@ jobs:
           while IFS= read -r -d '' file; do
             php -l "$file"
           done < <(find akampack -type f -name '*.php' -print0)
+      - name: Test Google Reports module isolation and regression cases
+        run: php akampack/modules/google_reports/tests/module_test.php
       - name: Validate module contracts and regression guards
         run: php akampack/tests/module_contract_smoke.php
