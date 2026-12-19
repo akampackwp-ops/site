@@ -1,0 +1,80 @@
+<?php
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
+require_once dirname(__DIR__) . '/app/bootstrap.php';
+require_once dirname(__DIR__) . '/app/module_manager.php';
+require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+
+if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
+    fwrite(STDERR, "Kaveh CMS is not installed.\n");
+    exit(1);
+}
+
+function cms_order_chatgpt_worker_run(): string
+{
+    cms_order_chatgpt_storage_bootstrap();
+    $settings = cms_github_repository_settings();
+    $connection = cms_github_connection_status();
+    if (empty($connection['connected']) || $settings['repository'] === '') {
+        return 'GitHub connection or repository is not configured';
+    }
+
+    $lockPath = cms_order_chatgpt_private_root() . '/worker.lock';
+    if (is_link($lockPath)) throw new RuntimeException('ChatGPT worker lock path is not valid.');
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) throw new RuntimeException('ChatGPT worker lock could not be opened.');
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
+    if (!flock($lock, LOCK_EX | LOCK_NB)) {
+        fclose($lock);
+        return 'already-running';
+    }
+
+    try {
+        $orders = cms_order_chatgpt_local_orders();
+        $modules = [];
+        foreach ($orders as $order) {
+            $module = (string) ($order['module'] ?? '');
+            if (cms_order_chatgpt_module_valid($module)) $modules[$module] = true;
+        }
+        $summary = [];
+        foreach (array_keys($modules) as $module) {
+            $adapter = dirname(__DIR__) . '/modules/' . $module . '/order-chatgpt.php';
+            if (is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
+                $summary[$module] = 'invalid adapter path';
+                continue;
+            }
+            if (is_file($adapter)) {
+                require_once $adapter;
+                $handler = 'cms_order_chatgpt_import_' . $module;
+                if (function_exists($handler)) {
+                    $result = $handler();
+                    $summary[$module] = 'imported ' . count($result['imported'] ?? []) . ', ignored ' . count($result['ignored'] ?? []);
+                    continue;
+                }
+            }
+            $result = cms_order_chatgpt_sync_module($module);
+            $summary[$module] = 'received ' . count($result['deliveries']) . ' delivery(s), updated ' . count($result['statuses']) . ' status(es)';
+        }
+        return $summary === [] ? 'no local orders' : implode('; ', array_map(
+            static fn(string $module, string $message): string => $module . ': ' . $message,
+            array_keys($summary),
+            array_values($summary)
+        ));
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+try {
+    fwrite(STDOUT, 'Kaveh ChatGPT order worker: ' . cms_order_chatgpt_worker_run() . PHP_EOL);
+} catch (Throwable $exception) {
+    error_log('Kaveh ChatGPT order worker failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+    fwrite(STDERR, 'Kaveh ChatGPT order worker failed. Check the server error log.\n');
+    exit(1);
+}
