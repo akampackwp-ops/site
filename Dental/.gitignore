@@ -1,4 +1,0 @@
-/private-data/*
-!/private-data/.htaccess
-/api/config.php
-.DS_Store
