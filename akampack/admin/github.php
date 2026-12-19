@@ -212,7 +212,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
