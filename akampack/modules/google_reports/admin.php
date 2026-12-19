@@ -197,6 +197,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedActio
     if($latestSnapshot===null&&$postedAction==='sync_analysis_status')$latestSnapshot=$snapshotArchive[0]??null;
     $flashSnapshotId=(string)($latestSnapshot['snapshot_id']??'');
     if($flashSnapshotId!==''){
+        if($notice!=='')$_SESSION['google_reports_notice']=$notice;
         $_SESSION['google_reports_flash_snapshot_id']=$flashSnapshotId;
         header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&flash_report=1',true,303);
         exit;
