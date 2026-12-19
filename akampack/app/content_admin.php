@@ -195,6 +195,11 @@ function cms_content_admin_decode_source(mixed $source): array
     if (!is_array($document) || $document === [] || array_is_list($document)) {
         throw new InvalidArgumentException('Content source object keys are not supported.');
     }
+
+    if (array_key_exists('template_assets', $document)
+        && !in_array($document['template_assets'], [null, 'akampack-home'], true)) {
+        throw new InvalidArgumentException('Trusted content asset profile is not supported.');
+    }
     $nodes = 0;
     if (!cms_content_json_validate_value($document, 0, $nodes)) {
         throw new InvalidArgumentException('Content JSON contains unsupported or oversized values.');
