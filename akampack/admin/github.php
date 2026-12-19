@@ -98,16 +98,16 @@ $moduleLabels = [
     'articles' => 'مقالات',
 ];
 $moduleDefinitions = [
-    'seo' => 'سئو',
-    'multilingual' => 'ترجمه',
-    'content_studio' => 'تولید مقاله',
-    'google_reports' => 'گزارش گوگل',
+    'seo' => ['label' => 'سئو', 'always' => true],
+    'multilingual' => ['label' => 'ترجمه', 'always' => false],
+    'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
+    'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
 ];
 $moduleState = cms_module_state_read();
 $moduleCounts = [];
-foreach ($moduleDefinitions as $module => $label) {
-    if (($moduleState[$module]['status'] ?? '') !== 'active') continue;
-    $moduleCounts[$module] = ['label' => $label, 'pending' => 0, 'completed' => 0];
+foreach ($moduleDefinitions as $module => $definition) {
+    if (!$definition['always'] && ($moduleState[$module]['status'] ?? '') !== 'active') continue;
+    $moduleCounts[$module] = ['label' => $definition['label'], 'pending' => 0, 'completed' => 0];
 }
 foreach ($orders as $order) {
     $module = (string) ($order['module'] ?? '');
