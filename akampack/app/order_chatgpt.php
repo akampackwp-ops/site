@@ -31,7 +31,7 @@ function cms_order_chatgpt_storage_bootstrap(): void
         throw new RuntimeException('مسیر فضای خصوصی سفارش‌ها معتبر نیست.');
     }
     $root = cms_order_chatgpt_private_root();
-    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs'] as $directory) {
+    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs', $root . '/outbox'] as $directory) {
         if (is_link($directory)) {
             throw new RuntimeException('مسیر ذخیره سفارش‌ها امن نیست.');
         }
@@ -252,6 +252,117 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
         }
         throw $exception;
     }
+}
+
+/**
+ * Save a ChatGPT order to the private local outbox without contacting GitHub.
+ * The central CLI worker publishes it asynchronously.
+ */
+function cms_order_chatgpt_queue_local(string $module, string $orderId, array $package, array $task = []): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
+    }
+    if (($package['module'] ?? null) !== $module
+        || (string) ($package['order_id'] ?? $package['request_id'] ?? '') !== $orderId) {
+        throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
+    }
+    $remotePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json';
+    $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
+    $package['order_system'] = 'kaveh-order-chatgpt';
+    $package['order_id'] = $orderId;
+    if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
+    $package['queue_status'] = 'pending';
+    $package['task'] = [
+        'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
+        'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
+    ];
+    $package['expected_delivery_path'] = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $orderId . '.json';
+    $package['status_path'] = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $orderId . '.json';
+    $package['order_path'] = $remotePath;
+    $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+    if (is_file($localPath)) {
+        $existing = cms_order_chatgpt_json_read($localPath);
+        if (($existing['module'] ?? '') === $module && ($existing['order_id'] ?? '') === $orderId) return $existing;
+        throw new RuntimeException('شناسه سفارش محلی از قبل استفاده شده است.');
+    }
+    $outboxDirectory = cms_order_chatgpt_private_root() . '/outbox/' . $module;
+    if (is_link(dirname($outboxDirectory)) || is_link($outboxDirectory)) {
+        throw new RuntimeException('مسیر صف ارسال سفارش امن نیست.');
+    }
+    if (!is_dir($outboxDirectory) && !@mkdir($outboxDirectory, 0700, true) && !is_dir($outboxDirectory)) {
+        throw new RuntimeException('ساخت صف ارسال سفارش ممکن نشد.');
+    }
+    $outboxPath = $outboxDirectory . DIRECTORY_SEPARATOR . $orderId . '.json';
+    cms_order_chatgpt_json_write($outboxPath, $package);
+    $local = [
+        'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
+        'module' => $module,
+        'order_id' => $orderId,
+        'status' => 'queued',
+        'created_at' => (string) ($package['created_at'] ?? gmdate(DATE_ATOM)),
+        'updated_at' => gmdate(DATE_ATOM),
+        'order_path' => $remotePath,
+        'delivery_path' => $package['expected_delivery_path'],
+        'task_title' => $package['task']['title'],
+        'source_package_type' => (string) ($package['package_type'] ?? ''),
+        'local_outbox' => true,
+        'send_attempts' => 0,
+    ];
+    cms_order_chatgpt_json_write($localPath, $local);
+    return $local;
+}
+
+/** Publish a bounded batch of locally queued orders from the central worker. */
+function cms_order_chatgpt_publish_queued(int $limit = 50): array
+{
+    if ($limit < 1 || $limit > 200) throw new InvalidArgumentException('محدوده ارسال صف سفارش معتبر نیست.');
+    $published = [];
+    $failed = [];
+    foreach (cms_order_chatgpt_local_orders() as $local) {
+        if (count($published) + count($failed) >= $limit) break;
+        if (($local['status'] ?? '') !== 'queued' || empty($local['local_outbox'])) continue;
+        $module = (string) ($local['module'] ?? '');
+        $orderId = (string) ($local['order_id'] ?? '');
+        if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) continue;
+        $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
+        try {
+            $package = cms_order_chatgpt_json_read($outboxPath);
+            if (($package['module'] ?? '') !== $module || ($package['order_id'] ?? '') !== $orderId
+                || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json') {
+                throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
+            }
+            $remote = cms_order_chatgpt_github_write(
+                (string) $package['order_path'],
+                $package,
+                'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId
+            );
+            $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+            $fresh = cms_order_chatgpt_json_read($localPath);
+            $fresh['status'] = 'pending';
+            $fresh['updated_at'] = gmdate(DATE_ATOM);
+            $fresh['github_commit'] = (string) ($remote['commit']['sha'] ?? '');
+            unset($fresh['send_error']);
+            cms_order_chatgpt_json_write($localPath, $fresh);
+            if (is_file($outboxPath) && !is_link($outboxPath)) @unlink($outboxPath);
+            $published[] = $orderId;
+        } catch (Throwable $exception) {
+            $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+            try {
+                $fresh = cms_order_chatgpt_json_read($localPath);
+                $fresh['send_attempts'] = min(255, (int) ($fresh['send_attempts'] ?? 0) + 1);
+                $fresh['send_error'] = substr($exception->getMessage(), 0, 1500);
+                $fresh['updated_at'] = gmdate(DATE_ATOM);
+                if ($fresh['send_attempts'] >= 10) $fresh['status'] = 'send_failed';
+                cms_order_chatgpt_json_write($localPath, $fresh);
+            } catch (Throwable $writeError) {
+                error_log('Queued ChatGPT order failure state could not be saved: ' . get_class($writeError));
+            }
+            $failed[] = $orderId;
+        }
+    }
+    return ['published' => $published, 'failed' => $failed];
 }
 
 function cms_order_chatgpt_local_orders(?string $module = null): array
