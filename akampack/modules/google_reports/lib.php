@@ -301,7 +301,7 @@ function google_reports_schedule(): array {
 }
 function google_reports_schedule_save(array $input): array {
     foreach (['interval_days','report_days','start_date','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
-    $enabledRaw=$input['enabled']??'';if(!in_array($enabledRaw,['','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
+    $enabledRaw=$input['enabled']??'0';if(!in_array($enabledRaw,['0','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
     $interval=filter_var($input['interval_days']??30,FILTER_VALIDATE_INT);
     $reportDays=filter_var($input['report_days']??60,FILTER_VALIDATE_INT);
     $start=google_reports_jalali_date_to_gregorian($input['start_date']??'');
