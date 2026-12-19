@@ -315,11 +315,12 @@ function cms_order_chatgpt_queue_local(string $module, string $orderId, array $p
 }
 
 /** Publish a bounded batch of locally queued orders from the central worker. */
-function cms_order_chatgpt_publish_queued(int $limit = 50): array
+function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys = null): array
 {
     if ($limit < 1 || $limit > 200) throw new InvalidArgumentException('محدوده ارسال صف سفارش معتبر نیست.');
     $published = [];
     $failed = [];
+    $failedKeys = [];
     foreach (cms_order_chatgpt_local_orders() as $local) {
         if (count($published) + count($failed) >= $limit) break;
         if (($local['status'] ?? '') !== 'queued' || empty($local['local_outbox'])) continue;
@@ -332,6 +333,8 @@ function cms_order_chatgpt_publish_queued(int $limit = 50): array
         $module = (string) ($local['module'] ?? '');
         $orderId = (string) ($local['order_id'] ?? '');
         if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) continue;
+        $orderKey = $module . '/' . $orderId;
+        if ($onlyOrderKeys !== null && !in_array($orderKey, $onlyOrderKeys, true)) continue;
         $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
         try {
             $package = cms_order_chatgpt_json_read($outboxPath);
@@ -366,9 +369,50 @@ function cms_order_chatgpt_publish_queued(int $limit = 50): array
                 error_log('Queued ChatGPT order failure state could not be saved: ' . get_class($writeError));
             }
             $failed[] = $orderId;
+            $failedKeys[] = $orderKey;
         }
     }
-    return ['published' => $published, 'failed' => $failed];
+    return ['published' => $published, 'failed' => $failed, 'failed_keys' => $failedKeys];
+}
+
+/**
+ * Retry every locally queued order that previously exhausted its GitHub send attempts.
+ * Only these transport failures are retried; ChatGPT task failures remain untouched.
+ */
+function cms_order_chatgpt_retry_failed_sends(int $limit = 200): array
+{
+    if ($limit < 1 || $limit > 200) throw new InvalidArgumentException('محدوده تلاش مجدد معتبر نیست.');
+    $eligible = [];
+    foreach (cms_order_chatgpt_local_orders() as $local) {
+        if (count($eligible) >= $limit) break;
+        if (($local['status'] ?? '') !== 'send_failed' || empty($local['local_outbox'])) continue;
+        $module = (string) ($local['module'] ?? '');
+        $orderId = (string) ($local['order_id'] ?? '');
+        if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) continue;
+        cms_order_chatgpt_update_local_order($module, $orderId, [
+            'status' => 'queued',
+            'send_attempts' => 0,
+            'send_error' => '',
+        ]);
+        $eligible[] = $module . '/' . $orderId;
+    }
+
+    if ($eligible === []) return ['eligible' => [], 'published' => [], 'failed' => []];
+
+    $result = cms_order_chatgpt_publish_queued(count($eligible), $eligible);
+    foreach (($result['failed_keys'] ?? []) as $failedKey) {
+        if (!is_string($failedKey) || !str_contains($failedKey, '/')) continue;
+        [$module, $orderId] = explode('/', $failedKey, 2);
+        if (cms_order_chatgpt_module_valid($module) && cms_order_chatgpt_id_valid($orderId)) {
+            cms_order_chatgpt_update_local_order($module, $orderId, ['status' => 'send_failed']);
+        }
+    }
+
+    return [
+        'eligible' => $eligible,
+        'published' => $result['published'] ?? [],
+        'failed' => $result['failed'] ?? [],
+    ];
 }
 
 function cms_order_chatgpt_local_orders(?string $module = null): array
