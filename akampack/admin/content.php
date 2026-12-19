@@ -66,12 +66,7 @@ if (!is_string($categoryValue) || preg_match('/\\A(?:0|[1-9][0-9]{0,18})\\z/D', 
 $categoryId = (int) $categoryValue;
 $pdo = cms_auth_db();
 if ($type === 'article') {
-    $categoryTableCheck = $pdo->query(
-        "SELECT COUNT(DISTINCT TABLE_NAME) FROM information_schema.TABLES
-         WHERE TABLE_SCHEMA = DATABASE()
-           AND TABLE_NAME IN ('content_categories', 'content_item_categories')"
-    );
-    if ((int) $categoryTableCheck->fetchColumn() !== 2) {
+    if (!cms_content_category_schema_ready($pdo)) {
         ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
