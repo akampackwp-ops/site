@@ -109,10 +109,22 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
  * Source files are never moved or deleted. SHA-256 is used as the stored name,
  * making repeated scans idempotent without changing the existing media schema.
  */
-function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limit = 20): array
+function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limit = 20, string $cursor = ''): array
 {
-    if ($actorId < 1 || $pdo->inTransaction() || $limit < 1 || $limit > 20) {
+    if ($actorId < 1 || $pdo->inTransaction() || $limit < 1 || $limit > 20
+        || ($cursor !== '' && (strlen($cursor) > 342 || preg_match('/\\A[A-Za-z0-9_-]{1,342}\\z/D', $cursor) !== 1))) {
         throw new InvalidArgumentException('پارامترهای اسکن پوشه رسانه معتبر نیستند.');
+    }
+    $after = null;
+    if ($cursor !== '') {
+        $padding = str_repeat('=', (4 - strlen($cursor) % 4) % 4);
+        $decodedCursor = base64_decode(strtr($cursor, '-_', '+/') . $padding, true);
+        if (!is_string($decodedCursor) || strlen($decodedCursor) > 255
+            || $decodedCursor === '' || $decodedCursor === '.' || $decodedCursor === '..'
+            || str_contains($decodedCursor, '/') || str_contains($decodedCursor, '\\\\')) {
+            throw new InvalidArgumentException('نشانگر ادامه اسکن معتبر نیست.');
+        }
+        $after = $decodedCursor;
     }
 
     $directories = cms_media_storage_directories();
@@ -140,12 +152,16 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
             || is_link($source) || realpath(dirname($source)) !== $importRoot) {
             continue;
         }
+        if ($after !== null && strcmp($entry, $after) <= 0) {
+            continue;
+        }
         if ($processed >= $limit) {
             $result['remaining']++;
             continue;
         }
         $processed++;
         $result['scanned']++;
+        $result['next_cursor'] = rtrim(strtr(base64_encode($entry), '+/', '-_'), '=');
 
         try {
             $originalName = cms_media_original_name($entry);
@@ -288,6 +304,9 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
         }
     }
 
+    if ($result['remaining'] === 0) {
+        $result['next_cursor'] = null;
+    }
     return $result;
 }
 
