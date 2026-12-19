@@ -444,7 +444,22 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
-                    $artifactMetadata = cms_order_chatgpt_save_artifacts($module, $id, $remote);
+                    try {
+                        $artifactMetadata = cms_order_chatgpt_save_artifacts($module, $id, $remote);
+                    } catch (Throwable $artifactError) {
+                        $revisionNote = 'فایل‌های تصویری تحویل معتبر نیستند: ' . substr($artifactError->getMessage(), 0, 1000);
+                        cms_order_chatgpt_update_local_order($module, $id, ['status' => 'needs_revision', 'status_note' => $revisionNote]);
+                        try {
+                            cms_order_chatgpt_github_write(
+                                cms_order_chatgpt_remote_directory($module, 'status') . '/' . $id . '.json',
+                                ['schema_version' => CMS_ORDER_CHATGPT_SCHEMA, 'module' => $module, 'order_id' => $id, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $revisionNote],
+                                'Request valid image artifacts for order ' . $id
+                            );
+                        } catch (Throwable $statusError) {
+                            error_log('ChatGPT artifact revision status could not be published: ' . get_class($statusError));
+                        }
+                        throw $artifactError;
+                    }
                     $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
                     cms_order_chatgpt_json_write($deliveryPath, $remote);
                     cms_order_chatgpt_update_local_order($module, $id, [
