@@ -464,28 +464,45 @@ function google_reports_sync_deliveries_unlocked(): array {
     }
     $imported=[];$ignored=[];
     foreach($files as $file){
-        $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
-        $reportedPath=(string)($file['path']??'');$userPath=$deliveryDirectory.'/'.$name;$legacyPath='.kaveh/deliveries/google_reports/'.$name;
+        $name=(string)($file['name']??'');
+        if(!preg_match('/\\Agr-[a-zA-Z0-9-]+\\.json\\z/D',$name))continue;
+        $reportedPath=(string)($file['path']??'');
+        $userPath=$deliveryDirectory.'/'.$name;
+        $legacyPath='.kaveh/deliveries/google_reports/'.$name;
         if(!in_array($reportedPath,[$userPath,$legacyPath],true)){$ignored[]=$name;continue;}
-        $path=$reportedPath;
-        try{$delivery=google_reports_github_read($path);}catch(Throwable $readError){error_log('Google Reports delivery file rejected for user '.google_reports_owner_id().': '.get_class($readError));$ignored[]=$name;continue;}
-        if(!google_reports_delivery_is_valid($delivery,$name)){ $ignored[]=$name;continue; }
-        $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
-        if(!is_file($requestPath)){$ignored[]=$name;continue;}
-        $local=google_reports_json_read($requestPath);
-        if(($local['request_id']??'')!==$delivery['request_id']){$ignored[]=$name;continue;}
-        if(!empty($local['imported']))continue;
-        $snapshotId=(string)($local['snapshot_id']??'');
-        if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
-        $snapshotPath=google_reports_root().'/snapshots/'.$snapshotId.'.json';
-        if(is_link($snapshotPath)||!is_file($snapshotPath)){$ignored[]=$name;continue;}
-        $snapshot=google_reports_json_read($snapshotPath);
-        if(($delivery['site']??null)!=($snapshot['site']??null)||($delivery['period']??null)!=($snapshot['period']??null)){$ignored[]=$name;continue;}
-        $site=$snapshot['site'];$period=$snapshot['period'];
-        $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$site,'period'=>$period,'analysis'=>$delivery['analysis'],'evidence'=>is_array($delivery['evidence']??null)?$delivery['evidence']:[],'actions'=>is_array($delivery['actions']??null)?$delivery['actions']:[],'source_file'=>$path];
-        google_reports_json_write(google_reports_root().'/history/'.$delivery['request_id'].'.json',$history);
-        $local['imported']=true;$local['imported_at']=gmdate(DATE_ATOM);$local['delivery_path']=$path;google_reports_json_write($requestPath,$local);
-        $imported[]=$delivery['request_id'];
+
+        // A malformed local request or snapshot must not abort imports for
+        // unrelated deliveries in this same synchronization pass.
+        try {
+            $delivery=google_reports_github_read($reportedPath);
+            if(!google_reports_delivery_is_valid($delivery,$name)){$ignored[]=$name;continue;}
+
+            $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
+            if(is_link($requestPath)||!is_file($requestPath)){$ignored[]=$name;continue;}
+            $local=google_reports_json_read($requestPath);
+            if(($local['request_id']??'')!==$delivery['request_id']){$ignored[]=$name;continue;}
+            if(!empty($local['imported']))continue;
+
+            $snapshotId=(string)($local['snapshot_id']??'');
+            if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
+            $snapshotPath=google_reports_root().'/snapshots/'.$snapshotId.'.json';
+            if(is_link($snapshotPath)||!is_file($snapshotPath)){$ignored[]=$name;continue;}
+            $snapshot=google_reports_json_read($snapshotPath);
+            if(($delivery['site']??null)!=($snapshot['site']??null)||($delivery['period']??null)!=($snapshot['period']??null)){$ignored[]=$name;continue;}
+
+            $site=$snapshot['site'];$period=$snapshot['period'];
+            $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$site,'period'=>$period,'analysis'=>$delivery['analysis'],'evidence'=>is_array($delivery['evidence']??null)?$delivery['evidence']:[],'actions'=>is_array($delivery['actions']??null)?$delivery['actions']:[],'source_file'=>$reportedPath];
+            google_reports_json_write(google_reports_root().'/history/'.$delivery['request_id'].'.json',$history);
+            $local['imported']=true;
+            $local['imported_at']=gmdate(DATE_ATOM);
+            $local['delivery_path']=$reportedPath;
+            google_reports_json_write($requestPath,$local);
+            $imported[]=$delivery['request_id'];
+        } catch(Throwable $deliveryError) {
+            error_log('Google Reports delivery import skipped for user '.google_reports_owner_id().' file '.$name.': '.get_class($deliveryError));
+            $ignored[]=$name;
+            continue;
+        }
     }
     return ['imported'=>$imported,'ignored'=>$ignored];
 }
