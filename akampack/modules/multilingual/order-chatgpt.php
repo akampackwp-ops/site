@@ -287,7 +287,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
         throw new InvalidArgumentException('شناسه محتوا یا مدیر سفارش ترجمه معتبر نیست.');
     }
     $sourceQuery = $pdo->prepare(
-        "SELECT public_id, content_type, title, source_hash, status,
+        "SELECT public_id, content_type, title, slug, excerpt, source_hash, status,
                 seo_title, seo_description, seo_keyword
          FROM content_items WHERE public_id = :id LIMIT 1"
     );
@@ -308,9 +308,9 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
     if ($locales === []) return ['status' => 'no-enabled-target-languages', 'created' => []];
 
     $packages = [];
-    $sourceSeoHash = cms_multilingual_source_seo_hash($source);
+    $sourceSeoHash = cms_multilingual_source_meta_hash($source);
     $currentLookup = $pdo->prepare(
-        "SELECT source_hash, source_seo_hash, status, equivalence_verified
+        "SELECT source_hash, source_meta_hash, status, equivalence_verified
          FROM mod_multilingual_entries
          WHERE source_content_id = :id AND locale = :locale LIMIT 1"
     );
@@ -323,8 +323,8 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, strin
             && (int) ($existing['equivalence_verified'] ?? 0) === 1
             && is_string($existing['source_hash'] ?? null)
             && hash_equals((string) $source['source_hash'], (string) $existing['source_hash'])
-            && is_string($existing['source_seo_hash'] ?? null)
-            && hash_equals($sourceSeoHash, (string) $existing['source_seo_hash'])) {
+            && is_string($existing['source_meta_hash'] ?? null)
+            && hash_equals($sourceSeoHash, (string) $existing['source_meta_hash'])) {
             continue;
         }
         $packages[] = cms_multilingual_export_package($pdo, $contentId, $locale);
