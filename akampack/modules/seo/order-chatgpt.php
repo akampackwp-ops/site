@@ -191,7 +191,7 @@ function cms_order_chatgpt_import_seo(): array
                 || ($delivery['status'] ?? '') !== 'ready'
                 || !is_array($delivery['seo_package'] ?? null)
                 || ($delivery['seo_package']['format'] ?? null) !== 'kaveh-seo-package'
-                || !in_array(($delivery['seo_package']['schema'] ?? null), [1, 2], true)
+                || ($delivery['seo_package']['schema'] ?? null) !== 2
                 || !is_string($delivery['source_package_sha256'] ?? null)
                 || !hash_equals((string) ($localOrder['package_sha256'] ?? ''), $delivery['source_package_sha256'])) {
                 throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل سئو با سفارش اصلی مطابقت ندارد.');
