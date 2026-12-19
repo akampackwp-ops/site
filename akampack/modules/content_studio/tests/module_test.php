@@ -142,6 +142,10 @@ try{
     $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
     $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
     content_studio_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    $dailyRetryFile='20261218-121212-abcdef12-010-social.json';
+    content_studio_json_write(content_studio_storage_root().'/queue/'.$dailyRetryFile,['schema_version'=>1,'queue_type'=>'social','schedule_policy'=>'daily_content','status'=>'failed','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
+    $dailyRetry=content_studio_queue_retry($dailyRetryFile);
+    $assert($dailyRetry['channels']===['telegram']&&$dailyRetry['retry_count']===1,'daily content social queue can be retried while optional social schedule is disabled');
     $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
     $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
     $throws(static fn()=>content_studio_schedule_save($disabledSocial,'20261218-121212-abcdef12-009.json',(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'social'),'manual social posts are blocked while social publishing is disabled');
