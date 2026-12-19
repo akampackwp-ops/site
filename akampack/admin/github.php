@@ -185,6 +185,7 @@ $csrf = cms_csrf_token();
 <?php if ($repositorySettings['repository'] !== ''): ?><p class="hint" dir="ltr"><?= cms_escape($repositorySettings['repository']) ?> · <?= cms_escape($repositorySettings['branch']) ?></p><?php endif; ?>
 <p class="hint">مسیر سفارش‌ها در مخزن: <code>akampack/order-chatgpt/</code></p>
 <p class="hint">برای شروع پردازش کافی است به ChatGPT بگویی پوشه <code>akampack/order-chatgpt</code> را بررسی کند؛ پس از تحویل معتبر، سایت خودش خروجی را دریافت و ثبت می‌کند.</p>
+<p class="hint">دسترسی ChatGPT به مخزن باید جداگانه از طریق اتصال GitHub خود ChatGPT برقرار باشد؛ توکن این صفحه فقط برای اتصال سایت استفاده می‌شود.</p>
 </section>
 <section class="github-card github-card-wide">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>وضعیت سفارش‌ها</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_orders"><button type="submit" <?= (!$status['connected'] || $repositorySettings['repository'] === '') ? 'disabled' : '' ?>>به‌روزرسانی سفارش‌ها</button></form></div>
