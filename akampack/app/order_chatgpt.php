@@ -232,6 +232,7 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
         'delivery_path' => $package['expected_delivery_path'],
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
+        'quantity' => max(1, (int) ($package['quantity'] ?? 1)),
     ];
     cms_order_chatgpt_json_write($localPath, $local);
     try {
@@ -307,6 +308,7 @@ function cms_order_chatgpt_queue_local(string $module, string $orderId, array $p
         'delivery_path' => $package['expected_delivery_path'],
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
+        'quantity' => max(1, (int) ($package['quantity'] ?? 1)),
         'local_outbox' => true,
         'send_attempts' => 0,
     ];
