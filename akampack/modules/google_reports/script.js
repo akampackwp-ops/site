@@ -19,7 +19,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const reportsPanel=document.getElementById('gr-reports-panel');
   const archivePanel=document.getElementById('gr-archive-panel');
   const progressCard=reportsPanel?.querySelector('.gr-progress-card');
-  if(reportsPanel&&archivePanel&&progressCard){
+  const requestedTab=document.querySelector('.gr-tabs')?.dataset.activeTab||'archive';
+  if(requestedTab==='reports'&&reportsPanel&&archivePanel&&progressCard){
     const detailNodes=archivePanel.querySelectorAll('.gr-archive-detail-head,.gr-report-period,.gr-report-section,.gr-analysis-pending,.gr-warning,.gr-snapshot');
     if(detailNodes.length){
       const inlineReport=document.createElement('div');
