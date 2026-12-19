@@ -112,14 +112,7 @@ $currentGithubToken = '';
 try {
     $status = cms_github_connection_status();
     $repositorySettings = cms_github_repository_settings();
-    if ($status['connected'] && $repositorySettings['repository'] !== '') {
-        $githubConfig = cms_github_config_read();
-        if (($githubConfig['repository'] ?? '') !== $repositorySettings['repository']
-            || ($githubConfig['branch'] ?? 'main') !== $repositorySettings['branch']
-            || empty($githubConfig['repository_verified_at'])) {
-            $repositorySettings = cms_github_repository_settings_save($repositorySettings['repository'], $repositorySettings['branch'], true);
-        }
-    }
+    // Repository verification is deferred to an actual background/API operation, not page rendering.
     $currentGithubToken = $status['connected'] ? cms_github_token() : '';
     cms_order_chatgpt_storage_bootstrap();
     // Remote order synchronization is handled by the background worker, never during page rendering.
