@@ -265,7 +265,7 @@ foreach(['channels','sources','browsers','cities'] as $sharedKey){
     $sharedRowCounts[]=min(6,count($sharedRows));
 }
 $sharedRowLimit=$sharedRowCounts?min($sharedRowCounts):6;
-$renderGa4Table=static function(string $key,string $title,int $initialLimit=35)use($ga4Rows,$ga4Labels,$formatReportNumber,$localizeGa4Value):string{
+$renderGa4Table=static function(string $key,string $title,int $initialLimit=35)use($ga4Rows,$ga4Report,$ga4Labels,$formatReportNumber,$localizeGa4Value):string{
     $rows=$ga4Rows($key);
     if($key==='cities'){
         $rows=array_values(array_filter($rows,static function(array $row):bool{
@@ -274,7 +274,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
         }));
         usort($rows,static fn(array $a,array $b):int=>(float)($b['totalUsers']??0)<=>(float)($a['totalUsers']??0));
     }
-    if(!$rows)return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
+    if(!$rows){$reportError=trim((string)($ga4Report[$key]['_error']??''));$emptyMessage=$reportError!==''?'خطا: '.$reportError:'داده‌ای برنگشت.';return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">'.cms_escape($emptyMessage).'</p></section>';}
     $columns=array_keys($rows[0]);
     $hiddenColumns=['keyEvents','totalRevenue','pagePath','pageTitle','landingPage','engagedSessions'];
     $columns=array_values(array_filter($columns,static fn(string $column):bool=>!in_array($column,$hiddenColumns,true)));
@@ -379,7 +379,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php endif;?>
 <?php if($connected&&!empty($c['ga4_properties'])&&is_array($c['ga4_properties'])):?>
 <div class="gr-control-row gr-property-row"><form method="post" class="gr-form gr-property-select"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_ga4_property"><label>Property آنالیتیکس<select name="property_id" required><option value="">انتخاب Property</option><?php foreach($c['ga4_properties'] as $propertyOption): if(!is_array($propertyOption))continue; ?><option value="<?=cms_escape((string)($propertyOption['id']??''))?>" <?=((string)($c['selected_ga4_property']??''))===(string)($propertyOption['id']??'')?'selected':''?>><?=cms_escape((string)($propertyOption['display_name']??'GA4'))?> — <?=cms_escape((string)($propertyOption['account']??''))?> (<?=cms_escape((string)($propertyOption['id']??''))?>)</option><?php endforeach;?></select></label><div class="gr-actions"><button type="submit">ذخیره Property</button></div></form>
-<form method="post" class="gr-form gr-ga4-report-shortcut"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_ga4_report"><div class="gr-actions"><button type="submit" <?=(!$connected||!$ga4Ready)?'disabled':''?>>دریافت گزارش آنالیتیکس</button></div></form></div>
+</div>
 <?php endif;?>
 <?php if($connected):?><form method="post" class="gr-disconnect" onsubmit="return confirm('اتصال گوگل این ماژول پاک شود؟')"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="disconnect_google"><button class="danger" type="submit">قطع اتصال گوگل</button></form><?php endif;?></article>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">02</span><h2>مقصد بسته‌های تحلیل</h2></div></div>
@@ -439,8 +439,8 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="seo-checker-metrics gr-report-metrics">
 <article class="seo-metric-card is-good"><small>نمایش در گوگل</small><strong><?=$formatReportNumber($gscSummary['impressions']??0)?></strong></article>
 <article class="seo-metric-card is-info"><small>کلیک از گوگل</small><strong><?=$formatReportNumber($gscSummary['clicks']??0)?></strong></article>
-<article class="seo-metric-card <?=$gscCtrState?>"><small>درصد کلیک</small><strong><?=$formatReportNumber($gscCtr,1)?>٪</strong><em><?=$gscCtr>=4?'عملکرد مناسب':($gscCtr>=2?'نیازمند بهبود':'فرصت بهبود نرخ کلیک')?></em></article>
-<article class="seo-metric-card <?=$gscPositionState?>"><small>رتبه سایت در گوگل</small><strong><?=$formatReportNumber($gscPosition,1)?></strong><em><?=$gscPosition>0&&$gscPosition<=10?'حضور در صفحه اول':($gscPosition>10&&$gscPosition<=20?'نزدیک به صفحه اول':'نیازمند تقویت رتبه')?></em></article>
+<article class="seo-metric-card <?=$gscCtrState?>"><small>درصد کلیک</small><strong><?=$formatReportNumber($gscCtr,1)?>٪</strong><em><?='نمایش‌هایی که به کلیک منجر شدند'?></em></article>
+<article class="seo-metric-card <?=$gscPositionState?>"><small>رتبه سایت در گوگل</small><strong><?=$formatReportNumber($gscPosition,1)?></strong><em><?='عدد کمتر یعنی رتبه بهتر در گوگل'?></em></article>
 </div>
 <div class="gr-report-data-grid gr-gsc-grid">
 <?=$renderGscTable($gscReport['pages']['rows']??[],'صفحات برتر گوگل')?>
