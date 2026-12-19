@@ -211,6 +211,7 @@ $assert(str_contains($automation, "'waiting-for-publication'"), 'Automatic trans
 $assert(str_contains($automation, "'automation_version' => 4"), 'Draft-aware automation uses a new event fingerprint version');
 $assert(str_contains($seoOrders, "unset(\$identityItem['status'])"), 'SEO order idempotency ignores draft-to-published status transitions');
 $assert(str_contains($seoOrders, "\$identityItems = \$package['items']") && !str_contains($seoOrders, "\$identityPackage = \$package"), 'SEO order idempotency excludes volatile package timestamps');
+$assert(str_contains($seoOrders, "!in_array((\$existing['status'] ?? ''), ['completed', 'failed', 'send_failed'], true)"), 'Completed historical SEO orders do not block a future request for missing SEO');
 $seoPackageService = (string) file_get_contents($root . '/modules/seo/package_service.php');
 $assert(str_contains($seoPackageService, "in_array((\$current['status'] ?? ''), ['draft', 'published'], true)"), 'SEO delivery remains valid when a draft is published while its order is processing');
 $assert(str_contains($seoPackageService, "trim(\$seo[\$field]) === ''"), 'SEO delivery rejects empty title, description or keyword fields');
