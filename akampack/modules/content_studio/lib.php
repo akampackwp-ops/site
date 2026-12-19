@@ -52,13 +52,15 @@ function content_studio_json_write(string $path,array $value):void {
     if(strlen($json)>CONTENT_STUDIO_MAX_JSON_BYTES) throw new RuntimeException('حجم اطلاعات از حد مجاز بیشتر است.');
     $tmp=$path.'.tmp.'.bin2hex(random_bytes(8)); $h=@fopen($tmp,'x+b');
     if(!is_resource($h)) throw new RuntimeException('فایل موقت JSON ساخته نشد.');
+    $createdHandleStat=@fstat($h);$createdPathStat=@lstat($tmp);
+    if(!is_array($createdHandleStat)||!is_array($createdPathStat)||(($createdHandleStat['mode']??0)&0170000)!==0100000||(($createdPathStat['mode']??0)&0170000)!==0100000||($createdHandleStat['dev']??null)!==($createdPathStat['dev']??null)||($createdHandleStat['ino']??null)!==($createdPathStat['ino']??null)){fclose($h);throw new RuntimeException('هویت فایل موقت JSON قابل تأیید نیست.');}
     try {
         if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.');
         $n=fwrite($h,$json);if($n!==strlen($json)||!fflush($h))throw new RuntimeException('ذخیره JSON کامل نشد.');
         if(function_exists('fsync')&&!@fsync($h))throw new RuntimeException('پایدارسازی فایل موقت JSON روی دیسک ناموفق بود.');
         $tempHandleStat=@fstat($h);$tempPathStat=@lstat($tmp);
         if(!is_array($tempHandleStat)||!is_array($tempPathStat)||(($tempHandleStat['mode']??0)&0170000)!==0100000||(($tempPathStat['mode']??0)&0170000)!==0100000||($tempHandleStat['dev']??null)!==($tempPathStat['dev']??null)||($tempHandleStat['ino']??null)!==($tempPathStat['ino']??null)||(int)($tempHandleStat['size']??-1)!==strlen($json))throw new RuntimeException('هویت فایل موقت JSON قابل تأیید نیست.');
-    }catch(Throwable $e){fclose($h);$current=@lstat($tmp);if(is_array($current)&&is_array($tempPathStat??null)&&($current['dev']??null)===($tempPathStat['dev']??null)&&($current['ino']??null)===($tempPathStat['ino']??null))@unlink($tmp);throw $e;}
+    }catch(Throwable $e){fclose($h);$current=@lstat($tmp);if(is_array($current)&&($current['dev']??null)===($createdHandleStat['dev']??null)&&($current['ino']??null)===($createdHandleStat['ino']??null))@unlink($tmp);throw $e;}
     fclose($h);
     if(!@rename($tmp,$path))throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');
     $published=@lstat($path);
