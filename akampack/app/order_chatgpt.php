@@ -1,0 +1,343 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Shared order and delivery contract for all Kaveh modules.
+ * Remote files live in akampack/order-chatgpt; local state stays outside
+ * the document root in CMS_PRIVATE_PATH/order-chatgpt.
+ */
+require_once __DIR__ . '/github.php';
+
+const CMS_ORDER_CHATGPT_SCHEMA = 1;
+const CMS_ORDER_CHATGPT_MAX_BYTES = 12582912;
+
+function cms_order_chatgpt_remote_root(): string
+{
+    return 'akampack/order-chatgpt';
+}
+
+function cms_order_chatgpt_private_root(): string
+{
+    if (!defined('CMS_PRIVATE_PATH')) {
+        throw new RuntimeException('فضای خصوصی سفارش‌ها در دسترس نیست.');
+    }
+    return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'order-chatgpt';
+}
+
+function cms_order_chatgpt_storage_bootstrap(): void
+{
+    $private = (string) CMS_PRIVATE_PATH;
+    if (is_link($private) || !is_dir($private) || realpath($private) === false) {
+        throw new RuntimeException('مسیر فضای خصوصی سفارش‌ها معتبر نیست.');
+    }
+    $root = cms_order_chatgpt_private_root();
+    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/logs'] as $directory) {
+        if (is_link($directory)) {
+            throw new RuntimeException('مسیر ذخیره سفارش‌ها امن نیست.');
+        }
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+            throw new RuntimeException('ساخت فضای خصوصی سفارش‌ها ممکن نشد.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($directory, 0700)) {
+            throw new RuntimeException('محدودکردن دسترسی فضای سفارش‌ها ممکن نشد.');
+        }
+    }
+    $rootReal = realpath($root);
+    $privateReal = realpath($private);
+    if ($rootReal === false || $privateReal === false || !str_starts_with($rootReal, rtrim($privateReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
+        throw new RuntimeException('فضای خصوصی سفارش‌ها خارج از مسیر مجاز قرار دارد.');
+    }
+    $documentRootRaw = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $documentRoot = $documentRootRaw !== '' ? realpath($documentRootRaw) : false;
+    if ($documentRoot !== false && ($rootReal === $documentRoot || str_starts_with($rootReal, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR))) {
+        throw new RuntimeException('اطلاعات سفارش باید خارج از DocumentRoot ذخیره شوند.');
+    }
+}
+
+function cms_order_chatgpt_module_valid(string $module): bool
+{
+    return preg_match('/\\A[a-z][a-z0-9_]{1,47}\\z/D', $module) === 1;
+}
+
+function cms_order_chatgpt_id_valid(string $id): bool
+{
+    return preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\z/D', $id) === 1;
+}
+
+function cms_order_chatgpt_remote_directory(string $module, string $kind): string
+{
+    if (!cms_order_chatgpt_module_valid($module) || !in_array($kind, ['orders', 'status', 'deliveries'], true)) {
+        throw new InvalidArgumentException('مسیر سفارش ChatGPT معتبر نیست.');
+    }
+    return cms_order_chatgpt_remote_root() . '/' . $module . '/' . $kind;
+}
+
+function cms_order_chatgpt_local_path(string $kind, string $module, string $id): string
+{
+    if (!in_array($kind, ['orders', 'deliveries'], true) || !cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($id)) {
+        throw new InvalidArgumentException('شناسه یا مسیر سفارش معتبر نیست.');
+    }
+    return cms_order_chatgpt_private_root() . '/' . $kind . '/' . $module . '/' . $id . '.json';
+}
+
+function cms_order_chatgpt_json_write(string $path, array $data): void
+{
+    $directory = dirname($path);
+    if (is_link($directory) || is_link($path)) {
+        throw new RuntimeException('مسیر فایل سفارش معتبر نیست.');
+    }
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('ساخت پوشه فایل سفارش ممکن نشد.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($directory, 0700);
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+    if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
+        throw new RuntimeException('حجم فایل سفارش از حد مجاز بیشتر است.');
+    }
+    $temporary = $path . '.tmp.' . bin2hex(random_bytes(12));
+    $handle = @fopen($temporary, 'x+b');
+    if (!is_resource($handle)) {
+        throw new RuntimeException('فایل موقت سفارش ساخته نشد.');
+    }
+    try {
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+            throw new RuntimeException('مجوز فایل موقت سفارش تنظیم نشد.');
+        }
+        $length = strlen($json);
+        $offset = 0;
+        while ($offset < $length) {
+            $written = fwrite($handle, substr($json, $offset));
+            if (!is_int($written) || $written < 1) throw new RuntimeException('نوشتن فایل سفارش کامل نشد.');
+            $offset += $written;
+        }
+        if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
+            throw new RuntimeException('همگام‌سازی فایل سفارش ناموفق بود.');
+        }
+    } catch (Throwable $exception) {
+        fclose($handle);
+        @unlink($temporary);
+        throw $exception;
+    }
+    fclose($handle);
+    if (!@rename($temporary, $path)) {
+        @unlink($temporary);
+        throw new RuntimeException('ثبت نهایی فایل سفارش ناموفق بود.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+}
+
+function cms_order_chatgpt_json_read(string $path): array
+{
+    if (is_link($path) || !is_file($path) || !is_readable($path)) {
+        throw new RuntimeException('فایل سفارش پیدا نشد یا قابل خواندن نیست.');
+    }
+    $size = @filesize($path);
+    if (!is_int($size) || $size < 2 || $size > CMS_ORDER_CHATGPT_MAX_BYTES) {
+        throw new RuntimeException('اندازه فایل سفارش معتبر نیست.');
+    }
+    $raw = file_get_contents($path);
+    $data = is_string($raw) ? json_decode($raw, true, 64) : null;
+    if (!is_array($data) || array_is_list($data)) {
+        throw new RuntimeException('ساختار فایل سفارش معتبر نیست.');
+    }
+    return $data;
+}
+
+function cms_order_chatgpt_github_write(string $path, array $data, string $message): array
+{
+    $existing = cms_github_workspace_request('GET', $path);
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+    if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
+        throw new RuntimeException('حجم سفارش از حد مجاز GitHub بیشتر است.');
+    }
+    $payload = ['message' => $message, 'content' => base64_encode($json)];
+    if (isset($existing['sha']) && is_string($existing['sha'])) {
+        $payload['sha'] = $existing['sha'];
+    }
+    return cms_github_workspace_request('PUT', $path, $payload);
+}
+
+function cms_order_chatgpt_github_read(string $path): array
+{
+    $response = cms_github_workspace_request('GET', $path);
+    if (!isset($response['content']) || !is_string($response['content'])) {
+        throw new RuntimeException('فایل سفارش در GitHub قابل خواندن نیست.');
+    }
+    $raw = base64_decode(str_replace("\n", '', $response['content']), true);
+    if (!is_string($raw) || strlen($raw) > CMS_ORDER_CHATGPT_MAX_BYTES) {
+        throw new RuntimeException('محتوای فایل GitHub معتبر نیست.');
+    }
+    $data = json_decode($raw, true, 64);
+    if (!is_array($data) || array_is_list($data)) {
+        throw new RuntimeException('ساختار فایل GitHub معتبر نیست.');
+    }
+    return $data;
+}
+
+function cms_order_chatgpt_submit(string $module, string $orderId, array $package, array $task = []): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
+    }
+    $packageModule = (string) ($package['module'] ?? '');
+    $packageId = (string) ($package['order_id'] ?? $package['request_id'] ?? '');
+    if ($packageModule !== $module || $packageId !== $orderId) {
+        throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
+    }
+    $remotePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json';
+    $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
+    $package['order_system'] = 'kaveh-order-chatgpt';
+    $package['order_id'] = $orderId;
+    $package['status'] = 'pending';
+    $package['task'] = [
+        'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
+        'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
+    ];
+    $package['expected_delivery_path'] = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $orderId . '.json';
+    $package['status_path'] = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $orderId . '.json';
+    $package['order_path'] = $remotePath;
+    $remote = cms_order_chatgpt_github_write($remotePath, $package, 'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId);
+    $local = [
+        'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
+        'module' => $module,
+        'order_id' => $orderId,
+        'status' => 'pending',
+        'created_at' => (string) ($package['created_at'] ?? gmdate(DATE_ATOM)),
+        'updated_at' => gmdate(DATE_ATOM),
+        'order_path' => $remotePath,
+        'delivery_path' => $package['expected_delivery_path'],
+        'github_commit' => (string) ($remote['commit']['sha'] ?? ''),
+        'task_title' => $package['task']['title'],
+        'source_package_type' => (string) ($package['package_type'] ?? ''),
+    ];
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', $module, $orderId), $local);
+    return $local;
+}
+
+function cms_order_chatgpt_local_orders(?string $module = null): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    if ($module !== null && !cms_order_chatgpt_module_valid($module)) {
+        throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
+    }
+    $base = cms_order_chatgpt_private_root() . '/orders';
+    $modules = $module !== null ? [$module] : (glob($base . '/*', GLOB_ONLYDIR) ?: []);
+    $items = [];
+    foreach ($modules as $directory) {
+        $moduleName = $module ?? basename($directory);
+        if (!cms_order_chatgpt_module_valid($moduleName) || is_link($directory) || !is_dir($directory)) continue;
+        foreach (glob($directory . '/*.json') ?: [] as $path) {
+            if (is_link($path) || !is_file($path)) continue;
+            try {
+                $item = cms_order_chatgpt_json_read($path);
+                if (($item['module'] ?? '') === $moduleName && is_string($item['order_id'] ?? null)) $items[] = $item;
+            } catch (Throwable $exception) {
+                error_log('ChatGPT order index entry skipped: ' . get_class($exception));
+            }
+        }
+    }
+    usort($items, static fn(array $a, array $b): int => strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? '')));
+    return $items;
+}
+
+function cms_order_chatgpt_update_local_order(string $module, string $orderId, array $changes): array
+{
+    $path = cms_order_chatgpt_local_path('orders', $module, $orderId);
+    $order = cms_order_chatgpt_json_read($path);
+    foreach (['schema_version', 'module', 'order_id', 'order_path', 'delivery_path', 'created_at'] as $locked) {
+        unset($changes[$locked]);
+    }
+    $order = array_merge($order, $changes);
+    $order['updated_at'] = gmdate(DATE_ATOM);
+    cms_order_chatgpt_json_write($path, $order);
+    return $order;
+}
+
+function cms_order_chatgpt_local_delivery(string $module, string $orderId): array
+{
+    return cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('deliveries', $module, $orderId));
+}
+
+function cms_order_chatgpt_sync_module(string $module): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
+    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => []];
+    $statusDir = cms_order_chatgpt_remote_directory($module, 'status');
+    $deliveryDir = cms_order_chatgpt_remote_directory($module, 'deliveries');
+    foreach (['status' => $statusDir, 'deliveries' => $deliveryDir] as $kind => $directory) {
+        $entries = cms_github_workspace_request('GET', $directory);
+        if (!is_array($entries) || !array_is_list($entries)) continue;
+        foreach ($entries as $entry) {
+            if (!is_array($entry) || ($entry['type'] ?? '') !== 'file') continue;
+            $name = (string) ($entry['name'] ?? '');
+            if (preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
+                || ($entry['path'] ?? '') !== $directory . '/' . $name) {
+                $result['ignored'][] = $name;
+                continue;
+            }
+            $id = substr($name, 0, -5);
+            try {
+                $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
+                $remoteModule = (string) ($remote['module'] ?? '');
+                $remoteId = (string) ($remote['order_id'] ?? $remote['request_id'] ?? '');
+                if ($remoteModule !== $module || $remoteId !== $id) {
+                    $result['ignored'][] = $name;
+                    continue;
+                }
+                $orderPath = cms_order_chatgpt_local_path('orders', $module, $id);
+                if (!is_file($orderPath) || is_link($orderPath)) {
+                    $result['ignored'][] = $name;
+                    continue;
+                }
+                if ($kind === 'status') {
+                    $status = (string) ($remote['status'] ?? '');
+                    if (!in_array($status, ['processing', 'needs_revision', 'failed'], true)) {
+                        $result['ignored'][] = $name;
+                        continue;
+                    }
+                    cms_order_chatgpt_update_local_order($module, $id, [
+                        'status' => $status,
+                        'status_updated_at' => (string) ($remote['updated_at'] ?? gmdate(DATE_ATOM)),
+                        'status_note' => is_string($remote['note'] ?? null) ? substr($remote['note'], 0, 2000) : '',
+                    ]);
+                    $result['statuses'][] = $id;
+                } else {
+                    if (($remote['package_type'] ?? '') !== 'analysis_delivery' && ($remote['package_type'] ?? '') !== 'delivery') {
+                        $result['ignored'][] = $name;
+                        continue;
+                    }
+                    $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
+                    cms_order_chatgpt_json_write($deliveryPath, $remote);
+                    cms_order_chatgpt_update_local_order($module, $id, [
+                        'status' => 'delivery_received',
+                        'delivery_received_at' => (string) ($remote['created_at'] ?? gmdate(DATE_ATOM)),
+                        'remote_delivery_path' => $directory . '/' . $name,
+                    ]);
+                    $result['deliveries'][] = $id;
+                }
+            } catch (Throwable $exception) {
+                $result['ignored'][] = $name;
+                error_log('ChatGPT order synchronization skipped ' . $module . '/' . $name . ': ' . get_class($exception));
+            }
+        }
+    }
+    return $result;
+}
+
+function cms_order_chatgpt_mark_completed(string $module, string $orderId, array $metadata = []): array
+{
+    $changes = ['status' => 'completed', 'completed_at' => gmdate(DATE_ATOM)];
+    if ($metadata !== []) $changes['completion'] = $metadata;
+    return cms_order_chatgpt_update_local_order($module, $orderId, $changes);
+}
+
+function cms_order_chatgpt_mark_failed(string $module, string $orderId, string $message): array
+{
+    return cms_order_chatgpt_update_local_order($module, $orderId, [
+        'status' => 'failed',
+        'error' => substr($message, 0, 2000),
+        'failed_at' => gmdate(DATE_ATOM),
+    ]);
+}
