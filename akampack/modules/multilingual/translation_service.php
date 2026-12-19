@@ -1210,17 +1210,58 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         $pdo->beginTransaction();
         $categoryId = null;
         if ($categorySlug !== null) {
-            $category = $pdo->prepare(
-                'INSERT INTO mod_multilingual_categories (locale, source_category_id, name, slug)
-                 VALUES (:locale, :source_category_id, :name, :slug)
-                 ON DUPLICATE KEY UPDATE name = VALUES(name), source_category_id = VALUES(source_category_id)'
+            $mappedCategory = $pdo->prepare(
+                'SELECT id FROM mod_multilingual_categories
+                 WHERE locale = :locale AND source_category_id = :source_category_id LIMIT 1 FOR UPDATE'
             );
-            $category->execute([
+            $mappedCategory->execute([
                 'locale' => $result['locale'],
                 'source_category_id' => $result['metadata']['source_category_id'],
-                'name' => $result['metadata']['category'],
-                'slug' => $categorySlug,
             ]);
+            $mappedCategoryId = $mappedCategory->fetchColumn();
+            if ($mappedCategoryId !== false) {
+                $categoryUpdate = $pdo->prepare(
+                    'UPDATE mod_multilingual_categories SET name = :name, slug = :slug WHERE id = :id'
+                );
+                $categoryUpdate->execute([
+                    'name' => $result['metadata']['category'],
+                    'slug' => $categorySlug,
+                    'id' => (int) $mappedCategoryId,
+                ]);
+            } else {
+                $slugCategory = $pdo->prepare(
+                    'SELECT id, source_category_id FROM mod_multilingual_categories
+                     WHERE locale = :locale AND slug = :slug LIMIT 1 FOR UPDATE'
+                );
+                $slugCategory->execute(['locale' => $result['locale'], 'slug' => $categorySlug]);
+                $slugCategoryRow = $slugCategory->fetch(PDO::FETCH_ASSOC);
+                if (is_array($slugCategoryRow)) {
+                    if ($slugCategoryRow['source_category_id'] !== null
+                        && (int) $slugCategoryRow['source_category_id'] !== (int) $result['metadata']['source_category_id']) {
+                        throw new RuntimeException('نامک دسته مقصد قبلاً به دسته اصلی دیگری متصل شده است.');
+                    }
+                    $categoryUpdate = $pdo->prepare(
+                        'UPDATE mod_multilingual_categories
+                         SET source_category_id = :source_category_id, name = :name WHERE id = :id'
+                    );
+                    $categoryUpdate->execute([
+                        'source_category_id' => $result['metadata']['source_category_id'],
+                        'name' => $result['metadata']['category'],
+                        'id' => (int) $slugCategoryRow['id'],
+                    ]);
+                } else {
+                    $categoryInsert = $pdo->prepare(
+                        'INSERT INTO mod_multilingual_categories (locale, source_category_id, name, slug)
+                         VALUES (:locale, :source_category_id, :name, :slug)'
+                    );
+                    $categoryInsert->execute([
+                        'locale' => $result['locale'],
+                        'source_category_id' => $result['metadata']['source_category_id'],
+                        'name' => $result['metadata']['category'],
+                        'slug' => $categorySlug,
+                    ]);
+                }
+            }
             $findCategory = $pdo->prepare(
                 'SELECT id FROM mod_multilingual_categories WHERE locale = :locale AND slug = :slug'
             );
