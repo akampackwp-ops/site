@@ -91,8 +91,25 @@ function content_studio_social_temp_instagram_image(string $imagePath):string {
     $dest=imagecreatetruecolor(1080,1350);$white=imagecolorallocate($dest,255,255,255);imagefill($dest,0,0,$white);
     imagecopyresampled($dest,$crop,0,0,0,0,1080,1350,imagesx($crop),imagesy($crop));imagedestroy($crop);
     $temp=tempnam(sys_get_temp_dir(),'cs-ig-');if($temp===false){imagedestroy($dest);throw new RuntimeException('فایل موقت تصویر ساخته نشد.');}
-    @chmod($temp,0600);$ok=imagejpeg($dest,$temp,90);imagedestroy($dest);
-    $size=$ok?filesize($temp):false;if(!$ok||!is_int($size)||$size<1000||$size>4194304){@unlink($temp);throw new RuntimeException('تصویر نهایی اینستاگرام باید JPEG معتبر و حداکثر ۴ مگابایت باشد.');}
+    $tempHandle=@fopen($temp,'r+b');
+    if(!$tempHandle){imagedestroy($dest);throw new RuntimeException('فایل موقت تصویر قابل ایمن‌سازی نیست.');}
+    try{
+        $created=@fstat($tempHandle);$createdPath=@lstat($temp);
+        if(!is_array($created)||!is_array($createdPath)||(($created['mode']??0)&0170000)!==0100000||($created['dev']??null)!==($createdPath['dev']??null)||($created['ino']??null)!==($createdPath['ino']??null)||!@chmod($temp,0600))throw new RuntimeException('هویت فایل موقت تصویر قابل تأیید نیست.');
+        clearstatcache(true,$temp);$secured=@fstat($tempHandle);$securedPath=@lstat($temp);
+        if(!is_array($secured)||!is_array($securedPath)||($secured['dev']??null)!==($created['dev']??null)||($secured['ino']??null)!==($created['ino']??null)||($securedPath['dev']??null)!==($created['dev']??null)||($securedPath['ino']??null)!==($created['ino']??null)||(($secured['mode']??0)&0777)!==0600||(($securedPath['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز فایل موقت تصویر قابل تأیید نیست.');
+        $beforeWrite=@lstat($temp);
+        if(!is_array($beforeWrite)||($beforeWrite['dev']??null)!==($created['dev']??null)||($beforeWrite['ino']??null)!==($created['ino']??null))throw new RuntimeException('فایل موقت تصویر پیش از ذخیره جایگزین شده است.');
+        $ok=imagejpeg($dest,$temp,90);imagedestroy($dest);$dest=null;
+    }catch(Throwable $error){
+        if(is_resource($tempHandle))fclose($tempHandle);
+        $current=@lstat($temp);if(is_array($current)&&is_array($created??null)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);
+        throw$error;
+    }
+    $after=@fstat($tempHandle);$afterPath=@lstat($temp);$size=is_array($after)?($after['size']??false):false;
+    $valid=$ok&&is_array($after)&&is_array($afterPath)&&($after['dev']??null)===($created['dev']??null)&&($after['ino']??null)===($created['ino']??null)&&($afterPath['dev']??null)===($created['dev']??null)&&($afterPath['ino']??null)===($created['ino']??null)&&(($after['mode']??0)&0777)===0600&&(($afterPath['mode']??0)&0777)===0600&&is_int($size)&&$size>=1000&&$size<=4194304;
+    fclose($tempHandle);
+    if(!$valid){$current=@lstat($temp);if(is_array($current)&&($current['dev']??null)===($created['dev']??null)&&($current['ino']??null)===($created['ino']??null))@unlink($temp);throw new RuntimeException('تصویر نهایی اینستاگرام معتبر یا امن نیست.');}
     return$temp;
 }
 function content_studio_social_find_instagram_url($value):string {
