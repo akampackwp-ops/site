@@ -251,6 +251,13 @@ try{
     $throws(static fn()=>content_studio_queue_retry($mismatchRetryFile),'social retry rejects a queue whose draft identity differs from its source article');
     $mismatchQueue=content_studio_json_read(content_studio_storage_root().'/queue/'.$mismatchRetryFile);
     $assert(($mismatchQueue['status']??'')==='failed'&&!isset($mismatchQueue['retry_count']),'draft identity mismatch is rejected without mutating the social queue');
+    $missingTypeArticle=['order_id'=>'20261218-121212-abcdef12','title'=>'مقاله بدون نوع محتوا','feedback'=>['archived'=>false],'state'=>['cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64)]]];
+    content_studio_json_write(content_studio_article_path($retryArticleFile),$missingTypeArticle);
+    $missingTypeFile='20261218-121212-abcdef12-015-social.json';
+    content_studio_json_write(content_studio_storage_root().'/queue/'.$missingTypeFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$retryArticleFile,'cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64),'content_type'=>'article'],'schedule_policy'=>'daily_content','status'=>'failed','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
+    $throws(static fn()=>content_studio_queue_retry($missingTypeFile),'social retry requires an explicit article content type in the source draft');
+    $missingTypeQueue=content_studio_json_read(content_studio_storage_root().'/queue/'.$missingTypeFile);
+    $assert(($missingTypeQueue['status']??'')==='failed'&&!isset($missingTypeQueue['retry_count']),'missing source content type is rejected without mutating the social queue');
     content_studio_json_write(content_studio_article_path($retryArticleFile),['order_id'=>'20261218-121212-abcdef12','title'=>'مقاله صف اجتماعی','feedback'=>['archived'=>false]]);
     $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
     $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
