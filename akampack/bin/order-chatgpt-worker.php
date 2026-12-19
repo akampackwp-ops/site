@@ -41,7 +41,31 @@ function cms_order_chatgpt_worker_run(): string
 
     try {
         $autoQueue = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50);
-        $localQueue = cms_order_chatgpt_publish_queued(50);
+        $localQueue = ['published' => [], 'failed' => []];
+        $queuedOrders = cms_order_chatgpt_local_orders();
+        $hasContentStudioQueue = false;
+        foreach ($queuedOrders as $queuedOrder) {
+            if (($queuedOrder['module'] ?? '') === 'content_studio' && ($queuedOrder['status'] ?? '') === 'queued') {
+                $hasContentStudioQueue = true;
+                break;
+            }
+        }
+        $contentStudioReady = true;
+        if ($hasContentStudioQueue) {
+            $moduleState = cms_module_state_read();
+            if (($moduleState['content_studio']['status'] ?? '') !== 'active') {
+                $contentStudioReady = false;
+            } else {
+                try {
+                    require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
+                    content_studio_publish_shared_indexes(cms_auth_db());
+                } catch (Throwable $indexError) {
+                    $contentStudioReady = false;
+                    error_log('Content Studio shared indexes could not be published; article orders remain queued: ' . get_class($indexError));
+                }
+            }
+        }
+        if ($contentStudioReady) $localQueue = cms_order_chatgpt_publish_queued(50);
         $orders = cms_order_chatgpt_local_orders();
         $modules = [];
         foreach ($orders as $order) {
