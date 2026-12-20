@@ -184,8 +184,18 @@ function cms_media_storage_directories(): array
         } finally {
             fclose($handle);
         }
-    } elseif (file_get_contents($protection) !== $rules) {
-        throw new RuntimeException('قوانین حفاظت پوشه رسانه با نسخه مورد انتظار مطابقت ندارند.');
+    } else {
+        $existingRules = @file_get_contents($protection);
+        if (!is_string($existingRules)) {
+            throw new RuntimeException('خواندن قوانین حفاظت پوشه رسانه ممکن نیست.');
+        }
+        // Windows editors commonly save CRLF while the expected rules use LF.
+        // Normalize line endings and an optional UTF-8 BOM before strict comparison.
+        $existingRules = preg_replace('/^\\xEF\\xBB\\xBF/', '', $existingRules);
+        $existingRules = str_replace([\"\\r\\n\", \"\\r\"], \"\\n\", $existingRules);
+        if ($existingRules !== $rules) {
+            throw new RuntimeException('قوانین حفاظت پوشه رسانه با نسخه مورد انتظار مطابقت ندارند.');
+        }
     }
     return ['root' => $privateMedia, 'files' => $files, 'temporary' => $temporary, 'import' => $import, 'public_files' => $publicReal];
 }
