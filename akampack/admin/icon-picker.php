@@ -36,13 +36,13 @@ if (!is_dir($directory) || !is_readable($directory)) {
     $themeRoot = null;
 }
 
-$expectedRoot = $themeRoot ?? $assetRoot;
-$realRoot = realpath($expectedRoot);
+$trustedRoot = realpath(dirname(__DIR__, 2));
 $realDirectory = realpath($directory);
-if (is_link($expectedRoot) || is_link($directory)
-    || $realRoot === false || $realDirectory === false
-    || $realDirectory !== $realRoot . str_replace('/', DIRECTORY_SEPARATOR, $iconRelativePath)
-    || !is_dir($realDirectory) || !is_readable($realDirectory)) {
+$trustedPrefix = $trustedRoot === false ? '' : rtrim($trustedRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+$directoryIsTrusted = $trustedPrefix !== ''
+    && $realDirectory !== false
+    && str_starts_with($realDirectory . DIRECTORY_SEPARATOR, $trustedPrefix);
+if (!$directoryIsTrusted || !is_dir($realDirectory) || !is_readable($realDirectory)) {
     http_response_code(503);
     header('Content-Type: application/json; charset=utf-8');
     $error = json_encode(['error' => 'کتابخانه آیکون‌ها در دسترس نیست.'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
