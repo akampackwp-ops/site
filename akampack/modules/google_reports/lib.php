@@ -467,6 +467,8 @@ function google_reports_schedule(): array {
     return $schedule;
 }
 function google_reports_schedule_validate_candidate(array $schedule): array {
+    $allowed=['schema','enabled','interval_days','report_days','start_date','last_run_at','next_run_at','updated_at','last_request_id','last_error_class','last_failed_at'];
+    if(array_diff(array_keys($schedule),$allowed))throw new RuntimeException('فیلد ناشناخته در زمان‌بندی جدید وجود دارد.');
     if(($schedule['schema']??null)!==1||!is_bool($schedule['enabled']??null))throw new RuntimeException('ساختار زمان‌بندی جدید معتبر نیست.');
     foreach(['interval_days'=>[1,90],'report_days'=>[1,90]] as $field=>$bounds){
         $value=$schedule[$field]??null;
@@ -480,9 +482,11 @@ function google_reports_schedule_validate_candidate(array $schedule): array {
     foreach(['last_run_at','next_run_at'] as $field){
         if(!is_string($schedule[$field]??null)||!google_reports_schedule_timestamp_is_valid($schedule[$field]))throw new RuntimeException('زمان اجرای زمان‌بندی جدید معتبر نیست.');
     }
-    foreach(['updated_at','last_request_id','last_error_class','last_failed_at'] as $field){
-        if(array_key_exists($field,$schedule)&&(!is_string($schedule[$field])||strlen($schedule[$field])>512))throw new RuntimeException('اطلاعات تکمیلی زمان‌بندی جدید معتبر نیست.');
+    foreach(['updated_at','last_failed_at'] as $field){
+        if(array_key_exists($field,$schedule)&&(!is_string($schedule[$field])||!google_reports_schedule_timestamp_is_valid($schedule[$field])||$schedule[$field]===''))throw new RuntimeException('زمان تکمیلی زمان‌بندی جدید معتبر نیست.');
     }
+    if(array_key_exists('last_request_id',$schedule)&&(!is_string($schedule['last_request_id'])||($schedule['last_request_id']!==''&&preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$schedule['last_request_id'])!==1)))throw new RuntimeException('شناسه آخرین درخواست زمان‌بندی معتبر نیست.');
+    if(array_key_exists('last_error_class',$schedule)&&(!is_string($schedule['last_error_class'])||strlen($schedule['last_error_class'])>512||preg_match('/\\A[A-Za-z_][A-Za-z0-9_\\\\]{0,511}\\z/D',$schedule['last_error_class'])!==1))throw new RuntimeException('نوع خطای زمان‌بندی معتبر نیست.');
     return $schedule;
 }
 function google_reports_schedule_update(callable $mutator): array {
