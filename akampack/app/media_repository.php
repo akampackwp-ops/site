@@ -864,15 +864,28 @@ function cms_media_repository_lock_references(PDO $pdo, array $item): array
     if (!cms_media_public_id_is_valid($publicId) || $storedName === '') {
         throw new RuntimeException('Media identity could not be verified before deletion.');
     }
-    $needles = ['/media.php?id=' . rawurlencode($publicId)];
-    if (preg_match('/\A[A-Za-z0-9_\p{L}\p{N}][A-Za-z0-9._ \p{L}\p{N}-]{0,254}\.(?:jpg|jpeg|png|webp|mp4|webm)\z/uD', $storedName) === 1
-        && !str_contains($storedName, '..')) {
-        $needles[] = '/media/' . rawurlencode($storedName);
-    }
-    $containsReference = static function (mixed $value) use (&$containsReference, $publicId, $needles): bool {
+    $publicPath = preg_match('/\A[A-Za-z0-9_\p{L}\p{N}][A-Za-z0-9._ \p{L}\p{N}-]{0,254}\.(?:jpg|jpeg|png|webp|mp4|webm)\z/uD', $storedName) === 1
+        && !str_contains($storedName, '..') ? '/media/' . $storedName : null;
+    $containsReference = static function (mixed $value) use (&$containsReference, $publicId, $publicPath): bool {
         if (is_string($value)) {
-            foreach ($needles as $needle) {
-                if (str_contains($value, $needle)) return true;
+            // Content can contain HTML entities, percent-encoded filenames, and
+            // media.php URLs with additional query parameters. Normalize those
+            // representations before deciding that a file is unreferenced.
+            $normalized = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            for ($pass = 0; $pass < 3; $pass++) {
+                $decoded = rawurldecode($normalized);
+                if ($decoded === $normalized) break;
+                $normalized = $decoded;
+            }
+            if ($publicPath !== null && str_contains($normalized, $publicPath)) return true;
+            if (preg_match_all('~/(?:[^/?#\s"\x27<>]+/)*media\.php\?([^#\s"\x27<>)]*)~', $normalized, $matches)) {
+                foreach ($matches[1] as $queryString) {
+                    $parameters = [];
+                    parse_str($queryString, $parameters);
+                    if (is_string($parameters['id'] ?? null) && hash_equals($publicId, $parameters['id'])) {
+                        return true;
+                    }
+                }
             }
             return false;
         }
