@@ -735,7 +735,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] تست ساختاری تعاملات صفحه‌ساز: ۱۰۲ assertion فایل `builder_interaction_test.mjs` با محتوای تازه شاخه main در V8 ایزوله اجرا شد و همگی PASS شدند؛ parse نحوی `builder.js` نیز PASS شد. این اجرا جایگزین Node CI، تست مرورگر و PHP/XAMPP نیست.
 - [ ] CI JavaScript هنوز failure گزارش می‌کند (آخرین run: `50641172117`، job: `156261626173`)؛ فهرست jobها step قابل مشاهده‌ای ندارد و GitHub log endpoint پاسخ 404 می‌دهد. بنابراین runner اجرا نشده یا گزارش مرحله‌ها در دسترس نیست و علت شکست کد اثبات نشده است.
 - [ ] آزمون دستی XAMPP و مرورگر: انتخاب سکشن‌های متعدد، تغییر تصویر/ویدئو پس‌زمینه، پخش MP4/WebM، save/reopen، موبایل و خطاهای عمدی باید روی نصب واقعی تأیید شوند.
-- [ ] CI PHP و browser E2E: آخرین PHP run `50641464417` نیز بدون runner/step اجرا نشده است. در محیط ابزار PHP 8.4 موجود است اما PDO SQLite نصب نیست؛ فقط syntax بلوک جدید media-reference guard با `php -l` بررسی شد. اجرای کامل PHP test suite، PHP 8.5 CI و Playwright/XAMPP هنوز لازم است.
+- [ ] CI PHP و browser E2E: آخرین PHP run `50641663105` نیز بدون runner/step اجرا نشده است. در محیط ابزار PHP 8.4 موجود است اما PDO SQLite نصب نیست؛ فقط syntax بلوک جدید media-reference guard با `php -l` بررسی شد. اجرای کامل PHP test suite، PHP 8.5 CI و Playwright/XAMPP هنوز لازم است.
 
 ### فهرست ۸۰ مرحله‌ای
 
