@@ -31,7 +31,7 @@ function cms_order_chatgpt_storage_bootstrap(): void
         throw new RuntimeException('مسیر فضای خصوصی سفارش‌ها معتبر نیست.');
     }
     $root = cms_order_chatgpt_private_root();
-    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs', $root . '/outbox', $root . '/events', $root . '/events/content'] as $directory) {
+    foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs', $root . '/outbox', $root . '/events', $root . '/events/content', $root . '/locks'] as $directory) {
         if (is_link($directory)) {
             throw new RuntimeException('مسیر ذخیره سفارش‌ها امن نیست.');
         }
@@ -51,6 +51,68 @@ function cms_order_chatgpt_storage_bootstrap(): void
     $documentRoot = $documentRootRaw !== '' ? realpath($documentRootRaw) : false;
     if ($documentRoot !== false && ($rootReal === $documentRoot || str_starts_with($rootReal, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR))) {
         throw new RuntimeException('اطلاعات سفارش باید خارج از DocumentRoot ذخیره شوند.');
+    }
+}
+
+/**
+ * Open a private per-order lock. The caller must hold it across the complete
+ * local/remote submission and reconciliation sequence.
+ */
+function cms_order_chatgpt_open_submit_lock(string $path)
+{
+    $directory = dirname($path);
+    if (is_link($directory) || !is_dir($directory) || is_link($path)) {
+        throw new RuntimeException('مسیر قفل سفارش معتبر نیست.');
+    }
+    clearstatcache(true, $path);
+    $before = @lstat($path);
+    if ($before === false) {
+        $handle = @fopen($path, 'x+b');
+        if (!is_resource($handle)) {
+            clearstatcache(true, $path);
+            $before = @lstat($path);
+            if (!is_array($before) || (($before['mode'] & 0170000) !== 0100000) || is_link($path)) {
+                throw new RuntimeException('ساخت قفل سفارش ممکن نشد.');
+            }
+            $handle = @fopen($path, 'r+b');
+        }
+    } else {
+        if (($before['mode'] & 0170000) !== 0100000) {
+            throw new RuntimeException('فایل قفل سفارش باید فایل عادی باشد.');
+        }
+        $handle = @fopen($path, 'r+b');
+    }
+    if (!is_resource($handle)) {
+        throw new RuntimeException('بازکردن قفل سفارش ممکن نشد.');
+    }
+    try {
+        $opened = @fstat($handle);
+        $after = @lstat($path);
+        if (!is_array($opened) || !is_array($after)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (($after['mode'] & 0170000) !== 0100000)
+            || (int) $opened['dev'] !== (int) $after['dev']
+            || (int) $opened['ino'] !== (int) $after['ino']
+            || is_link($path)) {
+            throw new RuntimeException('هویت فایل قفل سفارش معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') {
+            if (!@chmod($path, 0600)) {
+                throw new RuntimeException('مجوز قفل سفارش تنظیم نشد.');
+            }
+            $verified = @fstat($handle);
+            $entry = @lstat($path);
+            if (!is_array($verified) || !is_array($entry)
+                || (($verified['mode'] & 0777) !== 0600)
+                || (int) $verified['dev'] !== (int) $entry['dev']
+                || (int) $verified['ino'] !== (int) $entry['ino']) {
+                throw new RuntimeException('مجوز یا هویت قفل سفارش تأیید نشد.');
+            }
+        }
+        return $handle;
+    } catch (Throwable $exception) {
+        fclose($handle);
+        throw $exception;
     }
 }
 
@@ -205,6 +267,27 @@ function cms_order_chatgpt_github_read(string $path): array
 }
 
 function cms_order_chatgpt_submit(string $module, string $orderId, array $package, array $task = []): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
+    }
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock';
+    $lock = cms_order_chatgpt_open_submit_lock($lockPath);
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('این سفارش هم‌اکنون در حال ارسال یا بازیابی است؛ کمی بعد دوباره تلاش کنید.');
+        }
+        return cms_order_chatgpt_submit_unlocked($module, $orderId, $package, $task);
+    } finally {
+        if (is_resource($lock)) {
+            @flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+}
+
+function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, array $package, array $task = []): array
 {
     cms_order_chatgpt_storage_bootstrap();
     if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
