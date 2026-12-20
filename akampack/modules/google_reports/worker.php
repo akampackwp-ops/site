@@ -65,7 +65,7 @@ function google_reports_worker_process(): string {
                     $failed=strtotime((string)($pending['failed_at']??''));
                     if($failed===false||$failed>time()-3600)return 'waiting for retry window';
                     $retry=google_reports_retry_analysis_package((string)$pending['request_id']);
-                    google_reports_worker_finalize_schedule($schedule,$retry['request_id'],gmdate(DATE_ATOM));
+                    google_reports_worker_finalize_schedule($retry['request_id'],gmdate(DATE_ATOM));
                     return 'retried '.$retry['request_id'];
                 }
             }
