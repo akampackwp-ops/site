@@ -43,6 +43,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         error_log('SEO settings update failed: ' . get_class($exception));
         $error = 'ذخیره تنظیمات سئو انجام نشد.';
     }
+    } elseif ($action === 'start_review') {
+        try {
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+                throw new RuntimeException('SEO review permission was revoked.');
+            }
+            $pdo->commit();
+            $scope = is_string($_POST['scope'] ?? null) ? $_POST['scope'] : 'all';
+            $queued = cms_seo_review_enqueue((int) $actor['id'], $scope);
+            cms_security_audit_log('seo_site_review_queued', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $notice = 'درخواست بازنگری سئو در صف پردازش قرار گرفت. شناسه اجرا: ' . $queued['run_id'];
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('SEO review enqueue failed: ' . get_class($exception));
+            $error = 'ثبت درخواست بازنگری سئو انجام نشد.';
+        }
     }
 }
 try {
@@ -59,6 +75,12 @@ $items = $pdo->query(
      ORDER BY CASE WHEN status = 'published' THEN 0 ELSE 1 END, updated_at DESC, id DESC
      LIMIT 100"
 )->fetchAll(PDO::FETCH_ASSOC);
+try {
+    $reviewDashboard = cms_seo_review_dashboard();
+} catch (Throwable $reviewError) {
+    error_log('SEO review dashboard could not be loaded: ' . get_class($reviewError));
+    $reviewDashboard = ['published_count' => 0, 'until_next_batch' => 10, 'jobs' => []];
+}
 
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -159,7 +181,40 @@ $items = $pdo->query(
 
 <section class="seo-panel">
 <h2>بازنگری سئوی سایت</h2>
-<p class="seo-hint">بازنگری سراسری باید از طریق صف سفارش‌های سئو و پردازش پس‌زمینه انجام شود تا بار سنگین بررسی محتوا روی صفحه مدیریت اجرا نشود. در نسخه فعلی، این بخش هنوز در حال تکمیل است.</p>
+<p class="seo-hint">با هر ۱۰ انتشار جدید و موفق، بازنگری خودکار ۱۰ محتوای منتشرشده اخیر در صف قرار می‌گیرد. فهرست کامل مقالات و برگه‌های منتشرشده نیز برای یافتن مقصدهای لینک داخلی در اختیار تحلیل قرار می‌گیرد.</p>
+<div class="seo-audit-stats">
+<div><strong><?= number_format((int) $reviewDashboard['published_count']) ?></strong><span>انتشارهای یکتای شمارش‌شده</span></div>
+<div><strong><?= number_format((int) $reviewDashboard['until_next_batch']) ?></strong><span>انتشار تا بازنگری بعدی</span></div>
+</div>
+<form method="post" class="seo-settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="start_review">
+<label class="wide">دامنه بازنگری
+<select name="scope">
+<option value="all">تمام مقالات و برگه‌های منتشرشده</option>
+<option value="recent_20">۲۰ محتوای منتشرشده اخیر</option>
+<option value="recent_10">۱۰ محتوای منتشرشده اخیر</option>
+</select>
+</label>
+<button type="submit">ثبت درخواست بازنگری سئو</button>
+</form>
+<p class="seo-hint">درخواست فقط در صف ثبت می‌شود؛ Worker آن را به بسته‌های قابل مدیریت تبدیل کرده و سفارش‌ها را برای ChatGPT ارسال می‌کند.</p>
+<?php if (!empty($reviewDashboard['jobs'])): ?>
+<h3>آخرین اجراها</h3>
+<div class="seo-table-wrap"><table class="seo-table">
+<thead><tr><th>شناسه اجرا</th><th>نوع</th><th>دامنه</th><th>وضعیت</th><th>زمان ثبت</th><th>سفارش‌ها</th></tr></thead><tbody>
+<?php foreach ($reviewDashboard['jobs'] as $job): ?>
+<tr>
+<td dir="ltr"><?= cms_escape((string) ($job['run_id'] ?? '')) ?></td>
+<td><?= ($job['type'] ?? '') === 'automatic_batch' ? 'خودکار' : 'دستی' ?></td>
+<td><?= ($job['scope'] ?? '') === 'all' ? 'کل سایت' : (($job['scope'] ?? '') === 'recent_20' ? '۲۰ مورد اخیر' : '۱۰ مورد اخیر') ?></td>
+<td><?= cms_escape((string) ($job['status'] ?? 'نامشخص')) ?></td>
+<td dir="ltr"><?= cms_escape((string) ($job['created_at'] ?? '')) ?></td>
+<td><?= number_format(count($job['order_ids'] ?? [])) ?></td>
+</tr>
+<?php endforeach; ?>
+</tbody></table></div>
+<?php endif; ?>
 </section>
 
 <p class="seo-hint">نشانی <a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">robots.txt</a> و <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">sitemap.xml</a> از تنظیمات بالا و محتوای منتشرشده ساخته می‌شوند.</p>
