@@ -358,6 +358,18 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
         &&str_contains($completeSource,"!is_array(\$existingWebsite)&&(\$state['cms_draft']['status']??'draft')!=='draft'")
         &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review']")
         ,'article completion rechecks archived/deleted state and queue path safety before creating queues');
+     $batchStartOffset=strpos($libSource,'function content_studio_batch_start(');
+     $batchFinalizeOffset=strpos($libSource,'function content_studio_batch_finalize(');
+     $batchPublishOffset=strpos($libSource,'function content_studio_batch_publish_orders(');
+     $batchStartSource=$batchStartOffset!==false?substr($libSource,$batchStartOffset,7000):'';
+     $batchFinalizeSource=$batchFinalizeOffset!==false?substr($libSource,$batchFinalizeOffset,9000):'';
+     $batchPublishSource=$batchPublishOffset!==false?substr($libSource,$batchPublishOffset,5000):'';
+     $assert($batchStartOffset!==false&&str_contains($batchStartSource,"count(\$state['order_ids'])<5")&&str_contains($batchStartSource,"content_studio_create_order(1,'both','')")&&str_contains($batchStartSource,'content_studio_batch_publish_orders($state)'),'explicit batch start creates five independent one-article orders and publishes the batch to GitHub');
+     $assert($batchPublishOffset!==false&&str_contains($batchPublishSource,'cms_order_chatgpt_publish_queued(5,$keys)')&&str_contains($batchPublishSource,'local_outbox')&&str_contains($batchPublishSource,"'github_failed'"),'batch GitHub publishing is limited to the exact five order keys and detects queued local outbox records after a skipped or failed attempt');
+     $assert($batchFinalizeOffset!==false&&str_contains($batchFinalizeSource,"count(\$state['order_ids'])!==5")&&str_contains($batchFinalizeSource,"array_diff(\$state['order_ids'],array_keys(\$articleOrders))")&&str_contains($batchFinalizeSource,'content_studio_complete_article(cms_auth_db(),$actorId,$file)')&&str_contains($batchFinalizeSource,'content_studio_batch_generate_locked($latest)'),'batch finalization requires exactly one fully imaged article per order, completes all five idempotently, then creates and publishes the next five');
+     $assert($completeOffset!==false&&!str_contains($completeSource,'content_studio_ensure_open_slots()'),'individual article completion no longer creates replacement orders outside the explicit batch action');
+     $assert(is_string($adminSource)&&str_contains($adminSource,"$"."action==='start_batch'")&&str_contains($adminSource,"$"."action==='finalize_batch'")&&!str_contains($adminSource,'content_studio_ensure_open_slots()')&&!str_contains($adminSource,'name="action" value="complete_article"'),'admin page starts empty without generating orders on GET and exposes only explicit start/finalize batch actions');
+     $assert(str_contains($adminSource,'شروع ساخت ۵ مقاله')&&str_contains($adminSource,'ثبت نهایی پنج مقاله و ساخت پنج سفارش جدید')&&str_contains($adminSource,'تلاش مجدد ارسال سفارش‌ها به GitHub'),'admin UI presents the explicit five-order cycle and a retry path for GitHub outbox failures');
     $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
     $draftArticle=['order_id'=>'20261220-120011-abcdef11'];
     $assert(content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker matches its originating article and order');
