@@ -493,11 +493,25 @@ function content_studio_batch_start():array {
         return content_studio_batch_generate_locked($state);
     }finally{content_studio_batch_unlock($lock);}
 }
+function content_studio_batch_orders_published(array $state):bool {
+    if(count($state['order_ids']??[])!==5)return false;
+    $byId=[];
+    foreach(cms_order_chatgpt_local_orders('content_studio') as $local){
+        $id=$local['order_id']??null;
+        if(is_string($id))$byId[$id]=$local;
+    }
+    foreach($state['order_ids'] as $id){
+        $local=$byId[$id]??null;
+        if(!is_array($local)||!empty($local['local_outbox'])||!in_array(($local['status']??''),['pending','delivery_received','completed'],true))return false;
+    }
+    return true;
+}
 function content_studio_batch_finalize(int $actorId):array {
     $lock=content_studio_batch_lock();
     try{
         $state=content_studio_batch_state_read();
         if(!in_array($state['status']??'',['active','finalizing'],true)||count($state['order_ids']??[])!==5)throw new RuntimeException('چرخه فعال پنج‌تایی برای ثبت نهایی وجود ندارد.');
+        if(($state['github_failed']??[])!==[]||!content_studio_batch_orders_published($state))throw new RuntimeException('تا ثبت موفق هر پنج سفارش در GitHub، ثبت نهایی مجاز نیست؛ ابتدا ارسال سفارش‌های باقی‌مانده را تکمیل کنید.');
         $articles=array_values(array_filter(content_studio_articles(),static fn(array $a):bool=>in_array((string)($a['order_id']??''),$state['order_ids'],true)&&empty($a['feedback']['archived'])&&empty($a['feedback']['deleted'])));
         $articleOrders=[];
         foreach($articles as $article){
