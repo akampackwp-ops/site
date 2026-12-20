@@ -374,6 +374,126 @@ function content_studio_slot_settings():array {
  * Keep exactly five independent one-article production slots available.
  * Delivered articles continue occupying a slot until completion, archive or deletion.
  */
+function content_studio_batch_state_path():string{return content_studio_storage_root().'/production-batch.json';}
+function content_studio_batch_lock() {
+    $path=content_studio_storage_root().'/production-batch.lock';
+    if(is_link(dirname($path))||!is_dir(dirname($path))||is_link($path))throw new RuntimeException('مسیر قفل چرخه تولید معتبر نیست.');
+    $handle=@fopen($path,'c+b');
+    if(!is_resource($handle))throw new RuntimeException('قفل چرخه تولید ایجاد نشد.');
+    $opened=@fstat($handle);$entry=@lstat($path);
+    if(!is_array($opened)||!is_array($entry)||(($opened['mode']??0)&0170000)!==0100000||(($entry['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($entry['dev']??null)||($opened['ino']??null)!==($entry['ino']??null)){
+        fclose($handle);throw new RuntimeException('هویت قفل چرخه تولید قابل تأیید نیست.');
+    }
+    if(!flock($handle,LOCK_EX|LOCK_NB)){fclose($handle);throw new RuntimeException('چرخه تولید دیگری در حال اجراست؛ چند لحظه بعد دوباره تلاش کنید.');}
+    return $handle;
+}
+function content_studio_batch_unlock($handle):void {
+    if(is_resource($handle)){@flock($handle,LOCK_UN);fclose($handle);}
+}
+function content_studio_batch_state_read():array {
+    $path=content_studio_batch_state_path();
+    if(!file_exists($path))return ['schema_version'=>1,'status'=>'idle','batch_id'=>'','order_ids'=>[],'created_at'=>'','updated_at'=>'','completed_batches'=>[]];
+    if(is_link($path)||!is_file($path))throw new RuntimeException('فایل وضعیت چرخه تولید معتبر نیست.');
+    $state=content_studio_json_read($path);
+    if(($state['schema_version']??null)!==1||!in_array($state['status']??null,['idle','creating','publishing','active','finalizing'],true)||!is_array($state['order_ids']??null)||!array_is_list($state['order_ids'])||count($state['order_ids'])>5)throw new RuntimeException('ساختار وضعیت چرخه تولید معتبر نیست.');
+    $seen=[];
+    foreach($state['order_ids'] as $id){
+        if(!is_string($id)||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1||isset($seen[$id]))throw new RuntimeException('شناسه سفارش در چرخه تولید معتبر یا یکتا نیست.');
+        $seen[$id]=true;
+    }
+    if(!is_array($state['completed_batches']??[] )||!array_is_list($state['completed_batches']??[]))throw new RuntimeException('تاریخچه چرخه تولید معتبر نیست.');
+    return $state;
+}
+function content_studio_batch_state_write(array $state):void {
+    $state['schema_version']=1;$state['updated_at']=gmdate(DATE_ATOM);
+    content_studio_json_write(content_studio_batch_state_path(),$state);
+}
+function content_studio_batch_publish_orders(array $state):array {
+    if(count($state['order_ids']??[])!==5)throw new RuntimeException('برای ارسال به GitHub باید دقیقاً پنج سفارش مستقل ساخته شده باشد.');
+    if(!function_exists('cms_order_chatgpt_publish_queued'))throw new RuntimeException('سرویس ارسال سفارش به GitHub در دسترس نیست.');
+    $keys=array_map(static fn(string $id):string=>'content_studio/'.$id,$state['order_ids']);
+    $result=cms_order_chatgpt_publish_queued(5,$keys);
+    $state['github_published']=array_values(array_unique(array_merge(is_array($state['github_published']??null)?$state['github_published']:[],is_array($result['published']??null)?$result['published']:[])));
+    $state['github_failed']=array_values(array_unique(is_array($result['failed']??null)?$result['failed']:[]));
+    $state['github_last_attempt_at']=gmdate(DATE_ATOM);
+    content_studio_batch_state_write($state);
+    return $result;
+}
+function content_studio_batch_generate_locked(array $state):array {
+    $state['status']='creating';
+    $state['batch_id']=$state['batch_id']?:bin2hex(random_bytes(8));
+    $state['created_at']=$state['created_at']?:gmdate(DATE_ATOM);
+    $state['order_ids']=is_array($state['order_ids']??null)?array_values($state['order_ids']):[];
+    content_studio_batch_state_write($state);
+    while(count($state['order_ids'])<5){
+        $order=content_studio_create_order(1,'both','');
+        $state['order_ids'][]=$order['order_id'];
+        content_studio_batch_state_write($state);
+    }
+    $state['status']='publishing';
+    content_studio_batch_state_write($state);
+    $result=content_studio_batch_publish_orders($state);
+    $state=content_studio_batch_state_read();
+    $state['status']='active';
+    $state['github_published']=array_values(array_unique(array_merge(is_array($state['github_published']??null)?$state['github_published']:[],is_array($result['published']??null)?$result['published']:[])));
+    $state['github_failed']=array_values(array_unique(is_array($result['failed']??null)?$result['failed']:[]));
+    content_studio_batch_state_write($state);
+    return ['state'=>$state,'github'=>$result];
+}
+function content_studio_batch_start():array {
+    $lock=content_studio_batch_lock();
+    try{
+        $state=content_studio_batch_state_read();
+        if(($state['status']??'idle')==='active'){
+            if(($state['github_failed']??[])!==[])return ['state'=>$state,'github'=>content_studio_batch_publish_orders($state),'already_started'=>true];
+            return ['state'=>$state,'github'=>['published'=>[],'failed'=>[]],'already_started'=>true];
+        }
+        if(!in_array($state['status'],['idle','creating','publishing'],true))throw new RuntimeException('چرخه فعلی هنوز نهایی نشده است.');
+        if(($state['status']??'idle')==='idle'){
+            $legacyArticles=array_values(array_filter(content_studio_articles(),static fn(array $a):bool=>empty($a['state']['completed_at'])&&empty($a['feedback']['archived'])&&empty($a['feedback']['deleted'])));
+            $legacyOrders=array_values(array_filter(cms_order_chatgpt_local_orders('content_studio'),static fn(array $o):bool=>!in_array(($o['status']??''),['cancelled','rejected','completed','superseded'],true)));
+            if($legacyArticles!==[]||$legacyOrders!==[]){
+                $ids=[];
+                foreach($legacyArticles as $article){$id=$article['order_id']??null;if(is_string($id)&&preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)===1)$ids[$id]=true;}
+                foreach($legacyOrders as $order){$id=$order['order_id']??null;if(is_string($id)&&preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)===1)$ids[$id]=true;}
+                if(count($ids)!==5)throw new RuntimeException('سفارش‌های قدیمی استودیو محتوا شناسایی شدند؛ برای جلوگیری از حذف یا سفارش تکراری، ابتدا باید چرخه قدیمی تعیین تکلیف شود.');
+                $state['order_ids']=array_keys($ids);$state['batch_id']=bin2hex(random_bytes(8));$state['created_at']=gmdate(DATE_ATOM);$state['status']='active';
+                content_studio_batch_state_write($state);
+                return ['state'=>$state,'github'=>['published'=>[],'failed'=>[]],'adopted_legacy'=>true];
+            }
+            $state['order_ids']=[];$state['batch_id']=bin2hex(random_bytes(8));$state['created_at']=gmdate(DATE_ATOM);
+        }
+        return content_studio_batch_generate_locked($state);
+    }finally{content_studio_batch_unlock($lock);}
+}
+function content_studio_batch_finalize():array {
+    $lock=content_studio_batch_lock();
+    try{
+        $state=content_studio_batch_state_read();
+        if(!in_array($state['status']??'',['active','finalizing'],true)||count($state['order_ids']??[])!==5)throw new RuntimeException('چرخه فعال پنج‌تایی برای ثبت نهایی وجود ندارد.');
+        $articles=array_values(array_filter(content_studio_articles(),static fn(array $a):bool=>in_array((string)($a['order_id']??''),$state['order_ids'],true)&&empty($a['feedback']['archived'])&&empty($a['feedback']['deleted'])));
+        if(count($articles)!==5)throw new RuntimeException('تا تحویل هر پنج مقاله از ChatGPT، ثبت نهایی امکان‌پذیر نیست؛ دریافت‌شده: '.count($articles).' از ۵.');
+        foreach($articles as $article){
+            $file=$article['_file']??null;
+            if(!is_string($file)||!is_array($article['state']['website_image']??null)||!is_array($article['state']['social_image']??null))throw new RuntimeException('برای هر پنج مقاله باید تصویر وب‌سایت و تصویر سوشال بارگذاری شده باشد.');
+        }
+        $state['status']='finalizing';content_studio_batch_state_write($state);
+        $completed=[];
+        foreach($articles as $article){
+            $file=(string)$article['_file'];
+            $result=content_studio_complete_article(cms_auth_db(),(int)($GLOBALS['content_studio_actor_id']??0),$file);
+            $completed[]=$result;
+        }
+        $latest=content_studio_batch_state_read();
+        $history=is_array($latest['completed_batches']??null)?$latest['completed_batches']:[];
+        $history[]=['batch_id'=>$latest['batch_id'],'order_ids'=>$latest['order_ids'],'completed_at'=>gmdate(DATE_ATOM)];
+        $latest=['schema_version'=>1,'status'=>'creating','batch_id'=>bin2hex(random_bytes(8)),'order_ids'=>[],'created_at'=>gmdate(DATE_ATOM),'completed_batches'=>array_slice($history,-50)];
+        content_studio_batch_state_write($latest);
+        $generated=content_studio_batch_generate_locked($latest);
+        return ['completed'=>$completed,'replacement_orders'=>$generated['state']['order_ids'],'github'=>$generated['github'],'state'=>$generated['state']];
+    }finally{content_studio_batch_unlock($lock);}
+}
+
 function content_studio_deleted_at_is_valid(mixed $value):bool {
     if(!is_string($value)||strlen($value)!==25)return false;
     $date=DateTimeImmutable::createFromFormat('!'.DATE_ATOM,$value);
@@ -932,8 +1052,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         $article['state']['completion_schedule_at']=$schedule;
         content_studio_json_write($path,$article);
     }finally{content_studio_queue_control_unlock($lock);}
-    $slots=content_studio_ensure_open_slots();
-    return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>$slots['created']??[]];
+    return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>[]];
 }
 function content_studio_queue_items():array {
     $items=[];$paths=glob(content_studio_storage_root().'/queue/*.json');
