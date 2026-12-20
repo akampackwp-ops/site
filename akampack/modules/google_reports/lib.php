@@ -305,6 +305,18 @@ function google_reports_config(): array {
     $c['oauth_client_secret'] = google_reports_decrypt(is_array($c['oauth_client_secret'] ?? null) ? $c['oauth_client_secret'] : []);
     return $c;
 }
+function google_reports_config_update(callable $mutator): array {
+    $lock=google_reports_open_private_lock(google_reports_root().'/config.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل تنظیمات Google Reports در دسترس نیست.');}
+    try{
+        $current=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
+        $updated=$mutator($current);
+        if(!is_array($updated))throw new RuntimeException('نتیجه به‌روزرسانی تنظیمات معتبر نیست.');
+        unset($updated['github_token'],$updated['repository'],$updated['branch']);
+        google_reports_json_write(google_reports_config_path(),$updated);
+        return $updated;
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
 function google_reports_config_save_unlocked(array $input): array {
     google_reports_config(); // Import and remove any legacy module-owned GitHub credential.
     foreach (['oauth_client_id','redirect_uri','oauth_client_secret','site_url'] as $field) {
