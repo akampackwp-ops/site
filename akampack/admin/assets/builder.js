@@ -288,6 +288,7 @@ const linkPicker=(()=>{
 })();
 const chooseMediaForSection=i=>mediaPicker(item=>{
  if(!data.sections[i])return;
+ if(!item?.mime_type?.startsWith('image/')){status.textContent='برای جایگاه تصویر سکشن فقط فایل تصویری انتخاب کن.';return;}
  const image=validImage(item?.url);
  if(!image){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}
  data.sections[i].image_url=image;
