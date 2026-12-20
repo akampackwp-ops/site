@@ -62,6 +62,10 @@ try {
     $githubReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$githubWriteStart));
     $githubWriteSource=is_int($githubWriteStart)&&is_int($githubReadStart)?substr($orderSource,$githubWriteStart,$githubReadStart-$githubWriteStart):'';
     $assert(str_contains($githubWriteSource,"$"."existing !== []")&&str_contains($githubWriteSource,"preg_match('/\\\\A[a-f0-9]{40}\\\\z/iD', $"."existingSha)")&&str_contains($githubWriteSource,'از بازنویسی بدون کنترل نسخه جلوگیری شد.'),'central GitHub writes require a valid existing blob SHA before updating a file');
+    $githubReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
+    $githubReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$githubReadStart));
+    $githubReadSource=is_int($githubReadStart)&&is_int($githubReadEnd)?substr($orderSource,$githubReadStart,$githubReadEnd-$githubReadStart):'';
+    $assert(str_contains($githubReadSource,"$"."response['path']")&&str_contains($githubReadSource,"$"."response['type']")&&str_contains($githubReadSource,"$"."response['sha']")&&str_contains($githubReadSource,"$"."response['encoding']")&&str_contains($githubReadSource,"$"."response['content']")&&str_contains($githubReadSource,'base64_decode($encoded, true)'),'central GitHub reads validate exact path, regular-file type, blob SHA, encoding and strict base64 before decoding');
     $retryStart=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(');
     $retryEnd=strpos($orderSource,'function cms_order_chatgpt_local_orders(',max(0,(int)$retryStart));
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($orderSource,$retryStart,$retryEnd-$retryStart):'';
