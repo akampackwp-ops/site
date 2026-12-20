@@ -712,6 +712,24 @@ function content_studio_feedback_index_publish(array $index):void {
     }
     content_studio_feedback_index_sync_state_clear();
 }
+function content_studio_feedback_index_recover_pending():bool {
+    $lock=content_studio_feedback_index_lock();
+    try{
+        $markerPath=content_studio_feedback_index_sync_state_path();$stat=@lstat($markerPath);
+        if($stat===false)return false;
+        if(is_link($markerPath)||(($stat['mode']??0)&0170000)!==0100000)throw new RuntimeException('نشانگر همگام‌سازی بازخورد معتبر نیست.');
+        $marker=content_studio_json_read($markerPath);
+        if(($marker['schema']??null)!==1||($marker['status']??null)!=='pending'||!is_string($marker['items_hash']??null)||preg_match('/\\A[a-f0-9]{64}\\z/D',$marker['items_hash'])!==1||!content_studio_deleted_at_is_valid($marker['updated_at']??null))throw new RuntimeException('ساختار نشانگر همگام‌سازی بازخورد معتبر نیست.');
+        $index=content_studio_feedback_index_read();
+        $itemsJson=json_encode($index['items'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+        $localHash=hash('sha256',$itemsJson);
+        if(!hash_equals($marker['items_hash'],$localHash)){
+            error_log('[Content Studio] Pending feedback sync marker differs from local index; publishing latest validated local index.');
+        }
+        content_studio_feedback_index_publish($index);
+        return true;
+    }finally{content_studio_feedback_index_unlock($lock);}
+}
 function content_studio_feedback_index_lock() {
     $dir=content_studio_storage_root();$path=$dir.'/feedback-index.lock';
     if(is_link($dir)||!is_dir($dir)||is_link($path))throw new RuntimeException('مسیر قفل بازخورد مقاله معتبر نیست.');
