@@ -220,6 +220,19 @@ function content_studio_social_find_instagram_url($value):string {
     foreach(['platform_post_url','instagram_url','instagram_permalink','permalink','post_url','post_permalink','published_url','share_url','url','link']as$key){$v=$value[$key]??null;if(is_string($v)&&filter_var($v,FILTER_VALIDATE_URL)&&strtolower((string)parse_url($v,PHP_URL_SCHEME))==='https'&&in_array(strtolower((string)parse_url($v,PHP_URL_HOST)),['instagram.com','www.instagram.com','m.instagram.com'],true)&&preg_match('~^/(p|reel|tv)/[^/?#]+/?$~',(string)parse_url($v,PHP_URL_PATH))===1)return$v;}
     foreach($value as$child){$found=content_studio_social_find_instagram_url($child);if($found!=='')return$found;}return'';
 }
+function content_studio_social_chirpie_post_result(array $response):array {
+    $data=$response['data']??null;
+    if(!is_array($data)||!is_string($data['id']??null)||trim($data['id'])===''||!is_string($data['status']??null)){
+        throw new ContentStudioDeliveryUncertainException('پاسخ Chirpie شناسه و وضعیت معتبر پست را ندارد؛ نتیجه انتشار باید دستی بررسی شود.');
+    }
+    $status=$data['status'];
+    if($status==='failed')throw new RuntimeException((string)($data['error_message']??'Chirpie انتشار پست را ناموفق اعلام کرد.'));
+    if(!in_array($status,['published','processing'],true)){
+        throw new ContentStudioDeliveryUncertainException('وضعیت بازگشتی Chirpie برای انتشار قابل تشخیص نیست؛ نتیجه باید دستی بررسی شود.');
+    }
+    return$data;
+}
+
 function content_studio_social_send_instagram(string $apiKey,string $accountId,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
     content_studio_social_validate_idempotency_key($idempotencyKey);
     $temp=content_studio_social_temp_instagram_image($imagePath);
@@ -233,7 +246,7 @@ function content_studio_social_send_instagram(string $apiKey,string $accountId,s
         if($mediaId==='')throw new RuntimeException('Chirpie شناسه رسانه را برنگرداند.');
         $mediaPayload=trim($altText)!==''?['media'=>[['id'=>$mediaId,'alt'=>function_exists('mb_substr')?mb_substr($altText,0,1000,'UTF-8'):substr($altText,0,1000)]]]:['media_ids'=>[$mediaId]];
         $posted=content_studio_social_api_json('https://chirpie.ai/api/v1/posts',['Authorization: Bearer '.$apiKey,'Accept: application/json'],['account_id'=>$accountId,'text'=>$caption]+$mediaPayload+['draft'=>false],$idempotencyKey!==''?'cs-post-'.$idempotencyKey:'');
-        $postData=$posted['data']['data']??$posted['data']??$posted;
+        $postData=content_studio_social_chirpie_post_result($posted);
         $url=content_studio_social_find_instagram_url(is_array($postData)?$postData:[]);
         if($url===''){$shortcode=is_array($postData)?(string)($postData['shortcode']??$postData['short_code']??''):'';if(preg_match('/\A[A-Za-z0-9_-]{5,30}\z/D',$shortcode))$url='https://www.instagram.com/p/'.rawurlencode($shortcode).'/';}
         return['ok'=>true,'message'=>'درخواست انتشار به Chirpie ارسال شد.','url'=>$url,'provider_id'=>(string)($postData['id']??''),'provider_status'=>(string)($postData['status']??'accepted')];
