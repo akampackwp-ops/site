@@ -13,6 +13,8 @@ $workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
 $publisherSource=(string)file_get_contents(dirname(__DIR__).'/publisher.php');
 $adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php');
 $librarySource=(string)file_get_contents(dirname(__DIR__).'/lib.php');
+$assert(str_contains($librarySource,"$"."storedDraft=$"."state['cms_draft']")&&str_contains($librarySource,"cms_content_repository_find($"."pdo,$"."storedPublicId)")&&str_contains($librarySource,"content_studio_draft_source_matches($"."storedRecord['source_document']['content']??[],$"."article,$"."file)"),'repeated CMS draft creation reuses only a stored draft whose identity, source hash and article source still match');
+
 $assert(str_contains($librarySource,'!is_string($contentType)||$contentType!==\'article\'')&&str_contains($librarySource,'!is_string($articleDraft[\'content_type\']??null)||$articleDraft[\'content_type\']!==\'article\''),'website retry requires explicit article content type in both queue and source article');
 
 $assert(str_contains($workerSource,'!is_int($actorId)')&&str_contains($workerSource,"!is_string($contentType)||$contentType!=='article'"),'scheduled website publishing requires an explicit article content type and integer actor id');
