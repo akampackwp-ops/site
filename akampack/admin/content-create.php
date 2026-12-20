@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-video-controls-1')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-media-complete-1')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css')) ?>">
 </head>
 <body>
@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">ساختار محتوا<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea></label>
 </details>
 </section>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-video-controls-1')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-media-complete-1')) ?>" defer></script>
 <div class="form-actions"><button class="secondary" type="submit" formaction="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" formtarget="_blank" formnovalidate>پیش‌نمایش تغییرات</button><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'pages.php' : 'articles.php')) ?>">انصراف</a></div>
 </form>
 </section>
