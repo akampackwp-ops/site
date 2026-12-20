@@ -287,6 +287,10 @@ $assert(is_string($workerSource)&&str_contains($workerSource,"if(!is_int(\$retry
     $cancelOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_cancel('):false;
     $cancelEnd=$cancelOffset!==false?strpos($libSource,'function content_studio_queue_retry(',$cancelOffset):false;
     $cancelSource=$cancelOffset!==false&&$cancelEnd!==false?substr($libSource,$cancelOffset,$cancelEnd-$cancelOffset):'';
+    $deleteOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_delete('):false;
+    $deleteEnd=$deleteOffset!==false?strpos($libSource,'function content_studio_queue_retry_datetime_is_valid(',$deleteOffset):false;
+    $deleteSource=$deleteOffset!==false&&$deleteEnd!==false?substr($libSource,$deleteOffset,$deleteEnd-$deleteOffset):'';
+    $assert($deleteOffset!==false&&str_contains($deleteSource,'$queueStat=@lstat($queuePath)')&&str_contains($deleteSource,'if($queueStat!==false)throw new InvalidArgumentException'),'article deletion rejects any existing website/social queue path, including directories and other non-regular filesystem entries');
     $assert($cancelOffset!==false&&str_contains($cancelSource,'$item[\'queue_type\']')&&str_contains($cancelSource,'str_ends_with($queueFile,$suffix)')&&str_contains($cancelSource,'is_link($articlePath)')&&str_contains($cancelSource,'file_exists($articlePath)&&!is_file($articlePath)')&&str_contains($cancelSource,'$rollbackError')&&str_contains($cancelSource,'ثبت لغو صف ناموفق بود')&&strpos($cancelSource,'content_studio_json_write($path,$item)')<strpos($cancelSource,'content_studio_json_write($articlePath,$article)')&&strpos($cancelSource,'content_studio_json_write($path,$originalItem)')<strpos($cancelSource,'content_studio_json_write($articlePath,$article)'),'queue cancellation validates queue type and rejects unsafe article paths before mutation');
     $feedbackOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_feedback_action('):false;
     $feedbackEnd=$feedbackOffset!==false?strpos($libSource,'function content_studio_article_delete(',$feedbackOffset):false;
