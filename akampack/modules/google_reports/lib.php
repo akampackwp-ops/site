@@ -772,7 +772,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
     $deliveryDirectory = cms_order_chatgpt_private_root() . '/deliveries/google_reports';
-    foreach (glob($deliveryDirectory . '/*.json') ?: [] as $deliveryPath) {
+    foreach (google_reports_json_files($deliveryDirectory) as $deliveryPath) {
         $name = basename($deliveryPath);
         if (!preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D', $name)) continue;
         try {
