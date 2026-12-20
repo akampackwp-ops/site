@@ -218,4 +218,10 @@ $assert(str_contains($publicImportSource, "hash_file('sha256', \$source)")
     && str_contains($publicImportSource, 'hash_equals($sourceHash, $finalHash)'), 'directory import refuses files replaced or modified during inspection');
 
 
+$assert(str_contains($repository, "\$hasNextSource = array_key_exists('next_source', \$content)")
+    && str_contains($repository, "str_starts_with(\$path, '$.next_source')")
+    && str_contains($repository, 'if (!$referencedByNextSource) continue;'), 'stale references from the previous source can be replaced while retained references remain mandatory');
+$assert(str_contains($repository, "\$idPaths[\$id][] = \$path . '.id'")
+    && str_contains($repository, 'مسیر داده:'), 'missing media validation reports the exact content field path');
+
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";
