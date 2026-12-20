@@ -975,9 +975,25 @@ function google_reports_migrate_legacy_orders(): array
 function google_reports_sync_deliveries_unlocked(): array {
     google_reports_migrate_legacy_orders();
     $synced = cms_order_chatgpt_sync_module('google_reports');
+    $filenameByOrderId=[];
+    try {
+        $orderEntries=cms_github_workspace_request('GET',cms_order_chatgpt_remote_directory('google_reports','orders'));
+        if(is_array($orderEntries)&&array_is_list($orderEntries)&&count($orderEntries)<=1000){
+            foreach($orderEntries as $entry){
+                $name=is_array($entry)?($entry['name']??null):null;
+                if(!is_string($name)||preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$name)!==1)continue;
+                $package=cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory('google_reports','orders').'/'.$name);
+                $orderId=$package['order_id']??null;
+                if(is_string($orderId)&&cms_order_chatgpt_id_valid($orderId))$filenameByOrderId[$orderId]=$name;
+            }
+        }
+    } catch(Throwable $mappingError) {
+        error_log('Google Reports readable order mapping could not be refreshed: '.get_class($mappingError));
+    }
     foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
         $centralId = (string) ($centralOrder['order_id'] ?? '');
-        $filename=(string)($centralOrder['remote_order_filename']??'');if($filename===''&&preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$centralId)===1)$filename=$centralId.'.json';if(!preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D',$filename))continue;
+        $filename=(string)($centralOrder['remote_order_filename']??$filenameByOrderId[$centralId]??'');if($filename===''&&preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$centralId)===1)$filename=$centralId.'.json';if(!preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D',$filename))continue;
+        if(($centralOrder['remote_order_filename']??null)!==$filename)cms_order_chatgpt_update_local_order('google_reports',$centralId,['remote_order_filename'=>$filename]);
         $requestPath = google_reports_root() . '/requests/' . $filename;
         if (!is_file($requestPath) && preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$centralId)===1) {
             $legacyRequestPath=google_reports_root().'/requests/'.$centralId.'.json';
