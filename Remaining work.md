@@ -4,6 +4,8 @@
 
 - [ ] پس از انتقال بانک مستندات به `akampack/docs-brand/` و افزودن مرجع خودکار برند به قرارداد مرکزی سفارش‌ها، تست‌های PHP ماژول‌های Content Studio و Google Reports و اعتبارسنجی عملی سفارش‌های SEO و Multilingual در XAMPP اجرا شوند؛ تست واقعی ارسال/دریافت سفارش و دسترسی ChatGPT به پوشه برند نیز هنوز انجام نشده است.
 
+- [ ] اجرای تست‌های PHP ماژول Content Studio پس از افزودن `shared/content-registry.json`: بررسی ساخت/به‌روزرسانی فهرست مقاله‌های تولیدشده، پیش‌نویس و منتشرشده، ثبت مسیر صف و URL/شناسه پست هر شبکه اجتماعی، رد کپشن تکراری و همگام‌سازی Registry پس از انتشار Worker در محیط واقعی CMS/GitHub.
+
 ## اولویت‌های فوری ممیزی ۶۰ مرحله‌ای
 
 گزارش تفصیلی در [CMS_60_STAGE_AUDIT.md](docs-cms/website-development/php-managed-website/CMS_60_STAGE_AUDIT.md) است. موارد زیر تا زمان آزمون موفق باز می‌مانند:
