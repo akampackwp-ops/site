@@ -7,6 +7,7 @@
     "schema_version",
     "module",
     "order_id",
+    "request_id",
     "status",
     "created_at",
     "quantity",
@@ -261,6 +262,7 @@
       },
       "additionalProperties": false
     },
+    "request_id": { "type": "string", "pattern": "^content-studio-[1-5]$" },
     "display_id": {
       "type": "string",
       "pattern": "^content-studio-[1-5]$"
