@@ -62,8 +62,8 @@ $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760') && str_contai
 $assert(str_contains($storage, "'width' => \$validated['width'] === null ? null") && str_contains($storage, "'height' => \$validated['height'] === null ? null"), 'stored video metadata preserves nullable image dimensions');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760'), 'upload size is capped at ten MiB');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_PIXELS = 40_000_000'), 'image pixel count is bounded');
-$assert(str_contains($storage, 'bin2hex(random_bytes(32))'), 'stored filenames are random and independent of client names');
-$assert(str_contains($storage, '@chmod($staging, 0600)'), 'stored files retain owner-only filesystem permissions');
+$assert(str_contains($storage, '$storedName = $candidate') && str_contains($storage, '$candidate = $base . \'-\' . $suffix . \'.\' . $extension'), 'public stored filenames preserve the original basename and add numeric suffixes only on collision');
+$assert(str_contains($storage, '@chmod($staging, 0644)'), 'public media files use readable static-file permissions');
 $assert(str_contains($storage, '@chmod($directory, 0700)'), 'media storage directory retains owner-only filesystem permissions');
 $assert(str_contains($storage, "'temporary' => $temporary"), 'uploads use a protected staging directory');
 $assert(str_contains($repository, 'A failed commit may have reached the server'), 'ambiguous database commits preserve the uploaded file');
@@ -113,7 +113,7 @@ $assert(str_contains($page, 'name="media_files[]"') && str_contains($page, 'mult
 $assert(str_contains($page, '<video src=') && str_contains($page, "str_starts_with((string) \$item['mime_type'], 'video/')"), 'media library previews uploaded videos with native playback controls');
 $assert(str_contains($page, 'توضیح یا متن جایگزین رسانه') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
 $assert(!str_contains($page, 'visibility') && !str_contains($page, 'original_name'), 'gallery has no public/private controls or displayed file names');
-$assert(str_contains($page, "'/media.php?id='"), 'gallery images use one stable public URL');
+$assert(str_contains($page, 'cms_media_public_url($item)'), 'gallery images use direct readable public media URLs');
 $assert(str_contains($dashboard, "'/admin/media.php'"), 'dashboard media route remains connected');
 $assert(str_contains($audit, "'media_upload_success'"), 'media upload audit event remains available');
 
@@ -142,7 +142,7 @@ $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public i
 $assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
 $assert(str_contains($pickerRoute, "header('Allow: GET')") && str_contains($pickerRoute, "!== 'GET'"), 'media picker is read-only');
 $assert(str_contains($pickerRoute, "header('Cache-Control: no-store, private')") && str_contains($pickerRoute, "header('Vary: Cookie')"), 'authenticated picker responses are not shared or cached');
-$assert(str_contains($pickerRoute, "'url' => CMS_BASE_PATH . '/media.php?id='") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns stable URLs for image and video media');
+$assert(str_contains($pickerRoute, "'url' => cms_media_public_url($item)") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns direct public URLs for image and video media');
 $assert(str_contains($pickerRoute, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)") && str_contains($pickerRoute, "trim((string) \$item['alt_text']) !== ''"), 'picker uses the registered filename as default image ALT while preserving a custom ALT');
 $assert(str_contains($page, 'placeholder="نام تصویر (متن جایگزین)"') && str_contains($page, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)"), 'media gallery displays an editable image name field with the original filename as its initial value');
 $assert(str_contains($pickerRoute, "'width' => \$item['width'] === null ? null") && str_contains($pickerRoute, "'height' => \$item['height'] === null ? null"), 'picker preserves nullable dimensions for video records');
@@ -182,10 +182,10 @@ $assert(!str_contains($audit, 'media_visibility_updated'), 'obsolete media visib
 $assert(str_contains($dropMigration, 'DROP COLUMN visibility'), 'database migration removes the obsolete visibility column');
 
 
-$assert(str_contains($storage, "\$import = \$media . DIRECTORY_SEPARATOR . 'import'") && str_contains($storage, "'import' => \$import"), 'private media storage creates a dedicated import directory');
+$assert(str_contains($storage, "\$import = \$privateMedia . DIRECTORY_SEPARATOR . 'import'") && str_contains($storage, "'import' => \$import") && str_contains($storage, "'public_files' => \$publicReal"), 'private import and public media directories are kept separate');
 $assert(str_contains($repository, 'function cms_media_repository_import_directory') && str_contains($repository, '$limit > 20'), 'directory import is bounded to batches of at most twenty');
 $assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp']") && str_contains($repository, "['image/jpeg', 'image/png', 'image/webp']"), 'directory import accepts only JPEG PNG and WebP images');
-$assert(str_contains($repository, "hash_file('sha256', \$source)") && str_contains($repository, "'stored_name' => \$hash"), 'directory import uses a deterministic SHA-256 storage name for idempotency');
+$assert(str_contains($repository, "hash_file('sha256', \$source)") && str_contains($repository, "'stored_name' => \$hash"), 'directory import remains idempotent while legacy imports are migrated to public names when listed');
 $assert(str_contains($repository, "cms_authorization_lock_permission(\$pdo, \$actorId, 'media.manage')") && str_contains($repository, '$pdo->beginTransaction()'), 'directory import rechecks media permission inside a database transaction');
 $assert(str_contains($repository, '@copy($source, $staging)') && !str_contains($repository, 'unlink($source)') && !str_contains($repository, 'rename($source'), 'directory import copies source files and never removes or moves them');
 $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_directory(\$pdo"), 'authenticated media page exposes the private folder scanner');
