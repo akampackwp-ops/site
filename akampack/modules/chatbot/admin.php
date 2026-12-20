@@ -98,8 +98,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             header('X-Content-Type-Options: nosniff');
             $out = fopen('php://output', 'w');
             if (!is_resource($out)) throw new RuntimeException('ساخت خروجی CSV ممکن نیست.');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Name', 'Phone', 'Question', 'Answer', 'Date']);
+            if (fwrite($out, "\xEF\xBB\xBF") !== 3) throw new RuntimeException('نوشتن نشانگر UTF-8 خروجی CSV ناموفق بود.');
+            if (fputcsv($out, ['Name', 'Phone', 'Question', 'Answer', 'Date']) === false) throw new RuntimeException('نوشتن سرستون‌های CSV ناموفق بود.');
             $safeCell = static function (mixed $value): string {
                 $text = (string)$value;
                 return preg_match('/\\A\\s*[=+@\\-]/u', $text) === 1 ? "'" . $text : $text;
@@ -115,17 +115,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 foreach ($rows as $row) {
-                    fputcsv($out, array_map($safeCell, [$row['visitor_name'], $row['visitor_phone'], $row['question'], $row['answer'], $row['created_at']]));
+                    if (connection_aborted()) { fclose($out); exit; }
+                    if (fputcsv($out, array_map($safeCell, [$row['visitor_name'], $row['visitor_phone'], $row['question'], $row['answer'], $row['created_at']])) === false) throw new RuntimeException('نوشتن ردیف CSV ناموفق بود.');
                     $lastCreatedAt = (string)$row['created_at'];
                     $lastId = (int)$row['id'];
                 }
             } while (count($rows) === 500);
-            fclose($out);
+            if (!fclose($out)) throw new RuntimeException('بستن خروجی CSV ناموفق بود.');
             exit;
         } else {
             throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
         }
     } catch (Throwable $exception) {
+        if (($_POST['action'] ?? null) === 'export_csv') {
+            if (isset($out) && is_resource($out)) fclose($out);
+            error_log('Chatbot CSV export failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            exit;
+        }
         $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات انجام نشد. گزارش خطای سرور را بررسی کنید.';
         if (!$exception instanceof InvalidArgumentException) error_log('Chatbot admin operation failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
     }
