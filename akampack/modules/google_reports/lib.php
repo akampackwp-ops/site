@@ -119,7 +119,17 @@ function google_reports_json_write(string $path, array $value): void {
     clearstatcache(true,$path);
     $final=@lstat($path);
     if(!is_array($final)||is_link($path)||(($final['mode']&0170000)!==0100000)||($final['dev']??null)!==($tempStat['dev']??null)||($final['ino']??null)!==($tempStat['ino']??null)||($final['size']??null)!==$length)throw new RuntimeException('تأیید نهایی فایل JSON ناموفق بود.');
-    if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($path,0600)||((@fileperms($path)&0777)!==0600)))throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
+    if(PHP_OS_FAMILY!=='Windows'){
+        if(!@chmod($path,0600))throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
+        clearstatcache(true,$path);
+        $secured=@lstat($path);
+        $permissions=@fileperms($path);
+        if(!is_array($secured)||is_link($path)||(($secured['mode']&0170000)!==0100000)
+            ||($secured['dev']??null)!==($tempStat['dev']??null)||($secured['ino']??null)!==($tempStat['ino']??null)
+            ||($secured['size']??null)!==$length||!is_int($permissions)||(($permissions&0777)!==0600)){
+            throw new RuntimeException('تأیید نهایی هویت، اندازه یا مجوز فایل JSON خصوصی ناموفق بود.');
+        }
+    }
 }
 function google_reports_open_private_lock(string $path) {
     $directory=dirname($path);
