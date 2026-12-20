@@ -20,6 +20,10 @@ try {
     $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSource,"!in_array($existingStatus, ['sending', 'send_failed'], true)")&&str_contains($submitSource,'return $existingLocal;'),'central submit does not reset an already accepted local order to pending');
     $assert(str_contains($submitSource,'cms_order_chatgpt_github_read($remotePath)')&&str_contains($submitSource,"(\$existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'")&&str_contains($submitSource,'preserve its remote queue state'),'central submit recognizes an already accepted remote order and preserves it on retry');
     $assert(str_contains($submitSource,"\$existingRemote['queue_status'] ?? 'pending'")&&str_contains($submitSource,"['pending', 'processing', 'completed']")&&str_contains($submitSource,"\$existingLocal['status'] = \$remoteQueueStatus"),'central submit reconciles local state from the accepted remote queue status');
+    $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
+    $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
+    $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
+    $assert(str_contains($remoteReadBlock,"if ($response === []) return null;")&&str_contains($submitSource,'cms_order_chatgpt_github_read_if_exists($remotePath)')&&!str_contains($submitSource,'منبع در GitHub پیدا نشد.'),'central order retry distinguishes a genuine missing remote order from GitHub transport or content errors');
     $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
     $configSaveStart=is_string($libSource)?strpos($libSource,'function google_reports_config_save(array $input): array {'):false;
     $configSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_jalali_date_from_gregorian',max(0,(int)$configSaveStart)):false;
