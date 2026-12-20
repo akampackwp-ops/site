@@ -261,6 +261,8 @@ function google_reports_configure_sources(): void {
     $initial=google_reports_json_read($path,['schema'=>1]);
     $lookupSiteUrl=trim((string)($initial['site_url']??''));
     $lookupPropertyType=(string)($initial['gsc_property_type']??'url-prefix');
+    $lookupClientId=(string)($initial['oauth_client_id']??'');
+    $lookupConnectedAt=(string)($initial['google_connected_at']??'');
 
     // Keep discovery results separate from the config snapshot. Selection is
     // reconciled against the latest config only after the network requests finish.
@@ -293,8 +295,10 @@ function google_reports_configure_sources(): void {
         $gscError=$error->getMessage();
     }
 
-    google_reports_config_update(static function(array $latest)use($ga4Properties,$ga4Error,$gscSelected,$gscError,$lookupSiteUrl,$lookupPropertyType):array{
-        if(is_array($ga4Properties)){
+    google_reports_config_update(static function(array $latest)use($ga4Properties,$ga4Error,$gscSelected,$gscError,$lookupSiteUrl,$lookupPropertyType,$lookupClientId,$lookupConnectedAt):array{
+        $sameGoogleConnection=(string)($latest['oauth_client_id']??'')===$lookupClientId
+            &&(string)($latest['google_connected_at']??'')===$lookupConnectedAt;
+        if($sameGoogleConnection&&is_array($ga4Properties)){
             $latest['ga4_properties']=$ga4Properties;
             $latest['ga4_discovery_status']=$ga4Properties?'ok':'error';
             $latest['ga4_properties_checked_at']=gmdate(DATE_ATOM);
@@ -314,14 +318,15 @@ function google_reports_configure_sources(): void {
                 }
                 unset($latest['ga4_properties_error'],$latest['property_discovery_error']);
             }
-        }elseif(is_string($ga4Error)){
+        }elseif($sameGoogleConnection&&is_string($ga4Error)){
             $latest['ga4_discovery_status']='error';
             $latest['ga4_properties_error']=$ga4Error;
         }
 
         // Do not apply a Search Console result for credentials/site settings
         // that changed while the external discovery request was in flight.
-        $sameGscConfiguration=trim((string)($latest['site_url']??''))===$lookupSiteUrl
+        $sameGscConfiguration=$sameGoogleConnection
+            &&trim((string)($latest['site_url']??''))===$lookupSiteUrl
             &&(string)($latest['gsc_property_type']??'url-prefix')===$lookupPropertyType;
         if($sameGscConfiguration){
             if(is_string($gscSelected)){
