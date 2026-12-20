@@ -17,6 +17,8 @@ const required = [
   "root.dataset.sectionLibraryUrl",
   "root.dataset.themeBase",
   "frame.setAttribute('sandbox','allow-same-origin')",
+assert.ok(source.includes("const previewPolicy=\"<meta http-equiv=\\\"Content-Security-Policy\\\" content=\\\"default-src 'none';") && source.includes("script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; form-action 'none';"), 'HTML preview must deny scripts, nested frames, network connections, forms and plugin content with a restrictive CSP');
+assert.ok(source.includes("parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove())") && source.includes("['srcdoc','action','formaction','target','ping','autofocus'].includes(name)"), 'preview markup must strip active document elements and navigation/form attributes before placing HTML in the sandbox');
   "builder-html-preview",
   "contentEditable='true'",
   "mediaPicker(item=>",
