@@ -41,7 +41,7 @@ function content_studio_social_build_resolve_entries(string $host,array $records
         if($type==='CNAME'){
             $target=$record['target']??null;
             if(!is_string($target)||$target===''||strlen($target)>254)throw new RuntimeException('رکورد CNAME ناقص است.');
-            $target=rtrim(strtolower($target),'.');
+            $target=strtolower($target);if(str_ends_with($target,'.'))$target=substr($target,0,-1);
             if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~D',$target)!==1)throw new RuntimeException('مقصد رکورد CNAME معتبر نیست.');
             continue;
         }
