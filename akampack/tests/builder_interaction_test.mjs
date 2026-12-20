@@ -82,6 +82,7 @@ assert.ok(source.includes("heading.style.cursor='text'") && source.includes("cop
 assert.ok(styles.includes('.builder-image-choose,.builder-image-choose img,.builder-image-placeholder{cursor:pointer!important}') && styles.includes('.builder-heading[contenteditable="true"],.builder-copy[contenteditable="true"]{cursor:text!important}'), 'builder controls must show a hand for images and a text caret for editable text');
 
 assert.ok(source.includes("frame.loading='lazy'") && source.includes("frame.style.height='220px'"), 'HTML section previews must load lazily while reserving stable layout space');
+assert.ok(source.includes('htmlPreviewCleanups.forEach(cleanup=>cleanup())') && source.includes('resizeObserver?.disconnect()') && source.includes('mutationObserver?.disconnect()') && source.includes("video.removeAttribute('src')"), 'rerendering or removing HTML sections must disconnect observers and release preview video resources');
 assert.ok(source.includes("querySelectorAll('[style*=\"background\" i],[class*=\"hero\" i],[class*=\"background\" i],[class*=\"image\" i],[class*=\"banner\" i]')"), 'visual editor must avoid computing styles for every DOM element when detecting background images');
 assert.ok(source.includes("image.loading='lazy';image.decoding='async'"), 'structured section images must use lazy loading and asynchronous decoding');
 
