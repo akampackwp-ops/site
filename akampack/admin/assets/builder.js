@@ -141,7 +141,7 @@ const mediaPicker=(()=>{
    let publicPath=false;
    if(url.origin===mediaEndpoint.origin&&url.pathname.startsWith(publicPrefix)&&!url.search&&!url.hash){
     const filename=decodeURIComponent(url.pathname.slice(publicPrefix.length));
-    publicPath=filename!==''&&!filename.includes('/')&&filename!=='.'&&filename!=='..'&&!/[\\u0000-\\u001f\\u007f\\\\]/.test(filename);
+    publicPath=filename!==''&&!filename.includes('/')&&filename!=='.'&&filename!=='..'&&!/[\u0000-\u001f\u007f\\]/.test(filename);
    }
    if(!legacyPath&&!publicPath)return 'نشانی فایل با شناسه آن مطابقت ندارد';
    const mediaUrl=new URL(item.media_url,window.location.href);
@@ -570,7 +570,7 @@ canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarg
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
 const featuredField=source.form.querySelector('[data-featured-image]'),featuredPreview=featuredField?.querySelector('[data-featured-image-preview]'),featuredChoose=featuredField?.querySelector('[data-featured-image-choose]'),featuredRemove=featuredField?.querySelector('[data-featured-image-remove]');
 const renderFeaturedImage=()=>{if(!featuredField)return;featuredPreview.replaceChildren();const item=data.featured_image;if(item){const image=el('img');image.src=item.url;image.alt=item.alt_text;image.loading='lazy';image.decoding='async';featuredPreview.append(image);featuredRemove.hidden=false;featuredChoose.textContent='تغییر تصویر';}else{featuredPreview.append(el('span','','هنوز تصویری انتخاب نشده است.'));featuredRemove.hidden=true;featuredChoose.textContent='انتخاب تصویر';}};
-featuredChoose?.addEventListener('click',()=>mediaPicker(item=>{if(!item?.mime_type?.startsWith('image/')){status.textContent='برای تصویر شاخص فقط فایل تصویری قابل انتخاب است.';return;}const url=validImage(item.url);if(!url){status.textContent='نشانی تصویر شاخص معتبر نیست.';return;}data.featured_image={id:item.id,url:item.media_url,alt_text:typeof item.alt_text==='string'?item.alt_text.slice(0,500):''};sync();renderFeaturedImage();}));
+featuredChoose?.addEventListener('click',()=>mediaPicker(item=>{if(!item?.mime_type?.startsWith('image/')){status.textContent='برای تصویر شاخص فقط فایل تصویری قابل انتخاب است.';return;}const url=validImage(item.url);if(!url){status.textContent='نشانی تصویر شاخص معتبر نیست.';return;}data.featured_image={id:item.id,url:item.media_url,alt_text:typeof item.alt_text==='string'?item.alt_text.slice(0,500):''};sync();renderFeaturedImage();},{mimeType:'image',allowMultiple:false}));
 featuredRemove?.addEventListener('click',()=>{data.featured_image=null;sync();renderFeaturedImage();});
 renderFeaturedImage();
 if(!sourceInvalid){const firstHtml=data.sections.find(section=>section.type==='html');if(firstHtml){const styleDoc=new DOMParser().parseFromString(firstHtml.html,'text/html');importedStyles=collectHeadStyles(styleDoc);}}
