@@ -22,7 +22,7 @@ try {
     $assert(is_int($tokenSaveStart)&&is_int($tokenSaveEnd)&&str_contains(substr($googleSource,$tokenSaveStart,$tokenSaveEnd-$tokenSaveStart),'google_reports_open_private_lock(google_reports_root().\'/config.lock\')'),'OAuth token writes use the same private config lock as settings saves');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($adminSource)&&substr_count($adminSource,'google_reports_config_update(static function')>=4,'Google Reports admin property selection, discovery and disconnect updates use locked config mutation');
-    $assert(is_string($adminSource)&&!preg_match('/google_reports_json_write\\(\\$path,\\$configData\\)|google_reports_json_write\\(\\$p,\\$stored\\)|google_reports_json_write\\(\\$path,\\$stored\\)|google_reports_json_write\\(\\$p,\\$c\\)/',$adminSource),'Google Reports admin actions do not directly overwrite config from stale read snapshots');
+    $assert(is_string($adminSource)&&!preg_match('/google_reports_json_write\\(\$path,\$configData\\)|google_reports_json_write\\(\$p,\$stored\\)|google_reports_json_write\\(\$path,\$stored\\)|google_reports_json_write\\(\$p,\$c\\)/',$adminSource),'Google Reports admin actions do not directly overwrite config from stale read snapshots');
     $sourceStart=is_string($googleSource)?strpos($googleSource,'function google_reports_configure_sources(): void {'):false;
     $sourceEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_run_ga4',max(0,(int)$sourceStart)):false;
     $assert(is_int($sourceStart)&&is_int($sourceEnd)&&str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_config_update(')&&!str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_json_write('),'Google source discovery merges its state under the shared config lock');
@@ -76,7 +76,7 @@ try {
     $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
     $assert(is_string($googleSource)&&preg_match('/function google_reports_access_token\(\): string \{[\s\S]*?\$lock=google_reports_open_private_lock\(\$lockPath\)/',$googleSource)===1,'OAuth token refresh uses the shared hardened private-lock helper');
     $librarySource=file_get_contents(dirname(__DIR__).'/lib.php');
-    $assert(is_string($librarySource)&&preg_match('/function google_reports_sync_deliveries\\(\\): array \\{\\s*\\$lock=google_reports_open_private_lock\\(/',$librarySource)===1,'delivery synchronization uses the shared hardened private-lock helper');
+    $assert(is_string($librarySource)&&preg_match('/function google_reports_sync_deliveries\\(\\): array \\{\\s*\$lock=google_reports_open_private_lock\\(/',$librarySource)===1,'delivery synchronization uses the shared hardened private-lock helper');
     $inventoryFile=$firstRoot.'/requests/inventory-test.json';
     google_reports_json_write($inventoryFile,['schema'=>1,'request_id'=>'inventory-test']);
     $assert(in_array($inventoryFile,google_reports_json_files($firstRoot.'/requests'),true),'private JSON inventory returns regular JSON files');
@@ -222,9 +222,9 @@ try {
     $retryStart=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package(string $id):array {'):false;
     $retryEnd=is_string($libSource)?strpos($libSource,'function google_reports_json_files',max(0,(int)$retryStart)):false;
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($libSource,$retryStart,$retryEnd-$retryStart):'';
-    $assert(str_contains($retrySource,"google_reports_open_private_lock(\\$root.'/request-'")&&str_contains($retrySource,'LOCK_EX|LOCK_NB'),'Google Reports retry is protected by a per-request exclusive lock');
-    $assert(str_contains($retrySource,"\\$request['status']='sending'")&&str_contains($retrySource,"\\$request['retry_started_at']")&&str_contains($retrySource,'$retryCount>=3'),'retry claim is persisted before remote submission and enforces a three-attempt cap');
-    $assert(str_contains($retrySource,"\\$request['status']='send_failed'")&&str_contains($retrySource,"\\$request['status']='sent'"),'retry success and failure states are durably recorded');
+    $assert(str_contains($retrySource,"google_reports_open_private_lock(\$root.'/request-'")&&str_contains($retrySource,'LOCK_EX|LOCK_NB'),'Google Reports retry is protected by a per-request exclusive lock');
+    $assert(str_contains($retrySource,"\$request['status']='sending'")&&str_contains($retrySource,"\$request['retry_started_at']")&&str_contains($retrySource,'$retryCount>=3'),'retry claim is persisted before remote submission and enforces a three-attempt cap');
+    $assert(str_contains($retrySource,"\$request['status']='send_failed'")&&str_contains($retrySource,"\$request['status']='sent'"),'retry success and failure states are durably recorded');
 
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com']);
