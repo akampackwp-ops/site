@@ -33,7 +33,8 @@
     "order_path",
     "status_path",
     "expected_delivery_path",
-    "brand_reference"
+    "brand_reference",
+    "internal_order_id"
   ],
   "properties": {
     "schema_version": {
@@ -262,7 +263,10 @@
       },
       "additionalProperties": false
     },
-    "request_id": { "type": "string", "pattern": "^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$" },
+    "request_id": {
+      "type": "string",
+      "pattern": "^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$"
+    },
     "display_id": {
       "type": "string",
       "pattern": "^content-studio-[1-5]$"
@@ -282,6 +286,10 @@
     "legacy_archive_path": {
       "type": "string",
       "pattern": "^akampack/order-chatgpt/content_studio/shared/archive-legacy-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "internal_order_id": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false
