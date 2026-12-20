@@ -347,3 +347,10 @@
   .builder-section-tools{opacity:0!important;pointer-events:none!important}
   .builder-section:focus-within>.builder-section-tools{opacity:1!important;pointer-events:auto!important}
 }
+
+
+/* Drag handle replaces the section up/down controls. */
+.builder-section-tools .builder-drag-handle{cursor:grab!important;touch-action:none}
+.builder-section-tools .builder-drag-handle:active{cursor:grabbing!important}
+.builder-section.is-dragging{opacity:.42}
+.builder-section.is-drop-target{outline:2px dashed #789aaa;outline-offset:3px}
