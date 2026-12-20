@@ -6,6 +6,10 @@
 
 این فایل مرجع سوم و اجباری تولید محتواست. ChatGPT باید پیش از نگارش هر سفارش، این فایل را کامل بخواند و در کنار مستندات برند و سوابق محتوا به کار ببرد.
 
+## مرجع قوانین استخراج‌شده از ابزار قبلی
+
+پیش از نهایی‌کردن قواعد اختصاصی تیتر، مقاله، موضوع، کپشن و تصویر، منابع واقعی منتقل‌شده در `writing-standards/` و گزارش `writing-standards/SOURCE_REGISTER.md` باید بررسی شوند. سه فایل اصلی عبارت‌اند از `source/modules/wordpress_publishing/services/ArticlePublisher.php`، `source/modules/user-management/operations_api.php` و `source/modules/user-management/title_rules.php`. در حال حاضر بین سقف ۶۰ نویسه در عملیات/قواعد مشترک و سقف ۵۵ نویسه در TopicPlanner/ArticlePublisher تعارض اجرایی ثبت شده است؛ تا تعیین تصمیم نهایی، این تعارض را پنهان نکن و هیچ‌یک را استاندارد قطعی Content Studio اعلام نکن.
+
 ## 1. اولویت و نحوه اعمال قوانین
 
 1. الزامات صریح همین فایل و مقادیر دقیق ثبت‌شده در آن باید رعایت شوند.
