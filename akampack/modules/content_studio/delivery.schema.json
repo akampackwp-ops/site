@@ -78,7 +78,8 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 300
+              "maxLength": 300,
+              "minLength": 1
             },
             "maxItems": 30,
             "uniqueItems": true
@@ -96,7 +97,8 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 120
+              "maxLength": 120,
+              "minLength": 1
             },
             "maxItems": 20,
             "uniqueItems": true
@@ -105,7 +107,8 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 120
+              "maxLength": 120,
+              "minLength": 1
             },
             "maxItems": 30,
             "uniqueItems": true
@@ -202,47 +205,65 @@
               "readability_notes": {
                 "type": "array",
                 "items": {
-                  "type": "string"
-                }
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "maxItems": 30,
+                "uniqueItems": true
               },
               "keyword_placement": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               "internal_link_review": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               "external_source_review": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               "metadata_review": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               "image_alt_review": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               "final_quality_notes": {
                 "type": "array",
                 "items": {
-                  "type": "string"
-                }
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "maxItems": 30,
+                "uniqueItems": true
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "minProperties": 1
           },
           "readability": {
             "type": "object",
             "properties": {
               "paragraph_quality": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               "sentence_variety": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               "transition_flow": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "minProperties": 1
           }
         },
         "additionalProperties": false
@@ -271,7 +292,8 @@
           "minLength": 1
         },
         "reason": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         }
       },
       "additionalProperties": false
