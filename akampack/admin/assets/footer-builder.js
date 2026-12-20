@@ -6,7 +6,7 @@ const render=()=>{
  const doc=frame.contentDocument;if(!doc)return;
  const base=frame.dataset.themeBase||'/theme/',style=frame.dataset.themeStyle||'',rtl=frame.dataset.themeRtl||'',publicCss=frame.dataset.themePublic||'';
  doc.open();
- doc.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+base+'">'+(style?'<link rel="stylesheet" href="'+style+'">':'')+(rtl?'<link rel="stylesheet" href="'+rtl+'">':'')+(publicCss?'<link rel="stylesheet" href="'+publicCss+'">':'')+'<style>body{margin:0;padding:24px}[data-footer-content][contenteditable=true]:focus{outline:2px solid #76aaa5;outline-offset:3px}</style></head><body><footer class="public-footer" data-footer-content contenteditable="true">'+source.value+'</footer></body></html>');
+ doc.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+base+'">'+(style?'<link rel="stylesheet" href="'+style+'">':'')+(rtl?'<link rel="stylesheet" href="'+rtl+'">':'')+(publicCss?'<link rel="stylesheet" href="'+publicCss+'">':'')+'<style>html,body{width:100%;min-height:100%;margin:0;padding:0}body{overflow-x:hidden}[data-footer-content]{display:block;width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box}[data-footer-content][contenteditable=true]:focus{outline:2px solid #76aaa5;outline-offset:-2px}</style></head><body><footer class="public-footer" data-footer-content contenteditable="true">'+source.value+'</footer></body></html>');
  doc.close();
  doc.querySelector('[data-footer-content]')?.addEventListener('input',()=>{source.value=doc.querySelector('[data-footer-content]').innerHTML;});
 };
