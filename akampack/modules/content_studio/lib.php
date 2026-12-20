@@ -751,6 +751,12 @@ function content_studio_article_delete(string $file):array {
     return ['article_file'=>$file,'title'=>(string)($article['title']??''),'deleted'=>true];
     }finally{content_studio_queue_control_unlock($lock);}
 }
+function content_studio_queue_retry_datetime_is_valid(mixed $value):bool {
+    if(!is_string($value)||strlen($value)!==25)return false;
+    $date=DateTimeImmutable::createFromFormat('!'.DATE_ATOM,$value);$errors=DateTimeImmutable::getLastErrors();
+    return $date instanceof DateTimeImmutable&&($errors===false||(($errors['warning_count']??1)===0&&($errors['error_count']??1)===0))&&$date->format(DATE_ATOM)===$value;
+}
+
 function content_studio_daily_schedule_local_datetime(string $schedule): DateTimeImmutable {
     if(preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})\z/D',$schedule)!==1){
         throw new InvalidArgumentException('زمان صف باید تاریخ ISO 8601 همراه با منطقه زمانی معتبر باشد.');
@@ -841,7 +847,15 @@ function content_studio_queue_items():array {
             $item=content_studio_json_read($p);
             if(!is_array($item)||array_is_list($item)||($item['article_file']??null)!==$match[1].'.json'||($item['queue_type']??null)!==$match[2])throw new RuntimeException('محتوای صف با شناسه فایل و نوع صف مطابقت ندارد: '.$name);
             if(($item['schedule_policy']??null)!=='daily_content'||!is_string($item['schedule_at']??null))throw new RuntimeException('سیاست یا زمان انتشار صف معتبر نیست: '.$name);
-            content_studio_daily_schedule_local_datetime($item['schedule_at']);
+            $retryCount=$item['retry_count']??0;
+            if(!is_int($retryCount)||$retryCount<0||$retryCount>3)throw new RuntimeException('شمارنده تلاش مجدد صف معتبر نیست: '.$name);
+            if($retryCount===0){
+                if(isset($item['manual_retry_at']))throw new RuntimeException('نشانگر تلاش مجدد دستی با شمارنده صف سازگار نیست: '.$name);
+                content_studio_daily_schedule_local_datetime($item['schedule_at']);
+            }else{
+                $retryAt=$item['manual_retry_at']??null;
+                if(!is_string($retryAt)||!content_studio_deleted_at_is_valid($retryAt)||!content_studio_queue_retry_datetime_is_valid($item['schedule_at']))throw new RuntimeException('زمان تلاش مجدد دستی صف معتبر نیست: '.$name);
+            }
             if(!is_string($item['status']??null)||!in_array($item['status'],['queued','processing','published','sent','failed','partial_failed','needs_review'],true))throw new RuntimeException('وضعیت صف انتشار معتبر نیست: '.$name);
             $item['_file']=$name;$items[]=$item;
         }catch(JsonException $error){
