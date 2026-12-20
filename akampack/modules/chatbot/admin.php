@@ -33,8 +33,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $level = (string)($_POST['level'] ?? '');
             if (!isset(CHATBOT_LEVELS[$level]) || preg_match('/\A[a-f0-9]{24}\.txt\z/D', $name) !== 1) throw new InvalidArgumentException('شناسه فایل دانش معتبر نیست.');
             $path = chatbot_root() . '/knowledge/' . strtolower($level) . '/' . $name;
-            if (is_link($path) || !is_file($path)) throw new RuntimeException('فایل دانش پیدا نشد.');
-            @unlink($path); @unlink($path . '.json');
+            clearstatcache(true,$path);$fileInfo=@lstat($path);
+            if(!is_array($fileInfo)||(($fileInfo['mode']&0170000)!==0100000)||is_link($path))throw new RuntimeException('فایل دانش پیدا نشد.');
+            if(!@unlink($path))throw new RuntimeException('حذف فایل دانش انجام نشد.');
+            clearstatcache(true,$path);if(@lstat($path)!==false)throw new RuntimeException('حذف فایل دانش تأیید نشد.');
+            $metaPath=$path.'.json';clearstatcache(true,$metaPath);$metaInfo=@lstat($metaPath);
+            if($metaInfo!==false){
+                if(!is_array($metaInfo)||(($metaInfo['mode']&0170000)!==0100000)||is_link($metaPath))throw new RuntimeException('فایل مجوز دانش معتبر نیست؛ فایل اصلی حذف شده است.');
+                if(!@unlink($metaPath))throw new RuntimeException('فایل اصلی حذف شد اما پاک‌سازی متادیتا انجام نشد.');
+                clearstatcache(true,$metaPath);if(@lstat($metaPath)!==false)throw new RuntimeException('پاک‌سازی متادیتا تأیید نشد.');
+            }
             $notice = 'فایل دانش حذف شد.'; $tab = 'knowledge';
         } elseif ($action === 'add_code') {
             $name = trim((string)($_POST['full_name'] ?? ''));
