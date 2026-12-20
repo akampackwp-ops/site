@@ -782,6 +782,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     if (isset($delivery['artifacts']) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
     foreach ($delivery['artifacts'] ?? [] as $artifact) {
         if (!is_array($artifact)
+            || array_diff(array_keys($artifact),['name','mime_type','content_base64'])
             || !is_string($artifact['name'] ?? null)
             || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)\\z/iD', $artifact['name']) !== 1
             || !in_array($artifact['mime_type'] ?? '', ['image/png','image/jpeg','image/webp'], true)
