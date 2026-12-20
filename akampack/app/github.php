@@ -195,8 +195,20 @@ function cms_github_key(): string
                 || is_link($path)) {
                 throw new RuntimeException('کلید GitHub هنگام خواندن تغییر کرده است.');
             }
-            if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
-                throw new RuntimeException('مجوز کلید GitHub معتبر نیست.');
+            if (PHP_OS_FAMILY !== 'Windows') {
+                if (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600) {
+                    throw new RuntimeException('مجوز کلید GitHub معتبر نیست.');
+                }
+                clearstatcache(true, $path);
+                $permissionEntry = @lstat($path);
+                if (!is_array($permissionEntry) || (($permissionEntry['mode'] & 0170000) !== 0100000)
+                    || is_link($path)
+                    || (int) $permissionEntry['dev'] !== (int) $opened['dev']
+                    || (int) $permissionEntry['ino'] !== (int) $opened['ino']
+                    || (int) $permissionEntry['size'] !== 32
+                    || ((@fileperms($path) ?: 0) & 0777) !== 0600) {
+                    throw new RuntimeException('هویت یا مجوز نهایی کلید GitHub تأیید نشد.');
+                }
             }
             return $key;
         } finally {
