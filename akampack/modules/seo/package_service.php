@@ -9,6 +9,49 @@ require_once __DIR__ . '/audit_service.php';
  * Build a portable SEO handoff package. The package carries the current content
  * as read-only context; imports are allowed to change SEO metadata only.
  */
+/** Persist a content-addressed, versioned private snapshot of the complete published-site index. */
+function cms_seo_store_inventory_snapshot(array $inventory): array
+{
+    if (!function_exists('cms_order_chatgpt_storage_bootstrap') || !function_exists('cms_order_chatgpt_json_write')) {
+        return ['status' => 'storage-unavailable'];
+    }
+    cms_order_chatgpt_storage_bootstrap();
+    $directory = cms_order_chatgpt_private_root() . '/seo/shared';
+    if (is_link(dirname($directory)) || is_link($directory)) throw new RuntimeException('مسیر snapshot سئو امن نیست.');
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('ساخت فضای snapshot سئو ممکن نشد.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) ?: 0) & 0777) !== 0700)) {
+        throw new RuntimeException('مجوز فضای snapshot سئو امن نشد.');
+    }
+    $inventoryJson = json_encode($inventory, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $hash = hash('sha256', $inventoryJson);
+    $filename = 'inventory-' . $hash . '.json';
+    $snapshotPath = $directory . '/' . $filename;
+    if (is_link($snapshotPath)) throw new RuntimeException('فایل snapshot سئو معتبر نیست.');
+    if (!is_file($snapshotPath)) {
+        cms_order_chatgpt_json_write($snapshotPath, [
+            'schema_version' => 1,
+            'inventory_sha256' => $hash,
+            'generated_at' => gmdate(DATE_ATOM),
+            'item_count' => count($inventory),
+            'items' => $inventory,
+        ]);
+    }
+    cms_order_chatgpt_json_write($directory . '/current.json', [
+        'schema_version' => 1,
+        'inventory_sha256' => $hash,
+        'storage_key' => 'seo/shared/' . $filename,
+        'item_count' => count($inventory),
+        'updated_at' => gmdate(DATE_ATOM),
+    ]);
+    return [
+        'sha256' => $hash,
+        'storage_key' => 'seo/shared/' . $filename,
+        'item_count' => count($inventory),
+    ];
+}
+
 function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetIds = null): array
 {
     $rows = $pdo->query(
@@ -84,12 +127,14 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
     $externalLinkChecks = $aiReady
         ? cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12)
         : [];
+    $inventorySnapshot = cms_seo_store_inventory_snapshot($siteInventory);
     $package = [
         'format' => 'kaveh-seo-package',
         'schema' => 2,
         'created_at' => gmdate('c'),
         'source_locale' => 'fa-IR',
         'site_inventory' => $siteInventory,
+        'site_inventory_snapshot' => $inventorySnapshot,
         'external_link_checks' => $externalLinkChecks,
         'items' => $items,
     ];
