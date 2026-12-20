@@ -299,3 +299,51 @@
   .builder-section-tools{opacity:0;pointer-events:none}
   .builder-section:focus-within>.builder-section-tools{opacity:1;pointer-events:auto}
 }
+
+
+/* Show controls only for the section currently hovered; no shared toolbar panel. */
+.builder-section-tools,
+.builder-section-tools:hover,
+.builder-section-tools:focus-within{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.builder-section:hover>.builder-section-tools,
+.builder-section:focus-within>.builder-section-tools{
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+/* Keep a light, individual hit area on each control. */
+.builder-section-tools .builder-tool-button,
+.builder-section-tools .builder-tool-button:disabled,
+.builder-section-tools .builder-html-edit summary,
+.builder-section-tools .builder-background-toggle{
+  width:27px!important;
+  min-width:27px!important;
+  height:27px!important;
+  padding:0!important;
+  border:1px solid rgba(180,197,205,.5)!important;
+  border-radius:5px!important;
+  background-color:rgba(255,255,255,.9)!important;
+  box-shadow:none!important;
+  color:#456273!important;
+}
+.builder-section-tools .builder-tool-button.is-danger{color:#a34848!important}
+.builder-section-tools .builder-background-toggle{
+  background-image:linear-gradient(135deg,#17364f 0 33%,#0b2d4b 33% 66%,#f0f5f8 66%)!important;
+}
+.builder-section-tools .builder-tool-button:hover,
+.builder-section-tools .builder-html-edit summary:hover,
+.builder-section-tools .builder-background-toggle:hover{
+  background-color:#edf3f6!important;
+  border-color:#9bb2bf!important;
+}
+@media(hover:none),(pointer:coarse){
+  .builder-section-tools{opacity:0!important;pointer-events:none!important}
+  .builder-section:focus-within>.builder-section-tools{opacity:1!important;pointer-events:auto!important}
+}
