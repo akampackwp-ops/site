@@ -645,3 +645,46 @@ body.page-editor .page-workbar-main>.page-tool>.page-tool-popover::before{
   inset-inline-start:auto!important;
   transform:translateX(-50%) rotate(45deg)!important;
 }
+
+
+/* Address editor opens in a compact popover below its own trigger. */
+body.page-editor .page-slug-tool{position:relative;display:inline-flex;flex:0 0 auto}
+body.page-editor .page-slug-popover{
+  position:absolute;
+  z-index:65;
+  top:calc(100% + 12px);
+  left:50%;
+  width:min(300px,calc(100vw - 28px));
+  padding:13px;
+  border:1px solid #e0e8eb;
+  border-radius:11px;
+  background:#fff;
+  box-shadow:0 12px 35px rgba(24,54,66,.13);
+  transform:translateX(-50%);
+}
+body.page-editor .page-slug-popover::before{
+  content:"";
+  position:absolute;
+  top:-8px;
+  left:50%;
+  width:14px;
+  height:14px;
+  border-top:1px solid #e0e8eb;
+  border-left:1px solid #e0e8eb;
+  background:#fff;
+  transform:translateX(-50%) rotate(45deg);
+}
+body.page-editor .page-slug-popover input{
+  display:block;
+  width:100%;
+  min-height:36px;
+  padding:7px 10px;
+  border:1px solid #e1e9eb;
+  border-radius:7px;
+  background:#fbfcfc;
+  color:#34535f;
+  direction:ltr;
+  text-align:left;
+  font:12px/1.5 Consolas,monospace;
+}
+body.page-editor .page-slug-popover[hidden]{display:none!important}
