@@ -802,7 +802,7 @@ function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId): 
             throw new RuntimeException('Media-management permission was revoked.');
         }
         if (cms_media_repository_is_referenced($pdo, $item)) {
-            throw new RuntimeException('این رسانه در محتوای فعلی یا نسخه‌های قبلی استفاده شده است؛ ابتدا تصویر یا ویدئو را از همه محتواها جایگزین کنید.');
+            throw new InvalidArgumentException('این رسانه در محتوای فعلی یا نسخه‌های قبلی استفاده شده است؛ ابتدا تصویر یا ویدئو را از همه محتواها جایگزین کنید.');
         }
         $statement = $pdo->prepare('DELETE FROM media_items WHERE public_id = :public_id');
         $statement->execute(['public_id' => $publicId]);
