@@ -800,11 +800,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $synced['statuses'] ?? []];
 }
 function google_reports_sync_deliveries(): array {
-    $lockPath=google_reports_root().'/delivery-sync.lock';
-    if(is_link($lockPath))throw new RuntimeException('قفل همگام‌سازی تحویل‌ها معتبر نیست.');
-    $lock=@fopen($lockPath,'c+b');
-    if(!$lock)throw new RuntimeException('قفل همگام‌سازی تحویل‌ها ساخته نشد.');
-    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    $lock=google_reports_open_private_lock(google_reports_root().'/delivery-sync.lock');
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('همگام‌سازی تحویل‌ها در حال اجراست؛ کمی بعد دوباره تلاش کنید.');}
     try{return google_reports_sync_deliveries_unlocked();}
     finally{flock($lock,LOCK_UN);fclose($lock);}
