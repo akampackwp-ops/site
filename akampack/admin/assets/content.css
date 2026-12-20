@@ -196,3 +196,9 @@ body.page-editor .notice{max-width:900px;margin:12px auto}
  body.page-editor .page-fields .field input{font-size:23px}
  body.page-editor .page-tool-popover{inset-inline-start:auto;inset-inline-end:-45px}
 }
+
+body.page-editor .page-slug-area{display:flex;align-items:center;gap:12px;max-width:420px;margin-top:8px;color:#8a989e;font-size:10px}
+body.page-editor .page-slug-area label{flex:0 0 auto}
+body.page-editor .page-slug-area input{width:100%;min-width:0;min-height:30px;padding:4px 9px;border:1px solid #e7edef;border-radius:7px;background:#fbfcfc;color:#71838b;font-size:10px}
+body.page-editor .page-slug-area input:focus{border-color:#b9d8d3;background:#fff;outline:0;box-shadow:0 0 0 2px rgba(67,139,138,.1)}
+@media(max-width:650px){body.page-editor .page-slug-area{max-width:100%}}
