@@ -134,6 +134,8 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'source_sha256' => (string) $row['source_hash'],
             'source_metadata_sha256' => cms_seo_source_metadata_hash($row),
             'categories' => $categoryMap[(int) $row['id']] ?? [],
+            'findings' => [],
+            'content_operations' => [],
             'seo' => [
                 'title' => (string) ($row['seo_title'] ?? ''),
                 'description' => (string) ($row['seo_description'] ?? ''),
@@ -187,6 +189,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'propose_text_revision is a suggestion only and requires human approval. External link changes are suggestions only and require a verified source and human approval.',
             'Do not modify content_context directly. Never return arbitrary replacement content or change unrelated page-builder structure.',
             'Keep content_operations empty when no safe, grounded change is justified.',
+            'Return findings as an array of grounded issues with severity (critical, high, medium, low or info), code, issue, details and recommendation. Do not report an item as checked when the package does not provide evidence for it.',
             'Do not invent product specifications, certifications, capacities, addresses or claims.',
             'Return the complete valid UTF-8 JSON package with the same format and schema.',
             'Do not remove items or content_context; do not modify content_context.',
