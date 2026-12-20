@@ -441,7 +441,35 @@ function cms_github_api_backoff_assert(bool $bypass = false): void
     }
 }
 
-function cms_github_api_backoff_failure(string $reason, int $status = 0): void
+function cms_github_retry_after_timestamp(array $headers, ?int $now = null): ?int
+{
+    $now = $now ?? time();
+    $candidates = [];
+    $retryAfter = $headers['retry-after'] ?? null;
+    if (is_string($retryAfter) && $retryAfter !== '') {
+        if (preg_match('/\\A[0-9]{1,8}\\z/D', $retryAfter) === 1) {
+            $seconds = (int) $retryAfter;
+            if ($seconds > 0 && $seconds <= 86400) {
+                $candidates[] = $now + $seconds;
+            }
+        } else {
+            $date = strtotime($retryAfter);
+            if ($date !== false && $date > $now && $date <= $now + 86400) {
+                $candidates[] = $date;
+            }
+        }
+    }
+    $reset = $headers['x-ratelimit-reset'] ?? null;
+    if (is_string($reset) && preg_match('/\\A[0-9]{1,12}\\z/D', $reset) === 1) {
+        $timestamp = (int) $reset;
+        if ($timestamp > $now && $timestamp <= $now + 86400) {
+            $candidates[] = $timestamp;
+        }
+    }
+    return $candidates === [] ? null : max($candidates);
+}
+
+function cms_github_api_backoff_failure(string $reason, int $status = 0, ?int $retryAt = null): void
 {
     try {
         cms_github_api_backoff_update(static function (array $state) use ($reason, $status): array {
@@ -452,7 +480,10 @@ function cms_github_api_backoff_failure(string $reason, int $status = 0): void
             $state['failure_count'] = $attempt;
             $state['last_failure_at'] = gmdate(DATE_ATOM);
             $state['last_failure_reason'] = preg_replace('/[^a-z0-9_-]/i', '', $reason) ?: 'request_failed';
-            $state['retry_after'] = time() + $delay;
+            $now = time();
+            $state['retry_after'] = $retryAt !== null && $retryAt > $now
+                ? max($now + $delay, min($retryAt, $now + 86400))
+                : $now + $delay;
             return $state;
         });
     } catch (Throwable $stateError) {
@@ -507,6 +538,7 @@ function cms_github_http_request(string $method, string $url, string $token, arr
         'User-Agent: Kaveh-CMS',
     ];
     $raw = '';
+    $responseHeaders = [];
     $tooLarge = false;
     $options = [
         CURLOPT_RETURNTRANSFER => false,
@@ -528,6 +560,18 @@ function cms_github_http_request(string $method, string $url, string $token, arr
                 return 0;
             }
             $raw .= $chunk;
+            return $length;
+        },
+        CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$responseHeaders): int {
+            $length = strlen($line);
+            $separator = strpos($line, ':');
+            if ($separator !== false) {
+                $name = strtolower(trim(substr($line, 0, $separator)));
+                $value = trim(substr($line, $separator + 1));
+                if (in_array($name, ['retry-after', 'x-ratelimit-reset'], true) && $value !== '') {
+                    $responseHeaders[$name] = $value;
+                }
+            }
             return $length;
         },
     ];
@@ -553,11 +597,11 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     if ($status < 200 || $status >= 300 || !is_array($decoded)) {
         $message = is_array($decoded) ? (string) ($decoded['message'] ?? '') : '';
         if ($status === 401 || $status === 403) {
-            cms_github_api_backoff_failure('authentication_or_permission', $status);
+            cms_github_api_backoff_failure('authentication_or_permission', $status, cms_github_retry_after_timestamp($responseHeaders));
             throw new RuntimeException('دسترسی GitHub رد شد؛ اعتبار توکن و مجوز مخزن را بررسی کنید. تلاش خودکار برای مدتی متوقف شد تا پنل کند نشود.');
         }
         if ($status === 429 || $status >= 500) {
-            cms_github_api_backoff_failure($status === 429 ? 'rate_limited' : 'server_error', $status);
+            cms_github_api_backoff_failure($status === 429 ? 'rate_limited' : 'server_error', $status, cms_github_retry_after_timestamp($responseHeaders));
         }
         if ($status === 404) {
             throw new CmsGitHubNotFoundException('منبع در GitHub پیدا نشد.');
