@@ -375,13 +375,14 @@ function content_studio_slot_settings():array {
  * Delivered articles continue occupying a slot until completion, archive or deletion.
  */
 function content_studio_deleted_article_records():array {
-    $records=[];
-    foreach(glob(content_studio_storage_root().'/deleted-articles/*.json')?:[] as $path){
-        if(is_link($path)||!is_file($path))continue;
-        try{$deleted=content_studio_json_read($path);}catch(Throwable $e){continue;}
-        $orderId=(string)($deleted['order_id']??'');
-        if($orderId==='')continue;
-        $records[]=['order_id'=>$orderId,'state'=>[],'feedback'=>['deleted'=>true],'_file'=>(string)($deleted['article_file']??basename($path))];
+    $records=[];$paths=glob(content_studio_storage_root().'/deleted-articles/*.json');
+    if(!is_array($paths))throw new RuntimeException('فهرست نشانگرهای حذف مقاله قابل خواندن نیست؛ محاسبه ظرفیت متوقف شد.');
+    foreach($paths as$path){
+        $stat=@lstat($path);
+        if(!is_array($stat)||(($stat['mode']??0)&0170000)!==0100000||is_link($path))throw new RuntimeException('یکی از نشانگرهای حذف مقاله فایل عادی و معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
+        $deleted=content_studio_json_read($path);$file=basename($path);
+        if(($deleted['schema_version']??null)!==1||($deleted['article_file']??null)!==$file||preg_match('/\\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8})-([0-9]{3})\\.json\\z/D',$file,$match)!==1||!is_string($deleted['order_id']??null)||$deleted['order_id']!==$match[1]||!is_int($deleted['article_number']??null)||(int)$match[2]!==$deleted['article_number']||!is_string($deleted['deleted_at']??null)||$deleted['deleted_at']==='')throw new RuntimeException('محتوای یکی از نشانگرهای حذف مقاله با نام فایل سازگار نیست؛ محاسبه ظرفیت متوقف شد.');
+        $records[]=['order_id'=>$deleted['order_id'],'state'=>[],'feedback'=>['deleted'=>true],'_file'=>$file];
     }
     return $records;
 }
