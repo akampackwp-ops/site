@@ -1202,6 +1202,20 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
+                    $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
+                    clearstatcache(true, $deliveryPath);
+                    $existingDeliveryStat = @lstat($deliveryPath);
+                    if ($existingDeliveryStat !== false) {
+                        if (!is_array($existingDeliveryStat) || (($existingDeliveryStat['mode'] & 0170000) !== 0100000) || is_link($deliveryPath)) {
+                            throw new RuntimeException('فایل تحویل محلی موجود معتبر نیست.');
+                        }
+                        $existingDelivery = cms_order_chatgpt_json_read($deliveryPath);
+                        if ($existingDelivery !== $remote) {
+                            throw new RuntimeException('تحویل محلی قبلی با نسخه جدید GitHub متفاوت است و قابل بازنویسی نیست.');
+                        }
+                    } else {
+                        cms_order_chatgpt_json_write($deliveryPath, $remote);
+                    }
                     try {
                         $artifactMetadata = cms_order_chatgpt_save_artifacts($module, $id, $remote);
                     } catch (Throwable $artifactError) {
@@ -1217,20 +1231,6 @@ function cms_order_chatgpt_sync_module(string $module): array
                             error_log('ChatGPT artifact revision status could not be published: ' . get_class($statusError));
                         }
                         throw $artifactError;
-                    }
-                    $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
-                    clearstatcache(true, $deliveryPath);
-                    $existingDeliveryStat = @lstat($deliveryPath);
-                    if ($existingDeliveryStat !== false) {
-                        if (!is_array($existingDeliveryStat) || (($existingDeliveryStat['mode'] & 0170000) !== 0100000) || is_link($deliveryPath)) {
-                            throw new RuntimeException('فایل تحویل محلی موجود معتبر نیست.');
-                        }
-                        $existingDelivery = cms_order_chatgpt_json_read($deliveryPath);
-                        if ($existingDelivery !== $remote) {
-                            throw new RuntimeException('تحویل محلی قبلی با نسخه جدید GitHub متفاوت است و قابل بازنویسی نیست.');
-                        }
-                    } else {
-                        cms_order_chatgpt_json_write($deliveryPath, $remote);
                     }
                     $currentOrder = cms_order_chatgpt_json_read($orderPath);
                     $remoteCreatedAt = $remote['created_at'] ?? null;
