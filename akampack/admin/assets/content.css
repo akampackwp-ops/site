@@ -540,3 +540,19 @@ body.page-editor .page-workbar .page-slug-edit{
   body.page-editor .page-workbar .page-intro-copy{flex:1 1 100%;width:100%;max-width:100%}
   body.page-editor .page-workbar .page-slug-area{max-width:100%}
 }
+
+
+/* Editor mode switch: keep both modes visible and the active state clear. */
+body.page-editor .page-mode{
+  display:inline-flex;
+  flex:0 0 auto;
+  flex-direction:row;
+  direction:rtl;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+}
+body.page-editor .page-mode button{
+  flex:0 0 auto;
+  min-width:88px;
+}
