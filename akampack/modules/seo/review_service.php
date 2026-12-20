@@ -152,41 +152,60 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                 if ($limitItems > 0) $sql .= ' LIMIT ' . $limitItems;
                 $statement = $pdo->query($sql);
                 $targetIds = array_values(array_filter(array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
+                $job['target_ids'] = $targetIds;
             }
             if ($targetIds === []) throw new RuntimeException('محتوای منتشرشده‌ای برای این دامنه بازنگری وجود ندارد.');
+            $job['target_count'] = count($targetIds);
             $job['status'] = 'processing';
             $job['processing_at'] = gmdate(DATE_ATOM);
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
-            $allCreated = [];
-            $allFailed = [];
-            $totalChunks = 0;
-            foreach (array_chunk($targetIds, 10) as $batchIndex => $targetBatch) {
-                $runId = (string) $job['run_id'] . '-part-' . ($batchIndex + 1);
+
+            $offset = max(0, min(count($targetIds), (int) ($job['next_offset'] ?? 0)));
+            $job['order_ids'] = is_array($job['order_ids'] ?? null) ? $job['order_ids'] : [];
+            $job['chunk_count'] = max(0, (int) ($job['chunk_count'] ?? 0));
+            $job['failed_chunks'] = [];
+            $batchRuns = 0;
+            $batchFailed = false;
+            while ($offset < count($targetIds) && $batchRuns < 3) {
+                $targetBatch = array_slice($targetIds, $offset, 10);
+                $batchNumber = intdiv($offset, 10) + 1;
+                $runId = (string) $job['run_id'] . '-part-' . $batchNumber;
                 $result = cms_seo_create_chatgpt_orders($pdo, max(1, (int) ($job['actor_id'] ?? 1)), $targetBatch, [
                     'run_id' => $runId,
                     'type' => (string) ($job['type'] ?? 'manual'),
                     'scope' => $scope,
                     'title' => ($job['type'] ?? '') === 'automatic_batch' ? 'بازنگری دوره‌ای سئو · ۱۰ محتوای اخیر' : 'بازنگری دستی سئوی سایت',
                 ]);
-                $allCreated = array_merge($allCreated, $result['created']);
-                $allFailed = array_merge($allFailed, $result['failed']);
-                $totalChunks += (int) $result['chunk_count'];
+                $job['order_ids'] = array_values(array_unique(array_merge($job['order_ids'], $result['created'])));
+                $job['chunk_count'] += (int) $result['chunk_count'];
+                $job['failed_chunks'] = array_merge($job['failed_chunks'], $result['failed']);
+                $batchRuns++;
+                if ($result['failed'] !== []) {
+                    $batchFailed = true;
+                    break;
+                }
+                $offset += count($targetBatch);
+                $job['next_offset'] = $offset;
+                $job['status'] = $offset < count($targetIds) ? 'pending' : 'processing';
+                $job['updated_at'] = gmdate(DATE_ATOM);
+                cms_order_chatgpt_json_write($path, $job);
             }
-            $job['target_count'] = count($targetIds);
-            $job['order_ids'] = array_values(array_filter($allCreated, 'is_string'));
-            $job['chunk_count'] = $totalChunks;
-            $job['failed_chunks'] = $allFailed;
-            if ($allFailed === []) {
-                $job['status'] = 'awaiting_deliveries';
-                $job['orders_created_at'] = gmdate(DATE_ATOM);
-                $processed++;
-            } else {
+
+            if ($batchFailed) {
                 $job['attempts'] = min(255, (int) ($job['attempts'] ?? 0) + 1);
                 $job['status'] = $job['attempts'] >= 10 ? 'failed' : 'retry';
                 $job['retry_at'] = $job['status'] === 'retry' ? gmdate(DATE_ATOM, time() + min(3600, 120 * (2 ** min(4, $job['attempts'] - 1)))) : null;
                 $failed++;
+            } elseif ($offset >= count($targetIds)) {
+                $job['status'] = 'awaiting_deliveries';
+                $job['orders_created_at'] = gmdate(DATE_ATOM);
+                $processed++;
+            } else {
+                $job['status'] = 'pending';
+                $waiting++;
             }
+            $job['next_offset'] = $offset;
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
         } catch (Throwable $exception) {
