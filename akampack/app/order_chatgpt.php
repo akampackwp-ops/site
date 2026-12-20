@@ -179,9 +179,10 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
     return cms_github_workspace_request('PUT', $path, $payload);
 }
 
-function cms_order_chatgpt_github_read(string $path): array
+function cms_order_chatgpt_github_read_if_exists(string $path): ?array
 {
     $response = cms_github_workspace_request('GET', $path);
+    if ($response === []) return null;
     if (!isset($response['content']) || !is_string($response['content'])) {
         throw new RuntimeException('فایل سفارش در GitHub قابل خواندن نیست.');
     }
@@ -193,6 +194,13 @@ function cms_order_chatgpt_github_read(string $path): array
     if (!is_array($data) || array_is_list($data)) {
         throw new RuntimeException('ساختار فایل GitHub معتبر نیست.');
     }
+    return $data;
+}
+
+function cms_order_chatgpt_github_read(string $path): array
+{
+    $data = cms_order_chatgpt_github_read_if_exists($path);
+    if (!is_array($data)) throw new RuntimeException('فایل سفارش در GitHub پیدا نشد.');
     return $data;
 }
 
@@ -219,8 +227,8 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
             // An accepted order must never be reset to pending by a duplicate submit.
             return $existingLocal;
         }
-        try {
-            $existingRemote = cms_order_chatgpt_github_read($remotePath);
+        $existingRemote = cms_order_chatgpt_github_read_if_exists($remotePath);
+        if (is_array($existingRemote)) {
             if (($existingRemote['module'] ?? '') !== $module
                 || (string) ($existingRemote['order_id'] ?? '') !== $orderId
                 || ($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt') {
@@ -235,10 +243,6 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
             $existingLocal['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($localPath, $existingLocal);
             return $existingLocal;
-        } catch (RuntimeException $remoteError) {
-            if ($remoteError->getMessage() !== 'منبع در GitHub پیدا نشد.') {
-                throw $remoteError;
-            }
         }
     }
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
