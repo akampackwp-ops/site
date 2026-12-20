@@ -329,6 +329,12 @@ $assert(is_string($workerSource)&&str_contains($workerSource,"if(!is_int(\$retry
     $feedbackSyncEnd=$feedbackSyncOffset!==false?strpos($libSource,"\nfunction ",$feedbackSyncOffset+10):false;
     $feedbackSyncSource=$feedbackSyncOffset!==false&&$feedbackSyncEnd!==false?substr($libSource,$feedbackSyncOffset,$feedbackSyncEnd-$feedbackSyncOffset):'';
     $assert($feedbackLockOffset!==false&&str_contains($libSource,'feedback-index.lock')&&str_contains($feedbackSyncSource,'content_studio_feedback_index_lock()')&&strpos($feedbackSyncSource,'content_studio_json_read(content_studio_article_path($file))')<strpos($feedbackSyncSource,'content_studio_feedback_index_read()')&&str_contains($feedbackSyncSource,'finally{content_studio_feedback_index_unlock($lock);}'),'editorial feedback index updates are serialized and rebuild each entry from the latest article file to prevent stale concurrent writes');
+    $feedbackSeedOffset=is_string($libSource)?strpos($libSource,'function content_studio_feedback_index_seed_unlocked():array'):false;
+    $feedbackSeedEnd=$feedbackSeedOffset!==false?strpos($libSource,"\\nfunction ",$feedbackSeedOffset+10):false;
+    $feedbackSeedSource=$feedbackSeedOffset!==false&&$feedbackSeedEnd!==false?substr($libSource,$feedbackSeedOffset,$feedbackSeedEnd-$feedbackSeedOffset):'';
+    $sharedIndexPublishOffset=is_string($libSource)?strpos($libSource,'function content_studio_publish_shared_indexes('):false;
+    $sharedIndexPublishSource=$sharedIndexPublishOffset!==false?substr($libSource,$sharedIndexPublishOffset,1800):'';
+    $assert($feedbackSeedOffset!==false&&str_contains($feedbackSeedSource,'content_studio_feedback_index_read()')&&str_contains($feedbackSeedSource,'content_studio_articles()')&&str_contains($feedbackSeedSource,'$byFile[$file]=$entry')&&str_contains($feedbackSeedSource,'$byFile[$file]=[')&&str_contains($feedbackSeedSource,'array_slice($history,-12)')&&str_contains($sharedIndexPublishSource,'content_studio_feedback_index_seed_unlocked()'),'initial feedback index publication seeds existing article ratings and editorial history while preserving prior tombstone entries');
     $feedbackValidateOffset=is_string($libSource)?strpos($libSource,'function content_studio_feedback_index_validate('):false;
     $feedbackValidateEnd=$feedbackValidateOffset!==false?strpos($libSource,"\\nfunction ",$feedbackValidateOffset+10):false;
     $feedbackValidateSource=$feedbackValidateOffset!==false&&$feedbackValidateEnd!==false?substr($libSource,$feedbackValidateOffset,$feedbackValidateEnd-$feedbackValidateOffset):'';
