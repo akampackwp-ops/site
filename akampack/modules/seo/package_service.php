@@ -147,6 +147,13 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             }
             $entry['content_context'] = $loaded['document']['content'] ?? [];
             $extracted = cms_seo_audit_extract($loaded['document']['content'] ?? [], (string) ($siteSettings['site_url'] ?? ''));
+            $entry['audit_context'] = [
+                'headings' => $extracted['headings'],
+                'images' => $extracted['images'],
+                'links' => $extracted['links'],
+                'paragraph_count' => count($extracted['paragraphs']),
+                'text_blocks' => array_slice($extracted['text'], 0, 30),
+            ];
             foreach ($extracted['links'] as $link) {
                 if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
             }
