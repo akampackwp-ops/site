@@ -413,7 +413,6 @@ function cms_order_chatgpt_attach_brand_reference(array &$package, array &$task)
 {
     $reference = cms_order_chatgpt_brand_reference();
     $package['brand_reference'] = $reference;
-    $task['brand_reference'] = $reference;
     $task['instructions'] = rtrim((string) ($task['instructions'] ?? ''))
         . "\n\nBrand context is mandatory: read "
         . $reference['entrypoint']
