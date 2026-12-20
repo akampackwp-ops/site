@@ -359,7 +359,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
         if(!is_array($item)||($item['content_type']??'')!=='article'||!is_string($item['slug']??null))continue;
         $publishedBySlug[$item['slug']]=$item;
     }
-    $articles=[];$social=[];$seen=[];$localSlugs=[];
+    $articles=[];$social=[];$localSlugs=[];
     foreach(content_studio_articles() as $article) {
         $file=(string)($article['_file']??'');
         if($file===''||!preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\.json\z/D',$file))continue;
@@ -386,7 +386,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
             'updated_at'=>(string)($article['received_at']??''),
             'archived'=>$archived,
         ];
-        $articles[]=$record;$seen[$file]=true;if($slug!=='')$localSlugs[$slug]=true;
+        $articles[]=$record;if($slug!=='')$localSlugs[$slug]=true;
         $socialData=is_array($article['social']??null)?$article['social']:[];
         $queueName=substr($file,0,-5).'-social.json';
         $queuePath=content_studio_storage_root().'/queue/'.$queueName;
@@ -863,6 +863,11 @@ function content_studio_migrate_legacy_orders():array {
             $legacy['duplicate_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
             $legacy['content_inventory_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json';
             $legacy['feedback_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
+            $legacy['content_registry_file']=content_studio_registry_remote_path();
+            $legacy['social_duplicate_index_file']=content_studio_registry_remote_path();
+            $legacy['registry_policy']=['instruction'=>'Read content_registry_file before drafting. Avoid existing article titles, topics, draft/published articles and repeated social captions; if the registry is truncated, report that duplicate checking is incomplete.'];
+            $legacy['duplicate_policy']['instruction']='Read duplicate_index_file and content_registry_file before drafting. Reject duplicate or substantially similar titles, slugs and article topics.';
+            $legacy['social_policy']['instruction']='Read content_registry_file and avoid reusing previous social captions or substantially similar post angles.';
             $legacy['delivery_file']=$deliveryPath;
             $status=(string)($legacy['status']??'open');
             if(!in_array($status,['received','duplicate_rejected'],true))$legacy['status']='open';
