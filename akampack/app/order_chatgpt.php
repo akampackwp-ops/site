@@ -208,6 +208,35 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
     $remotePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json';
+    $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+    if (is_file($localPath) || is_link($localPath)) {
+        $existingLocal = cms_order_chatgpt_json_read($localPath);
+        if (($existingLocal['module'] ?? '') !== $module || ($existingLocal['order_id'] ?? '') !== $orderId) {
+            throw new RuntimeException('شناسه سفارش محلی از قبل برای سفارش دیگری استفاده شده است.');
+        }
+        $existingStatus = (string) ($existingLocal['status'] ?? '');
+        if (!in_array($existingStatus, ['sending', 'send_failed'], true)) {
+            // An accepted order must never be reset to pending by a duplicate submit.
+            return $existingLocal;
+        }
+        try {
+            $existingRemote = cms_order_chatgpt_github_read($remotePath);
+            if (($existingRemote['module'] ?? '') !== $module
+                || (string) ($existingRemote['order_id'] ?? '') !== $orderId
+                || ($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt') {
+                throw new RuntimeException('سفارش موجود در GitHub با شناسه و مالکیت مورد انتظار مطابقت ندارد.');
+            }
+            // GitHub already accepted this exact order ID; preserve its remote queue state.
+            $existingLocal['status'] = 'pending';
+            $existingLocal['updated_at'] = gmdate(DATE_ATOM);
+            cms_order_chatgpt_json_write($localPath, $existingLocal);
+            return $existingLocal;
+        } catch (RuntimeException $remoteError) {
+            if ($remoteError->getMessage() !== 'منبع در GitHub پیدا نشد.') {
+                throw $remoteError;
+            }
+        }
+    }
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
     $package['order_id'] = $orderId;
@@ -220,7 +249,6 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
     $package['expected_delivery_path'] = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $orderId . '.json';
     $package['status_path'] = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $orderId . '.json';
     $package['order_path'] = $remotePath;
-    $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
     $local = [
         'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
         'module' => $module,
