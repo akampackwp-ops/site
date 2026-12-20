@@ -146,6 +146,7 @@ try {
     $backoffSource=is_int($backoffStart)&&is_int($backoffEnd)?substr($githubSource,$backoffStart,$backoffEnd-$backoffStart):'';
     $assert(str_contains($backoffSource,'github-api-backoff.lock')&&str_contains($backoffSource,'LOCK_EX')&&str_contains($backoffSource,'github-api-backoff.json'),'GitHub API backoff state is stored separately behind a dedicated exclusive lock');
     $assert(str_contains($backoffSource,'fopen($temporary, \'x+b\')')&&str_contains($backoffSource,'fsync($handle)')&&str_contains($backoffSource,'rename($temporary, $statePath)'),'GitHub API backoff state uses exclusive temporary creation, durable flush and atomic replacement');
+    $assert(str_contains($backoffSource,'$temporaryIdentity')&&str_contains($backoffSource,'$afterWrite[\'ino\']')&&str_contains($backoffSource,'$finalState[\'ino\']')&&str_contains($backoffSource,'fileperms($temporary)'),'GitHub API backoff writes verify temporary and final inode identity, byte length and private mode');
     $assert(str_contains($backoffSource,'cms_github_api_backoff_update(static function')&&str_contains($backoffSource,'failure_count'),'GitHub API failure counters are incremented under the dedicated lock without rewriting OAuth configuration');
     $assert(str_contains($backoffSource,'if (!$write)')&&str_contains($backoffSource,'cms_github_api_backoff_update(static fn(array $current): array => $current, false)'),'GitHub API backoff checks read state under lock without rewriting the state file on every request');
     
