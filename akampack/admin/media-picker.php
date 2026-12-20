@@ -17,11 +17,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
 cms_require_permission('content.manage');
 
 $queryKeys = array_keys($_GET);
-if (array_diff($queryKeys, ['page']) !== []) {
+if (array_diff($queryKeys, ['page', 'mime_type']) !== []) {
     http_response_code(400);
     echo json_encode(['error' => 'پارامترهای درخواست معتبر نیستند.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
+$mimeTypeInput = $_GET['mime_type'] ?? '';
+if (!is_string($mimeTypeInput)
+    || !in_array($mimeTypeInput, ['', 'image', 'video'], true)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'فیلتر نوع رسانه معتبر نیست.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $pageInput = $_GET['page'] ?? '1';
 if ((!is_string($pageInput) && !is_int($pageInput))
     || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', (string) $pageInput) !== 1) {
@@ -33,7 +41,7 @@ if ((!is_string($pageInput) && !is_int($pageInput))
 try {
     $page = min((int) $pageInput, 100000);
     $pdo = cms_auth_db();
-    $filters = ['mime_type' => 'supported'];
+    $filters = ['mime_type' => $mimeTypeInput !== '' ? $mimeTypeInput : 'supported'];
     $total = cms_media_repository_count($pdo, $filters);
     $perPage = 36;
     $totalPages = max(1, (int) ceil($total / $perPage));
@@ -52,6 +60,7 @@ try {
             'width' => $item['width'] === null ? null : (int) $item['width'],
             'height' => $item['height'] === null ? null : (int) $item['height'],
             'url' => cms_media_public_url($item),
+            'media_url' => rtrim((string) CMS_BASE_PATH, '/') . '/media.php?id=' . rawurlencode((string) $item['public_id']),
         ], $items),
         'page' => $page,
         'total_pages' => $totalPages,
