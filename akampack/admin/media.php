@@ -231,7 +231,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'imported', 'duplicates', 'import_failed', 'more', 'page', 'cursor'];
+$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'imported', 'duplicates', 'import_failed', 'more', 'page', 'cursor', 'q', 'type'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی رسانه معتبر نیستند.');
@@ -321,7 +321,15 @@ if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $pageInput) !== 1) {
     exit('شماره صفحه رسانه معتبر نیست.');
 }
 $page = min((int) $pageInput, 100000);
-$filters = ['search' => '', 'mime_type' => ''];
+$searchInput = $_GET['q'] ?? '';
+$mimeTypeInput = $_GET['type'] ?? '';
+if (preg_match('//u', $searchInput) !== 1 || strlen($searchInput) > 200
+    || preg_match('/[\\x00-\\x1F\\x7F]/', $searchInput) === 1
+    || !in_array($mimeTypeInput, ['', 'image', 'video'], true)) {
+    http_response_code(400);
+    exit('فیلترهای کتابخانه رسانه معتبر نیستند.');
+}
+$filters = cms_media_repository_filters($searchInput, $mimeTypeInput);
 $totalItems = cms_media_repository_count($pdo, $filters);
 $typeCounts = $pdo->query("SELECT SUM(CASE WHEN mime_type LIKE 'image/%' THEN 1 ELSE 0 END) AS images, SUM(CASE WHEN mime_type LIKE 'video/%' THEN 1 ELSE 0 END) AS videos FROM media_items")->fetch(PDO::FETCH_ASSOC) ?: ['images' => 0, 'videos' => 0];
 $imageCount = (int) ($typeCounts['images'] ?? 0);
@@ -330,7 +338,14 @@ $totalPages = max(1, (int) ceil($totalItems / 48));
 $page = min($page, $totalPages);
 $items = cms_media_repository_list($pdo, $page, 48, $filters);
 $pageUrl = static function (int $targetPage) use ($filters): string {
-    return CMS_BASE_PATH . '/admin/media.php?' . http_build_query(['page' => $targetPage]);
+    $query = ['page' => $targetPage];
+    if ($filters['search'] !== '') {
+        $query['q'] = $filters['search'];
+    }
+    if ($filters['mime_type'] !== '') {
+        $query['type'] = $filters['mime_type'];
+    }
+    return CMS_BASE_PATH . '/admin/media.php?' . http_build_query($query);
 };
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -376,8 +391,14 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 </section>
 <section class="media-library">
 <div class="media-library-heading"><h2>فایل‌های بارگذاری‌شده</h2><div class="media-type-counts" aria-label="تعداد فایل‌ها"><div class="media-count-images"><strong><?= number_format($imageCount) ?></strong><span>تصویر</span></div><div class="media-count-videos"><strong><?= number_format($videoCount) ?></strong><span>ویدئو</span></div></div></div>
+<form method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-filters">
+<label>جست‌وجوی نام یا متن جایگزین<input type="search" name="q" maxlength="200" value="<?= cms_escape($filters['search']) ?>" placeholder="نام فایل یا متن جایگزین…"></label>
+<label>نوع رسانه<select name="type"><option value="" <?= $filters['mime_type'] === '' ? 'selected' : '' ?>>همه فایل‌ها</option><option value="image" <?= $filters['mime_type'] === 'image' ? 'selected' : '' ?>>تصویر</option><option value="video" <?= $filters['mime_type'] === 'video' ? 'selected' : '' ?>>ویدئو</option></select></label>
+<button type="submit">اعمال فیلتر</button>
+<?php if ($filters['search'] !== '' || $filters['mime_type'] !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک کردن فیلتر</a><?php endif; ?>
+</form>
 
-<?php if ($items === []): ?><p class="empty">هنوز فایلی در کتابخانه ثبت نشده است.</p><?php else: ?>
+<?php if ($items === []): ?><p class="empty"><?= $filters['search'] !== '' || $filters['mime_type'] !== '' ? 'فایلی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز فایلی در کتابخانه ثبت نشده است.' ?></p><?php else: ?>
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
