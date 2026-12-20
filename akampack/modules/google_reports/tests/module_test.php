@@ -6,6 +6,7 @@ if(!mkdir($root,0700))throw new RuntimeException('Cannot create Google Reports t
 define('CMS_PRIVATE_PATH',$root);
 require_once dirname(__DIR__).'/lib.php';
 require_once dirname(__DIR__).'/google.php';
+require_once dirname(__DIR__,3).'/app/github.php';
 $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Google Reports test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
@@ -140,7 +141,16 @@ try {
     $artifactSaveEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactSaveStart));
     $artifactSaveSource=is_int($artifactSaveStart)&&is_int($artifactSaveEnd)?substr($orderSource,$artifactSaveStart,$artifactSaveEnd-$artifactSaveStart):'';
     $assert(str_contains($artifactSaveSource,"hash_equals(hash('sha256', $"."artifact['bytes']), hash('sha256', $"."existingBytes))")&&str_contains($artifactSaveSource,'فایل پیوست موجود با محتوای تحویل جدید متفاوت است.')&&str_contains($artifactSaveSource,'$existingPathAfter')&&str_contains("$"."artifactSaveSource","$"."existingAfter['mtime']")&&str_contains("$"."artifactSaveSource","$"."existingAfter['ctime']")&&str_contains($artifactSaveSource,"chmod($"."path, 0600)"),'central delivery artifacts are immutable on repeat sync and existing file identity, timestamps and private mode are verified');
-    $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
+
+    $retryNow=1700000000;
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'120'],$retryNow)===$retryNow+120,'GitHub Retry-After delta seconds are parsed deterministically');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>gmdate('D, d M Y H:i:s \\G\\M\\T',$retryNow+300)],$retryNow)===$retryNow+300,'GitHub Retry-After HTTP dates are parsed deterministically');
+    $assert(cms_github_retry_after_timestamp(['x-ratelimit-reset'=>(string)($retryNow+600)],$retryNow)===$retryNow+600,'GitHub rate-limit reset timestamps are parsed deterministically');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'tomorrow'],$retryNow)===null,'arbitrary natural-language Retry-After values are rejected');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'99999999'],$retryNow)===null,'Retry-After delays above 24 hours are rejected');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'Tue, 32 Jan 2027 00:00:00 GMT'],$retryNow)===null,'invalid calendar dates in Retry-After are rejected');
+
+        $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $backoffStart=strpos($githubSource,'function cms_github_api_backoff_update(');
     $backoffEnd=strpos($githubSource,'function cms_github_http_request(',max(0,(int)$backoffStart));
     $backoffSource=is_int($backoffStart)&&is_int($backoffEnd)?substr($githubSource,$backoffStart,$backoffEnd-$backoffStart):'';
