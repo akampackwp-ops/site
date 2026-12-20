@@ -536,6 +536,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'schema_version'=>1,
         'module'=>'content_studio',
         'order_id'=>$id,
+        'request_id'=>$remoteFilename!==null?substr($remoteFilename,0,-5):null,
         'display_id'=>$remoteFilename!==null?substr($remoteFilename,0,-5):null,
         'remote_order_filename'=>$remoteFilename,
         'status'=>'open',
