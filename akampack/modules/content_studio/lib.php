@@ -88,7 +88,31 @@ function content_studio_topic_signature(array $article):array {
     $full=trim(implode(' ',$headings).' '.implode(' ',$bodies));
     return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'tokens'=>$tokens,'content_hash'=>$full!==''?hash('sha256',$full):''];
 }
+function content_studio_topic_index_lock() {
+    $dir=content_studio_storage_root();$path=$dir.'/topic-index.lock';
+    if(is_link($dir)||!is_dir($dir)||is_link($path))throw new RuntimeException('مسیر قفل فهرست موضوعات معتبر نیست.');
+    $before=@lstat($path);if($before!==false&&(($before['mode']??0)&0170000)!==0100000)throw new RuntimeException('نوع فایل قفل فهرست موضوعات معتبر نیست.');
+    $handle=@fopen($path,'c+b');if(!is_resource($handle))throw new RuntimeException('قفل فهرست موضوعات ایجاد نشد.');
+    try{
+        $opened=@fstat($handle);$after=@lstat($path);
+        if(!is_array($opened)||(($opened['mode']??0)&0170000)!==0100000||!is_array($after)||(($after['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($after['dev']??null)||($opened['ino']??null)!==($after['ino']??null))throw new RuntimeException('هویت فایل قفل فهرست موضوعات قابل تأیید نیست.');
+        if(PHP_OS_FAMILY!=='Windows'){
+            if(!@chmod($path,0600))throw new RuntimeException('مجوز خصوصی قفل فهرست موضوعات تنظیم نشد.');
+            clearstatcache(true,$path);$mode=@fstat($handle);$verified=@lstat($path);
+            if(!is_array($mode)||!is_array($verified)||($mode['dev']??null)!==($opened['dev']??null)||($mode['ino']??null)!==($opened['ino']??null)||($verified['dev']??null)!==($opened['dev']??null)||($verified['ino']??null)!==($opened['ino']??null)||(($mode['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل فهرست موضوعات قابل تأیید نیست.');
+        }
+        if(!flock($handle,LOCK_EX|LOCK_NB))throw new RuntimeException('فهرست موضوعات در حال به‌روزرسانی است؛ دوباره تلاش کنید.');
+        return $handle;
+    }catch(Throwable $e){fclose($handle);throw $e;}
+}
+function content_studio_topic_index_unlock($handle):void {
+    if(is_resource($handle)){flock($handle,LOCK_UN);fclose($handle);}
+}
 function content_studio_topic_index_read():array {
+    $lock=content_studio_topic_index_lock();
+    try{return content_studio_topic_index_read_unlocked();}finally{content_studio_topic_index_unlock($lock);}
+}
+function content_studio_topic_index_read_unlocked():array {
     $path=content_studio_topic_index_path();
     if(is_file($path))return content_studio_json_read($path,['schema'=>1,'items'=>[]]);
     $items=[];
@@ -100,8 +124,13 @@ function content_studio_topic_index_read():array {
     content_studio_json_write($path,$index);
     return $index;
 }
+
 function content_studio_topic_index_seed_cms(PDO $pdo):array {
-    $index=content_studio_topic_index_read();$items=is_array($index['items']??null)?$index['items']:[];$known=[];
+    $lock=content_studio_topic_index_lock();
+    try{return content_studio_topic_index_seed_cms_unlocked($pdo);}finally{content_studio_topic_index_unlock($lock);}
+}
+function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array {
+    $index=content_studio_topic_index_read_unlocked();$items=is_array($index['items']??null)?$index['items']:[];$known=[];
     foreach($items as$item)if(is_array($item)&&isset($item['article_file']))$known[(string)$item['article_file']]=true;
     $total=cms_content_repository_count($pdo,'article','','all');
     for($offset=0;$offset<$total;$offset+=100){
@@ -118,6 +147,7 @@ function content_studio_topic_index_seed_cms(PDO $pdo):array {
     content_studio_json_write(content_studio_topic_index_path(),$index);
     return $index;
 }
+
 function content_studio_topic_match(array $candidate,array $existing):?array {
     if(($candidate['title']??'')!==''&&($candidate['title']??'')===($existing['title']??''))return ['kind'=>'exact_title','score'=>1.0];
     if(($candidate['slug']??'')!==''&&($candidate['slug']??'')===($existing['slug']??''))return ['kind'=>'exact_slug','score'=>1.0];
