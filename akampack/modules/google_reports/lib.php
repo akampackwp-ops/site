@@ -493,10 +493,8 @@ function google_reports_remote_delivery_directory(): string {
 function google_reports_github_list_optional(string $path): array {
     try {
         return google_reports_github_list($path);
-    } catch(Throwable $error) {
-        $message=strtolower($error->getMessage());
-        if(str_contains($message,'404')||str_contains($message,'not found'))return [];
-        throw $error;
+    } catch(CmsGitHubNotFoundException) {
+        return [];
     }
 }
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
