@@ -803,7 +803,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         foreach([$existingWebsite,$existingSocial] as $existing){
             if(!is_array($existing))continue;
             if(($existing['article_file']??'')!==$file||($existing['schedule_policy']??'')!=='daily_content')throw new RuntimeException('یک صف قبلی با این مقاله وجود دارد که با چرخه انتشار روزانه سازگار نیست.');
-            if(!in_array(($existing['status']??''),['queued','processing','published','sent','failed','partial_failed','needs_review'],true))throw new RuntimeException('وضعیت صف قبلی اجازه تکمیل مجدد را نمی‌دهد.');
+            if(!in_array(($existing['status']??''),['queued','processing','published','sent','failed','partial_failed','needs_review','cancelled'],true))throw new RuntimeException('وضعیت صف قبلی اجازه تکمیل مجدد را نمی‌دهد.');
             $candidate=$existing['schedule_at']??null;
             $retryCount=$existing['retry_count']??0;
             if(!is_int($retryCount)||$retryCount<0||$retryCount>3)throw new RuntimeException('شمارنده تلاش مجدد صف قبلی معتبر نیست.');
