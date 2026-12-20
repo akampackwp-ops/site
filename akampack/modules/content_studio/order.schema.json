@@ -23,7 +23,6 @@
     "content_inventory_file",
     "content_registry_file",
     "social_duplicate_index_file",
-    "brand_reference_file",
     "writing_rules_file",
     "production_workflow_file",
     "registry_policy",
@@ -32,7 +31,8 @@
     "task",
     "order_path",
     "status_path",
-    "expected_delivery_path"
+    "expected_delivery_path",
+    "brand_reference"
   ],
   "properties": {
     "schema_version": {
@@ -169,9 +169,6 @@
     "social_duplicate_index_file": {
       "const": "akampack/order-chatgpt/content_studio/shared/content-registry.json"
     },
-    "brand_reference_file": {
-      "const": "akampack/docs-brand/README.md"
-    },
     "writing_rules_file": {
       "const": "akampack/order-chatgpt/content_studio/WRITING_RULES.md"
     },
@@ -217,30 +214,6 @@
         "instructions": {
           "type": "string",
           "maxLength": 5000
-        },
-        "brand_reference": {
-          "type": "object",
-          "required": [
-            "folder",
-            "entrypoint",
-            "instructions"
-          ],
-          "properties": {
-            "folder": {
-              "const": "akampack/docs-brand"
-            },
-            "entrypoint": {
-              "const": "akampack/docs-brand/README.md"
-            },
-            "instructions": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -256,6 +229,37 @@
     "expected_delivery_path": {
       "type": "string",
       "pattern": "^akampack/order-chatgpt/content_studio/deliveries/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "brand_reference": {
+      "type": "object",
+      "required": [
+        "folder",
+        "entrypoint",
+        "instructions"
+      ],
+      "properties": {
+        "folder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "entrypoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "instructions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
