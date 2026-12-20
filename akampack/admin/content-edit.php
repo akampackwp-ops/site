@@ -245,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-main">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 <span class="page-workbar-divider" aria-hidden="true"></span>
-<label class="page-state">وضعیت<select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label>
+
 <details class="page-tool">
 <summary class="page-tool-icon" aria-label="تنظیمات سئو" title="سئو">⌕</summary>
 <div class="page-tool-popover page-seo-popover">
@@ -267,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </details>
 <?php if ($viewUrl !== null): ?><a class="page-tool-icon" href="<?= cms_escape($viewUrl) ?>" target="_blank" rel="noopener" aria-label="مشاهده برگه" title="مشاهده برگه">↗</a><?php endif; ?>
 </div>
-<div class="page-workbar-actions"><button class="primary" type="submit"><?= $isNew ? 'ذخیره برگه' : 'ذخیره تغییرات' ?></button></div>
+<div class="page-workbar-actions"><label class="page-state"><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><button class="primary" type="submit"><?= $isNew ? 'ذخیره برگه' : 'ذخیره تغییرات' ?></button></div>
 </div>
 
 <?php else: ?>
