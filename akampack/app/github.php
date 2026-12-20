@@ -236,17 +236,28 @@ function cms_github_encrypt_token(string $token): array
 
 function cms_github_decrypt_token(array $box): string
 {
-    if (empty($box['value'])) {
+    if ($box === []) {
         return '';
     }
-    $iv = base64_decode((string) ($box['iv'] ?? ''), true);
-    $tag = base64_decode((string) ($box['tag'] ?? ''), true);
-    $cipher = base64_decode((string) $box['value'], true);
-    if (!is_string($iv) || strlen($iv) !== 12 || !is_string($tag) || strlen($tag) !== 16 || !is_string($cipher)) {
+    if (array_diff(array_keys($box), ['iv', 'tag', 'value']) !== []
+        || !isset($box['iv'], $box['tag'], $box['value'])
+        || !is_string($box['iv']) || !is_string($box['tag']) || !is_string($box['value'])
+        || $box['iv'] === '' || $box['tag'] === '' || $box['value'] === ''
+        || strlen($box['iv']) > 32 || strlen($box['tag']) > 32 || strlen($box['value']) > 8192) {
+        throw new RuntimeException('ساختار اطلاعات رمزنگاری‌شده GitHub معتبر نیست.');
+    }
+    $iv = base64_decode($box['iv'], true);
+    $tag = base64_decode($box['tag'], true);
+    $cipher = base64_decode($box['value'], true);
+    if (!is_string($iv) || strlen($iv) !== 12 || base64_encode($iv) !== $box['iv']
+        || !is_string($tag) || strlen($tag) !== 16 || base64_encode($tag) !== $box['tag']
+        || !is_string($cipher) || strlen($cipher) < 20 || strlen($cipher) > 4096
+        || base64_encode($cipher) !== $box['value']) {
         throw new RuntimeException('اطلاعات رمزنگاری‌شده GitHub معتبر نیست.');
     }
     $plain = openssl_decrypt($cipher, 'aes-256-gcm', cms_github_key(), OPENSSL_RAW_DATA, $iv, $tag, 'kaveh-github-v1');
-    if (!is_string($plain)) {
+    if (!is_string($plain) || strlen($plain) < 20 || strlen($plain) > 4096
+        || preg_match('/[\\x00-\\x20\\x7f]/', $plain) === 1) {
         throw new RuntimeException('رمزگشایی توکن GitHub ناموفق بود.');
     }
     return $plain;
