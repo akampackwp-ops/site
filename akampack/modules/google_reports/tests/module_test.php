@@ -54,6 +54,10 @@ try {
     $bootstrapEnd=strpos($orderSource,'function cms_order_chatgpt_open_submit_lock(',max(0,(int)$bootstrapStart));
     $bootstrapSource=is_int($bootstrapStart)&&is_int($bootstrapEnd)?substr($orderSource,$bootstrapStart,$bootstrapEnd-$bootstrapStart):'';
     $assert(str_contains($bootstrapSource,"((\$verified['mode'] & 0777) !== 0700)")&&str_contains($bootstrapSource,"((\$verified['mode'] & 0170000) !== 0040000)")&&str_contains($bootstrapSource,"(int) \$verified['ino'] !== (int) \$after['ino']"),'central order storage bootstrap verifies directory type, inode and private mode');
+    $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
+    $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
+    $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
+    $assert(str_contains($publishSource,'$currentAttempts = $current[\'send_attempts\'] ?? 0;')&&str_contains($publishSource,'$currentAttemptAt = strtotime')&&str_contains($publishSource,'$currentDelay = min(1800'),'publisher rechecks retry backoff using fresh order state while holding the per-order lock');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
