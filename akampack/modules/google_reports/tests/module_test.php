@@ -108,6 +108,10 @@ try {
     $snapshotCheckPos=strpos($syncSource,'$existingDeliveryStat');
     $artifactSavePos=strpos($syncSource,'cms_order_chatgpt_save_artifacts($module, $id, $remote)');
     $assert(is_int($snapshotCheckPos)&&is_int($artifactSavePos)&&$snapshotCheckPos<$artifactSavePos,'central order sync validates delivery snapshot before writing artifact files');
+    $deliveryBranchStart=strpos($syncSource,"$"."syncLockPath = cms_order_chatgpt_storage_root()");
+    $deliveryBranchEnd=strpos($syncSource,"$"."result['deliveries'][] = $"."id;",max(0,(int)$deliveryBranchStart));
+    $deliveryBranchSource=is_int($deliveryBranchStart)&&is_int($deliveryBranchEnd)?substr($syncSource,$deliveryBranchStart,$deliveryBranchEnd-$deliveryBranchStart):'';
+    $assert(str_contains($deliveryBranchSource,'LOCK_EX | LOCK_NB')&&str_contains($deliveryBranchSource,'cms_order_chatgpt_save_artifacts_unlocked')&&str_contains($deliveryBranchSource,'cms_order_chatgpt_update_local_order_unlocked')&&str_contains($deliveryBranchSource,'finally')&&str_contains($deliveryBranchSource,'LOCK_UN'),'central delivery sync holds the per-order lock across snapshot, artifact and order updates');
     $assert(str_contains($orderSource,'function cms_order_chatgpt_timestamp_valid(string $value): bool')&&str_contains($orderSource,"$"."date->format('Y-m-d\\\\TH:i:sP') === $"."normalized")&&str_contains($orderSource,'cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)')&&str_contains($orderSource,'cms_order_chatgpt_timestamp_valid($remoteCreatedAt)'),'central order sync requires strict offset-aware calendar timestamps');
     $artifactSaveStart=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(');
     $artifactSaveEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactSaveStart));
