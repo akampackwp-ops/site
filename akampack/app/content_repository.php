@@ -629,7 +629,10 @@ function cms_content_repository_update(
 
     try {
         require_once __DIR__ . '/order_chatgpt_automation.php';
-        cms_order_chatgpt_enqueue_content_event($pdo, $publicId);
+        $publicationEvent = $existing['status'] !== 'published' && $targetStatus === 'published'
+            ? 'publication:' . (string) $source['hash']
+            : null;
+        cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationEvent);
     } catch (Throwable $automationError) {
         error_log('Saved content automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
     }
@@ -850,7 +853,7 @@ function cms_content_repository_set_publish_state(
     if ($targetStatus === 'published') {
         try {
             require_once __DIR__ . '/order_chatgpt_automation.php';
-            cms_order_chatgpt_enqueue_content_event($pdo, $publicId);
+            cms_order_chatgpt_enqueue_content_event($pdo, $publicId, 'publication:' . $expectedHash);
         } catch (Throwable $automationError) {
             error_log('Published content automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
         }
