@@ -339,10 +339,20 @@ function cms_order_chatgpt_github_read_if_exists(string $path): ?array
     $content = $response['content'] ?? null;
     if (!is_string($responsePath) || $responsePath !== $path
         || $responseType !== 'file'
-        || !is_string($responseSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $responseSha) !== 1
-        || $encoding !== 'base64'
-        || !is_string($content) || $content === '') {
-        throw new RuntimeException('مشخصات یا محتوای فایل سفارش در GitHub معتبر نیست.');
+        || !is_string($responseSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $responseSha) !== 1) {
+        throw new RuntimeException('مشخصات فایل سفارش در GitHub معتبر نیست.');
+    }
+    if ($encoding === 'none' && ($content === null || $content === '')) {
+        // GitHub Contents API omits inline content for files larger than 1 MB.
+        $blob = cms_github_git_blob_read($responseSha);
+        if (($blob['sha'] ?? null) !== $responseSha || ($blob['encoding'] ?? null) !== 'base64'
+            || !is_string($blob['content'] ?? null) || !is_int($blob['size'] ?? null)
+            || $blob['size'] < 0 || $blob['size'] > CMS_ORDER_CHATGPT_MAX_BYTES) {
+            throw new RuntimeException('پاسخ blob فایل بزرگ در GitHub معتبر نیست.');
+        }
+        $content = $blob['content'];
+    } elseif ($encoding !== 'base64' || !is_string($content) || $content === '') {
+        throw new RuntimeException('نوع رمزگذاری یا محتوای فایل سفارش در GitHub معتبر نیست.');
     }
     $encoded = preg_replace('/\\s+/', '', $content);
     if (!is_string($encoded) || $encoded === '') {
