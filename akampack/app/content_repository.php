@@ -252,11 +252,24 @@ function cms_content_category_ids_for_item(PDO $pdo, int $contentItemId): array
  * Create a draft and its private Persian source under one SQL transaction.
  * Publishing is intentionally not supported by this repository yet.
  */
-function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $metadata, array $content): array
+function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata, array $content, string $targetStatus = 'draft', string $publishedAtUtc = ''): array
 {
     // The repository owns the transaction boundary; nested transactions are rejected.
-    if ($authorId < 1 || $pdo->inTransaction()) {
-        throw new InvalidArgumentException('A valid author and an idle database connection are required.');
+    if ($authorId < 1 || $pdo->inTransaction() || !in_array($targetStatus, ['draft', 'published'], true)) {
+        throw new InvalidArgumentException('A valid author, target status and idle database connection are required.');
+    }
+    if ($targetStatus === 'draft') {
+        $publishedAtValue = null;
+    } else {
+        if ($publishedAtUtc === '') $publishedAtUtc = gmdate('Y-m-d H:i:s');
+        $publishedAt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $publishedAtUtc, new DateTimeZone('UTC'));
+        $dateErrors = DateTimeImmutable::getLastErrors();
+        if ($publishedAt === false
+            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+            || $publishedAt->format('Y-m-d H:i:s') !== $publishedAtUtc) {
+            throw new InvalidArgumentException('A valid UTC content date and time are required.');
+        }
+        $publishedAtValue = $publishedAtUtc;
     }
     $metadata = cms_content_metadata_validate($metadata);
     $metadata['category_ids'] = cms_content_category_validate_ids($pdo, $metadata['content_type'], $metadata['category_ids']);
@@ -274,10 +287,10 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
         $source = cms_content_json_save($metadata['content_type'], $id, $content);
         $statement = $pdo->prepare(
             "INSERT INTO content_items
-                (public_id, content_type, slug, title, excerpt, status,
+                (public_id, content_type, slug, title, excerpt, status, published_at,
                  source_json_path, source_hash, seo_keyword, seo_title, seo_description, author_id)
              VALUES
-                (:public_id, :content_type, :slug, :title, :excerpt, 'draft',
+                (:public_id, :content_type, :slug, :title, :excerpt, :status, :published_at,
                  :source_json_path, :source_hash, :seo_keyword, :seo_title, :seo_description, :author_id)"
         );
         $statement->execute([
@@ -286,6 +299,8 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
             'slug' => $metadata['slug'],
             'title' => $metadata['title'],
             'excerpt' => $metadata['excerpt'],
+            'status' => $targetStatus,
+            'published_at' => $publishedAtValue,
             'source_json_path' => $source['relative_path'],
             'source_hash' => $source['hash'],
             'seo_keyword' => $metadata['seo_keyword'],
@@ -296,6 +311,12 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
         $databaseId = (int) $pdo->lastInsertId();
         if ($metadata['content_type'] === 'article') {
             cms_content_category_sync($pdo, $databaseId, $metadata['category_ids']);
+        }
+        if (function_exists('cms_multilingual_queue_source_change')) {
+            cms_multilingual_queue_source_change($pdo, $id, 'source-created');
+            if ($targetStatus === 'published') {
+                cms_multilingual_queue_source_change($pdo, $id, 'source-publication-changed');
+            }
         }
         $commitAttempted = true;
         $pdo->commit();
@@ -320,7 +341,8 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
 
     try {
         require_once __DIR__ . '/order_chatgpt_automation.php';
-        cms_order_chatgpt_enqueue_content_event($pdo, $id);
+        $publicationEvent = $targetStatus === 'published' ? 'publication:' . (string) $source['hash'] : null;
+        cms_order_chatgpt_enqueue_content_event($pdo, $id, $publicationEvent);
     } catch (Throwable $automationError) {
         error_log('Draft content automation enqueue deferred for ' . $id . ': ' . get_class($automationError));
     }
@@ -331,10 +353,16 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
         'content_type' => $metadata['content_type'],
         'slug' => $metadata['slug'],
         'title' => $metadata['title'],
-        'status' => 'draft',
+        'status' => $targetStatus,
         'source_hash' => $source['hash'],
         'revision' => $source['revision'],
     ];
+}
+
+/** Backwards-compatible draft creation entry point. */
+function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $metadata, array $content): array
+{
+    return cms_content_repository_create($pdo, $authorId, $metadata, $content, 'draft', '');
 }
 
 /** Return a bounded, newest-first metadata list; body JSON is never loaded here. */
@@ -587,9 +615,7 @@ function cms_content_repository_update(
         if ($statement->rowCount() !== 1) {
             throw new RuntimeException('Draft metadata changed during the save; reload before retrying.');
         }
-        if ($metadata['content_type'] === 'article') {
-            cms_content_category_sync($pdo, (int) $existing['id'], $metadata['category_ids']);
-        }
+        cms_content_category_sync($pdo, (int) $existing['id'], $metadata['category_ids']);
         if (function_exists('cms_multilingual_queue_source_change')) {
             cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
             if ($existing['status'] !== $targetStatus) {
