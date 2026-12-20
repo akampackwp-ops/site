@@ -73,6 +73,11 @@ $videoMediaInsert->execute(['id' => '01ARZ3NDEKTSV4RRFFQ69G5FAB', 'name' => 'pos
 $videoMediaDocument = cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/intro.mp4","video_poster":"/media/poster.webp"}]}');
 cms_content_admin_validate_section_media($mediaPdo, $videoMediaDocument);
 $assert(true, 'section video and poster must match existing library records and their MIME types');
+$legacyVideoDocument = cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media.php?id=01ARZ3NDEKTSV4RRFFQ69G5FAA"}]}');
+cms_content_admin_validate_section_media($mediaPdo, $legacyVideoDocument);
+$assert(true, 'legacy media.php video URLs must resolve and validate their stored MIME type');
+$throws(static fn () => cms_content_admin_validate_section_media($mediaPdo, cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/../intro.mp4"}]}')), 'section video rejects traversal paths');
+
 $throws(static fn () => cms_content_admin_validate_section_media($mediaPdo, cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/poster.webp"}]}')), 'section video rejects an image media record');
 $throws(static fn () => cms_content_admin_validate_section_media($mediaPdo, cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/missing.mp4"}]}')), 'section video rejects an unregistered local file');
 $throws(static fn () => cms_content_admin_validate_section_media($mediaPdo, cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/intro.mp4","video_poster":"/media/intro.mp4"}]}')), 'section poster rejects a video media record');
