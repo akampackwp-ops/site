@@ -644,6 +644,16 @@ function content_studio_batch_state_read():array {
             if(($local['remote_order_filename']??null)!==$filename||($local['order_path']??null)!==$orderPath||($local['delivery_path']??null)!==$deliveryPath){
                 cms_order_chatgpt_update_local_order('content_studio',$orderId,['remote_order_filename'=>$filename,'order_path'=>$orderPath,'delivery_path'=>$deliveryPath]);
             }
+            $outboxPath=cms_order_chatgpt_private_root().'/outbox/content_studio/'.$orderId.'.json';
+            if(is_link($outboxPath))throw new RuntimeException('فایل صف سفارش قدیمی برای مهاجرت نام معتبر نیست.');
+            if(is_file($outboxPath)){
+                $package=content_studio_json_read($outboxPath);
+                if(($package['module']??null)!=='content_studio'||($package['order_id']??null)!==$orderId)throw new RuntimeException('شناسه فایل صف با سفارش چرخه جاری همخوانی ندارد.');
+                $package['display_id']='content-studio-'.($slot+1);$package['remote_order_filename']=$filename;
+                $package['order_path']=$orderPath;$package['expected_delivery_path']=$deliveryPath;$package['delivery_file']=$deliveryPath;
+                $package['status_path']=cms_order_chatgpt_remote_directory('content_studio','status').'/'.$filename;
+                content_studio_json_write($outboxPath,$package);
+            }
         }
     }
     return $state;
