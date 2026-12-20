@@ -786,7 +786,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||(array_key_exists('metric',$finding)&&!is_string($finding['metric']))
             ||(array_key_exists('evidence',$finding)&&(!is_array($finding['evidence'])||!array_is_list($finding['evidence'])||count(array_filter($finding['evidence'],'is_string'))!==count($finding['evidence']))))return false;
     }
-    foreach(array_merge($analysis['actions'],$delivery['actions']) as $action) {
+    foreach($analysis['actions'] as $action) {
         if(!google_reports_delivery_object_is_valid($action)
             ||!is_string($action['title']??null)
             ||trim($action['title'])===''
@@ -798,6 +798,16 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         if(array_key_exists('expected_effect',$action)&&!is_string($action['expected_effect']))return false;
         if(array_key_exists('owner',$action)&&!is_string($action['owner']))return false;
         if(array_key_exists('timeframe',$action)&&!is_string($action['timeframe']))return false;
+    }
+    foreach($delivery['actions'] as $action) {
+        if(!google_reports_delivery_object_is_valid($action)
+            ||!is_string($action['title']??null)
+            ||trim($action['title'])===''
+            ||!in_array($action['priority']??'', ['high','medium','low'],true)
+            ||!is_string($action['reason']??null)
+            ||trim($action['reason'])===''
+            ||google_reports_delivery_string_length($action['title'])>1000
+            ||google_reports_delivery_string_length($action['reason'])>4000)return false;
     }
     foreach($delivery['evidence']??[] as $evidenceItem)if(!google_reports_delivery_object_is_valid($evidenceItem))return false;
     if (array_key_exists('artifacts',$delivery) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
