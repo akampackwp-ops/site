@@ -1094,10 +1094,12 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 if ($kind === 'deliveries' && ($remote['status'] ?? '') === 'duplicate_rejected') {
-                    cms_order_chatgpt_update_local_order($module, $id, [
-                        'status' => 'needs_revision',
-                        'status_note' => 'تحویل به دلیل محتوای تکراری رد شده و نیازمند اصلاح است.',
-                    ]);
+                    if (($currentOrder['status'] ?? '') !== 'completed') {
+                        cms_order_chatgpt_update_local_order($module, $id, [
+                            'status' => 'needs_revision',
+                            'status_note' => 'تحویل به دلیل محتوای تکراری رد شده و نیازمند اصلاح است.',
+                        ]);
+                    }
                     $result['ignored'][] = $name;
                     continue;
                 }
@@ -1107,10 +1109,13 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
+                    $remoteUpdatedAt = $remote['updated_at'] ?? null;
+                    $statusUpdatedAt = is_string($remoteUpdatedAt) && strlen($remoteUpdatedAt) <= 64 && strtotime($remoteUpdatedAt) !== false
+                        ? $remoteUpdatedAt : gmdate(DATE_ATOM);
                     if (($currentOrder['status'] ?? '') !== 'completed') {
                         cms_order_chatgpt_update_local_order($module, $id, [
                             'status' => $status,
-                            'status_updated_at' => (string) ($remote['updated_at'] ?? gmdate(DATE_ATOM)),
+                            'status_updated_at' => $statusUpdatedAt,
                             'status_note' => is_string($remote['note'] ?? null) ? substr($remote['note'], 0, 2000) : '',
                         ]);
                     }
