@@ -203,7 +203,7 @@ function content_studio_worker_process(int $limit=10):array {
                         }
                     }
                     $retryCount=$item['retry_count']??0;
-                    if(!is_int($retryCount)||$retryCount<0){$validChannels=false;}
+                    if(!is_int($retryCount)||$retryCount<0||$retryCount>3){$validChannels=false;}
                     $isManualRetry=is_int($retryCount)&&$retryCount>0||array_key_exists('previous_results',$item);
                     if($validChannels&&$isManualRetry){
                         foreach($allChannels as $allChannel){
