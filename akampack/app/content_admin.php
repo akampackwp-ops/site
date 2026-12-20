@@ -365,6 +365,88 @@ function cms_content_admin_decode_source(mixed $source): array
 /**
  * Ensure a featured image references an existing image record, not a video or arbitrary identifier.
  */
+/**
+ * Validate local section media against the media library record and its stored MIME type.
+ * External HTTPS media remains supported; local paths must resolve to a registered media item.
+ */
+function cms_content_admin_validate_section_media(PDO $pdo, array $document): void
+{
+    $basePath = defined('CMS_BASE_PATH') ? rtrim((string) CMS_BASE_PATH, '/') : '';
+    $publicPrefix = $basePath . '/media/';
+    $legacyPath = $basePath . '/media.php';
+    $lookupByName = $pdo->prepare(
+        'SELECT mime_type FROM media_items WHERE stored_name = :stored_name LIMIT 1'
+    );
+    $lookupById = $pdo->prepare(
+        'SELECT mime_type FROM media_items WHERE public_id = :public_id LIMIT 1'
+    );
+
+    foreach (($document['sections'] ?? []) as $section) {
+        foreach ([
+            'video_url' => ['video/mp4', 'video/webm'],
+            'video_poster' => ['image/jpeg', 'image/png', 'image/webp'],
+        ] as $field => $allowedMimeTypes) {
+            $url = $section[$field] ?? '';
+            if ($url === '') {
+                continue;
+            }
+            if (!is_string($url)) {
+                throw new InvalidArgumentException('Section media URL must be a string.');
+            }
+
+            $parts = parse_url($url);
+            if (!is_array($parts)) {
+                throw new InvalidArgumentException('Section media URL is malformed.');
+            }
+            if (isset($parts['scheme'])) {
+                if (strtolower((string) $parts['scheme']) !== 'https'
+                    || isset($parts['user'])
+                    || isset($parts['pass'])) {
+                    throw new InvalidArgumentException('External section media must use HTTPS.');
+                }
+                continue;
+            }
+
+            $mimeType = false;
+            $path = (string) ($parts['path'] ?? '');
+            if (str_starts_with($path, $publicPrefix)
+                && !isset($parts['query'])
+                && !isset($parts['fragment'])) {
+                $encodedName = substr($path, strlen($publicPrefix));
+                $storedName = rawurldecode($encodedName);
+                if ($storedName === ''
+                    || str_contains($storedName, '/')
+                    || str_contains($storedName, '\\\\')
+                    || str_contains($storedName, "\\0")
+                    || $storedName === '.'
+                    || $storedName === '..'
+                    || rawurlencode($storedName) !== $encodedName) {
+                    throw new InvalidArgumentException('Section media path is invalid.');
+                }
+                $lookupByName->execute(['stored_name' => $storedName]);
+                $mimeType = $lookupByName->fetchColumn();
+            } elseif ($path === $legacyPath && isset($parts['query']) && !isset($parts['fragment'])) {
+                parse_str((string) $parts['query'], $query);
+                if (count($query) !== 1 || !is_string($query['id'] ?? null) || $query['id'] === '') {
+                    throw new InvalidArgumentException('Legacy section media identifier is invalid.');
+                }
+                $lookupById->execute(['public_id' => $query['id']]);
+                $mimeType = $lookupById->fetchColumn();
+            } else {
+                throw new InvalidArgumentException('Local section media must reference the public media library.');
+            }
+
+            if (!is_string($mimeType) || !in_array($mimeType, $allowedMimeTypes, true)) {
+                throw new InvalidArgumentException(
+                    $field === 'video_url'
+                        ? 'Section video must reference an existing MP4 or WebM media record.'
+                        : 'Section poster must reference an existing JPEG, PNG or WebP media record.'
+                );
+            }
+        }
+    }
+}
+
 function cms_content_admin_validate_featured_image(PDO $pdo, array $document): void
 {
     $featured = $document['featured_image'] ?? null;
