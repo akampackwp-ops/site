@@ -376,7 +376,7 @@ function cms_seo_review_recent_reports(int $limit = 30): array
     usort($files, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
     $reports = [];
     foreach ($files as $path) {
-        if (count($reports) >= max(1, min(1000, $limit))) break;
+        if (count($reports) >= max(1, min(10000, $limit))) break;
         if (is_link($path) || !is_file($path)) continue;
         try { $reports[] = cms_order_chatgpt_json_read($path); } catch (Throwable) {}
     }
