@@ -52,68 +52,144 @@ function cms_github_storage_directory(): string
 
 function cms_github_key(): string
 {
-    $path = cms_github_storage_directory() . DIRECTORY_SEPARATOR . 'github.key';
-    if (is_link($path)) {
-        throw new RuntimeException('کلید رمزنگاری اتصال GitHub معتبر نیست.');
+    $directory = cms_github_storage_directory();
+    $path = $directory . DIRECTORY_SEPARATOR . 'github.key';
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'github-key.lock';
+    if (is_link($lockPath) || is_link($path)) {
+        throw new RuntimeException('کلید یا قفل رمزنگاری اتصال GitHub معتبر نیست.');
     }
-    if (!file_exists($path)) {
-        $handle = @fopen($path, 'x+b');
-        if (is_resource($handle)) {
-            $key = random_bytes(32);
-            try {
-                if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path, 0600)) {
-                    throw new RuntimeException('مجوز کلید GitHub تنظیم نشد.');
-                }
-                if (fwrite($handle, $key) !== 32 || !fflush($handle)) {
-                    throw new RuntimeException('ذخیره کلید GitHub ناموفق بود.');
-                }
-                if (function_exists('fsync') && !@fsync($handle)) {
-                    throw new RuntimeException('همگام‌سازی کلید GitHub ناموفق بود.');
-                }
-            } catch (Throwable $exception) {
-                fclose($handle);
-                @unlink($path);
-                throw $exception;
-            }
-            fclose($handle);
-            return $key;
-        }
-        clearstatcache(true, $path);
-        if (!is_file($path) || is_link($path)) {
-            throw new RuntimeException('ساخت کلید رمزنگاری GitHub ناموفق بود.');
-        }
-    }
-
-    $handle = @fopen($path, 'rb');
-    if (!is_resource($handle)) {
-        throw new RuntimeException('خواندن کلید GitHub ناموفق بود.');
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) {
+        throw new RuntimeException('قفل کلید رمزنگاری GitHub ساخته نشد.');
     }
     try {
-        $opened = @fstat($handle);
-        $entry = @lstat($path);
-        if (!is_array($opened) || !is_array($entry)
-            || (($opened['mode'] & 0170000) !== 0100000)
-            || (int) $opened['size'] !== 32
-            || (int) $opened['dev'] !== (int) $entry['dev']
-            || (int) $opened['ino'] !== (int) $entry['ino']) {
+        $lockOpened = @fstat($lock);
+        $lockEntry = @lstat($lockPath);
+        if (!is_array($lockOpened) || !is_array($lockEntry)
+            || (($lockOpened['mode'] & 0170000) !== 0100000)
+            || (($lockEntry['mode'] & 0170000) !== 0100000)
+            || (int) $lockOpened['dev'] !== (int) $lockEntry['dev']
+            || (int) $lockOpened['ino'] !== (int) $lockEntry['ino']) {
+            throw new RuntimeException('هویت قفل کلید GitHub معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('مجوز قفل کلید GitHub تأیید نشد.');
+        }
+        if (!flock($lock, LOCK_EX)) {
+            throw new RuntimeException('قفل کلید GitHub دریافت نشد.');
+        }
+
+        clearstatcache(true, $path);
+        $before = @lstat($path);
+        if ($before === false) {
+            clearstatcache(true, $path);
+            if (file_exists($path) || is_link($path)) {
+                throw new RuntimeException('مسیر کلید GitHub قابل بررسی نیست.');
+            }
+            $handle = @fopen($path, 'x+b');
+            if (!is_resource($handle)) {
+                throw new RuntimeException('ساخت کلید رمزنگاری GitHub ناموفق بود.');
+            }
+            $identity = null;
+            try {
+                $identity = @fstat($handle);
+                $entry = @lstat($path);
+                if (!is_array($identity) || !is_array($entry)
+                    || (($identity['mode'] & 0170000) !== 0100000)
+                    || (int) $identity['dev'] !== (int) $entry['dev']
+                    || (int) $identity['ino'] !== (int) $entry['ino']) {
+                    throw new RuntimeException('هویت فایل کلید GitHub معتبر نیست.');
+                }
+                if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
+                    throw new RuntimeException('مجوز کلید GitHub تنظیم نشد.');
+                }
+                $key = random_bytes(32);
+                $offset = 0;
+                while ($offset < 32) {
+                    $written = fwrite($handle, substr($key, $offset));
+                    if (!is_int($written) || $written < 1) {
+                        throw new RuntimeException('ذخیره کلید GitHub ناموفق بود.');
+                    }
+                    $offset += $written;
+                }
+                if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
+                    throw new RuntimeException('همگام‌سازی کلید GitHub ناموفق بود.');
+                }
+                $afterWrite = @fstat($handle);
+                $pathAfter = @lstat($path);
+                if (!is_array($afterWrite) || !is_array($pathAfter)
+                    || (int) $afterWrite['dev'] !== (int) $identity['dev']
+                    || (int) $afterWrite['ino'] !== (int) $identity['ino']
+                    || (int) $afterWrite['size'] !== 32
+                    || (int) $pathAfter['dev'] !== (int) $identity['dev']
+                    || (int) $pathAfter['ino'] !== (int) $identity['ino']
+                    || (int) $pathAfter['size'] !== 32
+                    || (PHP_OS_FAMILY !== 'Windows' && ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
+                    throw new RuntimeException('تأیید کلید تازه‌ساخته‌شده GitHub ناموفق بود.');
+                }
+                return $key;
+            } catch (Throwable $exception) {
+                fclose($handle);
+                $entry = @lstat($path);
+                if (is_array($identity) && is_array($entry)
+                    && (int) $entry['dev'] === (int) $identity['dev']
+                    && (int) $entry['ino'] === (int) $identity['ino']) {
+                    @unlink($path);
+                }
+                throw $exception;
+            } finally {
+                if (is_resource($handle)) {
+                    fclose($handle);
+                }
+            }
+        }
+
+        if (!is_array($before) || (($before['mode'] & 0170000) !== 0100000)
+            || !is_int($before['size']) || $before['size'] !== 32 || is_link($path)) {
             throw new RuntimeException('ساختار کلید رمزنگاری GitHub معتبر نیست.');
         }
-        $key = stream_get_contents($handle, 33);
-        $after = @fstat($handle);
-        $entryAfter = @lstat($path);
-        if (!is_string($key) || strlen($key) !== 32
-            || !is_array($after) || !is_array($entryAfter)
-            || (int) $after['ino'] !== (int) $opened['ino']
-            || (int) $entryAfter['ino'] !== (int) $opened['ino']
-            || is_link($path)) {
-            throw new RuntimeException('کلید GitHub هنگام خواندن تغییر کرده است.');
+        $handle = @fopen($path, 'rb');
+        if (!is_resource($handle)) {
+            throw new RuntimeException('خواندن کلید GitHub ناموفق بود.');
         }
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path, 0600)) {
-            throw new RuntimeException('مجوز کلید GitHub معتبر نیست.');
+        try {
+            $opened = @fstat($handle);
+            $entry = @lstat($path);
+            if (!is_array($opened) || !is_array($entry)
+                || (($opened['mode'] & 0170000) !== 0100000)
+                || (int) $opened['dev'] !== (int) $before['dev']
+                || (int) $opened['ino'] !== (int) $before['ino']
+                || (int) $opened['size'] !== 32
+                || (int) $entry['dev'] !== (int) $opened['dev']
+                || (int) $entry['ino'] !== (int) $opened['ino']) {
+                throw new RuntimeException('هویت فایل کلید GitHub هنگام بازکردن تغییر کرده است.');
+            }
+            $key = stream_get_contents($handle, 33);
+            $after = @fstat($handle);
+            $entryAfter = @lstat($path);
+            if (!is_string($key) || strlen($key) !== 32
+                || !is_array($after) || !is_array($entryAfter)
+                || (int) $after['dev'] !== (int) $opened['dev']
+                || (int) $after['ino'] !== (int) $opened['ino']
+                || (int) $after['size'] !== 32
+                || (int) $after['mtime'] !== (int) $opened['mtime']
+                || (int) $after['ctime'] !== (int) $opened['ctime']
+                || (int) $entryAfter['dev'] !== (int) $opened['dev']
+                || (int) $entryAfter['ino'] !== (int) $opened['ino']
+                || (int) $entryAfter['size'] !== 32
+                || is_link($path)) {
+                throw new RuntimeException('کلید GitHub هنگام خواندن تغییر کرده است.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
+                throw new RuntimeException('مجوز کلید GitHub معتبر نیست.');
+            }
+            return $key;
+        } finally {
+            fclose($handle);
         }
-        return $key;
     } finally {
-        fclose($handle);
+        @flock($lock, LOCK_UN);
+        fclose($lock);
     }
 }
 
