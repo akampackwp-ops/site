@@ -995,9 +995,9 @@ function content_studio_legacy_delivery_is_current(array $delivery,string $order
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??null)!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])!==1)return false;
     foreach($delivery['articles']as$article){
         if(!is_array($article)||array_is_list($article)||array_key_exists('categories',$article)||array_key_exists('tags',$article)||!is_array($article['sections']??null)||!array_is_list($article['sections'])||!is_array($article['social']??null)||array_is_list($article['social']))return false;
-        $categoryIds=$article['category_ids']??[];
+        $categoryIds=array_key_exists('category_ids',$article)?$article['category_ids']:[];
         if(!is_array($categoryIds)||!array_is_list($categoryIds))return false;
-        foreach($categoryIds as$id)if(!is_int($id)||$id<1)return false;
+        $seenCategoryIds=[];foreach($categoryIds as$id){if(!is_int($id)||$id<1||in_array($id,$seenCategoryIds,true))return false;$seenCategoryIds[]=$id;}
     }
     return true;
 }
