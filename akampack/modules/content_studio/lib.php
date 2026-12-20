@@ -466,7 +466,7 @@ function content_studio_batch_start():array {
         return content_studio_batch_generate_locked($state);
     }finally{content_studio_batch_unlock($lock);}
 }
-function content_studio_batch_finalize():array {
+function content_studio_batch_finalize(int $actorId):array {
     $lock=content_studio_batch_lock();
     try{
         $state=content_studio_batch_state_read();
@@ -481,7 +481,7 @@ function content_studio_batch_finalize():array {
         $completed=[];
         foreach($articles as $article){
             $file=(string)$article['_file'];
-            $result=content_studio_complete_article(cms_auth_db(),(int)($GLOBALS['content_studio_actor_id']??0),$file);
+            $result=content_studio_complete_article(cms_auth_db(),$actorId,$file);
             $completed[]=$result;
         }
         $latest=content_studio_batch_state_read();
