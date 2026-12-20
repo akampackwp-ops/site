@@ -325,6 +325,11 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
     return $written;
 }
 
+function cms_order_chatgpt_git_blob_sha(string $content): string
+{
+    return sha1('blob ' . strlen($content) . "\0" . $content);
+}
+
 function cms_order_chatgpt_github_read_if_exists(string $path): ?array
 {
     if (preg_match('#\\Aakampack/order-chatgpt/[a-zA-Z0-9_-]+/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z#D', $path) !== 1) {
@@ -362,7 +367,7 @@ function cms_order_chatgpt_github_read_if_exists(string $path): ?array
     if (!is_string($raw) || strlen($raw) < 2 || strlen($raw) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('محتوای فایل GitHub معتبر نیست.');
     }
-    $computedBlobSha = sha1('blob ' . strlen($raw) . "\0" . $raw);
+    $computedBlobSha = cms_order_chatgpt_git_blob_sha($raw);
     if (!hash_equals(strtolower($responseSha), $computedBlobSha)) {
         throw new RuntimeException('اثر انگشت محتوای فایل GitHub با SHA اعلام‌شده مطابقت ندارد.');
     }
