@@ -69,7 +69,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $scope = is_string($_POST['scope'] ?? null) ? $_POST['scope'] : 'all';
             $queued = cms_seo_review_enqueue((int) $actor['id'], $scope);
             cms_security_audit_log('seo_site_review_queued', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            $notice = 'درخواست بازنگری سئو در صف پردازش قرار گرفت. شناسه اجرا: ' . $queued['run_id'];
+            $notice = ($queued['status'] ?? '') === 'already-queued'
+                ? 'یک درخواست بازنگری با همین دامنه از قبل در صف یا در حال اجراست. شناسه اجرا: ' . $queued['run_id']
+                : 'درخواست بازنگری سئو در صف پردازش قرار گرفت. شناسه اجرا: ' . $queued['run_id'];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('SEO review enqueue failed: ' . get_class($exception));
