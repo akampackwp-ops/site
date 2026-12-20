@@ -313,7 +313,16 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
         }
         $payload['sha'] = $existingSha;
     }
-    return cms_github_workspace_request('PUT', $path, $payload);
+    $written = cms_github_workspace_request('PUT', $path, $payload);
+    $writtenPath = $written['content']['path'] ?? null;
+    $writtenSha = $written['content']['sha'] ?? null;
+    $commitSha = $written['commit']['sha'] ?? null;
+    if (!is_string($writtenPath) || $writtenPath !== $path
+        || !is_string($writtenSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $writtenSha) !== 1
+        || !is_string($commitSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $commitSha) !== 1) {
+        throw new RuntimeException('پاسخ ثبت فایل از GitHub معتبر نیست؛ وضعیت ثبت باید در همگام‌سازی بعدی بررسی شود.');
+    }
+    return $written;
 }
 
 function cms_order_chatgpt_github_read_if_exists(string $path): ?array
