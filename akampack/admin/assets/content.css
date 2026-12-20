@@ -688,3 +688,13 @@ body.page-editor .page-slug-popover input{
   font:12px/1.5 Consolas,monospace;
 }
 body.page-editor .page-slug-popover[hidden]{display:none!important}
+
+
+/* Keep the page preview icon immediately to the left of the address control. */
+body.page-editor .page-slug-line .page-slug-view{
+  display:inline-grid;
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  place-items:center;
+}
