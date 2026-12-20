@@ -13,9 +13,18 @@ function chatbot_root(): string {
 function chatbot_storage_bootstrap(): void {
     $root = chatbot_root();
     foreach ([$root, $root . '/knowledge', $root . '/knowledge/public', $root . '/knowledge/internal', $root . '/knowledge/manager', $root . '/knowledge/senior_manager', $root . '/knowledge/ceo', $root . '/knowledge/media', $root . '/knowledge/restricted'] as $dir) {
-        if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی چت‌بات امن نیست.');
-        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی چت‌بات ممکن نشد.');
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($dir, 0700);
+        clearstatcache(true,$dir);
+        $before=@lstat($dir);
+        if($before!==false&&(($before['mode']&0170000)!==0040000))throw new RuntimeException('مسیر ذخیره‌سازی چت‌بات باید پوشه واقعی و بدون symlink باشد.');
+        if($before===false&&!@mkdir($dir,0700)&&!is_dir($dir))throw new RuntimeException('ساخت فضای خصوصی چت‌بات ممکن نشد.');
+        clearstatcache(true,$dir);
+        $after=@lstat($dir);
+        if(!is_array($after)||(($after['mode']&0170000)!==0040000)||is_link($dir))throw new RuntimeException('هویت پوشه ذخیره‌سازی چت‌بات معتبر نیست.');
+        if(PHP_OS_FAMILY!=='Windows'){
+            if(!@chmod($dir,0700))throw new RuntimeException('تنظیم مجوز خصوصی پوشه چت‌بات ممکن نیست.');
+            clearstatcache(true,$dir);$mode=@fileperms($dir);
+            if(!is_int($mode)||($mode&0777)!==0700)throw new RuntimeException('مجوز پوشه ذخیره‌سازی چت‌بات خصوصی نیست.');
+        }
     }
 }
 function chatbot_db(): PDO { return cms_auth_db(); }
