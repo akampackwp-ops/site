@@ -553,14 +553,15 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
                 'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
             ]);
-            $request['github_path']=(string)($order['order_path']??$request['github_path']);
-            $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);
-            google_reports_json_write($local,$request);
         } catch(Throwable $error) {
             $request['status']='send_failed';$request['failed_at']=gmdate(DATE_ATOM);
             try{google_reports_json_write($local,$request);}catch(Throwable $stateError){error_log('Google Reports request state could not be updated: '.get_class($stateError));}
             throw $error;
         }
+        // Keep the durable sending claim if remote submission succeeded but this local status write fails.
+        $request['github_path']=(string)($order['order_path']??$request['github_path']);
+        $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);
+        google_reports_json_write($local,$request);
         return ['request_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
     } finally {
         flock($lock,LOCK_UN);
@@ -598,11 +599,6 @@ function google_reports_retry_analysis_package(string $id):array {
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
                 'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
             ]);
-            $request['github_path']=(string)($order['order_path']??$path);
-            $request['status']='sent';
-            $request['sent_at']=gmdate(DATE_ATOM);
-            unset($request['retry_started_at'],$request['failed_at']);
-            google_reports_json_write($localPath,$request);
         } catch(Throwable $error) {
             $request['status']='send_failed';
             $request['failed_at']=gmdate(DATE_ATOM);
@@ -610,6 +606,12 @@ function google_reports_retry_analysis_package(string $id):array {
             try{google_reports_json_write($localPath,$request);}catch(Throwable $stateError){error_log('Google Reports retry state could not be updated: '.get_class($stateError));}
             throw $error;
         }
+        // A local status-write failure after remote acceptance must remain recoverable as sending.
+        $request['github_path']=(string)($order['order_path']??$path);
+        $request['status']='sent';
+        $request['sent_at']=gmdate(DATE_ATOM);
+        unset($request['retry_started_at'],$request['failed_at']);
+        google_reports_json_write($localPath,$request);
         return ['request_id'=>$id,'path'=>$request['github_path']];
     } finally {
         flock($lock,LOCK_UN);
