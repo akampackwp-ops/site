@@ -160,6 +160,11 @@ try {
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'Tue, 32 Jan 2027 00:00:00 GMT'],$retryNow)===null,'invalid calendar dates in Retry-After are rejected');
 
         $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
+    $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
+    $apiRequestEnd=strpos($githubSource,'function cms_github_read_file(',max(0,(int)$apiRequestStart));
+    $apiRequestSource=is_int($apiRequestStart)&&is_int($apiRequestEnd)?substr($githubSource,$apiRequestStart,$apiRequestEnd-$apiRequestStart):'';
+    $assert(str_contains($apiRequestSource,"isset($"."payload['branch'])")&&str_contains($apiRequestSource,"$"."payload['branch'] !== $"."branch")&&str_contains($apiRequestSource,"$"."payload['branch'] = $"."branch"),'GitHub writes reject a payload branch that differs from the fixed configured branch');
+
     $statusStart=strpos($githubSource,'function cms_github_connection_status(');
     $statusEnd=strpos($githubSource,'function cms_github_api_backoff_timestamp_valid(',max(0,(int)$statusStart));
     $statusSource=is_int($statusStart)&&is_int($statusEnd)?substr($githubSource,$statusStart,$statusEnd-$statusStart):'';
