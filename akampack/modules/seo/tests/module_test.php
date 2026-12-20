@@ -42,6 +42,7 @@ $assert(str_contains($reviewSource, 'cms_seo_external_link_check') && str_contai
 $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminSource, 'approve_content_changes'), 'higher-risk SEO text and external-link changes remain subject to human approval');
 
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
+$assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($automationSource, 'seo_delivery_applied'), 'SEO delivery events do not recursively generate SEO orders');
 
 $assert(str_contains($reviewSource, 'cms_content_json_save($type, $contentId, $updatedContent, $expectedHash)'), 'approved changes save a new immutable content revision');
