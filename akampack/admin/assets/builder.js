@@ -385,7 +385,7 @@ const finishSectionDrag=event=>{
  const drag=sectionPointerDrag;if(!drag||event.pointerId!==drag.pointerId)return;
  const children=Array.from(canvas.children),markerIndex=children.indexOf(drag.marker);
  const to=children.slice(0,markerIndex).filter(node=>node.classList?.contains('builder-section')).length;
- const from=drag.index;clearSectionDrag(false);
+ const from=drag.index;clearSectionDrag(true);
  if(from!==to)reorder(from,to);else render();
 };
 const cancelSectionDrag=()=>{if(sectionPointerDrag)clearSectionDrag(true);};
