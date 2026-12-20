@@ -14,7 +14,7 @@ if(code&&preview){
  code.hidden=true;preview.hidden=false;
  const render=()=>{
   const base=preview.dataset.themeBase||'/theme/',style=preview.dataset.themeStyle||'',rtl=preview.dataset.themeRtl||'',publicCss=preview.dataset.themePublic||'';
-  preview.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><base href="'+base+'">'+(style?'<link rel="stylesheet" href="'+style+'">':'')+(rtl?'<link rel="stylesheet" href="'+rtl+'">':'')+(publicCss?'<link rel="stylesheet" href="'+publicCss+'">':'')+'<style>body{margin:0;padding:18px} [data-menu-content][contenteditable=true]:focus{outline:2px solid #76aaa5}</style></head><body><nav class="public-nav" data-menu-content contenteditable="true">'+code.value+'</nav></body></html>';
+  preview.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><base href="'+base+'">'+(style?'<link rel="stylesheet" href="'+style+'">':'')+(rtl?'<link rel="stylesheet" href="'+rtl+'">':'')+(publicCss?'<link rel="stylesheet" href="'+publicCss+'">':'')+'<style>html,body{width:100%;min-height:100%;margin:0;padding:0}body{overflow-x:hidden}[data-menu-content]{display:block;width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box}[data-menu-content][contenteditable=true]:focus{outline:2px solid #76aaa5;outline-offset:-2px}</style></head><body><nav class="public-nav" data-menu-content contenteditable="true">'+code.value+'</nav></body></html>';
  };
  render();
  code.addEventListener('input',()=>{if(!code.hidden)render();});
