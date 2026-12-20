@@ -187,6 +187,7 @@ function cms_seo_external_link_check(string $url, string $siteUrl): array
         CURLOPT_CONNECTTIMEOUT => 3,
         CURLOPT_TIMEOUT => 6,
         CURLOPT_USERAGENT => 'Kaveh-SEO-Link-Check/1.0',
+        CURLOPT_PROXY => '',
         CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $resolveIp],
         CURLOPT_SSL_VERIFYPEER => true,
