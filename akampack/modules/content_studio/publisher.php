@@ -233,7 +233,8 @@ function content_studio_social_chirpie_media_id(array $response):string {
 
 function content_studio_social_chirpie_post_result(array $response):array {
     $data=$response['data']??null;
-    if(!is_array($data)||!is_string($data['id']??null)||trim($data['id'])===''||!is_string($data['status']??null)){
+    $postId=is_array($data)?($data['id']??null):null;
+    if(!is_array($data)||!is_string($postId)||trim($postId)===''||strlen($postId)>255||preg_match('/[\\x00-\\x20\\x7F]/',$postId)===1||!is_string($data['status']??null)){
         throw new ContentStudioDeliveryUncertainException('پاسخ Chirpie شناسه و وضعیت معتبر پست را ندارد؛ نتیجه انتشار باید دستی بررسی شود.');
     }
     $status=$data['status'];
