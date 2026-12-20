@@ -252,11 +252,109 @@ function cms_github_connection_status(): array
     ];
 }
 
+function cms_github_api_backoff_update(callable $mutator): array
+{
+    $directory = cms_github_storage_directory();
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'github-api-backoff.lock';
+    $statePath = $directory . DIRECTORY_SEPARATOR . 'github-api-backoff.json';
+    if (is_link($lockPath) || is_link($statePath)) {
+        throw new RuntimeException('فایل وضعیت محدودیت GitHub معتبر نیست.');
+    }
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) {
+        throw new RuntimeException('قفل وضعیت محدودیت GitHub ساخته نشد.');
+    }
+    try {
+        $opened = @fstat($lock);
+        $entry = @lstat($lockPath);
+        if (!is_array($opened) || !is_array($entry)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (($entry['mode'] & 0170000) !== 0100000)
+            || (int) $opened['dev'] !== (int) $entry['dev']
+            || (int) $opened['ino'] !== (int) $entry['ino']) {
+            throw new RuntimeException('هویت قفل وضعیت محدودیت GitHub معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('مجوز قفل وضعیت محدودیت GitHub تأیید نشد.');
+        }
+        if (!flock($lock, LOCK_EX)) {
+            throw new RuntimeException('قفل وضعیت محدودیت GitHub دریافت نشد.');
+        }
+        $state = ['failure_count' => 0, 'last_failure_at' => null, 'last_failure_reason' => '', 'retry_after' => 0];
+        if (file_exists($statePath)) {
+            $before = @lstat($statePath);
+            if (!is_array($before) || (($before['mode'] & 0170000) !== 0100000)
+                || !is_int($before['size']) || $before['size'] < 2 || $before['size'] > 4096) {
+                throw new RuntimeException('فایل وضعیت محدودیت GitHub معتبر نیست.');
+            }
+            $raw = @file_get_contents($statePath);
+            $after = @lstat($statePath);
+            if (!is_string($raw) || strlen($raw) !== (int) $before['size']
+                || !is_array($after) || (int) $before['dev'] !== (int) $after['dev']
+                || (int) $before['ino'] !== (int) $after['ino']
+                || (int) $before['size'] !== (int) $after['size']
+                || is_link($statePath)) {
+                throw new RuntimeException('خواندن پایدار وضعیت محدودیت GitHub ناموفق بود.');
+            }
+            $decoded = json_decode($raw, true, 8);
+            if (!is_array($decoded) || array_is_list($decoded)) {
+                throw new RuntimeException('ساختار وضعیت محدودیت GitHub معتبر نیست.');
+            }
+            $state = $decoded + $state;
+        }
+        $next = $mutator($state);
+        if (!is_array($next)) {
+            throw new RuntimeException('به‌روزرسانی وضعیت محدودیت GitHub معتبر نیست.');
+        }
+        $json = json_encode($next, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        if (strlen($json) > 4096) {
+            throw new RuntimeException('وضعیت محدودیت GitHub بیش از حد مجاز است.');
+        }
+        $temporary = $statePath . '.tmp.' . bin2hex(random_bytes(8));
+        $handle = @fopen($temporary, 'x+b');
+        if (!is_resource($handle)) {
+            throw new RuntimeException('فایل موقت وضعیت محدودیت GitHub ساخته نشد.');
+        }
+        try {
+            if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+                throw new RuntimeException('مجوز فایل موقت وضعیت محدودیت GitHub تنظیم نشد.');
+            }
+            $offset = 0;
+            while ($offset < strlen($json)) {
+                $written = fwrite($handle, substr($json, $offset));
+                if (!is_int($written) || $written < 1) {
+                    throw new RuntimeException('نوشتن وضعیت محدودیت GitHub کامل نشد.');
+                }
+                $offset += $written;
+            }
+            if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
+                throw new RuntimeException('همگام‌سازی وضعیت محدودیت GitHub ناموفق بود.');
+            }
+        } catch (Throwable $exception) {
+            fclose($handle);
+            @unlink($temporary);
+            throw $exception;
+        }
+        fclose($handle);
+        if (!@rename($temporary, $statePath)) {
+            @unlink($temporary);
+            throw new RuntimeException('ثبت اتمیک وضعیت محدودیت GitHub ناموفق بود.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($statePath, 0600) || ((@fileperms($statePath) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('مجوز فایل وضعیت محدودیت GitHub تأیید نشد.');
+        }
+        return $next;
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
 function cms_github_api_backoff_assert(bool $bypass = false): void
 {
     if ($bypass) return;
-    $config = cms_github_config_read();
-    $retryAt = max(0, (int) ($config['api_retry_after'] ?? 0));
+    $state = cms_github_api_backoff_update(static fn(array $current): array => $current);
+    $retryAt = max(0, (int) ($state['retry_after'] ?? 0));
     $remaining = $retryAt - time();
     if ($remaining > 0) {
         throw new RuntimeException('ارتباط GitHub موقتاً متوقف شده است؛ برای جلوگیری از کندی پنل، تلاش بعدی پس از پایان زمان انتظار انجام می‌شود (' . max(1, (int) ceil($remaining / 60)) . ' دقیقه).');
@@ -266,16 +364,17 @@ function cms_github_api_backoff_assert(bool $bypass = false): void
 function cms_github_api_backoff_failure(string $reason, int $status = 0): void
 {
     try {
-        $config = cms_github_config_read();
-        $attempt = min(8, max(0, (int) ($config['api_failure_count'] ?? 0)) + 1);
-        $delay = ($status === 401 || $status === 403)
-            ? 3600
-            : min(1800, 60 * (2 ** min(5, $attempt - 1)));
-        $config['api_failure_count'] = $attempt;
-        $config['api_last_failure_at'] = gmdate(DATE_ATOM);
-        $config['api_last_failure_reason'] = preg_replace('/[^a-z0-9_-]/i', '', $reason) ?: 'request_failed';
-        $config['api_retry_after'] = time() + $delay;
-        cms_github_config_write($config);
+        cms_github_api_backoff_update(static function (array $state) use ($reason, $status): array {
+            $attempt = min(8, max(0, (int) ($state['failure_count'] ?? 0)) + 1);
+            $delay = ($status === 401 || $status === 403)
+                ? 3600
+                : min(1800, 60 * (2 ** min(5, $attempt - 1)));
+            $state['failure_count'] = $attempt;
+            $state['last_failure_at'] = gmdate(DATE_ATOM);
+            $state['last_failure_reason'] = preg_replace('/[^a-z0-9_-]/i', '', $reason) ?: 'request_failed';
+            $state['retry_after'] = time() + $delay;
+            return $state;
+        });
     } catch (Throwable $stateError) {
         error_log('GitHub API backoff state could not be saved: ' . get_class($stateError));
     }
@@ -284,10 +383,12 @@ function cms_github_api_backoff_failure(string $reason, int $status = 0): void
 function cms_github_api_backoff_clear(): void
 {
     try {
-        $config = cms_github_config_read();
-        if (!array_intersect(['api_failure_count', 'api_last_failure_at', 'api_last_failure_reason', 'api_retry_after'], array_keys($config))) return;
-        unset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after']);
-        cms_github_config_write($config);
+        cms_github_api_backoff_update(static fn(array $state): array => [
+            'failure_count' => 0,
+            'last_failure_at' => null,
+            'last_failure_reason' => '',
+            'retry_after' => 0,
+        ]);
     } catch (Throwable $stateError) {
         error_log('GitHub API backoff state could not be cleared: ' . get_class($stateError));
     }
