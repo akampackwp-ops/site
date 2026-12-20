@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content-studio-registry-v1",
+  "title": "Content Studio generated content and social publication registry",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated_at",
+    "site_url",
+    "truncated",
+    "articles",
+    "social_posts"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "site_url": {
+      "type": "string"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "articles": {
+      "type": "array",
+      "maxItems": 3000,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "normalized_title",
+          "slug",
+          "topic_tokens",
+          "content_hash",
+          "status",
+          "order_id",
+          "article_file",
+          "source_path",
+          "archived"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "normalized_title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "focus_keyword": {
+            "type": "string"
+          },
+          "topic_tokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^$|^[a-f0-9]{64}$"
+          },
+          "status": {
+            "enum": [
+              "generated",
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "article_file": {
+            "type": "string"
+          },
+          "source_path": {
+            "type": "string"
+          },
+          "draft_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draft_status": {
+            "type": "string"
+          },
+          "published_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "social_posts": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": [
+          "article_file",
+          "article_title",
+          "platform",
+          "caption",
+          "normalized_caption",
+          "caption_hash",
+          "status",
+          "queue_path",
+          "scheduled_at",
+          "updated_at"
+        ],
+        "properties": {
+          "article_file": {
+            "type": "string"
+          },
+          "article_title": {
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "telegram",
+              "eitaa",
+              "bale",
+              "rubika"
+            ]
+          },
+          "caption": {
+            "type": "string"
+          },
+          "normalized_caption": {
+            "type": "string"
+          },
+          "caption_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "enum": [
+              "generated",
+              "queued",
+              "processing",
+              "published",
+              "sent",
+              "failed",
+              "partial_failed",
+              "needs_review",
+              "cancelled"
+            ]
+          },
+          "queue_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scheduled_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
