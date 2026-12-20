@@ -155,7 +155,6 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
                 'images' => $contentExtract['images'],
                 'links' => $contentExtract['links'],
                 'paragraph_count' => count($contentExtract['paragraphs']),
-                'text_blocks' => array_slice($contentExtract['text'], 0, 30),
             ],
             'content_operations' => [],
         ]],
