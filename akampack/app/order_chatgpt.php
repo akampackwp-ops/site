@@ -146,6 +146,19 @@ function cms_order_chatgpt_id_valid(string $id): bool
     return preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\z/D', $id) === 1;
 }
 
+function cms_order_chatgpt_remote_order_filename(string $module,string $orderId,array $package):string
+{
+    $filename=$package['remote_order_filename']??null;
+    if($filename===null||$filename==='')return $orderId.'.json';
+    if($module!=='content_studio'||!is_string($filename)||preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$filename)!==1)throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
+    return $filename;
+}
+function cms_order_chatgpt_remote_order_path(string $module,string $kind,string $orderId,array $package):string
+{
+    if(!in_array($kind,['orders','status','deliveries'],true))throw new InvalidArgumentException('نوع مسیر سفارش معتبر نیست.');
+    return cms_order_chatgpt_remote_directory($module,$kind).'/'.cms_order_chatgpt_remote_order_filename($module,$orderId,$package);
+}
+
 function cms_order_chatgpt_remote_directory(string $module, string $kind): string
 {
     if (!cms_order_chatgpt_module_valid($module) || !in_array($kind, ['orders', 'status', 'deliveries', 'shared'], true)) {
@@ -328,6 +341,33 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
 function cms_order_chatgpt_git_blob_sha(string $content): string
 {
     return sha1('blob ' . strlen($content) . "\0" . $content);
+}
+
+function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiveFilename):bool
+{
+    if(preg_match('#\\Aakampack/order-chatgpt/content_studio/(?:orders|status|deliveries)/content-studio-[1-5]\\.json\\z#D',$sourcePath)!==1
+        ||preg_match('/\\Aarchive-[a-zA-Z0-9-]{6,80}\\.json\\z/D',$archiveFilename)!==1)throw new InvalidArgumentException('مسیر آرشیو سفارش معتبر نیست.');
+    $source=cms_github_workspace_request('GET',$sourcePath);
+    if($source===[])return false;
+    $sha=$source['sha']??null;$encoding=$source['encoding']??null;$encoded=$source['content']??null;
+    if(($source['path']??null)!==$sourcePath||($source['type']??null)!=='file'||!is_string($sha)||preg_match('/\\A[a-f0-9]{40}\\z/iD',$sha)!==1)throw new RuntimeException('فایل مبدأ آرشیو در GitHub معتبر نیست.');
+    if($encoding==='none'){
+        $blob=cms_github_git_blob_read($sha);
+        if(($blob['sha']??null)!==$sha||($blob['encoding']??null)!=='base64'||!is_string($blob['content']??null))throw new RuntimeException('محتوای فایل بزرگ برای آرشیو قابل بازیابی نیست.');
+        $encoded=$blob['content'];
+    }
+    if(($encoding!=='base64'&&$encoding!=='none')||!is_string($encoded)||$encoded==='')throw new RuntimeException('کدگذاری فایل مبدأ آرشیو معتبر نیست.');
+    $archivePath=cms_order_chatgpt_remote_directory('content_studio','shared').'/'.$archiveFilename;
+    $existing=cms_github_workspace_request('GET',$archivePath);
+    if($existing!==[]){
+        if(($existing['path']??null)!==$archivePath||($existing['type']??null)!=='file'||!is_string($existing['sha']??null)||!hash_equals($sha,(string)$existing['sha']))throw new RuntimeException('فایل آرشیو هم‌نام با محتوای دیگری وجود دارد؛ حذف مبدأ متوقف شد.');
+    }else{
+        $written=cms_github_workspace_request('PUT',$archivePath,['message'=>'Archive previous Content Studio cycle file','content'=>$encoded]);
+        if(($written['content']['path']??null)!==$archivePath||!is_string($written['content']['sha']??null))throw new RuntimeException('ثبت نسخه آرشیوی در GitHub تأیید نشد.');
+    }
+    $deleted=cms_github_workspace_request('DELETE',$sourcePath,['message'=>'Move previous Content Studio cycle file to archive','sha'=>$sha]);
+    if(($deleted['commit']['sha']??'')==='')throw new RuntimeException('حذف فایل قدیمی پس از آرشیو تأیید نشد.');
+    return true;
 }
 
 function cms_order_chatgpt_github_read_if_exists(string $path): ?array
