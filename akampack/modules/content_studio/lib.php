@@ -799,7 +799,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         foreach($requestedPlatforms as$platform){
             if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))throw new InvalidArgumentException('شبکه درخواستی سفارش معتبر نیست.');
             $entry=$a['social'][$platform]??null;$caption=is_string($entry)?trim($entry):(is_array($entry)?trim((string)($entry['caption']??$entry['text']??$entry['content']??'')):'');
-            $max=$platform==='instagram'?2200:1024;$length=function_exists('mb_strlen')?mb_strlen($caption,'UTF-8'):strlen($caption);
+            $max=$platform==='instagram'?2200:1024;$length=content_studio_text_length($caption);
             if($caption===''||preg_match('//u',$caption)!==1||$length>$max)throw new InvalidArgumentException('محتوای اختصاصی شبکه '.$platform.' خالی یا بیش از حد مجاز است.');
             $normalizedCaption=content_studio_registry_normalize($caption);$captionHash=hash('sha256',$normalizedCaption);
             $captionTokens=array_values(array_unique(array_filter(preg_split('/\\s+/u',$normalizedCaption)?:[],static fn($token)=>strlen($token)>1)));
