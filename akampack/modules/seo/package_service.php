@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/seo.php';
+require_once __DIR__ . '/audit_service.php';
 
 /**
  * Build a portable SEO handoff package. The package carries the current content
@@ -31,6 +32,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
     }
     $items = [];
     $siteInventory = [];
+    $externalUrls = [];
     $siteSettings = cms_seo_settings_get();
     foreach ($rows as $row) {
         $id = (string) $row['public_id'];
@@ -71,22 +73,31 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
                 throw new RuntimeException('فایل محتوای «' . $row['title'] . '» با اطلاعات پایگاه داده همگام نیست.');
             }
             $entry['content_context'] = $loaded['document']['content'] ?? [];
+            $extracted = cms_seo_audit_extract($loaded['document']['content'] ?? [], (string) ($siteSettings['site_url'] ?? ''));
+            foreach ($extracted['links'] as $link) {
+                if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
+            }
         }
         $items[] = $entry;
     }
 
+    $externalLinkChecks = $aiReady
+        ? cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12)
+        : [];
     $package = [
         'format' => 'kaveh-seo-package',
         'schema' => 2,
         'created_at' => gmdate('c'),
         'source_locale' => 'fa-IR',
         'site_inventory' => $siteInventory,
+        'external_link_checks' => $externalLinkChecks,
         'items' => $items,
     ];
     if ($aiReady) {
         $package['instructions'] = [
             'Review every published page and article in the package. The site_inventory is the verified global index of published internal destinations.',
             'Use site_inventory to identify cross-page relationships, existing internal links, orphan pages and suitable internal-link opportunities.',
+            'Use external_link_checks as worker-verified HTTP reachability evidence. A not_checked, restricted or request_failed result is not proof that a URL is broken; do not replace external URLs without a trustworthy replacement source.',
             'Keep content_id, content_type, slug, title, status, source_sha256 and source_metadata_sha256 unchanged.',
             'Return a content_operations array for each item. Each operation must contain path (array of existing object keys and numeric list indexes), operation, old_value, new_value, reason and confidence (0 to 1).',
             'Allowed operations: replace_internal_link for an existing href/link/url/permalink string, set_alt for an existing alt/alt_text/image_alt string, and propose_text_revision for an existing text/body/paragraph/description/heading string.',
