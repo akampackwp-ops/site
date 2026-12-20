@@ -981,8 +981,10 @@ function cms_github_http_request(string $method, string $url, string $token, arr
         cms_github_api_backoff_failure($tooLarge ? 'response_too_large' : 'network');
         throw new RuntimeException($tooLarge ? 'پاسخ GitHub از حد حجم مجاز بیشتر است.' : 'ارتباط امن با GitHub برقرار نشد: ' . substr($curlError, 0, 160));
     }
-    $decoded = $raw === '' ? [] : json_decode($raw, true);
-    if ($status < 200 || $status >= 300 || !is_array($decoded)) {
+    $decodedObject = $raw === '' ? null : json_decode($raw);
+    $decoded = $raw === '' ? null : json_decode($raw, true);
+    $validJsonObject = is_object($decodedObject) && is_array($decoded);
+    if ($status < 200 || $status >= 300 || !$validJsonObject) {
         $message = is_array($decoded) ? (string) ($decoded['message'] ?? '') : '';
         if ($status === 401 || $status === 403) {
             cms_github_api_backoff_failure('authentication_or_permission', $status, cms_github_retry_after_timestamp($responseHeaders));
