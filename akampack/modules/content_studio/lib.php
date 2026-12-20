@@ -809,7 +809,7 @@ function content_studio_article_delete(string $file):array {
     $state=is_array($article['state']??null)?$article['state']:[];
     if(is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('مقاله دارای پیش‌نویس یا زمان‌بندی است؛ ابتدا وضعیت آن را در CMS و صف‌ها تعیین تکلیف کنید.');
     $base=substr($file,0,-5);
-    foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';if(is_link($queuePath)||is_file($queuePath))throw new InvalidArgumentException('برای جلوگیری از حذف سابقه انتشار، ابتدا وضعیت صف مقاله را تعیین تکلیف کنید.');}
+    foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';$queueStat=@lstat($queuePath);if($queueStat!==false)throw new InvalidArgumentException('برای جلوگیری از حذف سابقه انتشار، ابتدا وضعیت صف مقاله را تعیین تکلیف کنید.');}
     $tombstonePath=content_studio_deleted_article_path($file);$tombstoneStat=@lstat($tombstonePath);
     if($tombstoneStat!==false){
         if(!is_array($tombstoneStat)||(($tombstoneStat['mode']??0)&0170000)!==0100000||is_link($tombstonePath))throw new RuntimeException('نشانگر حذف مقاله باید فایل عادی و بدون symlink باشد.');
