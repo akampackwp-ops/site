@@ -257,7 +257,7 @@ function content_studio_worker_process(int $limit=10):array {
                     $result['status']=$uncertainOutcome?'needs_review':($successes>0&&$failures===0?'sent':($successes>0?'partial_failed':'failed'));
                     $result['completed_at']=gmdate(DATE_ATOM);
                     $item['all_channels']=$allChannels;$item['status']=$result['status'];$item['results']=$combined;$item['completed_at']=$result['completed_at'];unset($item['previous_results']);
-                    if($uncertainOutcome)$item['last_error']='پاسخ یک سرویس انتشار نامشخص است؛ ممکن است محتوا منتشر شده باشد. پیش از هر تلاش مجدد، کانال را دستی بررسی کنید.';
+                    if($uncertainOutcome){$item['last_error']='پاسخ یک سرویس انتشار نامشخص است؛ ممکن است محتوا منتشر شده باشد. پیش از هر تلاش مجدد، کانال را دستی بررسی کنید.';$item['review_required_at']=$result['completed_at'];}
                     elseif($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ شبکه‌های ناموفق را پس از بررسی می‌توان به‌صورت دستی دوباره در صف گذاشت.';
                     else unset($item['last_error']);
                 }catch(Throwable $sendError){
