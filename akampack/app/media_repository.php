@@ -338,6 +338,7 @@ function cms_media_repository_publicize_item(PDO $pdo, array $item): array
         throw new RuntimeException('قفل نام‌گذاری رسانه در دسترس نیست.');
     }
     $destination = '';
+    $publicStaging = '';
     $commitAttempted = false;
     $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . bin2hex(random_bytes(24)) . '.migrate';
     try {
@@ -351,13 +352,22 @@ function cms_media_repository_publicize_item(PDO $pdo, array $item): array
         }
         $destination = $directories['public_files'] . DIRECTORY_SEPARATOR . $candidate;
         if (!@copy($source, $staging)) throw new RuntimeException('کپی رسانه قدیمی ناموفق بود.');
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0644)) throw new RuntimeException('تنظیم مجوز رسانه ناموفق بود.');
         if ((int) filesize($staging) !== (int) $item['file_size']
-            || (new finfo(FILEINFO_MIME_TYPE))->file($staging) !== $item['mime_type']
+            || (new finfo(FILEINFO_MIME_TYPE))->file($staging) !== $item['mime_type']) {
+            throw new RuntimeException('بررسی نسخه موقت رسانه قدیمی ناموفق بود.');
+        }
+        $publicStaging = $directories['public_files'] . DIRECTORY_SEPARATOR . '.' . bin2hex(random_bytes(24)) . '.migrate';
+        if (file_exists($publicStaging) || is_link($publicStaging) || !@copy($staging, $publicStaging)) {
+            throw new RuntimeException('کپی رسانه قدیمی به پوشه عمومی ناموفق بود.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($publicStaging, 0644)) throw new RuntimeException('تنظیم مجوز رسانه ناموفق بود.');
+        if ((int) filesize($publicStaging) !== (int) $item['file_size']
+            || (new finfo(FILEINFO_MIME_TYPE))->file($publicStaging) !== $item['mime_type']
             || file_exists($destination) || is_link($destination)
-            || !@rename($staging, $destination)) {
+            || !@rename($publicStaging, $destination)) {
             throw new RuntimeException('بررسی یا انتقال رسانه قدیمی ناموفق بود.');
         }
+        $publicStaging = '';
         $pdo->beginTransaction();
         $update = $pdo->prepare('UPDATE media_items SET stored_name = :stored_name WHERE public_id = :public_id AND stored_name = :old_name');
         $update->execute(['stored_name' => $candidate, 'public_id' => $item['public_id'], 'old_name' => $storedName]);
@@ -376,6 +386,7 @@ function cms_media_repository_publicize_item(PDO $pdo, array $item): array
         throw $exception;
     } finally {
         if (is_file($staging) && !is_link($staging)) @unlink($staging);
+        if ($publicStaging !== '' && is_file($publicStaging) && !is_link($publicStaging)) @unlink($publicStaging);
         flock($lock, LOCK_UN);
         fclose($lock);
     }
