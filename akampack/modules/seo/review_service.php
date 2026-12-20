@@ -35,8 +35,8 @@ function cms_seo_review_settings_get(): array
     $storage = cms_seo_review_storage();
     $settings = cms_seo_review_settings_defaults();
     $path = $storage['root'] . '/settings.json';
-    if (!is_file($path)) return $settings;
     if (is_link($path)) throw new RuntimeException('فایل تنظیمات بازنگری سئو معتبر نیست.');
+    if (!is_file($path)) return $settings;
     $saved = cms_order_chatgpt_json_read($path);
     if (($saved['schema_version'] ?? null) !== 1) throw new RuntimeException('ساختار تنظیمات بازنگری سئو معتبر نیست.');
     $settings['auto_batch_enabled'] = ($saved['auto_batch_enabled'] ?? true) === true;
@@ -69,20 +69,40 @@ function cms_seo_review_enqueue(int $actorId, string $scope = 'all'): array
         throw new InvalidArgumentException('دامنه بازنگری سئو معتبر نیست.');
     }
     $storage = cms_seo_review_storage();
-    $runId = 'seo-review-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
-    $job = [
-        'schema_version' => 1,
-        'run_id' => $runId,
-        'type' => 'manual',
-        'scope' => $scope,
-        'actor_id' => $actorId,
-        'status' => 'pending',
-        'attempts' => 0,
-        'created_at' => gmdate(DATE_ATOM),
-        'updated_at' => gmdate(DATE_ATOM),
-    ];
-    cms_order_chatgpt_json_write($storage['queue'] . '/' . $runId . '.json', $job);
-    return ['run_id' => $runId, 'status' => 'queued'];
+    $lockPath = $storage['root'] . '/queue.lock';
+    if (is_link($lockPath)) throw new RuntimeException('قفل صف بازنگری سئو معتبر نیست.');
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) throw new RuntimeException('قفل صف بازنگری سئو باز نشد.');
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) throw new RuntimeException('یک درخواست بازنگری دیگر در حال ثبت است.');
+        foreach (glob($storage['queue'] . '/*.json') ?: [] as $existingPath) {
+            if (is_link($existingPath) || !is_file($existingPath)) continue;
+            try {
+                $existing = cms_order_chatgpt_json_read($existingPath);
+                if (($existing['type'] ?? '') === 'manual' && ($existing['scope'] ?? '') === $scope
+                    && in_array(($existing['status'] ?? ''), ['pending', 'processing', 'retry', 'awaiting_deliveries'], true)) {
+                    return ['run_id' => (string) ($existing['run_id'] ?? ''), 'status' => 'already-queued'];
+                }
+            } catch (Throwable) {}
+        }
+        $runId = 'seo-review-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+        $job = [
+            'schema_version' => 1,
+            'run_id' => $runId,
+            'type' => 'manual',
+            'scope' => $scope,
+            'actor_id' => $actorId,
+            'status' => 'pending',
+            'attempts' => 0,
+            'created_at' => gmdate(DATE_ATOM),
+            'updated_at' => gmdate(DATE_ATOM),
+        ];
+        cms_order_chatgpt_json_write($storage['queue'] . '/' . $runId . '.json', $job);
+        return ['run_id' => $runId, 'status' => 'queued'];
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
 }
 
 /**
