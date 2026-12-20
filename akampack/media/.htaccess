@@ -1,0 +1,12 @@
+Options -Indexes
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl|shtml|htaccess)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_mime.c>
+  AddType image/jpeg .jpg .jpeg
+  AddType image/png .png
+  AddType image/webp .webp
+  AddType video/mp4 .mp4
+  AddType video/webm .webm
+</IfModule>
