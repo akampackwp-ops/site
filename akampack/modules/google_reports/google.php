@@ -138,10 +138,7 @@ function google_reports_access_token(): string {
     $expires=(int)($config['token_expires_at']??0);
     if($refresh!==''&&($access===''||$expires<time()+90)) {
         $lockPath=google_reports_root().'/token-refresh.lock';
-        if(is_link($lockPath))throw new RuntimeException('قفل تمدید مجوز گوگل معتبر نیست.');
-        $lock=@fopen($lockPath,'c+b');
-        if(!$lock)throw new RuntimeException('قفل تمدید مجوز گوگل ساخته نشد.');
-        if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+        $lock=google_reports_open_private_lock($lockPath);
         if(!flock($lock,LOCK_EX)) { fclose($lock); throw new RuntimeException('قفل تمدید مجوز گوگل در دسترس نیست.'); }
         try {
             // Another request may have refreshed the token while this request waited.
