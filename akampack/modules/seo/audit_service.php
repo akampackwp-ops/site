@@ -22,6 +22,43 @@ function cms_seo_audit_words(string $value): array
     return $matches[0] ?? [];
 }
 
+/** Normalize Persian/Arabic text and return conservative topic tokens; this is not search-volume data. */
+function cms_seo_audit_topic_tokens(string $value): array
+{
+    $value = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $value = strtr($value, [
+        'ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'ۀ' => 'ه', 'ة' => 'ه',
+        'ـ' => '', '‌' => ' ', '‍' => ' ', '٠' => '0', '١' => '1', '٢' => '2',
+        '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7',
+        '٨' => '8', '٩' => '9', '۰' => '0', '۱' => '1', '۲' => '2',
+        '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7',
+        '۸' => '8', '۹' => '9',
+    ]);
+    $value = preg_replace('/[\\x{064B}-\\x{065F}\\x{0670}]/u', '', $value) ?? $value;
+    $stopWords = [
+        'از','به','با','در','برای','که','این','آن','را','و','یا','تا','یک','های',
+        'است','شود','می','روی','بر','هم','اما','اگر','چه','چگونه','کرد','کردن',
+        'دارد','دارای','شده','ترین','تر','همه','هر','بین','پس','نیز',
+    ];
+    $tokens = array_values(array_filter(
+        cms_seo_audit_words($value),
+        static fn(string $word): bool => cms_seo_audit_text_length($word) > 2
+            && !in_array($word, $stopWords, true)
+    ));
+    return array_values(array_unique($tokens));
+}
+
+/** Jaccard similarity over normalized topic tokens; the score is a suggestion only. */
+function cms_seo_audit_topic_similarity(array $left, array $right): float
+{
+    $left = array_values(array_unique(array_filter($left, 'is_string')));
+    $right = array_values(array_unique(array_filter($right, 'is_string')));
+    if ($left === [] || $right === []) return 0.0;
+    $shared = count(array_intersect($left, $right));
+    $union = count(array_unique(array_merge($left, $right)));
+    return $union > 0 ? round($shared / $union, 3) : 0.0;
+}
+
 function cms_seo_audit_url(string $value, string $siteUrl): ?array
 {
     $value = trim(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
@@ -303,9 +340,7 @@ function cms_seo_audit_inventory(PDO $pdo): array
         ];
         $items[$id] = $item;
         $topicText = implode(' ', [(string)($row['title'] ?? ''), (string)($row['slug'] ?? ''), (string)($row['excerpt'] ?? ''), (string)($row['seo_keyword'] ?? ''), implode(' ', array_column($extract['headings'], 'text'))]);
-        $stopWords = ['از','به','با','در','برای','که','این','آن','را','و','یا','تا','یک','های','است','شود','می','روی','بر','هم','اما','اگر','چه','چگونه'];
-        $tokens = array_values(array_unique(array_filter(cms_seo_audit_words($topicText), static fn(string $word): bool => cms_seo_audit_text_length($word) > 2 && !in_array($word, $stopWords, true))));
-        $topicTokens[$id] = $tokens;
+        $topicTokens[$id] = cms_seo_audit_topic_tokens($topicText);
         $path = (string)(parse_url($url, PHP_URL_PATH) ?: '/');
         $byPath[rtrim(rawurldecode($path), '/') ?: '/'] = $id;
     }
