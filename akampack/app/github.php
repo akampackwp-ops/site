@@ -1042,7 +1042,7 @@ function cms_github_connection_test(): array
     }
     $account = cms_github_connection_test_token($token, true);
     $settings = cms_github_repository_settings();
-    cms_github_repository_settings_save($settings['repository'], $settings['branch'], true);
+    cms_github_repository_settings_save($settings['repository'], $settings['branch'], true, true);
     cms_github_config_update(static function (array $config) use ($account, $token): array {
         $currentToken = cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
         if (!hash_equals($token, $currentToken)) {
@@ -1094,7 +1094,7 @@ function cms_github_repository_settings(): array
     return ['repository' => 'akampackwp-ops/site', 'branch' => 'main'];
 }
 
-function cms_github_repository_settings_save(string $repository, string $branch, bool $verify = true): array
+function cms_github_repository_settings_save(string $repository, string $branch, bool $verify = true, bool $bypassBackoff = false): array
 {
     $repository = trim($repository);
     $branch = trim($branch);
@@ -1107,7 +1107,7 @@ function cms_github_repository_settings_save(string $repository, string $branch,
     }
     if ($verify) {
         $parts = explode('/', $repository, 2);
-        $repoData = cms_github_http_request('GET', 'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]), $token, [], 262144);
+        $repoData = cms_github_http_request('GET', 'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]), $token, [], 262144, $bypassBackoff);
         if (!is_array($repoData) || ($repoData['full_name'] ?? '') !== $repository) {
             throw new RuntimeException('مخزن انتخاب‌شده در GitHub قابل تأیید نیست.');
         }
@@ -1125,7 +1125,8 @@ function cms_github_repository_settings_save(string $repository, string $branch,
             'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]) . '/branches/' . rawurlencode($branch),
             $token,
             [],
-            131072
+            131072,
+            $bypassBackoff
         );
         if (!is_array($branchData) || ($branchData['name'] ?? '') !== $branch) {
             throw new RuntimeException('شاخه انتخاب‌شده در مخزن GitHub پیدا نشد.');
