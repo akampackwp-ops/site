@@ -233,6 +233,17 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         }
 
         $type = $section['type'];
+        $video = (string) ($section['video_url'] ?? '');
+        $poster = (string) ($section['video_poster'] ?? '');
+        $image = (string) ($section['image_url'] ?? '');
+        $caption = (string) ($section['image_caption'] ?? '');
+        if (!in_array($type, ['hero', 'image_text'], true)
+            && ($video !== '' || $poster !== '' || $image !== '' || $caption !== '')) {
+            throw new InvalidArgumentException('Section media is only supported by hero and image-text sections.');
+        }
+        if ($poster !== '' && $video === '') {
+            throw new InvalidArgumentException('A video poster requires a video URL.');
+        }
         if (isset($section['image_caption']) && $section['image_caption'] !== '' && ($type !== 'image_text' || empty($section['image_url']))) {
             throw new InvalidArgumentException('Image captions require an image-text section with an image URL.');
         }
