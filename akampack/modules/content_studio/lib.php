@@ -121,6 +121,12 @@ function content_studio_topic_index_validate(array $index):array {
         if(!is_array($item)||array_is_list($item))throw new RuntimeException('رکورد فهرست موضوعات معتبر نیست.');
         foreach(['title','slug','focus_keyword','content_hash','order_id','article_file','indexed_at']as$key)if(!is_string($item[$key]??null))throw new RuntimeException('فیلد رکورد فهرست موضوعات معتبر نیست.');
         if($item['title']===''||strlen($item['title'])>2048||strlen($item['slug'])>2048||strlen($item['focus_keyword'])>2048||strlen($item['content_hash'])>64||($item['content_hash']!==''&&preg_match('/\\A[a-f0-9]{64}\\z/D',$item['content_hash'])!==1)||strlen($item['order_id'])>191||strlen($item['article_file'])>255||$item['article_file']===''||strlen($item['indexed_at'])>64)throw new RuntimeException('مقادیر رکورد فهرست موضوعات معتبر نیست.');
+        if(str_starts_with($item['article_file'],'cms:')){
+            $cmsId=substr($item['article_file'],4);
+            if($item['order_id']!=='cms-existing'||$cmsId===''||!cms_content_json_id_is_valid($cmsId))throw new RuntimeException('شناسه مقاله CMS در فهرست موضوعات معتبر نیست.');
+        }else{
+            if(preg_match('/\\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8})-[0-9]{3}\\.json\\z/D',$item['article_file'],$fileMatch)!==1||$item['order_id']!==$fileMatch[1])throw new RuntimeException('شناسه فایل مقاله و سفارش در فهرست موضوعات همخوانی ندارد.');
+        }
         if(isset($seenFiles[$item['article_file']]))throw new RuntimeException('شناسه فایل مقاله در فهرست موضوعات تکراری است.');
         $seenFiles[$item['article_file']]=true;
         if(!is_array($item['tokens']??null)||!array_is_list($item['tokens'])||count($item['tokens'])>40)throw new RuntimeException('کلیدواژه‌های فهرست موضوعات معتبر نیست.');
