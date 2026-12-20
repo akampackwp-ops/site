@@ -131,6 +131,7 @@ assert.ok(createForm.includes('data-import-home') && createForm.includes('data-c
 assert.ok(adminSource.includes("!in_array($document['template_assets'], [null, 'akampack-home'], true)"), 'server must reject unapproved template asset profiles');
 assert.ok(contentRenderer.includes("$templateAssets === 'akampack-home'") && contentRenderer.includes("cms_asset_url('/assets/site.js')"), 'renderer must load only the fixed first-party Home interaction script');
 assert.ok(contentRenderer.includes("A video poster requires a video URL.") && contentRenderer.includes("Section media is only supported by hero and image-text sections."), 'renderer must reject orphan video posters and media fields on unsupported section types');
+assert.ok(contentRenderer.includes("A section cannot contain both image and video media.") && adminSource.includes("A section cannot contain both image and video media."), 'admin decoder and renderer must reject image/video combinations where the renderer would silently ignore one media field');
 assert.ok(adminSource.includes("$hasPoster && !$hasVideo") && adminSource.includes("Section media is only supported by hero and image-text sections."), 'admin decoder must enforce the same media contract before saving drafts');
 assert.ok(publicIndex.includes("media-src 'self' https:;"), 'public CSP must permit same-origin and HTTPS media playback');
 const previewSource = readFileSync('akampack/admin/content-preview.php', 'utf8');
