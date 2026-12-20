@@ -276,7 +276,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-title-area">
 <label class="page-title-label" for="page-title-input">عنوان برگه</label>
 <div class="form-grid page-fields"><label class="field"><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="عنوان برگه را وارد کنید"></label></div>
-<div class="page-slug-area"><label for="page-slug-input">نشانی</label><input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></div>
+<div class="page-slug-area" data-page-slug>
+<span class="page-slug-label">نشانی</span>
+<code class="page-slug-value" data-page-slug-value dir="ltr"><?= cms_escape($values['slug'] !== '' ? $values['slug'] : 'آدرس پس از واردکردن عنوان ساخته می‌شود') ?></code>
+<button type="button" class="page-slug-edit" data-page-slug-edit aria-expanded="false">ویرایش آدرس</button>
+<input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>" hidden>
+</div>
 </div>
 <?php else: ?>
 <div class="editor-meta">
@@ -296,6 +301,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-media-final-20261220')) ?>" defer></script>
 
 </form>
