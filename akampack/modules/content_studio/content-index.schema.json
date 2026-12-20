@@ -9,7 +9,9 @@
     "base_path",
     "generated_at",
     "truncated",
-    "items"
+    "items",
+    "categories_available",
+    "categories"
   ],
   "properties": {
     "schema": {
@@ -67,6 +69,42 @@
           },
           "updated_at": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "categories_available": {
+      "type": "boolean"
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 190
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 190
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
           }
         },
         "additionalProperties": false
