@@ -332,6 +332,8 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
     $fullSlotPlan=content_studio_slot_order_plan(array_merge($slotArticles,[['order_id'=>'article-order-4','state'=>[]],['order_id'=>'article-order-5','state'=>[]]]),[['order_id'=>'20261220-120003-abcdef03','status'=>'queued','quantity'=>1]]);
     $assert($fullSlotPlan['active_articles']===5&&$fullSlotPlan['active_order_ids']===[]&&$fullSlotPlan['superseded_order_ids']===['20261220-120003-abcdef03']&&$fullSlotPlan['missing']===0,'five unfinished delivered articles prevent a sixth active order');
     $throws(static fn()=>content_studio_create_order(2,'both',''),'bulk Content Studio orders are rejected; one slot equals one article');
+    $createOrderStart=strpos($libSource,'function content_studio_create_order(');$createOrderEnd=strpos($libSource,'function content_studio_slot_settings_path()',$createOrderStart===false?0:$createOrderStart);$createOrderSource=$createOrderStart!==false&&$createOrderEnd!==false?substr($libSource,$createOrderStart,$createOrderEnd-$createOrderStart):'';
+    $assert(strpos($createOrderSource,'content_studio_publish_shared_indexes($pdo);')!==false&&strpos($createOrderSource,'content_studio_publish_shared_indexes($pdo);')<strpos($createOrderSource,'cms_order_chatgpt_queue_local('),'shared topic and content indexes are published before the AI order is queued');
     $archivedArticles=[['order_id'=>'archived-order','state'=>[],'feedback'=>['archived'=>true]]];
     $deletedFile='20261220-120009-abcdef09-001.json';
     content_studio_json_write(content_studio_deleted_article_path($deletedFile),['article_file'=>$deletedFile,'order_id'=>'deleted-order','deleted_at'=>gmdate(DATE_ATOM)]);
