@@ -150,7 +150,7 @@ try {
     $assert(str_contains($backoffSource,'if (!$write)')&&str_contains($backoffSource,'cms_github_api_backoff_update(static fn(array $current): array => $current, false)'),'GitHub API backoff checks read state under lock without rewriting the state file on every request');
     
     $assert(str_contains($backoffSource,'$lockMode = $write ? LOCK_EX : LOCK_SH')&&str_contains($backoffSource,'flock($lock, $lockMode)'),'GitHub API backoff reads use a shared lock while state mutations use an exclusive lock');
-    $assert(str_contains($backoffSource,'$state === $cleared')&&str_contains($backoffSource,'}, true);'),'GitHub API successful requests avoid rewriting an already-cleared backoff state');
+    $assert(str_contains($githubSource,'if ($state === $cleared)')&&str_contains($backoffSource,'}, true);'),'GitHub API successful requests avoid rewriting an already-cleared backoff state');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
