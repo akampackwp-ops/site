@@ -15,7 +15,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('content.manage');
-$allowedQueryKeys = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? [] : ['id', 'content_type'];
+$allowedQueryKeys = ['id', 'content_type'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی ویرایش محتوا معتبر نیستند.');
