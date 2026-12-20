@@ -37,6 +37,14 @@ try {
     $assert(str_contains($updateSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($updateSource,'LOCK_EX | LOCK_NB')&&str_contains($updateSource,'cms_order_chatgpt_update_local_order_unlocked('),'local order status mutations use the same per-order lock as submission and publishing');
     $assert(str_contains($publishSource,'$publishLockHeld = false;')&&str_contains($publishSource,'$publishLockHeld = true;')&&str_contains($publishSource,'if ($publishLockHeld)')&&str_contains($publishSource,'cms_order_chatgpt_update_local_order_unlocked('),'outbox failure handling updates state without recursively acquiring its already-held order lock');
     $assert(substr_count($orderSource,'<?php')===1&&substr_count($orderSource,'function cms_order_chatgpt_publish_queued(')===1,'central order contract has one PHP entry point and one outbox publisher definition');
+    $jsonWriteStart=strpos($orderSource,'function cms_order_chatgpt_json_write(');
+    $jsonReadStart=strpos($orderSource,'function cms_order_chatgpt_json_read(',max(0,(int)$jsonWriteStart));
+    $jsonWriteSource=is_int($jsonWriteStart)&&is_int($jsonReadStart)?substr($orderSource,$jsonWriteStart,$jsonReadStart-$jsonWriteStart):'';
+    $jsonReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_write(',max(0,(int)$jsonReadStart));
+    $jsonReadSource=is_int($jsonReadStart)&&is_int($jsonReadEnd)?substr($orderSource,$jsonReadStart,$jsonReadEnd-$jsonReadStart):'';
+    $assert(str_contains($jsonWriteSource,'$temporaryIdentity')&&str_contains($jsonWriteSource,'$afterWrite[\'dev\']')&&str_contains($jsonWriteSource,'$targetBefore')&&str_contains($jsonWriteSource,'$final[\'ino\']'),'central order JSON writes verify temporary identity, destination stability and final inode');
+    $assert(str_contains($jsonWriteSource,'fileperms($directory)')&&str_contains($jsonWriteSource,'fileperms($path)')&&str_contains($jsonWriteSource,'0600'),'central order JSON writes verify private directory and file permissions');
+    $assert(str_contains($jsonReadSource,"$"."entryAfter['ctime']")&&str_contains($jsonReadSource,"$"."after['mtime']")&&str_contains($jsonReadSource,"$"."entryAfter['dev']")&&str_contains($jsonReadSource,'CMS_ORDER_CHATGPT_MAX_BYTES + 1'),'central order JSON reads verify file identity, metadata stability and bounded size');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
