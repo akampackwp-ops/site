@@ -150,7 +150,7 @@ function cms_order_chatgpt_remote_order_filename(string $module,string $orderId,
 {
     $filename=$package['remote_order_filename']??null;
     if($filename===null||$filename==='')return $orderId.'.json';
-    if($module!=='content_studio'||!is_string($filename)||preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$filename)!==1)throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
+    $valid=is_string($filename)&&(($module==='content_studio'&&preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$filename)===1)||($module==='google_reports'&&preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$filename)===1));if(!$valid)throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
     return $filename;
 }
 function cms_order_chatgpt_remote_order_path(string $module,string $kind,string $orderId,array $package):string
@@ -1251,18 +1251,15 @@ function cms_order_chatgpt_sync_module(string $module): array
     $result = ['statuses' => [], 'deliveries' => [], 'ignored' => []];
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
-    if ($module === 'content_studio') {
+    if (in_array($module, ['content_studio','google_reports'], true)) {
+        $prefix = $module === 'content_studio' ? 'content-studio' : 'google-reports';
         foreach (cms_order_chatgpt_local_orders($module) as $localOrder) {
             if (in_array(($localOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected'], true)) continue;
             $filename = $localOrder['remote_order_filename'] ?? null;
             $localId = $localOrder['order_id'] ?? null;
-            if (!is_string($filename) || preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D', $filename) !== 1
+            if (!is_string($filename) || preg_match('/\\A'.$prefix.'-[1-5]\\.json\\z/D', $filename) !== 1
                 || !is_string($localId) || !cms_order_chatgpt_id_valid($localId)) continue;
-            if (isset($readableOrderIds[$filename])) {
-                unset($readableOrderIds[$filename]);
-                $ambiguousReadableNames[$filename] = true;
-                continue;
-            }
+            if (isset($readableOrderIds[$filename])) { unset($readableOrderIds[$filename]); $ambiguousReadableNames[$filename] = true; continue; }
             if (!isset($ambiguousReadableNames[$filename])) $readableOrderIds[$filename] = $localId;
         }
     }
@@ -1293,7 +1290,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 continue;
             }
             $id = substr($name, 0, -5);
-            if ($module === 'content_studio' && preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D', $name) === 1) {
+            if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D', $name) === 1) {
                 $id = $readableOrderIds[$name] ?? '';
                 if (!cms_order_chatgpt_id_valid($id)) { $result['ignored'][] = $name; continue; }
             }
@@ -1301,7 +1298,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
                 $remoteModule = $remote['module'] ?? null;
                 $remoteId = array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null);
-                if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || $remoteId !== $id) {
+                $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
                     $result['ignored'][] = $name;
                     continue;
                 }
@@ -1311,7 +1308,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                if ($module === 'content_studio' && str_starts_with($name, 'content-studio-') && ($currentOrder['remote_order_filename'] ?? null) !== $name) {
+                if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D',$name)===1 && ($currentOrder['remote_order_filename'] ?? null) !== $name) {
                     $result['ignored'][] = $name;
                     continue;
                 }
