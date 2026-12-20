@@ -19,6 +19,7 @@ try {
     $submitSource=is_int($submitStart)&&is_int($submitEnd)?substr($orderSource,$submitStart,$submitEnd-$submitStart):'';
     $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSource,"!in_array($existingStatus, ['sending', 'send_failed'], true)")&&str_contains($submitSource,'return $existingLocal;'),'central submit does not reset an already accepted local order to pending');
     $assert(str_contains($submitSource,'cms_order_chatgpt_github_read($remotePath)')&&str_contains($submitSource,"(\$existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'")&&str_contains($submitSource,'preserve its remote queue state'),'central submit recognizes an already accepted remote order and preserves it on retry');
+    $assert(str_contains($submitSource,"\$existingRemote['queue_status'] ?? 'pending'")&&str_contains($submitSource,"['pending', 'processing', 'completed']")&&str_contains($submitSource,"\$existingLocal['status'] = \$remoteQueueStatus"),'central submit reconciles local state from the accepted remote queue status');
     $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
     $configSaveStart=is_string($libSource)?strpos($libSource,'function google_reports_config_save(array $input): array {'):false;
     $configSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_jalali_date_from_gregorian',max(0,(int)$configSaveStart)):false;
