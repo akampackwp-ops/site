@@ -200,6 +200,7 @@ try {
     $assert(!cms_github_api_backoff_retry_after_valid(-1,$retryNow),'GitHub backoff rejects negative retry timestamps');
     $assert(!cms_github_api_backoff_retry_after_valid((string)($retryNow+60),$retryNow),'GitHub backoff rejects stringified retry timestamps');
 
+    $assert(str_contains($githubSource,'تنظیمات اتصال GitHub هنگام تأیید مخزن تغییر کرده است')&&str_contains($githubSource,'hash_equals($token, $currentToken)'),'GitHub repository verification refuses to mark stale credentials or repository settings as verified');
     $assert(str_contains($githubSource,'function cms_github_config_update(callable $mutator): array')&&str_contains($githubSource,'github-config.lock')&&str_contains($githubSource,'cms_github_config_update(static function (array $config)'),'GitHub configuration mutations use a shared exclusive lock and re-read current state');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
