@@ -739,8 +739,8 @@ function content_studio_batch_generate_locked(array $state):array {
         $id=$local['order_id']??null;
         if(is_string($id))$localById[$id]=$local;
     }
-    foreach($state['order_ids'] as $id){
-        if(!isset($localById[$id]))content_studio_create_order(1,'both','',[],$id,$slot);
+    foreach($state['order_ids'] as $slot=>$id){
+        if(!isset($localById[$id]))content_studio_create_order(1,'both','',[],$id,$slot+1);
     }
     $state['status']='publishing';
     content_studio_batch_state_write($state);
