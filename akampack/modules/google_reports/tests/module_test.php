@@ -37,6 +37,10 @@ try {
     $scheduleSaveSource=is_int($scheduleSaveStart)&&is_int($scheduleSaveEnd)?substr($libSource,$scheduleSaveStart,$scheduleSaveEnd-$scheduleSaveStart):'';
     $assert(is_int($scheduleUpdateStart)&&str_contains($scheduleSaveSource,'google_reports_schedule_update('),'Google Reports schedule settings are saved under a shared schedule lock');
     $assert(is_string($workerSource)&&str_contains($workerSource,'google_reports_schedule_update(static function')&&substr_count($workerSource,'google_reports_json_write(google_reports_schedule_path()')===0,'Worker schedule completion and retry updates use the same locked read-modify-write path');
+    $finalizeStart=is_string($workerSource)?strpos($workerSource,'function google_reports_worker_finalize_schedule('):false;
+    $finalizeEnd=is_string($workerSource)?strpos($workerSource,'function google_reports_worker_process',max(0,(int)$finalizeStart)):false;
+    $finalizeSource=is_int($finalizeStart)&&is_int($finalizeEnd)?substr($workerSource,$finalizeStart,$finalizeEnd-$finalizeStart):'';
+    $assert(!str_contains($finalizeSource,'$schedule')&&str_contains($finalizeSource,'google_reports_schedule_update('),'worker finalization reads the latest schedule under lock and accepts no stale schedule snapshot');
     $migrationStart=is_string($libSource)?strpos($libSource,'function google_reports_config(): array {'):false;
     $migrationEnd=is_string($libSource)?strpos($libSource,'function google_reports_config_update',max(0,(int)$migrationStart)):false;
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
