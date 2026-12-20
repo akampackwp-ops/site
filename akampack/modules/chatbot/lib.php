@@ -56,8 +56,12 @@ function chatbot_config_path(): string { return chatbot_root() . DIRECTORY_SEPAR
 function chatbot_config(): array {
     chatbot_storage_bootstrap();
     $path = chatbot_config_path();
-    if (is_link($path)) throw new RuntimeException('تنظیمات چت‌بات معتبر نیست.');
-    if (!is_file($path)) return ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
+    clearstatcache(true,$path);$fileInfo=@lstat($path);
+    if($fileInfo===false){
+        if(is_link($path)||file_exists($path))throw new RuntimeException('مسیر تنظیمات چت‌بات قابل بررسی نیست.');
+        return ['enabled'=>true,'title'=>'پشتیبانی آنلاین','telegram_token'=>'','telegram_chat_id'=>'','cache_enabled'=>true,'version'=>1,'history_version'=>1];
+    }
+    if(!is_array($fileInfo)||(($fileInfo['mode']&0170000)!==0100000)||is_link($path))throw new RuntimeException('مسیر تنظیمات چت‌بات باید یک فایل عادی و بدون symlink باشد.');
     $data = json_decode(chatbot_private_file_read($path,65536), true, 32, JSON_THROW_ON_ERROR);
     if (!is_array($data) || array_is_list($data)) throw new RuntimeException('ساختار تنظیمات چت‌بات معتبر نیست.');
     return $data + ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
