@@ -582,6 +582,10 @@ try {
     $assert(!google_reports_delivery_is_valid($badArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts must contain a real image matching the declared MIME and extension');
     $extraArtifactDelivery=$delivery;$extraArtifactDelivery['artifacts']=[['name'=>'report.png','mime_type'=>'image/png','content_base64'=>base64_encode('not an image'),'unexpected'=>'value']];
     $assert(!google_reports_delivery_is_valid($extraArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts reject fields not allowed by the JSON schema');
+    $deliveryValidatorStart=strpos($libSource,'function google_reports_delivery_is_valid(');
+    $deliveryValidatorEnd=strpos($libSource,'function google_reports_mark_order_needs_revision',max(0,(int)$deliveryValidatorStart));
+    $deliveryValidatorSource=is_int($deliveryValidatorStart)&&is_int($deliveryValidatorEnd)?substr($libSource,$deliveryValidatorStart,$deliveryValidatorEnd-$deliveryValidatorStart):'';
+    $assert(str_contains($deliveryValidatorSource,'strlen($binary)>131072')&&str_contains($deliveryValidatorSource,'$artifactTotalBytes>393216')&&str_contains($deliveryValidatorSource,'$width>10000')&&str_contains($deliveryValidatorSource,'($width*$height)>20000000')&&str_contains($deliveryValidatorSource,'$artifactNames[$normalizedArtifactName]'),'delivery image validation matches central storage byte, aggregate, dimension and duplicate-name limits');
 
 
     $throws(static fn()=>google_reports_collect_snapshot('manual'),'collection requires selected GA4 and Search Console properties');
