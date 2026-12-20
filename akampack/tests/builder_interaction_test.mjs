@@ -111,7 +111,7 @@ assert.ok(mediaPicker.includes("['', 'image', 'video']") && mediaPicker.includes
 assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url:item.media_url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
 assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
 
-assert.ok(createForm.includes('builder.css?v=builder-video-controls-1') && editForm.includes('builder.css?v=builder-video-controls-1') && createForm.includes('builder.js?v=builder-video-controls-1') && editForm.includes('builder.js?v=builder-video-controls-1'), 'both builder forms must load the current video controls assets without stale browser cache');
+assert.ok(createForm.includes('builder.css?v=builder-media-complete-1') && editForm.includes('builder.css?v=builder-media-complete-1') && createForm.includes('builder.js?v=builder-media-complete-1') && editForm.includes('builder.js?v=builder-media-complete-1'), 'both builder forms must load the latest builder JavaScript and CSS assets without stale browser cache');
 assert.ok(editForm.includes('content.css?v=page-editor-featured-1'), 'page editor must retain its layout stylesheet cache version');
 assert.ok(adminSource.includes("array_diff(array_keys($featured), ['id', 'url', 'alt_text'])") && adminSource.includes("$featured['url'] !== $expectedUrl"), 'server-side source validation must bind featured image URLs to their internal media identifier');
 
