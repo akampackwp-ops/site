@@ -96,7 +96,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('SEO content proposal action failed: ' . get_class($exception));
-            $error = 'بررسی پیشنهاد اصلاح سئو انجام نشد: ' . cms_escape($exception->getMessage());
+            $error = 'بررسی پیشنهاد اصلاح سئو انجام نشد. ممکن است نسخه محتوا تغییر کرده باشد یا مقصد لینک قابل تأیید نباشد.';
         }
     }
 }
