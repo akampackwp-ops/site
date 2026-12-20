@@ -277,7 +277,8 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
         if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600)) {
             throw new RuntimeException('مجوز قفل وضعیت محدودیت GitHub تأیید نشد.');
         }
-        if (!flock($lock, LOCK_EX)) {
+        $lockMode = $write ? LOCK_EX : LOCK_SH;
+        if (!flock($lock, $lockMode)) {
             throw new RuntimeException('قفل وضعیت محدودیت GitHub دریافت نشد.');
         }
         $state = ['failure_count' => 0, 'last_failure_at' => null, 'last_failure_reason' => '', 'retry_after' => 0];
@@ -386,12 +387,17 @@ function cms_github_api_backoff_failure(string $reason, int $status = 0): void
 function cms_github_api_backoff_clear(): void
 {
     try {
-        cms_github_api_backoff_update(static fn(array $state): array => [
-            'failure_count' => 0,
-            'last_failure_at' => null,
-            'last_failure_reason' => '',
-            'retry_after' => 0,
-        ]);
+        cms_github_api_backoff_update(static function (array $state): array {
+            $cleared = [
+                'failure_count' => 0,
+                'last_failure_at' => null,
+                'last_failure_reason' => '',
+                'retry_after' => 0,
+            ];
+            return $state === array_intersect_key($cleared, $state) && $state === $cleared
+                ? $state
+                : $cleared;
+        }, true);
     } catch (Throwable $stateError) {
         error_log('GitHub API backoff state could not be cleared: ' . get_class($stateError));
     }
