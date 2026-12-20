@@ -205,7 +205,12 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 }
                 if (($event['event_type'] ?? '') === 'published_content') {
                     require_once dirname(__DIR__) . '/modules/seo/review_service.php';
-                    cms_seo_register_published_content($pdo, $event['content_id'], (string) ($current['published_at'] ?? ''));
+                    cms_seo_register_published_content(
+                        $pdo,
+                        $event['content_id'],
+                        (string) ($current['published_at'] ?? ''),
+                        max(1, (int) ($current['author_id'] ?? 1))
+                    );
                 }
 
                 $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
