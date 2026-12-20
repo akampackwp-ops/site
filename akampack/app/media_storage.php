@@ -152,7 +152,6 @@ function cms_media_storage_directories(): array
         }
     }
 
-    $public = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'media';
     $public = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'media';
     if (is_link($public)) {
         throw new RuntimeException('پوشه عمومی رسانه نمی‌تواند symlink باشد.');
@@ -169,7 +168,7 @@ function cms_media_storage_directories(): array
         throw new RuntimeException('مسیر عمومی رسانه معتبر نیست.');
     }
     $protection = $publicReal . DIRECTORY_SEPARATOR . '.htaccess';
-    $rules = "Options -Indexes\\nRemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl\\n<FilesMatch \\"(?i)\\.(php[0-9]?|phtml|phar|cgi|pl|shtml|htaccess)$\\">\\n  Require all denied\\n</FilesMatch>\\n<IfModule mod_mime.c>\\n  AddType image/jpeg .jpg .jpeg\\n  AddType image/png .png\\n  AddType image/webp .webp\\n  AddType video/mp4 .mp4\\n  AddType video/webm .webm\\n</IfModule>\\n";
+    $rules = "Options -Indexes\nRemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl\n<FilesMatch \"(?i)\.(php[0-9]?|phtml|phar|cgi|pl|shtml|htaccess)$\">\n  Require all denied\n</FilesMatch>\n<IfModule mod_mime.c>\n  AddType image/jpeg .jpg .jpeg\n  AddType image/png .png\n  AddType image/webp .webp\n  AddType video/mp4 .mp4\n  AddType video/webm .webm\n</IfModule>\n";
     if (is_link($protection)) {
         throw new RuntimeException('فایل حفاظت پوشه رسانه معتبر نیست.');
     }
