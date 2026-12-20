@@ -104,12 +104,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (isset($_GET['seo_orders_cre
 }
 
 $status = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => '', 'api_retry_after' => 0, 'api_last_failure_at' => '', 'api_last_failure_reason' => ''];
-$currentGithubToken = '';
 try {
     $status = cms_github_connection_status();
     $repositorySettings = cms_github_repository_settings();
-    // Repository verification is deferred to an actual background/API operation, not page rendering.
-    $currentGithubToken = $status['connected'] ? cms_github_token() : '';
+    // Never decrypt or render the stored credential in the admin page.
     cms_order_chatgpt_storage_bootstrap();
     // Remote order synchronization is handled by the background worker, never during page rendering.
 } catch (Throwable $exception) {
@@ -332,7 +330,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="test_github"><button type="submit">بررسی اتصال</button></form>
 <form method="post" class="github-actions" onsubmit="return confirm('اتصال مرکزی GitHub قطع شود؟ سفارش‌ها و آرشیو محلی حذف نمی‌شوند، اما همگام‌سازی متوقف می‌شود.')"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="disconnect_github"><label class="hint"><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button">قطع اتصال</button></form>
 <?php endif; ?>
-<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_github"><label style="grid-column:1/-1">توکن دسترسی GitHub<input type="password" name="github_token" value="<?= cms_escape($currentGithubToken) ?>" dir="ltr" autocomplete="off" spellcheck="false" maxlength="4096" required placeholder="توکن با دسترسی Contents مخزن مقصد"></label><div class="github-actions" style="grid-column:1/-1"><button type="submit"><?= $status['connected'] ? 'ذخیره / جایگزینی توکن' : 'اتصال GitHub' ?></button></div></form>
+<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_github"><label style="grid-column:1/-1">توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= $status['connected'] ? 'توکن جدید را فقط برای جایگزینی وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label><div class="github-actions" style="grid-column:1/-1"><button type="submit"><?= $status['connected'] ? 'ذخیره / جایگزینی توکن' : 'اتصال GitHub' ?></button></div></form>
 </section>
 
 </section>
