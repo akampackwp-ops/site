@@ -563,7 +563,7 @@ body.page-editor .page-workbar-actions{direction:rtl}
 
 
 /* Page status actions: draft remains outlined; publish/update is primary. */
-body.page-editor .page-workbar-actions{direction:ltr}
+body.page-editor .page-workbar-actions{direction:rtl}
 body.page-editor .page-workbar .page-draft{min-height:36px;padding:8px 15px;border:1px solid #dce5e8;border-radius:8px;background:#fff;color:#405d68;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
 body.page-editor .page-workbar .page-draft:hover{background:#f1f6f6;border-color:#c8d8dc}
 body.page-editor .page-workbar .page-publish{min-height:36px;padding:8px 17px;border:1px solid #347e73;border-radius:8px;background:#347e73;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
