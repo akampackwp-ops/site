@@ -1294,6 +1294,15 @@ function cms_order_chatgpt_sync_module(string $module): array
             $id = substr($name, 0, -5);
             if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D', $name) === 1) {
                 $id = $readableOrderIds[$name] ?? '';
+                if (!cms_order_chatgpt_id_valid($id) && $module === 'google_reports') {
+                    try {
+                        $orderPackage = cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory($module,'orders') . '/' . $name);
+                        $candidateId = $orderPackage['order_id'] ?? null;
+                        if (is_string($candidateId) && cms_order_chatgpt_id_valid($candidateId)) $id = $candidateId;
+                    } catch (Throwable $lookupError) {
+                        error_log('Google Reports readable order mapping deferred for ' . $name . ': ' . get_class($lookupError));
+                    }
+                }
                 if (!cms_order_chatgpt_id_valid($id)) { $result['ignored'][] = $name; continue; }
             }
             try {
@@ -1310,9 +1319,13 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D',$name)===1 && ($currentOrder['remote_order_filename'] ?? null) !== $name) {
-                    $result['ignored'][] = $name;
-                    continue;
+                if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D',$name)===1) {
+                    $knownFilename=$currentOrder['remote_order_filename']??null;
+                    if (is_string($knownFilename) && $knownFilename !== $name) { $result['ignored'][] = $name; continue; }
+                    if ($module === 'google_reports' && $knownFilename === null) {
+                        cms_order_chatgpt_update_local_order($module,$id,['remote_order_filename'=>$name]);
+                        $currentOrder['remote_order_filename']=$name;
+                    }
                 }
                 // Superseded Content Studio orders are terminal locally. Ignore any
                 // late status or delivery files so synchronization cannot revive them.
