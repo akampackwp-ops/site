@@ -116,6 +116,10 @@ try {
     $statusBranchEnd=strpos($syncSource,"} else {",$statusBranchStart);
     $statusBranchSource=is_int($statusBranchStart)&&is_int($statusBranchEnd)?substr($syncSource,$statusBranchStart,$statusBranchEnd-$statusBranchStart):'';
     $assert(str_contains($statusBranchSource,'cms_order_chatgpt_open_submit_lock')&&str_contains($statusBranchSource,'cms_order_chatgpt_update_local_order_unlocked')&&str_contains($statusBranchSource,'strtotime($statusUpdatedAt) <= strtotime($localUpdatedAt)')&&str_contains($statusBranchSource,'finally'),'central remote status sync is serialized and rejects stale status timestamps');
+    $duplicateBranchStart=strpos($syncSource,"if ($"."kind === 'deliveries' && ($"."remote['status'] ?? '') === 'duplicate_rejected')");
+    $duplicateBranchEnd=strpos($syncSource,"if ($"."kind === 'status')",$duplicateBranchStart);
+    $duplicateBranchSource=is_int($duplicateBranchStart)&&is_int($duplicateBranchEnd)?substr($syncSource,$duplicateBranchStart,$duplicateBranchEnd-$duplicateBranchStart):'';
+    $assert(str_contains($duplicateBranchSource,'cms_order_chatgpt_open_submit_lock')&&str_contains($duplicateBranchSource,'cms_order_chatgpt_update_local_order_unlocked')&&str_contains($duplicateBranchSource,"['completed', 'superseded']")&&str_contains($duplicateBranchSource,'strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)')&&str_contains($duplicateBranchSource,'finally'),'duplicate-rejected delivery status is locked, terminal-safe and timestamp-monotonic');
     $assert(str_contains($orderSource,'function cms_order_chatgpt_timestamp_valid(string $value): bool')&&str_contains($orderSource,"$"."date->format('Y-m-d\\\\TH:i:sP') === $"."normalized")&&str_contains($orderSource,'cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)')&&str_contains($orderSource,'cms_order_chatgpt_timestamp_valid($remoteCreatedAt)'),'central order sync requires strict offset-aware calendar timestamps');
     $artifactSaveStart=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(');
     $artifactSaveEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactSaveStart));
