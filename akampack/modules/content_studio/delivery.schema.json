@@ -56,25 +56,32 @@
           },
           "slug": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           },
           "excerpt": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 5000
           },
           "seo_title": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           "meta_description": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 1000
           },
           "focus_keyword": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 300
           },
           "related_keywords": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
+              "type": "string",
+              "maxLength": 300
+            },
+            "maxItems": 30,
+            "uniqueItems": true
           },
           "translation_targets": {
             "type": "array",
@@ -82,19 +89,26 @@
             "items": {
               "type": "string",
               "pattern": "^[a-z]{2,3}(-[A-Z]{2}|-[0-9]{3})?$"
-            }
+            },
+            "uniqueItems": true
           },
           "categories": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
+              "type": "string",
+              "maxLength": 120
+            },
+            "maxItems": 20,
+            "uniqueItems": true
           },
           "tags": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
+              "type": "string",
+              "maxLength": 120
+            },
+            "maxItems": 30,
+            "uniqueItems": true
           },
           "sections": {
             "type": "array",
@@ -114,13 +128,16 @@
                 },
                 "heading": {
                   "type": "string",
-                  "maxLength": 500
+                  "maxLength": 500,
+                  "minLength": 1
                 },
                 "body": {
                   "type": "string",
-                  "maxLength": 20000
+                  "maxLength": 20000,
+                  "minLength": 1
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "minItems": 1
           },
@@ -128,33 +145,55 @@
             "type": "array",
             "items": {
               "$ref": "#/$defs/link"
-            }
+            },
+            "maxItems": 30
           },
           "external_links": {
             "type": "array",
             "items": {
               "$ref": "#/$defs/link"
-            }
+            },
+            "maxItems": 30
           },
           "social": {
             "type": "object",
             "minProperties": 1,
+            "propertyNames": {
+              "enum": [
+                "instagram",
+                "telegram",
+                "eitaa",
+                "bale",
+                "rubika"
+              ]
+            },
             "additionalProperties": {
               "type": "object",
+              "required": [
+                "caption"
+              ],
               "properties": {
                 "caption": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2200
                 },
                 "hashtags": {
                   "type": "array",
+                  "maxItems": 30,
+                  "uniqueItems": true,
                   "items": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
                   }
                 },
                 "cta": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 300
                 }
-              }
+              },
+              "additionalProperties": false
             }
           },
           "seo_audit": {
@@ -187,7 +226,8 @@
                   "type": "string"
                 }
               }
-            }
+            },
+            "additionalProperties": false
           },
           "readability": {
             "type": "object",
@@ -201,9 +241,11 @@
               "transition_flow": {
                 "type": "string"
               }
-            }
+            },
+            "additionalProperties": false
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "seo_policy_version": {
@@ -220,16 +262,19 @@
       "properties": {
         "url": {
           "type": "string",
-          "maxLength": 2048
+          "maxLength": 2048,
+          "minLength": 1
         },
         "anchor": {
           "type": "string",
-          "maxLength": 300
+          "maxLength": 300,
+          "minLength": 1
         },
         "reason": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     }
   }
 }
