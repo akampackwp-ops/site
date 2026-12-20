@@ -22,12 +22,12 @@ try {
     $assert(!is_dir($firstRoot.'/users'),'module does not create per-user storage directories');
     cms_order_chatgpt_storage_bootstrap();
     $assert(is_dir(cms_order_chatgpt_private_root().'/orders')&&is_dir(cms_order_chatgpt_private_root().'/deliveries')&&is_dir(cms_order_chatgpt_private_root().'/artifacts'),'central orders, deliveries and artifacts use private local storage');
-    $lockHandle=google_reports_open_private_lock($firstRoot.'/tests/private.lock');
+    $lockHandle=google_reports_open_private_lock($firstRoot.'/queue/private.lock');
     $assert(is_resource($lockHandle)&&flock($lockHandle,LOCK_EX|LOCK_NB),'private lock helper creates and exclusively locks a regular private file');
     flock($lockHandle,LOCK_UN);fclose($lockHandle);
-    if(function_exists('symlink')&&@symlink($firstRoot.'/tests/private.lock',$firstRoot.'/tests/lock-link')){
-        $throws(static fn()=>google_reports_open_private_lock($firstRoot.'/tests/lock-link'),'private lock helper rejects symbolic links');
-        @unlink($firstRoot.'/tests/lock-link');
+    if(function_exists('symlink')&&@symlink($firstRoot.'/queue/private.lock',$firstRoot.'/queue/lock-link')){
+        $throws(static fn()=>google_reports_open_private_lock($firstRoot.'/queue/lock-link'),'private lock helper rejects symbolic links');
+        @unlink($firstRoot.'/queue/lock-link');
     }
     $oauthState=bin2hex(random_bytes(32));
     $oauthVerifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
