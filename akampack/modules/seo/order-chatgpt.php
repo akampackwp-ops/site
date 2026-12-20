@@ -120,12 +120,20 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
         throw new RuntimeException('فایل منبع محتوا با نسخه پایگاه داده همگام نیست.');
     }
     $siteIndexPackage = cms_seo_build_package($pdo, false);
+    $siteSettings = cms_seo_settings_get();
+    $contentExtract = cms_seo_audit_extract($loaded['document']['content'] ?? [], (string) ($siteSettings['site_url'] ?? ''));
+    $externalUrls = [];
+    foreach ($contentExtract['links'] as $link) {
+        if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
+    }
+    $externalLinkChecks = cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12);
     $package = [
         'format' => 'kaveh-seo-package',
         'schema' => 2,
         'created_at' => gmdate(DATE_ATOM),
         'source_locale' => 'fa-IR',
         'site_inventory' => $siteIndexPackage['site_inventory'] ?? [],
+        'external_link_checks' => $externalLinkChecks,
         'items' => [[
             'content_id' => $contentId,
             'content_type' => (string) $row['content_type'],
@@ -146,6 +154,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
         'instructions' => [
             'Review this newly published page or article against the complete verified site_inventory.',
             'Use site_inventory to identify suitable internal destinations and avoid duplicate or competing topics.',
+            'Use external_link_checks as worker-verified HTTP reachability evidence. Restricted or unchecked responses do not prove a link is broken.',
             'Complete all three SEO metadata fields for this published Persian content.',
             'Keep content_id, content_type, slug, title, excerpt, status, source_sha256 and source_metadata_sha256 unchanged.',
             'Complete seo.title, seo.description and seo.keyword, and return a content_operations array.',
