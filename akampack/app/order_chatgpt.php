@@ -505,6 +505,12 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     }
     $outboxPath = $outboxDirectory . DIRECTORY_SEPARATOR . $orderId . '.json';
     cms_order_chatgpt_json_write($outboxPath, $package);
+    clearstatcache(true, $outboxPath);
+    $outboxStat = @lstat($outboxPath);
+    if (!is_array($outboxStat) || (($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
+        throw new RuntimeException('فایل بسته صف پس از ذخیره قابل تأیید نیست.');
+    }
+    $outboxIdentity = ['dev' => (int) $outboxStat['dev'], 'ino' => (int) $outboxStat['ino']];
     $local = [
         'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
         'module' => $module,
@@ -520,7 +526,20 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'local_outbox' => true,
         'send_attempts' => 0,
     ];
-    cms_order_chatgpt_json_write($localPath, $local);
+    try {
+        cms_order_chatgpt_json_write($localPath, $local);
+    } catch (Throwable $exception) {
+        clearstatcache(true, $outboxPath);
+        $currentOutbox = @lstat($outboxPath);
+        if (is_array($currentOutbox) && (($currentOutbox['mode'] & 0170000) === 0100000) && !is_link($outboxPath)
+            && (int) $currentOutbox['dev'] === $outboxIdentity['dev']
+            && (int) $currentOutbox['ino'] === $outboxIdentity['ino']) {
+            if (!@unlink($outboxPath)) {
+                error_log('Orphaned ChatGPT order outbox could not be removed after local order write failure.');
+            }
+        }
+        throw $exception;
+    }
     return $local;
 }
 
