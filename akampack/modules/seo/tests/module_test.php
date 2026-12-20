@@ -31,6 +31,7 @@ $assert(str_contains($automationSource, "'published_content'"), 'publication eve
 $assert(str_contains($repositorySource, "'publication:' . (string) \$source['hash']"), 'publishing from the editor emits a first-publication event');
 $assert(str_contains($repositorySource, "'publication:' . \$expectedHash"), 'publishing through the publish-state action emits a first-publication event');
 $assert(str_contains($reviewSource, 'intdiv($count, 10)'), 'every tenth unique publication queues a batch review');
+$assert(str_contains($reviewSource, 'flock($lock, LOCK_EX)'), 'publication counting waits for its lock instead of silently losing a successful publish event');
 $assert(str_contains($reviewSource, "'recent_10'"), 'automatic batch review targets ten recent publications');
 $assert(str_contains($reviewSource, 'array_slice($targetIds, $offset, 10)'), 'full-site reviews are processed in bounded ten-content batches');
 $assert(str_contains($reviewSource, 'cms_seo_review_settings_save') && str_contains($reviewSource, "'batch_size' => 10"), 'automatic SEO review cadence and batch size are configurable');
