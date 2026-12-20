@@ -35,6 +35,8 @@ try {
     $updateEnd=strpos($orderSource,'function cms_order_chatgpt_update_local_order_unlocked(',max(0,(int)$updateStart));
     $updateSource=is_int($updateStart)&&is_int($updateEnd)?substr($orderSource,$updateStart,$updateEnd-$updateStart):'';
     $assert(str_contains($updateSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($updateSource,'LOCK_EX | LOCK_NB')&&str_contains($updateSource,'cms_order_chatgpt_update_local_order_unlocked('),'local order status mutations use the same per-order lock as submission and publishing');
+    $assert(str_contains($publishSource,'$publishLockHeld = false;')&&str_contains($publishSource,'$publishLockHeld = true;')&&str_contains($publishSource,'if ($publishLockHeld)')&&str_contains($publishSource,'cms_order_chatgpt_update_local_order_unlocked('),'outbox failure handling updates state without recursively acquiring its already-held order lock');
+    $assert(substr_count($orderSource,'<?php')===1&&substr_count($orderSource,'function cms_order_chatgpt_publish_queued(')===1,'central order contract has one PHP entry point and one outbox publisher definition');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
