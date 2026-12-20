@@ -93,17 +93,30 @@
 
     document.querySelectorAll('.media-edit').forEach(editForm => {
         const field = editForm.querySelector('input[name="alt_text"]');
-        const status = editForm.querySelector('[data-alt-status]');
+        const status = editForm.closest('.media-card')?.querySelector('[data-alt-status]');
         if (!field || !status) return;
         let timer = 0;
+        let hideTimer = 0;
+        const showStatus = (message, error = false, hideAfter = 0) => {
+            window.clearTimeout(hideTimer);
+            status.textContent = message;
+            status.classList.toggle('is-error', error);
+            status.classList.add('is-visible');
+            if (hideAfter > 0) hideTimer = window.setTimeout(() => status.classList.remove('is-visible'), hideAfter);
+        };
+        const hideStatus = () => {
+            window.clearTimeout(hideTimer);
+            status.classList.remove('is-visible', 'is-error');
+            status.textContent = '';
+        };
         let lastSaved = field.value;
         let saving = false;
         let saveAgain = false;
         const save = async () => {
-            if (field.value === lastSaved) return;
+            if (field.value === lastSaved) { hideStatus(); return; }
             if (saving) { saveAgain = true; return; }
             saving = true;
-            status.textContent = 'در حال ذخیره…';
+            showStatus('در حال ذخیره…');
             const submittedValue = field.value;
             try {
                 const response = await fetch(editForm.getAttribute('action') || window.location.pathname, {
@@ -120,9 +133,9 @@
                 try { result = JSON.parse(responseText); } catch (_) { throw new Error('پاسخ سرور JSON معتبر نیست: ' + responseText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140)); }
                 if (!result || result.ok !== true) throw new Error('سرور ذخیره را تأیید نکرد.');
                 lastSaved = submittedValue;
-                status.textContent = 'ذخیره شد';
+                showStatus('ذخیره شد', false, 1800);
             } catch (error) {
-                status.textContent = 'ذخیره نشد؛ ' + (error?.message || 'خطای نامشخص');
+                showStatus('ذخیره نشد؛ ' + (error?.message || 'خطای نامشخص'), true);
             } finally {
                 saving = false;
                 // Retry only when the user changed the value while this request
@@ -135,7 +148,7 @@
             }
         };
         field.addEventListener('input', () => {
-            status.textContent = 'ذخیره پس از تایپ…';
+            showStatus('ذخیره پس از تایپ…');
             window.clearTimeout(timer);
             timer = window.setTimeout(save, 650);
         });
