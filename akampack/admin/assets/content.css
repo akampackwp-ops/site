@@ -267,3 +267,97 @@ body.page-editor .notice{max-width:1320px;margin:12px auto;border-radius:9px}
  body.page-editor .page-state select{min-width:88px}
  body.page-editor .page-workbar .primary{padding-inline:10px;font-size:10px}
 }
+
+
+/* Unified page-editor layout: toolbar and builder share one centered width. */
+body.page-editor{background:#f1f4f5;color:#263b44}
+body.page-editor .page-workbar{
+  position:relative;
+  top:auto;
+  width:calc(100% - 40px);
+  max-width:1320px;
+  min-height:58px;
+  margin:18px auto 0;
+  padding:8px 18px;
+  border:1px solid #dce5e8;
+  border-radius:12px;
+  background:#fff;
+  color:#34505b;
+  box-shadow:0 3px 14px rgba(34,58,68,.045);
+  backdrop-filter:none;
+}
+body.page-editor .page-workbar-divider{background:#e2e9eb}
+body.page-editor .page-tool-icon{
+  border-color:#e1e8ea;
+  border-radius:8px;
+  background:#f8fafb;
+  color:#4c6873;
+}
+body.page-editor .page-tool-icon:hover,
+body.page-editor .page-tool[open]>.page-tool-icon{
+  border-color:#c4ddd7;
+  background:#edf6f3;
+  color:#286c62;
+}
+body.page-editor .page-state{color:#657b84}
+body.page-editor .page-state select{
+  border-color:#dce6e8;
+  background:#f8fafb;
+  color:#34535f;
+}
+body.page-editor .page-workbar .primary{
+  border-color:#347e73;
+  border-radius:8px;
+  background:#347e73;
+}
+body.page-editor .page-workbar .primary:hover{background:#286d64}
+body.page-editor .builder{
+  width:calc(100% - 40px);
+  max-width:1320px;
+  margin:14px auto 28px;
+  padding:20px;
+  border:1px solid #dce5e8;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:0 3px 16px rgba(34,58,68,.04);
+}
+body.page-editor .page-intro{
+  width:100%;
+  max-width:none;
+  min-height:0;
+  margin:0;
+  padding:8px 4px 20px;
+  border:0;
+  border-bottom:1px solid #edf1f2;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+body.page-editor .page-intro-copy>h1{font-size:24px}
+body.page-editor .page-mode{
+  border-color:#e1e8ea;
+  border-radius:8px;
+  background:#f5f8f8;
+}
+body.page-editor .page-mode button[aria-pressed=true]{
+  border-radius:6px;
+  background:#347e73;
+  color:#fff;
+  box-shadow:none;
+}
+body.page-editor .builder-status{margin-top:14px}
+body.page-editor .notice{
+  width:calc(100% - 40px);
+  max-width:1320px;
+  box-sizing:border-box;
+}
+@media(max-width:700px){
+  body.page-editor .page-workbar,
+  body.page-editor .builder,
+  body.page-editor .notice{
+    width:calc(100% - 20px);
+  }
+  body.page-editor .page-workbar{margin-top:10px;padding:7px 9px;border-radius:10px}
+  body.page-editor .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
+  body.page-editor .page-intro{padding:5px 1px 14px}
+}
