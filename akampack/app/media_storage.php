@@ -206,8 +206,7 @@ function cms_media_store_upload(array $upload): array
     $original = (string) $validated['original_name'];
     $base = pathinfo($original, PATHINFO_FILENAME);
     $base = trim($base);
-    if ($base === '' || $base === '.' || $base === '..'
-        || preg_match('/[\\\\\/\\x00-\\x1F\\x7F]/u', $base) === 1) {
+    if ($base === '' || $base === '.' || $base === '..') {
         throw new InvalidArgumentException('نام فایل برای ذخیره‌سازی معتبر نیست.');
     }
     $extension = (string) $validated['extension'];
