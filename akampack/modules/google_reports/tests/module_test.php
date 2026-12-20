@@ -592,6 +592,14 @@ try {
     $assert(google_reports_delivery_is_valid($validFractionalDateDelivery,'gr-20261218-121212-abcdef12.json'),'delivery accepts valid leap-day timestamp with fractional seconds');
     $nullCreatedAtDelivery=$delivery;$nullCreatedAtDelivery['created_at']=null;
     $assert(!google_reports_delivery_is_valid($nullCreatedAtDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional date-time field');
+    $listAnalysisDelivery=$delivery;$listAnalysisDelivery['analysis']=['overview'=>'bad-list','findings'=>[],'actions'=>[]];
+    $assert(!google_reports_delivery_is_valid($listAnalysisDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped analysis object');
+    $listFindingDelivery=$delivery;$listFindingDelivery['analysis']['findings']=[['title'=>'bad-list','interpretation'=>'invalid']];
+    $assert(!google_reports_delivery_is_valid($listFindingDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped finding object');
+    $listAnalysisActionDelivery=$delivery;$listAnalysisActionDelivery['analysis']['actions']=[['title'=>'bad-list','priority'=>'high','reason'=>'invalid']];
+    $assert(!google_reports_delivery_is_valid($listAnalysisActionDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped analysis action object');
+    $listActionDelivery=$delivery;$listActionDelivery['actions']=[['title'=>'bad-list','priority'=>'high','reason'=>'invalid']];
+    $assert(!google_reports_delivery_is_valid($listActionDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped top-level action object');
     $listSiteDelivery=$delivery;$listSiteDelivery['site']=['not-an-object'];
     $assert(!google_reports_delivery_is_valid($listSiteDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped site metadata');
     $listPeriodDelivery=$delivery;$listPeriodDelivery['period']=['not-an-object'];
