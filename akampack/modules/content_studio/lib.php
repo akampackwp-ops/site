@@ -1142,7 +1142,7 @@ function content_studio_sync_unlocked():array {
         $legacyName=preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D',$name)===1;
         $slotName=preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$name)===1;
         if((!$legacyName&&!$slotName)||$path!==cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$name)continue;
-        try{$order=content_studio_github_file_read($path)['data'];$orderId=$order['order_id']??null;$nameMatches=$legacyName&&$orderId===substr($name,0,-5)||$slotName&&($order['remote_order_filename']??null)===$name;if(($order['module']??'')==='content_studio'&&is_string($orderId)&&cms_order_chatgpt_id_valid($orderId)&&$nameMatches)$orders[]=$order;}catch(Throwable $readError){}
+        try{$order=content_studio_github_file_read($path)['data'];$orderId=$order['internal_order_id']??$order['order_id']??null;$nameMatches=$legacyName&&$orderId===substr($name,0,-5)||$slotName&&($order['remote_order_filename']??null)===$name;if(($order['module']??'')==='content_studio'&&is_string($orderId)&&cms_order_chatgpt_id_valid($orderId)&&$nameMatches)$orders[]=$order;}catch(Throwable $readError){}
     }
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];$ignored=$sync['ignored']??[];
