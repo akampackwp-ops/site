@@ -254,12 +254,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" dir="ltr" value="<?= cms_escape($values['slug']) ?>" hidden>
 </div>
 </div>
+
+</div>
+<div class="page-workbar-tools">
 <div class="page-mode" role="group" aria-label="حالت ویرایش">
 <button type="button" data-mode-visual aria-pressed="true">دیداری</button>
 <button type="button" data-mode-code aria-pressed="false">کد HTML</button>
 </div>
-</div>
-<div class="page-workbar-tools">
 <div class="page-workbar-main">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 <span class="page-workbar-divider" aria-hidden="true"></span>
