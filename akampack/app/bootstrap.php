@@ -57,6 +57,13 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
+$brandReferenceFolder=$config['brand_reference_folder']??'akampack/docs-brand';
+if(!is_string($brandReferenceFolder)||preg_match('/\\A[a-zA-Z0-9_-][a-zA-Z0-9._-]*(?:\\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*\\z/D',$brandReferenceFolder)!==1||in_array('..',explode('/',$brandReferenceFolder),true)){
+    http_response_code(503);
+    exit('مسیر پوشه مرجع برند در تنظیمات معتبر نیست.');
+}
+if(!defined('CMS_BRAND_REFERENCE_FOLDER'))define('CMS_BRAND_REFERENCE_FOLDER',$brandReferenceFolder);
+
 $privatePath = !cms_installation_path_input_is_valid($config['private_path'])
     || cms_installation_path_has_symlink_component($config['private_path'])
     ? false
