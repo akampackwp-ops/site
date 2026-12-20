@@ -986,7 +986,14 @@ function content_studio_migrate_legacy_orders():array {
             $legacy['brand_reference_file']='akampack/docs-brand/README.md';
             $legacy['writing_rules_file']='akampack/order-chatgpt/content_studio/WRITING_RULES.md';
             $legacy['production_workflow_file']='akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md';
+            $legacyQuantity=filter_var($legacy['quantity']??1,FILTER_VALIDATE_INT);
+            if($legacyQuantity!==1)throw new RuntimeException('سفارش قدیمی چندمقاله‌ای با قرارداد فعلی یک‌مقاله‌ای سازگار نیست و خودکار مهاجرت نمی‌شود.');
+            $legacy['quantity']=1;$legacy['content_type']='both';$legacy['contract']='content-studio-delivery-v1';
+            $legacyPlatforms=is_array($legacy['social_platforms']??null)&&array_is_list($legacy['social_platforms'])?$legacy['social_platforms']:[];
+            $legacyPlatforms=array_values(array_unique(array_filter($legacyPlatforms,static fn($platform):bool=>is_string($platform)&&isset(content_studio_social_platforms()[$platform]))));
+            $legacy['social_platforms']=$legacyPlatforms!==[]?$legacyPlatforms:array_keys(content_studio_social_platforms());
             $legacy['translation_targets']=content_studio_translation_targets_validate(is_array($legacy['translation_targets']??null)?$legacy['translation_targets']:[]);
+            $legacy['notes']=is_string($legacy['notes']??null)?$legacy['notes']:'';
             $legacy['registry_policy']=['instruction'=>'content_registry_file فقط وقتی معتبر است که initialized=true باشد؛ اگر false یا غایب است، تولید را متوقف کن. اگر social_posts_truncated=true است، کپشن اجتماعی تحویل نده تا سوابق کامل شوند. اگر articles_truncated=true است، برای بررسی موضوع از topic-index کامل استفاده کن. اگر content_inventory_truncated=true است، لینک داخلی نساز.'];
             $legacy['duplicate_policy']=is_array($legacy['duplicate_policy']??null)?$legacy['duplicate_policy']:[];
             $legacy['duplicate_policy']['exact']='reject identical normalized title, slug or full-content hash';
