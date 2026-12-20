@@ -63,7 +63,7 @@ $assert(str_contains($storage, "'width' => \$validated['width'] === null ? null"
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760'), 'upload size is capped at ten MiB');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_PIXELS = 40_000_000'), 'image pixel count is bounded');
 $assert(str_contains($storage, '$storedName = $candidate') && str_contains($storage, '$candidate = $base . \'-\' . $suffix . \'.\' . $extension'), 'public stored filenames preserve the original basename and add numeric suffixes only on collision');
-$assert(str_contains($storage, '@chmod($staging, 0644)'), 'public media files use readable static-file permissions');
+$assert(str_contains($storage, '@chmod($publicStaging, 0644)'), 'public media files use readable static-file permissions');
 $assert(str_contains($storage, '@chmod($directory, 0700)'), 'media storage directory retains owner-only filesystem permissions');
 $assert(str_contains($storage, "'temporary' => $temporary"), 'uploads use a protected staging directory');
 $assert(str_contains($repository, 'A failed commit may have reached the server'), 'ambiguous database commits preserve the uploaded file');
