@@ -327,13 +327,29 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
 
 function cms_order_chatgpt_github_read_if_exists(string $path): ?array
 {
+    if (preg_match('#\\Aakampack/order-chatgpt/[a-zA-Z0-9_-]+/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z#D', $path) !== 1) {
+        throw new InvalidArgumentException('مسیر خواندن سفارش GitHub معتبر نیست.');
+    }
     $response = cms_github_workspace_request('GET', $path);
     if ($response === []) return null;
-    if (!isset($response['content']) || !is_string($response['content'])) {
-        throw new RuntimeException('فایل سفارش در GitHub قابل خواندن نیست.');
+    $responsePath = $response['path'] ?? null;
+    $responseType = $response['type'] ?? null;
+    $responseSha = $response['sha'] ?? null;
+    $encoding = $response['encoding'] ?? null;
+    $content = $response['content'] ?? null;
+    if (!is_string($responsePath) || $responsePath !== $path
+        || $responseType !== 'file'
+        || !is_string($responseSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $responseSha) !== 1
+        || $encoding !== 'base64'
+        || !is_string($content) || $content === '') {
+        throw new RuntimeException('مشخصات یا محتوای فایل سفارش در GitHub معتبر نیست.');
     }
-    $raw = base64_decode(str_replace("\n", '', $response['content']), true);
-    if (!is_string($raw) || strlen($raw) > CMS_ORDER_CHATGPT_MAX_BYTES) {
+    $encoded = preg_replace('/\\s+/', '', $content);
+    if (!is_string($encoded) || $encoded === '') {
+        throw new RuntimeException('محتوای رمزگذاری‌شده فایل GitHub خالی است.');
+    }
+    $raw = base64_decode($encoded, true);
+    if (!is_string($raw) || strlen($raw) < 2 || strlen($raw) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('محتوای فایل GitHub معتبر نیست.');
     }
     $data = json_decode($raw, true, 64);
