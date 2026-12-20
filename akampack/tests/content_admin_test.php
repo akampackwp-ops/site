@@ -51,6 +51,9 @@ $assert(cms_content_admin_flash_take($session, 1001) === null, 'missing notice r
 $builderDocument = cms_content_admin_decode_source('{"title":"صفحه نمونه","sections":[{"type":"hero","heading":"سلام","body":"متن","palette":"dark"},{"type":"image_text","heading":"تصویر","image_url":"/media/sample.webp","image_position":"left"}]}');
 $assert(count($builderDocument['sections']) === 2, 'builder accepts ordered supported sections');
 $assert($builderDocument['sections'][1]['image_position'] === 'left', 'builder preserves image position option');
+$videoDocument = cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/intro.mp4","video_poster":"/media/poster.webp"}]}');
+$assert($videoDocument['sections'][0]['video_url'] === '/media/intro.mp4' && $videoDocument['sections'][0]['video_poster'] === '/media/poster.webp', 'builder accepts and preserves video URL and poster fields');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"javascript:alert(1)"}]}'), 'builder rejects executable video URL schemes');
 $altDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/sample.webp","image_alt":"نمای نزدیک محصول"}]}');
 $assert($altDocument['sections'][0]['image_alt'] === 'نمای نزدیک محصول', 'admin decoder preserves explicit image alternative text');
 $captionDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":"نمای محصول"}]}');
