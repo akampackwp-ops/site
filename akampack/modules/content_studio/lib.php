@@ -479,7 +479,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         $sig['article_file']=$name;$sig['indexed_at']=gmdate(DATE_ATOM);$incoming[]=$sig;$articles[]=$a;
     }
     foreach($articles as$a){
-        $articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;$deleted=content_studio_deleted_article_path($articleFile);unset($a['_article_file']);
+        $articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;unset($a['_article_file']);
         if(content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله تحویل‌شده قبلاً حذف شده و برای جلوگیری از بازگشت ناخواسته، ورود مجدد آن متوقف شد.');
         if(file_exists($path)){
             $existingArticle=content_studio_json_read($path);$existingSignature=content_studio_topic_signature($existingArticle);$expectedSignature=content_studio_topic_signature($a);
