@@ -107,7 +107,7 @@ $assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key(
 
 $assert(str_contains($publisherSource,'$white===false||!@imagefill($dest,0,0,$white)')&&str_contains($publisherSource,'!@imagecopyresampled('),'Instagram image processing rejects background allocation/fill and resampling failures');
 
-$assert(str_contains($publisherSource,'content_studio_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array($status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
+$assert(str_contains($publisherSource,'content_studio_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
 $assert(str_contains($publisherSource,"\$idempotencyKey!==''?'cs-post-'.\$idempotencyKey:''")&&!str_contains($publisherSource,"'cs-post-'.\$idempotencyKey)"),'Instagram post requests omit the idempotency header when no key is supplied instead of sharing a constant key');
 $assert(str_contains($publisherSource,'$tempCreated=@lstat($temp)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($tempCreated[\'ino\']??null)'),'failed Instagram temporary-handle opens clean up only the original tempnam file');
 $assert(str_contains($publisherSource,'$tempIdentity=null;')&&str_contains($publisherSource,'try{' . "\n" . '        $tempIdentity=@lstat($temp)')&&str_contains($publisherSource,'if(is_array($tempIdentity)&&is_array($current)'),'Instagram temporary image identity validation is inside try/finally and cleanup is conditional on a successfully captured identity');
