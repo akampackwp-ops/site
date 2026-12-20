@@ -309,7 +309,7 @@ function cms_seo_review_queue_content_operations(string $orderId, array $item): 
             || count($operation['path']) < 1 || count($operation['path']) > 32
             || !in_array(($operation['operation'] ?? ''), ['replace_internal_link', 'set_alt', 'propose_text_revision', 'propose_external_link'], true)
             || !is_string($operation['old_value'] ?? null) || !is_string($operation['new_value'] ?? null)
-            || $operation['old_value'] === $operation['new_value']
+            || trim($operation['new_value']) === '' || $operation['old_value'] === $operation['new_value']
             || strlen($operation['old_value']) > 30000 || strlen($operation['new_value']) > 30000
             || preg_match('//u', $operation['old_value']) !== 1 || preg_match('//u', $operation['new_value']) !== 1
             || !is_string($operation['reason'] ?? null) || trim($operation['reason']) === '' || strlen($operation['reason']) > 1000
@@ -407,7 +407,7 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
     }
     $autoMode = ($pending['status'] ?? '') === 'pending_auto_apply';
     $sitePackage = cms_seo_build_package($pdo, false);
-    $validInternalUrls = array_fill_keys(array_column($sitePackage['site_inventory'] ?? [], 'url'), true);
+    $validInternalUrls = array_fill_keys(array_values(array_filter(array_column($sitePackage['site_inventory'] ?? [], 'url'), static fn(mixed $url): bool => is_string($url) && $url !== '')), true);
     $siteSettings = cms_seo_settings_get();
     $validExternalUrls = [];
     foreach ($pending['operations'] as $candidateOperation) {
