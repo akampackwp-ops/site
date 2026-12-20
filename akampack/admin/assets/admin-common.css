@@ -9,8 +9,9 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 
 
 /* Shared admin application shell — used by all management screens. */
-.admin-layout{min-height:100vh;display:grid;grid-template-columns:264px minmax(0,1fr);background:#f2f6f7}
-.admin-sidebar{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;height:100vh;min-height:100vh;padding:28px 19px;overflow-x:hidden;overflow-y:scroll;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#607b83 #193c4b;background:linear-gradient(165deg,#193c4b,#142f3d);color:#f5fbfc}
+.admin-layout{direction:ltr;height:100vh;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 264px;overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#607b83 #193c4b;background:#f2f6f7}
+.admin-main,.admin-sidebar{direction:rtl}
+.admin-sidebar{grid-column:2;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;height:100vh;min-height:100vh;padding:28px 19px;overflow:hidden;background:linear-gradient(165deg,#193c4b,#142f3d);color:#f5fbfc}
 .admin-brand{display:block;padding:7px 12px 22px;border-bottom:1px solid rgba(255,255,255,.13);color:#fff;font-size:18px;font-weight:700;text-decoration:none}
 .admin-brand small{display:block;margin-top:8px;color:#b4c9cf;font-size:11px;font-weight:400}
 .admin-nav{display:grid;gap:7px}
@@ -26,11 +27,11 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .admin-sidebar-account button{width:100%;min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
 .admin-sidebar-account button:hover{background:rgba(255,255,255,.15)}
 .admin-sidebar-foot{margin-top:auto;padding:13px 8px 4px;border:0;border-top:1px solid rgba(255,255,255,.13);border-radius:0;background:transparent;color:#b6cbd0;font-size:10px;line-height:1.9;text-align:center}.admin-sidebar-foot a{color:#e1f2ef;text-decoration:none;font-weight:700}.admin-sidebar-foot a:hover{text-decoration:underline}
-.admin-main{min-width:0}
+.admin-main{grid-column:1;min-width:0}
 .admin-layout> .admin-main > main{width:min(1240px,100%);margin:0 auto;padding:34px 30px 60px}
 .admin-layout .back{color:#31566a}
-@media(max-width:1050px){.admin-layout{grid-template-columns:226px minmax(0,1fr)}.admin-layout> .admin-main > main{padding:30px 24px 50px}}
-@media(max-width:650px){.admin-layout{display:block}.admin-sidebar{position:static;height:auto;min-height:0;overflow:visible;scrollbar-gutter:auto;gap:14px;padding:17px 15px}.admin-brand{padding:4px 8px 14px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-sidebar-foot{display:none}.admin-sidebar-account{grid-template-columns:1fr 1fr;align-items:center}.admin-sidebar-account>span{grid-column:1/-1}.admin-sidebar-account form{grid-column:1/-1}.admin-layout> .admin-main > main{padding:22px 16px 38px}}
+@media(max-width:1050px){.admin-layout{grid-template-columns:minmax(0,1fr) 226px}.admin-layout> .admin-main > main{padding:30px 24px 50px}}
+@media(max-width:650px){.admin-layout{direction:rtl;display:block;height:auto;min-height:100vh;overflow:visible;scrollbar-gutter:auto}.admin-sidebar{position:static;height:auto;min-height:0;overflow:visible;gap:14px;padding:17px 15px}.admin-brand{padding:4px 8px 14px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-sidebar-foot{display:none}.admin-sidebar-account{grid-template-columns:1fr 1fr;align-items:center}.admin-sidebar-account>span{grid-column:1/-1}.admin-sidebar-account form{grid-column:1/-1}.admin-layout> .admin-main > main{padding:22px 16px 38px}}
 @media(prefers-reduced-motion:reduce){.admin-nav a{transition:none}}
 
 /* Expandable navigation groups */
@@ -75,8 +76,8 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 @media(prefers-reduced-motion:reduce){:where(form) :where(input,select,textarea,button){transition:none}}
 
 
-/* Keep the custom scrollbar exclusive to the main admin sidebar. */
-.admin-sidebar::-webkit-scrollbar{width:7px}
-.admin-sidebar::-webkit-scrollbar-track{background:#193c4b}
-.admin-sidebar::-webkit-scrollbar-thumb{background:#607b83;border:1px solid #193c4b;border-radius:8px}
-.admin-sidebar::-webkit-scrollbar-thumb:hover{background:#78939b}
+/* The admin page scrolls as one viewport; its fixed scrollbar sits beside the sidebar. */
+.admin-layout::-webkit-scrollbar{width:7px}
+.admin-layout::-webkit-scrollbar-track{background:#193c4b}
+.admin-layout::-webkit-scrollbar-thumb{background:#607b83;border:1px solid #193c4b;border-radius:8px}
+.admin-layout::-webkit-scrollbar-thumb:hover{background:#78939b}
