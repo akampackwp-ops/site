@@ -41,6 +41,8 @@ try {
     $finalizeEnd=is_string($workerSource)?strpos($workerSource,'function google_reports_worker_process',max(0,(int)$finalizeStart)):false;
     $finalizeSource=is_int($finalizeStart)&&is_int($finalizeEnd)?substr($workerSource,$finalizeStart,$finalizeEnd-$finalizeStart):'';
     $assert(!str_contains($finalizeSource,'$schedule')&&str_contains($finalizeSource,'google_reports_schedule_update('),'worker finalization reads the latest schedule under lock and accepts no stale schedule snapshot');
+    $assert(substr_count((string)$workerSource,'$currentSchedule=google_reports_schedule();')===2,'worker rechecks the latest schedule before retrying stale pending packages');
+    $assert(str_contains((string)$workerSource,'// Re-read after pending-package recovery')&&str_contains((string)$workerSource,"$schedule=google_reports_schedule();"),'worker rechecks the latest schedule immediately before collecting a new report');
     $migrationStart=is_string($libSource)?strpos($libSource,'function google_reports_config(): array {'):false;
     $migrationEnd=is_string($libSource)?strpos($libSource,'function google_reports_config_update',max(0,(int)$migrationStart)):false;
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
