@@ -131,7 +131,7 @@
       "const": "akampack/order-chatgpt/content_studio/shared/content-registry.json"
     },
     "brand_reference_file": {
-      "const": "akampack/order-chatgpt/content_studio/docs-brand/README.md"
+      "const": "akampack/docs-brand/README.md"
     },
     "writing_rules_file": {
       "const": "akampack/order-chatgpt/content_studio/WRITING_RULES.md"
