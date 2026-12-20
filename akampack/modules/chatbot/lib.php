@@ -53,6 +53,36 @@ function chatbot_config(): array {
     if (!is_array($data) || array_is_list($data)) throw new RuntimeException('ساختار تنظیمات چت‌بات معتبر نیست.');
     return $data + ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
 }
+function chatbot_config_write(array $data): void {
+    $path=chatbot_config_path();
+    if(is_link($path))throw new RuntimeException('تنظیمات چت‌بات معتبر نیست.');
+    $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR);
+    $tmp=$path.'.tmp.'.bin2hex(random_bytes(16));
+    $handle=@fopen($tmp,'x+b');
+    if(!is_resource($handle))throw new RuntimeException('ساخت فایل موقت تنظیمات ممکن نیست.');
+    $identity=fstat($handle);
+    $offset=0;$length=strlen($json);
+    try{
+        if(!is_array($identity)||(($identity['mode']&0170000)!==0100000))throw new RuntimeException('هویت فایل موقت تنظیمات معتبر نیست.');
+        while($offset<$length){$written=fwrite($handle,substr($json,$offset));if(!is_int($written)||$written<1)throw new RuntimeException('نوشتن تنظیمات کامل نشد.');$offset+=$written;}
+        if(!fflush($handle))throw new RuntimeException('ثبت داده تنظیمات انجام نشد.');
+        if(function_exists('fsync')&&!@fsync($handle))throw new RuntimeException('پایدارسازی فایل تنظیمات انجام نشد.');
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600))throw new RuntimeException('تنظیم مجوز خصوصی تنظیمات ممکن نیست.');
+        clearstatcache(true,$tmp);$pathInfo=@lstat($tmp);$handleInfo=fstat($handle);
+        if(!is_array($pathInfo)||!is_array($handleInfo)||(($pathInfo['mode']&0170000)!==0100000)||is_link($tmp)||($pathInfo['dev']??null)!==($identity['dev']??null)||($pathInfo['ino']??null)!==($identity['ino']??null)||($handleInfo['dev']??null)!==($identity['dev']??null)||($handleInfo['ino']??null)!==($identity['ino']??null)||(int)$pathInfo['size']!==$length)throw new RuntimeException('بررسی فایل موقت تنظیمات ناموفق بود.');
+        if(!fclose($handle))throw new RuntimeException('بستن فایل تنظیمات ناموفق بود.');
+        $handle=null;
+        if(is_link($path)||!@rename($tmp,$path))throw new RuntimeException('ثبت اتمیک تنظیمات انجام نشد.');
+        clearstatcache(true,$path);$final=@lstat($path);
+        if(!is_array($final)||(($final['mode']&0170000)!==0100000)||is_link($path)||(int)$final['size']!==$length)throw new RuntimeException('بررسی نهایی تنظیمات ناموفق بود.');
+        if(PHP_OS_FAMILY!=='Windows'&&((($final['mode']&0777)!==0600)||!@chmod($path,0600)))throw new RuntimeException('مجوز نهایی فایل تنظیمات خصوصی نیست.');
+    }catch(Throwable $exception){
+        if(is_resource($handle))fclose($handle);
+        clearstatcache(true,$tmp);$failed=@lstat($tmp);
+        if(is_array($failed)&&is_array($identity)&&($failed['dev']??null)===($identity['dev']??null)&&($failed['ino']??null)===($identity['ino']??null))@unlink($tmp);
+        throw $exception;
+    }
+}
 function chatbot_config_save(array $input): void {
     $current = chatbot_config();
     $title = trim((string)($input['title'] ?? 'پشتیبانی آنلاین'));
@@ -61,12 +91,7 @@ function chatbot_config_save(array $input): void {
     $chatId = trim((string)($input['telegram_chat_id'] ?? ''));
     if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
     $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1, 'history_version' => (int)($current['history_version'] ?? 1)];
-    $path = chatbot_config_path(); $tmp = $path . '.tmp.' . bin2hex(random_bytes(8));
-    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
-    if (file_put_contents($tmp, $json, LOCK_EX) !== strlen($json)) { @unlink($tmp); throw new RuntimeException('ذخیره تنظیمات انجام نشد.'); }
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
-    if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ثبت تنظیمات انجام نشد.'); }
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    chatbot_config_write($data);
 }
 function chatbot_csrf(): string {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
