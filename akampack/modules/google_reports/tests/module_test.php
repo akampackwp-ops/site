@@ -584,6 +584,14 @@ try {
     $assert(!google_reports_delivery_is_valid($badArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts must contain a real image matching the declared MIME and extension');
     $extraArtifactDelivery=$delivery;$extraArtifactDelivery['artifacts']=[['name'=>'report.png','mime_type'=>'image/png','content_base64'=>base64_encode('not an image'),'unexpected'=>'value']];
     $assert(!google_reports_delivery_is_valid($extraArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts reject fields not allowed by the JSON schema');
+    $nullSourceDelivery=$delivery;$nullSourceDelivery['analysis']['findings'][0]['source']=null;
+    $assert(!google_reports_delivery_is_valid($nullSourceDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional finding source declared as enum');
+    $nullCreatedAtDelivery=$delivery;$nullCreatedAtDelivery['created_at']=null;
+    $assert(!google_reports_delivery_is_valid($nullCreatedAtDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional date-time field');
+    $nullEvidenceDelivery=$delivery;$nullEvidenceDelivery['evidence']=null;
+    $assert(!google_reports_delivery_is_valid($nullEvidenceDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional evidence array');
+    $nullArtifactsDelivery=$delivery;$nullArtifactsDelivery['artifacts']=null;
+    $assert(!google_reports_delivery_is_valid($nullArtifactsDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional artifacts array');
     $badMetricDelivery=$delivery;$badMetricDelivery['analysis']['findings'][0]['metric']=['not','a','string'];
     $assert(!google_reports_delivery_is_valid($badMetricDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects a non-string optional finding metric');
     $badFindingEvidenceDelivery=$delivery;$badFindingEvidenceDelivery['analysis']['findings'][0]['evidence']=['valid',['invalid']];
