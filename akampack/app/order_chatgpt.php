@@ -244,20 +244,27 @@ function cms_order_chatgpt_json_read(string $path): array
         $entry = @lstat($path);
         if (!is_array($opened) || !is_array($entry)
             || (($opened['mode'] & 0170000) !== 0100000)
+            || (($entry['mode'] & 0170000) !== 0100000)
             || (int) $opened['size'] < 2 || (int) $opened['size'] > CMS_ORDER_CHATGPT_MAX_BYTES
             || (int) $opened['dev'] !== (int) $entry['dev']
             || (int) $opened['ino'] !== (int) $entry['ino']
+            || (int) $opened['mtime'] !== (int) $entry['mtime']
+            || (int) $opened['ctime'] !== (int) $entry['ctime']
             || is_link($path)) {
             throw new RuntimeException('ساختار یا اندازه فایل سفارش معتبر نیست.');
         }
         $raw = stream_get_contents($handle, CMS_ORDER_CHATGPT_MAX_BYTES + 1);
         $after = @fstat($handle);
+        clearstatcache(true, $path);
         $entryAfter = @lstat($path);
-        if (!is_string($raw) || strlen($raw) !== (int) $opened['size']
+        if (!is_string($raw) || strlen($raw) !== (int) $opened['size'] || strlen($raw) > CMS_ORDER_CHATGPT_MAX_BYTES
             || !is_array($after) || !is_array($entryAfter)
-            || (int) $after['ino'] !== (int) $opened['ino']
-            || (int) $entryAfter['ino'] !== (int) $opened['ino']
-            || (int) $after['size'] !== (int) $opened['size']
+            || (($after['mode'] & 0170000) !== 0100000) || (($entryAfter['mode'] & 0170000) !== 0100000)
+            || (int) $after['dev'] !== (int) $opened['dev'] || (int) $entryAfter['dev'] !== (int) $opened['dev']
+            || (int) $after['ino'] !== (int) $opened['ino'] || (int) $entryAfter['ino'] !== (int) $opened['ino']
+            || (int) $after['size'] !== (int) $opened['size'] || (int) $entryAfter['size'] !== (int) $opened['size']
+            || (int) $after['mtime'] !== (int) $opened['mtime'] || (int) $entryAfter['mtime'] !== (int) $opened['mtime']
+            || (int) $after['ctime'] !== (int) $opened['ctime'] || (int) $entryAfter['ctime'] !== (int) $opened['ctime']
             || is_link($path)) {
             throw new RuntimeException('فایل سفارش هنگام خواندن تغییر کرده است.');
         }
