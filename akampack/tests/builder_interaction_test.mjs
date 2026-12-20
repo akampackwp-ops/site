@@ -109,7 +109,8 @@ assert.ok(mediaPicker.includes("['', 'image', 'video']") && mediaPicker.includes
 assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url:item.media_url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
 assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
 
-assert.ok(editForm.includes('builder.js?v=page-editor-featured-1') && editForm.includes('content.css?v=page-editor-featured-1'), 'page editor must refresh its JavaScript and layout stylesheet after the full-width redesign');
+assert.ok(createForm.includes('builder.css?v=builder-video-controls-1') && editForm.includes('builder.css?v=builder-video-controls-1') && createForm.includes('builder.js?v=builder-video-controls-1') && editForm.includes('builder.js?v=builder-video-controls-1'), 'both builder forms must load the current video controls assets without stale browser cache');
+assert.ok(editForm.includes('content.css?v=page-editor-featured-1'), 'page editor must retain its layout stylesheet cache version');
 assert.ok(adminSource.includes("array_diff(array_keys($featured), ['id', 'url', 'alt_text'])") && adminSource.includes("$featured['url'] !== $expectedUrl"), 'server-side source validation must bind featured image URLs to their internal media identifier');
 
 const contentRenderer = readFileSync('akampack/app/content_renderer.php', 'utf8');
@@ -118,3 +119,8 @@ assert.ok(source.includes("allowedStyles=new Set(['typography.css','site.css','r
 assert.ok(createForm.includes('data-import-home') && createForm.includes('data-cms-version='), 'new page form must expose the Home import action and CMS asset version');
 assert.ok(adminSource.includes("!in_array($document['template_assets'], [null, 'akampack-home'], true)"), 'server must reject unapproved template asset profiles');
 assert.ok(contentRenderer.includes("$templateAssets === 'akampack-home'") && contentRenderer.includes("cms_asset_url('/assets/site.js')"), 'renderer must load only the fixed first-party Home interaction script');
+assert.ok(contentRenderer.includes("A video poster requires a video URL.") && contentRenderer.includes("Section media is only supported by hero and image-text sections."), 'renderer must reject orphan video posters and media fields on unsupported section types');
+assert.ok(publicIndex.includes("media-src 'self' https:;"), 'public CSP must permit same-origin and HTTPS media playback');
+const previewSource = readFileSync('akampack/admin/content-preview.php', 'utf8');
+const authSource = readFileSync('akampack/app/auth.php', 'utf8');
+assert.ok(previewSource.includes("media-src 'self' https:;") && authSource.includes("media-src 'self' https:;"), 'admin and content preview CSP policies must allow validated video sources');
