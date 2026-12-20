@@ -441,12 +441,13 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
     }
     usort($articles,static fn(array $a,array $b):int=>strcmp((string)($b['updated_at']??''),(string)($a['updated_at']??'')));
     usort($social,static fn(array $a,array $b):int=>strcmp((string)($b['updated_at']??''),(string)($a['updated_at']??'')));
-    $truncated=count($articles)>3000||count($social)>500;
+    $articlesTruncated=count($articles)>3000;$socialPostsTruncated=count($social)>500;$contentInventoryTruncated=!empty($contentIndex['truncated']);
     $articles=array_slice($articles,0,3000);$social=array_slice($social,0,500);
-    $registry=['schema'=>1,'generated_at'=>gmdate(DATE_ATOM),'site_url'=>(string)($contentIndex['site_url']??''),'truncated'=>$truncated,'articles'=>$articles,'social_posts'=>$social];
+    $truncated=$articlesTruncated||$socialPostsTruncated||$contentInventoryTruncated;
+    $registry=['schema'=>1,'generated_at'=>gmdate(DATE_ATOM),'site_url'=>(string)($contentIndex['site_url']??''),'initialized'=>true,'truncated'=>$truncated,'articles_truncated'=>$articlesTruncated,'social_posts_truncated'=>$socialPostsTruncated,'content_inventory_truncated'=>$contentInventoryTruncated,'articles'=>$articles,'social_posts'=>$social];
     $json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-    while(strlen($json)>850000&&$social!==[]) {$social=array_slice($social,0,max(0,count($social)-max(1,(int)ceil(count($social)/10))));$truncated=true;$registry['social_posts']=$social;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
-    while(strlen($json)>850000&&$articles!==[]) {$articles=array_slice($articles,0,max(0,count($articles)-max(1,(int)ceil(count($articles)/10))));$truncated=true;$registry['articles']=$articles;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
+    while(strlen($json)>850000&&$social!==[]) {$social=array_slice($social,0,max(0,count($social)-max(1,(int)ceil(count($social)/10))));$socialPostsTruncated=true;$truncated=true;$registry['social_posts']=$social;$registry['social_posts_truncated']=true;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
+    while(strlen($json)>850000&&$articles!==[]) {$articles=array_slice($articles,0,max(0,count($articles)-max(1,(int)ceil(count($articles)/10))));$articlesTruncated=true;$truncated=true;$registry['articles']=$articles;$registry['articles_truncated']=true;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
     if(strlen($json)>850000)throw new RuntimeException('فهرست محتوای تولیدشده از حد مجاز فایل مشترک بیشتر است؛ همگام‌سازی امن انجام نشد.');
     return $registry;
 }
@@ -457,7 +458,11 @@ function content_studio_registry_publish(array $registry):void {
         $same=($current['data']['articles']??null)===($registry['articles']??null)
             &&($current['data']['social_posts']??null)===($registry['social_posts']??null)
             &&($current['data']['site_url']??'')===($registry['site_url']??'')
-            &&($current['data']['truncated']??false)===($registry['truncated']??false);
+            &&($current['data']['initialized']??false)===($registry['initialized']??false)
+            &&($current['data']['truncated']??false)===($registry['truncated']??false)
+            &&($current['data']['articles_truncated']??false)===($registry['articles_truncated']??false)
+            &&($current['data']['social_posts_truncated']??false)===($registry['social_posts_truncated']??false)
+            &&($current['data']['content_inventory_truncated']??false)===($registry['content_inventory_truncated']??false);
         if($same)return;
         content_studio_github_file_write($path,$registry,'content-studio: refresh generated content registry',$current['sha']);
     } catch(RuntimeException $e) {
@@ -478,7 +483,7 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     $feedbackLock=content_studio_feedback_index_lock();
     try{$feedbackIndex=content_studio_feedback_index_seed_unlocked();content_studio_feedback_index_publish($feedbackIndex);}
     finally{content_studio_feedback_index_unlock($feedbackLock);}
-    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'content_truncated' => !empty($contentIndex['truncated']), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'registry_truncated' => !empty($registry['truncated']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
+    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'content_truncated' => !empty($contentIndex['truncated']), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'registry_truncated' => !empty($registry['truncated']), 'registry_initialized' => !empty($registry['initialized']), 'social_posts_truncated' => !empty($registry['social_posts_truncated']), 'content_inventory_truncated' => !empty($registry['content_inventory_truncated']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
 }
 function content_studio_translation_targets_validate(array $targets):array {
     if(!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('فهرست زبان‌های ترجمه معتبر نیست.');
@@ -845,9 +850,17 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     $defaultTargets=array_key_exists('translation_targets',$order)?$order['translation_targets']:[];
     if(!is_array($defaultTargets))throw new InvalidArgumentException('فهرست زبان‌های ترجمه سفارش معتبر نیست.');
     $defaultTargets=content_studio_translation_targets_validate($defaultTargets);
-    $index=content_studio_topic_index_read_unlocked();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
-    $localContentIndex=content_studio_json_read(content_studio_site_content_index_path(),['schema'=>1,'site_url'=>'','items'=>[]]);
-    $registry=content_studio_registry_build($index,$localContentIndex);$knownSocial=array_values(array_filter($registry['social_posts'],static fn(array $post):bool=>!str_starts_with((string)($post['article_file']??''),$orderId.'-')));$incomingSocial=[];
+    $pdo=cms_auth_db();
+    $index=content_studio_topic_index_seed_cms_unlocked($pdo);
+    content_studio_topic_index_publish($index);
+    $localContentIndex=content_studio_site_content_index_seed($pdo);
+    content_studio_site_content_index_publish($localContentIndex);
+    $known=$index['items'];$incoming=[];$articles=[];
+    $registry=content_studio_registry_build($index,$localContentIndex);
+    content_studio_registry_publish($registry);
+    if(empty($registry['initialized']))throw new RuntimeException('Registry هنوز از داده واقعی CMS مقداردهی نشده است؛ تحویل مقاله متوقف شد.');
+    if(!empty($registry['social_posts_truncated']))throw new RuntimeException('سوابق کپشن‌های شبکه اجتماعی ناقص است؛ تا تکمیل Registry تحویل مقاله پذیرفته نمی‌شود.');
+    $knownSocial=array_values(array_filter($registry['social_posts'],static fn(array $post):bool=>!str_starts_with((string)($post['article_file']??''),$orderId.'-')));$incomingSocial=[];
     $requestedPlatforms=$order['social_platforms']??null;
     if(!is_array($requestedPlatforms)||!array_is_list($requestedPlatforms)||$requestedPlatforms===[])throw new InvalidArgumentException('فهرست شبکه‌های درخواستی سفارش معتبر نیست.');
     foreach($requestedPlatforms as$platform)if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))throw new InvalidArgumentException('شبکه درخواستی سفارش معتبر نیست.');
@@ -874,6 +887,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         }
         foreach(['internal_links','external_links']as$linkType){
             $links=array_key_exists($linkType,$a)?$a[$linkType]:[];
+            if($linkType==='internal_links'&&!empty($registry['content_inventory_truncated'])&&$links!==[])throw new InvalidArgumentException('فهرست URLهای سایت ناقص است؛ برای این سفارش پیوند داخلی اضافه نکنید.');
             if(!is_array($links)||!array_is_list($links)||count($links)>30)throw new InvalidArgumentException('فهرست پیوندهای مقاله معتبر نیست.');
             foreach($links as$link){
                 if(!is_array($link)||array_is_list($link)||array_diff(array_keys($link),['url','anchor','reason'])!==[]||!is_string($link['url']??null)||strlen($link['url'])>2048||!is_string($link['anchor']??null)||trim($link['anchor'])===''||content_studio_text_length($link['anchor'])>300||array_key_exists('reason',$link)&&(!is_string($link['reason'])||content_studio_text_length($link['reason'])>1000))throw new InvalidArgumentException('ساختار یکی از پیوندهای مقاله معتبر نیست.');
