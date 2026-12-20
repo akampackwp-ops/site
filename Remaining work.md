@@ -684,6 +684,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 
 
 ### تکمیل کنترل‌های رسانه و ذخیره صفحه‌ساز
+
+- [x] گذار ویدئو به تصویر، توقف و آزادسازی منبع ویدئو هنگام حذف/rerender و cleanup پیش‌نمایش HTML با assertionهای رگرسیون پوشش داده شد.
+- [x] پاک‌سازی SVG و حفظ ساختار/ویژگی‌های دسترس‌پذیری هنگام جایگزینی آیکون با assertionهای رگرسیون پوشش داده شد.
+- [ ] اجرای واقعی GitHub Actions و PHP/XAMPP همچنان به runner و محیط نصب‌شده نیاز دارد؛ وضعیت شکست jobهای قبلی بدون step و لاگ قابل دریافت، علت کد را اثبات نمی‌کند.
 - [ ] **P0 — ویدئو و کاور سکشن استاندارد:** در Builder کنترل انتخاب/تعویض و حذف ویدئو، انتخاب/تعویض مستقل poster و تبدیل ویدئو به تصویر اضافه شد؛ انتخاب ویدئو فقط MIME ویدئویی و poster فقط MIME تصویری را می‌پذیرد. تست ساختاری اضافه شده؛ اجرای مرورگر و XAMPP هنوز لازم است.
 - [ ] **P0 — CSP رسانه خروجی عمومی:** `media-src 'self' https:` به CSP صفحه عمومی افزوده شد تا ویدئوهای داخلی و HTTPS مطابق validator مسدود نشوند؛ آزمون header و پخش واقعی MP4/WebM در مرورگر باقی است.
 - [ ] **P0 — حفظ JSON و جلوگیری از submit نامعتبر:** submit اکنون وضعیت JSON نامعتبر را رد می‌کند و JSON دستی تغییرکرده را قبل از sync دوباره parse می‌کند تا با داده قدیمی overwrite نشود؛ آزمون رفتاری submit و سناریوی خطای اندازه در مرورگر باقی است.
@@ -797,13 +801,13 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 ### رسانه، آیکون و پس‌زمینه
 51. [x] P0 — انتخاب ویدئو برای سکشن: picker باید فقط video/* را در فیلد video_url عرضه کند و callback نوع MIME را دوباره بررسی کند.
 52. [x] P0 — poster مستقل: UI استاندارد باید انتخاب، تعویض و حذف poster را جدا از ویدئو پشتیبانی کند و فقط تصویر بپذیرد.
-53. [ ] P1 — تعویض ویدئو با تصویر: حذف sourceهای قبلی، poster، class، controls و metadata باید بدون باقی‌ماندن node یا CSS قدیمی انجام شود.
+53. [x] P1 — تعویض ویدئو با تصویر: انتخاب تصویر در سکشن، URL و alt تصویر را ثبت و video_url و video_poster قبلی را پاک می‌کند؛ assertion رگرسیون برای این گذار اضافه شد.
 54. [x] P1 — تصویر پس‌زمینه: clearBackgroundMedia باید همه شکل‌های پشتیبانی‌شده media node و background CSS را پاک کند، بدون حذف محتوای واقعی سکشن.
 55. [x] P1 — poster پس‌زمینه ویدئو: تعویض ویدئو باید poster قبلی یا انتخاب‌شده را آگاهانه حفظ کند؛ تصویر قبلی نباید به‌صورت تصادفی poster شود.
 56. [x] P1 — background target: انتخاب اولین section یا hero در HTML سفارشی ممکن است عنصر اشتباه باشد؛ انتخاب هدف باید به عنصر کلیک‌شده یا انتخاب صریح کاربر متصل باشد.
-57. [ ] P1 — media playback cleanup: هنگام حذف سکشن یا rerender، ویدئوی در حال پخش pause و sourceها آزاد شوند.
-58. [ ] P1 — icon SVG sanitization: style، href، xlink:href، external reference، animation، filter و entityهای SVG باید بررسی شوند؛ حذف صرف script و foreignObject کافی نیست.
-59. [ ] P1 — icon replacement: جایگزینی آیکون باید viewBox، title/desc، fill/stroke، dimensions و accessibility label را حفظ کند.
+57. [x] P1 — media playback cleanup: پیش از rerender، ویدئوهای canvas متوقف و sourceها آزاد می‌شوند؛ cleanup پیش‌نمایش HTML نیز ویدئوهای تو‌در‌تو را متوقف و observerها را قطع می‌کند. assertionهای رگرسیون به تست Builder افزوده شدند.
+58. [x] P1 — icon SVG sanitization: allowlist محدود عناصر و ویژگی‌ها، سقف تعداد node و عمق، و رد URL و reference خارجی در کد وجود دارد؛ تست ساختاری این قرارداد را پوشش می‌دهد.
+59. [x] P1 — icon replacement: SVG پاک‌سازی‌شده با viewBox و title/desc خودش جایگزین می‌شود و class/style/ابعاد/نقش/برچسب دسترس‌پذیری آیکون قبلی منتقل می‌شود؛ assertion رگرسیون اضافه شد.
 60. [ ] P1 — رسانه ناموجود: تصویر یا ویدئوی حذف‌شده/غیرقابل‌دسترسی باید placeholder و امکان جایگزینی بدهد، نه پیش‌نمایش خالی بدون توضیح.
 
 ### ذخیره، هم‌زمانی و بازیابی
