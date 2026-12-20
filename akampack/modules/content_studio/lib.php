@@ -669,13 +669,20 @@ function content_studio_feedback_index_path():string{return content_studio_stora
 function content_studio_feedback_index_validate(array $index):array {
     if(($index['schema']??null)!==1||!is_array($index['items']??null)||!array_is_list($index['items'])||count($index['items'])>100000)throw new RuntimeException('ساختار فهرست بازخورد مقالات معتبر نیست؛ همگام‌سازی متوقف شد.');
     $seen=[];
+    if(!content_studio_deleted_at_is_valid($index['updated_at']??null))throw new RuntimeException('زمان به‌روزرسانی فهرست بازخورد معتبر نیست.');
     foreach($index['items'] as $item){
         if(!is_array($item)||array_is_list($item))throw new RuntimeException('رکورد فهرست بازخورد معتبر نیست؛ همگام‌سازی متوقف شد.');
         $file=$item['article_file']??null;
         if(!is_string($file)||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$file)!==1||isset($seen[$file]))throw new RuntimeException('شناسه مقاله در فهرست بازخورد نامعتبر یا تکراری است.');
         $seen[$file]=true;
         foreach(['order_id','title','slug','rating','note','updated_at'] as $key)if(!is_string($item[$key]??null))throw new RuntimeException('فیلد متنی رکورد بازخورد معتبر نیست.');
+        if($item['order_id']===''||!in_array($item['rating'],['unrated','like','dislike'],true)||strlen($item['title'])>360||strlen($item['note'])>1200||!content_studio_deleted_at_is_valid($item['updated_at']))throw new RuntimeException('مقادیر یا زمان رکورد بازخورد معتبر نیست.');
         if(!is_bool($item['archived']??null)||!is_bool($item['deleted']??null)||!is_array($item['history']??null)||!array_is_list($item['history'])||count($item['history'])>12)throw new RuntimeException('وضعیت یا سابقه رکورد بازخورد معتبر نیست.');
+        foreach($item['history'] as $event){
+            if(!is_array($event)||array_is_list($event)||!in_array($event['action']??null,['like','dislike','edit_title','archive','restore','delete'],true)||!content_studio_deleted_at_is_valid($event['at']??null))throw new RuntimeException('رویداد سابقه بازخورد معتبر نیست.');
+            if(isset($event['note'])&&(!is_string($event['note'])||strlen($event['note'])>1200))throw new RuntimeException('توضیح رویداد بازخورد معتبر نیست.');
+            if(isset($event['title'])&&(!is_string($event['title'])||strlen($event['title'])>360))throw new RuntimeException('عنوان رویداد بازخورد معتبر نیست.');
+        }
     }
     return $index;
 }
