@@ -373,6 +373,9 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         );
         $update->execute(['new_hash' => $saved['hash'], 'id' => $contentId, 'old_hash' => $expectedHash, 'status' => 'published']);
         if ($update->rowCount() !== 1) throw new RuntimeException('نسخه محتوا هنگام اعمال اصلاح تغییر کرد.');
+        if (function_exists('cms_multilingual_queue_source_change')) {
+            cms_multilingual_queue_source_change($pdo, $contentId, 'source-edited');
+        }
         $pdo->commit();
         $committed = true;
     } catch (Throwable $exception) {
