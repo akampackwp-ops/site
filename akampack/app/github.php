@@ -323,10 +323,16 @@ function cms_github_config_read(): array
         $raw = substr($raw, 0, -2);
     }
     $config = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
-    if (!is_array($config) || array_is_list($config) || (int) ($config['schema'] ?? 0) !== 1) {
+    if (!is_array($config) || array_is_list($config) || ($config['schema'] ?? null) !== 1) {
         throw new RuntimeException('ساختار تنظیمات GitHub معتبر نیست.');
     }
-    return $config + ['token' => [], 'account' => '', 'updated_at' => null, 'repository' => '', 'branch' => 'main'];
+    $config += ['token' => [], 'account' => '', 'updated_at' => null, 'repository' => '', 'branch' => 'main'];
+    if (!is_array($config['token']) || !is_string($config['account'])
+        || strlen($config['account']) > 39
+        || ($config['account'] !== '' && preg_match('/\\A[a-zA-Z0-9-]{1,39}\\z/D', $config['account']) !== 1)) {
+        throw new RuntimeException('فیلدهای اتصال GitHub در تنظیمات معتبر نیستند.');
+    }
+    return $config;
 }
 
 function cms_github_config_write(array $config): void
