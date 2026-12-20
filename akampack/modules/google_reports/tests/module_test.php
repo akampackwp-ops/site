@@ -85,6 +85,10 @@ try {
     $secret='google-module-secret-'.bin2hex(random_bytes(8));
     $box=google_reports_encrypt($secret);
     $assert(google_reports_decrypt($box)===$secret,'AES-GCM secret round trip');
+    $keyPath=$firstRoot.'/secret.key';
+    $keyStat=@lstat($keyPath);
+    $assert(is_array($keyStat)&&(($keyStat['mode']&0170000)===0100000)&&($keyStat['size']??null)===32&&!is_link($keyPath),'encryption key is a regular non-symlink file containing exactly 32 bytes');
+    if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($keyPath)&0777)===0600,'encryption key retains restrictive 0600 permissions');
 
     $tls=google_reports_curl_tls_options();
     $assert(($tls[CURLOPT_SSL_VERIFYPEER]??false)===true,'TLS peer verification remains enabled');
