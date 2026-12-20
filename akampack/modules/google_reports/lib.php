@@ -730,6 +730,14 @@ function google_reports_snapshot_archive(int $limit=5): array {
     usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     return array_slice($archive,0,$limit);
 }
+function google_reports_delivery_datetime_is_valid(string $value): bool {
+    if(preg_match('/\\A([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\\.([0-9]+))?(Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$value,$matches)!==1)return false;
+    $zone=$matches[3]==='Z'?'+00:00':$matches[3];
+    try{$date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP',$matches[1].$zone);$errors=DateTimeImmutable::getLastErrors();}
+    catch(Throwable){return false;}
+    if(!$date instanceof DateTimeImmutable||($errors!==false&&($errors['warning_count']>0||$errors['error_count']>0)))return false;
+    return $date->format('Y-m-d\\TH:i:sP')===$matches[1].$zone;
+}
 function google_reports_delivery_is_valid(array $delivery,string $filename):bool {
     $allowedFields=['schema_version','module','package_type','request_id','created_at','site','period','analysis','evidence','actions','artifacts'];
     if(array_diff(array_keys($delivery),$allowedFields))return false;
@@ -741,7 +749,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||!is_string($id)
         ||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1
         ||$id.'.json'!==$filename
-        ||(array_key_exists('created_at',$delivery)&&(!is_string($delivery['created_at'])||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$delivery['created_at'])!==1||strtotime($delivery['created_at'])===false))
+        ||(array_key_exists('created_at',$delivery)&&(!is_string($delivery['created_at'])||!google_reports_delivery_datetime_is_valid($delivery['created_at'])))
         ||!is_array($analysis)
         ||!is_string($analysis['overview']??null)
         ||trim($analysis['overview'])===''
