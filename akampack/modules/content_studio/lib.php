@@ -676,7 +676,7 @@ function content_studio_feedback_index_validate(array $index):array {
         if(!is_string($file)||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$file)!==1||isset($seen[$file]))throw new RuntimeException('شناسه مقاله در فهرست بازخورد نامعتبر یا تکراری است.');
         $seen[$file]=true;
         foreach(['order_id','title','slug','rating','note','updated_at'] as $key)if(!is_string($item[$key]??null))throw new RuntimeException('فیلد متنی رکورد بازخورد معتبر نیست.');
-        if($item['order_id']===''||!in_array($item['rating'],['unrated','like','dislike'],true)||strlen($item['title'])>360||strlen($item['note'])>1200||!content_studio_deleted_at_is_valid($item['updated_at']))throw new RuntimeException('مقادیر یا زمان رکورد بازخورد معتبر نیست.');
+        $fileMatch=[];if(preg_match('/\\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8})-[0-9]{3}\\.json\\z/D',$file,$fileMatch)!==1||$item['order_id']!==$fileMatch[1]||!in_array($item['rating'],['unrated','like','dislike'],true)||strlen($item['title'])>360||strlen($item['note'])>1200||!content_studio_deleted_at_is_valid($item['updated_at']))throw new RuntimeException('مقادیر، شناسه سفارش یا زمان رکورد بازخورد معتبر نیست.');
         if(!is_bool($item['archived']??null)||!is_bool($item['deleted']??null)||!is_array($item['history']??null)||!array_is_list($item['history'])||count($item['history'])>12)throw new RuntimeException('وضعیت یا سابقه رکورد بازخورد معتبر نیست.');
         foreach($item['history'] as $event){
             if(!is_array($event)||array_is_list($event)||!in_array($event['action']??null,['like','dislike','edit_title','archive','restore','delete'],true)||!content_studio_deleted_at_is_valid($event['at']??null))throw new RuntimeException('رویداد سابقه بازخورد معتبر نیست.');
@@ -689,10 +689,28 @@ function content_studio_feedback_index_validate(array $index):array {
 function content_studio_feedback_index_read():array {
     return content_studio_feedback_index_validate(content_studio_json_read(content_studio_feedback_index_path(),['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>[]]));
 }
+function content_studio_feedback_index_sync_state_path():string{return content_studio_storage_root().'/feedback-index-sync.json';}
+function content_studio_feedback_index_sync_state_clear():void {
+    $path=content_studio_feedback_index_sync_state_path();$stat=@lstat($path);
+    if($stat===false)return;
+    if((($stat['mode']??0)&0170000)!==0100000||is_link($path))throw new RuntimeException('فایل وضعیت همگام‌سازی بازخورد معتبر نیست.');
+    if(!@unlink($path))throw new RuntimeException('وضعیت همگام‌سازی بازخورد پس از انتشار پاک نشد.');
+    clearstatcache(true,$path);if(@lstat($path)!==false)throw new RuntimeException('پاک‌شدن وضعیت همگام‌سازی بازخورد تأیید نشد.');
+}
 function content_studio_feedback_index_publish(array $index):void {
+    $index=content_studio_feedback_index_validate($index);
+    $itemsJson=json_encode($index['items'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    content_studio_json_write(content_studio_feedback_index_sync_state_path(),['schema'=>1,'status'=>'pending','items_hash'=>hash('sha256',$itemsJson),'updated_at'=>gmdate(DATE_ATOM)]);
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
-    try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: publish editorial feedback index',$current['sha']);}
-    catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create editorial feedback index');}
+    try{
+        $current=content_studio_github_file_read($path);
+        if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===$itemsJson){content_studio_feedback_index_sync_state_clear();return;}
+        content_studio_github_file_write($path,$index,'content-studio: publish editorial feedback index',$current['sha']);
+    }catch(RuntimeException $e){
+        if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;
+        content_studio_github_file_write($path,$index,'content-studio: create editorial feedback index');
+    }
+    content_studio_feedback_index_sync_state_clear();
 }
 function content_studio_feedback_index_lock() {
     $dir=content_studio_storage_root();$path=$dir.'/feedback-index.lock';
