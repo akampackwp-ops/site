@@ -115,13 +115,42 @@ function google_reports_json_write(string $path, array $value): void {
     if(!is_array($final)||is_link($path)||(($final['mode']&0170000)!==0100000)||($final['dev']??null)!==($tempStat['dev']??null)||($final['ino']??null)!==($tempStat['ino']??null)||($final['size']??null)!==$length)throw new RuntimeException('تأیید نهایی فایل JSON ناموفق بود.');
     if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($path,0600)||((@fileperms($path)&0777)!==0600)))throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
 }
+function google_reports_open_private_lock(string $path) {
+    $directory=dirname($path);
+    clearstatcache(true,$directory);
+    $directoryStat=@lstat($directory);
+    if(!is_array($directoryStat)||(($directoryStat['mode']&0170000)!==0040000)||is_link($directory))throw new RuntimeException('پوشه قفل خصوصی معتبر نیست.');
+    clearstatcache(true,$path);
+    $before=@lstat($path);
+    if($before===false){
+        if(file_exists($path)||is_link($path))throw new RuntimeException('وضعیت فایل قفل قابل بررسی نیست.');
+        $handle=@fopen($path,'x+b');
+    }else{
+        if((($before['mode']&0170000)!==0100000)||is_link($path))throw new RuntimeException('فایل قفل خصوصی معتبر نیست.');
+        $handle=@fopen($path,'r+b');
+    }
+    if(!is_resource($handle))throw new RuntimeException('فایل قفل خصوصی باز نشد.');
+    $opened=@fstat($handle);
+    clearstatcache(true,$path);
+    $after=@lstat($path);
+    if(!is_array($opened)||!is_array($after)||(($opened['mode']&0170000)!==0100000)||(($after['mode']&0170000)!==0100000)||is_link($path)
+        ||($opened['dev']??null)!==($after['dev']??null)||($opened['ino']??null)!==($after['ino']??null)
+        ||($before!==false&&(($before['dev']??null)!==($opened['dev']??null)||($before['ino']??null)!==($opened['ino']??null)))){
+        fclose($handle);
+        throw new RuntimeException('هویت فایل قفل خصوصی معتبر نیست.');
+    }
+    if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($path,0600)||((@fileperms($path)&0777)!==0600))){
+        fclose($handle);
+        throw new RuntimeException('مجوز فایل قفل خصوصی معتبر نیست.');
+    }
+    return $handle;
+}
+
 function google_reports_key(): string {
     $path=google_reports_root().'/secret.key';
     $lockPath=$path.'.lock';
-    if(is_link($path)||is_link($lockPath))throw new RuntimeException('کلید رمزنگاری معتبر نیست.');
-    $lock=@fopen($lockPath,'c+b');
-    if(!$lock)throw new RuntimeException('قفل کلید رمزنگاری ساخته نشد.');
-    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    if(is_link($path))throw new RuntimeException('کلید رمزنگاری معتبر نیست.');
+    $lock=google_reports_open_private_lock($lockPath);
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل کلید رمزنگاری در دسترس نیست.');}
     try {
         if(!file_exists($path)) {
