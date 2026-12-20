@@ -117,7 +117,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_module_force_deactivate($slug);
             cms_security_audit_log('module_emergency_deactivated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'update') {
-            throw new RuntimeException('به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.');
+            cms_module_update($slug);
+            cms_security_audit_log('module_updated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'repair_schema') {
+            if ($slug !== 'multilingual') {
+                throw new RuntimeException('این عملیات فقط برای ماژول مدیریت چندزبانه تعریف شده است.');
+            }
+            cms_module_update($slug, true);
+            cms_security_audit_log('module_schema_repaired', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } else {
             throw new RuntimeException('عملیات ماژول معتبر نیست.');
         }
@@ -172,6 +179,11 @@ try {
 <?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
+<?php if ($item['installed'] && $manifest['slug'] === 'multilingual' && $item['status'] !== 'invalid'): ?>
+<button type="submit" name="action" value="repair_schema">بررسی و ترمیم ساختار دیتابیس</button>
+<?php elseif ($item['installed'] && $item['status'] !== 'invalid' && ($item['installed_version'] ?? '') !== ($manifest['version'] ?? '')): ?>
+<button type="submit" name="action" value="update">به‌روزرسانی</button>
+<?php endif; ?>
 </form>
 <?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
 <form method="post" onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
