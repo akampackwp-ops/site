@@ -359,7 +359,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
         if(!is_array($item)||($item['content_type']??'')!=='article'||!is_string($item['slug']??null))continue;
         $publishedBySlug[$item['slug']]=$item;
     }
-    $articles=[];$social=[];$seen=[];
+    $articles=[];$social=[];$seen=[];$localSlugs=[];
     foreach(content_studio_articles() as $article) {
         $file=(string)($article['_file']??'');
         if($file===''||!preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\.json\z/D',$file))continue;
@@ -386,7 +386,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
             'updated_at'=>(string)($article['received_at']??''),
             'archived'=>$archived,
         ];
-        $articles[]=$record;$seen[$file]=true;
+        $articles[]=$record;$seen[$file]=true;if($slug!=='')$localSlugs[$slug]=true;
         $socialData=is_array($article['social']??null)?$article['social']:[];
         $queueName=substr($file,0,-5).'-social.json';
         $queuePath=content_studio_storage_root().'/queue/'.$queueName;
@@ -414,6 +414,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
     foreach(($topicIndex['items']??[]) as $item) {
         if(!is_array($item)||!is_string($item['article_file']??null)||!str_starts_with($item['article_file'],'cms:'))continue;
         $id=substr($item['article_file'],4);$slug=(string)($item['slug']??'');
+        if($slug!==''&&isset($localSlugs[$slug]))continue;
         $published=$publishedBySlug[$slug]??null;
         $articles[]=[
             'title'=>(string)($item['title']??''),'normalized_title'=>content_studio_registry_normalize((string)($item['title']??'')),
