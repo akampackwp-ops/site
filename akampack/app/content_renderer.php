@@ -298,7 +298,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
                     $html .= ' poster="' . cms_content_render_escape($poster) . '"';
                 }
                 $html .= ' controls playsinline preload="metadata"></video></figure>';
-            } elseif ($type === 'image_text' && $image !== '') {
+            } elseif ($image !== '') {
                 if (!cms_content_render_image_url_is_valid($image)) {
                     throw new InvalidArgumentException('Section image must use a local path or HTTPS URL.');
                 }
