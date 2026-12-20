@@ -83,7 +83,7 @@ assert.ok(styles.includes('.builder-image-choose,.builder-image-choose img,.buil
 
 assert.ok(source.includes("frame.loading='lazy'") && source.includes("frame.style.height='220px'"), 'HTML section previews must load lazily while reserving stable layout space');
 assert.ok(source.includes('htmlPreviewCleanups.forEach(cleanup=>cleanup())') && source.includes('resizeObserver?.disconnect()') && source.includes('mutationObserver?.disconnect()') && source.includes("video.removeAttribute('src')"), 'rerendering or removing HTML sections must disconnect observers and release preview video resources');
-assert.ok(source.includes("canvas.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');") && source.includes("video.querySelectorAll('source').forEach(source=>source.remove());video.load();}), 'rerendering structured sections must pause videos and release their media sources before replacing the DOM');
+assert.ok(source.includes("canvas.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');") && source.includes("video.querySelectorAll('source').forEach(source=>source.remove());video.load();})"), 'rerendering structured sections must pause videos and release their media sources before replacing the DOM');
 assert.ok(source.includes("querySelectorAll('[style*=\"background\" i],[class*=\"hero\" i],[class*=\"background\" i],[class*=\"image\" i],[class*=\"banner\" i]')"), 'visual editor must avoid computing styles for every DOM element when detecting background images');
 assert.ok(source.includes("image.loading='lazy';image.decoding='async'"), 'structured section images must use lazy loading and asynchronous decoding');
 
