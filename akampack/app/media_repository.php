@@ -684,11 +684,22 @@ function cms_media_repository_update_alt(PDO $pdo, string $publicId, string $alt
 }
 
 /**
- * Refuse to remove a media file while any current content or retained revision
- * still points to its public URL or featured-image identifier. Any unreadable,
- * corrupt, or unverifiable source fails closed.
+ * Hold shared locks on all current content sources while checking current JSON
+ * and retained revisions. Callers must release the returned handles only after
+ * the media row and physical file have been removed or the operation aborted.
  */
-function cms_media_repository_is_referenced(PDO $pdo, array $item): bool
+function cms_media_repository_release_content_locks(array $locks): void
+{
+    foreach ($locks as $lock) {
+        if (is_resource($lock)) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+}
+
+/** Fail closed if a current source or retained revision still references media. */
+function cms_media_repository_lock_references(PDO $pdo, array $item): array
 {
     $publicId = (string) ($item['public_id'] ?? '');
     $storedName = (string) ($item['stored_name'] ?? '');
@@ -716,36 +727,40 @@ function cms_media_repository_is_referenced(PDO $pdo, array $item): bool
         return false;
     };
 
-    $rows = $pdo->query(
-        'SELECT public_id, content_type, source_json_path, source_hash FROM content_items ORDER BY id ASC'
-    )->fetchAll(PDO::FETCH_ASSOC);
-    if (!is_array($rows) || count($rows) > 10000) {
-        throw new RuntimeException('Content references could not be enumerated safely.');
-    }
-    foreach ($rows as $row) {
-        $type = (string) ($row['content_type'] ?? '');
-        $contentId = (string) ($row['public_id'] ?? '');
-        if (!cms_content_json_type_is_valid($type) || !cms_content_json_id_is_valid($contentId)) {
-            throw new RuntimeException('A content record has an invalid source identity; media deletion was refused.');
+    $locks = [];
+    try {
+        $rows = $pdo->query(
+            'SELECT public_id, content_type, source_json_path, source_hash FROM content_items ORDER BY id ASC'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        if (!is_array($rows) || count($rows) > 10000) {
+            throw new RuntimeException('Content references could not be enumerated safely.');
         }
-        $expectedPath = ($type === 'page' ? 'pages/' : 'articles/') . $contentId . '.json';
-        if (!hash_equals($expectedPath, (string) ($row['source_json_path'] ?? ''))) {
-            throw new RuntimeException('A content record points outside its canonical JSON source path.');
-        }
-        $paths = cms_content_json_paths($type, $contentId);
-        $lock = cms_content_json_open_lock($paths['lock']);
-        if (!flock($lock, LOCK_SH | LOCK_NB)) {
-            fclose($lock);
-            throw new RuntimeException('A content source is being edited; retry media deletion later.');
-        }
-        try {
+        foreach ($rows as $row) {
+            $type = (string) ($row['content_type'] ?? '');
+            $contentId = (string) ($row['public_id'] ?? '');
+            if (!cms_content_json_type_is_valid($type) || !cms_content_json_id_is_valid($contentId)) {
+                throw new RuntimeException('A content record has an invalid source identity; media deletion was refused.');
+            }
+            $expectedPath = ($type === 'page' ? 'pages/' : 'articles/') . $contentId . '.json';
+            if (!hash_equals($expectedPath, (string) ($row['source_json_path'] ?? ''))) {
+                throw new RuntimeException('A content record points outside its canonical JSON source path.');
+            }
+            $paths = cms_content_json_paths($type, $contentId);
+            $lock = cms_content_json_open_lock($paths['lock']);
+            if (!flock($lock, LOCK_SH | LOCK_NB)) {
+                fclose($lock);
+                throw new RuntimeException('A content source is being edited; retry media deletion later.');
+            }
+            $locks[] = $lock;
             $current = cms_content_json_read_path($paths['current']);
             if (!hash_equals((string) ($row['source_hash'] ?? ''), $current['hash'])) {
                 throw new RuntimeException('A content source changed or differs from its database hash.');
             }
             $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
             cms_content_json_validate_document($document, $type, $contentId);
-            if ($containsReference($document)) return true;
+            if ($containsReference($document)) {
+                return ['referenced' => true, 'locks' => $locks];
+            }
 
             $revisionDirectory = $paths['revisions'];
             if (is_link($revisionDirectory) || !is_dir($revisionDirectory)) {
@@ -776,17 +791,19 @@ function cms_media_repository_is_referenced(PDO $pdo, array $item): bool
                     }
                     $currentRevisionMatches++;
                 }
-                if ($containsReference($revisionDocument)) return true;
+                if ($containsReference($revisionDocument)) {
+                    return ['referenced' => true, 'locks' => $locks];
+                }
             }
             if ($currentRevisionMatches !== 1) {
                 throw new RuntimeException('The current immutable content revision cannot be verified; media deletion was refused.');
             }
-        } finally {
-            flock($lock, LOCK_UN);
-            fclose($lock);
         }
+        return ['referenced' => false, 'locks' => $locks];
+    } catch (Throwable $exception) {
+        cms_media_repository_release_content_locks($locks);
+        throw $exception;
     }
-    return false;
 }
 
 /** Remove metadata first; a failed physical unlink is logged for later cleanup. */
@@ -805,35 +822,42 @@ function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId): 
     if (!is_array($item)) {
         return false;
     }
-    $pdo->beginTransaction();
+    $contentLocks = [];
     try {
-        if (!function_exists('cms_authorization_lock_permission')
-            || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
-            throw new RuntimeException('Media-management permission was revoked.');
+        $pdo->beginTransaction();
+        try {
+            if (!function_exists('cms_authorization_lock_permission')
+                || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
+                throw new RuntimeException('Media-management permission was revoked.');
+            }
+            $referenceCheck = cms_media_repository_lock_references($pdo, $item);
+            $contentLocks = $referenceCheck['locks'];
+            if ($referenceCheck['referenced']) {
+                throw new InvalidArgumentException('این رسانه در محتوای فعلی یا نسخه‌های قبلی استفاده شده است؛ ابتدا تصویر یا ویدئو را از همه محتواها جایگزین کنید.');
+            }
+            $statement = $pdo->prepare('DELETE FROM media_items WHERE public_id = :public_id');
+            $statement->execute(['public_id' => $publicId]);
+            if ($statement->rowCount() !== 1) {
+                $pdo->rollBack();
+                return false;
+            }
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
         }
-        if (cms_media_repository_is_referenced($pdo, $item)) {
-            throw new InvalidArgumentException('این رسانه در محتوای فعلی یا نسخه‌های قبلی استفاده شده است؛ ابتدا تصویر یا ویدئو را از همه محتواها جایگزین کنید.');
-        }
-        $statement = $pdo->prepare('DELETE FROM media_items WHERE public_id = :public_id');
-        $statement->execute(['public_id' => $publicId]);
-        if ($statement->rowCount() !== 1) {
-            $pdo->rollBack();
-            return false;
-        }
-        $pdo->commit();
-    } catch (Throwable $exception) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        throw $exception;
-    }
 
-    try {
-        if (!cms_media_delete_stored_file((string) $item['stored_name'])) {
+        try {
+            if (!cms_media_delete_stored_file((string) $item['stored_name'])) {
+                error_log('Media file cleanup failed for record ' . (int) $item['id']);
+            }
+        } catch (Throwable $exception) {
             error_log('Media file cleanup failed for record ' . (int) $item['id']);
         }
-    } catch (Throwable $exception) {
-        error_log('Media file cleanup failed for record ' . (int) $item['id']);
+        return true;
+    } finally {
+        cms_media_repository_release_content_locks($contentLocks);
     }
-    return true;
 }
