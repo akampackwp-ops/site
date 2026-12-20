@@ -58,7 +58,7 @@ function chatbot_config(): array {
     $path = chatbot_config_path();
     if (is_link($path)) throw new RuntimeException('تنظیمات چت‌بات معتبر نیست.');
     if (!is_file($path)) return ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
-    $data = json_decode((string)file_get_contents($path), true);
+    $data = json_decode(chatbot_private_file_read($path,65536), true, 32, JSON_THROW_ON_ERROR);
     if (!is_array($data) || array_is_list($data)) throw new RuntimeException('ساختار تنظیمات چت‌بات معتبر نیست.');
     return $data + ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
 }
