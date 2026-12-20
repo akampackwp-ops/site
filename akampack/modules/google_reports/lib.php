@@ -780,6 +780,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     }
     foreach($delivery['evidence']??[] as $evidenceItem)if(!is_array($evidenceItem))return false;
     if (isset($delivery['artifacts']) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
+    $artifactNames=[];$artifactTotalBytes=0;
     foreach ($delivery['artifacts'] ?? [] as $artifact) {
         if (!is_array($artifact)
             || array_diff(array_keys($artifact),['name','mime_type','content_base64'])
@@ -789,10 +790,19 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             || !is_string($artifact['content_base64'] ?? null)
             || strlen($artifact['content_base64']) > 180000) return false;
         $binary=base64_decode($artifact['content_base64'],true);
-        if(!is_string($binary)||$binary===''||strlen($binary)>135000
+        if(!is_string($binary)||$binary===''||strlen($binary)>131072
             ||base64_encode($binary)!==$artifact['content_base64'])return false;
+        $artifactTotalBytes+=strlen($binary);
+        if($artifactTotalBytes>393216)return false;
+        $normalizedArtifactName=strtolower($artifact['name']);
+        if(isset($artifactNames[$normalizedArtifactName]))return false;
+        $artifactNames[$normalizedArtifactName]=true;
         $image=@getimagesizefromstring($binary);
-        if(!is_array($image)||!isset($image['mime'])||$image['mime']!==$artifact['mime_type'])return false;
+        $width=is_array($image)?($image[0]??null):null;
+        $height=is_array($image)?($image[1]??null):null;
+        if(!is_array($image)||($image['mime']??'')!==$artifact['mime_type']
+            ||!is_int($width)||!is_int($height)||$width<1||$height<1
+            ||$width>10000||$height>10000||($width*$height)>20000000)return false;
         $extension=strtolower(pathinfo($artifact['name'],PATHINFO_EXTENSION));
         $expectedExtension=['image/png'=>'png','image/jpeg'=>['jpg','jpeg'],'image/webp'=>'webp'][$artifact['mime_type']]??null;
         if(!is_array($expectedExtension))$expectedExtension=[$expectedExtension];
