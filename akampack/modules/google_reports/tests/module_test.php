@@ -150,6 +150,9 @@ try {
     $assert(str_contains($backoffSource,'if (!$write)')&&str_contains($backoffSource,'cms_github_api_backoff_update(static fn(array $current): array => $current, false)'),'GitHub API backoff checks read state under lock without rewriting the state file on every request');
     
     $assert(str_contains($backoffSource,'$lockMode = $write ? LOCK_EX : LOCK_SH')&&str_contains($backoffSource,'flock($lock, $lockMode)'),'GitHub API backoff reads use a shared lock while state mutations use an exclusive lock');
+    
+    $assert(str_contains($backoffSource,"fopen($statePath, 'rb')")&&str_contains($backoffSource,'fstat($handle)')&&str_contains($backoffSource,'$openedAfter[\'ctime\']'),'GitHub API backoff state reads verify opened-file identity and metadata stability');
+    $assert(str_contains($backoffSource,"array_diff(array_keys($decoded), ['failure_count', 'last_failure_at', 'last_failure_reason', 'retry_after'])")&&str_contains($backoffSource,"preg_match('/\\\\A[a-z0-9_-]*\\\\z/iD'"),'GitHub API backoff state rejects unknown fields and malformed values');
     $assert(str_contains($githubSource,'if ($state === $cleared)')&&str_contains($backoffSource,'}, true);'),'GitHub API successful requests avoid rewriting an already-cleared backoff state');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
