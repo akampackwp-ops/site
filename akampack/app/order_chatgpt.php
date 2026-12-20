@@ -1103,15 +1103,26 @@ function cms_order_chatgpt_sync_module(string $module): array
     $deliveryDir = cms_order_chatgpt_remote_directory($module, 'deliveries');
     foreach (['status' => $statusDir, 'deliveries' => $deliveryDir] as $kind => $directory) {
         $entries = cms_github_workspace_request('GET', $directory);
-        if (!is_array($entries) || !array_is_list($entries)) {
-            throw new RuntimeException('فهرست فایل‌های وضعیت یا تحویل از GitHub ساختار معتبری ندارد.');
+        if (!is_array($entries) || !array_is_list($entries) || count($entries) > 1000) {
+            throw new RuntimeException('فهرست فایل‌های وضعیت یا تحویل از GitHub ساختار معتبری ندارد یا بیش از حد بزرگ است.');
         }
         foreach ($entries as $entry) {
-            if (!is_array($entry) || ($entry['type'] ?? '') !== 'file') continue;
+            if (!is_array($entry)) {
+                $result['ignored'][] = '[invalid-entry]';
+                error_log('ChatGPT order synchronization ignored a malformed GitHub directory entry for ' . $module . '/' . $kind);
+                continue;
+            }
+            $type = $entry['type'] ?? null;
             $name = $entry['name'] ?? null;
-            if (!is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
+            if (!is_string($type) || !in_array($type, ['file', 'dir'], true)
+                || !is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
                 || !is_string($entry['path'] ?? null) || $entry['path'] !== $directory . '/' . $name) {
                 $result['ignored'][] = is_string($name) ? $name : '[invalid-name]';
+                error_log('ChatGPT order synchronization ignored an invalid GitHub directory entry for ' . $module . '/' . $kind);
+                continue;
+            }
+            if ($type === 'dir') {
+                $result['ignored'][] = $name;
                 continue;
             }
             $id = substr($name, 0, -5);
