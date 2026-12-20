@@ -157,23 +157,54 @@ function cms_github_config_path(): string
 function cms_github_config_read(): array
 {
     $path = cms_github_config_path();
-    if (is_link($path)) {
-        throw new RuntimeException('فایل اتصال GitHub معتبر نیست.');
-    }
-    if (!is_file($path)) {
+    $before = @lstat($path);
+    if ($before === false) {
+        clearstatcache(true, $path);
+        if (file_exists($path) || is_link($path)) {
+            throw new RuntimeException('مسیر تنظیمات GitHub قابل بررسی نیست.');
+        }
         return ['schema' => 1, 'token' => [], 'account' => '', 'updated_at' => null, 'repository' => '', 'branch' => 'main'];
     }
-    $size = @filesize($path);
-    if (!is_int($size) || $size < 2 || $size > 16384 || !is_readable($path)) {
-        throw new RuntimeException('حجم یا دسترسی تنظیمات GitHub معتبر نیست.');
+    if (($before['mode'] & 0170000) !== 0100000 || is_link($path)
+        || !is_int($before['size']) || $before['size'] < 2 || $before['size'] > 16384) {
+        throw new RuntimeException('حجم یا نوع فایل تنظیمات GitHub معتبر نیست.');
     }
-    $raw = file_get_contents($path);
-    if (is_string($raw) && str_ends_with($raw, '\\n')) {
-        // Older builds accidentally persisted the two literal characters "\\n"
-        // after the JSON document. Accept that exact legacy suffix once.
+    $handle = @fopen($path, 'rb');
+    if (!is_resource($handle)) {
+        throw new RuntimeException('فایل تنظیمات GitHub باز نشد.');
+    }
+    try {
+        $opened = @fstat($handle);
+        if (!is_array($opened) || (($opened['mode'] & 0170000) !== 0100000)
+            || (int) $opened['dev'] !== (int) $before['dev']
+            || (int) $opened['ino'] !== (int) $before['ino']
+            || (int) $opened['size'] !== (int) $before['size']) {
+            throw new RuntimeException('هویت فایل تنظیمات GitHub هنگام بازکردن تغییر کرده است.');
+        }
+        $raw = stream_get_contents($handle, 16385);
+        $after = @fstat($handle);
+        $pathAfter = @lstat($path);
+        if (!is_string($raw) || strlen($raw) > 16384 || !is_array($after) || !is_array($pathAfter)
+            || (($pathAfter['mode'] & 0170000) !== 0100000)
+            || (int) $after['dev'] !== (int) $opened['dev']
+            || (int) $after['ino'] !== (int) $opened['ino']
+            || (int) $after['size'] !== (int) $opened['size']
+            || (int) $after['mtime'] !== (int) $opened['mtime']
+            || (int) $after['ctime'] !== (int) $opened['ctime']
+            || (int) $pathAfter['dev'] !== (int) $opened['dev']
+            || (int) $pathAfter['ino'] !== (int) $opened['ino']
+            || (int) $pathAfter['size'] !== (int) $opened['size']
+            || is_link($path)) {
+            throw new RuntimeException('خواندن پایدار تنظیمات GitHub تأیید نشد.');
+        }
+    } finally {
+        fclose($handle);
+    }
+    if (str_ends_with($raw, '\\n')) {
+        // Accept the exact legacy two-character suffix written by older builds.
         $raw = substr($raw, 0, -2);
     }
-    $config = is_string($raw) ? json_decode($raw, true, 16) : null;
+    $config = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
     if (!is_array($config) || array_is_list($config) || (int) ($config['schema'] ?? 0) !== 1) {
         throw new RuntimeException('ساختار تنظیمات GitHub معتبر نیست.');
     }
@@ -184,23 +215,36 @@ function cms_github_config_write(array $config): void
 {
     $path = cms_github_config_path();
     $directory = dirname($path);
-    if (is_link($directory) || !is_dir($directory) || is_link($path) || (file_exists($path) && !is_file($path))) {
+    if (is_link($directory) || !is_dir($directory)) {
         throw new RuntimeException('مسیر ذخیره اتصال GitHub معتبر نیست.');
     }
-    $json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
-    if (strlen($json) > 16384) {
+    $target = @lstat($path);
+    if ($target !== false && (($target['mode'] & 0170000) !== 0100000 || is_link($path))) {
+        throw new RuntimeException('فایل مقصد تنظیمات GitHub معتبر نیست.');
+    }
+    $json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\\n";
+    $length = strlen($json);
+    if ($length > 16384) {
         throw new RuntimeException('تنظیمات GitHub بیش از حد مجاز است.');
     }
-    $temporary = $path . '.tmp.' . bin2hex(random_bytes(12));
+    $temporary = $directory . DIRECTORY_SEPARATOR . '.github-config-' . bin2hex(random_bytes(12)) . '.tmp';
     $handle = @fopen($temporary, 'x+b');
     if (!is_resource($handle)) {
         throw new RuntimeException('فایل موقت تنظیمات GitHub ساخته نشد.');
     }
+    $identity = null;
     try {
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
-            throw new RuntimeException('مجوز فایل موقت GitHub تنظیم نشد.');
+        $identity = @fstat($handle);
+        $entry = @lstat($temporary);
+        if (!is_array($identity) || !is_array($entry)
+            || (($identity['mode'] & 0170000) !== 0100000)
+            || (int) $identity['dev'] !== (int) $entry['dev']
+            || (int) $identity['ino'] !== (int) $entry['ino']) {
+            throw new RuntimeException('هویت فایل موقت تنظیمات GitHub معتبر نیست.');
         }
-        $length = strlen($json);
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($temporary, 0600) || ((@fileperms($temporary) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('مجوز فایل موقت GitHub تأیید نشد.');
+        }
         $offset = 0;
         while ($offset < $length) {
             $written = fwrite($handle, substr($json, $offset));
@@ -212,22 +256,57 @@ function cms_github_config_write(array $config): void
         if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
             throw new RuntimeException('همگام‌سازی تنظیمات GitHub ناموفق بود.');
         }
-        $opened = @fstat($handle);
-        if (!is_array($opened) || (int) $opened['size'] !== $length) {
-            throw new RuntimeException('تأیید فایل تنظیمات GitHub ناموفق بود.');
+        $afterWrite = @fstat($handle);
+        $pathWrite = @lstat($temporary);
+        if (!is_array($afterWrite) || !is_array($pathWrite)
+            || (int) $afterWrite['dev'] !== (int) $identity['dev']
+            || (int) $afterWrite['ino'] !== (int) $identity['ino']
+            || (int) $afterWrite['size'] !== $length
+            || (int) $pathWrite['dev'] !== (int) $identity['dev']
+            || (int) $pathWrite['ino'] !== (int) $identity['ino']
+            || (int) $pathWrite['size'] !== $length
+            || (PHP_OS_FAMILY !== 'Windows' && ((@fileperms($temporary) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('تأیید فایل موقت تنظیمات GitHub ناموفق بود.');
         }
     } catch (Throwable $exception) {
         fclose($handle);
-        @unlink($temporary);
+        $entry = @lstat($temporary);
+        if (is_array($identity) && is_array($entry)
+            && (int) $entry['dev'] === (int) $identity['dev'] && (int) $entry['ino'] === (int) $identity['ino']) {
+            @unlink($temporary);
+        }
         throw $exception;
     }
     fclose($handle);
+    $current = @lstat($path);
+    if (($target === false && $current !== false)
+        || ($target !== false && (!is_array($current)
+            || (int) $current['dev'] !== (int) $target['dev']
+            || (int) $current['ino'] !== (int) $target['ino']))) {
+        $entry = @lstat($temporary);
+        if (is_array($entry) && is_array($identity)
+            && (int) $entry['dev'] === (int) $identity['dev'] && (int) $entry['ino'] === (int) $identity['ino']) {
+            @unlink($temporary);
+        }
+        throw new RuntimeException('فایل مقصد تنظیمات GitHub هنگام ذخیره تغییر کرده است.');
+    }
     if (!@rename($temporary, $path)) {
-        @unlink($temporary);
+        $entry = @lstat($temporary);
+        if (is_array($entry) && is_array($identity)
+            && (int) $entry['dev'] === (int) $identity['dev'] && (int) $entry['ino'] === (int) $identity['ino']) {
+            @unlink($temporary);
+        }
         throw new RuntimeException('انتشار اتمیک تنظیمات GitHub ناموفق بود.');
     }
-    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path, 0600)) {
-        throw new RuntimeException('مجوز فایل تنظیمات GitHub تنظیم نشد.');
+    $final = @lstat($path);
+    if (!is_array($final) || (($final['mode'] & 0170000) !== 0100000)
+        || !is_array($identity) || (int) $final['dev'] !== (int) $identity['dev']
+        || (int) $final['ino'] !== (int) $identity['ino'] || (int) $final['size'] !== $length
+        || is_link($path)) {
+        throw new RuntimeException('هویت فایل نهایی تنظیمات GitHub تأیید نشد.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
+        throw new RuntimeException('مجوز فایل نهایی تنظیمات GitHub تأیید نشد.');
     }
 }
 
