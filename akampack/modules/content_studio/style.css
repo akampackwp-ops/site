@@ -46,9 +46,6 @@
 .content-studio .cs-test-connection{width:100%;margin-top:8px}
 
 .cs-delete-form{display:flex;justify-content:flex-start;margin:8px 0 0}.cs-delete-form button{border-color:#e4caca;color:#8b3e3e;background:#fffafa}.cs-delete-form button:hover{background:#fdf0f0}
-.content-studio .cs-tabs{display:flex;gap:8px;align-items:center;margin:18px 0 8px;padding:0 2px;border-bottom:1px solid #e3e9ee}
-.content-studio .cs-tab{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;margin-bottom:-1px;border-bottom:2px solid transparent;color:#687783;text-decoration:none;font-size:14px;font-weight:600}
-.content-studio .cs-tab.is-active{color:#183c55;border-bottom-color:#183c55}
 .content-studio [data-cs-tab-panel][hidden]{display:none!important}
 
 
@@ -102,9 +99,6 @@
 .content-studio .cs-icon-action{gap:7px;padding:7px 11px;border:1px solid #e8eaf2;background:#fff;color:#8992a5;font-size:11px}
 .content-studio .cs-icon-action span{font-size:15px;color:#7667f5}
 .content-studio .cs-icon-action:disabled,.content-studio .cs-prompt-button:disabled{opacity:1;cursor:default}
-.content-studio .cs-tabs{border-bottom-color:#e7eaf3}
-.content-studio .cs-tab{color:#74809a}
-.content-studio .cs-tab.is-active{color:#6655e8;border-bottom-color:#7667f5}
 .content-studio .cs-notice.success{background:#eafaf3;border:1px solid #c8f0df;color:#08744e}
 .content-studio .cs-notice.error{background:#fff2f1;border:1px solid #f5d9d6;color:#a3423a}
 @media(max-width:850px){
@@ -146,3 +140,13 @@
 .content-studio .cs-batch-action{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:16px;border:1px solid var(--cs-border,#dce4ea);border-radius:14px;background:var(--cs-panel,#fff)}
 .content-studio .cs-batch-action small{flex:1 1 260px;color:var(--cs-muted,#64748b);line-height:1.8}
 .content-studio .cs-batch-action button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Shared navigation language used by the GitHub dashboard. */
+.content-studio .github-tabs{display:flex;gap:7px;margin:0 0 20px;padding:6px;border:1px solid #e1e9ec;border-radius:12px;background:#edf3f4}
+.content-studio .github-tabs a{display:inline-flex;align-items:center;justify-content:center;min-width:118px;min-height:42px;padding:8px 18px;border:1px solid transparent;border-radius:8px;color:#60737d;font-size:13px;font-weight:600;text-decoration:none;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.content-studio .github-tabs a:hover{color:#245b62;background:#fff}
+.content-studio .github-tabs a.active{border-color:#dce8e7;background:#fff;color:#205d5b;box-shadow:0 2px 7px rgba(27,65,75,.06)}
+.content-studio .cs-finalize-form{display:flex;justify-content:flex-start;margin:0 0 18px;padding:0;border:0;background:transparent}
+.content-studio .cs-finalize-form button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:650px){.content-studio .github-tabs{display:grid;grid-template-columns:1fr 1fr}.content-studio .github-tabs a{min-width:0;padding:8px}}
