@@ -169,10 +169,14 @@ function content_studio_topic_match(array $candidate,array $existing):?array {
     if($score>=0.72)return ['kind'=>'similar_topic','score'=>round($score,3)];
     return null;
 }
-function content_studio_topic_index_publish(array $index):void {
+function content_studio_topic_index_publish_unlocked(array $index):void {
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
     try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: update topic index',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create topic index');}
+}
+function content_studio_topic_index_publish(array $index):void {
+    $lock=content_studio_topic_index_lock();
+    try{$latest=content_studio_topic_index_read_unlocked();content_studio_topic_index_publish_unlocked($latest);}finally{content_studio_topic_index_unlock($lock);}
 }
 function content_studio_topic_index_upsert(array $incoming):array {
     if(!array_is_list($incoming)||count($incoming)>100)throw new InvalidArgumentException('فهرست تغییرات موضوعات معتبر نیست.');
@@ -187,7 +191,7 @@ function content_studio_topic_index_upsert(array $incoming):array {
         $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
         $index=content_studio_topic_index_validate($index);
         content_studio_json_write(content_studio_topic_index_path(),$index);
-        content_studio_topic_index_publish($index);
+        content_studio_topic_index_publish_unlocked($index);
         return $index;
     }finally{content_studio_topic_index_unlock($lock);}
 }
