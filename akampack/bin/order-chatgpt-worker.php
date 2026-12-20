@@ -41,7 +41,10 @@ function cms_order_chatgpt_worker_run(): string
     }
 
     try {
-        $autoQueue = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50);
+        $workerPdo = cms_auth_db();
+        $autoQueue = cms_order_chatgpt_process_auto_events($workerPdo, 50);
+        require_once dirname(__DIR__) . '/modules/seo/review_service.php';
+        $seoReviewQueue = cms_seo_process_review_queue($workerPdo, 3);
         $localQueue = ['published' => [], 'failed' => []];
         $queuedOrders = cms_order_chatgpt_local_orders();
         $hasContentStudioQueue = false;
@@ -143,7 +146,7 @@ function cms_order_chatgpt_worker_run(): string
                 $summary[$module] = 'failed: ' . get_class($moduleError);
             }
         }
-        return 'mode ' . $executionMode . '; OpenAI ' . (int)$openaiSummary['processed'] . ' delivered / ' . (int)$openaiSummary['failed'] . ' failed; auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
+        return 'mode ' . $executionMode . '; SEO reviews ' . (int) ($seoReviewQueue['processed'] ?? 0) . ' queued / ' . (int) ($seoReviewQueue['failed'] ?? 0) . ' failed; OpenAI ' . (int)$openaiSummary['processed'] . ' delivered / ' . (int)$openaiSummary['failed'] . ' failed; auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
             static fn(string $module, string $message): string => $module . ': ' . $message,
             array_keys($summary),
             array_values($summary)
