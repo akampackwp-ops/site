@@ -580,6 +580,8 @@ try {
     $assert(!google_reports_delivery_is_valid($badEvidenceDelivery,'gr-20261218-121212-abcdef12.json'),'invalid evidence collection is rejected');
     $badArtifactDelivery=$delivery;$badArtifactDelivery['artifacts']=[['name'=>'report.png','mime_type'=>'image/png','content_base64'=>base64_encode('not an image')]];
     $assert(!google_reports_delivery_is_valid($badArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts must contain a real image matching the declared MIME and extension');
+    $extraArtifactDelivery=$delivery;$extraArtifactDelivery['artifacts']=[['name'=>'report.png','mime_type'=>'image/png','content_base64'=>base64_encode('not an image'),'unexpected'=>'value']];
+    $assert(!google_reports_delivery_is_valid($extraArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts reject fields not allowed by the JSON schema');
 
 
     $throws(static fn()=>google_reports_collect_snapshot('manual'),'collection requires selected GA4 and Search Console properties');
