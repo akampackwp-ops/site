@@ -29,6 +29,7 @@ try {
     $sourceDiscovery=is_int($sourceStart)&&is_int($sourceEnd)?substr($googleSource,$sourceStart,$sourceEnd-$sourceStart):'';
     $assert(str_contains($sourceDiscovery,'$latest[\'selected_ga4_property\']')&&str_contains($sourceDiscovery,'$selectionStillValid')&&str_contains($sourceDiscovery,'count($ga4Properties)===1'),'GA4 discovery reconciles the latest selected property instead of a stale snapshot');
     $assert(str_contains($sourceDiscovery,'$sameGscConfiguration')&&str_contains($sourceDiscovery,'$lookupSiteUrl')&&str_contains($sourceDiscovery,'$lookupPropertyType'),'Search Console discovery ignores results when site settings changed during the request');
+    $assert(str_contains($sourceDiscovery,'$sameGoogleConnection')&&str_contains($sourceDiscovery,'$lookupClientId')&&str_contains($sourceDiscovery,'$lookupConnectedAt'),'Google discovery ignores results from credentials changed while requests were in flight');
     $migrationStart=is_string($libSource)?strpos($libSource,'function google_reports_config(): array {'):false;
     $migrationEnd=is_string($libSource)?strpos($libSource,'function google_reports_config_update',max(0,(int)$migrationStart)):false;
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
