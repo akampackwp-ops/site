@@ -220,6 +220,17 @@ function content_studio_social_find_instagram_url($value):string {
     foreach(['platform_post_url','instagram_url','instagram_permalink','permalink','post_url','post_permalink','published_url','share_url','url','link']as$key){$v=$value[$key]??null;if(is_string($v)&&filter_var($v,FILTER_VALIDATE_URL)&&strtolower((string)parse_url($v,PHP_URL_SCHEME))==='https'&&in_array(strtolower((string)parse_url($v,PHP_URL_HOST)),['instagram.com','www.instagram.com','m.instagram.com'],true)&&preg_match('~^/(p|reel|tv)/[^/?#]+/?$~',(string)parse_url($v,PHP_URL_PATH))===1)return$v;}
     foreach($value as$child){$found=content_studio_social_find_instagram_url($child);if($found!=='')return$found;}return'';
 }
+function content_studio_social_chirpie_media_id(array $response):string {
+    $data=$response['data']??null;
+    $media=is_array($data)?($data['data']??$data):null;
+    if(!is_array($media))throw new RuntimeException('ساختار پاسخ بارگذاری رسانه Chirpie معتبر نیست.');
+    $id=$media['id']??null;
+    if((!is_string($id)&&!is_int($id))||trim((string)$id)===''||strlen((string)$id)>255||preg_match('/[\\x00-\\x20\\x7F]/',(string)$id)===1){
+        throw new RuntimeException('Chirpie شناسه رسانه معتبر برنگرداند.');
+    }
+    return(string)$id;
+}
+
 function content_studio_social_chirpie_post_result(array $response):array {
     $data=$response['data']??null;
     if(!is_array($data)||!is_string($data['id']??null)||trim($data['id'])===''||!is_string($data['status']??null)){
@@ -241,9 +252,8 @@ function content_studio_social_send_instagram(string $apiKey,string $accountId,s
         $tempIdentity=@lstat($temp);
         if(!is_array($tempIdentity)||(($tempIdentity['mode']??0)&0170000)!==0100000||(PHP_OS_FAMILY!=='Windows'&&(($tempIdentity['mode']??0)&0777)!==0600))throw new RuntimeException('هویت یا مجوز فایل موقت اینستاگرام معتبر نیست.');
         $upload=content_studio_social_http('https://chirpie.ai/api/v1/media',[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>array_values(array_filter(['Authorization: Bearer '.$apiKey,'Accept: application/json',$idempotencyKey!==''?'Idempotency-Key: cs-media-'.$idempotencyKey:''])),CURLOPT_POSTFIELDS=>['file'=>new CURLFile($temp,'image/jpeg','content-studio.jpg')]],90,10485760);
-        $uploaded=content_studio_social_decode($upload);$media=$uploaded['data']['data']??$uploaded['data']??[];
-        $mediaId=is_array($media)?trim((string)($media['id']??'')):'';
-        if($mediaId==='')throw new RuntimeException('Chirpie شناسه رسانه را برنگرداند.');
+        $uploaded=content_studio_social_decode($upload);
+        $mediaId=content_studio_social_chirpie_media_id($uploaded);
         $mediaPayload=trim($altText)!==''?['media'=>[['id'=>$mediaId,'alt'=>function_exists('mb_substr')?mb_substr($altText,0,1000,'UTF-8'):substr($altText,0,1000)]]]:['media_ids'=>[$mediaId]];
         $posted=content_studio_social_api_json('https://chirpie.ai/api/v1/posts',['Authorization: Bearer '.$apiKey,'Accept: application/json'],['account_id'=>$accountId,'text'=>$caption]+$mediaPayload+['draft'=>false],$idempotencyKey!==''?'cs-post-'.$idempotencyKey:'');
         $postData=content_studio_social_chirpie_post_result($posted);
