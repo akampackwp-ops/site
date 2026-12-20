@@ -32,6 +32,15 @@ try {
     $path=$firstRoot.'/snapshots/test.json';
     google_reports_json_write($path,$sample);
     $assert(google_reports_json_read($path)===$sample,'private JSON round trip');
+    $oversizedPath=$firstRoot.'/snapshots/oversized.json';
+    file_put_contents($oversizedPath,str_repeat('x',GOOGLE_REPORTS_MAX_JSON_BYTES+1));
+    $throws(static fn()=>google_reports_json_read($oversizedPath),'private JSON reader rejects oversized files before decoding');
+    @unlink($oversizedPath);
+    if(function_exists('symlink')&&@symlink($path,$firstRoot.'/snapshots/link.json')){
+        $throws(static fn()=>google_reports_json_read($firstRoot.'/snapshots/link.json'),'private JSON reader rejects symbolic links');
+        @unlink($firstRoot.'/snapshots/link.json');
+    }
+
     google_reports_json_write($path,['schema'=>1,'value'=>'نسخه جایگزین']);
     $assert(google_reports_json_read($path)===['schema'=>1,'value'=>'نسخه جایگزین'],'atomic JSON replacement preserves the complete new document');
     $assert((glob($path.'.tmp.*')?:[])===[],'atomic JSON replacement leaves no temporary files behind');
