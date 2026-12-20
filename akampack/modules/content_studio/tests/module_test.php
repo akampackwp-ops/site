@@ -14,6 +14,8 @@ $publisherSource=(string)file_get_contents(dirname(__DIR__).'/publisher.php');
 $adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php');
 $librarySource=(string)file_get_contents(dirname(__DIR__).'/lib.php');
 $assert(str_contains($librarySource,"$"."storedDraft=$"."state['cms_draft']")&&str_contains($librarySource,"cms_content_repository_find($"."pdo,$"."storedPublicId)")&&str_contains($librarySource,"content_studio_draft_source_matches($"."storedRecord['source_document']['content']??[],$"."article,$"."file)"),'repeated CMS draft creation reuses only a stored draft whose identity, source hash and article source still match');
+$completionStart=strpos($librarySource,'function content_studio_complete_article');$completionEnd=strpos($librarySource,'function content_studio_queue_items',$completionStart);$completionSource=$completionStart!==false&&$completionEnd!==false?substr($librarySource,$completionStart,$completionEnd-$completionStart):'';
+$assert(str_contains($completionSource,'content_studio_create_cms_draft($pdo,$actorId,$article,$file);'),'article completion always revalidates the CMS draft reference, even when a draft array already exists');
 
 $assert(str_contains($librarySource,'!is_string($contentType)||$contentType!==\'article\'')&&str_contains($librarySource,'!is_string($articleDraft[\'content_type\']??null)||$articleDraft[\'content_type\']!==\'article\''),'website retry requires explicit article content type in both queue and source article');
 
