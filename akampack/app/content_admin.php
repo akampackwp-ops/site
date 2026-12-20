@@ -271,7 +271,7 @@ function cms_content_admin_decode_source(mixed $source): array
         if (!is_array($document['sections']) || !array_is_list($document['sections']) || count($document['sections']) > 50) {
             throw new InvalidArgumentException('Content sections must be an ordered list of at most 50 sections.');
         }
-        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns', 'html'];
+        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'video_url', 'video_poster', 'image_position', 'palette', 'items', 'columns', 'html'];
         foreach ($document['sections'] as $section) {
             if (!is_array($section) || array_is_list($section) || !isset($section['type'])
                 || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text', 'cards', 'html'], true)
@@ -291,7 +291,7 @@ function cms_content_admin_decode_source(mixed $source): array
             if (array_key_exists('html', $section)) {
                 throw new InvalidArgumentException('HTML source is only supported by HTML sections.');
             }
-            foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000] as $field => $limit) {
+            foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000, 'video_url' => 2048, 'video_poster' => 2048] as $field => $limit) {
                 if (array_key_exists($field, $section) && (!is_string($section[$field])
                     || strlen($section[$field]) > $limit || preg_match('//u', $section[$field]) !== 1)) {
                     throw new InvalidArgumentException('Content section text is invalid or oversized.');
@@ -307,6 +307,12 @@ function cms_content_admin_decode_source(mixed $source): array
                 $imageUrl = $section['image_url'];
                 if (!is_string($imageUrl) || !cms_content_render_image_url_is_valid($imageUrl)) {
                     throw new InvalidArgumentException('Content image URL must be a local path or HTTPS URL.');
+                }
+            }
+            foreach (['video_url', 'video_poster'] as $mediaField) {
+                if (!empty($section[$mediaField])
+                    && !cms_content_render_image_url_is_valid($section[$mediaField])) {
+                    throw new InvalidArgumentException('Content video and poster URLs must be local paths or HTTPS URLs.');
                 }
             }
             if (isset($section['image_caption']) && $section['image_caption'] !== '' && ($section['type'] !== 'image_text' || empty($section['image_url']))) {
