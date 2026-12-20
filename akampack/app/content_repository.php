@@ -294,7 +294,9 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
             'author_id' => $authorId,
         ]);
         $databaseId = (int) $pdo->lastInsertId();
-        cms_content_category_sync($pdo, $databaseId, $metadata['category_ids']);
+        if ($metadata['content_type'] === 'article') {
+            cms_content_category_sync($pdo, $databaseId, $metadata['category_ids']);
+        }
         $commitAttempted = true;
         $pdo->commit();
     } catch (Throwable $exception) {
@@ -585,7 +587,9 @@ function cms_content_repository_update(
         if ($statement->rowCount() !== 1) {
             throw new RuntimeException('Draft metadata changed during the save; reload before retrying.');
         }
-        cms_content_category_sync($pdo, (int) $existing['id'], $metadata['category_ids']);
+        if ($metadata['content_type'] === 'article') {
+            cms_content_category_sync($pdo, (int) $existing['id'], $metadata['category_ids']);
+        }
         if (function_exists('cms_multilingual_queue_source_change')) {
             cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
             if ($existing['status'] !== $targetStatus) {
