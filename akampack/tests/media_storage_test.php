@@ -187,7 +187,10 @@ $assert(str_contains($repository, 'function cms_media_repository_import_director
 $assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp']") && str_contains($repository, "['image/jpeg', 'image/png', 'image/webp']"), 'directory import accepts only JPEG PNG and WebP images');
 $assert(str_contains($repository, "hash_file('sha256', \$source)") && str_contains($repository, "'stored_name' => \$hash"), 'directory import remains idempotent while legacy imports are migrated to public names when listed');
 $assert(str_contains($repository, "cms_authorization_lock_permission(\$pdo, \$actorId, 'media.manage')") && str_contains($repository, '$pdo->beginTransaction()'), 'directory import rechecks media permission inside a database transaction');
-$assert(str_contains($repository, '@copy($source, $staging)') && !str_contains($repository, 'unlink($source)') && !str_contains($repository, 'rename($source'), 'directory import copies source files and never removes or moves them');
+$importStart = strpos($repository, 'function cms_media_repository_import_directory');
+$importEnd = strpos($repository, '/** Move legacy private hash-named media', $importStart === false ? 0 : $importStart);
+$importSource = $importStart !== false && $importEnd !== false ? substr($repository, $importStart, $importEnd - $importStart) : '';
+$assert(str_contains($importSource, '@copy($source, $staging)') && !str_contains($importSource, 'unlink($source)') && !str_contains($importSource, 'rename($source'), 'directory import copies source files and never removes or moves them');
 $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_directory(\$pdo"), 'authenticated media page exposes the private folder scanner');
 $assert(str_contains($page, 'media/import') && str_contains($page, 'اسکن پوشه تصاویر'), 'media page explains the private import folder and provides a scan action');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
