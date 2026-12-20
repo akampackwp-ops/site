@@ -127,6 +127,9 @@
           "caption_hash",
           "status",
           "queue_path",
+          "published_url",
+          "provider_post_id",
+          "channel_status",
           "scheduled_at",
           "updated_at"
         ],
