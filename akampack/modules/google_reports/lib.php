@@ -753,7 +753,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1
         ||$id.'.json'!==$filename
         ||(array_key_exists('created_at',$delivery)&&(!is_string($delivery['created_at'])||!google_reports_delivery_datetime_is_valid($delivery['created_at'])))
-        ||!is_array($analysis)
+        ||!google_reports_delivery_object_is_valid($analysis)
         ||!is_string($analysis['overview']??null)
         ||trim($analysis['overview'])===''
         ||strlen($analysis['overview'])>12000
@@ -770,7 +770,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||count($delivery['actions'])>100
         ||(array_key_exists('evidence',$delivery)&&(!is_array($delivery['evidence'])||!array_is_list($delivery['evidence'])||count($delivery['evidence'])>500)))return false;
     foreach($analysis['findings'] as $finding) {
-        if(!is_array($finding)
+        if(!google_reports_delivery_object_is_valid($finding)
             ||!is_string($finding['title']??null)
             ||trim($finding['title'])===''
             ||!is_string($finding['interpretation']??null)
@@ -782,7 +782,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||(array_key_exists('evidence',$finding)&&(!is_array($finding['evidence'])||!array_is_list($finding['evidence'])||count(array_filter($finding['evidence'],'is_string'))!==count($finding['evidence']))))return false;
     }
     foreach(array_merge($analysis['actions'],$delivery['actions']) as $action) {
-        if(!is_array($action)
+        if(!google_reports_delivery_object_is_valid($action)
             ||!is_string($action['title']??null)
             ||trim($action['title'])===''
             ||!in_array($action['priority']??'', ['high','medium','low'],true)
