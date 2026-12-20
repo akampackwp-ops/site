@@ -114,10 +114,13 @@ function content_studio_topic_index_read():array {
 }
 function content_studio_topic_index_validate(array $index):array {
     if(($index['schema']??null)!==1||!is_array($index['items']??null)||!array_is_list($index['items'])||count($index['items'])>100000)throw new RuntimeException('ساختار فهرست موضوعات معتبر نیست.');
+    $seenFiles=[];
     foreach($index['items'] as$item){
         if(!is_array($item)||array_is_list($item))throw new RuntimeException('رکورد فهرست موضوعات معتبر نیست.');
         foreach(['title','slug','focus_keyword','content_hash','order_id','article_file','indexed_at']as$key)if(!is_string($item[$key]??null))throw new RuntimeException('فیلد رکورد فهرست موضوعات معتبر نیست.');
         if($item['title']===''||strlen($item['title'])>2048||strlen($item['slug'])>2048||strlen($item['focus_keyword'])>2048||strlen($item['content_hash'])>64||($item['content_hash']!==''&&preg_match('/\\A[a-f0-9]{64}\\z/D',$item['content_hash'])!==1)||strlen($item['order_id'])>191||strlen($item['article_file'])>255||$item['article_file']===''||strlen($item['indexed_at'])>64)throw new RuntimeException('مقادیر رکورد فهرست موضوعات معتبر نیست.');
+        if(isset($seenFiles[$item['article_file']]))throw new RuntimeException('شناسه فایل مقاله در فهرست موضوعات تکراری است.');
+        $seenFiles[$item['article_file']]=true;
         if(!is_array($item['tokens']??null)||!array_is_list($item['tokens'])||count($item['tokens'])>40)throw new RuntimeException('کلیدواژه‌های فهرست موضوعات معتبر نیست.');
         foreach($item['tokens']as$token)if(!is_string($token)||$token===''||strlen($token)>256)throw new RuntimeException('کلیدواژه فهرست موضوعات معتبر نیست.');
     }
@@ -218,7 +221,7 @@ function content_studio_topic_index_upsert(array $incoming):array {
 }
 
 function content_studio_topic_index_remove(string $articleFile):array {
-    if($articleFile===''||strlen($articleFile)>255||str_contains($articleFile,'/')||str_contains($articleFile,'\\\\')||str_contains($articleFile,"\0"))throw new InvalidArgumentException('شناسه مقاله برای حذف از فهرست موضوعات معتبر نیست.');
+    if($articleFile===''||strlen($articleFile)>255||str_contains($articleFile,'/')||str_contains($articleFile,chr(92))||str_contains($articleFile,chr(0)))throw new InvalidArgumentException('شناسه مقاله برای حذف از فهرست موضوعات معتبر نیست.');
     $lock=content_studio_topic_index_lock();
     try{
         $index=content_studio_topic_index_read_unlocked();$items=[];
