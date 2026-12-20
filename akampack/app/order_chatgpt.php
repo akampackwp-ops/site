@@ -145,25 +145,40 @@ function cms_order_chatgpt_local_path(string $kind, string $module, string $id):
 function cms_order_chatgpt_json_write(string $path, array $data): void
 {
     $directory = dirname($path);
-    if (is_link($directory) || is_link($path)) {
+    if (is_link($directory) || !is_dir($directory) || is_link($path)) {
         throw new RuntimeException('مسیر فایل سفارش معتبر نیست.');
     }
-    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
-        throw new RuntimeException('ساخت پوشه فایل سفارش ممکن نشد.');
+    $directoryStat = @lstat($directory);
+    if (!is_array($directoryStat) || (($directoryStat['mode'] & 0170000) !== 0040000)) {
+        throw new RuntimeException('پوشه فایل سفارش باید پوشه عادی باشد.');
     }
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($directory, 0700);
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) ?: 0) & 0777) !== 0700)) {
+        throw new RuntimeException('مجوز پوشه فایل سفارش تأیید نشد.');
+    }
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('حجم فایل سفارش از حد مجاز بیشتر است.');
     }
+    clearstatcache(true, $path);
+    $targetBefore = @lstat($path);
+    if ($targetBefore !== false && (($targetBefore['mode'] & 0170000) !== 0100000)) {
+        throw new RuntimeException('فایل مقصد سفارش باید فایل عادی باشد.');
+    }
     $temporary = $path . '.tmp.' . bin2hex(random_bytes(12));
     $handle = @fopen($temporary, 'x+b');
-    if (!is_resource($handle)) {
-        throw new RuntimeException('فایل موقت سفارش ساخته نشد.');
-    }
+    if (!is_resource($handle)) throw new RuntimeException('فایل موقت سفارش ساخته نشد.');
+    $temporaryIdentity = null;
     try {
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
-            throw new RuntimeException('مجوز فایل موقت سفارش تنظیم نشد.');
+        $opened = @fstat($handle);
+        $entry = @lstat($temporary);
+        if (!is_array($opened) || !is_array($entry)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (int) $opened['dev'] !== (int) $entry['dev'] || (int) $opened['ino'] !== (int) $entry['ino']) {
+            throw new RuntimeException('هویت فایل موقت سفارش معتبر نیست.');
+        }
+        $temporaryIdentity = ['dev' => (int) $opened['dev'], 'ino' => (int) $opened['ino']];
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($temporary, 0600) || ((@fileperms($temporary) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('مجوز فایل موقت سفارش تأیید نشد.');
         }
         $length = strlen($json);
         $offset = 0;
@@ -172,20 +187,49 @@ function cms_order_chatgpt_json_write(string $path, array $data): void
             if (!is_int($written) || $written < 1) throw new RuntimeException('نوشتن فایل سفارش کامل نشد.');
             $offset += $written;
         }
-        if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
-            throw new RuntimeException('همگام‌سازی فایل سفارش ناموفق بود.');
-        }
+        if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) throw new RuntimeException('همگام‌سازی فایل سفارش ناموفق بود.');
+        $afterWrite = @fstat($handle);
+        $entryAfterWrite = @lstat($temporary);
+        if (!is_array($afterWrite) || !is_array($entryAfterWrite)
+            || (int) $afterWrite['dev'] !== $temporaryIdentity['dev'] || (int) $afterWrite['ino'] !== $temporaryIdentity['ino']
+            || (int) $entryAfterWrite['dev'] !== $temporaryIdentity['dev'] || (int) $entryAfterWrite['ino'] !== $temporaryIdentity['ino']
+            || (int) $afterWrite['size'] !== $length || (int) $entryAfterWrite['size'] !== $length
+            || is_link($temporary)) throw new RuntimeException('فایل موقت سفارش هنگام نوشتن تغییر کرده است.');
     } catch (Throwable $exception) {
         fclose($handle);
-        @unlink($temporary);
+        clearstatcache(true, $temporary);
+        $entry = @lstat($temporary);
+        if ($temporaryIdentity !== null && is_array($entry)
+            && (int) $entry['dev'] === $temporaryIdentity['dev'] && (int) $entry['ino'] === $temporaryIdentity['ino']) @unlink($temporary);
         throw $exception;
     }
     fclose($handle);
+    clearstatcache(true, $path);
+    $targetNow = @lstat($path);
+    if (($targetBefore === false && $targetNow !== false)
+        || (is_array($targetBefore) && (!is_array($targetNow)
+            || (int) $targetBefore['dev'] !== (int) $targetNow['dev'] || (int) $targetBefore['ino'] !== (int) $targetNow['ino']))) {
+        clearstatcache(true, $temporary);
+        $entry = @lstat($temporary);
+        if (is_array($entry) && $temporaryIdentity !== null && (int) $entry['dev'] === $temporaryIdentity['dev'] && (int) $entry['ino'] === $temporaryIdentity['ino']) @unlink($temporary);
+        throw new RuntimeException('فایل مقصد سفارش هم‌زمان تغییر کرده است.');
+    }
     if (!@rename($temporary, $path)) {
-        @unlink($temporary);
+        clearstatcache(true, $temporary);
+        $entry = @lstat($temporary);
+        if (is_array($entry) && $temporaryIdentity !== null && (int) $entry['dev'] === $temporaryIdentity['dev'] && (int) $entry['ino'] === $temporaryIdentity['ino']) @unlink($temporary);
         throw new RuntimeException('ثبت نهایی فایل سفارش ناموفق بود.');
     }
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    clearstatcache(true, $path);
+    $final = @lstat($path);
+    if (!is_array($final) || (($final['mode'] & 0170000) !== 0100000)
+        || (int) $final['dev'] !== $temporaryIdentity['dev'] || (int) $final['ino'] !== $temporaryIdentity['ino']
+        || (int) $final['size'] !== strlen($json) || is_link($path)) {
+        throw new RuntimeException('ثبت نهایی فایل سفارش قابل تأیید نیست.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
+        throw new RuntimeException('مجوز فایل نهایی سفارش تأیید نشد.');
+    }
 }
 
 function cms_order_chatgpt_json_read(string $path): array
