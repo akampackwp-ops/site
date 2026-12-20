@@ -332,8 +332,8 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-6')) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-layout-3')) ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-7')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-layout-4')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'media'; $adminTitle = 'رسانه'; require __DIR__ . '/layout-start.php'; ?>
