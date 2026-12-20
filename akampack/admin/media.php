@@ -193,12 +193,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 || !cms_media_repository_delete($pdo, (int) $actor['id'], $id)) {
                 throw new InvalidArgumentException('رسانه پیدا نشد یا حذف نشد.');
             }
-            cms_security_audit_log(
-                'media_deleted',
-                (string) $actor['username'],
-                filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
-                'media:' . $id
-            );
+            try {
+                cms_security_audit_log(
+                    'media_deleted',
+                    (string) $actor['username'],
+                    filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                    'media:' . $id
+                );
+            } catch (Throwable $auditException) {
+                error_log('Media deletion audit log failed: ' . get_class($auditException) . ': ' . $auditException->getMessage());
+            }
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?deleted=1', true, 303);
             exit;
         }
