@@ -161,3 +161,4 @@ assert.ok(publicIndex.includes("media-src 'self' https:;"), 'public CSP must per
 const previewSource = readFileSync('akampack/admin/content-preview.php', 'utf8');
 const authSource = readFileSync('akampack/app/auth.php', 'utf8');
 assert.ok(previewSource.includes("media-src 'self' https:;") && authSource.includes("media-src 'self' https:;"), 'admin and content preview CSP policies must allow validated video sources');
+assert.ok(previewSource.includes("header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')") && previewSource.includes("header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet')") && previewSource.includes("cms_require_permission('content.manage')") && previewSource.includes("header('Vary: Cookie')"), 'private content previews must be permission-gated, uncacheable, vary by session and excluded from crawler indexing');
