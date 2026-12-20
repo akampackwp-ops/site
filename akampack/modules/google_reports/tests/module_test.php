@@ -29,6 +29,14 @@ try {
     $assert(is_dir(cms_order_chatgpt_private_root().'/orders')&&is_dir(cms_order_chatgpt_private_root().'/deliveries')&&is_dir(cms_order_chatgpt_private_root().'/artifacts'),'central orders, deliveries and artifacts use private local storage');
     $librarySource=file_get_contents(dirname(__DIR__).'/lib.php');
     $assert(is_string($librarySource)&&preg_match('/function google_reports_sync_deliveries\\(\\): array \\{\\s*\\$lock=google_reports_open_private_lock\\(/',$librarySource)===1,'delivery synchronization uses the shared hardened private-lock helper');
+    $inventoryFile=$firstRoot.'/requests/inventory-test.json';
+    google_reports_json_write($inventoryFile,['schema'=>1,'request_id'=>'inventory-test']);
+    $assert(in_array($inventoryFile,google_reports_json_files($firstRoot.'/requests'),true),'private JSON inventory returns regular JSON files');
+    if(function_exists('symlink')&&@symlink($inventoryFile,$firstRoot.'/requests/inventory-link.json')){
+        $throws(static fn()=>google_reports_json_files($firstRoot.'/requests'),'private JSON inventory rejects symbolic links instead of silently skipping them');
+        @unlink($firstRoot.'/requests/inventory-link.json');
+    }
+    @unlink($inventoryFile);
     $lockHandle=google_reports_open_private_lock($firstRoot.'/queue/private.lock');
     $assert(is_resource($lockHandle)&&flock($lockHandle,LOCK_EX|LOCK_NB),'private lock helper creates and exclusively locks a regular private file');
     flock($lockHandle,LOCK_UN);fclose($lockHandle);
