@@ -177,6 +177,7 @@ try {
     $httpStart=strpos($githubSource,'function cms_github_http_request(');
     $httpEnd=strpos($githubSource,'function cms_github_connection_test_token(',max(0,(int)$httpStart));
     $httpSource=is_int($httpStart)&&is_int($httpEnd)?substr($githubSource,$httpStart,$httpEnd-$httpStart):'';
+    $assert(str_contains($httpSource,"\$method === 'GET' && \$payload !== []")&&str_contains($httpSource,"\$method === 'PUT' && (\$payload === [] || array_is_list(\$payload))"),'GitHub HTTP requests enforce bodyless GET and non-empty JSON-object PUT contracts');
     $assert(str_contains($httpSource,'strlen($token) < 20')&&str_contains($httpSource,'strlen($token) > 4096')&&str_contains($httpSource,'preg_match(\'/[\\\\x00-\\\\x20\\\\x7f]/\', $token)'),'GitHub HTTP requests reject short, oversized and control-character tokens before building Authorization headers');
     $assert(str_contains($githubSource,'CURLOPT_HEADERFUNCTION')&&str_contains($githubSource,'$responseHeaders[$name] = $value')&&str_contains($githubSource,'cms_github_retry_after_timestamp($responseHeaders)'),'GitHub API HTTP handling captures retry headers for rate-limit and authorization failures');
     $assert(str_contains($githubSource,'$maxBytes < 1 || $maxBytes > 20971520')&&str_contains($githubSource,'if (!curl_setopt_array($handle, $options))')&&str_contains($githubSource,'curl_close($handle);'),'GitHub HTTP requests enforce a bounded response size and fail cleanly if cURL options cannot be applied');
