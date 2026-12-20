@@ -197,6 +197,11 @@ try {
 </tbody>
 </table>
 </div>
+<?php if ($audit['link_opportunities'] !== []): ?>
+<h3>پیشنهادهای لینک‌سازی داخلی</h3>
+<p class="seo-hint">این موارد بر اساس هم‌پوشانی موضوعی عنوان، خلاصه، کلیدواژه و تیترها پیشنهاد شده‌اند؛ پیش از اعمال، ارتباط معنایی و محل مناسب لینک را بازبینی کنید.</p>
+<ul><?php foreach (array_slice($audit['link_opportunities'], 0, 100) as $suggestion): ?><li><strong><?= cms_escape((string)$suggestion['source_title']) ?></strong> ← <a href="<?= cms_escape((string)$suggestion['target_url']) ?>" target="_blank" rel="noopener noreferrer"><?= cms_escape((string)$suggestion['target_title']) ?></a> · ارتباط <?= cms_escape(implode('، ', $suggestion['shared_terms'])) ?></li><?php endforeach; ?></ul>
+<?php endif; ?>
 <?php if ($audit['broken_internal_links'] !== []): ?>
 <h3>پیوندهای داخلی نیازمند اصلاح</h3>
 <ul><?php foreach (array_slice($audit['broken_internal_links'], 0, 100) as $link): ?><li><?= cms_escape((string)$link['source']) ?>: <a href="<?= cms_escape((string)$link['url']) ?>" dir="ltr"><?= cms_escape((string)$link['url']) ?></a></li><?php endforeach; ?></ul>
