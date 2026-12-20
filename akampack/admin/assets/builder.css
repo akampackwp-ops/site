@@ -372,3 +372,29 @@ body.page-editor .builder-library-dialog,body.page-editor .builder-media-dialog,
  body.page-editor .builder-section-tools{inset-block-start:6px;inset-inline-start:6px}
  body.page-editor .builder-section-tools .builder-tool-button{width:30px;min-width:30px;height:30px}
 }
+
+
+/* Respect the hidden state for the visual canvas and full-page HTML editor. */
+.builder [hidden],
+.builder-canvas[hidden],
+.builder-outline[hidden],
+.builder-structure[hidden],
+.builder-toolbar[hidden],
+.builder-html-label[hidden],
+.builder-html-source[hidden]{
+  display:none !important;
+}
+body.page-editor .builder-html-label:not([hidden]){
+  display:block;
+  width:100%;
+  margin:0 0 16px;
+}
+body.page-editor .builder-html-source{
+  width:100%;
+  min-height:65vh;
+  resize:vertical;
+  direction:ltr;
+  text-align:left;
+  white-space:pre;
+  tab-size:2;
+}
