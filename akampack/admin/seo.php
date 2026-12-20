@@ -44,6 +44,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         error_log('SEO settings update failed: ' . get_class($exception));
         $error = 'ذخیره تنظیمات سئو انجام نشد.';
     }
+    } elseif ($action === 'save_review_settings') {
+        try {
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+                throw new RuntimeException('SEO review settings permission was revoked.');
+            }
+            $pdo->commit();
+            cms_seo_review_settings_save($_POST);
+            cms_security_audit_log('seo_review_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $notice = 'تنظیمات بازنگری خودکار سئو ذخیره شد.';
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('SEO review settings update failed: ' . get_class($exception));
+            $error = 'ذخیره تنظیمات بازنگری سئو انجام نشد.';
+        }
     } elseif ($action === 'start_review') {
         try {
             $pdo->beginTransaction();
@@ -212,6 +227,20 @@ try {
 <div><strong><?= number_format((int) $reviewDashboard['published_count']) ?></strong><span>انتشارهای یکتای شمارش‌شده</span></div>
 <div><strong><?= number_format((int) $reviewDashboard['until_next_batch']) ?></strong><span>انتشار تا بازنگری بعدی</span></div>
 </div>
+<form method="post" class="seo-settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_review_settings">
+<input type="hidden" name="auto_batch_enabled" value="0">
+<label class="check wide"><input type="checkbox" name="auto_batch_enabled" value="1" <?= !empty($reviewDashboard['settings']['auto_batch_enabled']) ? 'checked' : '' ?>> فعال‌بودن بازنگری خودکار پس از هر ۱۰ انتشار</label>
+<label>تعداد محتوای بررسی عمیق در هر دوره
+<select name="batch_size">
+<option value="10" <?= (int) ($reviewDashboard['settings']['batch_size'] ?? 10) === 10 ? 'selected' : '' ?>>۱۰ محتوای اخیر</option>
+<option value="20" <?= (int) ($reviewDashboard['settings']['batch_size'] ?? 10) === 20 ? 'selected' : '' ?>>۲۰ محتوای اخیر</option>
+</select>
+</label>
+<button type="submit">ذخیره تنظیمات بازنگری</button>
+</form>
+<p class="seo-hint">شمارش انتشارها همیشه بر اساس انتشار موفق و یکتای مقاله یا برگه انجام می‌شود؛ ویرایش یا انتشار مجدد همان محتوا شمارنده را افزایش نمی‌دهد.</p>
 <form method="post" class="seo-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="start_review">
