@@ -14,8 +14,12 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
 try {
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
-    $assert(is_string($libSource)&&preg_match('/function google_reports_config_save\(array \\$input\\): array \\{[\\s\\S]*?google_reports_open_private_lock\\(google_reports_root\\(\\)\\.\\x27\\/config\\.lock\\x27\\)/',$libSource)===1,'Google Reports settings saves use the shared private config lock');
-    $assert(is_string($googleSource)&&preg_match('/function google_reports_store_tokens\\(array \\$tokens\\): void \\{[\\s\\S]*?google_reports_open_private_lock\\(google_reports_root\\(\\)\\.\\x27\\/config\\.lock\\x27\\)/',$googleSource)===1,'OAuth token writes use the same private config lock as settings saves');
+    $configSaveStart=is_string($libSource)?strpos($libSource,'function google_reports_config_save(array $input): array {'):false;
+    $configSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_jalali_date_from_gregorian',max(0,(int)$configSaveStart)):false;
+    $assert(is_int($configSaveStart)&&is_int($configSaveEnd)&&str_contains(substr($libSource,$configSaveStart,$configSaveEnd-$configSaveStart),'google_reports_open_private_lock(google_reports_root().\'/config.lock\')'),'Google Reports settings saves use the shared private config lock');
+    $tokenSaveStart=is_string($googleSource)?strpos($googleSource,'function google_reports_store_tokens(array $tokens): void {'):false;
+    $tokenSaveEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_access_token',max(0,(int)$tokenSaveStart)):false;
+    $assert(is_int($tokenSaveStart)&&is_int($tokenSaveEnd)&&str_contains(substr($googleSource,$tokenSaveStart,$tokenSaveEnd-$tokenSaveStart),'google_reports_open_private_lock(google_reports_root().\'/config.lock\')'),'OAuth token writes use the same private config lock as settings saves');
     $_SESSION=[];
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
