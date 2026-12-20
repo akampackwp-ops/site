@@ -258,65 +258,82 @@ function google_reports_gsc_permission_allows_read(mixed $permission): bool {
 function google_reports_configure_sources(): void {
     $access=google_reports_access_token();
     $path=google_reports_config_path();
-    $config=google_reports_json_read($path,['schema'=>1]);
+    $initial=google_reports_json_read($path,['schema'=>1]);
+    $lookupSiteUrl=trim((string)($initial['site_url']??''));
+    $lookupPropertyType=(string)($initial['gsc_property_type']??'url-prefix');
 
-    // Discover Analytics independently so a Search Console permission or network
-    // problem cannot discard a valid GA4 property list.
+    // Keep discovery results separate from the config snapshot. Selection is
+    // reconciled against the latest config only after the network requests finish.
+    $ga4Properties=null;
+    $ga4Error=null;
     try {
-        $properties=google_reports_discover_ga4_properties($access);
-        $oldSelected=(string)($config['selected_ga4_property']??'');
-        $validSelected=false;
-        foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$validSelected=true;break;}}
-        $config['ga4_properties']=$properties;
-        if(!$properties) {
-            unset($config['selected_ga4_property']);
-            throw new RuntimeException('این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.');
-        }
-        if(!$validSelected){if(count($properties)===1)$config['selected_ga4_property']=(string)$properties[0]['id'];else unset($config['selected_ga4_property']);}
-        $config['ga4_discovery_status']='ok';
-        $config['ga4_properties_checked_at']=gmdate(DATE_ATOM);$config['properties_checked_at']=$config['ga4_properties_checked_at'];
-        unset($config['ga4_properties_error'],$config['property_discovery_error']);
+        $ga4Properties=google_reports_discover_ga4_properties($access);
     } catch(Throwable $error) {
-        $config['ga4_discovery_status']='error';
-        $config['ga4_properties_error']=$error->getMessage();
+        $ga4Error=$error->getMessage();
     }
 
-    // Search Console discovery has its own status and never controls GA4 readiness.
+    $gscSelected=null;
+    $gscError=null;
     try {
         $sitesResponse=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
-        $enteredUrl=trim((string)($config['site_url']??''));
-        $propertyType=(string)($config['gsc_property_type']??'url-prefix');
-        if($enteredUrl==='')throw new RuntimeException('ابتدا آدرس سایت را در تنظیمات اتصال وارد و ذخیره کنید.');
-        if($propertyType==='domain') {
-            $host=strtolower(trim(preg_replace('~^https?://~i','',$enteredUrl)??$enteredUrl,'/'));
+        if($lookupSiteUrl==='')throw new RuntimeException('ابتدا آدرس سایت را در تنظیمات اتصال وارد و ذخیره کنید.');
+        if($lookupPropertyType==='domain') {
+            $host=strtolower(trim(preg_replace('~^https?://~i','',$lookupSiteUrl)??$lookupSiteUrl,'/'));
             $target='sc-domain:'.preg_replace('/^www\\./i','',$host);
         } else {
-            $parts=parse_url($enteredUrl);
-            $host=strtolower((string)($parts['host']??''));
-            $target=$enteredUrl;
+            $target=$lookupSiteUrl;
         }
-        $siteUrl='';
         foreach(($sitesResponse['siteEntry']??[]) as $entry) {
             if(!is_array($entry)||!google_reports_gsc_permission_allows_read($entry['permissionLevel']??null))continue;
-            $candidate=(string)($entry['siteUrl']??'');
-            if($candidate===$target){$siteUrl=$candidate;break;}
+            $candidate=$entry['siteUrl']??null;
+            if(is_string($candidate)&&$candidate===$target){$gscSelected=$candidate;break;}
         }
-        if($siteUrl==='') {
-            unset($config['selected_gsc_site']);
-            throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی گزارش‌گیری ندارد. سطح دسترسی باید مالک یا کاربر کامل باشد و آدرس دقیقاً مطابق Property کنسول وارد شود.');
-        }
-        $config['selected_gsc_site']=$siteUrl;
-        $config['gsc_discovery_status']='ok';
-        $config['gsc_sites_checked_at']=gmdate(DATE_ATOM);
-        unset($config['gsc_sites_error']);
+        if($gscSelected===null)throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی گزارش‌گیری ندارد. سطح دسترسی باید مالک یا کاربر کامل باشد و آدرس دقیقاً مطابق Property کنسول وارد شود.');
     } catch(Throwable $error) {
-        $config['gsc_discovery_status']='error';
-        $config['gsc_sites_error']=$error->getMessage();
+        $gscError=$error->getMessage();
     }
 
-    google_reports_config_update(static function(array $latest)use($config):array{
-        foreach(['ga4_properties','selected_ga4_property','ga4_discovery_status','ga4_properties_checked_at','properties_checked_at','ga4_properties_error','property_discovery_error','selected_gsc_site','gsc_discovery_status','gsc_sites_checked_at','gsc_sites_error'] as $key){
-            if(array_key_exists($key,$config))$latest[$key]=$config[$key];else unset($latest[$key]);
+    google_reports_config_update(static function(array $latest)use($ga4Properties,$ga4Error,$gscSelected,$gscError,$lookupSiteUrl,$lookupPropertyType):array{
+        if(is_array($ga4Properties)){
+            $latest['ga4_properties']=$ga4Properties;
+            $latest['ga4_discovery_status']=$ga4Properties?'ok':'error';
+            $latest['ga4_properties_checked_at']=gmdate(DATE_ATOM);
+            $latest['properties_checked_at']=$latest['ga4_properties_checked_at'];
+            if(!$ga4Properties){
+                unset($latest['selected_ga4_property']);
+                $latest['ga4_properties_error']='این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.';
+            }else{
+                $selected=(string)($latest['selected_ga4_property']??'');
+                $selectionStillValid=false;
+                foreach($ga4Properties as $item){
+                    if(is_array($item)&&(string)($item['id']??'')===$selected){$selectionStillValid=true;break;}
+                }
+                if(!$selectionStillValid){
+                    if(count($ga4Properties)===1)$latest['selected_ga4_property']=(string)$ga4Properties[0]['id'];
+                    else unset($latest['selected_ga4_property']);
+                }
+                unset($latest['ga4_properties_error'],$latest['property_discovery_error']);
+            }
+        }elseif(is_string($ga4Error)){
+            $latest['ga4_discovery_status']='error';
+            $latest['ga4_properties_error']=$ga4Error;
+        }
+
+        // Do not apply a Search Console result for credentials/site settings
+        // that changed while the external discovery request was in flight.
+        $sameGscConfiguration=trim((string)($latest['site_url']??''))===$lookupSiteUrl
+            &&(string)($latest['gsc_property_type']??'url-prefix')===$lookupPropertyType;
+        if($sameGscConfiguration){
+            if(is_string($gscSelected)){
+                $latest['selected_gsc_site']=$gscSelected;
+                $latest['gsc_discovery_status']='ok';
+                $latest['gsc_sites_checked_at']=gmdate(DATE_ATOM);
+                unset($latest['gsc_sites_error']);
+            }elseif(is_string($gscError)){
+                $latest['gsc_discovery_status']='error';
+                $latest['gsc_sites_error']=$gscError;
+                if($lookupSiteUrl==='')unset($latest['selected_gsc_site']);
+            }
         }
         return $latest;
     });
