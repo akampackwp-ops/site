@@ -742,7 +742,11 @@ function cms_github_connection_test(): array
     $account = cms_github_connection_test_token($token, true);
     $settings = cms_github_repository_settings();
     cms_github_repository_settings_save($settings['repository'], $settings['branch'], true);
-    cms_github_config_update(static function (array $config) use ($account): array {
+    cms_github_config_update(static function (array $config) use ($account, $token): array {
+        $currentToken = cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
+        if (!hash_equals($token, $currentToken)) {
+            throw new RuntimeException('توکن GitHub هنگام بررسی اتصال تغییر کرده است؛ بررسی را دوباره اجرا کنید.');
+        }
         $config['account'] = $account['login'];
         $config['last_checked_at'] = gmdate(DATE_ATOM);
         return $config;
@@ -826,12 +830,18 @@ function cms_github_repository_settings_save(string $repository, string $branch,
             throw new RuntimeException('شاخه انتخاب‌شده در مخزن GitHub پیدا نشد.');
         }
     }
-    cms_github_config_update(static function (array $config) use ($repository, $branch, $verify): array {
+    cms_github_config_update(static function (array $config) use ($repository, $branch, $verify, $token): array {
+        $currentToken = cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
+        if (!hash_equals($token, $currentToken)) {
+            throw new RuntimeException('توکن GitHub هنگام بررسی مخزن تغییر کرده است؛ بررسی را دوباره اجرا کنید.');
+        }
         $config['repository'] = $repository;
         $config['branch'] = $branch;
         $config['repository_updated_at'] = gmdate(DATE_ATOM);
         if ($verify) {
             $config['repository_verified_at'] = gmdate(DATE_ATOM);
+        } else {
+            unset($config['repository_verified_at']);
         }
         return $config;
     });
