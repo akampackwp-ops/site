@@ -69,7 +69,7 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
                 $result['images'][] = ['url' => $url['url'], 'alt' => ''];
             }
         }
-        if (preg_match('/<(?:a|img|h[1-6]|p)\b/i', $raw)) {
+        if (class_exists(DOMDocument::class) && preg_match('/<(?:a|img|h[1-6]|p)\b/i', $raw)) {
             $previous = libxml_use_internal_errors(true);
             $dom = new DOMDocument('1.0', 'UTF-8');
             $html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' . $raw . '</body></html>';
