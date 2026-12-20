@@ -202,24 +202,25 @@ function content_studio_topic_index_publish(array $index):void {
     $lock=content_studio_topic_index_lock();
     try{$latest=content_studio_topic_index_read_unlocked();content_studio_topic_index_publish_unlocked($latest);}finally{content_studio_topic_index_unlock($lock);}
 }
-function content_studio_topic_index_upsert(array $incoming):array {
+function content_studio_topic_index_upsert_unlocked(array $incoming):array {
     if(!array_is_list($incoming)||count($incoming)>100)throw new InvalidArgumentException('فهرست تغییرات موضوعات معتبر نیست.');
+    $index=content_studio_topic_index_read_unlocked();$byFile=[];$incomingFiles=[];
+    foreach($index['items']as$item)$byFile[$item['article_file']]=$item;
+    foreach($incoming as$item){
+        if(!is_array($item)||array_is_list($item)||!is_string($item['article_file']??null)||$item['article_file']==='')throw new InvalidArgumentException('شناسه مقاله در تغییرات فهرست موضوعات معتبر نیست.');
+        $file=$item['article_file'];
+        if(isset($incomingFiles[$file]))throw new InvalidArgumentException('شناسه مقاله در یک بسته تغییرات تکرار شده است.');
+        $incomingFiles[$file]=true;$byFile[$file]=$item;
+    }
+    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
+    $index=content_studio_topic_index_validate($index);
+    content_studio_json_write(content_studio_topic_index_path(),$index);
+    content_studio_topic_index_publish_unlocked($index);
+    return $index;
+}
+function content_studio_topic_index_upsert(array $incoming):array {
     $lock=content_studio_topic_index_lock();
-    try{
-        $index=content_studio_topic_index_read_unlocked();$byFile=[];$incomingFiles=[];
-        foreach($index['items']as$item)$byFile[$item['article_file']]=$item;
-        foreach($incoming as$item){
-            if(!is_array($item)||array_is_list($item)||!is_string($item['article_file']??null)||$item['article_file']==='')throw new InvalidArgumentException('شناسه مقاله در تغییرات فهرست موضوعات معتبر نیست.');
-            $file=$item['article_file'];
-            if(isset($incomingFiles[$file]))throw new InvalidArgumentException('شناسه مقاله در یک بسته تغییرات تکرار شده است.');
-            $incomingFiles[$file]=true;$byFile[$file]=$item;
-        }
-        $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
-        $index=content_studio_topic_index_validate($index);
-        content_studio_json_write(content_studio_topic_index_path(),$index);
-        content_studio_topic_index_publish_unlocked($index);
-        return $index;
-    }finally{content_studio_topic_index_unlock($lock);}
+    try{return content_studio_topic_index_upsert_unlocked($incoming);}finally{content_studio_topic_index_unlock($lock);}
 }
 
 function content_studio_topic_index_remove(string $articleFile):array {
@@ -420,7 +421,7 @@ function content_studio_ensure_open_slots():array {
         return ['capacity'=>$capacity,'active'=>count($active),'created'=>$created,'locked'=>false];
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
-function content_studio_import_delivery(array $delivery,string $orderId):void {
+function content_studio_import_delivery_unlocked(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
     $localOrderPath=cms_order_chatgpt_local_path('orders','content_studio',$orderId);
     $localOrder=cms_order_chatgpt_json_read($localOrderPath);
@@ -428,7 +429,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
     if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
-    $index=content_studio_topic_index_read();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
+    $index=content_studio_topic_index_read_unlocked();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
     foreach($delivery['articles']as$i=>$a){
         if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??null)||strlen($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
@@ -459,7 +460,11 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
         $sig['article_file']=$name;$sig['indexed_at']=gmdate(DATE_ATOM);$incoming[]=$sig;$articles[]=$a;
     }
     foreach($articles as$a){$articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;$deleted=content_studio_deleted_article_path($articleFile);unset($a['_article_file']);if(!content_studio_article_is_deleted($articleFile)&&!file_exists($path))content_studio_json_write($path,$a);}
-    content_studio_topic_index_upsert($incoming);
+    content_studio_topic_index_upsert_unlocked($incoming);
+}
+function content_studio_import_delivery(array $delivery,string $orderId):void {
+    $lock=content_studio_topic_index_lock();
+    try{content_studio_import_delivery_unlocked($delivery,$orderId);}finally{content_studio_topic_index_unlock($lock);}
 }
 function content_studio_migrate_legacy_orders():array {
     cms_order_chatgpt_storage_bootstrap();
