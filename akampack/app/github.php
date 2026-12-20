@@ -481,7 +481,7 @@ function cms_github_retry_after_timestamp(array $headers, ?int $now = null): ?in
 function cms_github_api_backoff_failure(string $reason, int $status = 0, ?int $retryAt = null): void
 {
     try {
-        cms_github_api_backoff_update(static function (array $state) use ($reason, $status): array {
+        cms_github_api_backoff_update(static function (array $state) use ($reason, $status, $retryAt): array {
             $attempt = min(8, max(0, (int) ($state['failure_count'] ?? 0)) + 1);
             $delay = ($status === 401 || $status === 403)
                 ? 3600
