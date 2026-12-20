@@ -53,6 +53,22 @@ function chatbot_config(): array {
     if (!is_array($data) || array_is_list($data)) throw new RuntimeException('ساختار تنظیمات چت‌بات معتبر نیست.');
     return $data + ['enabled' => true, 'title' => 'پشتیبانی آنلاین', 'telegram_token' => '', 'telegram_chat_id' => '', 'cache_enabled' => true, 'version' => 1, 'history_version' => 1];
 }
+function chatbot_config_lock() {
+    $path=chatbot_root().DIRECTORY_SEPARATOR.'settings.lock';
+    if(is_link($path))throw new RuntimeException('قفل تنظیمات چت‌بات معتبر نیست.');
+    $before=@lstat($path);
+    if($before!==false&&(($before['mode']&0170000)!==0100000))throw new RuntimeException('مسیر قفل تنظیمات معتبر نیست.');
+    $handle=@fopen($path,'c+b');
+    if(!is_resource($handle))throw new RuntimeException('قفل تنظیمات چت‌بات در دسترس نیست.');
+    $opened=fstat($handle);clearstatcache(true,$path);$after=@lstat($path);
+    if(!is_array($opened)||!is_array($after)||(($opened['mode']&0170000)!==0100000)||(($after['mode']&0170000)!==0100000)||is_link($path)||($opened['dev']??null)!==($after['dev']??null)||($opened['ino']??null)!==($after['ino']??null)||($before!==false&&(($before['dev']??null)!==($opened['dev']??null)||($before['ino']??null)!==($opened['ino']??null)))){fclose($handle);throw new RuntimeException('هویت فایل قفل تنظیمات تغییر کرده است.');}
+    if(PHP_OS_FAMILY!=='Windows'){if(!@chmod($path,0600)){fclose($handle);throw new RuntimeException('مجوز قفل تنظیمات خصوصی نیست.');}clearstatcache(true,$path);$mode=@fileperms($path);if(!is_int($mode)||($mode&0777)!==0600){fclose($handle);throw new RuntimeException('بررسی مجوز قفل تنظیمات ناموفق بود.');}}
+    if(!flock($handle,LOCK_EX)){fclose($handle);throw new RuntimeException('گرفتن قفل تنظیمات ناموفق بود.');}
+    return $handle;
+}
+function chatbot_config_unlock($handle): void {
+    if(is_resource($handle)){flock($handle,LOCK_UN);fclose($handle);}
+}
 function chatbot_config_write(array $data): void {
     $path=chatbot_config_path();
     if(is_link($path))throw new RuntimeException('تنظیمات چت‌بات معتبر نیست.');
@@ -84,14 +100,17 @@ function chatbot_config_write(array $data): void {
     }
 }
 function chatbot_config_save(array $input): void {
-    $current = chatbot_config();
-    $title = trim((string)($input['title'] ?? 'پشتیبانی آنلاین'));
-    $token = trim((string)($input['telegram_token'] ?? ''));
-    if ($token === '') $token = (string)($current['telegram_token'] ?? '');
-    $chatId = trim((string)($input['telegram_chat_id'] ?? ''));
-    if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
-    $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1, 'history_version' => (int)($current['history_version'] ?? 1)];
-    chatbot_config_write($data);
+    $lock=chatbot_config_lock();
+    try{
+        $current = chatbot_config();
+        $title = trim((string)($input['title'] ?? 'پشتیبانی آنلاین'));
+        $token = trim((string)($input['telegram_token'] ?? ''));
+        if ($token === '') $token = (string)($current['telegram_token'] ?? '');
+        $chatId = trim((string)($input['telegram_chat_id'] ?? ''));
+        if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
+        $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1, 'history_version' => (int)($current['history_version'] ?? 1)];
+        chatbot_config_write($data);
+    }finally{chatbot_config_unlock($lock);}
 }
 function chatbot_csrf(): string {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
