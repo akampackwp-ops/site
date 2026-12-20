@@ -93,26 +93,6 @@
             },
             "uniqueItems": true
           },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 120,
-              "minLength": 1
-            },
-            "maxItems": 20,
-            "uniqueItems": true
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 120,
-              "minLength": 1
-            },
-            "maxItems": 30,
-            "uniqueItems": true
-          },
           "sections": {
             "type": "array",
             "maxItems": 50,
@@ -264,6 +244,15 @@
             },
             "additionalProperties": false,
             "minProperties": 1
+          },
+          "category_ids": {
+            "type": "array",
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         },
         "additionalProperties": false
