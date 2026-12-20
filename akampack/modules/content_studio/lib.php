@@ -484,7 +484,7 @@ function content_studio_translation_targets_validate(array $targets):array {
     if(!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('فهرست زبان‌های ترجمه معتبر نیست.');
     $validated=[];
     foreach($targets as$locale){
-        if(!is_string($locale)||preg_match('/\\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\\z/D',$locale)!==1||in_array($locale,$validated,true))throw new InvalidArgumentException('کد زبان ترجمه نامعتبر یا تکراری است.');
+        if(!is_string($locale)||preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)!==1||in_array($locale,$validated,true))throw new InvalidArgumentException('کد زبان ترجمه نامعتبر یا تکراری است.');
         $validated[]=$locale;
     }
     return$validated;
@@ -493,17 +493,8 @@ function content_studio_delivery_string_list_validate(mixed $value,int $maxItems
     if(!is_array($value)||!array_is_list($value)||count($value)>$maxItems)throw new InvalidArgumentException($label.' معتبر نیست.');
     $validated=[];
     foreach($value as$item){
-        if(!is_string($item)||trim($item)===''||content_studio_text_length($item)>$maxLength||in_array($item,$validated,true))throw new InvalidArgumentException($label.' دارای مقدار خالی، تکراری یا نامعتبر است.');
+        if(!is_string($item)||trim($item)===''||content_studio_text_length($item)>$maxLength||in_array(trim($item),$validated,true))throw new InvalidArgumentException($label.' دارای مقدار خالی، تکراری یا نامعتبر است.');
         $validated[]=trim($item);
-    }
-    return$validated;
-}
-function content_studio_translation_targets_validate(array $targets):array {
-    if(!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('فهرست زبان‌های ترجمه معتبر نیست.');
-    $validated=[];
-    foreach($targets as$locale){
-        if(!is_string($locale)||preg_match('/\\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\\z/D',$locale)!==1||in_array($locale,$validated,true))throw new InvalidArgumentException('کد زبان ترجمه نامعتبر یا تکراری است.');
-        $validated[]=$locale;
     }
     return$validated;
 }
@@ -511,13 +502,45 @@ function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(r
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null):array {
     if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=content_studio_translation_targets_validate($translationTargets);
-    if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
-    $translationTargets=content_studio_translation_targets_validate($translationTargets);
-    $id=$orderId??content_studio_order_id();if(!cms_order_chatgpt_id_valid($id))throw new InvalidArgumentException('شناسه سفارش معتبر نیست.');
-    $pdo=cms_auth_db();content_studio_publish_shared_indexes($pdo);
-    $socialPlatforms=content_studio_social_enabled_channels();if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
-    $order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'translation_targets'=>$translationTargets,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Write one platform-native caption for each requested social_platforms entry. Keep it consistent with the article, distinct from prior posts on that platform, and do not invent facts or claims.'],'social_duplicate_index_file'=>content_studio_registry_remote_path(),'brand_reference_file'=>'akampack/docs-brand/README.md','writing_rules_file'=>'akampack/order-chatgpt/content_studio/WRITING_RULES.md','production_workflow_file'=>'akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md','duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json','content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json','content_registry_file'=>content_studio_registry_remote_path(),'registry_policy'=>['instruction'=>'Read content_registry_file for article and per-platform social history. A missing or unreadable registry is not an empty history; stop and report the missing reference. If truncated is true, mark duplicate review incomplete.'],'duplicate_policy'=>['exact'=>'reject identical normalized title, slug or full-content hash','similarity'=>'review and reject topic-token Jaccard similarity >= 0.72','instruction'=>'Compare the proposed topic and search intent with duplicate_index_file and the article history in content_registry_file. Similar keywords alone do not prove duplication; the user need and answer must be meaningfully distinct.'],'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json','editorial_policy'=>['instruction'=>'Follow writing_rules_file and production_workflow_file as the single editorial rule sources. Return a factual seo_audit with passed checks, unresolved issues and human-review items; never invent an SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
-    cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'ابتدا brand_reference.entrypoint را بخوان و فقط اسناد factual مرتبط و مجاز را از روی همان راهنما بررسی کن. سپس فایل‌های shared با مسیرهای دقیق ثبت‌شده در سفارش را بخوان: content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file. فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر هر مرجع ناقص یا truncated است، محدودیت را در خروجی ثبت کن و بررسی تکرار/لینک را کامل اعلام نکن. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل و متناسب با همان شبکه تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.']);return$order;
+    $id=$orderId??content_studio_order_id();
+    if(!cms_order_chatgpt_id_valid($id))throw new InvalidArgumentException('شناسه سفارش معتبر نیست.');
+    $pdo=cms_auth_db();
+    content_studio_publish_shared_indexes($pdo);
+    $socialPlatforms=content_studio_social_enabled_channels();
+    if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
+    $order=[
+        'schema_version'=>1,
+        'module'=>'content_studio',
+        'order_id'=>$id,
+        'status'=>'open',
+        'created_at'=>gmdate(DATE_ATOM),
+        'quantity'=>$quantity,
+        'content_type'=>$contentType,
+        'translation_targets'=>$translationTargets,
+        'social_platforms'=>$socialPlatforms,
+        'social_policy'=>['instruction'=>'برای هر عضو social_platforms یک کپشن مستقل و متناسب با همان شبکه بنویس؛ متن با مقاله سازگار باشد و زاویه پست‌های قبلی همان شبکه را تکرار نکند.'],
+        'social_duplicate_index_file'=>content_studio_registry_remote_path(),
+        'brand_reference_file'=>'akampack/docs-brand/README.md',
+        'writing_rules_file'=>'akampack/order-chatgpt/content_studio/WRITING_RULES.md',
+        'production_workflow_file'=>'akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md',
+        'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json',
+        'content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json',
+        'content_registry_file'=>content_studio_registry_remote_path(),
+        'registry_policy'=>['instruction'=>'content_registry_file مرجع سابقه مقاله‌ها و پست‌های هر شبکه است. فایل مفقود را سابقه خالی فرض نکن؛ در صورت truncated بودن، بررسی تکرار را ناقص اعلام کن.'],
+        'duplicate_policy'=>[
+            'exact'=>'reject identical normalized title, slug or full-content hash',
+            'similarity'=>'review and reject topic-token Jaccard similarity >= 0.72',
+            'instruction'=>'موضوع و نیت جست‌وجو را با duplicate_index_file و سابقه مقاله‌ها مقایسه کن؛ شباهت کلیدواژه به‌تنهایی تکراری‌بودن نیست و نیاز مخاطب و پاسخ باید واقعاً متفاوت باشند.'
+        ],
+        'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json',
+        'editorial_policy'=>['instruction'=>'writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. seo_audit باید بررسی‌های انجام‌شده، ایرادها و موارد نیازمند بازبینی انسانی را ثبت کند؛ امتیاز SEO یا رتبه تضمینی نساز.'],
+        'notes'=>trim($notes),
+        'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
+        'contract'=>'content-studio-delivery-v1'
+    ];
+    $instructions='ابتدا brand_reference_file را بخوان و فقط اسناد factual مرتبط و مجاز را از روی همان راهنما بررسی کن. سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن و اگر مرجعی truncated است، محدودیت را گزارش کن. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
+    cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$instructions]);
+    return$order;
 }
 
 function content_studio_slot_settings_path():string{return content_studio_storage_root().'/slot-settings.json';}
@@ -823,32 +846,42 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     $index=content_studio_topic_index_read_unlocked();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
     $localContentIndex=content_studio_json_read(content_studio_site_content_index_path(),['schema'=>1,'site_url'=>'','items'=>[]]);
     $registry=content_studio_registry_build($index,$localContentIndex);$knownSocial=array_values(array_filter($registry['social_posts'],static fn(array $post):bool=>!str_starts_with((string)($post['article_file']??''),$orderId.'-')));$incomingSocial=[];
+    $requestedPlatforms=$order['social_platforms']??null;
+    if(!is_array($requestedPlatforms)||!array_is_list($requestedPlatforms)||$requestedPlatforms===[]||count(array_unique($requestedPlatforms))!==count($requestedPlatforms))throw new InvalidArgumentException('فهرست شبکه‌های درخواستی سفارش معتبر نیست.');
+    foreach($requestedPlatforms as$platform)if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))throw new InvalidArgumentException('شبکه درخواستی سفارش معتبر نیست.');
     foreach($delivery['articles']as$i=>$a){
-        if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||content_studio_text_length($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??null)||array_is_list($a['social'])||$a['social']===[])throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
-        foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||trim($s['body'])===''||content_studio_text_length($s['body'])>20000||!is_string($s['heading']??null)||trim($s['heading'])===''||content_studio_text_length($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
+        $allowedArticleKeys=['title','slug','excerpt','seo_title','meta_description','focus_keyword','related_keywords','translation_targets','categories','tags','sections','internal_links','external_links','social','seo_audit','readability'];
+        if(!is_array($a)||array_is_list($a)||array_diff(array_keys($a),$allowedArticleKeys)!==[]||!is_string($a['title']??null)||trim($a['title'])===''||content_studio_text_length($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??null)||array_is_list($a['social'])||$a['social']===[])throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
+        foreach($a['sections']as$s){
+            if(!is_array($s)||array_is_list($s)||array_diff(array_keys($s),['level','heading','body'])!==[]||!is_string($s['body']??null)||trim($s['body'])===''||content_studio_text_length($s['body'])>20000||!is_string($s['heading']??null)||trim($s['heading'])===''||content_studio_text_length($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
+        }
         foreach(['related_keywords'=>[30,300],'categories'=>[20,120],'tags'=>[30,120]]as$field=>$limits)$a[$field]=content_studio_delivery_string_list_validate($a[$field]??[],$limits[0],$limits[1],'فهرست '.$field);
         foreach(['excerpt'=>5000,'seo_title'=>500,'meta_description'=>1000,'focus_keyword'=>300]as$field=>$maxLength)if(isset($a[$field])&&(!is_string($a[$field])||content_studio_text_length($a[$field])>$maxLength))throw new InvalidArgumentException('فیلد '.$field.' معتبر نیست.');
-        foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||content_studio_text_length($s['body'])>20000||!is_string($s['heading']??null)||content_studio_text_length($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
-        foreach(['internal_links','external_links']as$linkType){$links=$a[$linkType]??[];if(!is_array($links)||!array_is_list($links)||count($links)>30)throw new InvalidArgumentException('فهرست پیوندهای مقاله معتبر نیست.');foreach($links as$link){if(!is_array($link)||!is_string($link['url']??null)||strlen($link['url'])>2048||!is_string($link['anchor']??null)||trim($link['anchor'])===''||content_studio_text_length($link['anchor'])>300)throw new InvalidArgumentException('ساختار یکی از پیوندهای مقاله معتبر نیست.');if($linkType==='internal_links')content_studio_internal_link_target($link['url']);else{$parts=parse_url($link['url']);if(!filter_var($link['url'],FILTER_VALIDATE_URL)||!is_array($parts)||!in_array(strtolower((string)($parts['scheme']??'')),['https','http'],true)||empty($parts['host'])||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند خارجی باید HTTP/HTTPS معتبر باشد.');}}}
-        $requestedPlatforms=$order['social_platforms']??null;
-        if(!is_array($requestedPlatforms)||!array_is_list($requestedPlatforms)||$requestedPlatforms===[]||count(array_unique($requestedPlatforms))!==count($requestedPlatforms))throw new InvalidArgumentException('فهرست شبکه‌های درخواستی سفارش معتبر نیست.');
-        foreach($requestedPlatforms as$platform)if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))throw new InvalidArgumentException('شبکه درخواستی سفارش معتبر نیست.');
+        foreach(['internal_links','external_links']as$linkType){
+            $links=$a[$linkType]??[];
+            if(!is_array($links)||!array_is_list($links)||count($links)>30)throw new InvalidArgumentException('فهرست پیوندهای مقاله معتبر نیست.');
+            foreach($links as$link){
+                if(!is_array($link)||array_is_list($link)||array_diff(array_keys($link),['url','anchor','reason'])!==[]||!is_string($link['url']??null)||strlen($link['url'])>2048||!is_string($link['anchor']??null)||trim($link['anchor'])===''||content_studio_text_length($link['anchor'])>300)throw new InvalidArgumentException('ساختار یکی از پیوندهای مقاله معتبر نیست.');
+                if($linkType==='internal_links')content_studio_internal_link_target($link['url']);
+                else{$parts=parse_url($link['url']);if(!filter_var($link['url'],FILTER_VALIDATE_URL)||!is_array($parts)||!in_array(strtolower((string)($parts['scheme']??'')),['https','http'],true)||empty($parts['host'])||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند خارجی باید HTTP/HTTPS معتبر باشد.');}
+            }
+        }
         foreach(array_keys($a['social'])as$providedPlatform)if(!is_string($providedPlatform)||!in_array($providedPlatform,$requestedPlatforms,true))throw new InvalidArgumentException('برای شبکه‌ای خارج از سفارش، محتوای اجتماعی ارسال شده است.');
         foreach($requestedPlatforms as$platform){
             $entry=$a['social'][$platform]??null;
-            if(!is_array($entry)||array_is_list($entry)||!is_string($entry['caption']??null))throw new InvalidArgumentException('ساختار کپشن شبکه '.$platform.' معتبر نیست.');
+            if(!is_array($entry)||array_is_list($entry)||array_diff(array_keys($entry),['caption','hashtags','cta'])!==[]||!is_string($entry['caption']??null))throw new InvalidArgumentException('ساختار کپشن شبکه '.$platform.' معتبر نیست.');
             $caption=trim($entry['caption']);
-        foreach($requestedPlatforms as$platform){
-            if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))throw new InvalidArgumentException('شبکه درخواستی سفارش معتبر نیست.');
-            $entry=$a['social'][$platform]??null;$caption=is_string($entry)?trim($entry):(is_array($entry)?trim((string)($entry['caption']??$entry['text']??$entry['content']??'')):'');
+            if(isset($entry['hashtags']))$entry['hashtags']=content_studio_delivery_string_list_validate($entry['hashtags'],30,80,'هشتگ‌های '.$platform);
+            if(isset($entry['cta'])&&(!is_string($entry['cta'])||content_studio_text_length($entry['cta'])>300))throw new InvalidArgumentException('دعوت به اقدام شبکه '.$platform.' معتبر نیست.');
             $max=$platform==='instagram'?2200:1024;$length=content_studio_text_length($caption);
-            if($caption===''||preg_match('//u',$caption)!==1||$length>$max)throw new InvalidArgumentException('محتوای اختصاصی شبکه '.$platform.' خالی یا بیش از حد مجاز است.');
+            if($caption===''||$length>$max)throw new InvalidArgumentException('محتوای اختصاصی شبکه '.$platform.' خالی یا بیش از حد مجاز است.');
+            $a['social'][$platform]=$entry;
             $normalizedCaption=content_studio_registry_normalize($caption);$captionHash=hash('sha256',$normalizedCaption);
-            $captionTokens=array_values(array_unique(array_filter(preg_split('/\\s+/u',$normalizedCaption)?:[],static fn($token)=>strlen($token)>1)));
+            $captionTokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$normalizedCaption)?:[],static fn($token)=>content_studio_text_length($token)>1)));
             foreach(array_merge($knownSocial,$incomingSocial)as$oldSocial){
                 if(($oldSocial['platform']??null)!==$platform)continue;
                 $oldHash=(string)($oldSocial['caption_hash']??hash('sha256',content_studio_registry_normalize((string)($oldSocial['caption']??''))));
-                $oldTokens=is_array($oldSocial['tokens']??null)?$oldSocial['tokens']:array_values(array_unique(array_filter(preg_split('/\\s+/u',content_studio_registry_normalize((string)($oldSocial['caption']??'')))?:[],static fn($token)=>strlen($token)>1)));
+                $oldTokens=is_array($oldSocial['tokens']??null)?$oldSocial['tokens']:array_values(array_unique(array_filter(preg_split('/\s+/u',content_studio_registry_normalize((string)($oldSocial['caption']??'')))?:[],static fn($token)=>content_studio_text_length($token)>1)));
                 $intersection=count(array_intersect($captionTokens,$oldTokens));$union=count(array_unique(array_merge($captionTokens,$oldTokens)));
                 $similarity=$union>0?$intersection/$union:0.0;
                 if(hash_equals($oldHash,$captionHash)||($intersection>=5&&$similarity>=0.90)){
