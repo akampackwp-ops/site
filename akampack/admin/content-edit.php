@@ -244,11 +244,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar">
 <div class="page-intro">
 <div class="page-intro-copy">
-<span class="page-field-caption">عنوان برگه</span>
 <h1><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="نام برگه را وارد کنید" aria-label="نام برگه"></h1>
 </div>
 <div class="page-slug-area" data-page-slug>
-<span class="page-field-caption">نشانی برگه</span>
 <div class="page-slug-line">
 <code class="page-slug-value" data-page-slug-value dir="ltr"><?= cms_escape($values['slug'] !== '' ? $values['slug'] : 'آدرس پس از واردکردن عنوان ساخته می‌شود') ?></code>
 <button type="button" class="page-slug-edit" data-page-slug-edit aria-expanded="false">ویرایش آدرس</button>
