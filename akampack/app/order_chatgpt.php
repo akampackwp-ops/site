@@ -968,6 +968,14 @@ function cms_order_chatgpt_save_artifacts_unlocked(string $module, string $order
             throw new RuntimeException('مسیر فایل پیوست معتبر نیست.');
         }
         if ($existing !== false) {
+            if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
+                throw new RuntimeException('مجوز فایل پیوست قبلی امن نیست.');
+            }
+            clearstatcache(true, $path);
+            $existing = @lstat($path);
+            if (!is_array($existing) || (($existing['mode'] & 0170000) !== 0100000) || is_link($path)) {
+                throw new RuntimeException('فایل پیوست قبلی پس از بررسی مجوز معتبر نیست.');
+            }
             $existingHandle = @fopen($path, 'rb');
             if (!is_resource($existingHandle)) throw new RuntimeException('خواندن فایل پیوست قبلی ممکن نشد.');
             try {
@@ -982,6 +990,8 @@ function cms_order_chatgpt_save_artifacts_unlocked(string $module, string $order
                     || (int) $existingAfter['dev'] !== (int) $existing['dev'] || (int) $existingAfter['ino'] !== (int) $existing['ino']
                     || (int) $existingPathAfter['dev'] !== (int) $existing['dev'] || (int) $existingPathAfter['ino'] !== (int) $existing['ino']
                     || (int) $existingAfter['size'] !== (int) $existing['size'] || (int) $existingPathAfter['size'] !== (int) $existing['size']
+                    || (int) $existingAfter['mtime'] !== (int) $existing['mtime'] || (int) $existingPathAfter['mtime'] !== (int) $existing['mtime']
+                    || (int) $existingAfter['ctime'] !== (int) $existing['ctime'] || (int) $existingPathAfter['ctime'] !== (int) $existing['ctime']
                     || is_link($path)) {
                     throw new RuntimeException('هویت فایل پیوست قبلی هنگام بررسی تغییر کرده است.');
                 }
