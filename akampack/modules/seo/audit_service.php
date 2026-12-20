@@ -147,6 +147,101 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
     return $result;
 }
 
+/** Resolve and probe one external HTTP(S) URL without permitting private-network access. */
+function cms_seo_external_link_check(string $url, string $siteUrl): array
+{
+    $parsed = cms_seo_audit_url($url, $siteUrl);
+    if ($parsed === null || !empty($parsed['internal'])) return ['url' => $url, 'status' => 'invalid_or_internal'];
+    if (!function_exists('curl_init') || !function_exists('dns_get_record')) {
+        return ['url' => $url, 'status' => 'not_checked', 'reason' => 'network_checker_unavailable'];
+    }
+    $parts = parse_url($url);
+    $host = strtolower(rtrim((string) ($parts['host'] ?? ''), '.'));
+    if ($host === '' || $host === 'localhost' || str_ends_with($host, '.local') || !str_contains($host, '.')) {
+        return ['url' => $url, 'status' => 'blocked_host'];
+    }
+    if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+        return ['url' => $url, 'status' => 'blocked_ip_literal'];
+    }
+    $records = @dns_get_record($host, DNS_A | DNS_AAAA);
+    $addresses = [];
+    foreach (is_array($records) ? $records : [] as $record) {
+        $ip = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
+        if ($ip === '') continue;
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            return ['url' => $url, 'status' => 'blocked_private_resolution'];
+        }
+        $addresses[] = $ip;
+    }
+    if ($addresses === []) return ['url' => $url, 'status' => 'dns_failed'];
+    $port = (int) ($parts['port'] ?? (strtolower((string) ($parts['scheme'] ?? '')) === 'https' ? 443 : 80));
+    $ip = $addresses[0];
+    $resolveIp = str_contains($ip, ':') ? '[' . $ip . ']' : $ip;
+    $handle = curl_init($url);
+    if ($handle === false) return ['url' => $url, 'status' => 'not_checked', 'reason' => 'curl_init_failed'];
+    curl_setopt_array($handle, [
+        CURLOPT_NOBODY => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 6,
+        CURLOPT_USERAGENT => 'Kaveh-SEO-Link-Check/1.0',
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+        CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $resolveIp],
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ]);
+    $response = curl_exec($handle);
+    $httpCode = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $errorNumber = curl_errno($handle);
+    curl_close($handle);
+    if ($response === false) {
+        return ['url' => $url, 'status' => 'request_failed', 'error_code' => $errorNumber];
+    }
+    $status = match (true) {
+        $httpCode >= 200 && $httpCode < 400 => 'reachable',
+        in_array($httpCode, [404, 410], true) => 'broken',
+        in_array($httpCode, [401, 403, 429], true) => 'restricted',
+        $httpCode >= 500 => 'server_error',
+        $httpCode > 0 => 'http_error',
+        default => 'not_checked',
+    };
+    return ['url' => $url, 'status' => $status, 'http_code' => $httpCode, 'checked_at' => gmdate(DATE_ATOM)];
+}
+
+/** Check a bounded set of unique external links with a seven-day private cache. */
+function cms_seo_external_link_check_batch(array $urls, string $siteUrl, int $limit = 12): array
+{
+    if ($limit < 1 || $limit > 30) throw new InvalidArgumentException('محدوده بررسی لینک خارجی معتبر نیست.');
+    $root = cms_order_chatgpt_private_root() . '/seo/link-cache';
+    if (is_link(dirname($root)) || is_link($root)) throw new RuntimeException('مسیر حافظه بررسی لینک خارجی امن نیست.');
+    if (!is_dir($root) && !@mkdir($root, 0700, true) && !is_dir($root)) throw new RuntimeException('ساخت حافظه بررسی لینک خارجی ممکن نشد.');
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($root, 0700) || ((@fileperms($root) ?: 0) & 0777) !== 0700)) {
+        throw new RuntimeException('مجوز حافظه بررسی لینک خارجی امن نشد.');
+    }
+    $results = [];
+    $unique = array_values(array_unique(array_filter($urls, 'is_string')));
+    foreach (array_slice($unique, 0, $limit) as $url) {
+        $cachePath = $root . '/' . hash('sha256', $url) . '.json';
+        if (is_link($cachePath)) throw new RuntimeException('فایل حافظه لینک خارجی معتبر نیست.');
+        if (is_file($cachePath)) {
+            try {
+                $cached = cms_order_chatgpt_json_read($cachePath);
+                $checkedAt = strtotime((string) ($cached['checked_at'] ?? ''));
+                if ($checkedAt !== false && $checkedAt > time() - 604800) {
+                    $results[] = $cached;
+                    continue;
+                }
+            } catch (Throwable) {}
+        }
+        $result = cms_seo_external_link_check($url, $siteUrl);
+        if (!isset($result['checked_at'])) $result['checked_at'] = gmdate(DATE_ATOM);
+        cms_order_chatgpt_json_write($cachePath, $result);
+        $results[] = $result;
+    }
+    return $results;
+}
+
 function cms_seo_audit_inventory(PDO $pdo): array
 {
     $settings = cms_seo_settings_get();
