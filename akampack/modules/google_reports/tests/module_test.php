@@ -67,6 +67,8 @@ try {
     $inventorySource=is_int($inventoryStart)&&is_int($inventoryEnd)?substr($orderSource,$inventoryStart,$inventoryEnd-$inventoryStart):'';
     $assert(str_contains($inventorySource,'$moduleEntries = @scandir($base)')&&str_contains($inventorySource,'if (!is_array($moduleEntries))')&&str_contains($inventorySource,'$entryStat = @lstat($entryPath)'),'central order inventory uses checked directory enumeration and rejects unsafe module directories');
     $assert(str_contains($inventorySource,'$paths = glob($directory . \'/*.json\')')&&str_contains($inventorySource,'if (!is_array($paths))')&&str_contains($inventorySource,'فهرست سفارش‌های ماژول قابل خواندن نیست'),'central order inventory fails closed when an order directory cannot be enumerated');
+    $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
+    $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
