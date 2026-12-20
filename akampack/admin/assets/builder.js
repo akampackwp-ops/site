@@ -44,8 +44,9 @@ const parsePageSections=raw=>{
   const meaningful=Array.from(parsed.body.children).filter(node=>!['script','noscript','style','link','meta','base'].includes(node.tagName.toLowerCase()));
   meaningful.forEach(node=>{const section=parsed.createElement('section');section.append(node.cloneNode(true));roots.push(section);});
  }
- if(roots.length>50)throw new Error('حداکثر ۵۰ سکشن مجاز است.');
  if(!roots.length)return [];
+ /* Keep large hand-written HTML documents intact as one editable section. */
+ if(roots.length>50)return [{type:'html',html:raw}];
  return roots.map((node,index)=>({type:'html',html:(index===0&&styles?styles+'\n':'')+node.outerHTML}));
 };
 const validImage=value=>{
@@ -689,16 +690,17 @@ const setMode=mode=>{
  }
  data.sections=parsedSections;
  sourceInvalid=false;selected=parsedSections.length?0:-1;
- try{sync();render();}
- catch(error){
-  status.classList.add('is-error');
-  status.textContent=error instanceof Error?error.message:'نمایش دیداری بارگذاری نشد.';
-  return;
- }
+ /* Switch the interface back first so a rendering issue cannot trap the user in code mode. */
  htmlLabel.hidden=true;htmlEditor.hidden=false;
  canvas.hidden=false;if(outline)outline.hidden=false;if(structure)structure.hidden=false;
  const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=false;
  visualMode?.setAttribute('aria-pressed','true');codeMode?.setAttribute('aria-pressed','false');
+ try{sync();render();}
+ catch(error){
+  status.classList.add('is-error');
+  status.textContent=error instanceof Error?('حالت دیداری فعال شد، اما پیش‌نمایش با خطا روبه‌رو شد: '+error.message):'حالت دیداری فعال شد، اما پیش‌نمایش بارگذاری نشد.';
+  return;
+ }
  status.classList.remove('is-error');
  status.textContent='کد HTML با موفقیت به '+parsedSections.length+' سکشن تبدیل شد.';
 };
