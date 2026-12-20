@@ -735,14 +735,14 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
         }
         if (!is_string($value)) return;
         if (str_contains($value, 'media.php')) {
-            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#"\\'\\s<>]|$)~', $value, $matches);
+            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\x22\\x27\\s<>]|$)~', $value, $matches);
             foreach ($matches[1] ?? [] as $id) $requiredIds[] = $id;
         }
         if (str_contains($value, '/media/')) {
-            preg_match_all('~/(?:[^/?#"\\'\\s<>]+/)*media/([^/?#"\\'\\s<>]+)~u', $value, $matches);
+            preg_match_all('~/(?:[^/?#\\x22\\x27\\s<>]+/)*media/([^/?#\\x22\\x27\\s<>]+)~u', $value, $matches);
             foreach ($matches[1] ?? [] as $encodedName) {
                 $name = rawurldecode($encodedName);
-                if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\\\')) {
+                if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\')) {
                     $fileNames[] = $name;
                 }
             }
