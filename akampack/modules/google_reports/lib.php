@@ -572,10 +572,9 @@ function google_reports_snapshot_archive(int $limit=5): array {
     foreach($files as $path){
         $id=basename($path,'.json');
         if(isset($keep[$id])){
-            try{
-                $snapshot=google_reports_json_read($path);
-                if(($snapshot['module']??'')==='google_reports'&&($snapshot['snapshot_id']??'')===$id)$archive[]=$snapshot;
-            }catch(Throwable $e){}
+            $snapshot=google_reports_json_read($path);
+            if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot آرشیو معتبر نیست: '.$id);
+            $archive[]=$snapshot;
             continue;
         }
         // Do not silently leave old JSON files behind when pruning fails.
