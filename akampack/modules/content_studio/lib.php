@@ -478,7 +478,7 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     $feedbackLock=content_studio_feedback_index_lock();
     try{$feedbackIndex=content_studio_feedback_index_seed_unlocked();content_studio_feedback_index_publish($feedbackIndex);}
     finally{content_studio_feedback_index_unlock($feedbackLock);}
-    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
+    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'content_truncated' => !empty($contentIndex['truncated']), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'registry_truncated' => !empty($registry['truncated']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
 }
 function content_studio_translation_targets_validate(array $targets):array {
     if(!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('فهرست زبان‌های ترجمه معتبر نیست.');
