@@ -814,7 +814,8 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
             if($candidate<=$now)$candidate=$candidate->modify('+1 day');
             foreach(content_studio_queue_items() as $queued){
                 if(!in_array(($queued['queue_type']??''),['website','social'],true)||!in_array(($queued['status']??''),['queued','processing','needs_review','failed','partial_failed'],true))continue;
-                try{$at=(new DateTimeImmutable((string)$queued['schedule_at']))->setTimezone($zone);}catch(Throwable $e){continue;}
+                if(($queued['retry_count']??0)>0)continue;
+                try{$at=content_studio_daily_schedule_local_datetime((string)$queued['schedule_at']);}catch(Throwable $e){throw new RuntimeException('زمان یکی از صف‌های روزانه برای محاسبه نوبت بعدی معتبر نیست.',0,$e);}
                 if($at>=$candidate)$candidate=$at->modify('+1 day')->setTime(11,0);
             }
             $schedule=$candidate->format(DATE_ATOM);
