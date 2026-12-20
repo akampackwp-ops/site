@@ -17,7 +17,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
 cms_require_permission('content.manage');
 
 $queryKeys = array_keys($_GET);
-if (array_diff($queryKeys, ['page', 'mime_type']) !== []) {
+if (array_diff($queryKeys, ['page', 'mime_type', 'search']) !== []) {
     http_response_code(400);
     echo json_encode(['error' => 'پارامترهای درخواست معتبر نیستند.'], JSON_UNESCAPED_UNICODE);
     exit;
@@ -30,6 +30,17 @@ if (!is_string($mimeTypeInput)
     exit;
 }
 
+$searchInput = $_GET['search'] ?? '';
+if (!is_string($searchInput)
+    || preg_match('//u', $searchInput) !== 1
+    || preg_match('/[\\x00-\\x1F\\x7F]/', $searchInput) === 1
+    || strlen($searchInput) > 200) {
+    http_response_code(400);
+    echo json_encode(['error' => 'عبارت جست‌وجو معتبر یا بیش از حد طولانی است.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+$searchInput = trim($searchInput);
+
 $pageInput = $_GET['page'] ?? '1';
 if ((!is_string($pageInput) && !is_int($pageInput))
     || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', (string) $pageInput) !== 1) {
@@ -41,7 +52,7 @@ if ((!is_string($pageInput) && !is_int($pageInput))
 try {
     $page = min((int) $pageInput, 100000);
     $pdo = cms_auth_db();
-    $filters = ['mime_type' => $mimeTypeInput !== '' ? $mimeTypeInput : 'supported'];
+    $filters = ['search' => $searchInput, 'mime_type' => $mimeTypeInput !== '' ? $mimeTypeInput : 'supported'];
     $total = cms_media_repository_count($pdo, $filters);
     $perPage = 36;
     $totalPages = max(1, (int) ceil($total / $perPage));
