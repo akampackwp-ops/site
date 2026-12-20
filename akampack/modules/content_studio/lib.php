@@ -502,7 +502,7 @@ function content_studio_batch_orders_published(array $state):bool {
     }
     foreach($state['order_ids'] as $id){
         $local=$byId[$id]??null;
-        if(!is_array($local)||!empty($local['local_outbox'])||!in_array(($local['status']??''),['pending','delivery_received','completed'],true))return false;
+        if(!is_array($local)||!empty($local['local_outbox'])||!in_array(($local['status']??''),['pending','delivery_received','completed','needs_revision'],true))return false;
     }
     return true;
 }
