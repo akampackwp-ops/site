@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/media_storage.php';
+require_once __DIR__ . '/content_json.php';
 
 function cms_media_new_public_id(): string
 {
@@ -682,6 +683,102 @@ function cms_media_repository_update_alt(PDO $pdo, string $publicId, string $alt
     return $statement->rowCount() === 1 || cms_media_repository_find($pdo, $publicId) !== null;
 }
 
+/**
+ * Refuse to remove a media file while any current content or retained revision
+ * still points to its public URL or featured-image identifier. Any unreadable,
+ * corrupt, or unverifiable source fails closed.
+ */
+function cms_media_repository_is_referenced(PDO $pdo, array $item): bool
+{
+    $publicId = (string) ($item['public_id'] ?? '');
+    $storedName = (string) ($item['stored_name'] ?? '');
+    if (!cms_media_public_id_is_valid($publicId) || $storedName === '') {
+        throw new RuntimeException('Media identity could not be verified before deletion.');
+    }
+    $needles = ['/media.php?id=' . rawurlencode($publicId)];
+    if (preg_match('/\A[A-Za-z0-9_\p{L}\p{N}][A-Za-z0-9._ \p{L}\p{N}-]{0,254}\.(?:jpg|jpeg|png|webp|mp4|webm)\z/uD', $storedName) === 1
+        && !str_contains($storedName, '..')) {
+        $needles[] = '/media/' . rawurlencode($storedName);
+    }
+    $containsReference = static function (mixed $value) use (&$containsReference, $publicId, $needles): bool {
+        if (is_string($value)) {
+            foreach ($needles as $needle) {
+                if (str_contains($value, $needle)) return true;
+            }
+            return false;
+        }
+        if (!is_array($value)) return false;
+        $featured = $value['featured_image'] ?? null;
+        if (is_array($featured) && ($featured['id'] ?? null) === $publicId) return true;
+        foreach ($value as $child) {
+            if ($containsReference($child)) return true;
+        }
+        return false;
+    };
+
+    $rows = $pdo->query(
+        'SELECT public_id, content_type, source_json_path, source_hash FROM content_items ORDER BY id ASC'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($rows) || count($rows) > 10000) {
+        throw new RuntimeException('Content references could not be enumerated safely.');
+    }
+    foreach ($rows as $row) {
+        $type = (string) ($row['content_type'] ?? '');
+        $contentId = (string) ($row['public_id'] ?? '');
+        if (!cms_content_json_type_is_valid($type) || !cms_content_json_id_is_valid($contentId)) {
+            throw new RuntimeException('A content record has an invalid source identity; media deletion was refused.');
+        }
+        $expectedPath = ($type === 'page' ? 'pages/' : 'articles/') . $contentId . '.json';
+        if (!hash_equals($expectedPath, (string) ($row['source_json_path'] ?? ''))) {
+            throw new RuntimeException('A content record points outside its canonical JSON source path.');
+        }
+        $paths = cms_content_json_paths($type, $contentId);
+        $lock = cms_content_json_open_lock($paths['lock']);
+        if (!flock($lock, LOCK_SH | LOCK_NB)) {
+            fclose($lock);
+            throw new RuntimeException('A content source is being edited; retry media deletion later.');
+        }
+        try {
+            $current = cms_content_json_read_path($paths['current']);
+            if (!hash_equals((string) ($row['source_hash'] ?? ''), $current['hash'])) {
+                throw new RuntimeException('A content source changed or differs from its database hash.');
+            }
+            $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
+            cms_content_json_validate_document($document, $type, $contentId);
+            if ($containsReference($document)) return true;
+
+            $revisionDirectory = $paths['revisions'];
+            if (is_link($revisionDirectory) || !is_dir($revisionDirectory)) {
+                throw new RuntimeException('A content revision directory is missing or unsafe.');
+            }
+            $entries = scandir($revisionDirectory);
+            if (!is_array($entries) || count($entries) > 1002) {
+                throw new RuntimeException('Content revision history could not be checked safely.');
+            }
+            foreach ($entries as $entry) {
+                if ($entry === '.' || $entry === '..') continue;
+                if (preg_match('/\A([0-9]{10})-([a-f0-9]{64})\.json\z/D', $entry, $matches) !== 1) {
+                    throw new RuntimeException('An unknown content revision entry blocks media deletion.');
+                }
+                $revision = cms_content_json_read_path($revisionDirectory . DIRECTORY_SEPARATOR . $entry);
+                if (!hash_equals($matches[2], $revision['hash'])) {
+                    throw new RuntimeException('A content revision hash could not be verified.');
+                }
+                $revisionDocument = json_decode($revision['bytes'], true, 32, JSON_THROW_ON_ERROR);
+                cms_content_json_validate_document($revisionDocument, $type, $contentId);
+                if ($revisionDocument['revision'] !== (int) $matches[1]) {
+                    throw new RuntimeException('A content revision number could not be verified.');
+                }
+                if ($containsReference($revisionDocument)) return true;
+            }
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+    return false;
+}
+
 /** Remove metadata first; a failed physical unlink is logged for later cleanup. */
 function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId): bool
 {
@@ -703,6 +800,9 @@ function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId): 
         if (!function_exists('cms_authorization_lock_permission')
             || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
             throw new RuntimeException('Media-management permission was revoked.');
+        }
+        if (cms_media_repository_is_referenced($pdo, $item)) {
+            throw new RuntimeException('این رسانه در محتوای فعلی یا نسخه‌های قبلی استفاده شده است؛ ابتدا تصویر یا ویدئو را از همه محتواها جایگزین کنید.');
         }
         $statement = $pdo->prepare('DELETE FROM media_items WHERE public_id = :public_id');
         $statement->execute(['public_id' => $publicId]);
