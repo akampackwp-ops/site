@@ -36,6 +36,8 @@ function content_studio_worker_process(int $limit=10):array {
     }catch(Throwable $e){fclose($lock);throw $e;}
     $items=[];$processed=0;
     try{
+        try{content_studio_feedback_index_recover_pending();}
+        catch(Throwable $feedbackSyncError){error_log('[Content Studio worker] Pending feedback index recovery deferred: '.get_class($feedbackSyncError));}
         $settings=content_studio_social_schedule_read();$socialEnabled=!empty($settings['enabled']);
         $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$now=new DateTimeImmutable('now',$zone);
         $staleBefore=$now->modify('-30 minutes');
