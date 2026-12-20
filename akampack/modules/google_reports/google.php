@@ -123,13 +123,19 @@ function google_reports_token_request(array $fields): array {
     }
     return $data;
 }
-function google_reports_store_tokens(array $tokens): void {
+function google_reports_store_tokens_unlocked(array $tokens): void {
     $path=google_reports_config_path();$raw=google_reports_json_read($path,['schema'=>1]);
     if(isset($tokens['access_token'])&&is_string($tokens['access_token']))$raw['access_token']=google_reports_encrypt($tokens['access_token']);
     if(isset($tokens['refresh_token'])&&is_string($tokens['refresh_token'])&&$tokens['refresh_token']!=='')$raw['refresh_token']=google_reports_encrypt($tokens['refresh_token']);
     $expires=filter_var($tokens['expires_in']??3600,FILTER_VALIDATE_INT);$raw['token_expires_at']=(string)(time()+max(60,min(is_int($expires)?$expires:3600,86400)));
     $raw['google_connected_at']=(string)($raw['google_connected_at']??gmdate(DATE_ATOM));
     google_reports_json_write($path,$raw);
+}
+function google_reports_store_tokens(array $tokens): void {
+    $lock=google_reports_open_private_lock(google_reports_root().'/config.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل تنظیمات Google Reports در دسترس نیست.');}
+    try{google_reports_store_tokens_unlocked($tokens);}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function google_reports_access_token(): string {
     $config=google_reports_config();
