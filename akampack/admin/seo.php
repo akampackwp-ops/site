@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
+require_once dirname(__DIR__) . '/modules/seo/audit_service.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
@@ -59,6 +60,16 @@ $items = $pdo->query(
      ORDER BY CASE WHEN status = 'published' THEN 0 ELSE 1 END, updated_at DESC, id DESC
      LIMIT 100"
 )->fetchAll(PDO::FETCH_ASSOC);
+
+$audit = null;
+$auditError = '';
+try {
+    $audit = cms_seo_audit_inventory($pdo);
+} catch (Throwable $exception) {
+    error_log('Site-wide SEO audit failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+    $auditError = $exception instanceof RuntimeException ? $exception->getMessage() : 'ممیزی سراسری سئو در این لحظه انجام نشد.';
+}
+
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -92,6 +103,7 @@ $items = $pdo->query(
 .seo-settings-form .check input{width:auto}
 .seo-settings-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}
 .seo-error{margin:12px 0;padding:11px 14px;border-radius:8px;background:#fff0ef;color:#9b3530;font-size:12px}
+.seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}
 @media(max-width:760px){.seo-page{padding:22px 14px 40px}.seo-head{align-items:flex-start;flex-direction:column}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
 </style>
 </head>
@@ -154,6 +166,49 @@ $items = $pdo->query(
 </table>
 </div>
 </section>
+
+<section class="seo-panel">
+<h2>ممیزی یکپارچه محتوای منتشرشده</h2>
+<p class="seo-hint">این گزارش همه برگه‌ها و مقالات منتشرشده را کنار هم بررسی می‌کند. گزارش فقط خواندنی است و هیچ محتوای منتشرشده‌ای را خودکار تغییر نمی‌دهد.</p>
+<?php if ($auditError !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($auditError) ?></p><?php elseif (is_array($audit)): ?>
+<div class="seo-audit-stats">
+<div><strong><?= (int)$audit['total'] ?></strong><span>محتوای بررسی‌شده</span></div>
+<div><strong><?= count(array_filter($audit['issues'], static fn(array $i): bool => $i['orphan'])) ?></strong><span>صفحه بدون لینک ورودی</span></div>
+<div><strong><?= count(array_filter($audit['issues'], static fn(array $i): bool => $i['missing_alt'] > 0)) ?></strong><span>محتوای دارای تصویر بدون Alt</span></div>
+<div><strong><?= count($audit['broken_internal_links']) ?></strong><span>پیوند داخلی خارج از فهرست</span></div>
+<div><strong><?= count($audit['external_links']) ?></strong><span>پیوند خارجی شناسایی‌شده</span></div>
+</div>
+<p class="seo-hint">زمان ممیزی: <?= cms_escape((string)$audit['generated_at']) ?>. وضعیت دسترسی لینک‌های خارجی در این گزارش هنوز آزمایش نشده است؛ فقط ساختار URL و HTTPS بررسی می‌شود.</p>
+<div class="seo-table-wrap">
+<table class="seo-table">
+<thead><tr><th>محتوا</th><th>لینک ورودی</th><th>SEO</th><th>تصاویر</th><th>ساختار تیتر</th><th>خوانایی</th></tr></thead>
+<tbody>
+<?php foreach ($audit['issues'] as $issue): ?>
+<tr>
+<td><?= cms_escape((string)$issue['title']) ?></td>
+<td><?= $issue['orphan'] ? '<span class="seo-state missing">بدون لینک ورودی</span>' : (int)$issue['internal_inbound'] ?></td>
+<td><?php if ($issue['missing_seo_title'] || $issue['missing_seo_description'] || $issue['missing_seo_keyword']): ?><span class="seo-state missing">فیلد ناقص</span><?php else: ?><span class="seo-state">کامل</span><?php endif; ?></td>
+<td><?= (int)$issue['missing_alt'] > 0 ? '<span class="seo-state missing">' . (int)$issue['missing_alt'] . ' Alt ناقص</span>' : 'بدون مورد ثبت‌شده' ?></td>
+<td><?php if ($issue['missing_h1'] || $issue['heading_jump']): ?><span class="seo-state missing"><?= $issue['missing_h1'] ? 'H1 ندارد' : '' ?><?= $issue['missing_h1'] && $issue['heading_jump'] ? ' · ' : '' ?><?= $issue['heading_jump'] ? 'پرش سطح تیتر' : '' ?></span><?php else: ?>ساختار مناسب<?php endif; ?></td>
+<td><?= (int)$issue['long_sentences'] ?> جمله بلند · <?= (int)$issue['long_paragraphs'] ?> بند بلند</td>
+</tr>
+<?php endforeach; ?>
+<?php if ($audit['issues'] === []): ?><tr><td colspan="6">محتوای منتشرشده‌ای برای ممیزی وجود ندارد.</td></tr><?php endif; ?>
+</tbody>
+</table>
+</div>
+<?php if ($audit['broken_internal_links'] !== []): ?>
+<h3>پیوندهای داخلی نیازمند اصلاح</h3>
+<ul><?php foreach (array_slice($audit['broken_internal_links'], 0, 100) as $link): ?><li><?= cms_escape((string)$link['source']) ?>: <a href="<?= cms_escape((string)$link['url']) ?>" dir="ltr"><?= cms_escape((string)$link['url']) ?></a></li><?php endforeach; ?></ul>
+<?php endif; ?>
+<?php if ($audit['external_links'] !== []): ?>
+<h3>فهرست پیوندهای خارجی</h3>
+<ul><?php foreach (array_slice($audit['external_links'], 0, 100) as $link): ?><li><a href="<?= cms_escape((string)$link['url']) ?>" dir="ltr" target="_blank" rel="noopener noreferrer"><?= cms_escape((string)$link['host']) ?></a> · <?= $link['secure'] ? 'HTTPS' : 'HTTP؛ بهتر است به HTTPS تغییر کند' ?> · دسترسی بررسی‌نشده</li><?php endforeach; ?></ul>
+<?php endif; ?>
+<?php if ($audit['unreadable_sources'] !== []): ?><p class="seo-error"><?= count($audit['unreadable_sources']) ?> منبع JSON قابل خواندن نبود؛ برای این موارد گزارش کامل نیست.</p><?php endif; ?>
+<?php endif; ?>
+</section>
+
 <p class="seo-hint">نشانی <a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">robots.txt</a> و <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">sitemap.xml</a> از تنظیمات بالا و محتوای منتشرشده ساخته می‌شوند.</p>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
