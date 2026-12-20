@@ -33,10 +33,7 @@
     "package_type": {
       "const": "analysis_request"
     },
-    "request_id": {
-      "type": "string",
-      "pattern": "^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
-    },
+    "request_id": { "type": "string", "pattern": "^google-reports-[1-5]$" },
     "created_at": {
       "type": "string",
       "format": "date-time"
@@ -201,10 +198,8 @@
       },
       "additionalProperties": true
     },
-    "order_id": {
-      "type": "string",
-      "pattern": "^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
-    },
+    "order_id": { "type": "string", "pattern": "^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$" },
+    "remote_order_filename": { "type": "string", "pattern": "^google-reports-[1-5]\\.json$" },
     "order_system": {
       "const": "kaveh-order-chatgpt"
     },
@@ -258,15 +253,15 @@
     },
     "order_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/google_reports/orders/gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+      "pattern": "^akampack/order-chatgpt/google_reports/orders/google-reports-[1-5]\\.json$"
     },
     "status_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/google_reports/status/gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+      "pattern": "^akampack/order-chatgpt/google_reports/status/google-reports-[1-5]\\.json$"
     },
     "expected_delivery_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/google_reports/deliveries/gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+      "pattern": "^akampack/order-chatgpt/google_reports/deliveries/google-reports-[1-5]\\.json$"
     },
     "expected_artifacts": {
       "type": "array",
