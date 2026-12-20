@@ -691,7 +691,7 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     $path=content_studio_article_path($file);$article=content_studio_json_read($path);$feedback=is_array($article['feedback']??null)?$article['feedback']:['rating'=>'unrated','archived'=>false,'note'=>'','history'=>[]];
     if($action==='edit_title'){
         $state=is_array($article['state']??null)?$article['state']:[];$base=substr($file,0,-5);$hasQueue=false;
-        foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';if(is_file($queuePath)&&!is_link($queuePath)){try{$queue=content_studio_json_read($queuePath);if(($queue['status']??'')!=='cancelled')$hasQueue=true;}catch(Throwable $e){$hasQueue=true;}}}
+        foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';$queueStat=@lstat($queuePath);if($queueStat===false)continue;if(is_link($queuePath)||(($queueStat['mode']??0)&0170000)!==0100000)throw new RuntimeException('فایل صف مقاله باید فایل عادی و بدون symlink باشد؛ ویرایش عنوان متوقف شد.');try{$queue=content_studio_json_read($queuePath);if(($queue['status']??'')!=='cancelled')$hasQueue=true;}catch(Throwable $e){$hasQueue=true;}}
         if($hasQueue||is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('پس از ساخت پیش‌نویس یا زمان‌بندی، عنوان را از مسیر ویرایش همان محتوا تغییر دهید تا نسخه‌ها از هم جدا نشوند.');
         $title=trim($title);if($title===''||strlen($title)>360||preg_match('//u',$title)!==1)throw new InvalidArgumentException('عنوان باید بین ۱ تا ۳۶۰ نویسه باشد.');
         $article['title']=$title;
