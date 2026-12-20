@@ -99,7 +99,7 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
             }
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
-        } elseif (preg_match('/<(?:a|img)\\b/i', $raw)) {
+        } elseif (preg_match('/<(?:a|img|h[1-6]|p)\\b/i', $raw)) {
             if (preg_match_all('/<a\\b[^>]*href=["\\']([^"\\']+)["\\'][^>]*>(.*?)<\\/a>/is', $raw, $anchors, PREG_SET_ORDER)) {
                 foreach ($anchors as $anchor) {
                     $url = cms_seo_audit_url((string)$anchor[1], $siteUrl);
@@ -114,6 +114,12 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
                     if ($url !== null) $result['images'][] = ['url' => $url['url'], 'alt' => trim((string)($alt[1] ?? ''))];
                 }
             }
+            preg_match_all('/<h([1-6])\\b[^>]*>(.*?)<\\/h\\1>/is', $raw, $headings, PREG_SET_ORDER);
+            foreach ($headings as $heading) $result['headings'][] = ['level' => (int)$heading[1], 'text' => trim(strip_tags((string)$heading[2]))];
+            preg_match_all('/<p\\b[^>]*>(.*?)<\\/p>/is', $raw, $paragraphs);
+            foreach ($paragraphs[1] ?? [] as $paragraph) $result['paragraphs'][] = trim(strip_tags((string)$paragraph));
+            $plain = trim(strip_tags($raw));
+            if ($plain !== '') $result['text'][] = $plain;
         } elseif (in_array($key, ['text', 'body', 'content', 'description', 'excerpt', 'caption', 'title', 'heading', 'paragraph'], true)) {
             $result['text'][] = $raw;
             if (in_array($key, ['heading', 'title'], true)) $result['headings'][] = ['level' => 0, 'text' => $raw];
