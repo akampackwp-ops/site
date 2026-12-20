@@ -18,7 +18,8 @@ try {
     $submitStart=is_string($orderSource)?strpos($orderSource,'function cms_order_chatgpt_submit('):false;
     $submitEnd=is_string($orderSource)?strpos($orderSource,'function cms_order_chatgpt_queue_local',max(0,(int)$submitStart)):false;
     $submitSource=is_int($submitStart)&&is_int($submitEnd)?substr($orderSource,$submitStart,$submitEnd-$submitStart):'';
-    $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSource,"!in_array($existingStatus, ['sending', 'send_failed'], true)")&&str_contains($submitSource,'return $existingLocal;'),'central submit does not reset an already accepted local order to pending');
+    $assert(str_contains($orderSource,'function cms_order_chatgpt_brand_reference(): array')&&str_contains($orderSource,"'akampack/docs-brand/README.md'")&&substr_count($orderSource,'cms_order_chatgpt_attach_brand_reference($package, $task)')===2&&str_contains($orderSource,"$".'task[\'brand_reference\'] = $reference'),'every direct and local-outbox order carries the same brand reference in task and package context');
+$assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSource,"!in_array($existingStatus, ['sending', 'send_failed'], true)")&&str_contains($submitSource,'return $existingLocal;'),'central submit does not reset an already accepted local order to pending');
     $deliverySyncStart=is_string($libSource)?strpos($libSource,'function google_reports_sync_deliveries(): array {'):false;
     $deliverySyncEnd=is_string($libSource)?strpos($libSource,'function google_reports_sync_deliveries_unlocked(): array {',max(0,(int)$deliverySyncStart)):false;
     $deliverySyncSource=is_int($deliverySyncStart)&&is_int($deliverySyncEnd)?substr($libSource,$deliverySyncStart,$deliverySyncEnd-$deliverySyncStart):'';
