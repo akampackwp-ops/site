@@ -731,7 +731,8 @@ function google_reports_snapshot_archive(int $limit=5): array {
     return array_slice($archive,0,$limit);
 }
 function google_reports_delivery_string_length(string $value): int {
-    $length=preg_match_all('/./us',$value);
+    $matches=[];
+    $length=preg_match_all('/./us',$value,$matches);
     return is_int($length)?$length:PHP_INT_MAX;
 }
 function google_reports_delivery_object_is_valid($value): bool {
