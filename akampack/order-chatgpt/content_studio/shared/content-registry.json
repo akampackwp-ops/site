@@ -4,5 +4,9 @@
   "site_url": "",
   "truncated": false,
   "articles": [],
-  "social_posts": []
+  "social_posts": [],
+  "initialized": false,
+  "articles_truncated": false,
+  "social_posts_truncated": false,
+  "content_inventory_truncated": false
 }
