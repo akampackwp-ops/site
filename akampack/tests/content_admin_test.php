@@ -51,6 +51,27 @@ $assert(cms_content_admin_flash_take($session, 1001) === null, 'missing notice r
 $builderDocument = cms_content_admin_decode_source('{"title":"صفحه نمونه","sections":[{"type":"hero","heading":"سلام","body":"متن","palette":"dark"},{"type":"image_text","heading":"تصویر","image_url":"/media/sample.webp","image_position":"left"}]}');
 $assert(count($builderDocument['sections']) === 2, 'builder accepts ordered supported sections');
 $assert($builderDocument['sections'][1]['image_position'] === 'left', 'builder preserves image position option');
+
+$featuredId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+$featuredUrl = '/media.php?id=' . $featuredId;
+$featuredSource = json_encode([
+    'featured_image' => ['id' => $featuredId, 'url' => $featuredUrl, 'alt_text' => 'تصویر شاخص'],
+    'sections' => [],
+], JSON_THROW_ON_ERROR);
+$featuredDocument = cms_content_admin_decode_source($featuredSource);
+$mediaPdo = new PDO('sqlite::memory:');
+$mediaPdo->exec('CREATE TABLE media_items (public_id TEXT PRIMARY KEY, mime_type TEXT NOT NULL)');
+$mediaInsert = $mediaPdo->prepare('INSERT INTO media_items (public_id, mime_type) VALUES (:id, :mime)');
+$mediaInsert->execute(['id' => $featuredId, 'mime' => 'image/webp']);
+cms_content_admin_validate_featured_image($mediaPdo, $featuredDocument);
+$assert(true, 'featured image validator accepts an existing supported image record');
+$mediaPdo->exec("UPDATE media_items SET mime_type = 'video/mp4' WHERE public_id = '" . $featuredId . "'");
+$throws(static fn () => cms_content_admin_validate_featured_image($mediaPdo, $featuredDocument), 'featured image validator rejects video records');
+$mediaPdo->exec('DELETE FROM media_items');
+$throws(static fn () => cms_content_admin_validate_featured_image($mediaPdo, $featuredDocument), 'featured image validator rejects missing media records');
+cms_content_admin_validate_featured_image($mediaPdo, ['featured_image' => null]);
+$assert(true, 'featured image validator accepts content without a featured image');
+
 $videoDocument = cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/intro.mp4","video_poster":"/media/poster.webp"}]}');
 $assert($videoDocument['sections'][0]['video_url'] === '/media/intro.mp4' && $videoDocument['sections'][0]['video_poster'] === '/media/poster.webp', 'builder accepts and preserves video URL and poster fields');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"javascript:alert(1)"}]}'), 'builder rejects executable video URL schemes');
