@@ -871,7 +871,13 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     $article=content_studio_json_read(content_studio_article_path($file));
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تبدیل به پیش‌نویس نیست؛ ابتدا آن را بازگردانید.');
     $state=$article['state']??[];if(!is_array($state['website_image']??null))throw new InvalidArgumentException('ابتدا تصویر مخصوص وب‌سایت را بارگذاری کنید.');
-    if(is_array($state['cms_draft']??null))throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً ساخته شده است.');
+    if(is_array($state['cms_draft']??null)){
+        $storedDraft=$state['cms_draft'];$storedPublicId=$storedDraft['public_id']??null;$storedHash=$storedDraft['source_hash']??null;
+        if(!is_string($storedPublicId)||$storedPublicId===''||!is_string($storedHash)||preg_match('/\\A[a-f0-9]{64}\\z/D',$storedHash)!==1||($storedDraft['content_type']??null)!=='article')throw new RuntimeException('مرجع پیش‌نویس ثبت‌شده در مقاله معتبر نیست.');
+        $storedRecord=cms_content_repository_find($pdo,$storedPublicId);
+        if(!is_array($storedRecord)||($storedRecord['content_type']??'')!=='article'||!is_string($storedRecord['source_hash']??null)||!hash_equals($storedHash,$storedRecord['source_hash'])||!content_studio_draft_source_matches($storedRecord['source_document']['content']??[],$article,$file))throw new RuntimeException('پیش‌نویس ثبت‌شده با محتوای فعلی مقاله مطابقت ندارد؛ از ساخت یا استفاده مجدد خودکار جلوگیری شد.');
+        return ['id'=>(int)$storedRecord['id'],'public_id'=>(string)$storedRecord['public_id'],'content_type'=>'article','slug'=>(string)$storedRecord['slug'],'title'=>(string)$storedRecord['title'],'status'=>(string)$storedRecord['status'],'source_hash'=>(string)$storedRecord['source_hash'],'revision'=>(int)($storedRecord['source_document']['revision']??1)];
+    }
     // Recover a draft committed by the database if persisting its reference to the
     // private article JSON failed after the SQL transaction completed.
     $existingStatement=$pdo->prepare("SELECT public_id FROM content_items WHERE content_type = 'article' AND slug = :slug LIMIT 1");
