@@ -34,12 +34,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             exit('دسترسی مجاز نیست.');
         }
         $pdo->commit();
-        $reports = cms_seo_review_recent_reports(10000);
+        $requestedLimit = filter_var($_POST['report_limit'] ?? 500, FILTER_VALIDATE_INT);
+        $requestedOffset = filter_var($_POST['report_offset'] ?? 0, FILTER_VALIDATE_INT);
+        $reportPage = cms_seo_review_reports_page(
+            $requestedLimit === false ? 500 : $requestedLimit,
+            $requestedOffset === false ? 0 : $requestedOffset
+        );
         cms_security_audit_log('seo_reports_exported', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         header('Content-Type: application/json; charset=utf-8');
         header('Content-Disposition: attachment; filename="seo-reports-' . gmdate('Ymd-His') . '.json"');
         header('Cache-Control: no-store, private');
-        echo json_encode(['schema_version' => 1, 'exported_at' => gmdate(DATE_ATOM), 'reports' => $reports], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        echo json_encode([
+            'schema_version' => 1,
+            'exported_at' => gmdate(DATE_ATOM),
+            'pagination' => [
+                'total' => $reportPage['total'],
+                'offset' => $reportPage['offset'],
+                'limit' => $reportPage['limit'],
+                'next_offset' => $reportPage['offset'] + count($reportPage['reports']),
+                'has_more' => $reportPage['offset'] + count($reportPage['reports']) < $reportPage['total'],
+            ],
+            'reports' => $reportPage['reports'],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         exit;
     } elseif ($action === 'save_settings') {
     try {
@@ -294,7 +310,10 @@ try {
 <form method="post" class="seo-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="download_reports">
-<button type="submit">دریافت گزارش‌های سئو (JSON)</button>
+<label>تعداد در هر فایل <input type="number" name="report_limit" min="1" max="1000" value="500"></label>
+<label>شروع از گزارش شماره <input type="number" name="report_offset" min="0" value="0"></label>
+<button type="submit">دریافت صفحه گزارش‌های سئو (JSON)</button>
+<p class="seo-hint">برای آرشیوهای بزرگ، مقدار شروع را طبق next_offset فایل قبلی افزایش دهید.</p>
 </form>
 <?php if ($recentReports === []): ?>
 <p class="seo-hint">پس از دریافت نخستین تحویل سئو، گزارش‌های ساختاریافته اینجا نمایش داده می‌شوند.</p>
