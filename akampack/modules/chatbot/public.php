@@ -62,8 +62,8 @@ try {
     $check = $pdo->prepare('SELECT attempts FROM mod_chatbot_rate_limits WHERE ip_hash = :ip');
     $check->execute(['ip' => $ipHash]);
     $attempts = (int)$check->fetchColumn();
-    if ($attempts === 1) {
-        $pdo->exec('DELETE FROM mod_chatbot_rate_limits WHERE window_started_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)');
+    if ($attempts === 1 && hexdec(substr($ipHash, 0, 2)) === 0) {
+        $pdo->exec('DELETE FROM mod_chatbot_rate_limits WHERE window_started_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY) LIMIT 200');
     }
     if ($attempts > 15) { http_response_code(429); echo json_encode(['error' => 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.'], JSON_UNESCAPED_UNICODE); exit; }
     echo json_encode(chatbot_handle_question($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
