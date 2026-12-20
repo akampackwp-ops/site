@@ -840,6 +840,9 @@ function content_studio_queue_items():array {
         try{
             $item=content_studio_json_read($p);
             if(!is_array($item)||array_is_list($item)||($item['article_file']??null)!==$match[1].'.json'||($item['queue_type']??null)!==$match[2])throw new RuntimeException('محتوای صف با شناسه فایل و نوع صف مطابقت ندارد: '.$name);
+            if(($item['schedule_policy']??null)!=='daily_content'||!is_string($item['schedule_at']??null))throw new RuntimeException('سیاست یا زمان انتشار صف معتبر نیست: '.$name);
+            content_studio_daily_schedule_local_datetime($item['schedule_at']);
+            if(!is_string($item['status']??null)||!in_array($item['status'],['queued','processing','published','sent','failed','partial_failed','needs_review'],true))throw new RuntimeException('وضعیت صف انتشار معتبر نیست: '.$name);
             $item['_file']=$name;$items[]=$item;
         }catch(JsonException $error){
             clearstatcache(true,$p);$beforeQuarantine=@lstat($p);
