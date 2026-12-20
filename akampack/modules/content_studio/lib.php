@@ -801,7 +801,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         if(!is_array($existingWebsite)&&($state['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً منتشر شده و صف وب‌سایت فعالی برای تکمیل ندارد.');
         $schedule='';$hasManualRetry=false;
         foreach([$existingWebsite,$existingSocial] as $existing){
-            if(!is_array($existing))continue;
+            if(!is_array($existing)||($existing['status']??'')==='cancelled')continue;
             if(($existing['article_file']??'')!==$file||($existing['schedule_policy']??'')!=='daily_content')throw new RuntimeException('یک صف قبلی با این مقاله وجود دارد که با چرخه انتشار روزانه سازگار نیست.');
             if(!in_array(($existing['status']??''),['queued','processing','published','sent','failed','partial_failed','needs_review','cancelled'],true))throw new RuntimeException('وضعیت صف قبلی اجازه تکمیل مجدد را نمی‌دهد.');
             $candidate=$existing['schedule_at']??null;
@@ -837,10 +837,10 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         }
         $date=content_studio_daily_schedule_local_datetime($schedule);$localDate=$date->format('Y-m-d\TH:i');
         $base=['schema_version'=>1,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$schedule,'timezone'=>$zone->getName(),'schedule_policy'=>'daily_content','status'=>'queued','updated_at'=>gmdate(DATE_ATOM)];
-        if(!is_file($websitePath)){
+        if(!is_file($websitePath)||(($existingWebsite['status']??'')==='cancelled')){
             content_studio_json_write($websitePath,$base+['queue_type'=>'website','channels'=>[],'social_content'=>[],'image'=>$state['website_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingWebsite['retry_count']??0)===0&&($existingWebsite['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف وب‌سایت با زمان انتشار مشترک مطابقت ندارد.');
-        if(!is_file($socialPath)){
+        if(!is_file($socialPath)||(($existingSocial['status']??'')==='cancelled')){
             content_studio_json_write($socialPath,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingSocial['retry_count']??0)===0&&($existingSocial['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف شبکه اجتماعی با زمان انتشار مشترک مطابقت ندارد.');
         $article['state']['website_schedule_at']=$localDate;$article['state']['social_schedule_at']=$localDate;
@@ -872,7 +872,7 @@ function content_studio_queue_items():array {
                 $retryAt=$item['manual_retry_at']??null;
                 if(!is_string($retryAt)||!content_studio_deleted_at_is_valid($retryAt)||!content_studio_queue_retry_datetime_is_valid($item['schedule_at']))throw new RuntimeException('زمان تلاش مجدد دستی صف معتبر نیست: '.$name);
             }
-            if(!is_string($item['status']??null)||!in_array($item['status'],['queued','processing','published','sent','failed','partial_failed','needs_review'],true))throw new RuntimeException('وضعیت صف انتشار معتبر نیست: '.$name);
+            if(!is_string($item['status']??null)||!in_array($item['status'],['queued','processing','published','sent','failed','partial_failed','needs_review','cancelled'],true))throw new RuntimeException('وضعیت صف انتشار معتبر نیست: '.$name);
             $item['_file']=$name;$items[]=$item;
         }catch(JsonException $error){
             clearstatcache(true,$p);$beforeQuarantine=@lstat($p);
