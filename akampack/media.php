@@ -32,7 +32,13 @@ try {
         http_response_code(404);
         exit;
     }
-    $path = cms_media_resolve_stored_file((string) $item['stored_name']);
+    $storedName = (string) $item['stored_name'];
+    if (preg_match('/\\A[A-Za-z0-9_\\p{L}\\p{N}][A-Za-z0-9._ \\p{L}\\p{N}-]{0,254}\\.(?:jpg|jpeg|png|webp|mp4|webm)\\z/uD', $storedName) === 1
+        && !str_contains($storedName, '..')) {
+        header('Location: ' . rtrim((string) CMS_BASE_PATH, '/') . '/media/' . rawurlencode($storedName), true, 301);
+        exit;
+    }
+    $path = cms_media_resolve_stored_file($storedName);
     $info = @lstat($path);
     if (!is_array($info) || (($info['mode'] & 0170000) !== 0100000)
         || (int) $info['size'] !== (int) $item['file_size']) {
