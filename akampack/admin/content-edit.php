@@ -255,7 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 </div>
 <div class="page-workbar-tools">
-<div class="page-workbar-actions"><button class="primary page-publish" type="submit" name="target_status" value="published">انتشار</button><button class="secondary page-save" type="submit" name="target_status" value="<?= cms_escape($formStatus) ?>"><?= $isNew ? 'ذخیره' : 'ذخیره تغییرات' ?></button></div>
+<div class="page-workbar-actions"><label class="page-state"><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><button class="primary" type="submit"><?= $isNew ? 'ذخیره' : 'ذخیره تغییرات' ?></button></div>
 <div class="page-workbar-main">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 <span class="page-workbar-divider" aria-hidden="true"></span>
