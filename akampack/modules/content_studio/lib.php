@@ -412,11 +412,27 @@ function content_studio_batch_publish_orders(array $state):array {
     if(count($state['order_ids']??[])!==5)throw new RuntimeException('برای ارسال به GitHub باید دقیقاً پنج سفارش مستقل ساخته شده باشد.');
     if(!function_exists('cms_order_chatgpt_publish_queued'))throw new RuntimeException('سرویس ارسال سفارش به GitHub در دسترس نیست.');
     $keys=array_map(static fn(string $id):string=>'content_studio/'.$id,$state['order_ids']);
+    $localById=[];
+    foreach(cms_order_chatgpt_local_orders('content_studio') as $local){
+        $id=$local['order_id']??null;
+        if(is_string($id))$localById[$id]=$local;
+    }
+    foreach($state['order_ids'] as $id){
+        if(($localById[$id]['status']??'')==='send_failed'&&!empty($localById[$id]['local_outbox'])){
+            cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'queued','send_attempts'=>0,'send_error'=>'']);
+        }
+    }
     $result=cms_order_chatgpt_publish_queued(5,$keys);
+    $pending=[];
+    foreach(cms_order_chatgpt_local_orders('content_studio') as $local){
+        $id=$local['order_id']??null;
+        if(is_string($id)&&in_array($id,$state['order_ids'],true)&&($local['status']??'')==='queued'&&!empty($local['local_outbox']))$pending[]=$id;
+    }
     $state['github_published']=array_values(array_unique(array_merge(is_array($state['github_published']??null)?$state['github_published']:[],is_array($result['published']??null)?$result['published']:[])));
-    $state['github_failed']=array_values(array_unique(is_array($result['failed']??null)?$result['failed']:[]));
+    $state['github_failed']=array_values(array_unique(array_merge(is_array($result['failed']??null)?$result['failed']:[],$pending)));
     $state['github_last_attempt_at']=gmdate(DATE_ATOM);
     content_studio_batch_state_write($state);
+    $result['pending']=$pending;
     return $result;
 }
 function content_studio_batch_generate_locked(array $state):array {
@@ -472,11 +488,15 @@ function content_studio_batch_finalize(int $actorId):array {
         $state=content_studio_batch_state_read();
         if(!in_array($state['status']??'',['active','finalizing'],true)||count($state['order_ids']??[])!==5)throw new RuntimeException('چرخه فعال پنج‌تایی برای ثبت نهایی وجود ندارد.');
         $articles=array_values(array_filter(content_studio_articles(),static fn(array $a):bool=>in_array((string)($a['order_id']??''),$state['order_ids'],true)&&empty($a['feedback']['archived'])&&empty($a['feedback']['deleted'])));
-        if(count($articles)!==5)throw new RuntimeException('تا تحویل هر پنج مقاله از ChatGPT، ثبت نهایی امکان‌پذیر نیست؛ دریافت‌شده: '.count($articles).' از ۵.');
+        $articleOrders=[];
         foreach($articles as $article){
+            $orderId=$article['order_id']??null;
+            if(!is_string($orderId)||isset($articleOrders[$orderId]))throw new RuntimeException('برای هر سفارش باید دقیقاً یک مقاله تحویل‌شده وجود داشته باشد.');
+            $articleOrders[$orderId]=true;
             $file=$article['_file']??null;
             if(!is_string($file)||!is_array($article['state']['website_image']??null)||!is_array($article['state']['social_image']??null))throw new RuntimeException('برای هر پنج مقاله باید تصویر وب‌سایت و تصویر سوشال بارگذاری شده باشد.');
         }
+        if(count($articles)!==5||count($articleOrders)!==5||array_diff($state['order_ids'],array_keys($articleOrders))!==[])throw new RuntimeException('تا تحویل دقیقاً یک مقاله برای هر پنج سفارش از ChatGPT، ثبت نهایی امکان‌پذیر نیست؛ دریافت‌شده: '.count($articles).' از ۵.');
         $state['status']='finalizing';content_studio_batch_state_write($state);
         $completed=[];
         foreach($articles as $article){
