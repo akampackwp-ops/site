@@ -146,7 +146,8 @@ function cms_order_chatgpt_worker_run(): string
                 $summary[$module] = 'failed: ' . get_class($moduleError);
             }
         }
-        return 'mode ' . $executionMode . '; SEO reviews ' . (int) ($seoReviewQueue['processed'] ?? 0) . ' queued / ' . (int) ($seoReviewQueue['failed'] ?? 0) . ' failed; OpenAI ' . (int)$openaiSummary['processed'] . ' delivered / ' . (int)$openaiSummary['failed'] . ' failed; auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
+        $seoContentChanges = cms_seo_process_auto_content_changes($workerPdo, 20);
+        return 'mode ' . $executionMode . '; SEO auto-fixes ' . (int) ($seoContentChanges['applied'] ?? 0) . ' applied / ' . (int) ($seoContentChanges['needs_review'] ?? 0) . ' moved to review; SEO reviews ' . (int) ($seoReviewQueue['processed'] ?? 0) . ' queued / ' . (int) ($seoReviewQueue['failed'] ?? 0) . ' failed; OpenAI ' . (int)$openaiSummary['processed'] . ' delivered / ' . (int)$openaiSummary['failed'] . ' failed; auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
             static fn(string $module, string $message): string => $module . ': ' . $message,
             array_keys($summary),
             array_values($summary)
