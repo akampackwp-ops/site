@@ -580,3 +580,36 @@ body.page-editor .page-publish-success{display:inline-flex;align-items:center;ju
 /* Compact page editor mode switch to match the workbar buttons. */
 body.page-editor .page-workbar .page-mode{padding: 4px;gap:3px;border-radius:7px}
 body.page-editor .page-workbar .page-mode button{min-width:76px;min-height:30px;padding:5px 10px;border-radius:5px;font-size:10px;line-height:1.2}
+
+
+/* Keep the slug value available to the editor logic without displaying it. */
+body.page-editor .page-slug-value[hidden]{display:none!important}
+
+/* Center each toolbar popover below its own icon, with a pointer aligned to it. */
+body.page-editor .page-tool{position:relative}
+body.page-editor .page-tool-popover{
+  top:calc(100% + 12px);
+  inset-inline-start:50%;
+  inset-inline-end:auto;
+  transform:translateX(-50%);
+}
+body.page-editor .page-tool-popover::before{
+  content:"";
+  position:absolute;
+  top:-8px;
+  inset-inline-start:50%;
+  width:14px;
+  height:14px;
+  border-top:1px solid #e0e8eb;
+  border-left:1px solid #e0e8eb;
+  background:#fff;
+  transform:translateX(-50%) rotate(45deg);
+}
+@media(max-width:650px){
+  body.page-editor .page-tool-popover{
+    inset-inline-start:50%;
+    inset-inline-end:auto;
+    width:min(330px,calc(100vw - 28px));
+  }
+  body.page-editor .page-image-popover{width:min(360px,calc(100vw - 28px))}
+}
