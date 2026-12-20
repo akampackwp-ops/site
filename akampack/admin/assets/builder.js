@@ -103,16 +103,16 @@ const normalize=value=>{
  if(normalized.length===0&&!Object.prototype.hasOwnProperty.call(value,'sections')&&typeof value.body==='string'&&value.body!=='')normalized.push({type:'text',eyebrow:'',heading:typeof value.heading==='string'?value.heading:(typeof value.title==='string'?value.title:'متن'),body:value.body,image_url:'',image_alt:'',image_caption:'',image_position:'right',palette:'light'});
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),featured_image:featuredImage,sections:normalized});
 };
-let sourceInvalid=false;
+let sourceInvalid=false,syncFailed=false;
 let lastSyncedValue=source.value;
 const sync=()=>{
  const serialized=JSON.stringify(data,null,2);
  if(utf8Bytes(serialized)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
- source.value=serialized;lastSyncedValue=serialized;
+ source.value=serialized;lastSyncedValue=serialized;syncFailed=false;
  if(titleInput&&typeof data.title==='string'&&titleInput.value!==data.title)titleInput.value=data.title;
 };
 let syncTimer=0;
-const scheduleSync=()=>{if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(()=>{syncTimer=0;try{sync();}catch(error){status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'ذخیره موقت ساختار انجام نشد.';}},160);};
+const scheduleSync=()=>{if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(()=>{syncTimer=0;try{sync();}catch(error){syncFailed=true;status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'ذخیره موقت ساختار انجام نشد.';}},160);};
 const flushSync=()=>{if(syncTimer){clearTimeout(syncTimer);syncTimer=0;}sync();};
 const fieldByteLimits={eyebrow:120,heading:360,body:20000,image_url:2048,image_alt:500,image_caption:1000,video_url:2048,video_poster:2048};
 const setField=(i,k,v,node)=>{if(!data.sections[i])return false;const limit=fieldByteLimits[k];if(limit&&utf8Bytes(v)>limit){status.textContent='حداکثر حجم این فیلد '+limit+' بایت UTF-8 است؛ متن قبلی حفظ شد.';if(node){if('value' in node)node.value=data.sections[i][k]||'';else node.textContent=data.sections[i][k]||'';}return false;}data.sections[i][k]=v;sync();return true;};
@@ -620,7 +620,7 @@ source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBy
 source.form.addEventListener('submit',event=>{
  try{
   if(sourceInvalid)throw new Error('ساختار JSON نامعتبر است؛ ابتدا خطا را اصلاح کنید.');
-  if(source.value!==lastSyncedValue){data=normalize(JSON.parse(source.value));sourceInvalid=false;}
+  if(source.value!==lastSyncedValue){try{data=normalize(JSON.parse(source.value));sourceInvalid=false;}catch(error){sourceInvalid=true;throw error;}}
   flushSync();
   if(htmlEditor&&!htmlEditor.closest('.builder-html-label').hidden){
    data.sections=parsePageSections(htmlEditor.value);
@@ -629,7 +629,7 @@ source.form.addEventListener('submit',event=>{
   if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
   data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');sync();
  }catch(error){
-  event.preventDefault();sourceInvalid=true;status.classList.add('is-error');
+  event.preventDefault();status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'ساختار HTML یا JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';
  }
 });
