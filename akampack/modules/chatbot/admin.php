@@ -126,8 +126,15 @@ $codes = $tab === 'access' ? $pdo->query('SELECT id, display_code, full_name, ac
 $knowledge = [];
 if ($tab === 'knowledge') {
     foreach (CHATBOT_LEVELS as $level => $rank) {
-        foreach (glob(chatbot_root() . '/knowledge/' . strtolower($level) . '/*.txt') ?: [] as $file) {
-            if (is_file($file) && !is_link($file)) $knowledge[] = ['name' => basename($file), 'level' => $level, 'size' => filesize($file)];
+        $directory=chatbot_root().'/knowledge/'.strtolower($level);
+        clearstatcache(true,$directory);$directoryInfo=@lstat($directory);
+        if(!is_array($directoryInfo)||(($directoryInfo['mode']&0170000)!==0040000)||is_link($directory))throw new RuntimeException('پوشه دانش برای نمایش معتبر نیست.');
+        $files=glob($directory.'/*.txt');
+        if($files===false)throw new RuntimeException('فهرست فایل‌های دانش خوانده نشد.');
+        foreach($files as $file){
+            clearstatcache(true,$file);$info=@lstat($file);
+            if(!is_array($info)||(($info['mode']&0170000)!==0100000)||is_link($file)||!is_int($info['size']??null)||$info['size']<0)throw new RuntimeException('یکی از فایل‌های دانش معتبر نیست.');
+            $knowledge[]=['name'=>basename($file),'level'=>$level,'size'=>$info['size']];
         }
     }
 }
