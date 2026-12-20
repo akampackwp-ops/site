@@ -19,18 +19,18 @@ if (!in_array($tab, $allowedTabs, true)) $tab = 'overview';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!chatbot_csrf_valid($_POST['csrf'] ?? null)) { http_response_code(403); exit('درخواست معتبر نیست.'); }
     try {
-        $action = (string)($_POST['action'] ?? '');
+        $action = chatbot_input_string($_POST, 'action');
         if ($action === 'save_settings') {
             chatbot_config_save($_POST);
             $notice = 'تنظیمات ذخیره شد.';
             $tab = 'settings';
         } elseif ($action === 'upload_knowledge') {
-            chatbot_add_knowledge($_FILES['knowledge_file'] ?? [], (string)($_POST['level'] ?? 'PUBLIC'), is_array($_POST['allowed_codes'] ?? null) ? $_POST['allowed_codes'] : []);
+            chatbot_add_knowledge($_FILES['knowledge_file'] ?? [], chatbot_input_string($_POST, 'level', 'PUBLIC'), is_array($_POST['allowed_codes'] ?? null) ? $_POST['allowed_codes'] : []);
             $notice = 'فایل دانش در فضای خصوصی ذخیره شد.';
             $tab = 'knowledge';
         } elseif ($action === 'delete_knowledge') {
-            $name = (string)($_POST['name'] ?? '');
-            $level = (string)($_POST['level'] ?? '');
+            $name = chatbot_input_string($_POST, 'name');
+            $level = chatbot_input_string($_POST, 'level');
             if (!isset(CHATBOT_LEVELS[$level]) || preg_match('/\A[a-f0-9]{24}\.txt\z/D', $name) !== 1) throw new InvalidArgumentException('شناسه فایل دانش معتبر نیست.');
             $path = chatbot_root() . '/knowledge/' . strtolower($level) . '/' . $name;
             clearstatcache(true,$path);$fileInfo=@lstat($path);
@@ -45,11 +45,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             $notice = 'فایل دانش حذف شد.'; $tab = 'knowledge';
         } elseif ($action === 'add_code') {
-            $name = trim((string)($_POST['full_name'] ?? ''));
-            $level = (string)($_POST['access_level'] ?? 'PUBLIC');
-            $gender = (string)($_POST['gender'] ?? '');
+            $name = trim(chatbot_input_string($_POST, 'full_name'));
+            $level = chatbot_input_string($_POST, 'access_level', 'PUBLIC');
+            $gender = chatbot_input_string($_POST, 'gender');
             if ($name === '' || mb_strlen($name) > 120 || !isset(CHATBOT_LEVELS[$level]) || !in_array($gender, ['', 'M', 'F'], true)) throw new InvalidArgumentException('اطلاعات کد دسترسی معتبر نیست.');
-            $code = strtolower(trim((string)($_POST['access_code'] ?? '')));
+            $code = strtolower(trim(chatbot_input_string($_POST, 'access_code')));
             if ($code === '') $code = bin2hex(random_bytes(8));
             if (!preg_match('/\A[a-z0-9]{8,32}\z/D', $code)) throw new InvalidArgumentException('کد باید ۸ تا ۳۲ نویسه انگلیسی یا عددی باشد.');
             $stmt = $pdo->prepare('INSERT INTO mod_chatbot_access_codes (code_hash, display_code, full_name, access_level, gender, active) VALUES (:hash, :code, :name, :level, :gender, 1)');
