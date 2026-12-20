@@ -74,6 +74,9 @@ $assert(true, 'featured image validator accepts content without a featured image
 
 $videoDocument = cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"/media/intro.mp4","video_poster":"/media/poster.webp"}]}');
 $assert($videoDocument['sections'][0]['video_url'] === '/media/intro.mp4' && $videoDocument['sections'][0]['video_poster'] === '/media/poster.webp', 'builder accepts and preserves video URL and poster fields');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"hero","video_poster":"/media/poster.webp"}]}'), 'admin decoder rejects a video poster without a video URL');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","video_url":"/media/intro.mp4"}]}'), 'admin decoder rejects video media on unsupported section types');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"cards","image_url":"/media/a.webp","items":[{"title":"a","body":"b"}]}]}'), 'admin decoder rejects image media on unsupported card sections');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"javascript:alert(1)"}]}'), 'builder rejects executable video URL schemes');
 $altDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/sample.webp","image_alt":"نمای نزدیک محصول"}]}');
 $assert($altDocument['sections'][0]['image_alt'] === 'نمای نزدیک محصول', 'admin decoder preserves explicit image alternative text');
