@@ -300,11 +300,11 @@ function cms_order_chatgpt_json_read(string $path): array
 
 function cms_order_chatgpt_github_write(string $path, array $data, string $message): array
 {
-    $existing = cms_github_workspace_request('GET', $path);
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('حجم سفارش از حد مجاز GitHub بیشتر است.');
     }
+    $existing = cms_github_workspace_request('GET', $path);
     $payload = ['message' => $message, 'content' => base64_encode($json)];
     if ($existing !== []) {
         $existingSha = $existing['sha'] ?? null;
