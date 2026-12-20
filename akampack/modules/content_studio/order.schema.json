@@ -23,6 +23,7 @@
     "content_inventory_file",
     "content_registry_file",
     "social_duplicate_index_file",
+    "brand_reference_file",
     "registry_policy",
     "order_system",
     "queue_status",
@@ -126,6 +127,9 @@
     },
     "social_duplicate_index_file": {
       "const": "akampack/order-chatgpt/content_studio/shared/content-registry.json"
+    },
+    "brand_reference_file": {
+      "const": "akampack/order-chatgpt/content_studio/docs-brand/README.md"
     },
     "registry_policy": {
       "type": "object",
