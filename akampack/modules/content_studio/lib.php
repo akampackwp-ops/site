@@ -730,10 +730,10 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     $event=['action'=>$action,'at'=>gmdate(DATE_ATOM)];if($note!=='')$event['note']=$note;if($action==='edit_title')$event['title']=$title;
     $history=is_array($feedback['history']??null)?$feedback['history']:[];$history[]=$event;$feedback['history']=array_slice($history,-50);$feedback['updated_at']=$event['at'];
     $article['feedback']=$feedback;content_studio_json_write($path,$article);
-    }finally{content_studio_queue_control_unlock($lock);}
     $sig=content_studio_topic_signature($article);$sig['order_id']=(string)($article['order_id']??'');$sig['article_file']=$file;$sig['indexed_at']=gmdate(DATE_ATOM);
     if($sig['title']!=='')content_studio_topic_index_upsert([$sig]);
     content_studio_feedback_sync_article($article,$file);
+    }finally{content_studio_queue_control_unlock($lock);}
     return $article;
 }
 function content_studio_article_delete(string $file):array {
