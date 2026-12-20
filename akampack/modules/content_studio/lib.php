@@ -666,8 +666,21 @@ function content_studio_articles():array {
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($b['received_at']??''),(string)($a['received_at']??'')));return$items;
 }
 function content_studio_feedback_index_path():string{return content_studio_storage_root().'/feedback-index.json';}
+function content_studio_feedback_index_validate(array $index):array {
+    if(($index['schema']??null)!==1||!is_array($index['items']??null)||!array_is_list($index['items'])||count($index['items'])>100000)throw new RuntimeException('ساختار فهرست بازخورد مقالات معتبر نیست؛ همگام‌سازی متوقف شد.');
+    $seen=[];
+    foreach($index['items'] as $item){
+        if(!is_array($item)||array_is_list($item))throw new RuntimeException('رکورد فهرست بازخورد معتبر نیست؛ همگام‌سازی متوقف شد.');
+        $file=$item['article_file']??null;
+        if(!is_string($file)||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$file)!==1||isset($seen[$file]))throw new RuntimeException('شناسه مقاله در فهرست بازخورد نامعتبر یا تکراری است.');
+        $seen[$file]=true;
+        foreach(['order_id','title','slug','rating','note','updated_at'] as $key)if(!is_string($item[$key]??null))throw new RuntimeException('فیلد متنی رکورد بازخورد معتبر نیست.');
+        if(!is_bool($item['archived']??null)||!is_bool($item['deleted']??null)||!is_array($item['history']??null)||!array_is_list($item['history'])||count($item['history'])>12)throw new RuntimeException('وضعیت یا سابقه رکورد بازخورد معتبر نیست.');
+    }
+    return $index;
+}
 function content_studio_feedback_index_read():array {
-    return content_studio_json_read(content_studio_feedback_index_path(),['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>[]]);
+    return content_studio_feedback_index_validate(content_studio_json_read(content_studio_feedback_index_path(),['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>[]]));
 }
 function content_studio_feedback_index_publish(array $index):void {
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
@@ -699,11 +712,11 @@ function content_studio_feedback_sync_article(array $article,string $file):void 
     try{
         $latest=content_studio_json_read(content_studio_article_path($file));
         $article=$latest;
-        $index=content_studio_feedback_index_read();$items=is_array($index['items']??null)?$index['items']:[];
+        $index=content_studio_feedback_index_read();$items=$index['items'];
         $entry=['article_file'=>$file,'order_id'=>(string)($article['order_id']??''),'title'=>(string)($article['title']??''),'slug'=>(string)($article['slug']??''),'rating'=>(string)($article['feedback']['rating']??'unrated'),'archived'=>(bool)($article['feedback']['archived']??false),'deleted'=>(bool)($article['feedback']['deleted']??false),'note'=>(string)($article['feedback']['note']??''),'updated_at'=>(string)($article['feedback']['updated_at']??$article['received_at']??gmdate(DATE_ATOM)),'history'=>array_slice(is_array($article['feedback']['history']??null)?$article['feedback']['history']:[],-12)];
         $found=false;foreach($items as$i=>$item){if(is_array($item)&&($item['article_file']??'')===$file){$items[$i]=$entry;$found=true;break;}}
         if(!$found)$items[]=$entry;
-        $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($items);
+        $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($items);$index=content_studio_feedback_index_validate($index);
         content_studio_json_write(content_studio_feedback_index_path(),$index);content_studio_feedback_index_publish($index);
     }finally{content_studio_feedback_index_unlock($lock);}
 }
