@@ -30,6 +30,13 @@ try {
     $assert(str_contains($sourceDiscovery,'$latest[\'selected_ga4_property\']')&&str_contains($sourceDiscovery,'$selectionStillValid')&&str_contains($sourceDiscovery,'count($ga4Properties)===1'),'GA4 discovery reconciles the latest selected property instead of a stale snapshot');
     $assert(str_contains($sourceDiscovery,'$sameGscConfiguration')&&str_contains($sourceDiscovery,'$lookupSiteUrl')&&str_contains($sourceDiscovery,'$lookupPropertyType'),'Search Console discovery ignores results when site settings changed during the request');
     $assert(str_contains($sourceDiscovery,'$sameGoogleConnection')&&str_contains($sourceDiscovery,'$lookupClientId')&&str_contains($sourceDiscovery,'$lookupConnectedAt'),'Google discovery ignores results from credentials changed while requests were in flight');
+    $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
+    $scheduleUpdateStart=is_string($libSource)?strpos($libSource,'function google_reports_schedule_update(callable $mutator): array {'):false;
+    $scheduleSaveStart=is_string($libSource)?strpos($libSource,'function google_reports_schedule_save(array $input): array {'):false;
+    $scheduleSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_remote_order_directory',max(0,(int)$scheduleSaveStart)):false;
+    $scheduleSaveSource=is_int($scheduleSaveStart)&&is_int($scheduleSaveEnd)?substr($libSource,$scheduleSaveStart,$scheduleSaveEnd-$scheduleSaveStart):'';
+    $assert(is_int($scheduleUpdateStart)&&str_contains($scheduleSaveSource,'google_reports_schedule_update('),'Google Reports schedule settings are saved under a shared schedule lock');
+    $assert(is_string($workerSource)&&str_contains($workerSource,'google_reports_schedule_update(static function')&&substr_count($workerSource,'google_reports_json_write(google_reports_schedule_path()')===0,'Worker schedule completion and retry updates use the same locked read-modify-write path');
     $migrationStart=is_string($libSource)?strpos($libSource,'function google_reports_config(): array {'):false;
     $migrationEnd=is_string($libSource)?strpos($libSource,'function google_reports_config_update',max(0,(int)$migrationStart)):false;
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
