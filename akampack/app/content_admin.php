@@ -322,6 +322,9 @@ function cms_content_admin_decode_source(mixed $source): array
             if ($hasPoster && !$hasVideo) {
                 throw new InvalidArgumentException('A video poster requires a video URL.');
             }
+            if ($hasVideo && $hasImage) {
+                throw new InvalidArgumentException('A section cannot contain both image and video media.');
+            }
             if (!in_array($section['type'], ['hero', 'image_text'], true)
                 && ($hasVideo || $hasPoster || $hasImage || $hasCaption)) {
                 throw new InvalidArgumentException('Section media is only supported by hero and image-text sections.');
