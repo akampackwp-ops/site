@@ -252,6 +252,19 @@ function cms_github_connection_status(): array
     ];
 }
 
+function cms_github_api_backoff_timestamp_valid(mixed $value): bool
+{
+    if (!is_string($value)
+        || preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}\\z/D', $value) !== 1) {
+        return false;
+    }
+    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $value);
+    $errors = DateTimeImmutable::getLastErrors();
+    return $parsed instanceof DateTimeImmutable
+        && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
+        && $parsed->format('Y-m-d\\TH:i:sP') === $value;
+}
+
 function cms_github_api_backoff_update(callable $mutator, bool $write = true): array
 {
     $directory = cms_github_storage_directory();
@@ -325,7 +338,7 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
             }
             $candidate = $decoded + $state;
             if (!is_int($candidate['failure_count']) || $candidate['failure_count'] < 0 || $candidate['failure_count'] > 8
-                || !($candidate['last_failure_at'] === null || (is_string($candidate['last_failure_at']) && strlen($candidate['last_failure_at']) <= 40 && strtotime($candidate['last_failure_at']) !== false))
+                || !($candidate['last_failure_at'] === null || cms_github_api_backoff_timestamp_valid($candidate['last_failure_at']))
                 || !is_string($candidate['last_failure_reason']) || strlen($candidate['last_failure_reason']) > 80
                 || preg_match('/\\A[a-z0-9_-]*\\z/iD', $candidate['last_failure_reason']) !== 1
                 || !is_int($candidate['retry_after']) || $candidate['retry_after'] < 0) {
