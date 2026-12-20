@@ -162,9 +162,10 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
         $items[] = $entry;
     }
 
-    // Add conservative lexical topic-overlap candidates to help ChatGPT detect possible cannibalization.
+    // Build a bounded inverted index; avoid an unbounded all-pairs scan on large sites.
     $topicTokensById = [];
-    foreach ($siteInventory as $inventoryIndex => $inventoryItem) {
+    $topicOwners = [];
+    foreach ($siteInventory as $inventoryItem) {
         $categoryNames = array_map(static fn(array $category): string => (string) ($category['name'] ?? ''), $inventoryItem['categories'] ?? []);
         $topicText = implode(' ', [
             (string) ($inventoryItem['title'] ?? ''),
@@ -172,30 +173,36 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             (string) ($inventoryItem['excerpt'] ?? ''),
             implode(' ', $categoryNames),
         ]);
-        $topicTokensById[$inventoryItem['content_id']] = cms_seo_audit_topic_tokens($topicText);
+        $contentId = (string) $inventoryItem['content_id'];
+        $tokens = array_slice(cms_seo_audit_topic_tokens($topicText), 0, 24);
+        $topicTokensById[$contentId] = $tokens;
+        foreach ($tokens as $token) {
+            if (count($topicOwners[$token] ?? []) < 100) $topicOwners[$token][] = $contentId;
+        }
     }
+    $topicItemById = [];
+    foreach ($siteInventory as $inventoryItem) $topicItemById[(string) $inventoryItem['content_id']] = $inventoryItem;
     foreach ($siteInventory as $inventoryIndex => &$inventoryItem) {
         $sourceId = (string) $inventoryItem['content_id'];
+        $sharedCounts = [];
+        foreach ($topicTokensById[$sourceId] ?? [] as $token) {
+            foreach ($topicOwners[$token] ?? [] as $candidateId) {
+                if ($candidateId !== $sourceId) $sharedCounts[$candidateId] = ($sharedCounts[$candidateId] ?? 0) + 1;
+            }
+        }
         $candidates = [];
-        foreach ($siteInventory as $candidateItem) {
-            $candidateId = (string) $candidateItem['content_id'];
-            if ($candidateId === $sourceId) continue;
-            $sharedTerms = array_values(array_intersect(
-                $topicTokensById[$sourceId] ?? [],
-                $topicTokensById[$candidateId] ?? []
-            ));
-            if (count($sharedTerms) < 2) continue;
-            $similarity = cms_seo_audit_topic_similarity(
-                $topicTokensById[$sourceId] ?? [],
-                $topicTokensById[$candidateId] ?? []
-            );
+        foreach ($sharedCounts as $candidateId => $sharedCount) {
+            if ($sharedCount < 2 || !isset($topicItemById[$candidateId])) continue;
+            $candidateTokens = $topicTokensById[$candidateId] ?? [];
+            $similarity = cms_seo_audit_topic_similarity($topicTokensById[$sourceId] ?? [], $candidateTokens);
             if ($similarity < 0.08) continue;
+            $candidateItem = $topicItemById[$candidateId];
             $candidates[] = [
                 'content_id' => $candidateId,
                 'content_type' => (string) ($candidateItem['content_type'] ?? ''),
                 'title' => (string) ($candidateItem['title'] ?? ''),
                 'url' => (string) ($candidateItem['url'] ?? ''),
-                'shared_terms' => array_slice($sharedTerms, 0, 5),
+                'shared_terms' => array_slice(array_values(array_intersect($topicTokensById[$sourceId] ?? [], $candidateTokens)), 0, 5),
                 'lexical_similarity' => $similarity,
             ];
         }
@@ -203,7 +210,6 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
         $inventoryItem['topic_candidates'] = array_slice($candidates, 0, 5);
     }
     unset($inventoryItem);
-
     $externalLinkChecks = $aiReady
         ? cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12)
         : [];
