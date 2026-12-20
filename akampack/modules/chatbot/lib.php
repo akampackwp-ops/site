@@ -49,8 +49,11 @@ function chatbot_tables_install(): void {
         KEY idx_chatbot_code_active (active, access_level)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $pdo->exec("CREATE TABLE IF NOT EXISTS mod_chatbot_rate_limits (
-        ip_hash CHAR(64) NOT NULL PRIMARY KEY, window_started_at DATETIME NOT NULL, attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0
+        ip_hash CHAR(64) NOT NULL PRIMARY KEY, window_started_at DATETIME NOT NULL, attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+        KEY idx_chatbot_rate_window (window_started_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $rateIndex = $pdo->query("SHOW INDEX FROM mod_chatbot_rate_limits WHERE Key_name = 'idx_chatbot_rate_window'")->fetch(PDO::FETCH_ASSOC);
+    if (!$rateIndex) $pdo->exec('ALTER TABLE mod_chatbot_rate_limits ADD KEY idx_chatbot_rate_window (window_started_at)');
 }
 function chatbot_config_path(): string { return chatbot_root() . DIRECTORY_SEPARATOR . 'settings.json'; }
 function chatbot_config(): array {
