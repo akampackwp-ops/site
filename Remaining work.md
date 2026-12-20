@@ -668,7 +668,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 66. [ ] **P1 — رندر عمومی و همسانی static:** escaping، sanitize، h1/h2، تصویر Hero، ویدئو، caption و تطبیق dynamic با HTML چندزبانه/ایستا بررسی شود.
 67. [ ] **P1 — مرورگر و موبایل:** Chrome/Firefox/Edge و Android، موبایل/تبلت/دسکتاپ، ویدئو، dialog و overflow آزمایش شود.
 68. [ ] **P2 — دسترس‌پذیری Builder:** tab order، focus، label، aria-live، dialog focus trap، جایگزین drag با دکمه‌های بالا/پایین و کنتراست بررسی شود.
-69. [ ] **P0 — تست‌های متناقض:** در `content_admin_test.php` یک caption بدون تصویر ابتدا معتبر فرض شده ولی بعد همان حالت رد می‌شود؛ در `media_storage_test.php` assertionهای وجود/عدم وجود original_name و فیلترها ناسازگارند؛ تست‌ها با قرارداد واقعی بازنویسی شوند.
+69. [x] **P0 — تست‌های متناقض:** تناقض caption بدون تصویر در `content_admin_test.php` برطرف شده و `media_storage_test.php` با قرارداد فعلی هم‌راستاست: `original_name` برای نام نمایشی/ALT حفظ می‌شود، `visibility` حذف شده و فیلترهای MIME/جست‌وجو در endpoint و گالری بررسی می‌شوند. assertionهای متناظر در هر دو فایل موجودند؛ اجرای PHP واقعی همچنان در بخش پذیرش محیطی باز است.
 70. [ ] **P0 — CI و پذیرش XAMPP:** آخرین workflowهای PHP و Builder failure هستند و log از API دریافت نشد؛ پس از اصلاح تست‌ها، lint، همه تست‌های PHP/Node و گردش‌کار end-to-end در XAMPP با ثبت نسخه PHP/MariaDB/مرورگر اجرا شود.
 
 ## ممیزی تکمیلی ۸۰ مرحله‌ای اختصاصی صفحه‌ساز
