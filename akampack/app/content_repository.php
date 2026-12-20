@@ -310,6 +310,12 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
         ]);
         $databaseId = (int) $pdo->lastInsertId();
         cms_content_category_sync($pdo, $databaseId, $metadata['category_ids']);
+        if (function_exists('cms_multilingual_queue_source_change')) {
+            cms_multilingual_queue_source_change($pdo, $id, 'source-created');
+            if ($targetStatus === 'published') {
+                cms_multilingual_queue_source_change($pdo, $id, 'source-publication-changed');
+            }
+        }
         $commitAttempted = true;
         $pdo->commit();
     } catch (Throwable $exception) {
