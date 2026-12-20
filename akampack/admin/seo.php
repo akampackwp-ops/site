@@ -26,7 +26,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-    if ($action === 'save_settings') {
+    if ($action === 'download_reports') {
+        $pdo->beginTransaction();
+        if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+            $pdo->rollBack();
+            http_response_code(403);
+            exit('دسترسی مجاز نیست.');
+        }
+        $pdo->commit();
+        $reports = cms_seo_review_recent_reports(100);
+        cms_security_audit_log('seo_reports_exported', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="seo-reports-' . gmdate('Ymd-His') . '.json"');
+        header('Cache-Control: no-store, private');
+        echo json_encode(['schema_version' => 1, 'exported_at' => gmdate(DATE_ATOM), 'reports' => $reports], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        exit;
+    } elseif ($action === 'save_settings') {
     try {
         $pdo->beginTransaction();
         if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
@@ -276,6 +291,11 @@ try {
 </tbody></table></div>
 <?php endif; ?>
 <h3>آخرین گزارش‌های بازنگری</h3>
+<form method="post" class="seo-settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="download_reports">
+<button type="submit">دریافت گزارش‌های سئو (JSON)</button>
+</form>
 <?php if ($recentReports === []): ?>
 <p class="seo-hint">پس از دریافت نخستین تحویل سئو، گزارش‌های ساختاریافته اینجا نمایش داده می‌شوند.</p>
 <?php else: ?>
