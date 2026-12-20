@@ -160,10 +160,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $notice='Property گوگل آنالیتیکس ذخیره شد.';
         }elseif($action==='disconnect_google'){
             if(($_POST['confirm_disconnect']??'')!=='1')throw new InvalidArgumentException('برای قطع اتصال گوگل، تأیید صریح را فعال کنید.');
-            google_reports_config_update(static function(array $config):array{
-                foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_checked_at','gsc_sites_checked_at','ga4_discovery_status','gsc_discovery_status','ga4_properties_error','gsc_sites_error'] as $key)unset($config[$key]);
-                return $config;
-            });
+            google_reports_disconnect();
             $notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='collect_ga4_report'){
             $latestSnapshot=google_reports_collect_source_snapshot('ga4','manual_ga4');
