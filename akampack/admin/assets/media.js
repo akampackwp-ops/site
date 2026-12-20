@@ -159,9 +159,69 @@
         editForm.addEventListener('submit', event => event.preventDefault());
     });
 
-    document.querySelectorAll('[data-media-delete]').forEach(deleteForm => {
-        deleteForm.addEventListener('submit', event => {
-            if (!window.confirm('این فایل برای همیشه از کتابخانه رسانه حذف شود؟')) event.preventDefault();
+    const deleteForms = document.querySelectorAll('[data-media-delete]');
+    if (deleteForms.length) {
+        const overlay = document.createElement('div');
+        overlay.className = 'media-confirm-overlay';
+        overlay.hidden = true;
+        overlay.innerHTML = `
+            <section class="media-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="media-confirm-title" aria-describedby="media-confirm-description">
+                <span class="media-confirm-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m3 4v5m6-5v5"/></svg>
+                </span>
+                <h2 id="media-confirm-title">حذف رسانه</h2>
+                <p id="media-confirm-description">این فایل برای همیشه از کتابخانه رسانه حذف شود؟</p>
+                <div class="media-confirm-actions">
+                    <button type="button" class="media-confirm-cancel">انصراف</button>
+                    <button type="button" class="media-confirm-accept">بله، حذف شود</button>
+                </div>
+            </section>`;
+        document.body.append(overlay);
+        const cancelButton = overlay.querySelector('.media-confirm-cancel');
+        const acceptButton = overlay.querySelector('.media-confirm-accept');
+        let activeForm = null;
+        let previousFocus = null;
+        const closeDialog = () => {
+            overlay.hidden = true;
+            activeForm = null;
+            if (previousFocus?.isConnected) previousFocus.focus();
+        };
+        const openDialog = form => {
+            activeForm = form;
+            previousFocus = document.activeElement;
+            overlay.hidden = false;
+            cancelButton.focus();
+        };
+        deleteForms.forEach(deleteForm => {
+            deleteForm.addEventListener('submit', event => {
+                if (deleteForm.dataset.confirmed === '1') {
+                    deleteForm.dataset.confirmed = '0';
+                    return;
+                }
+                event.preventDefault();
+                openDialog(deleteForm);
+            });
         });
-    });
+        cancelButton.addEventListener('click', closeDialog);
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) closeDialog();
+        });
+        overlay.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeDialog();
+            } else if (event.key === 'Tab') {
+                event.preventDefault();
+                (document.activeElement === cancelButton ? acceptButton : cancelButton).focus();
+            }
+        });
+        acceptButton.addEventListener('click', () => {
+            if (!activeForm) return;
+            const form = activeForm;
+            form.dataset.confirmed = '1';
+            acceptButton.disabled = true;
+            acceptButton.textContent = 'در حال حذف…';
+            HTMLFormElement.prototype.submit.call(form);
+        });
+    }
 })();
