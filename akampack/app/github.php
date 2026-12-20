@@ -881,7 +881,9 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     if (!function_exists('curl_init')) {
         throw new RuntimeException('برای اتصال امن GitHub افزونه cURL در PHP باید فعال باشد.');
     }
-    if ($token === '' || strlen($token) > 4096 || !in_array($method, ['GET', 'PUT'], true)
+    if (strlen($token) < 20 || strlen($token) > 4096
+        || preg_match('/[\\x00-\\x20\\x7f]/', $token) === 1
+        || !in_array($method, ['GET', 'PUT'], true)
         || $maxBytes < 1 || $maxBytes > 20971520) {
         throw new InvalidArgumentException('درخواست GitHub معتبر نیست.');
     }
