@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
-require_once dirname(__DIR__) . '/modules/seo/audit_service.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
@@ -60,15 +59,6 @@ $items = $pdo->query(
      ORDER BY CASE WHEN status = 'published' THEN 0 ELSE 1 END, updated_at DESC, id DESC
      LIMIT 100"
 )->fetchAll(PDO::FETCH_ASSOC);
-
-$audit = null;
-$auditError = '';
-try {
-    $audit = cms_seo_audit_inventory($pdo);
-} catch (Throwable $exception) {
-    error_log('Site-wide SEO audit failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
-    $auditError = $exception instanceof RuntimeException ? $exception->getMessage() : 'ممیزی سراسری سئو در این لحظه انجام نشد.';
-}
 
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -168,50 +158,8 @@ try {
 </section>
 
 <section class="seo-panel">
-<h2>ممیزی یکپارچه محتوای منتشرشده</h2>
-<p class="seo-hint">این گزارش همه برگه‌ها و مقالات منتشرشده را کنار هم بررسی می‌کند. گزارش فقط خواندنی است و هیچ محتوای منتشرشده‌ای را خودکار تغییر نمی‌دهد.</p>
-<?php if ($auditError !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($auditError) ?></p><?php elseif (is_array($audit)): ?>
-<div class="seo-audit-stats">
-<div><strong><?= (int)$audit['total'] ?></strong><span>محتوای بررسی‌شده</span></div>
-<div><strong><?= count(array_filter($audit['issues'], static fn(array $i): bool => $i['orphan'])) ?></strong><span>صفحه بدون لینک ورودی</span></div>
-<div><strong><?= count(array_filter($audit['issues'], static fn(array $i): bool => $i['missing_alt'] > 0 || $i['weak_alt'] > 0)) ?></strong><span>محتوای دارای تصویر بدون Alt</span></div>
-<div><strong><?= count($audit['broken_internal_links']) ?></strong><span>پیوند داخلی خارج از فهرست</span></div>
-<div><strong><?= count($audit['external_links']) ?></strong><span>پیوند خارجی شناسایی‌شده</span></div>
-</div>
-<p class="seo-hint">زمان ممیزی: <?= cms_escape((string)$audit['generated_at']) ?>. وضعیت دسترسی لینک‌های خارجی در این گزارش هنوز آزمایش نشده است؛ فقط ساختار URL و HTTPS بررسی می‌شود.</p>
-<div class="seo-table-wrap">
-<table class="seo-table">
-<thead><tr><th>محتوا</th><th>لینک ورودی</th><th>SEO</th><th>تصاویر</th><th>ساختار تیتر</th><th>خوانایی</th></tr></thead>
-<tbody>
-<?php foreach ($audit['issues'] as $issue): ?>
-<tr>
-<td><?= cms_escape((string)$issue['title']) ?></td>
-<td><?= $issue['orphan'] ? '<span class="seo-state missing">بدون لینک ورودی</span>' : (int)$issue['internal_inbound'] ?></td>
-<td><?php if ($issue['missing_seo_title'] || $issue['missing_seo_description'] || $issue['missing_seo_keyword']): ?><span class="seo-state missing">فیلد ناقص</span><?php else: ?><span class="seo-state">کامل</span><?php endif; ?></td>
-<td><?= (int)$issue['missing_alt'] > 0 ? '<span class="seo-state missing">' . (int)$issue['missing_alt'] . ' Alt ناقص</span>' : 'بدون مورد ثبت‌شده' ?></td>
-<td><?php if ($issue['missing_h1'] || $issue['multiple_h1'] || $issue['heading_jump']): ?><span class="seo-state missing"><?= $issue['missing_h1'] ? 'H1 ندارد' : '' ?><?= $issue['multiple_h1'] ? 'چند H1' : '' ?><?= ($issue['missing_h1'] || $issue['multiple_h1']) && $issue['heading_jump'] ? ' · ' : '' ?><?= $issue['heading_jump'] ? 'پرش سطح تیتر' : '' ?></span><?php else: ?>ساختار مناسب<?php endif; ?></td>
-<td><?= (int)$issue['long_sentences'] ?> جمله بلند · <?= (int)$issue['long_paragraphs'] ?> بند بلند</td>
-</tr>
-<?php endforeach; ?>
-<?php if ($audit['issues'] === []): ?><tr><td colspan="6">محتوای منتشرشده‌ای برای ممیزی وجود ندارد.</td></tr><?php endif; ?>
-</tbody>
-</table>
-</div>
-<?php if ($audit['link_opportunities'] !== []): ?>
-<h3>پیشنهادهای لینک‌سازی داخلی</h3>
-<p class="seo-hint">این موارد بر اساس هم‌پوشانی موضوعی عنوان، خلاصه، کلیدواژه و تیترها پیشنهاد شده‌اند؛ پیش از اعمال، ارتباط معنایی و محل مناسب لینک را بازبینی کنید.</p>
-<ul><?php foreach (array_slice($audit['link_opportunities'], 0, 100) as $suggestion): ?><li><strong><?= cms_escape((string)$suggestion['source_title']) ?></strong> ← <a href="<?= cms_escape((string)$suggestion['target_url']) ?>" target="_blank" rel="noopener noreferrer"><?= cms_escape((string)$suggestion['target_title']) ?></a> · ارتباط <?= cms_escape(implode('، ', $suggestion['shared_terms'])) ?></li><?php endforeach; ?></ul>
-<?php endif; ?>
-<?php if ($audit['broken_internal_links'] !== []): ?>
-<h3>پیوندهای داخلی نیازمند اصلاح</h3>
-<ul><?php foreach (array_slice($audit['broken_internal_links'], 0, 100) as $link): ?><li><?= cms_escape((string)$link['source']) ?>: <a href="<?= cms_escape((string)$link['url']) ?>" dir="ltr"><?= cms_escape((string)$link['url']) ?></a></li><?php endforeach; ?></ul>
-<?php endif; ?>
-<?php if ($audit['external_links'] !== []): ?>
-<h3>فهرست پیوندهای خارجی</h3>
-<ul><?php foreach (array_slice($audit['external_links'], 0, 100) as $link): ?><li><a href="<?= cms_escape((string)$link['url']) ?>" dir="ltr" target="_blank" rel="noopener noreferrer"><?= cms_escape((string)$link['host']) ?></a> · <?= $link['secure'] ? 'HTTPS' : 'HTTP؛ بهتر است به HTTPS تغییر کند' ?> · دسترسی بررسی‌نشده</li><?php endforeach; ?></ul>
-<?php endif; ?>
-<?php if ($audit['unreadable_sources'] !== []): ?><p class="seo-error"><?= count($audit['unreadable_sources']) ?> منبع JSON قابل خواندن نبود؛ برای این موارد گزارش کامل نیست.</p><?php endif; ?>
-<?php endif; ?>
+<h2>بازنگری سئوی سایت</h2>
+<p class="seo-hint">بازنگری سراسری باید از طریق صف سفارش‌های سئو و پردازش پس‌زمینه انجام شود تا بار سنگین بررسی محتوا روی صفحه مدیریت اجرا نشود. در نسخه فعلی، این بخش هنوز در حال تکمیل است.</p>
 </section>
 
 <p class="seo-hint">نشانی <a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">robots.txt</a> و <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">sitemap.xml</a> از تنظیمات بالا و محتوای منتشرشده ساخته می‌شوند.</p>
