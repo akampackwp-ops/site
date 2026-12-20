@@ -62,7 +62,7 @@ function content_studio_json_write(string $path,array $value):void {
         if(!is_array($tempHandleStat)||!is_array($tempPathStat)||(($tempHandleStat['mode']??0)&0170000)!==0100000||(($tempPathStat['mode']??0)&0170000)!==0100000||($tempHandleStat['dev']??null)!==($tempPathStat['dev']??null)||($tempHandleStat['ino']??null)!==($tempPathStat['ino']??null)||(int)($tempHandleStat['size']??-1)!==strlen($json)||(PHP_OS_FAMILY!=='Windows'&&(($tempHandleStat['mode']??0)&0777)!==0600))throw new RuntimeException('هویت، اندازه یا مجوز فایل موقت JSON قابل تأیید نیست.');
     }catch(Throwable $e){fclose($h);$current=@lstat($tmp);if(is_array($current)&&($current['dev']??null)===($createdHandleStat['dev']??null)&&($current['ino']??null)===($createdHandleStat['ino']??null))@unlink($tmp);throw $e;}
     fclose($h);
-    if(!@rename($tmp,$path))throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');
+    if(!@rename($tmp,$path)){$failedTemp=@lstat($tmp);if(is_array($failedTemp)&&($failedTemp['dev']??null)===($tempHandleStat['dev']??null)&&($failedTemp['ino']??null)===($tempHandleStat['ino']??null))@unlink($tmp);throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');}
     clearstatcache(true,$path);$published=@lstat($path);
     if(!is_array($published)||(($published['mode']??0)&0170000)!==0100000||($published['dev']??null)!==($tempHandleStat['dev']??null)||($published['ino']??null)!==($tempHandleStat['ino']??null)||(int)($published['size']??-1)!==strlen($json)||(PHP_OS_FAMILY!=='Windows'&&(($published['mode']??0)&0777)!==0600))throw new RuntimeException('هویت، اندازه یا مجوز فایل JSON پس از انتشار اتمیک قابل تأیید نیست.');
 }
