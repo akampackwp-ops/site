@@ -346,9 +346,21 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
     ]);
     $reports = glob($directory . '/seo-report-*.json') ?: [];
     usort($reports, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
+    $archiveRoot = $directory . '/archive';
     foreach (array_slice($reports, 1000) as $oldReport) {
         if (is_link($oldReport) || !is_file($oldReport) || $oldReport === $path) continue;
-        @unlink($oldReport);
+        $timestamp = filemtime($oldReport) ?: time();
+        $archiveDirectory = $archiveRoot . '/' . gmdate('Y', $timestamp) . '/' . gmdate('m', $timestamp);
+        if (is_link($archiveRoot) || is_link(dirname($archiveDirectory))) continue;
+        if (!is_dir($archiveDirectory) && !@mkdir($archiveDirectory, 0700, true) && !is_dir($archiveDirectory)) {
+            throw new RuntimeException('ساخت آرشیو گزارش‌های قدیمی سئو ممکن نشد.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($archiveDirectory, 0700);
+        $archivePath = $archiveDirectory . '/' . basename($oldReport);
+        if (is_link($archivePath) || is_file($archivePath)) continue;
+        if (!@rename($oldReport, $archivePath)) {
+            throw new RuntimeException('انتقال گزارش قدیمی به آرشیو سئو انجام نشد.');
+        }
     }
     return $reportId;
 }
@@ -360,6 +372,7 @@ function cms_seo_review_recent_reports(int $limit = 30): array
     $directory = $storage['root'] . '/reports';
     if (is_link($directory) || !is_dir($directory)) return [];
     $files = glob($directory . '/seo-report-*.json') ?: [];
+    foreach (glob($directory . '/archive/*/*/seo-report-*.json') ?: [] as $archivedPath) $files[] = $archivedPath;
     usort($files, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
     $reports = [];
     foreach ($files as $path) {
