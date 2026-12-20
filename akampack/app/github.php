@@ -453,8 +453,20 @@ function cms_github_config_write(array $config): void
         || is_link($path)) {
         throw new RuntimeException('هویت فایل نهایی تنظیمات GitHub تأیید نشد.');
     }
-    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
-        throw new RuntimeException('مجوز فایل نهایی تنظیمات GitHub تأیید نشد.');
+    if (PHP_OS_FAMILY !== 'Windows') {
+        if (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600) {
+            throw new RuntimeException('مجوز فایل نهایی تنظیمات GitHub تأیید نشد.');
+        }
+        clearstatcache(true, $path);
+        $permissionFinal = @lstat($path);
+        if (!is_array($permissionFinal) || (($permissionFinal['mode'] & 0170000) !== 0100000)
+            || is_link($path)
+            || (int) $permissionFinal['dev'] !== (int) $identity['dev']
+            || (int) $permissionFinal['ino'] !== (int) $identity['ino']
+            || (int) $permissionFinal['size'] !== $length
+            || ((@fileperms($path) ?: 0) & 0777) !== 0600) {
+            throw new RuntimeException('هویت یا مجوز نهایی فایل تنظیمات GitHub تأیید نشد.');
+        }
     }
 }
 
