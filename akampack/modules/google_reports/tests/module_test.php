@@ -471,9 +471,12 @@ try {
     $storedConfig['ga4_properties']=[['id'=>'123456789','display_name'=>'Test property']];
     $storedConfig['selected_ga4_property']='123456789';
     google_reports_json_write(google_reports_config_path(),$storedConfig);
-    google_reports_config_save(['repository'=>'owner/repository']);
+    $centralBeforeLegacySave=cms_github_repository_settings();
+    google_reports_config_save(['repository'=>'owner/repository','branch'=>'legacy-branch']);
     $preservedConfig=google_reports_json_read(google_reports_config_path());
+    $centralAfterLegacySave=cms_github_repository_settings();
     $assert(!empty($preservedConfig['ga4_properties'])&&($preservedConfig['selected_ga4_property']??'')==='123456789','saving unrelated settings preserves discovered GA4 properties');
+    $assert($centralAfterLegacySave===$centralBeforeLegacySave&&!array_key_exists('repository',$preservedConfig)&&!array_key_exists('branch',$preservedConfig),'legacy module repository inputs cannot change the fixed central GitHub destination');
     
 
     $throws(static fn()=>google_reports_github_request('GET','akampack/order-chatgpt/google_reports/orders/../escape.json'),'ChatGPT workspace path traversal rejected before network request');
