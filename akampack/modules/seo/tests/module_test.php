@@ -1,0 +1,62 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        fwrite(STDERR, "FAIL: {$message}\n");
+        exit(1);
+    }
+};
+
+$packageSource = (string) file_get_contents($root . '/package_service.php');
+$orderSource = (string) file_get_contents($root . '/order-chatgpt.php');
+$reviewSource = (string) file_get_contents($root . '/review_service.php');
+$automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
+$adminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo.php');
+$orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
+$deliverySchema = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
+
+$assert(str_contains($packageSource, 'WHERE status = \'published\''), 'SEO packages contain published content only');
+$assert(str_contains($packageSource, '?array $targetIds = null'), 'SEO packages support scoped content batches');
+$assert(str_contains($packageSource, "'site_inventory' => $siteInventory"), 'SEO packages carry the site-wide internal destination inventory');
+$assert(str_contains($packageSource, 'content_operations'), 'SEO package instructions require structured content proposals');
+$assert(str_contains($orderSource, "($row['status'] ?? '') !== 'published'"), 'automatic SEO orders reject draft content');
+$assert(str_contains($orderSource, "'content_operations' => []"), 'single-content SEO orders accept structured link and alt proposals');
+$assert(str_contains($automationSource, "'published_content'"), 'publication events are distinct from ordinary content saves');
+$assert(str_contains($repositorySource, "'publication:' . (string) $source['hash']"), 'publishing from the editor emits a first-publication event');
+$assert(str_contains($repositorySource, "'publication:' . $expectedHash"), 'publishing through the publish-state action emits a first-publication event');
+$assert(str_contains($reviewSource, 'count % 10 === 0'), 'every tenth unique publication queues a batch review');
+$assert(str_contains($reviewSource, "'recent_10'"), 'automatic batch review targets ten recent publications');
+$assert(str_contains($reviewSource, 'array_chunk($targetIds, 10)'), 'full-site reviews are processed in bounded ten-content batches');
+$assert(str_contains($reviewSource, 'cms_content_json_save($type, $contentId, $updatedContent, $expectedHash)'), 'approved changes save a new immutable content revision');
+$assert(str_contains($reviewSource, 'hash_equals($expectedHash, (string) $loaded[\'hash\'])'), 'approved changes reject stale source revisions');
+$assert(str_contains($adminSource, "'start_review'"), 'SEO admin exposes a queued manual review action');
+$assert(str_contains($adminSource, 'approve_content_changes'), 'SEO admin exposes explicit content-change approval');
+$assert(!str_contains($adminSource, 'cms_seo_audit_inventory($pdo)'), 'SEO admin page does not synchronously audit the whole site');
+$assert(isset($orderSchema['properties']['seo_package']['properties']['items']['items']['properties']['content_operations']), 'order schema documents structured content operations');
+$assert(isset($deliverySchema['properties']['seo_package']['properties']['items']['items']['properties']['content_operations']), 'delivery schema documents structured content operations');
+
+require_once $root . '/order-chatgpt.php';
+$chunks = cms_seo_order_split_package([
+    'format' => 'kaveh-seo-package',
+    'schema' => 2,
+    'items' => [
+        ['content_id' => 'A', 'body' => str_repeat('x', 100)],
+        ['content_id' => 'B', 'body' => str_repeat('y', 100)],
+        ['content_id' => 'C', 'body' => str_repeat('z', 100)],
+    ],
+], 260);
+$assert(count($chunks) >= 2, 'SEO package splitter creates multiple bounded chunks');
+$assert(array_sum(array_map(static fn(array $chunk): int => count($chunk['items']), $chunks)) === 3, 'SEO package splitter preserves every content item exactly once');
+
+require_once $root . '/audit_service.php';
+$url = cms_seo_audit_url('/article/guide', 'https://example.test');
+$assert(is_array($url) && $url['internal'] === true && $url['path'] === '/article/guide', 'SEO URL audit resolves verified relative internal links');
+$unsafe = cms_seo_audit_url('javascript:alert(1)', 'https://example.test');
+$assert($unsafe === null, 'SEO URL audit rejects unsafe schemes');
+
+echo "SEO module checks passed: {$assertions} assertions.\n";
