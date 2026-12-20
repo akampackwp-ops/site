@@ -225,6 +225,10 @@ function cms_github_encrypt_token(string $token): array
     if ($token === '') {
         return [];
     }
+    if (strlen($token) < 20 || strlen($token) > 4096
+        || preg_match('/[\\x00-\\x20\\x7f]/', $token) === 1) {
+        throw new InvalidArgumentException('طول یا قالب توکن GitHub معتبر نیست.');
+    }
     $iv = random_bytes(12);
     $tag = '';
     $cipher = openssl_encrypt($token, 'aes-256-gcm', cms_github_key(), OPENSSL_RAW_DATA, $iv, $tag, 'kaveh-github-v1', 16);
