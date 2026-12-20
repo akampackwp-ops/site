@@ -159,7 +159,12 @@ try {
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'120','x-ratelimit-reset'=>(string)($retryNow+300)],$retryNow)===$retryNow+300,'GitHub backoff honors the later valid retry signal');
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'Tue, 32 Jan 2027 00:00:00 GMT'],$retryNow)===null,'invalid calendar dates in Retry-After are rejected');
 
-        $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
+        $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
+    $executionModeStart=is_string($githubAdminSource)?strpos($githubAdminSource,"elseif ($action === 'save_execution_mode')"):false;
+    $executionModeEnd=is_string($githubAdminSource)?strpos($githubAdminSource,"elseif ($action === 'save_github')",max(0,(int)$executionModeStart)):false;
+    $executionModeSource=is_int($executionModeStart)&&is_int($executionModeEnd)?substr($githubAdminSource,$executionModeStart,$executionModeEnd-$executionModeStart):'';
+    $assert(str_contains($executionModeSource,'cms_github_config_update(static function (array $current) use ($mode)')&&!str_contains($executionModeSource,'cms_github_config_write($githubConfig)'),'GitHub execution-mode updates re-read and mutate current configuration under lock instead of overwriting a stale page snapshot');
+    $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
     $apiRequestEnd=strpos($githubSource,'function cms_github_read_file(',max(0,(int)$apiRequestStart));
     $apiRequestSource=is_int($apiRequestStart)&&is_int($apiRequestEnd)?substr($githubSource,$apiRequestStart,$apiRequestEnd-$apiRequestStart):'';
