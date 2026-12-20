@@ -239,3 +239,5 @@
 .builder-insert{width:34px;height:34px;border-color:#cbd9df;background:#fff;color:#345c70;font-size:22px}
 .builder-insert:hover{border-color:#789aaa;background:#f0f5f7}
 @media(max-width:700px){.builder-structure{width:100%}.builder-structure[open] .builder-outline{max-height:180px}.builder-mode-switch{max-width:100%}.builder-section-tools{padding:4px;gap:4px}}
+
+.builder-media-search{width:100%;min-height:40px;padding:8px 11px;border:1px solid #d5e0e5;border-radius:8px;background:#fff;color:#294858;font:inherit;font-size:13px}.builder-media-search:focus-visible{outline:2px solid #28617a;outline-offset:2px}
