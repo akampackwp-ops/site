@@ -318,7 +318,7 @@ function content_studio_github_directory(string $path):array {
 function content_studio_site_content_index_path():string{return content_studio_storage_root().'/content-index.json';}
 function content_studio_site_content_index_seed(PDO $pdo):array {
     if(!defined('CMS_BASE_PATH'))throw new RuntimeException('مسیر پایه سایت برای ساخت فهرست پیوندها در دسترس نیست.');
-    $config=content_studio_config();$siteUrl=rtrim((string)($config['site_url']??''),'/');$basePath=rtrim((string)CMS_BASE_PATH,'/');$items=[];$limit=1000;$totals=['article'=>cms_content_repository_count($pdo,'article','','published'),'page'=>cms_content_repository_count($pdo,'page','','published')];$truncated=array_sum($totals)>$limit;
+    $config=content_studio_config();$siteUrl=rtrim((string)($config['site_url']??''),'/');$basePath=rtrim((string)CMS_BASE_PATH,'/');$items=[];$categories=[];$categoriesAvailable=function_exists('cms_content_category_tables_ready')&&cms_content_category_tables_ready($pdo);if($categoriesAvailable){foreach(cms_content_category_list($pdo)as$category){$categoryId=filter_var($category['id']??null,FILTER_VALIDATE_INT);if($categoryId===false||$categoryId<1||!is_string($category['name']??null)||trim($category['name'])===''||!is_string($category['slug']??null)||!is_string($category['description']??null))throw new RuntimeException('فهرست دسته‌بندی‌های CMS معتبر نیست؛ همگام‌سازی متوقف شد.');$categories[]=['id'=>$categoryId,'name'=>trim($category['name']),'slug'=>$category['slug'],'description'=>$category['description']];}}$limit=1000;$totals=['article'=>cms_content_repository_count($pdo,'article','','published'),'page'=>cms_content_repository_count($pdo,'page','','published')];$truncated=array_sum($totals)>$limit;
     foreach(['article','page']as$type){
         $total=$totals[$type];
         for($offset=0;$offset<$total;$offset+=100){
@@ -336,12 +336,12 @@ function content_studio_site_content_index_seed(PDO $pdo):array {
         }
     }
     usort($items,static fn(array $a,array $b):int=>strcmp((string)$a['content_type'].'|'.(string)$a['title'],(string)$b['content_type'].'|'.(string)$b['title']));
-    $index=['schema'=>1,'site_url'=>$siteUrl,'base_path'=>$basePath,'generated_at'=>gmdate(DATE_ATOM),'truncated'=>$truncated,'items'=>$items];
+    $index=['schema'=>1,'site_url'=>$siteUrl,'base_path'=>$basePath,'generated_at'=>gmdate(DATE_ATOM),'truncated'=>$truncated,'categories_available'=>$categoriesAvailable,'categories'=>$categories,'items'=>$items];
     content_studio_json_write(content_studio_site_content_index_path(),$index);return $index;
 }
 function content_studio_site_content_index_publish(array $index):void {
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json';
-    try{$current=content_studio_github_file_read($path);if(($current['data']['items']??[])===($index['items']??[])&&($current['data']['site_url']??'')===($index['site_url']??'')&&($current['data']['base_path']??'')===($index['base_path']??'')&&($current['data']['truncated']??false)===($index['truncated']??false))return;content_studio_github_file_write($path,$index,'content-studio: refresh published content inventory',$current['sha']);}
+    try{$current=content_studio_github_file_read($path);if(($current['data']['items']??[])===($index['items']??[])&&($current['data']['categories']??[])===($index['categories']??[])&&($current['data']['categories_available']??false)===($index['categories_available']??false)&&($current['data']['site_url']??'')===($index['site_url']??'')&&($current['data']['base_path']??'')===($index['base_path']??'')&&($current['data']['truncated']??false)===($index['truncated']??false))return;content_studio_github_file_write($path,$index,'content-studio: refresh published content inventory',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create published content inventory');}
 }
 function content_studio_registry_remote_path():string {
@@ -483,7 +483,7 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     $feedbackLock=content_studio_feedback_index_lock();
     try{$feedbackIndex=content_studio_feedback_index_seed_unlocked();content_studio_feedback_index_publish($feedbackIndex);}
     finally{content_studio_feedback_index_unlock($feedbackLock);}
-    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'content_truncated' => !empty($contentIndex['truncated']), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'registry_truncated' => !empty($registry['truncated']), 'registry_initialized' => !empty($registry['initialized']), 'social_posts_truncated' => !empty($registry['social_posts_truncated']), 'content_inventory_truncated' => !empty($registry['content_inventory_truncated']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
+    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'categories' => count($contentIndex['categories'] ?? []), 'categories_available' => !empty($contentIndex['categories_available']), 'content_truncated' => !empty($contentIndex['truncated']), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'registry_truncated' => !empty($registry['truncated']), 'registry_initialized' => !empty($registry['initialized']), 'social_posts_truncated' => !empty($registry['social_posts_truncated']), 'content_inventory_truncated' => !empty($registry['content_inventory_truncated']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
 }
 function content_studio_translation_targets_validate(array $targets):array {
     if(!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('فهرست زبان‌های ترجمه معتبر نیست.');
