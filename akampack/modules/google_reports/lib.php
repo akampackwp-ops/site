@@ -463,6 +463,17 @@ function google_reports_schedule(): array {
     unset($schedule['timezone']);
     return $schedule;
 }
+function google_reports_schedule_update(callable $mutator): array {
+    $lock=google_reports_open_private_lock(google_reports_root().'/schedule.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل زمان‌بندی Google Reports در دسترس نیست.');}
+    try{
+        $current=google_reports_schedule();
+        $updated=$mutator($current);
+        if(!is_array($updated))throw new RuntimeException('نتیجه به‌روزرسانی زمان‌بندی معتبر نیست.');
+        google_reports_json_write(google_reports_schedule_path(),$updated);
+        return $updated;
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
 function google_reports_schedule_save(array $input): array {
     foreach (['interval_days','report_days','start_date','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
     $enabledRaw=$input['enabled']??'0';if(!in_array($enabledRaw,['0','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
@@ -474,10 +485,11 @@ function google_reports_schedule_save(array $input): array {
     $zone=new DateTimeZone('Asia/Tehran');
     $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
     if(!$date||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع معتبر نیست.');
-    $old=google_reports_schedule();$next=(string)($old['next_run_at']??'');
-    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??30)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
-    $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'report_days'=>$reportDays,'start_date'=>$start,'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
-    google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
+    return google_reports_schedule_update(static function(array $old)use($enabled,$interval,$reportDays,$start,$date):array{
+        $next=(string)($old['next_run_at']??'');
+        if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??30)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
+        return ['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'report_days'=>$reportDays,'start_date'=>$start,'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM),'last_request_id'=>(string)($old['last_request_id']??'')];
+    });
 }
 function google_reports_remote_order_directory(): string {
     return cms_order_chatgpt_remote_directory('google_reports', 'orders');
