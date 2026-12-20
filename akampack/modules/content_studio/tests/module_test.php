@@ -236,6 +236,12 @@ $chirpieMissingMediaIdRejected=false;try{content_studio_social_chirpie_media_id(
 $assert($chirpieMissingMediaIdRejected,'Chirpie media upload rejects missing identifiers before constructing a post request');
 $assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
 $assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
+$chirpieArrayPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>['bad'],'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieArrayPostIdUncertain=true;}catch(Throwable){}
+$assert($chirpieArrayPostIdUncertain,'Chirpie post response with a non-string identifier requires manual review');
+$chirpieControlPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>"post-123\\nInjected",'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieControlPostIdUncertain=true;}catch(Throwable){}
+$assert($chirpieControlPostIdUncertain,'Chirpie post response with whitespace or control characters in its identifier requires manual review');
+$chirpieOversizedPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('x',256),'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieOversizedPostIdUncertain=true;}catch(Throwable){}
+$assert($chirpieOversizedPostIdUncertain,'Chirpie post response with an oversized identifier requires manual review');
 $chirpieMissingIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
 $assert($chirpieMissingIdUncertain,'Chirpie success-shaped response without a post ID requires manual review');
 $chirpieUnknownStatusUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post-789','status'=>'queued']]);}catch(ContentStudioDeliveryUncertainException){$chirpieUnknownStatusUncertain=true;}catch(Throwable){}
