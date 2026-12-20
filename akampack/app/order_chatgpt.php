@@ -1066,18 +1066,18 @@ function cms_order_chatgpt_sync_module(string $module): array
         if (!is_array($entries) || !array_is_list($entries)) continue;
         foreach ($entries as $entry) {
             if (!is_array($entry) || ($entry['type'] ?? '') !== 'file') continue;
-            $name = (string) ($entry['name'] ?? '');
-            if (preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
-                || ($entry['path'] ?? '') !== $directory . '/' . $name) {
+            $name = $entry['name'] ?? null;
+            if (!is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
+                || !is_string($entry['path'] ?? null) || $entry['path'] !== $directory . '/' . $name) {
                 $result['ignored'][] = $name;
                 continue;
             }
             $id = substr($name, 0, -5);
             try {
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
-                $remoteModule = (string) ($remote['module'] ?? '');
-                $remoteId = (string) ($remote['order_id'] ?? $remote['request_id'] ?? '');
-                if ($remoteModule !== $module || $remoteId !== $id) {
+                $remoteModule = $remote['module'] ?? null;
+                $remoteId = array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null);
+                if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || $remoteId !== $id) {
                     $result['ignored'][] = $name;
                     continue;
                 }
@@ -1102,8 +1102,8 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 if ($kind === 'status') {
-                    $status = (string) ($remote['status'] ?? '');
-                    if (!in_array($status, ['processing', 'needs_revision', 'failed'], true)) {
+                    $status = $remote['status'] ?? null;
+                    if (!is_string($status) || !in_array($status, ['processing', 'needs_revision', 'failed'], true)) {
                         $result['ignored'][] = $name;
                         continue;
                     }
@@ -1117,7 +1117,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $result['statuses'][] = $id;
                 } else {
                     $packageType = $remote['package_type'] ?? null;
-                    if ($packageType !== null && !in_array($packageType, ['analysis_delivery', 'delivery'], true)) {
+                    if ($packageType !== null && (!is_string($packageType) || !in_array($packageType, ['analysis_delivery', 'delivery'], true))) {
                         $result['ignored'][] = $name;
                         continue;
                     }
@@ -1140,8 +1140,11 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
                     cms_order_chatgpt_json_write($deliveryPath, $remote);
                     $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                    $remoteCreatedAt = $remote['created_at'] ?? null;
+                    $deliveryCreatedAt = is_string($remoteCreatedAt) && strlen($remoteCreatedAt) <= 64 && strtotime($remoteCreatedAt) !== false
+                        ? $remoteCreatedAt : gmdate(DATE_ATOM);
                     $deliveryChanges = [
-                        'delivery_received_at' => (string) ($remote['created_at'] ?? gmdate(DATE_ATOM)),
+                        'delivery_received_at' => $deliveryCreatedAt,
                         'remote_delivery_path' => $directory . '/' . $name,
                         'artifacts' => $artifactMetadata,
                     ];
