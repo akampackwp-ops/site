@@ -117,13 +117,22 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
     $storage = cms_seo_review_storage();
     $files = glob($storage['queue'] . '/*.json') ?: [];
     sort($files, SORT_STRING);
+    $pendingFiles = [];
+    foreach ($files as $candidatePath) {
+        if (is_link($candidatePath) || !is_file($candidatePath)) continue;
+        try {
+            $candidateJob = cms_order_chatgpt_json_read($candidatePath);
+            if (($candidateJob['schema_version'] ?? null) === 1 && in_array(($candidateJob['status'] ?? ''), ['pending', 'retry'], true)) {
+                $pendingFiles[] = $candidatePath;
+            }
+        } catch (Throwable) {}
+    }
     $processed = 0;
     $failed = 0;
     $waiting = 0;
-    foreach (array_slice($files, 0, $limit) as $path) {
+    foreach (array_slice($pendingFiles, 0, $limit) as $path) {
         if (is_link($path) || !is_file($path)) continue;
         $job = cms_order_chatgpt_json_read($path);
-        if (($job['schema_version'] ?? null) !== 1 || !in_array(($job['status'] ?? ''), ['pending', 'retry'], true)) continue;
         $retryAt = strtotime((string) ($job['retry_at'] ?? ''));
         if ($retryAt !== false && $retryAt > time()) { $waiting++; continue; }
         try {
@@ -132,27 +141,36 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             $targetIds = null;
             if (is_array($job['target_ids'] ?? null)) {
                 $targetIds = array_values(array_filter($job['target_ids'], 'is_string'));
-            } elseif ($scope !== 'all') {
-                $limitItems = $scope === 'recent_20' ? 20 : 10;
-                $statement = $pdo->query(
-                    "SELECT public_id FROM content_items WHERE status = 'published'
-                     ORDER BY published_at DESC, id DESC LIMIT " . $limitItems
-                );
+            } else {
+                $limitItems = $scope === 'recent_10' ? 10 : ($scope === 'recent_20' ? 20 : 0);
+                $sql = "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY published_at DESC, id DESC";
+                if ($limitItems > 0) $sql .= ' LIMIT ' . $limitItems;
+                $statement = $pdo->query($sql);
                 $targetIds = array_values(array_filter(array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
             }
-            if ($targetIds !== null && $targetIds === []) throw new RuntimeException('محتوای منتشرشده‌ای برای این دامنه بازنگری وجود ندارد.');
+            if ($targetIds === []) throw new RuntimeException('محتوای منتشرشده‌ای برای این دامنه بازنگری وجود ندارد.');
             $job['status'] = 'processing';
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
-            $result = cms_seo_create_chatgpt_orders($pdo, max(1, (int) ($job['actor_id'] ?? 1)), $targetIds, [
-                'run_id' => (string) $job['run_id'],
-                'type' => (string) ($job['type'] ?? 'manual'),
-                'scope' => $scope,
-                'title' => ($job['type'] ?? '') === 'automatic_batch' ? 'بازنگری دوره‌ای سئو · ۱۰ محتوای اخیر' : 'بازنگری دستی سئوی سایت',
-            ]);
-            $job['order_ids'] = array_values(array_filter($result['created'], 'is_string'));
-            $job['chunk_count'] = (int) $result['chunk_count'];
-            $job['failed_chunks'] = $result['failed'];
+            $allCreated = [];
+            $allFailed = [];
+            $totalChunks = 0;
+            foreach (array_chunk($targetIds, 10) as $batchIndex => $targetBatch) {
+                $runId = (string) $job['run_id'] . '-part-' . ($batchIndex + 1);
+                $result = cms_seo_create_chatgpt_orders($pdo, max(1, (int) ($job['actor_id'] ?? 1)), $targetBatch, [
+                    'run_id' => $runId,
+                    'type' => (string) ($job['type'] ?? 'manual'),
+                    'scope' => $scope,
+                    'title' => ($job['type'] ?? '') === 'automatic_batch' ? 'بازنگری دوره‌ای سئو · ۱۰ محتوای اخیر' : 'بازنگری دستی سئوی سایت',
+                ]);
+                $allCreated = array_merge($allCreated, $result['created']);
+                $allFailed = array_merge($allFailed, $result['failed']);
+                $totalChunks += (int) $result['chunk_count'];
+            }
+            $job['target_count'] = count($targetIds);
+            $job['order_ids'] = array_values(array_filter($allCreated, 'is_string'));
+            $job['chunk_count'] = $totalChunks;
+            $job['failed_chunks'] = $allFailed;
             if ($result['failed'] === []) {
                 $job['status'] = 'completed';
                 $job['completed_at'] = gmdate(DATE_ATOM);
