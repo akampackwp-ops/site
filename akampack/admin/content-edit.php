@@ -251,10 +251,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <span class="page-workbar-divider" aria-hidden="true"></span>
 <label class="page-state">وضعیت<select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label>
 <details class="page-tool">
-<summary class="page-tool-icon" aria-label="تنظیمات نشانی" title="نشانی">⌁</summary>
-<div class="page-tool-popover"><label class="field">نشانی برگه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label></div>
-</details>
-<details class="page-tool">
 <summary class="page-tool-icon" aria-label="تنظیمات سئو" title="سئو">⌕</summary>
 <div class="page-tool-popover page-seo-popover">
 <strong>تنظیمات سئو</strong>
@@ -280,6 +276,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-title-area">
 <label class="page-title-label" for="page-title-input">عنوان برگه</label>
 <div class="form-grid page-fields"><label class="field"><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="عنوان برگه را وارد کنید"></label></div>
+<div class="page-slug-area"><label for="page-slug-input">نشانی</label><input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></div>
 </div>
 <?php else: ?>
 <div class="editor-meta">
