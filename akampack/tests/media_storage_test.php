@@ -191,14 +191,17 @@ $assert(str_contains($dropMigration, 'DROP COLUMN visibility'), 'database migrat
 
 
 $assert(str_contains($storage, "\$import = \$privateMedia . DIRECTORY_SEPARATOR . 'import'") && str_contains($storage, "'import' => \$import") && str_contains($storage, "'public_files' => \$publicReal"), 'private import and public media directories are kept separate');
-$assert(str_contains($repository, 'function cms_media_repository_import_directory') && str_contains($repository, '$limit > 20'), 'directory import is bounded to batches of at most twenty');
-$assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp']") && str_contains($repository, "['image/jpeg', 'image/png', 'image/webp']"), 'directory import accepts only JPEG PNG and WebP images');
-$assert(str_contains($repository, "hash_file('sha256', \$source)") && str_contains($repository, "'stored_name' => \$hash"), 'directory import remains idempotent while legacy imports are migrated to public names when listed');
-$assert(str_contains($repository, "cms_authorization_lock_permission(\$pdo, \$actorId, 'media.manage')") && str_contains($repository, '$pdo->beginTransaction()'), 'directory import rechecks media permission inside a database transaction');
-$importStart = strpos($repository, 'function cms_media_repository_import_directory');
+$assert(str_contains($repository, 'function cms_media_repository_import_public_directory') && str_contains($repository, '$limit > 20'), 'public directory scan is bounded to batches of at most twenty');
+$assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm']") && str_contains($repository, "video/webm"), 'public directory scan accepts only the supported image and video formats');
+$assert(str_contains($repository, "hash_file('sha256', \\$source)") && str_contains($repository, "'stored_name' => \\$entry"), 'public directory scan verifies file integrity and retains the actual public filename');
+$assert(str_contains($repository, "cms_authorization_lock_permission(\\$pdo, \\$actorId, 'media.manage')") && str_contains($repository, '$pdo->beginTransaction()'), 'public directory scan rechecks media permission inside a database transaction');
+$importStart = strpos($repository, 'function cms_media_repository_import_public_directory');
 $importEnd = strpos($repository, '/** Move legacy private hash-named media', $importStart === false ? 0 : $importStart);
 $importSource = $importStart !== false && $importEnd !== false ? substr($repository, $importStart, $importEnd - $importStart) : '';
-$assert(str_contains($importSource, '@copy($source, $staging)') && !str_contains($importSource, 'unlink($source)') && !str_contains($importSource, 'rename($source'), 'directory import copies source files and never removes or moves them');
+$assert(str_contains($importSource, 'SELECT public_id FROM media_items WHERE stored_name = :stored_name')
+    && str_contains($importSource, 'INSERT INTO media_items')
+    && !str_contains($importSource, 'unlink($source)')
+    && !str_contains($importSource, 'rename($source'), 'public directory scan is idempotent and never moves or deletes source files');
 $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_public_directory(\$pdo"), 'authenticated media page exposes the public media directory scanner');
 $assert(str_contains($page, 'akampack/media') && str_contains($page, 'اسکن پوشه مدیا'), 'media page identifies the public media folder and provides a scan action');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
