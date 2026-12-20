@@ -781,7 +781,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
     $index=content_studio_topic_index_read_unlocked();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
     $localContentIndex=content_studio_json_read(content_studio_site_content_index_path(),['schema'=>1,'site_url'=>'','items'=>[]]);
-    $registry=content_studio_registry_build($index,$localContentIndex);$knownSocial=$registry['social_posts'];$incomingSocial=[];
+    $registry=content_studio_registry_build($index,$localContentIndex);$knownSocial=array_values(array_filter($registry['social_posts'],static fn(array $post):bool=>!str_starts_with((string)($post['article_file']??''),$orderId.'-')));$incomingSocial=[];
     foreach($delivery['articles']as$i=>$a){
         if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??null)||strlen($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
@@ -837,7 +837,10 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
             foreach(['title','slug','focus_keyword','content_hash']as$field)if(($existingSignature[$field]??null)!==($expectedSignature[$field]??null))throw new RuntimeException('فایل مقاله موجود با محتوای تحویل فعلی یکسان نیست؛ ورود مجدد به بررسی نیاز دارد.');
         }else content_studio_json_write($path,$a);
     }
-    content_studio_topic_index_upsert_unlocked($incoming);
+    $updatedTopicIndex=content_studio_topic_index_upsert_unlocked($incoming);
+    $latestContentIndex=content_studio_json_read(content_studio_site_content_index_path(),['schema'=>1,'site_url'=>'','items'=>[]]);
+    $updatedRegistry=content_studio_registry_build($updatedTopicIndex,$latestContentIndex);
+    content_studio_registry_publish($updatedRegistry);
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
     $lock=content_studio_topic_index_lock();
