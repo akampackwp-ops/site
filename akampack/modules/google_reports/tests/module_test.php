@@ -23,6 +23,14 @@ try {
     $assert(str_contains($orderSource,"function cms_order_chatgpt_open_submit_lock(")&&str_contains($orderSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($orderSource,'LOCK_EX | LOCK_NB'),'central order submission uses a private exclusive per-order lock');
     $assert(str_contains($orderSource,"'/locks']")&&str_contains($orderSource,'function cms_order_chatgpt_submit_unlocked(')&&str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $orderId, $package, $task)'),'central order lock directory is bootstrapped and held across the complete submit operation');
     $assert(str_contains($orderSource,"(($verified['mode'] & 0777) !== 0600)")&&str_contains($orderSource,'$opened[\'ino\']')&&str_contains($orderSource,'$after[\'ino\']'),'central order lock validates file identity and private permissions');
+    $queueLocalStart=strpos($orderSource,'function cms_order_chatgpt_queue_local(');
+    $queueLocalEnd=strpos($orderSource,'function cms_order_chatgpt_queue_local_unlocked(',max(0,(int)$queueLocalStart));
+    $queueLocalSource=is_int($queueLocalStart)&&is_int($queueLocalEnd)?substr($orderSource,$queueLocalStart,$queueLocalEnd-$queueLocalStart):'';
+    $assert(str_contains($queueLocalSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($queueLocalSource,'LOCK_EX | LOCK_NB')&&str_contains($queueLocalSource,'cms_order_chatgpt_queue_local_unlocked('),'local outbox creation shares the per-order lock with direct submission');
+    $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
+    $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
+    $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
+    $assert(str_contains($publishSource,'$publishLock = null;')&&str_contains($publishSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($publishSource,'finally {')&&str_contains($publishSource,'LOCK_UN'),'outbox publishing holds the same per-order lock through GitHub and local reconciliation');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
