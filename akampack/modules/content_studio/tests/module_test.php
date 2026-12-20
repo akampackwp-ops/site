@@ -45,6 +45,10 @@ $throws(static fn()=>content_studio_social_build_resolve_entries('api.example.co
 $throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'fd00::1']]),'social DNS resolver rejects private IPv6 answers');
 $throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'TXT','txt'=>'unexpected']]),'social DNS resolver rejects unexpected DNS record types');
 $throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME']]),'social DNS resolver rejects incomplete CNAME records');
+$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'2606:4700:4700::1111']]),'social DNS resolver rejects IPv6 data in an A record');
+$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'1.1.1.1']]),'social DNS resolver rejects IPv4 data in an AAAA record');
+$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'-bad.example']]),'social DNS resolver rejects malformed CNAME targets');
+$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net.'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver accepts a valid fully qualified CNAME target');
 $throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',array_fill(0,65,['type'=>'A','ip'=>'1.1.1.1'])),'social DNS resolver rejects more than 64 raw DNS records');
 $assert(str_contains($publisherSource,'$received=0')&&str_contains($publisherSource,'$received+$len>$maxBytes')&&str_contains($publisherSource,'finally{curl_close($ch);}'),'social HTTP bounds response accumulation in linear time and always closes the cURL handle');
 $assert(str_contains($publisherSource,'if($maxBytes<1||$maxBytes>16777216)'),'social HTTP rejects invalid response-size limits');
