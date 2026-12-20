@@ -226,8 +226,12 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
                 || ($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt') {
                 throw new RuntimeException('سفارش موجود در GitHub با شناسه و مالکیت مورد انتظار مطابقت ندارد.');
             }
-            // GitHub already accepted this exact order ID; preserve its remote queue state.
-            $existingLocal['status'] = 'pending';
+            // GitHub already accepted this exact order ID; reconcile local state without rewriting the remote queue.
+            $remoteQueueStatus = (string) ($existingRemote['queue_status'] ?? 'pending');
+            if (!in_array($remoteQueueStatus, ['pending', 'processing', 'completed'], true)) {
+                throw new RuntimeException('وضعیت صف سفارش موجود در GitHub معتبر نیست.');
+            }
+            $existingLocal['status'] = $remoteQueueStatus;
             $existingLocal['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($localPath, $existingLocal);
             return $existingLocal;
