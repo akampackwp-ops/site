@@ -854,7 +854,8 @@ function content_studio_queue_items():array {
             if(PHP_OS_FAMILY!=='Windows'&&!@chmod($quarantine,0600))throw new RuntimeException('مجوز فایل قرنطینه امن نشد؛ پردازش صف متوقف شد: '.$name);
             clearstatcache(true,$quarantine);$verifiedQuarantine=@lstat($quarantine);
             if(!is_array($verifiedQuarantine)||($verifiedQuarantine['dev']??null)!==($queueFileStat['dev']??null)||($verifiedQuarantine['ino']??null)!==($queueFileStat['ino']??null)||(PHP_OS_FAMILY!=='Windows'&&(($verifiedQuarantine['mode']??0)&0777)!==0600))throw new RuntimeException('هویت یا مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست: '.$name);
-            error_log('Content Studio quarantined malformed queue file: '.$name);
+            error_log('Content Studio quarantined malformed queue file; queue planning stopped for manual review: '.$name);
+            throw new RuntimeException('یکی از فایل‌های صف خراب بود و به قرنطینه منتقل شد؛ برای جلوگیری از زمان‌بندی اشتباه، برنامه‌ریزی صف تا بررسی دستی متوقف شد: '.$name,0,$error);
         }
     }
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));
