@@ -23,6 +23,9 @@ try {
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($adminSource)&&substr_count($adminSource,'google_reports_config_update(static function')>=4,'Google Reports admin property selection, discovery and disconnect updates use locked config mutation');
     $assert(is_string($adminSource)&&!preg_match('/google_reports_json_write\\(\\$path,\\$configData\\)|google_reports_json_write\\(\\$p,\\$stored\\)|google_reports_json_write\\(\\$path,\\$stored\\)|google_reports_json_write\\(\\$p,\\$c\\)/',$adminSource),'Google Reports admin actions do not directly overwrite config from stale read snapshots');
+    $sourceStart=is_string($googleSource)?strpos($googleSource,'function google_reports_configure_sources(): void {'):false;
+    $sourceEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_run_ga4',max(0,(int)$sourceStart)):false;
+    $assert(is_int($sourceStart)&&is_int($sourceEnd)&&str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_config_update(')&&!str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_json_write('),'Google source discovery merges its state under the shared config lock');
     $_SESSION=[];
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
