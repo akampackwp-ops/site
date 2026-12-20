@@ -378,9 +378,18 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                 throw new InvalidArgumentException('نام فایل رسانه معتبر نیست.');
             }
             $extension = strtolower((string) pathinfo($originalName, PATHINFO_EXTENSION));
+            if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm'], true)) {
+                // The public folder may contain unrelated files. Ignore them without
+                // treating every non-media asset (for example PDF or SVG) as a failed import.
+                continue;
+            }
             $size = (int) $sourceInfo['size'];
             if ($size < 1 || $size !== (int) filesize($source)) {
                 throw new InvalidArgumentException('اندازه فایل رسانه معتبر نیست.');
+            }
+            $sourceHash = hash_file('sha256', $source);
+            if (!is_string($sourceHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1) {
+                throw new RuntimeException('محاسبه اثرانگشت فایل رسانه ناموفق بود.');
             }
             $mime = (new finfo(FILEINFO_MIME_TYPE))->file($source);
             $width = null;
@@ -402,13 +411,41 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                 }
                 $width = $image[0];
                 $height = $image[1];
-            } elseif (in_array($extension, ['mp4', 'webm'], true)) {
+            } else {
                 $expectedMime = $extension === 'mp4' ? 'video/mp4' : 'video/webm';
                 if ($size > CMS_MEDIA_MAX_VIDEO_BYTES || $mime !== $expectedMime) {
                     throw new InvalidArgumentException('محتوای ویدئو معتبر نیست یا از ۱۰۰ مگابایت بیشتر است.');
                 }
-            } else {
-                throw new InvalidArgumentException('فرمت فایل رسانه پشتیبانی نمی‌شود.');
+                $handle = @fopen($source, 'rb');
+                if ($handle === false) {
+                    throw new InvalidArgumentException('خواندن محتوای ویدئو ممکن نیست.');
+                }
+                try {
+                    $signature = fread($handle, 12);
+                } finally {
+                    fclose($handle);
+                }
+                $validMp4 = $extension === 'mp4' && is_string($signature)
+                    && strlen($signature) >= 8 && substr($signature, 4, 4) === 'ftyp';
+                $validWebm = $extension === 'webm' && is_string($signature)
+                    && str_starts_with($signature, "\\x1A\\x45\\xDF\\xA3");
+                if (!$validMp4 && !$validWebm) {
+                    throw new InvalidArgumentException('امضای محتوای ویدئو معتبر نیست.');
+                }
+            }
+
+            // Refuse to register a file that was replaced or modified while it
+            // was being inspected. The scan never changes the source file.
+            clearstatcache(true, $source);
+            $finalInfo = @lstat($source);
+            $finalHash = hash_file('sha256', $source);
+            if (!is_array($finalInfo) || (($finalInfo['mode'] & 0170000) !== 0100000)
+                || is_link($source)
+                || (int) ($finalInfo['dev'] ?? -1) !== (int) ($sourceInfo['dev'] ?? -2)
+                || (int) ($finalInfo['ino'] ?? -1) !== (int) ($sourceInfo['ino'] ?? -2)
+                || (int) $finalInfo['size'] !== $size
+                || !is_string($finalHash) || !hash_equals($sourceHash, $finalHash)) {
+                throw new RuntimeException('فایل رسانه هنگام اسکن تغییر کرده است.');
             }
 
             $lookup->execute(['stored_name' => $entry]);
