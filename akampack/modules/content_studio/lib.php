@@ -174,6 +174,23 @@ function content_studio_topic_index_publish(array $index):void {
     try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: update topic index',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create topic index');}
 }
+function content_studio_topic_index_upsert(array $incoming):array {
+    if(!array_is_list($incoming)||count($incoming)>100)throw new InvalidArgumentException('فهرست تغییرات موضوعات معتبر نیست.');
+    $lock=content_studio_topic_index_lock();
+    try{
+        $index=content_studio_topic_index_read_unlocked();$byFile=[];
+        foreach($index['items']as$item)$byFile[$item['article_file']]=$item;
+        foreach($incoming as$item){
+            if(!is_array($item)||!is_string($item['article_file']??null)||$item['article_file']==='')throw new InvalidArgumentException('شناسه مقاله در تغییرات فهرست موضوعات معتبر نیست.');
+            $byFile[$item['article_file']]=$item;
+        }
+        $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
+        $index=content_studio_topic_index_validate($index);
+        content_studio_json_write(content_studio_topic_index_path(),$index);
+        content_studio_topic_index_publish($index);
+        return $index;
+    }finally{content_studio_topic_index_unlock($lock);}
+}
 
 function content_studio_config_path():string{return content_studio_storage_root().'/connection.json';}
 function content_studio_config():array {
@@ -398,8 +415,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
         $sig['article_file']=$name;$sig['indexed_at']=gmdate(DATE_ATOM);$incoming[]=$sig;$articles[]=$a;
     }
     foreach($articles as$a){$articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;$deleted=content_studio_deleted_article_path($articleFile);unset($a['_article_file']);if(!content_studio_article_is_deleted($articleFile)&&!file_exists($path))content_studio_json_write($path,$a);}
-    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values(array_merge($known,$incoming));
-    content_studio_json_write(content_studio_topic_index_path(),$index);content_studio_topic_index_publish($index);
+    content_studio_topic_index_upsert($incoming);
 }
 function content_studio_migrate_legacy_orders():array {
     cms_order_chatgpt_storage_bootstrap();
@@ -581,10 +597,8 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     $history=is_array($feedback['history']??null)?$feedback['history']:[];$history[]=$event;$feedback['history']=array_slice($history,-50);$feedback['updated_at']=$event['at'];
     $article['feedback']=$feedback;content_studio_json_write($path,$article);
     }finally{content_studio_queue_control_unlock($lock);}
-    $topic=content_studio_topic_index_read();$items=is_array($topic['items']??null)?$topic['items']:[];$sig=content_studio_topic_signature($article);$sig['order_id']=(string)($article['order_id']??'');$sig['article_file']=$file;$sig['indexed_at']=gmdate(DATE_ATOM);
-    $replaced=false;foreach($items as$i=>$item){if(is_array($item)&&($item['article_file']??'')===$file){$items[$i]=$sig;$replaced=true;break;}}
-    if(!$replaced&&$sig['title']!=='')$items[]=$sig;
-    $topic['items']=array_values($items);$topic['updated_at']=gmdate(DATE_ATOM);content_studio_json_write(content_studio_topic_index_path(),$topic);content_studio_topic_index_publish($topic);
+    $sig=content_studio_topic_signature($article);$sig['order_id']=(string)($article['order_id']??'');$sig['article_file']=$file;$sig['indexed_at']=gmdate(DATE_ATOM);
+    if($sig['title']!=='')content_studio_topic_index_upsert([$sig]);
     content_studio_feedback_sync_article($article,$file);
     return $article;
 }
