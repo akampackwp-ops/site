@@ -112,7 +112,7 @@ $assert(substr_count($page, '$pdo->rollBack();') >= 2,
 $assert(str_contains($page, 'name="media_files[]"') && str_contains($page, 'multiple') && str_contains($page, 'video/mp4') && str_contains($page, 'video/webm'), 'media form supports batch image and video upload');
 $assert(str_contains($page, '<video src=') && str_contains($page, "str_starts_with((string) \$item['mime_type'], 'video/')"), 'media library previews uploaded videos with native playback controls');
 $assert(str_contains($page, 'توضیح یا متن جایگزین رسانه') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
-$assert(!str_contains($page, 'visibility') && !str_contains($page, 'original_name'), 'gallery has no public/private controls or displayed file names');
+$assert(!str_contains($page, 'visibility') && str_contains($page, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)"), 'gallery has no public/private controls and uses original names only to seed editable ALT text');
 $assert(str_contains($page, 'cms_media_public_url($item)'), 'gallery images use direct readable public media URLs');
 $assert(str_contains($dashboard, "'/admin/media.php'"), 'dashboard media route remains connected');
 $assert(str_contains($audit, "'media_upload_success'"), 'media upload audit event remains available');
@@ -191,10 +191,16 @@ $importStart = strpos($repository, 'function cms_media_repository_import_directo
 $importEnd = strpos($repository, '/** Move legacy private hash-named media', $importStart === false ? 0 : $importStart);
 $importSource = $importStart !== false && $importEnd !== false ? substr($repository, $importStart, $importEnd - $importStart) : '';
 $assert(str_contains($importSource, '@copy($source, $staging)') && !str_contains($importSource, 'unlink($source)') && !str_contains($importSource, 'rename($source'), 'directory import copies source files and never removes or moves them');
-$assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_directory(\$pdo"), 'authenticated media page exposes the private folder scanner');
-$assert(str_contains($page, 'media/import') && str_contains($page, 'اسکن پوشه تصاویر'), 'media page explains the private import folder and provides a scan action');
+$assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_public_directory(\$pdo"), 'authenticated media page exposes the public media directory scanner');
+$assert(str_contains($page, 'akampack/media') && str_contains($page, 'اسکن پوشه مدیا'), 'media page identifies the public media folder and provides a scan action');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
-$assert(str_contains($page, '$target = (int) $_GET[$key]') && str_contains($page, '$hasImportMore') && str_contains($page, 'name="cursor"') && str_contains($page, "cms_media_repository_import_directory(\$pdo, (int) \$actor['id'], 20, \$scanCursor)"), 'media import result and continuation cursor are wired through the authenticated form');
+$assert(str_contains($page, '$target = (int) $_GET[$key]') && str_contains($page, '$hasImportMore') && str_contains($page, 'name="cursor"') && str_contains($page, "cms_media_repository_import_public_directory(\$pdo, (int) \$actor['id'], 20, \$scanCursor)"), 'media import result and continuation cursor are wired through the authenticated form');
 $assert(str_contains($repository, "string \$cursor = ''") && str_contains($repository, "usort(\$entries, 'strcmp')") && str_contains($repository, "strcmp(\$entry, \$after) <= 0") && str_contains($repository, "'next_cursor'") && str_contains($repository, "\$result['remaining'] === 0"), 'media directory scan resumes after the last processed filename and ends cleanly');
+$publicImportStart = strpos($repository, 'function cms_media_repository_import_public_directory');
+$publicImportEnd = strpos($repository, '/** Update only the accessible text field', $publicImportStart === false ? 0 : $publicImportStart);
+$publicImportSource = $publicImportStart !== false && $publicImportEnd !== false ? substr($repository, $publicImportStart, $publicImportEnd - $publicImportStart) : '';
+$assert(str_contains($publicImportSource, "realpath(\$directories['public_files'])") && str_contains($publicImportSource, "lstat(\$source)") && str_contains($publicImportSource, "is_link(\$source)"), 'public directory scan rejects symlinks and non-regular files');
+$assert(str_contains($publicImportSource, "usort(\$entries, 'strcmp')") && str_contains($publicImportSource, "strcmp(\$entry, \$after) <= 0") && str_contains($publicImportSource, "'next_cursor'"), 'public directory scan uses stable sorted cursor pagination');
+
 
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";
