@@ -370,8 +370,31 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
     return $reportId;
 }
 
+/** Return a bounded page of reports from current storage and monthly archives. */
+function cms_seo_review_reports_page(int $limit = 500, int $offset = 0): array
+{
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/reports';
+    if (is_link($directory) || !is_dir($directory)) return ['reports' => [], 'total' => 0, 'offset' => max(0, $offset), 'limit' => max(1, min(1000, $limit))];
+    $files = glob($directory . '/seo-report-*.json') ?: [];
+    foreach (glob($directory . '/archive/*/*/seo-report-*.json') ?: [] as $archivedPath) $files[] = $archivedPath;
+    usort($files, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
+    $safeLimit = max(1, min(1000, $limit));
+    $safeOffset = max(0, min(10000000, $offset));
+    $total = count($files);
+    $reports = [];
+    foreach (array_slice($files, $safeOffset, $safeLimit) as $path) {
+        if (is_link($path) || !is_file($path)) continue;
+        try { $reports[] = cms_order_chatgpt_json_read($path); } catch (Throwable) {}
+    }
+    return ['reports' => $reports, 'total' => $total, 'offset' => $safeOffset, 'limit' => $safeLimit];
+}
+
 /** Return the newest bounded set of structured SEO audit reports. */
 function cms_seo_review_recent_reports(int $limit = 30): array
+{
+    return cms_seo_review_reports_page($limit, 0)['reports'];
+}
 {
     $storage = cms_seo_review_storage();
     $directory = $storage['root'] . '/reports';
