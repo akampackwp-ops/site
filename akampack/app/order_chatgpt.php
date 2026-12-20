@@ -544,6 +544,23 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
 }
 
 /** Publish a bounded batch of locally queued orders from the central worker. */
+function cms_order_chatgpt_unlink_if_identity(string $path, array $identity): bool
+{
+    clearstatcache(true, $path);
+    $current = @lstat($path);
+    if ($current === false) return true;
+    if (!is_array($current) || (($current['mode'] & 0170000) !== 0100000) || is_link($path)
+        || (int) $current['dev'] !== (int) ($identity['dev'] ?? -1)
+        || (int) $current['ino'] !== (int) ($identity['ino'] ?? -1)) {
+        return false;
+    }
+    if (!@unlink($path)) return false;
+    clearstatcache(true, $path);
+    return @lstat($path) === false;
+}
+
+/** Publish a bounded batch of locally queued orders from the central worker. */
+
 function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys = null): array
 {
     if ($limit < 1 || $limit > 200) throw new InvalidArgumentException('محدوده ارسال صف سفارش معتبر نیست.');
@@ -594,6 +611,12 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 }
             }
             $package = cms_order_chatgpt_json_read($outboxPath);
+            clearstatcache(true, $outboxPath);
+            $outboxStat = @lstat($outboxPath);
+            if (!is_array($outboxStat) || (($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
+                throw new RuntimeException('هویت فایل بسته صف قابل تأیید نیست.');
+            }
+            $outboxIdentity = ['dev' => (int) $outboxStat['dev'], 'ino' => (int) $outboxStat['ino']];
             if (($package['module'] ?? '') !== $module || ($package['order_id'] ?? '') !== $orderId
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json') {
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
@@ -607,7 +630,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             // Never resurrect an order that was superseded while the GitHub request
             // was in flight. Its remote copy, if already created, is left for audit.
             if (($fresh['status'] ?? '') === 'superseded') {
-                if (is_file($outboxPath) && !is_link($outboxPath)) @unlink($outboxPath);
+                if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) error_log('Superseded ChatGPT order outbox changed before cleanup.');
                 continue;
             }
             $fresh['status'] = 'pending';
@@ -616,7 +639,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             $fresh['github_commit'] = (string) ($remote['commit']['sha'] ?? '');
             unset($fresh['send_error'], $fresh['local_outbox']);
             cms_order_chatgpt_json_write($localPath, $fresh);
-            if (is_file($outboxPath) && !is_link($outboxPath)) @unlink($outboxPath);
+            if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) error_log('Published ChatGPT order outbox changed before cleanup.');
             $published[] = $orderId;
         } catch (Throwable $exception) {
             $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
