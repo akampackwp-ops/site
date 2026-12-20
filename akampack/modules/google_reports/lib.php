@@ -281,13 +281,11 @@ function google_reports_expected_redirect_uri(string $siteUrl): string {
     return $origin . CMS_BASE_PATH . '/admin/modules.php?module=google_reports&oauth_callback=1';
 }
 function google_reports_config_path(): string { return google_reports_root().'/config.json'; }
-function google_reports_config(): array {
-    $path = google_reports_config_path();
-    $c = google_reports_json_read($path, ['schema'=>1]);
-    $legacyToken = google_reports_decrypt(is_array($c['github_token'] ?? null) ? $c['github_token'] : []);
+function google_reports_config_migrate_legacy_unlocked(array $config): array {
+    $legacyToken = google_reports_decrypt(is_array($config['github_token'] ?? null) ? $config['github_token'] : []);
     if ($legacyToken !== '') cms_github_import_legacy_token($legacyToken);
-    $legacyRepository = is_string($c['repository'] ?? null) ? trim($c['repository']) : '';
-    $legacyBranch = is_string($c['branch'] ?? null) && trim($c['branch']) !== '' ? trim($c['branch']) : 'main';
+    $legacyRepository = is_string($config['repository'] ?? null) ? trim($config['repository']) : '';
+    $legacyBranch = is_string($config['branch'] ?? null) && trim($config['branch']) !== '' ? trim($config['branch']) : 'main';
     $central = cms_github_repository_settings();
     if ($central['repository'] === '' && $legacyRepository !== ''
         && preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $legacyRepository) === 1) {
@@ -297,13 +295,27 @@ function google_reports_config(): array {
         $githubConfig['repository_updated_at'] = gmdate(DATE_ATOM);
         cms_github_config_write($githubConfig);
     }
-    $legacyFieldsPresent = array_key_exists('github_token',$c) || array_key_exists('repository',$c) || array_key_exists('branch',$c);
-    unset($c['github_token'], $c['repository'], $c['branch']);
-    // Avoid rewriting the configuration on every read. Besides unnecessary disk
-    // writes, a read-modify-write here could overwrite a concurrent settings save.
-    if($legacyFieldsPresent)google_reports_json_write($path, $c);
-    $c['oauth_client_secret'] = google_reports_decrypt(is_array($c['oauth_client_secret'] ?? null) ? $c['oauth_client_secret'] : []);
-    return $c;
+    unset($config['github_token'], $config['repository'], $config['branch']);
+    google_reports_json_write(google_reports_config_path(), $config);
+    return $config;
+}
+function google_reports_config(): array {
+    $config = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
+    $legacyFieldsPresent = array_key_exists('github_token',$config) || array_key_exists('repository',$config) || array_key_exists('branch',$config);
+    if($legacyFieldsPresent) {
+        $lock=google_reports_open_private_lock(google_reports_root().'/config.lock');
+        if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل تنظیمات Google Reports در دسترس نیست.');}
+        try {
+            // Re-read after acquiring the lock so concurrent settings/token writes
+            // cannot be replaced with the stale snapshot observed before locking.
+            $config=google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
+            if(array_key_exists('github_token',$config) || array_key_exists('repository',$config) || array_key_exists('branch',$config)) {
+                $config=google_reports_config_migrate_legacy_unlocked($config);
+            }
+        } finally {flock($lock,LOCK_UN);fclose($lock);}
+    }
+    $config['oauth_client_secret'] = google_reports_decrypt(is_array($config['oauth_client_secret'] ?? null) ? $config['oauth_client_secret'] : []);
+    return $config;
 }
 function google_reports_config_update(callable $mutator): array {
     $lock=google_reports_open_private_lock(google_reports_root().'/config.lock');
@@ -318,7 +330,9 @@ function google_reports_config_update(callable $mutator): array {
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function google_reports_config_save_unlocked(array $input): array {
-    google_reports_config(); // Import and remove any legacy module-owned GitHub credential.
+    // The caller holds config.lock; migrate legacy fields from a fresh read without reacquiring it.
+    $legacyConfig=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
+    if(array_key_exists('github_token',$legacyConfig)||array_key_exists('repository',$legacyConfig)||array_key_exists('branch',$legacyConfig))google_reports_config_migrate_legacy_unlocked($legacyConfig);
     foreach (['oauth_client_id','redirect_uri','oauth_client_secret','site_url'] as $field) {
         if (array_key_exists($field,$input) && !is_string($input[$field])) {
             throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
