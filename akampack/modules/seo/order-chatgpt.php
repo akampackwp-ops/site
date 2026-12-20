@@ -133,6 +133,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
         'created_at' => gmdate(DATE_ATOM),
         'source_locale' => 'fa-IR',
         'site_inventory' => $siteIndexPackage['site_inventory'] ?? [],
+        'site_inventory_snapshot' => $siteIndexPackage['site_inventory_snapshot'] ?? [],
         'external_link_checks' => $externalLinkChecks,
         'items' => [[
             'content_id' => $contentId,
