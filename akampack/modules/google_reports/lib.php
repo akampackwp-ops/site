@@ -594,6 +594,11 @@ function google_reports_retry_analysis_package(string $id):array {
         if(!is_int($retryCount)||$retryCount<0||$retryCount>=3)throw new RuntimeException('سقف سه تلاش برای ارسال این درخواست تکمیل شده است.');
         $snapshotId=(string)($request['snapshot_id']??'');
         if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
+        // Match archive pruning and initial package creation: the snapshot must
+        // remain present and unchanged for the entire retry submission.
+        $snapshotLock=google_reports_open_private_lock($root.'/snapshot-'.$snapshotId.'.lock');
+        if(!flock($snapshotLock,LOCK_EX|LOCK_NB)){fclose($snapshotLock);throw new RuntimeException('نسخه آمار برای عملیات دیگری قفل شده است؛ کمی بعد دوباره تلاش کنید.');}
+        try {
         $snapshot=google_reports_json_read($root.'/snapshots/'.$snapshotId.'.json');
         if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('مالکیت یا شناسه نسخه آمار اصلی معتبر نیست.');
         $request['status']='sending';
@@ -620,6 +625,10 @@ function google_reports_retry_analysis_package(string $id):array {
         unset($request['retry_started_at'],$request['failed_at']);
         google_reports_json_write($localPath,$request);
         return ['request_id'=>$id,'path'=>$request['github_path']];
+        } finally {
+            flock($snapshotLock,LOCK_UN);
+            fclose($snapshotLock);
+        }
     } finally {
         flock($lock,LOCK_UN);
         fclose($lock);
