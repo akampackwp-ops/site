@@ -38,6 +38,7 @@ $assert(str_contains($reviewSource, "'recent_10'"), 'automatic batch review targ
 $assert(str_contains($reviewSource, 'array_slice($targetIds, $offset, 10)'), 'full-site reviews are processed in bounded ten-content batches');
 $assert(str_contains($reviewSource, 'cms_seo_review_settings_save') && str_contains($reviewSource, "'batch_size' => 10"), 'automatic SEO review cadence and batch size are configurable');
 $assert(str_contains($reviewSource, 'awaiting_deliveries') && str_contains($reviewSource, 'next_offset'), 'large SEO reviews resume in bounded worker batches and track delivery completion');
+$assert(str_contains($reviewSource, "\$jobLockPath = \$path . '.lock'") && str_contains($reviewSource, 'flock($jobLock, LOCK_EX | LOCK_NB)'), 'SEO review jobs are claimed with exclusive per-job worker locks');
 $assert(str_contains($reviewSource, 'pending_approval') && str_contains($reviewSource, 'cms_content_json_save'), 'content edits are held for explicit approval and saved as immutable revisions');
 $assert(str_contains($reviewSource, 'pending_auto_apply') && str_contains($reviewSource, "['confidence'] >= 0.98"), 'only high-confidence internal-link proposals enter the automatic fix queue');
 $assert(str_contains($reviewSource, 'cms_seo_process_auto_content_changes'), 'the worker has a bounded automatic SEO content-fix processor');
