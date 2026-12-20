@@ -178,6 +178,224 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
     return ['processed' => $processed, 'failed' => $failed, 'waiting' => $waiting];
 }
 
+/** Store AI-proposed body/link/alt edits for explicit human approval. */
+function cms_seo_review_queue_content_operations(string $orderId, array $item): ?string
+{
+    $operations = $item['content_operations'] ?? [];
+    if (!is_array($operations) || !array_is_list($operations) || $operations === []) return null;
+    if (count($operations) > 100) throw new InvalidArgumentException('تعداد اصلاحات پیشنهادی سئو بیش از حد مجاز است.');
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/pending-approvals';
+    if (is_link($directory)) throw new RuntimeException('مسیر تأیید اصلاحات سئو امن نیست.');
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) throw new RuntimeException('ساخت صف تأیید اصلاحات سئو ممکن نشد.');
+    $validated = [];
+    foreach ($operations as $operation) {
+        if (!is_array($operation) || !is_array($operation['path'] ?? null) || !array_is_list($operation['path'])
+            || count($operation['path']) < 1 || count($operation['path']) > 32
+            || !in_array(($operation['operation'] ?? ''), ['replace_internal_link', 'set_alt', 'propose_text_revision', 'propose_external_link'], true)
+            || !is_string($operation['old_value'] ?? null) || !is_string($operation['new_value'] ?? null)
+            || $operation['old_value'] === $operation['new_value']
+            || strlen($operation['old_value']) > 30000 || strlen($operation['new_value']) > 30000
+            || preg_match('//u', $operation['old_value']) !== 1 || preg_match('//u', $operation['new_value']) !== 1
+            || !is_string($operation['reason'] ?? null) || trim($operation['reason']) === '' || strlen($operation['reason']) > 1000
+            || !is_numeric($operation['confidence'] ?? null) || (float) $operation['confidence'] < 0 || (float) $operation['confidence'] > 1) {
+            throw new InvalidArgumentException('یکی از اصلاحات پیشنهادی سئو ساختار معتبر ندارد.');
+        }
+        foreach ($operation['path'] as $segment) {
+            if ((!is_string($segment) || $segment === '' || strlen($segment) > 100)
+                && (!is_int($segment) || $segment < 0 || $segment > 10000)) {
+                throw new InvalidArgumentException('مسیر یکی از اصلاحات پیشنهادی معتبر نیست.');
+            }
+        }
+        $validated[] = [
+            'path' => $operation['path'],
+            'operation' => $operation['operation'],
+            'old_value' => $operation['old_value'],
+            'new_value' => $operation['new_value'],
+            'reason' => trim($operation['reason']),
+            'confidence' => (float) $operation['confidence'],
+        ];
+    }
+    $contentId = (string) ($item['content_id'] ?? '');
+    $sourceHash = (string) ($item['source_sha256'] ?? '');
+    if (!cms_content_json_id_is_valid($contentId) || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
+        throw new InvalidArgumentException('شناسه یا نسخه محتوای اصلاحات معتبر نیست.');
+    }
+    $id = 'seo-change-' . substr(hash('sha256', $orderId . ':' . $contentId . ':' . $sourceHash), 0, 32);
+    $path = $directory . '/' . $id . '.json';
+    if (!is_file($path) && !is_link($path)) {
+        cms_order_chatgpt_json_write($path, [
+            'schema_version' => 1,
+            'change_id' => $id,
+            'order_id' => $orderId,
+            'content_id' => $contentId,
+            'content_type' => (string) ($item['content_type'] ?? ''),
+            'content_title' => (string) ($item['title'] ?? ''),
+            'source_sha256' => $sourceHash,
+            'operations' => $validated,
+            'status' => 'pending_approval',
+            'created_at' => gmdate(DATE_ATOM),
+        ]);
+    }
+    return $id;
+}
+
+/** Enumerate pending content proposals for the SEO admin page. */
+function cms_seo_review_pending_operations(int $limit = 50): array
+{
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/pending-approvals';
+    if (is_link($directory) || !is_dir($directory)) return [];
+    $files = glob($directory . '/seo-change-*.json') ?: [];
+    rsort($files, SORT_STRING);
+    $items = [];
+    foreach (array_slice($files, 0, max(1, min(200, $limit))) as $path) {
+        if (is_link($path) || !is_file($path)) continue;
+        try {
+            $item = cms_order_chatgpt_json_read($path);
+            if (($item['status'] ?? '') === 'pending_approval') $items[] = $item;
+        } catch (Throwable) {}
+    }
+    return $items;
+}
+
+/** Apply a proposal only if the exact source revision and every old value still match. */
+function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $changeId): array
+{
+    if ($actorId < 1 || preg_match('/\Aseo-change-[a-f0-9]{32}\z/D', $changeId) !== 1 || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('شناسه تأیید اصلاحات سئو معتبر نیست.');
+    }
+    $storage = cms_seo_review_storage();
+    $path = $storage['root'] . '/pending-approvals/' . $changeId . '.json';
+    if (is_link($path) || !is_file($path)) throw new RuntimeException('درخواست اصلاح سئو پیدا نشد.');
+    $pending = cms_order_chatgpt_json_read($path);
+    if (($pending['status'] ?? '') !== 'pending_approval' || !is_array($pending['operations'] ?? null)) {
+        throw new RuntimeException('این اصلاح قبلاً بررسی شده یا ساختار معتبری ندارد.');
+    }
+    $contentId = (string) ($pending['content_id'] ?? '');
+    $type = (string) ($pending['content_type'] ?? '');
+    $expectedHash = (string) ($pending['source_sha256'] ?? '');
+    if (!cms_content_json_id_is_valid($contentId) || !cms_content_json_type_is_valid($type)
+        || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1) {
+        throw new RuntimeException('شناسه یا نسخه محتوای اصلاحات معتبر نیست.');
+    }
+    $saved = null;
+    $originalContent = null;
+    $pdo->beginTransaction();
+    try {
+        $lookup = $pdo->prepare(
+            'SELECT content_type, status, source_hash FROM content_items WHERE public_id = :id LIMIT 1 FOR UPDATE'
+        );
+        $lookup->execute(['id' => $contentId]);
+        $row = $lookup->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($row) || $row['content_type'] !== $type || $row['status'] !== 'published'
+            || !is_string($row['source_hash']) || !hash_equals($expectedHash, $row['source_hash'])) {
+            throw new RuntimeException('محتوا پس از تهیه پیشنهاد تغییر کرده است؛ این پیشنهاد منقضی شده و قابل اعمال نیست.');
+        }
+        $loaded = cms_content_json_load($type, $contentId);
+        if (!hash_equals($expectedHash, (string) $loaded['hash'])) throw new RuntimeException('نسخه فایل محتوا با نسخه ثبت‌شده یکسان نیست.');
+        $originalContent = $loaded['document']['content'];
+        $updatedContent = $originalContent;
+        $sitePackage = cms_seo_build_package($pdo, false);
+        $validInternalUrls = array_fill_keys(array_column($sitePackage['site_inventory'] ?? [], 'url'), true);
+        $applied = 0;
+        foreach ($pending['operations'] as $operation) {
+            if (!is_array($operation) || !is_array($operation['path'] ?? null) || !array_is_list($operation['path'])) {
+                throw new InvalidArgumentException('ساختار مسیر اصلاح معتبر نیست.');
+            }
+            $pathParts = $operation['path'];
+            $field = (string) end($pathParts);
+            $kind = (string) ($operation['operation'] ?? '');
+            $allowedField = match ($kind) {
+                'replace_internal_link', 'propose_external_link' => in_array($field, ['href', 'url', 'link', 'permalink'], true),
+                'set_alt' => in_array($field, ['alt', 'alt_text', 'image_alt'], true),
+                'propose_text_revision' => in_array($field, ['text', 'body', 'paragraph', 'description', 'heading'], true),
+                default => false,
+            };
+            if (!$allowedField || (float) ($operation['confidence'] ?? 0) < 0.9) {
+                throw new InvalidArgumentException('نوع یا اطمینان یکی از اصلاحات برای اعمال تأییدشده نیست.');
+            }
+            if ($kind === 'replace_internal_link' && !isset($validInternalUrls[(string) $operation['new_value']])) {
+                throw new InvalidArgumentException('مقصد لینک داخلی در فهرست واقعی سایت وجود ندارد.');
+            }
+            if ($kind === 'propose_external_link') {
+                $parts = parse_url((string) $operation['new_value']);
+                if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+                    || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+                    throw new InvalidArgumentException('نشانی لینک خارجی پیشنهادی معتبر نیست.');
+                }
+            }
+            if ($kind === 'set_alt' && (trim((string) $operation['new_value']) === '' || strlen((string) $operation['new_value']) > 500)) {
+                throw new InvalidArgumentException('متن جایگزین تصویر معتبر نیست.');
+            }
+            $cursor =& $updatedContent;
+            foreach ($pathParts as $index => $segment) {
+                if (!is_array($cursor) || !array_key_exists($segment, $cursor)) {
+                    throw new RuntimeException('مسیر اصلاح دیگر در ساختار محتوا وجود ندارد.');
+                }
+                if ($index === array_key_last($pathParts)) {
+                    if (!is_string($cursor[$segment]) || !hash_equals((string) $operation['old_value'], $cursor[$segment])) {
+                        throw new RuntimeException('مقدار قبلی اصلاح تغییر کرده است؛ پیشنهاد منقضی شده است.');
+                    }
+                    $cursor[$segment] = (string) $operation['new_value'];
+                } else {
+                    $cursor =& $cursor[$segment];
+                }
+            }
+            unset($cursor);
+            $applied++;
+        }
+        if ($applied < 1) throw new RuntimeException('هیچ اصلاح معتبری برای اعمال وجود ندارد.');
+        $saved = cms_content_json_save($type, $contentId, $updatedContent, $expectedHash);
+        $update = $pdo->prepare(
+            'UPDATE content_items SET source_hash = :new_hash, updated_at = CURRENT_TIMESTAMP
+             WHERE public_id = :id AND source_hash = :old_hash AND status = :status'
+        );
+        $update->execute(['new_hash' => $saved['hash'], 'id' => $contentId, 'old_hash' => $expectedHash, 'status' => 'published']);
+        if ($update->rowCount() !== 1) throw new RuntimeException('نسخه محتوا هنگام اعمال اصلاح تغییر کرد.');
+        $pdo->commit();
+        $pending['status'] = 'applied';
+        $pending['applied_at'] = gmdate(DATE_ATOM);
+        $pending['applied_by'] = $actorId;
+        $pending['applied_source_sha256'] = $saved['hash'];
+        $pending['applied_count'] = $applied;
+        cms_order_chatgpt_json_write($path, $pending);
+        return ['status' => 'applied', 'count' => $applied, 'source_hash' => $saved['hash']];
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if (is_array($saved) && is_array($originalContent)) {
+            try {
+                $restored = cms_content_json_save($type, $contentId, $originalContent, (string) $saved['hash']);
+                $pdo->beginTransaction();
+                $repair = $pdo->prepare('UPDATE content_items SET source_hash = :hash WHERE public_id = :id AND source_hash = :old_hash');
+                $repair->execute(['hash' => $restored['hash'], 'id' => $contentId, 'old_hash' => $expectedHash]);
+                $pdo->commit();
+            } catch (Throwable $compensationError) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                error_log('SEO content compensation failed for ' . $contentId . ': ' . get_class($compensationError));
+            }
+        }
+        throw $exception;
+    }
+}
+
+/** Reject a pending content proposal without touching the source document. */
+function cms_seo_review_reject_content_changes(string $changeId, int $actorId): void
+{
+    if ($actorId < 1 || preg_match('/\Aseo-change-[a-f0-9]{32}\z/D', $changeId) !== 1) {
+        throw new InvalidArgumentException('شناسه اصلاح سئو معتبر نیست.');
+    }
+    $storage = cms_seo_review_storage();
+    $path = $storage['root'] . '/pending-approvals/' . $changeId . '.json';
+    if (is_link($path) || !is_file($path)) throw new RuntimeException('درخواست اصلاح سئو پیدا نشد.');
+    $pending = cms_order_chatgpt_json_read($path);
+    if (($pending['status'] ?? '') !== 'pending_approval') throw new RuntimeException('این پیشنهاد قبلاً بررسی شده است.');
+    $pending['status'] = 'rejected';
+    $pending['rejected_at'] = gmdate(DATE_ATOM);
+    $pending['rejected_by'] = $actorId;
+    cms_order_chatgpt_json_write($path, $pending);
+}
+
 /** Compact dashboard data; never performs a site-wide content scan. */
 function cms_seo_review_dashboard(): array
 {
