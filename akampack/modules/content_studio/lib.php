@@ -341,6 +341,116 @@ function content_studio_site_content_index_publish(array $index):void {
     try{$current=content_studio_github_file_read($path);if(($current['data']['items']??[])===($index['items']??[])&&($current['data']['site_url']??'')===($index['site_url']??'')&&($current['data']['base_path']??'')===($index['base_path']??'')&&($current['data']['truncated']??false)===($index['truncated']??false))return;content_studio_github_file_write($path,$index,'content-studio: refresh published content inventory',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create published content inventory');}
 }
+function content_studio_registry_remote_path():string {
+    return cms_order_chatgpt_remote_directory('content_studio','shared').'/content-registry.json';
+}
+function content_studio_registry_normalize(string $value):string {
+    $value=function_exists('mb_strtolower')?mb_strtolower(trim($value),'UTF-8'):strtolower(trim($value));
+    $value=strtr($value,['ي'=>'ی','ى'=>'ی','ك'=>'ک',"\u{200c}"=>' ',"\u{200f}"=>' ']);
+    return trim(preg_replace('/\s+/u',' ',preg_replace('/[^\p{L}\p{N}]+/u',' ',$value)??'')??'');
+}
+/**
+ * Build a compact cross-channel inventory. It records both private editorial
+ * source paths and CMS draft/published paths without exporting article bodies.
+ */
+function content_studio_registry_build(array $topicIndex,array $contentIndex):array {
+    $publishedBySlug=[];
+    foreach(($contentIndex['items']??[]) as $item) {
+        if(!is_array($item)||($item['content_type']??'')!=='article'||!is_string($item['slug']??null))continue;
+        $publishedBySlug[$item['slug']]=$item;
+    }
+    $articles=[];$social=[];$seen=[];
+    foreach(content_studio_articles() as $article) {
+        $file=(string)($article['_file']??'');
+        if($file===''||!preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\.json\z/D',$file))continue;
+        $slug=(string)($article['slug']??'');$state=is_array($article['state']??null)?$article['state']:[];
+        $draft=is_array($state['cms_draft']??null)?$state['cms_draft']:[];
+        $published=$publishedBySlug[$slug]??null;
+        $archived=!empty($article['feedback']['archived']);
+        $status=$archived?'archived':(is_array($published)?'published':(!empty($draft['public_id'])?'draft':'generated'));
+        $record=[
+            'title'=>(string)($article['title']??''),
+            'normalized_title'=>content_studio_registry_normalize((string)($article['title']??'')),
+            'slug'=>$slug,
+            'focus_keyword'=>(string)($article['focus_keyword']??''),
+            'topic_tokens'=>content_studio_topic_signature($article)['tokens'],
+            'content_hash'=>content_studio_topic_signature($article)['content_hash'],
+            'status'=>$status,
+            'order_id'=>(string)($article['order_id']??''),
+            'article_file'=>$file,
+            'source_path'=>'modules/content_studio/articles/'.$file,
+            'draft_path'=>!empty($draft['public_id'])?'cms://content_items/'.(string)$draft['public_id']:null,
+            'draft_status'=>(string)($draft['status']??''),
+            'published_path'=>is_array($published)?(string)($published['path']??''):null,
+            'published_url'=>is_array($published)?(string)($published['url']??''):null,
+            'updated_at'=>(string)($article['received_at']??''),
+            'archived'=>$archived,
+        ];
+        $articles[]=$record;$seen[$file]=true;
+        $socialData=is_array($article['social']??null)?$article['social']:[];
+        $queueName=substr($file,0,-5).'-social.json';
+        $queuePath=content_studio_storage_root().'/queue/'.$queueName;
+        $queue=is_file($queuePath)&&!is_link($queuePath)?content_studio_json_read($queuePath):[];
+        foreach($socialData as $platform=>$entry) {
+            if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))continue;
+            $caption=is_string($entry)?trim($entry):(is_array($entry)?trim((string)($entry['caption']??$entry['text']??$entry['content']??'')):'');
+            if($caption==='')continue;
+            $social[]=[
+                'article_file'=>$file,'article_title'=>(string)($article['title']??''),
+                'platform'=>$platform,'caption'=>$caption,
+                'normalized_caption'=>content_studio_registry_normalize($caption),
+                'caption_hash'=>hash('sha256',content_studio_registry_normalize($caption)),
+                'status'=>(string)($queue['status']??'generated'),
+                'queue_path'=>is_array($queue)?'modules/content_studio/queue/'.$queueName:null,
+                'scheduled_at'=>(string)($queue['schedule_at']??''),
+                'updated_at'=>(string)($queue['updated_at']??$article['received_at']??''),
+            ];
+        }
+    }
+    // Include CMS articles created outside Content Studio as duplicate guards too.
+    foreach(($topicIndex['items']??[]) as $item) {
+        if(!is_array($item)||!is_string($item['article_file']??null)||!str_starts_with($item['article_file'],'cms:'))continue;
+        $id=substr($item['article_file'],4);$slug=(string)($item['slug']??'');
+        $published=$publishedBySlug[$slug]??null;
+        $articles[]=[
+            'title'=>(string)($item['title']??''),'normalized_title'=>(string)($item['title']??''),
+            'slug'=>$slug,'focus_keyword'=>(string)($item['focus_keyword']??''),
+            'topic_tokens'=>is_array($item['tokens']??null)?$item['tokens']:[],
+            'content_hash'=>(string)($item['content_hash']??''),
+            'status'=>is_array($published)?'published':'draft','order_id'=>'cms-existing',
+            'article_file'=>(string)$item['article_file'],'source_path'=>'cms://content_items/'.$id,
+            'draft_path'=>is_array($published)?null:'cms://content_items/'.$id,
+            'draft_status'=>is_array($published)?'':'draft',
+            'published_path'=>is_array($published)?(string)($published['path']??''):null,
+            'published_url'=>is_array($published)?(string)($published['url']??''):null,
+            'updated_at'=>(string)($item['indexed_at']??''),'archived'=>false,
+        ];
+    }
+    usort($articles,static fn(array $a,array $b):int=>strcmp((string)($b['updated_at']??''),(string)($a['updated_at']??'')));
+    usort($social,static fn(array $a,array $b):int=>strcmp((string)($b['updated_at']??''),(string)($a['updated_at']??'')));
+    $truncated=count($articles)>3000||count($social)>500;
+    $articles=array_slice($articles,0,3000);$social=array_slice($social,0,500);
+    $registry=['schema'=>1,'generated_at'=>gmdate(DATE_ATOM),'site_url'=>(string)($contentIndex['site_url']??''),'truncated'=>$truncated,'articles'=>$articles,'social_posts'=>$social];
+    $json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    while(strlen($json)>850000&&$social!==[]) {$social=array_slice($social,0,max(0,count($social)-max(1,(int)ceil(count($social)/10))));$truncated=true;$registry['social_posts']=$social;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
+    if(strlen($json)>850000)throw new RuntimeException('فهرست محتوای تولیدشده از حد مجاز فایل مشترک بیشتر است؛ همگام‌سازی امن انجام نشد.');
+    return $registry;
+}
+function content_studio_registry_publish(array $registry):void {
+    $path=content_studio_registry_remote_path();
+    try {
+        $current=content_studio_github_file_read($path);
+        $same=($current['data']['articles']??null)===($registry['articles']??null)
+            &&($current['data']['social_posts']??null)===($registry['social_posts']??null)
+            &&($current['data']['site_url']??'')===($registry['site_url']??'')
+            &&($current['data']['truncated']??false)===($registry['truncated']??false);
+        if($same)return;
+        content_studio_github_file_write($path,$registry,'content-studio: refresh generated content registry',$current['sha']);
+    } catch(RuntimeException $e) {
+        if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;
+        content_studio_github_file_write($path,$registry,'content-studio: create generated content registry');
+    }
+}
 /** Publish the local editorial and URL indexes before the worker exposes an article order. */
 function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     $pdo = $pdo ?? cms_auth_db();
@@ -349,7 +459,9 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     content_studio_topic_index_publish($topicIndex);
     $contentIndex = content_studio_site_content_index_seed($pdo);
     content_studio_site_content_index_publish($contentIndex);
-    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? [])];
+    $registry = content_studio_registry_build($topicIndex, $contentIndex);
+    content_studio_registry_publish($registry);
+    return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts'])];
 }
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null):array {
@@ -358,8 +470,8 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     $id=$orderId??content_studio_order_id();if(!cms_order_chatgpt_id_valid($id))throw new InvalidArgumentException('شناسه سفارش معتبر نیست.');
     $pdo=cms_auth_db();content_studio_publish_shared_indexes($pdo);
     $socialPlatforms=content_studio_social_enabled_channels();if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
-    $order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Generate platform-specific social copy for every social_platforms entry. Keep each caption native to that platform, concise and distinct, with a clear hook, useful teaser, appropriate CTA and restrained hashtags. Do not copy one identical caption across networks.'],'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json','content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json','editorial_policy'=>['read_feedback_before_drafting'=>true,'seo_requirements'=>['match_search_intent','one_clear_h1','logical_h2_h3_hierarchy','natural_focus_keyword_distribution','avoid_keyword_stuffing','readable_paragraphs_and_transitions','verified_internal_links_only','relevant_authoritative_external_sources','descriptive_image_alt','useful_metadata_and_slug','factual_accuracy_and_originality','final_editorial_review'],'keyword_rule'=>'Use the focus keyword naturally in the title, introduction and relevant headings only where it reads naturally; use related terms semantically, never force a density target.','link_rule'=>'Read content_inventory_file before drafting. Use only exact url values from items whose status is published; never derive URLs from slugs or invent internal links. If the inventory is truncated or no matching URL exists, omit the internal link and report the gap. External links must be relevant, authoritative and directly support claims.','readability_rule'=>'Write concise paragraphs, meaningful transitions, varied sentence lengths, descriptive headings and scannable lists only when useful.','seo_audit'=>'Return a concise seo_audit with checks passed, issues and human-review items; never fabricate a numeric SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
-    cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'طبق قرارداد content-studio-delivery-v1، سیاست ضدتکرار، فهرست محتوای سایت و راهنمای ماژول، مقاله‌ها و محتوای اختصاصی هر شبکه را تولید کن و تحویل را در مسیر مشخص‌شده ثبت کن.']);return$order;
+    $order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Generate platform-specific social copy for every social_platforms entry. Keep each caption native to that platform, concise and distinct, with a clear hook, useful teaser, appropriate CTA and restrained hashtags. Before writing, inspect content_registry_file for existing captions and article topics; do not reuse an existing caption or create a post whose hook/angle is substantially the same as an earlier post.'],'social_duplicate_index_file'=>content_studio_registry_remote_path(),'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json','content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json','content_registry_file'=>content_studio_registry_remote_path(),'registry_policy'=>['instruction'=>'Read content_registry_file before drafting. It lists all known generated, CMS draft, published and archived articles plus generated/queued/published social captions and their paths. Check normalized titles, slugs, focus keywords, topic tokens, content hashes and social caption hashes. Never reuse an existing article title or social caption. If the registry is truncated, explicitly treat duplicate checking as incomplete and request review for uncertain overlaps.'],'duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file and content_registry_file before drafting. Reject exact or near-duplicate titles, slugs, topics and search intent across generated drafts and CMS content. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json','editorial_policy'=>['read_feedback_before_drafting'=>true,'seo_requirements'=>['match_search_intent','one_clear_h1','logical_h2_h3_hierarchy','natural_focus_keyword_distribution','avoid_keyword_stuffing','readable_paragraphs_and_transitions','verified_internal_links_only','relevant_authoritative_external_sources','descriptive_image_alt','useful_metadata_and_slug','factual_accuracy_and_originality','final_editorial_review'],'keyword_rule'=>'Use the focus keyword naturally in the title, introduction and relevant headings only where it reads naturally; use related terms semantically, never force a density target.','link_rule'=>'Read content_inventory_file before drafting. Use only exact url values from items whose status is published; never derive URLs from slugs or invent internal links. If the inventory is truncated or no matching URL exists, omit the internal link and report the gap. External links must be relevant, authoritative and directly support claims.','readability_rule'=>'Write concise paragraphs, meaningful transitions, varied sentence lengths, descriptive headings and scannable lists only when useful.','seo_audit'=>'Return a concise seo_audit with checks passed, issues and human-review items; never fabricate a numeric SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
+    cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'ابتدا مستندات برند و سپس فایل content-registry.json و topic-index.json و content-index.json را از مسیرهای اعلام‌شده بخوان. تمام عنوان‌های قبلی، پیش‌نویس‌های CMS، مقاله‌های منتشرشده، موضوعات تولیدشده و کپشن‌های شبکه‌های اجتماعی را بررسی کن. عنوان یا موضوع تکراری/بسیار مشابه و کپشن تکراری نساز؛ در صورت ابهام یا ناقص‌بودن فهرست، موضوع را برای بررسی اعلام کن. سپس طبق قرارداد content-studio-delivery-v1 خروجی را ثبت کن.']);return$order;
 }
 
 function content_studio_slot_settings_path():string{return content_studio_storage_root().'/slot-settings.json';}
