@@ -95,7 +95,7 @@ assert.ok(source.includes("const summary=structure?.querySelector('summary')") &
 assert.ok(source.includes("if(structure)structure.hidden=code") && styles.includes('.builder-structure[open] .builder-outline{display:grid!important'), 'section navigator must stay out of code mode and display as a vertical list when opened');
 assert.ok(styles.includes('.builder-mode-switch button[aria-pressed="true"]') && styles.includes('.builder-section-tools{gap:5px;padding:5px;border:1px solid'), 'builder mode and section controls must use a consistent polished control system');
 
-assert.ok(createForm.includes('builder.css?v=builder-polish-1') && editForm.includes('builder.css?v=builder-polish-1'), 'both forms must bust the builder stylesheet cache after the UI refresh');
+assert.ok(createForm.includes('builder.css?v=builder-video-controls-1') && editForm.includes('builder.css?v=builder-video-controls-1'), 'both forms must bust the builder stylesheet cache after the video controls update');
 
 assert.ok(editForm.includes('body class="<?= $item[\'content_type\'] === \'page\' ? \'page-editor\'') && contentStyles.includes(':is(.page-editor,.article-editor) main{width:100%;max-width:none;margin:0;padding:0}'), 'page editing must use a full-width, borderless surface rather than the standard admin content frame');
 assert.ok(createForm.includes('data-featured-image') && createForm.includes('data-featured-image-choose') && createForm.includes('data-featured-image-remove'), 'new content form must expose featured image selection and removal controls');
