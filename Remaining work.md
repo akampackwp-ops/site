@@ -732,7 +732,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] حذف مستقل poster ویدئو: وقتی کاور تعیین شده باشد، دکمه حذف کاور بدون حذف ویدئو نمایش داده می‌شود؛ وضعیت poster در JSON و پیش‌نمایش هم‌زمان پاک می‌شود.
 - [x] جایگزینی پس‌زمینه تصویر با ویدئو: URL ویدئو پیش از استفاده اعتبارسنجی می‌شود و رسانه قبلی (از جمله ویدئوی در حال پخش) قبل از درج ویدئوی جدید پاک و آزاد می‌شود؛ poster تصویر پس‌زمینه موجود فقط در صورت قابل‌اعتبارسنجی حفظ می‌شود.
 - [x] انتخاب هدف پس‌زمینه در Builder: منوی پس‌زمینه اکنون فهرست سکشن‌های واقعی preview را نشان می‌دهد؛ هدف انتخاب‌شده فقط تا زمانی استفاده می‌شود که متعلق به همان سند preview و متصل به DOM باشد. poster تصویر قبلی به‌صورت ناخواسته به ویدئو منتقل نمی‌شود.
-- [x] تست ساختاری تعاملات صفحه‌ساز: ۹۹ assertion فایل `builder_interaction_test.mjs` با محتوای تازه شاخه main در V8 ایزوله اجرا شد و همگی PASS شدند؛ parse نحوی `builder.js` نیز PASS شد. این اجرا جایگزین Node CI، تست مرورگر و PHP/XAMPP نیست.
+- [x] تست ساختاری تعاملات صفحه‌ساز: ۱۰۰ assertion فایل `builder_interaction_test.mjs` با محتوای تازه شاخه main در V8 ایزوله اجرا شد و همگی PASS شدند؛ parse نحوی `builder.js` نیز PASS شد. این اجرا جایگزین Node CI، تست مرورگر و PHP/XAMPP نیست.
 - [ ] CI JavaScript هنوز failure گزارش می‌کند (آخرین run: `50640983312`، job: `156260884027`)؛ فهرست jobها step قابل مشاهده‌ای ندارد و GitHub log endpoint پاسخ 404 می‌دهد. بنابراین runner اجرا نشده یا گزارش مرحله‌ها در دسترس نیست و علت شکست کد اثبات نشده است.
 - [ ] آزمون دستی XAMPP و مرورگر: انتخاب سکشن‌های متعدد، تغییر تصویر/ویدئو پس‌زمینه، پخش MP4/WebM، save/reopen، موبایل و خطاهای عمدی باید روی نصب واقعی تأیید شوند.
 - [ ] CI PHP و browser E2E: نتیجه workflowها و اجرای PHP runtime/Playwright هنوز باید بررسی و در صورت failure اصلاح شود.
@@ -782,7 +782,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 32. [x] P1 — sandbox navigation: sandbox هیچ مجوز top-navigation، popup یا download نمی‌دهد؛ target/ping و فرم‌ها و ویژگی‌های ارسال فرم از markup حذف می‌شوند و CSP نیز form-action/frame-src را می‌بندد. assertionهای ساختاری اضافه شدند.
 33. [x] P1 — autoplay و fullscreen: iframe فقط مجوزهای موردنیاز `autoplay; fullscreen` را دریافت می‌کند و تست ساختاری این allowlist را کنترل می‌کند؛ رفتار واقعی مرورگر در آزمون E2E باقی است.
 34. [x] P1 — منابع خارجی: CSP پیش‌نمایش با `default-src 'none'`، رسانه/تصویر HTTPS، فونت same-origin/data و stylesheet same-origin محدود شده؛ صفحه عمومی نیز media-src را به self/HTTPS محدود می‌کند. assertionهای CSP افزوده شدند؛ آزمون شبکه مرورگر باقی است.
-35. [ ] P1 — بارگذاری lazy iframe: ارتفاع، رویداد load، ResizeObserver و MutationObserver هنگام حذف/تعویض سکشن باید observer و listener را آزاد کنند.
+35. [x] P1 — بارگذاری lazy iframe: در حذف/rerender، ResizeObserver و MutationObserver قطع، resize معوق لغو، listener بارگذاری برداشته و ویدئوهای تو‌در‌تو متوقف می‌شوند؛ timer debounce بازسازی iframe نیز اکنون صریحاً لغو می‌شود. assertion رگرسیون برای timer افزوده شد؛ آزمون رفتار واقعی در مرورگر باقی است.
 36. [ ] P1 — حلقه resize: تغییرات DOM ناشی از resize نباید باعث حلقه بی‌پایان MutationObserver یا پرش ارتفاع iframe شود.
 37. [ ] P1 — شکست preview: خطای HTTP، پاسخ غیر HTML، timeout، قطع شبکه و نشست منقضی باید وضعیت قابل بازیابی و دکمه تلاش مجدد داشته باشند.
 38. [ ] P1 — همسانی preview سرور: CSS، RTL، فونت Dana، asset path و base URL در نصب ریشه و زیرپوشه باید با خروجی عمومی برابر باشند.
