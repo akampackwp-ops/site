@@ -20,13 +20,14 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
 
     $items = [];
     $siteInventory = [];
+    $siteSettings = cms_seo_settings_get();
     foreach ($rows as $row) {
         $id = (string) $row['public_id'];
         $type = (string) $row['content_type'];
         if (!cms_content_json_id_is_valid($id) || !cms_content_json_type_is_valid($type)) {
             continue;
         }
-        $canonicalUrl = cms_seo_canonical_url(cms_seo_settings_get(), $type, (string) $row['slug']);
+        $canonicalUrl = cms_seo_canonical_url($siteSettings, $type, (string) $row['slug']);
         $siteInventory[] = [
             'content_id' => $id,
             'content_type' => $type,
