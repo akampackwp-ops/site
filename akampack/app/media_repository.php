@@ -325,6 +325,12 @@ function cms_media_repository_publicize_item(PDO $pdo, array $item): array
     };
     if ($extension === null) throw new RuntimeException('نوع رسانه قدیمی پشتیبانی نمی‌شود.');
     $original = cms_media_original_name((string) ($item['original_name'] ?? ''));
+    $clientExtension = strtolower((string) pathinfo($original, PATHINFO_EXTENSION));
+    $mimeExtensions = match ((string) ($item['mime_type'] ?? '')) {
+        'image/jpeg' => ['jpg', 'jpeg'], 'image/png' => ['png'], 'image/webp' => ['webp'],
+        'video/mp4' => ['mp4'], 'video/webm' => ['webm'], default => [],
+    };
+    if (in_array($clientExtension, $mimeExtensions, true)) $extension = $clientExtension;
     $base = pathinfo($original, PATHINFO_FILENAME);
     if ($base === '' || $base === '.' || $base === '..') $base = 'media';
     while (strlen($base) > 220) {
