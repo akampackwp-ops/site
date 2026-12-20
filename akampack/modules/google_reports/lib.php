@@ -312,6 +312,9 @@ function google_reports_config_update(callable $mutator): array {
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل تنظیمات Google Reports در دسترس نیست.');}
     try{
         $current=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
+        if(array_key_exists('github_token',$current)||array_key_exists('repository',$current)||array_key_exists('branch',$current)){
+            $current=google_reports_config_migrate_legacy_unlocked($current);
+        }
         $updated=$mutator($current);
         if(!is_array($updated))throw new RuntimeException('نتیجه به‌روزرسانی تنظیمات معتبر نیست.');
         unset($updated['github_token'],$updated['repository'],$updated['branch']);
