@@ -337,6 +337,15 @@ function cms_github_config_read(): array
 
 function cms_github_config_write(array $config): void
 {
+    if (($config['schema'] ?? null) !== 1 || !isset($config['token'], $config['account'])
+        || !is_array($config['token']) || !is_string($config['account'])
+        || strlen($config['account']) > 39
+        || ($config['account'] !== '' && preg_match('/\\A[a-zA-Z0-9-]{1,39}\\z/D', $config['account']) !== 1)) {
+        throw new RuntimeException('ساختار تنظیمات اتصال GitHub برای ذخیره معتبر نیست.');
+    }
+    if ($config['token'] !== []) {
+        cms_github_decrypt_token($config['token']);
+    }
     $path = cms_github_config_path();
     $directory = dirname($path);
     if (is_link($directory) || !is_dir($directory)) {
