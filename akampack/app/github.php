@@ -538,14 +538,15 @@ function cms_github_connection_status(): array
 {
     $config = cms_github_config_read();
     $token = cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
+    $backoff = cms_github_api_backoff_update(static fn(array $state): array => $state, false);
     return [
         'connected' => $token !== '',
         'account' => is_string($config['account'] ?? null) ? (string) $config['account'] : '',
         'updated_at' => is_string($config['updated_at'] ?? null) ? (string) $config['updated_at'] : '',
         'last_checked_at' => is_string($config['last_checked_at'] ?? null) ? (string) $config['last_checked_at'] : '',
-        'api_retry_after' => max(0, (int) ($config['api_retry_after'] ?? 0)),
-        'api_last_failure_at' => is_string($config['api_last_failure_at'] ?? null) ? (string) $config['api_last_failure_at'] : '',
-        'api_last_failure_reason' => is_string($config['api_last_failure_reason'] ?? null) ? (string) $config['api_last_failure_reason'] : '',
+        'api_retry_after' => max(0, (int) ($backoff['retry_after'] ?? 0)),
+        'api_last_failure_at' => is_string($backoff['last_failure_at'] ?? null) ? (string) $backoff['last_failure_at'] : '',
+        'api_last_failure_reason' => is_string($backoff['last_failure_reason'] ?? null) ? (string) $backoff['last_failure_reason'] : '',
     ];
 }
 
