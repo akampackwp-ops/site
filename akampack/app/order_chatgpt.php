@@ -1054,6 +1054,19 @@ function cms_order_chatgpt_artifact_path(string $module, string $orderId, string
     return cms_order_chatgpt_private_root() . '/artifacts/' . $module . '/' . $orderId . '/' . $name;
 }
 
+function cms_order_chatgpt_timestamp_valid(string $value): bool
+{
+    if (preg_match('/\\A\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-](?:0\\d|1\\d|2[0-3]):[0-5]\\d)\\z/D', $value) !== 1) {
+        return false;
+    }
+    $normalized = str_ends_with($value, 'Z') ? substr($value, 0, -1) . '+00:00' : $value;
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $normalized);
+    $errors = DateTimeImmutable::getLastErrors();
+    return $date instanceof DateTimeImmutable
+        && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
+        && $date->format('Y-m-d\\TH:i:sP') === $normalized;
+}
+
 function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
@@ -1112,7 +1125,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         continue;
                     }
                     $remoteUpdatedAt = $remote['updated_at'] ?? null;
-                    $statusUpdatedAt = is_string($remoteUpdatedAt) && strlen($remoteUpdatedAt) <= 64 && strtotime($remoteUpdatedAt) !== false
+                    $statusUpdatedAt = is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)
                         ? $remoteUpdatedAt : gmdate(DATE_ATOM);
                     if (($currentOrder['status'] ?? '') !== 'completed') {
                         cms_order_chatgpt_update_local_order($module, $id, [
@@ -1148,7 +1161,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     cms_order_chatgpt_json_write($deliveryPath, $remote);
                     $currentOrder = cms_order_chatgpt_json_read($orderPath);
                     $remoteCreatedAt = $remote['created_at'] ?? null;
-                    $deliveryCreatedAt = is_string($remoteCreatedAt) && strlen($remoteCreatedAt) <= 64 && strtotime($remoteCreatedAt) !== false
+                    $deliveryCreatedAt = is_string($remoteCreatedAt) && cms_order_chatgpt_timestamp_valid($remoteCreatedAt)
                         ? $remoteCreatedAt : gmdate(DATE_ATOM);
                     $deliveryChanges = [
                         'delivery_received_at' => $deliveryCreatedAt,
