@@ -76,6 +76,7 @@ if ($item['content_type'] === 'article') cms_content_admin_require_category_sche
 $categories = $item['content_type'] === 'article' ? cms_content_category_list($pdo) : [];
 $selectedCategoryIds = $item['content_type'] === 'article' ? cms_content_category_ids_for_item($pdo, (int) $item['id']) : [];
 $error = '';
+$notice = cms_content_admin_flash_take($_SESSION);
 $formStatus = in_array($item['status'], ['draft', 'published'], true) ? $item['status'] : 'draft';
 $values = [
     'title' => (string) $item['title'],
@@ -228,6 +229,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
 <header class="editor-header"><h1><?= $item['content_type'] === 'page' ? ($isNew ? 'ایجاد برگه' : 'ویرایش برگه') : ($isNew ? 'ایجاد مقاله' : 'ویرایش مقاله') ?></h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a><?php if ($item['content_type'] === 'page'): ?><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a><?php endif; ?></div></header>
+<?php if ($notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
 
