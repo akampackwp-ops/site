@@ -127,13 +127,13 @@ function cms_media_storage_directories(): array
         || !is_dir($private) || !cms_installation_directory_permissions_safe($private)) {
         throw new RuntimeException('ریشه فضای ذخیره‌سازی خصوصی معتبر نیست.');
     }
-    $media = $private . DIRECTORY_SEPARATOR . 'media';
-    $files = $media . DIRECTORY_SEPARATOR . 'files';
-    $temporary = $media . DIRECTORY_SEPARATOR . 'tmp';
-    $import = $media . DIRECTORY_SEPARATOR . 'import';
-    foreach ([$media, $files, $temporary, $import] as $directory) {
+    $privateMedia = $private . DIRECTORY_SEPARATOR . 'media';
+    $files = $privateMedia . DIRECTORY_SEPARATOR . 'files';
+    $temporary = $privateMedia . DIRECTORY_SEPARATOR . 'tmp';
+    $import = $privateMedia . DIRECTORY_SEPARATOR . 'import';
+    foreach ([$privateMedia, $files, $temporary, $import] as $directory) {
         if (is_link($directory)) {
-            throw new RuntimeException('پوشه رسانه نمی‌تواند symlink باشد.');
+            throw new RuntimeException('پوشه خصوصی رسانه نمی‌تواند symlink باشد.');
         }
         if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) {
             throw new RuntimeException('ساخت پوشه خصوصی رسانه ممکن نیست.');
@@ -145,16 +145,53 @@ function cms_media_storage_directories(): array
             || $resolved === false || dirname($resolved) !== realpath(dirname($directory))
             || is_link($directory) || !is_readable($directory) || !is_writable($directory)
             || !cms_installation_directory_permissions_safe($directory)) {
-            throw new RuntimeException('امنیت مسیر یا مجوزهای پوشه رسانه معتبر نیست.');
+            throw new RuntimeException('امنیت مسیر یا مجوزهای پوشه خصوصی رسانه معتبر نیست.');
         }
         if (PHP_OS_FAMILY !== 'Windows' && !@chmod($directory, 0700)) {
-            throw new RuntimeException('محدودکردن مجوز پوشه رسانه ممکن نیست.');
+            throw new RuntimeException('محدودکردن مجوز پوشه خصوصی رسانه ممکن نیست.');
         }
     }
-    return ['root' => $media, 'files' => $files, 'temporary' => $temporary, 'import' => $import];
+
+    $public = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'media';
+    $public = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'media';
+    if (is_link($public)) {
+        throw new RuntimeException('پوشه عمومی رسانه نمی‌تواند symlink باشد.');
+    }
+    if (!is_dir($public) && !@mkdir($public, 0755, true) && !is_dir($public)) {
+        throw new RuntimeException('ساخت پوشه عمومی رسانه ممکن نیست.');
+    }
+    $publicReal = realpath($public);
+    $appRoot = realpath(dirname(__DIR__));
+    $publicInfo = @lstat($public);
+    if (!is_array($publicInfo) || (($publicInfo['mode'] & 0170000) !== 0040000)
+        || $publicReal === false || $appRoot === false || dirname($publicReal) !== $appRoot
+        || is_link($public) || !is_readable($public) || !is_writable($public)) {
+        throw new RuntimeException('مسیر عمومی رسانه معتبر نیست.');
+    }
+    $protection = $publicReal . DIRECTORY_SEPARATOR . '.htaccess';
+    $rules = "Options -Indexes\\nRemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl\\n<FilesMatch \\"(?i)\\.(php[0-9]?|phtml|phar|cgi|pl|shtml|htaccess)$\\">\\n  Require all denied\\n</FilesMatch>\\n<IfModule mod_mime.c>\\n  AddType image/jpeg .jpg .jpeg\\n  AddType image/png .png\\n  AddType image/webp .webp\\n  AddType video/mp4 .mp4\\n  AddType video/webm .webm\\n</IfModule>\\n";
+    if (is_link($protection)) {
+        throw new RuntimeException('فایل حفاظت پوشه رسانه معتبر نیست.');
+    }
+    if (!is_file($protection)) {
+        $handle = @fopen($protection, 'xb');
+        if ($handle === false) {
+            throw new RuntimeException('ایجاد حفاظت پوشه عمومی رسانه ممکن نیست.');
+        }
+        try {
+            if (fwrite($handle, $rules) !== strlen($rules) || !fflush($handle)) {
+                throw new RuntimeException('نوشتن قوانین حفاظت رسانه ناموفق بود.');
+            }
+        } finally {
+            fclose($handle);
+        }
+    } elseif (file_get_contents($protection) !== $rules) {
+        throw new RuntimeException('قوانین حفاظت پوشه رسانه با نسخه مورد انتظار مطابقت ندارند.');
+    }
+    return ['root' => $privateMedia, 'files' => $files, 'temporary' => $temporary, 'import' => $import, 'public_files' => $publicReal];
 }
 
-/** Move a verified PHP upload to a random, extension-free private filename. */
+/** Move a verified upload into the public media directory with its original filename. */
 function cms_media_store_upload(array $upload): array
 {
     $validated = cms_media_validate_upload($upload);
@@ -167,55 +204,78 @@ function cms_media_store_upload(array $upload): array
         throw new InvalidArgumentException('اطلاعات فایل برای ذخیره‌سازی معتبر نیست.');
     }
 
-    $storedName = bin2hex(random_bytes(32));
-    $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . $storedName . '.upload';
-    $destination = $directories['files'] . DIRECTORY_SEPARATOR . $storedName;
-    if (file_exists($staging) || is_link($staging) || file_exists($destination) || is_link($destination)) {
-        throw new RuntimeException('تداخل نام تصادفی فایل؛ دوباره تلاش کنید.');
+    $original = (string) $validated['original_name'];
+    $base = pathinfo($original, PATHINFO_FILENAME);
+    $base = trim($base);
+    if ($base === '' || $base === '.' || $base === '..'
+        || preg_match('/[\\\\\/\\x00-\\x1F\\x7F]/u', $base) === 1) {
+        throw new InvalidArgumentException('نام فایل برای ذخیره‌سازی معتبر نیست.');
     }
-    if (!move_uploaded_file($temporaryPath, $staging)) {
-        throw new RuntimeException('انتقال فایل به فضای خصوصی انجام نشد.');
+    $extension = (string) $validated['extension'];
+    $baseBytes = strlen($base);
+    while ($baseBytes > 220) {
+        $base = substr($base, 0, -1);
+        while ($base !== '' && preg_match('//u', $base) !== 1) $base = substr($base, 0, -1);
+        $baseBytes = strlen($base);
     }
+    if ($base === '') throw new InvalidArgumentException('نام فایل خالی است.');
 
+    $lockPath = $directories['temporary'] . DIRECTORY_SEPARATOR . 'public-name.lock';
+    $lock = @fopen($lockPath, 'c+b');
+    if ($lock === false || !flock($lock, LOCK_EX)) {
+        if (is_resource($lock)) fclose($lock);
+        throw new RuntimeException('قفل نام‌گذاری رسانه در دسترس نیست.');
+    }
+    $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . bin2hex(random_bytes(24)) . '.upload';
+    $destination = '';
     try {
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0600)) {
-            throw new RuntimeException('تنظیم مجوز خصوصی فایل ممکن نیست.');
+        $candidate = $base . '.' . $extension;
+        $suffix = 1;
+        while (file_exists($directories['public_files'] . DIRECTORY_SEPARATOR . $candidate)
+            || is_link($directories['public_files'] . DIRECTORY_SEPARATOR . $candidate)) {
+            $suffix++;
+            $candidate = $base . '-' . $suffix . '.' . $extension;
+            if ($suffix > 100000) throw new RuntimeException('تعداد نام‌های تکراری فایل بیش از حد مجاز است.');
+        }
+        $storedName = $candidate;
+        $destination = $directories['public_files'] . DIRECTORY_SEPARATOR . $storedName;
+        if (!move_uploaded_file($temporaryPath, $staging)) {
+            throw new RuntimeException('انتقال فایل به فضای موقت رسانه انجام نشد.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0644)) {
+            throw new RuntimeException('تنظیم مجوز عمومی فایل رسانه ممکن نیست.');
         }
         clearstatcache(true, $staging);
         $info = @lstat($staging);
-        $resolvedParent = realpath(dirname($staging));
         if (!is_array($info) || (($info['mode'] & 0170000) !== 0100000)
-            || is_link($staging) || $resolvedParent !== realpath($directories['temporary'])
-            || (int) $info['size'] !== (int) $validated['file_size']) {
-            throw new RuntimeException('هویت یا اندازه فایل ذخیره‌شده معتبر نیست.');
+            || is_link($staging) || realpath(dirname($staging)) !== realpath($directories['temporary'])
+            || (int) $info['size'] !== (int) $validated['file_size']
+            || (new finfo(FILEINFO_MIME_TYPE))->file($staging) !== $validated['mime_type']) {
+            throw new RuntimeException('بررسی فایل بارگذاری‌شده ناموفق بود.');
         }
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        if ($finfo->file($staging) !== $validated['mime_type']) {
-            throw new RuntimeException('نوع محتوای فایل پس از انتقال تغییر کرده است.');
-        }
-        if (!@rename($staging, $destination)) {
-            throw new RuntimeException('انتقال اتمیک فایل به کتابخانه انجام نشد.');
+        if (file_exists($destination) || is_link($destination) || !@rename($staging, $destination)) {
+            throw new RuntimeException('ثبت امن فایل در پوشه عمومی رسانه ناموفق بود.');
         }
         clearstatcache(true, $destination);
         $final = @lstat($destination);
         if (!is_array($final) || (($final['mode'] & 0170000) !== 0100000)
             || is_link($destination) || (int) $final['size'] !== (int) $validated['file_size']
-            || realpath(dirname($destination)) !== realpath($directories['files'])) {
-            throw new RuntimeException('بررسی نهایی فایل ذخیره‌شده ناموفق بود.');
+            || realpath(dirname($destination)) !== realpath($directories['public_files'])
+            || (new finfo(FILEINFO_MIME_TYPE))->file($destination) !== $validated['mime_type']) {
+            throw new RuntimeException('بررسی نهایی فایل رسانه ناموفق بود.');
         }
     } catch (Throwable $exception) {
-        if (is_file($staging) && !is_link($staging)) {
-            @unlink($staging);
-        }
-        if (is_file($destination) && !is_link($destination)) {
-            @unlink($destination);
-        }
+        if (is_file($staging) && !is_link($staging)) @unlink($staging);
+        if ($destination !== '' && is_file($destination) && !is_link($destination)) @unlink($destination);
         throw $exception;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
 
     return [
         'stored_name' => $storedName,
-        'original_name' => (string) $validated['original_name'],
+        'original_name' => $original,
         'mime_type' => (string) $validated['mime_type'],
         'file_size' => (int) $validated['file_size'],
         'width' => $validated['width'] === null ? null : (int) $validated['width'],
@@ -226,17 +286,22 @@ function cms_media_store_upload(array $upload): array
 /** Resolve a stored media name to an existing regular file under the private files root. */
 function cms_media_resolve_stored_file(string $storedName): string
 {
-    if (preg_match('/\A[a-f0-9]{64}\z/D', $storedName) !== 1) {
-        throw new InvalidArgumentException('شناسه فایل معتبر نیست.');
-    }
     $directories = cms_media_storage_directories();
-    $path = $directories['files'] . DIRECTORY_SEPARATOR . $storedName;
+    if (preg_match('/\\A[a-f0-9]{64}\\z/D', $storedName) === 1) {
+        $root = $directories['files'];
+    } elseif (preg_match('/\\A[A-Za-z0-9_\\p{L}\\p{N}][A-Za-z0-9._ \\p{L}\\p{N}-]{0,254}\\.(?:jpg|jpeg|png|webp|mp4|webm)\\z/uD', $storedName) === 1
+        && !str_contains($storedName, '..')) {
+        $root = $directories['public_files'];
+    } else {
+        throw new InvalidArgumentException('نام فایل رسانه معتبر نیست.');
+    }
+    $path = $root . DIRECTORY_SEPARATOR . $storedName;
     clearstatcache(true, $path);
     $info = @lstat($path);
     $resolved = realpath($path);
     if (!is_array($info) || (($info['mode'] & 0170000) !== 0100000)
         || is_link($path) || $resolved === false
-        || dirname($resolved) !== realpath($directories['files'])
+        || dirname($resolved) !== realpath($root)
         || !is_readable($resolved)) {
         throw new RuntimeException('فایل رسانه پیدا نشد یا امن نیست.');
     }
