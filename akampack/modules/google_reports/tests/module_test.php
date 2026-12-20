@@ -320,6 +320,10 @@ try {
     $assert(!str_contains($finalizeSource,'$schedule')&&str_contains($finalizeSource,'google_reports_schedule_update('),'worker finalization reads the latest schedule under lock and accepts no stale schedule snapshot');
     $assert(substr_count((string)$workerSource,'$currentSchedule=google_reports_schedule();')===2,'worker rechecks the latest schedule before retrying stale pending packages');
     $assert(str_contains((string)$workerSource,'// Re-read after pending-package recovery')&&str_contains((string)$workerSource,'$schedule=google_reports_schedule();'),'worker rechecks the latest schedule immediately before collecting a new report');
+    $collectPosition=strpos((string)$workerSource,"$"."snapshot=google_reports_collect_snapshot('scheduled');");
+    $postCollectSchedulePosition=is_int($collectPosition)?strpos((string)$workerSource,"$"."schedule=google_reports_schedule();",$collectPosition):false;
+    $submitPosition=is_int($collectPosition)?strpos((string)$workerSource,"$"."package=google_reports_create_analysis_package",$collectPosition):false;
+    $assert(is_int($collectPosition)&&is_int($postCollectSchedulePosition)&&is_int($submitPosition)&&$collectPosition<$postCollectSchedulePosition&&$postCollectSchedulePosition<$submitPosition&&str_contains(substr((string)$workerSource,$postCollectSchedulePosition,$submitPosition-$postCollectSchedulePosition),'google_reports_next_due($schedule)'),'worker rechecks that schedule remains due after collection and before remote analysis submission');
     $migrationStart=is_string($libSource)?strpos($libSource,'function google_reports_config(): array {'):false;
     $migrationEnd=is_string($libSource)?strpos($libSource,'function google_reports_config_update',max(0,(int)$migrationStart)):false;
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
