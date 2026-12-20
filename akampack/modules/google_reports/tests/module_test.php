@@ -165,6 +165,7 @@ try {
     $assert(str_contains($backoffSource,'?int $retryAt = null')&&str_contains($backoffSource,'$retryAt !== null')&&str_contains($backoffSource,'min($retryAt, $now + 86400)'),'GitHub API backoff honors valid server retry timestamps without exceeding its safety cap');
     $assert(str_contains($backoffSource,'use ($reason, $status, $retryAt)')&&str_contains($backoffSource,'$retryAt !== null'),'GitHub API backoff mutation closure captures the server retry timestamp');
     $assert(str_contains($githubSource,'CURLOPT_HEADERFUNCTION')&&str_contains($githubSource,'$responseHeaders[$name] = $value')&&str_contains($githubSource,'cms_github_retry_after_timestamp($responseHeaders)'),'GitHub API HTTP handling captures retry headers for rate-limit and authorization failures');
+    $assert(str_contains($githubSource,"if (str_starts_with($line, 'HTTP/'))")&&str_contains($githubSource,'$responseHeaders = [];'),'GitHub API retry headers are reset for each HTTP response block so proxy or interim headers cannot affect the final response');
     $assert(str_contains($backoffSource,'cms_github_api_backoff_update(static function')&&str_contains($backoffSource,'failure_count'),'GitHub API failure counters are incremented under the dedicated lock without rewriting OAuth configuration');
     $assert(str_contains($backoffSource,'if (!$write)')&&str_contains($backoffSource,'cms_github_api_backoff_update(static fn(array $current): array => $current, false)'),'GitHub API backoff checks read state under lock without rewriting the state file on every request');
     
