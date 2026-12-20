@@ -361,10 +361,12 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
      $batchStartOffset=strpos($libSource,'function content_studio_batch_start(');
      $batchFinalizeOffset=strpos($libSource,'function content_studio_batch_finalize(');
      $batchPublishOffset=strpos($libSource,'function content_studio_batch_publish_orders(');
-     $batchStartSource=$batchStartOffset!==false?substr($libSource,$batchStartOffset,7000):'';
+     $batchStartSource=$batchStartOffset!==false?substr($libSource,$batchStartOffset,2500):'';
+     $batchGenerateOffset=strpos($libSource,'function content_studio_batch_generate_locked(');
+     $batchGenerateSource=$batchGenerateOffset!==false?substr($libSource,$batchGenerateOffset,3500):'';
      $batchFinalizeSource=$batchFinalizeOffset!==false?substr($libSource,$batchFinalizeOffset,9000):'';
      $batchPublishSource=$batchPublishOffset!==false?substr($libSource,$batchPublishOffset,5000):'';
-     $assert($batchStartOffset!==false&&str_contains($batchStartSource,"count(\$state['order_ids'])<5")&&str_contains($batchStartSource,"content_studio_create_order(1,'both','')")&&str_contains($batchStartSource,'content_studio_batch_publish_orders($state)'),'explicit batch start creates five independent one-article orders and publishes the batch to GitHub');
+     $assert($batchStartOffset!==false&&str_contains($batchStartSource,'content_studio_batch_generate_locked($state)')&&$batchGenerateOffset!==false&&str_contains($batchGenerateSource,"count(\$state['order_ids'])<5")&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','')")&&str_contains($batchGenerateSource,'content_studio_batch_publish_orders($state)'),'explicit batch start creates five independent one-article orders and publishes the batch to GitHub');
      $assert($batchPublishOffset!==false&&str_contains($batchPublishSource,'cms_order_chatgpt_publish_queued(5,$keys)')&&str_contains($batchPublishSource,'local_outbox')&&str_contains($batchPublishSource,"'github_failed'"),'batch GitHub publishing is limited to the exact five order keys and detects queued local outbox records after a skipped or failed attempt');
      $assert($batchFinalizeOffset!==false&&str_contains($batchFinalizeSource,"count(\$state['order_ids'])!==5")&&str_contains($batchFinalizeSource,"array_diff(\$state['order_ids'],array_keys(\$articleOrders))")&&str_contains($batchFinalizeSource,'content_studio_complete_article(cms_auth_db(),$actorId,$file)')&&str_contains($batchFinalizeSource,'content_studio_batch_generate_locked($latest)'),'batch finalization requires exactly one fully imaged article per order, completes all five idempotently, then creates and publishes the next five');
      $assert($completeOffset!==false&&!str_contains($completeSource,'content_studio_ensure_open_slots()'),'individual article completion no longer creates replacement orders outside the explicit batch action');
