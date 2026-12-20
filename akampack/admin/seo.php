@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/modules/seo/review_service.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -59,6 +60,29 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             error_log('SEO review enqueue failed: ' . get_class($exception));
             $error = 'ثبت درخواست بازنگری سئو انجام نشد.';
         }
+    } elseif (in_array($action, ['approve_content_changes', 'reject_content_changes'], true)) {
+        try {
+            $changeId = is_string($_POST['change_id'] ?? null) ? $_POST['change_id'] : '';
+            $pdo->beginTransaction();
+            $permission = $action === 'approve_content_changes' ? 'content.manage' : 'settings.manage';
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], $permission)) {
+                throw new RuntimeException('SEO content approval permission was revoked.');
+            }
+            $pdo->commit();
+            if ($action === 'approve_content_changes') {
+                $result = cms_seo_review_apply_content_changes($pdo, (int) $actor['id'], $changeId);
+                $notice = 'اصلاحات محتوایی سئو با کنترل نسخه اعمال شد. تعداد تغییرات: ' . (int) $result['count'];
+                cms_security_audit_log('seo_content_changes_approved', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } else {
+                cms_seo_review_reject_content_changes($changeId, (int) $actor['id']);
+                $notice = 'پیشنهاد اصلاح سئو رد شد و محتوای سایت تغییر نکرد.';
+                cms_security_audit_log('seo_content_changes_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            }
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('SEO content proposal action failed: ' . get_class($exception));
+            $error = 'بررسی پیشنهاد اصلاح سئو انجام نشد: ' . cms_escape($exception->getMessage());
+        }
     }
 }
 try {
@@ -77,9 +101,11 @@ $items = $pdo->query(
 )->fetchAll(PDO::FETCH_ASSOC);
 try {
     $reviewDashboard = cms_seo_review_dashboard();
+    $pendingChanges = cms_seo_review_pending_operations(30);
 } catch (Throwable $reviewError) {
     error_log('SEO review dashboard could not be loaded: ' . get_class($reviewError));
     $reviewDashboard = ['published_count' => 0, 'until_next_batch' => 10, 'jobs' => []];
+    $pendingChanges = [];
 }
 
 ?><!doctype html>
@@ -211,6 +237,40 @@ try {
 <td><?= cms_escape((string) ($job['status'] ?? 'نامشخص')) ?></td>
 <td dir="ltr"><?= cms_escape((string) ($job['created_at'] ?? '')) ?></td>
 <td><?= number_format(count($job['order_ids'] ?? [])) ?></td>
+</tr>
+<?php endforeach; ?>
+</tbody></table></div>
+<?php endif; ?>
+</section>
+
+<section class="seo-panel">
+<h2>اصلاحات محتوایی پیشنهادی برای تأیید</h2>
+<p class="seo-hint">اصلاح متن، لینک داخلی، لینک خارجی و Alt تصاویر ابتدا به‌صورت پیشنهاد ذخیره می‌شود. هنگام تأیید، نسخه فعلی محتوا دوباره کنترل می‌شود؛ اگر محتوا از زمان سفارش تغییر کرده باشد، پیشنهاد منقضی و اعمال نمی‌شود.</p>
+<?php if ($pendingChanges === []): ?>
+<p class="seo-hint">در حال حاضر پیشنهاد اصلاحیِ منتظر تأیید وجود ندارد.</p>
+<?php else: ?>
+<div class="seo-table-wrap"><table class="seo-table">
+<thead><tr><th>محتوا</th><th>نوع تغییر</th><th>تعداد</th><th>دلیل</th><th>عملیات</th></tr></thead><tbody>
+<?php foreach ($pendingChanges as $change): ?>
+<tr>
+<td><?= cms_escape((string) ($change['content_title'] ?? '')) ?></td>
+<td><?= cms_escape(implode('، ', array_unique(array_map(static function (array $op): string { return match ($op['operation'] ?? '') { 'replace_internal_link' => 'لینک داخلی', 'set_alt' => 'متن جایگزین تصویر', 'propose_text_revision' => 'بازنگری متن', 'propose_external_link' => 'لینک خارجی', default => 'اصلاح محتوا' }; }, $change['operations'] ?? [])))) ?></td>
+<td><?= number_format(count($change['operations'] ?? [])) ?></td>
+<td><?= cms_escape((string) ($change['operations'][0]['reason'] ?? '')) ?></td>
+<td>
+<form method="post" style="display:inline">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="approve_content_changes">
+<input type="hidden" name="change_id" value="<?= cms_escape((string) $change['change_id']) ?>">
+<button type="submit">تأیید و اعمال</button>
+</form>
+<form method="post" style="display:inline">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="reject_content_changes">
+<input type="hidden" name="change_id" value="<?= cms_escape((string) $change['change_id']) ?>">
+<button type="submit">رد پیشنهاد</button>
+</form>
+</td>
 </tr>
 <?php endforeach; ?>
 </tbody></table></div>
