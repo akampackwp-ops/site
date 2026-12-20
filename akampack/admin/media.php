@@ -31,6 +31,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         && $contentLength > $postLimitBytes && $_POST === [] && $_FILES === []) {
         $error = 'حجم فایل‌ها از محدودیت post_max_size سرور بیشتر است؛ مقدار آن را در php.ini افزایش دهید.';
     } elseif (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+        $submittedCsrf = $_POST['csrf'] ?? null;
+        $sessionCsrf = $_SESSION['cms_csrf'] ?? null;
+        $csrfReason = !is_string($submittedCsrf) ? 'missing_or_non_string'
+            : (preg_match('/\\A[a-f0-9]{64}\\z/D', $submittedCsrf) !== 1 ? 'malformed'
+                : (!is_string($sessionCsrf) ? 'session_token_missing'
+                    : (!hash_equals($sessionCsrf, $submittedCsrf) ? 'token_mismatch' : 'validation_failed')));
+        error_log('CMS media CSRF rejected: reason=' . $csrfReason
+            . '; session_cookie=' . (isset($_COOKIE[session_name()]) ? 'present' : 'missing')
+            . '; session_active=' . (session_status() === PHP_SESSION_ACTIVE ? 'yes' : 'no'));
         cms_security_audit_log('media_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
