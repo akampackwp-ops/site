@@ -199,7 +199,12 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
     $waiting = 0;
     foreach (array_slice($pendingFiles, 0, $limit) as $path) {
         if (is_link($path) || !is_file($path)) continue;
-        $job = cms_order_chatgpt_json_read($path);
+        try {
+            $job = cms_order_chatgpt_json_read($path);
+        } catch (Throwable) {
+            $failed++;
+            continue;
+        }
         $retryAt = strtotime((string) ($job['retry_at'] ?? ''));
         if ($retryAt !== false && $retryAt > time()) { $waiting++; continue; }
         if (($job['status'] ?? '') === 'processing') {
