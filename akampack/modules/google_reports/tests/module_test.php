@@ -507,6 +507,11 @@ try {
     $createSource=is_int($createStart)&&is_int($createEnd)?substr($libSource,$createStart,$createEnd-$createStart):'';
     $assert(str_contains($createSource,'google_reports_open_private_lock($root.')&&str_contains($createSource,'/snapshot-')&&str_contains($createSource,'LOCK_EX|LOCK_NB'),'analysis order creation serializes requests by snapshot ID');
     $assert(str_contains($createSource,'foreach(google_reports_requests() as $existing)')&&str_contains($createSource,'$existing[\'snapshot_id\']')&&str_contains($createSource,'$snapshotId'),'analysis order creation rechecks existing snapshot requests while holding its lock');
+    $assert(str_contains($createSource,"$"."snapshotPath=$"."root.'/snapshots/'."."$"."snapshotId.'.json'")&&str_contains($createSource,'google_reports_json_read($snapshotPath)')&&str_contains($createSource,'$snapshot=$storedSnapshot'),'analysis package creation validates and reloads the durable snapshot while holding its per-snapshot lock');
+    $archiveStart=is_string($libSource)?strpos($libSource,'function google_reports_snapshot_archive(int $limit=5): array {'):false;
+    $archiveEnd=is_string($libSource)?strpos($libSource,'function google_reports_delivery_is_valid',max(0,(int)$archiveStart)):false;
+    $archiveSource=is_int($archiveStart)&&is_int($archiveEnd)?substr($libSource,$archiveStart,$archiveEnd-$archiveStart):'';
+    $assert(str_contains($archiveSource,'($request[\'imported\']??false)!==true')&&str_contains($archiveSource,"'/snapshot-'")&&str_contains($archiveSource,'LOCK_EX|LOCK_NB')&&str_contains($archiveSource,'$stillReferenced'),'snapshot pruning preserves unimported request dependencies and coordinates with package creation under the same lock');
     $assert(str_contains((string)$workerSource,'$pending[\'retry_started_at\']??$pending[\'created_at\']??\'\''),'worker stale-send recovery measures from the most recent retry start');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
     $retryStart=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package(string $id):array {'):false;
