@@ -121,6 +121,7 @@
         "required": [
           "article_file",
           "article_title",
+          "source_path",
           "platform",
           "caption",
           "normalized_caption",
@@ -138,6 +139,9 @@
             "type": "string"
           },
           "article_title": {
+            "type": "string"
+          },
+          "source_path": {
             "type": "string"
           },
           "platform": {
