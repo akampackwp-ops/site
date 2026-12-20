@@ -1069,7 +1069,7 @@ function cms_order_chatgpt_sync_module(string $module): array
             $name = $entry['name'] ?? null;
             if (!is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
                 || !is_string($entry['path'] ?? null) || $entry['path'] !== $directory . '/' . $name) {
-                $result['ignored'][] = $name;
+                $result['ignored'][] = is_string($name) ? $name : '[invalid-name]';
                 continue;
             }
             $id = substr($name, 0, -5);
