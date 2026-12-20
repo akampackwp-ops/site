@@ -252,7 +252,7 @@ function cms_github_connection_status(): array
     ];
 }
 
-function cms_github_api_backoff_update(callable $mutator): array
+function cms_github_api_backoff_update(callable $mutator, bool $write = true): array
 {
     $directory = cms_github_storage_directory();
     $lockPath = $directory . DIRECTORY_SEPARATOR . 'github-api-backoff.lock';
@@ -306,6 +306,9 @@ function cms_github_api_backoff_update(callable $mutator): array
         if (!is_array($next)) {
             throw new RuntimeException('به‌روزرسانی وضعیت محدودیت GitHub معتبر نیست.');
         }
+        if (!$write) {
+            return $next;
+        }
         $json = json_encode($next, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (strlen($json) > 4096) {
             throw new RuntimeException('وضعیت محدودیت GitHub بیش از حد مجاز است.');
@@ -353,7 +356,7 @@ function cms_github_api_backoff_update(callable $mutator): array
 function cms_github_api_backoff_assert(bool $bypass = false): void
 {
     if ($bypass) return;
-    $state = cms_github_api_backoff_update(static fn(array $current): array => $current);
+    $state = cms_github_api_backoff_update(static fn(array $current): array => $current, false);
     $retryAt = max(0, (int) ($state['retry_after'] ?? 0));
     $remaining = $retryAt - time();
     if ($remaining > 0) {
