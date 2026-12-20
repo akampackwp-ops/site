@@ -770,7 +770,7 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
     sort($requiredIds, SORT_STRING);
     foreach ($requiredIds as $publicId) {
         if (!cms_media_public_id_is_valid($publicId) || cms_media_repository_lock_item($pdo, $publicId) === null) {
-            throw new InvalidArgumentException('محتوا به رسانه‌ای ارجاع می‌دهد که دیگر در کتابخانه موجود نیست؛ رسانه را جایگزین کنید.');
+            throw new InvalidArgumentException('محتوا به رسانه‌ای ارجاع می‌دهد که دیگر در کتابخانه موجود نیست؛ شناسه رسانه: ' . $publicId . '؛ رسانه را جایگزین کنید.');
         }
     }
 }
