@@ -648,13 +648,21 @@ function google_reports_snapshot_archive(int $limit=5): array {
     });
     $keep=[];
     foreach(array_slice($files,0,$limit) as $path)$keep[basename($path,'.json')]=true;
+    // Keep source snapshots for every analysis request until its delivery is imported.
+    // These dependencies are private working data, not entries in the five-item UI archive.
+    foreach(google_reports_requests() as $request){
+        $referencedId=$request['snapshot_id']??null;
+        if(($request['imported']??false)!==true&&is_string($referencedId)&&preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$referencedId)===1){
+            $keep[$referencedId]=true;
+        }
+    }
     $archive=[];
     foreach($files as $path){
         $id=basename($path,'.json');
         if(isset($keep[$id])){
             $snapshot=google_reports_json_read($path);
             if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot آرشیو معتبر نیست: '.$id);
-            $archive[]=$snapshot;
+            if(count($archive)<$limit)$archive[]=$snapshot;
             continue;
         }
         // Do not silently leave old JSON files behind when pruning fails.
