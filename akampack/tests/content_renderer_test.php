@@ -27,6 +27,8 @@ $assert(str_contains($rendered, 'content-section--hero content-section--dark'), 
 $assert(str_contains($rendered, '<h1 class="content-section__heading">سلام</h1>'), 'hero heading uses h1');
 $assert(str_contains($rendered, 'content-section--image-left'), 'image position is reflected in shared markup');
 $assert(str_contains($rendered, 'loading="lazy" decoding="async"'), 'section images are lazy decoded');
+$heroImage = cms_content_render_sections(['sections' => [['type' => 'hero', 'heading' => 'معرفی', 'image_url' => '/media/hero.webp', 'image_alt' => 'تصویر معرفی']]]);
+$assert(str_contains($heroImage, '<img src="/media/hero.webp" alt="تصویر معرفی"'), 'hero sections render their selected image');
 $altRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'عنوان', 'image_url' => '/media/a.webp', 'image_alt' => 'نمای نزدیک محصول']]]);
 $assert(str_contains($altRendered, 'alt="نمای نزدیک محصول"'), 'renderer outputs the explicit image alternative text');
 $emptyAltRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'عنوان', 'image_url' => '/media/a.webp', 'image_alt' => '']]]);
