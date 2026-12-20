@@ -14,12 +14,12 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
 try {
     $_SESSION=[];
     google_reports_storage_bootstrap();
+    $firstRoot=google_reports_root();
     if(PHP_OS_FAMILY!=='Windows'){
-        foreach([$firstRoot=google_reports_root(),$firstRoot.'/snapshots',$firstRoot.'/requests',$firstRoot.'/history',$firstRoot.'/queue',$firstRoot.'/oauth',CMS_PRIVATE_PATH.'/modules'] as $privateDirectory){
+        foreach([$firstRoot,$firstRoot.'/snapshots',$firstRoot.'/requests',$firstRoot.'/history',$firstRoot.'/queue',$firstRoot.'/oauth',CMS_PRIVATE_PATH.'/modules'] as $privateDirectory){
             $assert(is_dir($privateDirectory)&&(fileperms($privateDirectory)&0777)===0700,'Google Reports private storage directories enforce 0700 permissions');
         }
     }
-    $firstRoot=google_reports_root();
     $assert($firstRoot===google_reports_base_root(),'all site data uses one shared private module root');
     $assert(google_reports_remote_order_directory()==='akampack/order-chatgpt/google_reports/orders','orders use the shared ChatGPT workspace');
     $assert(google_reports_remote_delivery_directory()==='akampack/order-chatgpt/google_reports/deliveries','deliveries use the shared ChatGPT workspace');
