@@ -57,6 +57,7 @@ try {
     $githubWriteEnd=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$githubWriteStart));
     $githubWriteSource=is_int($githubWriteStart)&&is_int($githubWriteEnd)?substr($orderSource,$githubWriteStart,$githubWriteEnd-$githubWriteStart):'';
     $assert(strpos($githubWriteSource,'json_encode(')<strpos($githubWriteSource,"cms_github_workspace_request('GET'")&&strpos($githubWriteSource,'strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES')<strpos($githubWriteSource,"cms_github_workspace_request('GET'"),'central GitHub writes validate and size-limit serialized data before making network requests');
+    $assert(str_contains($githubWriteSource,"$"."written['content']['path']")&&str_contains($githubWriteSource,"$"."written['content']['sha']")&&str_contains($githubWriteSource,"$"."written['commit']['sha']")&&str_contains($githubWriteSource,'پاسخ ثبت فایل از GitHub معتبر نیست؛ وضعیت ثبت باید در همگام‌سازی بعدی بررسی شود.'),'central GitHub writes verify returned path, blob SHA and commit SHA before reporting success');
     $githubWriteStart=strpos($orderSource,'function cms_order_chatgpt_github_write(');
     $githubReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$githubWriteStart));
     $githubWriteSource=is_int($githubWriteStart)&&is_int($githubReadStart)?substr($orderSource,$githubWriteStart,$githubReadStart-$githubWriteStart):'';
