@@ -174,7 +174,7 @@ try {
 <div class="seo-audit-stats">
 <div><strong><?= (int)$audit['total'] ?></strong><span>محتوای بررسی‌شده</span></div>
 <div><strong><?= count(array_filter($audit['issues'], static fn(array $i): bool => $i['orphan'])) ?></strong><span>صفحه بدون لینک ورودی</span></div>
-<div><strong><?= count(array_filter($audit['issues'], static fn(array $i): bool => $i['missing_alt'] > 0)) ?></strong><span>محتوای دارای تصویر بدون Alt</span></div>
+<div><strong><?= count(array_filter($audit['issues'], static fn(array $i): bool => $i['missing_alt'] > 0 || $i['weak_alt'] > 0)) ?></strong><span>محتوای دارای تصویر بدون Alt</span></div>
 <div><strong><?= count($audit['broken_internal_links']) ?></strong><span>پیوند داخلی خارج از فهرست</span></div>
 <div><strong><?= count($audit['external_links']) ?></strong><span>پیوند خارجی شناسایی‌شده</span></div>
 </div>
@@ -189,7 +189,7 @@ try {
 <td><?= $issue['orphan'] ? '<span class="seo-state missing">بدون لینک ورودی</span>' : (int)$issue['internal_inbound'] ?></td>
 <td><?php if ($issue['missing_seo_title'] || $issue['missing_seo_description'] || $issue['missing_seo_keyword']): ?><span class="seo-state missing">فیلد ناقص</span><?php else: ?><span class="seo-state">کامل</span><?php endif; ?></td>
 <td><?= (int)$issue['missing_alt'] > 0 ? '<span class="seo-state missing">' . (int)$issue['missing_alt'] . ' Alt ناقص</span>' : 'بدون مورد ثبت‌شده' ?></td>
-<td><?php if ($issue['missing_h1'] || $issue['heading_jump']): ?><span class="seo-state missing"><?= $issue['missing_h1'] ? 'H1 ندارد' : '' ?><?= $issue['missing_h1'] && $issue['heading_jump'] ? ' · ' : '' ?><?= $issue['heading_jump'] ? 'پرش سطح تیتر' : '' ?></span><?php else: ?>ساختار مناسب<?php endif; ?></td>
+<td><?php if ($issue['missing_h1'] || $issue['multiple_h1'] || $issue['heading_jump']): ?><span class="seo-state missing"><?= $issue['missing_h1'] ? 'H1 ندارد' : '' ?><?= $issue['multiple_h1'] ? 'چند H1' : '' ?><?= ($issue['missing_h1'] || $issue['multiple_h1']) && $issue['heading_jump'] ? ' · ' : '' ?><?= $issue['heading_jump'] ? 'پرش سطح تیتر' : '' ?></span><?php else: ?>ساختار مناسب<?php endif; ?></td>
 <td><?= (int)$issue['long_sentences'] ?> جمله بلند · <?= (int)$issue['long_paragraphs'] ?> بند بلند</td>
 </tr>
 <?php endforeach; ?>
