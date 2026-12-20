@@ -991,6 +991,16 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     $lock=content_studio_topic_index_lock();
     try{content_studio_import_delivery_unlocked($delivery,$orderId);}finally{content_studio_topic_index_unlock($lock);}
 }
+function content_studio_legacy_delivery_is_current(array $delivery,string $orderId):bool {
+    if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??null)!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])!==1)return false;
+    foreach($delivery['articles']as$article){
+        if(!is_array($article)||array_is_list($article)||array_key_exists('categories',$article)||array_key_exists('tags',$article)||!is_array($article['sections']??null)||!array_is_list($article['sections'])||!is_array($article['social']??null)||array_is_list($article['social']))return false;
+        $categoryIds=$article['category_ids']??[];
+        if(!is_array($categoryIds)||!array_is_list($categoryIds))return false;
+        foreach($categoryIds as$id)if(!is_int($id)||$id<1)return false;
+    }
+    return true;
+}
 function content_studio_migrate_legacy_orders():array {
     cms_order_chatgpt_storage_bootstrap();
     $result=['migrated'=>0,'registered'=>0,'legacy_deliveries'=>0];
@@ -1051,10 +1061,13 @@ function content_studio_migrate_legacy_orders():array {
             $legacyDeliveryPath='.kaveh/deliveries/content_studio/'.$id.'.json';
             try{
                 $oldDelivery=content_studio_github_file_read($legacyDeliveryPath)['data'];
-                if(($oldDelivery['module']??'')==='content_studio'&&($oldDelivery['order_id']??'')===$id&&($oldDelivery['status']??'')==='ready'){
+                if(content_studio_legacy_delivery_is_current($oldDelivery,$id)){
                     cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries','content_studio',$id),$oldDelivery);
                     cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'delivery_received','migrated_legacy_delivery'=>true]);
                     $result['legacy_deliveries']++;
+                }else{
+                    error_log('Content Studio legacy delivery ignored because it does not match the current delivery contract: '.$id);
+                    cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'open','status_note'=>'تحویل قدیمی با قرارداد فعلی سازگار نبود؛ نسخه جدید مطابق قرارداد جاری تولید می‌شود.','legacy_delivery_ignored'=>true]);
                 }
             }catch(Throwable $legacyDeliveryError){}
             $result['migrated']++;
