@@ -5,6 +5,8 @@ const CONTENT_STUDIO_VERSION = 1;
 const CONTENT_STUDIO_MAX_JSON_BYTES = 8388608;
 const CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES = 900000;
 
+final class ContentStudioDuplicateDeliveryException extends InvalidArgumentException {}
+
 require_once __DIR__ . '/social.php';
 require_once dirname(__DIR__,2) . '/app/order_chatgpt.php';
 
@@ -469,7 +471,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
                 content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate delivery '.$orderId,$orderEntry['sha']);
                 $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json';
                 try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate delivery '.$orderId,$de['sha']);}catch(Throwable $e){error_log('Content Studio duplicate delivery flag sync failed: '.get_class($e));throw new RuntimeException('سفارش به‌عنوان تکراری رد شد، اما ثبت وضعیت فایل تحویل در GitHub کامل نشد؛ همگام‌سازی باید دوباره بررسی شود.',0,$e);}
-                throw new InvalidArgumentException('مقاله تکراری یا بسیار مشابه شناسایی شد؛ سفارش رد شد. عنوان مشابه: '.(string)($old['title']??'نامشخص').' ('.$match['kind'].').');
+                throw new ContentStudioDuplicateDeliveryException('مقاله تکراری یا بسیار مشابه شناسایی شد؛ سفارش رد شد. عنوان مشابه: '.(string)($old['title']??'نامشخص').' ('.$match['kind'].').');
             }
         }
         $a['translation_targets']=$targets;$a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'website_schedule_at'=>'','social_schedule_at'=>''];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
@@ -581,17 +583,26 @@ function content_studio_sync_unlocked():array {
             $imported[]=$id;
         }catch(Throwable $importError){
             $note=substr($importError->getMessage(),0,1500);
-            if(isset($delivery)&&is_array($delivery)){
+            $duplicateRejected=$importError instanceof ContentStudioDuplicateDeliveryException;
+            if($duplicateRejected&&isset($delivery)&&is_array($delivery)){
                 $delivery['status']='duplicate_rejected';$delivery['revision_note']=$note;
                 try{
                     cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries','content_studio',$id),$delivery);
-                    cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',$delivery,'Reject invalid Content Studio delivery '.$id);
-                }catch(Throwable $deliveryRevisionError){}
+                    cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',$delivery,'Reject duplicate Content Studio delivery '.$id);
+                }catch(Throwable $deliveryRevisionError){
+                    error_log('Content Studio duplicate delivery rejection sync failed: '.get_class($deliveryRevisionError));
+                }
+            }else{
+                error_log('Content Studio delivery import deferred: '.get_class($importError));
             }
-            try{
-                cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$note]);
-                cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for Content Studio order '.$id);
-            }catch(Throwable $statusError){}
+            if($duplicateRejected){
+                try{
+                    cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$note]);
+                    cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for duplicate Content Studio order '.$id);
+                }catch(Throwable $statusError){
+                    error_log('Content Studio duplicate order status sync failed: '.get_class($statusError));
+                }
+            }
             $ignored[]=$id;
         }
     }
