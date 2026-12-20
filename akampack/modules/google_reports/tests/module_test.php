@@ -218,6 +218,10 @@ try {
     $decryptSource=is_int($decryptStart)&&is_int($decryptEnd)?substr($githubSource,$decryptStart,$decryptEnd-$decryptStart):'';
     $assert(str_contains($decryptSource,'!is_string($box[\'iv\'])')&&str_contains($decryptSource,'base64_encode($iv) !== $box[\'iv\']')&&str_contains($decryptSource,'base64_encode($tag) !== $box[\'tag\']')&&str_contains($decryptSource,'base64_encode($cipher) !== $box[\'value\']'),'GitHub encrypted token rejects wrong field types and non-canonical base64');
     $assert(str_contains($decryptSource,'strlen($cipher) < 20')&&str_contains($decryptSource,'strlen($cipher) > 4096')&&str_contains($decryptSource,'strlen($plain) < 20')&&str_contains($decryptSource,'preg_match(\'/[\\\\x00-\\\\x20\\\\x7f]/\', $plain)'),'GitHub decrypted token enforces bounded length and rejects control characters');
+    $encryptStart=strpos($githubSource,'function cms_github_encrypt_token(string $token): array');
+    $encryptEnd=strpos($githubSource,'function cms_github_decrypt_token(',max(0,(int)$encryptStart));
+    $encryptSource=is_int($encryptStart)&&is_int($encryptEnd)?substr($githubSource,$encryptStart,$encryptEnd-$encryptStart):'';
+    $assert(str_contains($encryptSource,'strlen($token) < 20')&&str_contains($encryptSource,'strlen($token) > 4096')&&str_contains($encryptSource,'preg_match(\'/[\\\\x00-\\\\x20\\\\x7f]/\', $token)'),'GitHub encryption rejects tokens that the strict decryptor would refuse');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
