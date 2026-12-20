@@ -478,7 +478,14 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$a['_article_file']=$name;
         $sig['article_file']=$name;$sig['indexed_at']=gmdate(DATE_ATOM);$incoming[]=$sig;$articles[]=$a;
     }
-    foreach($articles as$a){$articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;$deleted=content_studio_deleted_article_path($articleFile);unset($a['_article_file']);if(!content_studio_article_is_deleted($articleFile)&&!file_exists($path))content_studio_json_write($path,$a);}
+    foreach($articles as$a){
+        $articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;$deleted=content_studio_deleted_article_path($articleFile);unset($a['_article_file']);
+        if(content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله تحویل‌شده قبلاً حذف شده و برای جلوگیری از بازگشت ناخواسته، ورود مجدد آن متوقف شد.');
+        if(file_exists($path)){
+            $existingArticle=content_studio_json_read($path);$existingSignature=content_studio_topic_signature($existingArticle);$expectedSignature=content_studio_topic_signature($a);
+            foreach(['title','slug','focus_keyword','content_hash']as$field)if(($existingSignature[$field]??null)!==($expectedSignature[$field]??null))throw new RuntimeException('فایل مقاله موجود با محتوای تحویل فعلی یکسان نیست؛ ورود مجدد به بررسی نیاز دارد.');
+        }else content_studio_json_write($path,$a);
+    }
     content_studio_topic_index_upsert_unlocked($incoming);
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
@@ -568,10 +575,8 @@ function content_studio_sync_unlocked():array {
         }
         try{
             $delivery=cms_order_chatgpt_local_delivery('content_studio',$id);
-            $existing=array_values(array_filter(glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[],static fn(string$p):bool=>!is_link($p)&&is_file($p)));
-            $deleted=array_values(array_filter(glob(content_studio_storage_root().'/deleted-articles/'.$id.'-*.json')?:[],static fn(string$p):bool=>!is_link($p)&&is_file($p)));
             $expected=is_array($delivery['articles']??null)?count($delivery['articles']):0;
-            if(count($existing)+count($deleted)<$expected)content_studio_import_delivery($delivery,$id);
+            content_studio_import_delivery($delivery,$id);
             content_studio_topic_index_publish(content_studio_topic_index_read());
             $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json';
             $orderEntry=content_studio_github_file_read($orderPath);
