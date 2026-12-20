@@ -531,5 +531,6 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(content_studio_article_is_deleted($file),'deleted article tombstone is recognized');
     $throws(static fn()=>content_studio_deleted_article_path('../escape.json'),'invalid deleted article filename rejected');
     $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'deleted article cannot be scheduled again');
-    echo 'Content Studio module tests passed ('.$checks." assertions).\n";
+$assert(str_contains($libSource,"!str_starts_with(\$file,'cms:')&&!content_studio_article_is_deleted(\$file)")&&str_contains($libSource,'نشانگر حذف مقاله با هویت فایل معتبر تطبیق ندارد.'),'CMS topic index seeding validates tombstones and excludes deleted local articles during recovery');
+        echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
