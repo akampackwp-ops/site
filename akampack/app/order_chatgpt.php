@@ -394,9 +394,10 @@ function cms_order_chatgpt_github_read(string $path): array
  */
 function cms_order_chatgpt_brand_reference(): array
 {
+    $folder=defined('CMS_BRAND_REFERENCE_FOLDER')?(string)CMS_BRAND_REFERENCE_FOLDER:'akampack/docs-brand';
     return [
-        'folder' => 'akampack/docs-brand',
-        'entrypoint' => 'akampack/docs-brand/README.md',
+        'folder' => $folder,
+        'entrypoint' => $folder.'/README.md',
         'instructions' => [
             'Read the brand-document entrypoint before producing or evaluating brand-specific work.',
             'Follow its source hierarchy and open only the relevant company, product, website, language and evidence files.',
