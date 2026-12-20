@@ -332,7 +332,7 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
     $reportId = 'seo-report-' . substr(hash('sha256', $orderId . ':' . $contentId), 0, 32);
     $path = $directory . '/' . $reportId . '.json';
     if (is_link($path)) throw new RuntimeException('فایل گزارش سئو معتبر نیست.');
-    cms_order_chatgpt_json_write($path, [
+    $report = [
         'schema_version' => 1,
         'report_id' => $reportId,
         'order_id' => $orderId,
@@ -343,7 +343,9 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
         'findings' => $validated,
         'finding_count' => count($validated),
         'created_at' => gmdate(DATE_ATOM),
-    ]);
+    ];
+    $report['report_sha256'] = hash('sha256', json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    cms_order_chatgpt_json_write($path, $report);
     $reports = glob($directory . '/seo-report-*.json') ?: [];
     usort($reports, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
     $archiveRoot = $directory . '/archive';
@@ -385,7 +387,18 @@ function cms_seo_review_reports_page(int $limit = 500, int $offset = 0): array
     $reports = [];
     foreach (array_slice($files, $safeOffset, $safeLimit) as $path) {
         if (is_link($path) || !is_file($path)) continue;
-        try { $reports[] = cms_order_chatgpt_json_read($path); } catch (Throwable) {}
+        try {
+            $report = cms_order_chatgpt_json_read($path);
+            if (($report['schema_version'] ?? null) !== 1 || !is_array($report['findings'] ?? null)) continue;
+            if (isset($report['report_sha256'])) {
+                $savedHash = (string) $report['report_sha256'];
+                unset($report['report_sha256']);
+                $actualHash = hash('sha256', json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+                if (!hash_equals($savedHash, $actualHash)) continue;
+                $report['report_sha256'] = $savedHash;
+            }
+            $reports[] = $report;
+        } catch (Throwable) {}
     }
     return ['reports' => $reports, 'total' => $total, 'offset' => $safeOffset, 'limit' => $safeLimit];
 }
