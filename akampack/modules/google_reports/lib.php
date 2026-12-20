@@ -35,11 +35,27 @@ function google_reports_storage_bootstrap(): void {
 
 function google_reports_json_read(string $path, array $default = []): array {
     if (is_link($path)) throw new RuntimeException('فایل JSON ماژول معتبر نیست.');
-    if (!is_file($path)) return $default;
-    if (!is_readable($path) || filesize($path) > GOOGLE_REPORTS_MAX_JSON_BYTES) throw new RuntimeException('حجم یا دسترسی فایل JSON معتبر نیست.');
-    $raw = file_get_contents($path);
-    $value = is_string($raw) ? json_decode($raw, true, 64, JSON_THROW_ON_ERROR) : null;
-    if (!is_array($value) || array_is_list($value)) throw new RuntimeException('ساختار JSON ماژول معتبر نیست.');
+    $directory=dirname($path);
+    if(!is_dir($directory)||!is_readable($directory))throw new RuntimeException('پوشه فایل JSON ماژول قابل خواندن نیست.');
+    clearstatcache(true,$path);
+    $before=@lstat($path);
+    if($before===false){
+        if(!file_exists($path)&&!is_link($path))return $default;
+        throw new RuntimeException('اطلاعات فایل JSON ماژول قابل بررسی نیست.');
+    }
+    if((($before['mode']&0170000)!==0100000)||is_link($path)||!is_int($before['size']??null)||$before['size']<0||$before['size']>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('حجم یا نوع فایل JSON ماژول معتبر نیست.');
+    $handle=@fopen($path,'rb');
+    if(!is_resource($handle))throw new RuntimeException('خواندن فایل JSON ماژول ممکن نیست.');
+    try{
+        $opened=fstat($handle);
+        if(!is_array($opened)||(($opened['mode']&0170000)!==0100000)||($opened['dev']??null)!==($before['dev']??null)||($opened['ino']??null)!==($before['ino']??null)||($opened['size']??null)!==$before['size']||($opened['mtime']??null)!==($before['mtime']??null)||($opened['ctime']??null)!==($before['ctime']??null))throw new RuntimeException('هویت فایل JSON ماژول هنگام بازکردن تغییر کرده است.');
+        $raw=stream_get_contents($handle,GOOGLE_REPORTS_MAX_JSON_BYTES+1);
+        if(!is_string($raw)||strlen($raw)>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('حجم فایل JSON ماژول بیش از حد مجاز است.');
+        $afterHandle=fstat($handle);clearstatcache(true,$path);$afterPath=@lstat($path);
+        if(!is_array($afterHandle)||!is_array($afterPath)||is_link($path)||($afterHandle['dev']??null)!==($opened['dev']??null)||($afterHandle['ino']??null)!==($opened['ino']??null)||($afterPath['dev']??null)!==($opened['dev']??null)||($afterPath['ino']??null)!==($opened['ino']??null)||($afterHandle['size']??null)!==strlen($raw)||($afterPath['size']??null)!==strlen($raw)||($afterHandle['mtime']??null)!==($opened['mtime']??null)||($afterHandle['ctime']??null)!==($opened['ctime']??null)||($afterPath['mtime']??null)!==($opened['mtime']??null)||($afterPath['ctime']??null)!==($opened['ctime']??null))throw new RuntimeException('فایل JSON ماژول حین خواندن تغییر کرده است.');
+    }finally{fclose($handle);}
+    $value=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+    if(!is_array($value)||array_is_list($value))throw new RuntimeException('ساختار JSON ماژول معتبر نیست.');
     return $value;
 }
 function google_reports_json_write(string $path, array $value): void {
