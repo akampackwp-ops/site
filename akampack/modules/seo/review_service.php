@@ -25,6 +25,42 @@ function cms_seo_review_storage(): array
     return ['root' => $root, 'queue' => $queue, 'state' => $root . '/state.json', 'lock' => $root . '/state.lock'];
 }
 
+function cms_seo_review_settings_defaults(): array
+{
+    return ['auto_batch_enabled' => true, 'batch_size' => 10, 'trigger_every' => 10];
+}
+
+function cms_seo_review_settings_get(): array
+{
+    $storage = cms_seo_review_storage();
+    $settings = cms_seo_review_settings_defaults();
+    $path = $storage['root'] . '/settings.json';
+    if (!is_file($path)) return $settings;
+    if (is_link($path)) throw new RuntimeException('فایل تنظیمات بازنگری سئو معتبر نیست.');
+    $saved = cms_order_chatgpt_json_read($path);
+    if (($saved['schema_version'] ?? null) !== 1) throw new RuntimeException('ساختار تنظیمات بازنگری سئو معتبر نیست.');
+    $settings['auto_batch_enabled'] = ($saved['auto_batch_enabled'] ?? true) === true;
+    $settings['batch_size'] = in_array((int) ($saved['batch_size'] ?? 10), [10, 20], true) ? (int) $saved['batch_size'] : 10;
+    return $settings;
+}
+
+function cms_seo_review_settings_save(array $input): array
+{
+    $enabled = ($input['auto_batch_enabled'] ?? '') === '1';
+    $batchSize = filter_var($input['batch_size'] ?? 10, FILTER_VALIDATE_INT);
+    if (!in_array($batchSize, [10, 20], true)) throw new InvalidArgumentException('تعداد محتوای بازنگری خودکار باید ۱۰ یا ۲۰ باشد.');
+    $storage = cms_seo_review_storage();
+    $settings = [
+        'schema_version' => 1,
+        'auto_batch_enabled' => $enabled,
+        'batch_size' => $batchSize,
+        'trigger_every' => 10,
+        'updated_at' => gmdate(DATE_ATOM),
+    ];
+    cms_order_chatgpt_json_write($storage['root'] . '/settings.json', $settings);
+    return $settings;
+}
+
 /** Queue a manual site-wide or recent-content review; no AI/network work occurs in the admin request. */
 function cms_seo_review_enqueue(int $actorId, string $scope = 'all'): array
 {
@@ -72,15 +108,21 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
         $state['published'][$contentId] = $publishedAt !== '' ? $publishedAt : gmdate(DATE_ATOM);
         $count = count($state['published']);
         $lastBatchQueued = false;
+        $reviewSettings = cms_seo_review_settings_get();
+        if (empty($reviewSettings['auto_batch_enabled'])) {
+            cms_order_chatgpt_json_write($storage['state'], $state);
+            return ['status' => 'counted', 'count' => $count, 'batch_queued' => false];
+        }
+        $batchSize = (int) $reviewSettings['batch_size'];
         for ($period = 1; $period <= intdiv($count, 10); $period++) {
             if (isset($state['periods'][(string) $period])) continue;
             $query = $pdo->query(
                 "SELECT public_id FROM content_items
                  WHERE status = 'published'
-                 ORDER BY published_at DESC, id DESC LIMIT 10"
+                 ORDER BY published_at DESC, id DESC LIMIT " . $batchSize
             );
             $targetIds = array_values(array_filter(array_map('strval', $query->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
-            if (count($targetIds) !== 10) continue;
+            if (count($targetIds) < 10) continue;
             $runId = 'seo-auto-' . str_pad((string) $period, 6, '0', STR_PAD_LEFT);
             $jobPath = $storage['queue'] . '/' . $runId . '.json';
             if (!is_file($jobPath) && !is_link($jobPath)) {
@@ -88,7 +130,7 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
                     'schema_version' => 1,
                     'run_id' => $runId,
                     'type' => 'automatic_batch',
-                    'scope' => 'recent_10',
+                    'scope' => $batchSize === 20 ? 'recent_20' : 'recent_10',
                     'target_ids' => $targetIds,
                     'actor_id' => 1,
                     'status' => 'pending',
@@ -489,6 +531,7 @@ function cms_seo_review_dashboard(): array
     return [
         'published_count' => count($state['published'] ?? []),
         'until_next_batch' => 10 - (count($state['published'] ?? []) % 10),
+        'settings' => cms_seo_review_settings_get(),
         'jobs' => array_reverse($jobs),
     ];
 }
