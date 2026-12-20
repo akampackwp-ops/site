@@ -613,3 +613,35 @@ body.page-editor .page-tool-popover::before{
   }
   body.page-editor .page-image-popover{width:min(360px,calc(100vw - 28px))}
 }
+
+
+/* Anchor each popup to the exact center of its own toolbar icon. */
+body.page-editor .page-workbar-main>.page-tool{
+  position:relative!important;
+  display:inline-flex!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  align-items:center!important;
+}
+body.page-editor .page-workbar-main>.page-tool>.page-tool-icon{
+  display:inline-grid!important;
+  width:36px!important;
+  height:36px!important;
+}
+body.page-editor .page-workbar-main>.page-tool>.page-tool-popover{
+  position:absolute!important;
+  top:calc(100% + 10px)!important;
+  left:50%!important;
+  right:auto!important;
+  inset-inline-start:auto!important;
+  inset-inline-end:auto!important;
+  transform:translateX(-50%)!important;
+  margin:0!important;
+}
+body.page-editor .page-workbar-main>.page-tool>.page-tool-popover::before{
+  left:50%!important;
+  right:auto!important;
+  inset-inline-start:auto!important;
+  transform:translateX(-50%) rotate(45deg)!important;
+}
