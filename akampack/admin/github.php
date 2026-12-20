@@ -30,7 +30,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        if ($action === 'retry_failed_orders') {
+        if ($action === 'publish_queued_orders') {
+            $publish = cms_order_chatgpt_publish_queued(200);
+            $publishedCount = count($publish['published']);
+            $failedCount = count($publish['failed']);
+            $notice = $publishedCount . ' سفارش در GitHub ثبت شد.'
+                . ($failedCount > 0 ? ' ارسال ' . $failedCount . ' سفارش ناموفق بود؛ جزئیات هر سفارش را بررسی کنید.' : '');
+            if ($publishedCount === 0 && $failedCount === 0) $notice = 'سفارش آمادهٔ ارسال در صف محلی وجود نداشت.';
+            cms_security_audit_log('github_queued_orders_published', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'retry_failed_orders') {
             $retry = cms_order_chatgpt_retry_failed_sends(200);
             $sentCount = count($retry['published']);
             $failedCount = count($retry['failed']);
@@ -279,7 +287,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف به GitHub</button></form><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
@@ -295,9 +303,9 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php endif; ?>
 <?php if (!$orders): ?><div class="github-empty">هنوز سفارشی در صف مرکزی ثبت نشده است.</div><?php else: ?>
 <?php foreach ($orders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = $labels[$state] ?? $state; $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$module==='content_studio'&&($state==='queued'||!empty($order['local_outbox'])); $canViewOrder=$orderUrl!==''&&!$contentQueued&&!in_array($state,['send_failed','failed'],true); ?>
-<article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong><?= cms_escape($orderId) ?></strong><small><?= cms_escape($moduleLabels[$module] ?? $module) ?> · <?= cms_escape((string) ($order['task_title'] ?? 'سفارش ChatGPT')) ?><?php if ($module === 'content_studio' && (int) ($order['quantity'] ?? 1) > 1): ?> · <?= (int) $order['quantity'] ?> مقاله<?php endif; ?> · <?= cms_escape(cms_content_admin_tehran_datetime($order['created_at'] ?? null)) ?><?php if($module !== 'content_studio' && $canViewOrder):?> · <a href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده سفارش در GitHub</a><?php endif;?></small>
+<article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong><?= cms_escape($orderId) ?></strong><small><?= cms_escape($moduleLabels[$module] ?? $module) ?> · <?= cms_escape((string) ($order['task_title'] ?? 'سفارش ChatGPT')) ?><?php if ($module === 'content_studio' && (int) ($order['quantity'] ?? 1) > 1): ?> · <?= (int) $order['quantity'] ?> مقاله<?php endif; ?> · <?= cms_escape(cms_content_admin_tehran_datetime($order['created_at'] ?? null)) ?></small>
 <?php if (!empty($order['status_note']) || !empty($order['error']) || !empty($order['send_error'])): ?><details><summary>جزئیات وضعیت</summary><p><?= cms_escape((string) ($order['status_note'] ?? $order['error'] ?? $order['send_error'])) ?></p></details><?php endif; ?>
-</div><?php if($module==='content_studio'):$contentState=$contentQueued?'queued':(in_array($state,['send_failed','failed'],true)?'failed':$state);$contentStateLabel=$contentQueued?'در صف ارسال به GitHub':($labels[$state]??$state);?><div class="github-order-side"><span class="github-order-state <?= cms_escape($contentState) ?>"><?= cms_escape($contentStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div><?php else:?><span class="github-order-state <?= cms_escape($state) ?>"><?= cms_escape($stateLabel) ?></span><?php endif;?></article>
+</div><div class="github-order-side"><?php $displayState=$contentQueued?'queued':(in_array($state,['send_failed','failed'],true)?'failed':$state);$displayStateLabel=$contentQueued?'در صف ارسال به GitHub':($labels[$state]??$state); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
 <?php endforeach; endif; ?>
 </section>
 </section>
