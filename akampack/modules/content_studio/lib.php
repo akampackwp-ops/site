@@ -410,6 +410,15 @@ function content_studio_batch_state_read():array {
         $seen[$id]=true;
     }
     if(!is_array($state['completed_batches']??[] )||!array_is_list($state['completed_batches']??[])||count($state['completed_batches']??[])>50)throw new RuntimeException('تاریخچه چرخه تولید معتبر نیست.');
+    if($state['status']!=='idle'){
+        if(!is_string($state['batch_id']??null)||preg_match('/\A[a-f0-9]{16}\z/D',$state['batch_id'])!==1||!is_string($state['created_at']??null)||!content_studio_deleted_at_is_valid($state['created_at']))throw new RuntimeException('شناسه یا زمان چرخه فعال معتبر نیست.');
+        if(in_array($state['status'],['publishing','active','finalizing'],true)&&count($state['order_ids'])!==5)throw new RuntimeException('چرخه انتشار یا ثبت نهایی باید دقیقاً پنج شناسه سفارش داشته باشد.');
+    }
+    foreach(['github_published','github_failed'] as $field){
+        $values=$state[$field]??[];
+        if(!is_array($values)||!array_is_list($values)||count($values)>5||count(array_unique($values))!==count($values))throw new RuntimeException('فهرست وضعیت ارسال GitHub معتبر نیست.');
+        foreach($values as $id)if(!is_string($id)||!in_array($id,$state['order_ids'],true))throw new RuntimeException('شناسه وضعیت GitHub خارج از چرخه جاری است.');
+    }
     return $state;
 }
 function content_studio_batch_state_write(array $state):void {
