@@ -79,12 +79,16 @@ function google_reports_worker_process(): string {
         error_log('Google Reports worker failed: '.get_class($error).' / '.$error->getMessage());
         if(is_array($schedule)&&!empty($schedule['enabled'])) {
             try {
-                $zone=new DateTimeZone('Asia/Tehran');
-                $retryAt=(new DateTimeImmutable('now',$zone))->modify('+1 hour');
-                $schedule['next_run_at']=$retryAt->format(DATE_ATOM);
-                $schedule['last_error_class']=get_class($error);
-                $schedule['last_failed_at']=gmdate(DATE_ATOM);
-                google_reports_json_write(google_reports_schedule_path(),$schedule);
+                google_reports_schedule_update(static function(array $latest)use($error):array{
+                    if(empty($latest['enabled']))return $latest;
+                    $zone=new DateTimeZone('Asia/Tehran');
+                    $retryAt=(new DateTimeImmutable('now',$zone))->modify('+1 hour');
+                    $latest['next_run_at']=$retryAt->format(DATE_ATOM);
+                    $latest['last_error_class']=get_class($error);
+                    $latest['last_failed_at']=gmdate(DATE_ATOM);
+                    $latest['updated_at']=gmdate(DATE_ATOM);
+                    return $latest;
+                });
             } catch(Throwable $stateError) {
                 error_log('Google Reports retry state could not be saved: '.get_class($stateError));
             }
