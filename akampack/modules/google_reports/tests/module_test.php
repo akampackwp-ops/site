@@ -147,6 +147,7 @@ try {
     $assert(str_contains($backoffSource,'github-api-backoff.lock')&&str_contains($backoffSource,'LOCK_EX')&&str_contains($backoffSource,'github-api-backoff.json'),'GitHub API backoff state is stored separately behind a dedicated exclusive lock');
     $assert(str_contains($backoffSource,'fopen($temporary, \'x+b\')')&&str_contains($backoffSource,'fsync($handle)')&&str_contains($backoffSource,'rename($temporary, $statePath)'),'GitHub API backoff state uses exclusive temporary creation, durable flush and atomic replacement');
     $assert(str_contains($backoffSource,'cms_github_api_backoff_update(static function')&&str_contains($backoffSource,'failure_count'),'GitHub API failure counters are incremented under the dedicated lock without rewriting OAuth configuration');
+    $assert(str_contains($backoffSource,'if (!$write)')&&str_contains($backoffSource,'cms_github_api_backoff_update(static fn(array $current): array => $current, false)'),'GitHub API backoff checks read state under lock without rewriting the state file on every request');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
