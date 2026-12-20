@@ -582,6 +582,16 @@ try {
     $assert(!google_reports_delivery_is_valid($badArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts must contain a real image matching the declared MIME and extension');
     $extraArtifactDelivery=$delivery;$extraArtifactDelivery['artifacts']=[['name'=>'report.png','mime_type'=>'image/png','content_base64'=>base64_encode('not an image'),'unexpected'=>'value']];
     $assert(!google_reports_delivery_is_valid($extraArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts reject fields not allowed by the JSON schema');
+    $badMetricDelivery=$delivery;$badMetricDelivery['analysis']['findings'][0]['metric']=['not','a','string'];
+    $assert(!google_reports_delivery_is_valid($badMetricDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects a non-string optional finding metric');
+    $badFindingEvidenceDelivery=$delivery;$badFindingEvidenceDelivery['analysis']['findings'][0]['evidence']=['valid',['invalid']];
+    $assert(!google_reports_delivery_is_valid($badFindingEvidenceDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects non-string finding evidence items');
+    $badActionOwnerDelivery=$delivery;$badActionOwnerDelivery['analysis']['actions'][0]['owner']=['invalid'];
+    $assert(!google_reports_delivery_is_valid($badActionOwnerDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects non-string optional action owner');
+    $deliveryValidatorStart=strpos($libSource,'function google_reports_delivery_is_valid(');
+    $deliveryValidatorEnd=strpos($libSource,'function google_reports_mark_order_needs_revision',max(0,(int)$deliveryValidatorStart));
+    $deliveryValidatorSource=is_int($deliveryValidatorStart)&&is_int($deliveryValidatorEnd)?substr($libSource,$deliveryValidatorStart,$deliveryValidatorEnd-$deliveryValidatorStart):'';
+    $assert(str_contains($deliveryValidatorSource,"array_key_exists('metric',\$finding)")&&str_contains($deliveryValidatorSource,"array_key_exists('evidence',\$finding)")&&str_contains($deliveryValidatorSource,"array_key_exists('owner',\$action)"),'delivery validator checks optional typed fields declared in the JSON schema');
     $deliveryValidatorStart=strpos($libSource,'function google_reports_delivery_is_valid(');
     $deliveryValidatorEnd=strpos($libSource,'function google_reports_mark_order_needs_revision',max(0,(int)$deliveryValidatorStart));
     $deliveryValidatorSource=is_int($deliveryValidatorStart)&&is_int($deliveryValidatorEnd)?substr($libSource,$deliveryValidatorStart,$deliveryValidatorEnd-$deliveryValidatorStart):'';
