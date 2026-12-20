@@ -116,7 +116,7 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
     $lock = @fopen($storage['lock'], 'c+b');
     if (!is_resource($lock)) throw new RuntimeException('قفل شمارنده انتشار سئو باز نشد.');
     try {
-        if (!flock($lock, LOCK_EX | LOCK_NB)) return ['status' => 'busy'];
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل شمارنده انتشار سئو دریافت نشد.');
         $state = ['schema_version' => 1, 'published' => [], 'periods' => []];
         if (is_file($storage['state']) && !is_link($storage['state'])) {
             $saved = cms_order_chatgpt_json_read($storage['state']);
