@@ -31,6 +31,11 @@ try {
     $queueUnlockedEnd=strpos($orderSource,'function cms_order_chatgpt_publish_queued(',max(0,(int)$queueUnlockedStart));
     $queueUnlockedSource=is_int($queueUnlockedStart)&&is_int($queueUnlockedEnd)?substr($orderSource,$queueUnlockedStart,$queueUnlockedEnd-$queueUnlockedStart):'';
     $assert(str_contains($queueUnlockedSource,'$outboxIdentity')&&str_contains($queueUnlockedSource,"$"."currentOutbox['ino']")&&str_contains($queueUnlockedSource,'Orphaned ChatGPT order outbox could not be removed'),'local order creation compensates an orphaned outbox only when its file identity still matches');
+    $unlinkStart=strpos($orderSource,'function cms_order_chatgpt_unlink_if_identity(');
+    $unlinkEnd=strpos($orderSource,'function cms_order_chatgpt_publish_queued(',max(0,(int)$unlinkStart));
+    $unlinkSource=is_int($unlinkStart)&&is_int($unlinkEnd)?substr($orderSource,$unlinkStart,$unlinkEnd-$unlinkStart):'';
+    $assert(str_contains($unlinkSource,'lstat($path)')&&str_contains($unlinkSource,"$"."current['ino']")&&str_contains($unlinkSource,'@unlink($path)'),'outbox cleanup verifies the exact regular-file identity before unlinking');
+    $assert(str_contains($publishSource,'$outboxIdentity =')&&substr_count($publishSource,'cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)')===2,'publisher cleanup checks the captured outbox identity after remote operations');
     $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
