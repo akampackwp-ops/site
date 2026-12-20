@@ -523,6 +523,8 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
      $cancelledInventory=content_studio_queue_items();
      $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
+      $queueInventoryStart=strpos($librarySource,'function content_studio_queue_items():array');$queueInventorySlice=$queueInventoryStart!==false?substr($librarySource,$queueInventoryStart,9000):'';
+      $assert(str_contains($queueInventorySlice,"'needs_review','cancelled'" )&&str_contains($librarySource,"($"."existing['status']??'')==='cancelled')continue;")&&str_contains($librarySource,"!is_file($"."websitePath)||(($"."existingWebsite['status']??'')==='cancelled')")&&str_contains($librarySource,"!is_file($"."socialPath)||(($"."existingSocial['status']??'')==='cancelled')"),'cancelled queue records remain readable and can be replaced by fresh queue records on a later completion');
     $afterCancel=content_studio_json_read(content_studio_article_path($file));
     $assert(($afterCancel['state']['social_schedule_at']??'')==='','cancelling queue clears article schedule state');
     $assert((int)($queue['cms_draft']['actor_id']??0)===7,'website queue carries author identity for permission re-check');
