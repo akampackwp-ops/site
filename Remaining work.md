@@ -817,7 +817,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 64. [ ] P1 — تغییر mode با داده نامعتبر: رفت‌وبرگشت HTML/دیداری هنگام parse error باید متن خام را نگه دارد و اجازه ذخیره داده خالی را ندهد.
 65. [ ] P1 — autosave status: وضعیت dirty/saved/error باید از مقدار واقعی فرم و سرور بیاید؛ پیام موفقیت صرفاً پس از sync محلی نمایش داده نشود.
 66. [ ] P1 — refresh و خروج: تغییرات ذخیره‌نشده، reload، back، tab close و قطع اتصال باید پیام و بازیابی مناسب داشته باشند.
-67. [ ] P1 — رقابت چند تب: دو تب از یک محتوا باید با expected hash یا نسخه، تغییرات متعارض را تشخیص دهند و آخرین ذخیره بی‌صدا برنده نشود.
+67. [x] P1 — رقابت چند تب: فرم ویرایش `expected_hash` را ارسال می‌کند؛ repository پیش از نوشتن، hash فعلی فایل/SQL را تطبیق می‌دهد و UPDATE نیز با شرط `source_hash` انجام می‌شود. تست repository ذخیره با hash قدیمی را رد و عدم بازنویسی محتوای جدید را تأیید می‌کند.
 68. [ ] P1 — ارسال دوباره: دوبارکلیک submit، Enter سریع و retry شبکه نباید دو revision یا دو عملیات جانبی تکراری بسازند.
 69. [ ] P1 — خطای پاسخ سرور: validation error، CSRF، session timeout، conflict hash و خطای DB باید ورودی فرم را حفظ کنند و خطا را کنار فیلد مربوط نشان دهند.
 70. [ ] P1 — سقف اندازه واقعی: HTML، JSON، styles، preview و payload POST باید با سقف‌های PHP، web server و دیتابیس هم‌خوان باشند.
