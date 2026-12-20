@@ -196,8 +196,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode($id), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
-            error_log('CMS content validation rejected update: ' . get_class($exception) . ': ' . $exception->getMessage());
-            $error = 'اطلاعات محتوا معتبر نیست؛ جزئیات خطا در گزارش PHP ثبت شد. گزارش خطا را برای بررسی ارسال کنید.';
+            error_log('CMS content validation rejected save: ' . get_class($exception) . ': ' . $exception->getMessage());
+            $error = $exception instanceof InvalidArgumentException
+                ? $exception->getMessage()
+                : 'ساختار JSON محتوا معتبر نیست؛ جزئیات خطا در گزارش PHP ثبت شد.';
         } catch (Throwable $exception) {
             error_log('CMS content update failed: ' . get_class($exception) . ': ' . $exception->getMessage());
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
