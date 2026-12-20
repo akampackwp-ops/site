@@ -127,7 +127,19 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
     $failed = 0;
     $files = glob($directory . DIRECTORY_SEPARATOR . '*.json') ?: [];
     sort($files, SORT_STRING);
-    foreach (array_slice($files, 0, $limit) as $path) {
+    $pendingFiles = [];
+    foreach ($files as $candidatePath) {
+        if (is_link($candidatePath) || !is_file($candidatePath)) continue;
+        try {
+            $candidateEvent = cms_order_chatgpt_json_read($candidatePath);
+            if (($candidateEvent['schema_version'] ?? null) === 1
+                && in_array(($candidateEvent['event_type'] ?? ''), ['saved_content_changed', 'published_content'], true)
+                && !in_array(($candidateEvent['status'] ?? ''), ['processed', 'failed'], true)) {
+                $pendingFiles[] = $candidatePath;
+            }
+        } catch (Throwable) {}
+    }
+    foreach (array_slice($pendingFiles, 0, $limit) as $path) {
         if (is_link($path) || !is_file($path)) continue;
         try {
             $event = cms_order_chatgpt_json_read($path);
