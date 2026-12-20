@@ -66,10 +66,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $tab = 'chats';
         } elseif ($action === 'delete_all') {
             if (($_POST['confirm_delete'] ?? '') !== '1') throw new InvalidArgumentException('برای حذف همه گفتگوها، تأیید را علامت بزنید.');
-            $pdo->exec('TRUNCATE TABLE mod_chatbot_chats');
-            $pdo->exec('DELETE FROM mod_chatbot_cache');
-            $config = chatbot_config(); $config['history_version'] = (int)($config['history_version'] ?? 1) + 1;
-            chatbot_config_write($config);
+            if($pdo->inTransaction())throw new RuntimeException('تراکنش دیگری در حال اجراست؛ پاک‌سازی انجام نشد.');
+            $pdo->beginTransaction();
+            try{
+                $pdo->exec('DELETE FROM mod_chatbot_chats');
+                $pdo->exec('DELETE FROM mod_chatbot_cache');
+                $config = chatbot_config(); $config['history_version'] = (int)($config['history_version'] ?? 1) + 1;
+                chatbot_config_write($config);
+                if(!$pdo->commit())throw new RuntimeException('ثبت نهایی پاک‌سازی انجام نشد.');
+            }catch(Throwable $deleteError){
+                if($pdo->inTransaction())$pdo->rollBack();
+                throw $deleteError;
+            }
             $notice = 'تاریخچه گفتگوها و کش پاک شد.';
             $tab = 'chats';
         } elseif ($action === 'export_csv') {
