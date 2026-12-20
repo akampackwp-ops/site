@@ -54,7 +54,20 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
     $visit = static function (mixed $node, string $key = '', int $depth = 0) use (&$visit, &$result, $siteUrl): void {
         if ($depth > 24) return;
         if (is_array($node)) {
-            foreach ($node as $childKey => $child) $visit($child, is_string($childKey) ? strtolower($childKey) : '', $depth + 1);
+            $imageSource = is_string($node['src'] ?? null) ? $node['src'] : (is_string($node['image_url'] ?? null) ? $node['image_url'] : '');
+            if ($imageSource !== '') {
+                $imageUrl = cms_seo_audit_url($imageSource, $siteUrl);
+                if ($imageUrl !== null) {
+                    $result['images'][] = [
+                        'url' => $imageUrl['url'],
+                        'alt' => trim((string)($node['alt'] ?? $node['alt_text'] ?? $node['image_alt'] ?? '')),
+                    ];
+                }
+            }
+            foreach ($node as $childKey => $child) {
+                if ($imageSource !== '' && in_array($childKey, ['src', 'image_url', 'alt', 'alt_text', 'image_alt'], true)) continue;
+                $visit($child, is_string($childKey) ? strtolower($childKey) : '', $depth + 1);
+            }
             return;
         }
         if (!is_string($node) || trim($node) === '') return;
