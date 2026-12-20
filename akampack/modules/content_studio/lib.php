@@ -696,6 +696,7 @@ function content_studio_article_feedback_action(string $file,string $action,stri
         $title=trim($title);if($title===''||strlen($title)>360||preg_match('//u',$title)!==1)throw new InvalidArgumentException('عنوان باید بین ۱ تا ۳۶۰ نویسه باشد.');
         $article['title']=$title;
     }elseif($action==='archive'){
+        $state=is_array($article['state']??null)?$article['state']:[];$draft=$state['cms_draft']??null;if(is_array($draft)&&($draft['status']??'')==='draft')throw new InvalidArgumentException('این مقاله پیش‌نویس فعال در CMS دارد؛ ابتدا آن را وارد صف انتشار کنید یا وضعیت پیش‌نویس را در CMS تعیین تکلیف کنید.');
         $base=substr($file,0,-5);foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';$queueStat=@lstat($queuePath);if($queueStat===false)continue;if(is_link($queuePath)||(($queueStat['mode']??0)&0170000)!==0100000)throw new RuntimeException('فایل صف مقاله باید فایل عادی و بدون symlink باشد؛ بایگانی متوقف شد.');$queue=content_studio_json_read($queuePath);if(in_array(($queue['status']??''),['queued','processing','failed','partial_failed','needs_review'],true))throw new InvalidArgumentException('ابتدا صف فعال یا ناموفق این مقاله را لغو یا تعیین تکلیف کنید؛ سپس مقاله را بایگانی کنید.');}
         $feedback['archived']=true;
     }elseif($action==='like'||$action==='dislike'){$feedback['rating']=$action;}
