@@ -578,6 +578,8 @@ try {
     $assert(!google_reports_delivery_is_valid($extraDelivery,'gr-20261218-121212-abcdef12.json'),'unknown top-level delivery fields are rejected');
     $unicodeOverviewDelivery=$delivery;$unicodeOverviewDelivery['analysis']['overview']=str_repeat('ا',6001);
     $assert(google_reports_delivery_is_valid($unicodeOverviewDelivery,'gr-20261218-121212-abcdef12.json'),'delivery text maxLength follows Unicode code points rather than UTF-8 byte length');
+    $overlongUnicodeOverviewDelivery=$delivery;$overlongUnicodeOverviewDelivery['analysis']['overview']=str_repeat('ا',12001);
+    $assert(!google_reports_delivery_is_valid($overlongUnicodeOverviewDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects text exceeding the schema Unicode code-point limit');
     $badDateDelivery=$delivery;$badDateDelivery['created_at']='yesterday';
     $assert(!google_reports_delivery_is_valid($badDateDelivery,'gr-20261218-121212-abcdef12.json'),'invalid delivery timestamp is rejected');
     $badEvidenceDelivery=$delivery;$badEvidenceDelivery['evidence']='not-an-array';
