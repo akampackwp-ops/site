@@ -124,6 +124,50 @@
                   },
                   "additionalProperties": false
                 }
+              },
+              "findings": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "severity",
+                    "code",
+                    "issue",
+                    "details",
+                    "recommendation"
+                  ],
+                  "properties": {
+                    "severity": {
+                      "enum": [
+                        "critical",
+                        "high",
+                        "medium",
+                        "low",
+                        "info"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "issue": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "details": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "recommendation": {
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "additionalProperties": false
+                }
               }
             }
           }
