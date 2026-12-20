@@ -9,6 +9,7 @@ require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
+require_once dirname(__DIR__) . '/app/content_admin.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -175,6 +176,31 @@ foreach ($orders as $order) {
 if (isset($moduleCounts['content_studio'])) {
     $moduleCounts['content_studio']['pending'] = 5;
 }
+function cms_github_order_readable_datetime(mixed $value): string {
+    if(!is_string($value)||trim($value)==='')return '';
+    try{
+        $date=(new DateTimeImmutable($value,new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Tehran'));
+        [$year,$month,$day]=cms_content_admin_gregorian_to_jalali((int)$date->format('Y'),(int)$date->format('n'),(int)$date->format('j'));
+        $months=[1=>'فروردین',2=>'اردیبهشت',3=>'خرداد',4=>'تیر',5=>'مرداد',6=>'شهریور',7=>'مهر',8=>'آبان',9=>'آذر',10=>'دی',11=>'بهمن',12=>'اسفند'];
+        $formatted=sprintf('%d %s %d ساعت %s',$day,$months[$month]??'', $year,$date->format('H:i'));
+        return strtr($formatted,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+    }catch(Throwable){return '';}
+}
+$orderDisplayNumbers=[];
+$chronologicalOrders=$orders;
+usort($chronologicalOrders,static function(array $left,array $right):int{
+    $time=strcmp((string)($left['created_at']??''),(string)($right['created_at']??''));
+    return $time!==0?$time:strcmp((string)($left['order_id']??''),(string)($right['order_id']??''));
+});
+$orderModuleCounters=[];
+foreach($chronologicalOrders as $chronologicalOrder){
+    $numberModule=(string)($chronologicalOrder['module']??'');
+    if(!in_array($numberModule,['content_studio','google_reports'],true))continue;
+    $numberId=(string)($chronologicalOrder['order_id']??'');
+    if($numberId==='')continue;
+    $orderModuleCounters[$numberModule]=($orderModuleCounters[$numberModule]??0)+1;
+    $orderDisplayNumbers[$numberModule.':'.$numberId]=$orderModuleCounters[$numberModule];
+}
 $retryableFailedCount = count(array_filter($orders, static fn(array $order): bool =>
     ($order['status'] ?? '') === 'send_failed'
     && (
@@ -295,7 +321,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php endif; ?>
 <?php if (!$orders): ?><div class="github-empty">هنوز سفارشی در صف مرکزی ثبت نشده است.</div><?php else: ?>
 <?php foreach ($orders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = $labels[$state] ?? $state; $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$module==='content_studio'&&($state==='queued'||!empty($order['local_outbox'])); $canViewOrder=$orderUrl!==''&&!$contentQueued&&!in_array($state,['send_failed','failed'],true); ?>
-<article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong><?= cms_escape($orderId) ?></strong><small><?= cms_escape($moduleLabels[$module] ?? $module) ?> · <?= cms_escape((string) ($order['task_title'] ?? 'سفارش ChatGPT')) ?><?php if ($module === 'content_studio' && (int) ($order['quantity'] ?? 1) > 1): ?> · <?= (int) $order['quantity'] ?> مقاله<?php endif; ?> · <?= cms_escape(cms_content_admin_tehran_datetime($order['created_at'] ?? null)) ?></small>
+<?php $displayNumber=$orderDisplayNumbers[$module.':'.$orderId]??null;$displayOrderId=$module==='content_studio'&&is_int($displayNumber)?'content-studio-'.$displayNumber:($module==='google_reports'&&is_int($displayNumber)?'google-reports-'.$displayNumber:$orderId);$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=$module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT'))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?><?php if(!in_array($module,['content_studio','google_reports'],true)&&$module==='content_studio'&&(int)($order['quantity']??1)>1):?> · <?= (int)$order['quantity']?> مقاله<?php endif;?></small>
 <?php if (!empty($order['status_note']) || !empty($order['error']) || !empty($order['send_error'])): ?><details><summary>جزئیات وضعیت</summary><p><?= cms_escape((string) ($order['status_note'] ?? $order['error'] ?? $order['send_error'])) ?></p></details><?php endif; ?>
 </div><div class="github-order-side"><?php $displayState=$contentQueued?'queued':(in_array($state,['send_failed','failed'],true)?'failed':$state);$displayStateLabel=$contentQueued?'در صف ارسال به GitHub':($labels[$state]??$state); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
 <?php endforeach; endif; ?>
