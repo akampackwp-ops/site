@@ -71,6 +71,7 @@ try {
     $blobReadSource=is_int($blobReadStart)&&is_int($blobReadEnd)?substr($githubSource,$blobReadStart,$blobReadEnd-$blobReadStart):'';
     $assert(str_contains($blobReadSource,'/git/blobs/')&&str_contains($blobReadSource,'20 * 1024 * 1024')&&str_contains($blobReadSource,'preg_match'),'GitHub large-file blob fallback validates SHA and bounds the API response');
     $assert(str_contains($githubReadSource,"$"."encoding === 'none'")&&str_contains($githubReadSource,'cms_github_git_blob_read($responseSha)')&&str_contains($githubReadSource,"$"."blob['size'] > CMS_ORDER_CHATGPT_MAX_BYTES"),'GitHub order reads retrieve large-file content through the verified Git blob API');
+    $assert(str_contains($githubReadSource,"sha1('blob ' . strlen($raw)")&&str_contains($githubReadSource,'hash_equals(strtolower($responseSha), $computedBlobSha)')&&str_contains($githubReadSource,'$blob[\'size\'] !== strlen($raw)'),'GitHub order reads verify the Git object SHA-1 and exact large-blob byte length after decoding');
     $retryStart=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(');
     $retryEnd=strpos($orderSource,'function cms_order_chatgpt_local_orders(',max(0,(int)$retryStart));
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($orderSource,$retryStart,$retryEnd-$retryStart):'';
