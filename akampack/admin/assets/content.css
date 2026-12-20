@@ -206,3 +206,17 @@ body.page-editor .page-slug-area input{width:min(100%,360px);min-width:0;min-hei
 body.page-editor .page-slug-area input:focus{border-color:#b9d8d3;background:#fff;outline:0;box-shadow:0 0 0 2px rgba(67,139,138,.1)}
 body.page-editor .page-slug-area input[hidden]{display:none}
 @media(max-width:650px){body.page-editor .page-slug-area{max-width:100%;flex-wrap:wrap}}
+
+
+/* Page title and view-mode controls share the top editing header. */
+body.page-editor .page-builder-top{display:flex;align-items:center;justify-content:space-between;gap:24px;width:min(1180px,100%);margin:0 auto;padding:22px clamp(18px,4vw,54px) 14px}
+body.page-editor .page-builder-top .page-title-area{flex:1;min-width:0;max-width:none;margin:0;padding:0}
+body.page-editor .page-builder-top .page-title-label{margin-bottom:5px;color:#8a989e}
+body.page-editor .page-builder-top .page-fields .field input{min-height:48px;font-size:25px}
+body.page-editor .page-builder-top .page-slug-area{margin-top:3px}
+body.page-editor .page-builder-top .builder-mode-switch{flex:0 0 auto;margin:0;padding:4px;border:1px solid #dfe7ea;border-radius:10px;background:#f5f8f9}
+body.page-editor .page-builder-top .builder-mode-switch button{min-height:36px;padding:8px 17px;border:1px solid transparent;border-radius:7px;background:transparent;color:#60737d;font-size:11px}
+body.page-editor .page-builder-top .builder-mode-switch button[aria-pressed="true"]{border-color:#245568;background:#245568;color:#fff;box-shadow:0 1px 3px rgba(20,40,50,.12)}
+body.page-editor .builder-html-label{margin:0 clamp(16px,3vw,48px) 14px}
+body.page-editor .builder-html-source{min-height:65vh}
+@media(max-width:650px){body.page-editor .page-builder-top{align-items:flex-start;flex-direction:column;gap:12px;padding:20px 18px 12px}body.page-editor .page-builder-top .builder-mode-switch{align-self:flex-start}body.page-editor .page-builder-top .page-fields .field input{font-size:22px}}
