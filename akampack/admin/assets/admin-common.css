@@ -10,7 +10,7 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 
 /* Shared admin application shell — used by all management screens. */
 .admin-layout{min-height:100vh;display:grid;grid-template-columns:264px minmax(0,1fr);background:#f2f6f7}
-.admin-sidebar{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;height:100vh;min-height:100vh;padding:28px 19px;overflow:hidden;background:linear-gradient(165deg,#193c4b,#142f3d);color:#f5fbfc}
+.admin-sidebar{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;height:100vh;min-height:100vh;padding:28px 19px;overflow-x:hidden;overflow-y:scroll;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#607b83 #193c4b;background:linear-gradient(165deg,#193c4b,#142f3d);color:#f5fbfc}
 .admin-brand{display:block;padding:7px 12px 22px;border-bottom:1px solid rgba(255,255,255,.13);color:#fff;font-size:18px;font-weight:700;text-decoration:none}
 .admin-brand small{display:block;margin-top:8px;color:#b4c9cf;font-size:11px;font-weight:400}
 .admin-nav{display:grid;gap:7px}
@@ -30,7 +30,7 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .admin-layout> .admin-main > main{width:min(1240px,100%);margin:0 auto;padding:34px 30px 60px}
 .admin-layout .back{color:#31566a}
 @media(max-width:1050px){.admin-layout{grid-template-columns:226px minmax(0,1fr)}.admin-layout> .admin-main > main{padding:30px 24px 50px}}
-@media(max-width:650px){.admin-layout{display:block}.admin-sidebar{position:static;height:auto;gap:14px;padding:17px 15px}.admin-brand{padding:4px 8px 14px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-sidebar-foot{display:none}.admin-sidebar-account{grid-template-columns:1fr 1fr;align-items:center}.admin-sidebar-account>span{grid-column:1/-1}.admin-sidebar-account form{grid-column:1/-1}.admin-layout> .admin-main > main{padding:22px 16px 38px}}
+@media(max-width:650px){.admin-layout{display:block}.admin-sidebar{position:static;height:auto;min-height:0;overflow:visible;scrollbar-gutter:auto;gap:14px;padding:17px 15px}.admin-brand{padding:4px 8px 14px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-sidebar-foot{display:none}.admin-sidebar-account{grid-template-columns:1fr 1fr;align-items:center}.admin-sidebar-account>span{grid-column:1/-1}.admin-sidebar-account form{grid-column:1/-1}.admin-layout> .admin-main > main{padding:22px 16px 38px}}
 @media(prefers-reduced-motion:reduce){.admin-nav a{transition:none}}
 
 /* Expandable navigation groups */
@@ -75,9 +75,8 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 @media(prefers-reduced-motion:reduce){:where(form) :where(input,select,textarea,button){transition:none}}
 
 
-/* Stable, subtle viewport scrollbar shared by every admin page. */
-html{overflow-y:scroll;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#607b83 #193c4b}
-html::-webkit-scrollbar{width:7px}
-html::-webkit-scrollbar-track{background:#193c4b}
-html::-webkit-scrollbar-thumb{background:#607b83;border:1px solid #193c4b;border-radius:8px}
-html::-webkit-scrollbar-thumb:hover{background:#78939b}
+/* Keep the custom scrollbar exclusive to the main admin sidebar. */
+.admin-sidebar::-webkit-scrollbar{width:7px}
+.admin-sidebar::-webkit-scrollbar-track{background:#193c4b}
+.admin-sidebar::-webkit-scrollbar-thumb{background:#607b83;border:1px solid #193c4b;border-radius:8px}
+.admin-sidebar::-webkit-scrollbar-thumb:hover{background:#78939b}
