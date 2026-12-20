@@ -307,7 +307,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=1')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-html-preview-fix-20261220')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-status-element-removed-20261220')) ?>" defer></script>
 
 </form>
 </section>
