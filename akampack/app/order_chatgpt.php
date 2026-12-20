@@ -357,6 +357,8 @@ function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiv
         $encoded=$blob['content'];
     }
     if(($encoding!=='base64'&&$encoding!=='none')||!is_string($encoded)||$encoded==='')throw new RuntimeException('کدگذاری فایل مبدأ آرشیو معتبر نیست.');
+    $encoded=preg_replace('/\\s+/','',$encoded);
+    if(!is_string($encoded)||$encoded==='')throw new RuntimeException('محتوای رمزگذاری‌شده فایل آرشیو خالی است.');
     $archivePath=cms_order_chatgpt_remote_directory('content_studio','shared').'/'.$archiveFilename;
     $existing=cms_github_workspace_request('GET',$archivePath);
     if($existing!==[]){
