@@ -110,6 +110,9 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
         $lastBatchQueued = false;
         $reviewSettings = cms_seo_review_settings_get();
         if (empty($reviewSettings['auto_batch_enabled'])) {
+            for ($period = 1; $period <= intdiv($count, 10); $period++) {
+                $state['periods'][(string) $period] ??= 'disabled';
+            }
             cms_order_chatgpt_json_write($storage['state'], $state);
             return ['status' => 'counted', 'count' => $count, 'batch_queued' => false];
         }
