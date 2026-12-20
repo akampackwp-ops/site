@@ -113,7 +113,8 @@
                   ]
                 },
                 "heading": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 500
                 },
                 "body": {
                   "type": "string",
@@ -218,10 +219,12 @@
       ],
       "properties": {
         "url": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 2048
         },
         "anchor": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 300
         },
         "reason": {
           "type": "string"
