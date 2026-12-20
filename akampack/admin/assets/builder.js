@@ -526,10 +526,12 @@ const render=()=>{
        const applyBackgroundImage=(target,item)=>{const url=validImage(item?.url);if(!target||!url||typeof item?.alt_text!=='string')return false;clearBackgroundMedia(target);target.classList.add('cms-section-media-background');const image=doc.createElement('img');image.className='cms-section-background__media';image.src=url;image.alt=item.alt_text.slice(0,500);target.prepend(image);return true;};
       const convertBackgroundToVideo=(target,item)=>{
        if(!target||target.matches('img')||!item?.mime_type?.startsWith('video/'))return false;
+       const videoUrl=validImage(item.url);if(!videoUrl)return false;
        const background=target.style.backgroundImage||doc.defaultView.getComputedStyle(target).backgroundImage;
-       const match=background.match(/url\((?:"|')?(.*?)(?:"|')?\)/);let poster=match?validImage(match[1]):'';
+       const match=background.match(/url\\((?:"|')?(.*?)(?:"|')?\\)/);let poster=match?validImage(match[1]):'';
        if(!poster&&match){try{const parsed=new URL(match[1],doc.baseURI);if(parsed.origin===doc.location.origin)poster=validImage(parsed.pathname+parsed.search);}catch(_){}}
-       const video=doc.createElement('video');video.src=item.url;if(poster)video.poster=poster;video.className='cms-video-background__media';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-hidden','true');target.classList.add('cms-video-background');target.prepend(video);return true;
+       clearBackgroundMedia(target);
+       const video=doc.createElement('video');video.src=videoUrl;if(poster)video.poster=poster;video.className='cms-video-background__media';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-hidden','true');target.classList.add('cms-video-background');target.prepend(video);return true;
       };
       mediaPicker(selection=>{
        const items=Array.isArray(selection)?selection:[selection],item=items[0];
