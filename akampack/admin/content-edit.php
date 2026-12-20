@@ -221,7 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=page-workspace-topbar-1490-20261220')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=page-workbar-fields-publish-20261220')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-workspace-refresh-20261220')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 
@@ -244,23 +244,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar">
 <div class="page-intro">
 <div class="page-intro-copy">
-
+<span class="page-field-caption">عنوان برگه</span>
 <h1><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="نام برگه را وارد کنید" aria-label="نام برگه"></h1>
-
+</div>
 <div class="page-slug-area" data-page-slug>
-<span class="page-slug-label">نشانی</span>
+<span class="page-field-caption">نشانی برگه</span>
+<div class="page-slug-line">
 <code class="page-slug-value" data-page-slug-value dir="ltr"><?= cms_escape($values['slug'] !== '' ? $values['slug'] : 'آدرس پس از واردکردن عنوان ساخته می‌شود') ?></code>
 <button type="button" class="page-slug-edit" data-page-slug-edit aria-expanded="false">ویرایش آدرس</button>
+</div>
 <input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" dir="ltr" value="<?= cms_escape($values['slug']) ?>" hidden>
 </div>
 </div>
-
-</div>
 <div class="page-workbar-tools">
-<div class="page-mode" role="group" aria-label="حالت ویرایش">
-<button type="button" data-mode-visual aria-pressed="true">دیداری</button>
-<button type="button" data-mode-code aria-pressed="false">کد HTML</button>
-</div>
+<div class="page-workbar-actions"><button class="primary page-publish" type="submit" name="target_status" value="published">انتشار</button><button class="secondary page-save" type="submit" name="target_status" value="<?= cms_escape($formStatus) ?>"><?= $isNew ? 'ذخیره' : 'ذخیره تغییرات' ?></button></div>
 <div class="page-workbar-main">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 <span class="page-workbar-divider" aria-hidden="true"></span>
@@ -286,7 +283,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </details>
 <?php if ($viewUrl !== null): ?><a class="page-tool-icon" href="<?= cms_escape($viewUrl) ?>" target="_blank" rel="noopener" aria-label="مشاهده برگه" title="مشاهده برگه">↗</a><?php endif; ?>
 </div>
-<div class="page-workbar-actions"><label class="page-state"><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><button class="primary" type="submit"><?= $isNew ? 'ذخیره برگه' : 'ذخیره تغییرات' ?></button></div>
+<div class="page-mode" role="group" aria-label="حالت ویرایش">
+<button type="button" data-mode-visual aria-pressed="true">دیداری</button>
+<button type="button" data-mode-code aria-pressed="false">کد HTML</button>
+</div>
 </div>
 </div>
 
