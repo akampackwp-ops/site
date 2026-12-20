@@ -665,7 +665,7 @@ window.addEventListener('beforeunload',event=>{
 const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n\n');
 const setMode=mode=>{
  const code=mode==='code';
- canvas.hidden=code;outline.hidden=code;if(structure)structure.hidden=code;
+ canvas.hidden=code;if(outline)outline.hidden=code;if(structure)structure.hidden=code;
  const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=code;
  htmlEditor.closest('.builder-html-label').hidden=!code;htmlEditor.hidden=false;
  visualMode?.setAttribute('aria-pressed',String(!code));codeMode?.setAttribute('aria-pressed',String(code));
@@ -680,7 +680,7 @@ const setMode=mode=>{
   status.classList.remove('is-error');
   status.textContent='کد به '+data.sections.length+' سکشن مستقل تبدیل شد.';
  }catch(error){
-  canvas.hidden=true;outline.hidden=true;htmlEditor.closest('.builder-html-label').hidden=false;
+  canvas.hidden=true;if(outline)outline.hidden=true;htmlEditor.closest('.builder-html-label').hidden=false;
   visualMode?.setAttribute('aria-pressed','false');codeMode?.setAttribute('aria-pressed','true');
   status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'HTML معتبر نیست؛ کد را اصلاح کنید و دوباره «دیداری» را بزنید.';
