@@ -502,6 +502,45 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
     return ['status' => $pending['status'], 'count' => $applied, 'source_hash' => (string) ($saved['hash'] ?? '')];
 }
 
+/** Apply only pre-classified high-confidence internal-link and image-alt changes. */
+function cms_seo_process_auto_content_changes(PDO $pdo, int $limit = 20): array
+{
+    if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) throw new InvalidArgumentException('محدوده اصلاح خودکار سئو معتبر نیست.');
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/pending-approvals';
+    if (is_link($directory) || !is_dir($directory)) return ['applied' => 0, 'needs_review' => 0];
+    $files = glob($directory . '/seo-change-*.json') ?: [];
+    sort($files, SORT_STRING);
+    $applied = 0;
+    $needsReview = 0;
+    foreach ($files as $path) {
+        if ($applied + $needsReview >= $limit || is_link($path) || !is_file($path)) continue;
+        try {
+            $pending = cms_order_chatgpt_json_read($path);
+            if (($pending['status'] ?? '') !== 'pending_auto_apply') continue;
+            $result = cms_seo_review_apply_content_changes($pdo, 1, (string) ($pending['change_id'] ?? ''));
+            if (in_array(($result['status'] ?? ''), ['applied', 'pending_approval'], true)) $applied++;
+        } catch (Throwable $exception) {
+            try {
+                $pending = cms_order_chatgpt_json_read($path);
+                $pending['operations'] = array_values(array_merge(
+                    is_array($pending['operations'] ?? null) ? $pending['operations'] : [],
+                    is_array($pending['manual_operations'] ?? null) ? $pending['manual_operations'] : []
+                ));
+                unset($pending['manual_operations']);
+                $pending['status'] = 'pending_approval';
+                $pending['auto_apply_error'] = substr($exception->getMessage(), 0, 1000);
+                $pending['auto_apply_failed_at'] = gmdate(DATE_ATOM);
+                cms_order_chatgpt_json_write($path, $pending);
+                $needsReview++;
+            } catch (Throwable $writeError) {
+                error_log('SEO auto-apply failure could not be queued for review: ' . get_class($writeError));
+            }
+        }
+    }
+    return ['applied' => $applied, 'needs_review' => $needsReview];
+}
+
 /** Reject a pending content proposal without touching the source document. */
 function cms_seo_review_reject_content_changes(string $changeId, int $actorId): void
 {
