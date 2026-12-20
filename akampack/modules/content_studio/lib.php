@@ -39,7 +39,9 @@ function content_studio_json_read(string $path,array $default=[]):array {
         $stat=fstat($handle);
         if(!is_array($stat)||(($stat['mode']??0)&0170000)!==0100000||!is_int($stat['size']??null)||$stat['size']>CONTENT_STUDIO_MAX_JSON_BYTES||($stat['dev']??null)!==($pathStat['dev']??null)||($stat['ino']??null)!==($pathStat['ino']??null))throw new RuntimeException('نوع، هویت یا اندازه فایل JSON ماژول معتبر نیست.');
         $raw=stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1);
+        $after=@fstat($handle);$pathAfter=@lstat($path);
         if(!is_string($raw)||strlen($raw)>CONTENT_STUDIO_MAX_JSON_BYTES)throw new RuntimeException('حجم فایل JSON ماژول از حد مجاز بیشتر است.');
+        if(!is_array($after)||!is_array($pathAfter)||(($after['mode']??0)&0170000)!==0100000||(($pathAfter['mode']??0)&0170000)!==0100000||($after['dev']??null)!==($stat['dev']??null)||($after['ino']??null)!==($stat['ino']??null)||($pathAfter['dev']??null)!==($stat['dev']??null)||($pathAfter['ino']??null)!==($stat['ino']??null)||(int)($after['size']??-1)!==(int)$stat['size']||strlen($raw)!==(int)$stat['size']||($after['mtime']??null)!==($stat['mtime']??null)||($after['ctime']??null)!==($stat['ctime']??null))throw new RuntimeException('فایل JSON هنگام خواندن تغییر کرده یا مسیر آن جایگزین شده است.');
     }finally{fclose($handle);}
     $value=json_decode($raw,true,48,JSON_THROW_ON_ERROR);
     if (!is_array($value)||array_is_list($value)) throw new RuntimeException('ساختار JSON ماژول معتبر نیست.');
