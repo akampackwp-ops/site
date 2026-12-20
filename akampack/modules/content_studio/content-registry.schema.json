@@ -9,7 +9,11 @@
     "site_url",
     "truncated",
     "articles",
-    "social_posts"
+    "social_posts",
+    "initialized",
+    "articles_truncated",
+    "social_posts_truncated",
+    "content_inventory_truncated"
   ],
   "properties": {
     "schema": {
@@ -210,6 +214,18 @@
         },
         "additionalProperties": false
       }
+    },
+    "initialized": {
+      "type": "boolean"
+    },
+    "articles_truncated": {
+      "type": "boolean"
+    },
+    "social_posts_truncated": {
+      "type": "boolean"
+    },
+    "content_inventory_truncated": {
+      "type": "boolean"
     }
   },
   "additionalProperties": false
