@@ -306,6 +306,10 @@ try {
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
     $assert(str_contains($migrationSource,'google_reports_open_private_lock(google_reports_root().\'/config.lock\')')&&str_contains($migrationSource,'Re-read after acquiring the lock')&&str_contains($migrationSource,'google_reports_config_migrate_legacy_unlocked($config)'),'legacy config migration re-reads and writes under the shared config lock');
     $assert(str_contains($libSource,'function google_reports_config_migrate_legacy_unlocked(array $config): array {')&&str_contains($libSource,'google_reports_config_migrate_legacy_unlocked($legacyConfig)'),'settings save migrates legacy config without recursively acquiring its lock');
+    $legacyMigrationStart=strpos($libSource,'function google_reports_config_migrate_legacy_unlocked(');
+    $legacyMigrationEnd=strpos($libSource,'function google_reports_config(): array',max(0,(int)$legacyMigrationStart));
+    $legacyMigrationSource=is_int($legacyMigrationStart)&&is_int($legacyMigrationEnd)?substr($libSource,$legacyMigrationStart,$legacyMigrationEnd-$legacyMigrationStart):'';
+    $assert(str_contains($legacyMigrationSource,"unset($"."config['github_token'], $"."config['repository'], $"."config['branch'])")&&!str_contains($legacyMigrationSource,'cms_github_config_write('),'Google Reports legacy migration discards obsolete repository copies and never writes a stale central GitHub config snapshot');
     $_SESSION=[];
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
