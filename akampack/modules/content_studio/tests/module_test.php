@@ -521,6 +521,8 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
     $cancelled=content_studio_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
+     $cancelledInventory=content_studio_queue_items();
+     $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
     $afterCancel=content_studio_json_read(content_studio_article_path($file));
     $assert(($afterCancel['state']['social_schedule_at']??'')==='','cancelling queue clears article schedule state');
     $assert((int)($queue['cms_draft']['actor_id']??0)===7,'website queue carries author identity for permission re-check');
