@@ -37,7 +37,7 @@ if ($origin !== '') {
         && $originHost !== ''
         && hash_equals($expectedHost, $originHost)
         && $originPort === $expectedPort
-        && !isset($originParts['user'], $originParts['pass'], $originParts['query'], $originParts['fragment'])
+        && !array_key_exists('user', $originParts) && !array_key_exists('pass', $originParts) && !array_key_exists('query', $originParts) && !array_key_exists('fragment', $originParts)
         && in_array($originParts['path'] ?? '', ['', '/'], true);
     if (!$validOrigin) { http_response_code(403); echo json_encode(['error' => 'درخواست نامعتبر است.'], JSON_UNESCAPED_UNICODE); exit; }
 }
