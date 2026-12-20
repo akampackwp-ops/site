@@ -860,3 +860,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 79. [ ] P1 — تست یکپارچه مرورگر: Playwright یا ابزار مشابه مسیر create/edit، media picker، library، HTML mode، preview، submit و بازگشایی را در Chromium و Firefox اجرا کند.
 80. [ ] P0 — پذیرش نهایی صفحه‌ساز: گردش کامل ایجاد برگه و مقاله، ویرایش، ذخیره، بازگشایی، انتشار، نمایش عمومی، موبایل و خطاهای عمدی در XAMPP ثبت و تأیید شود.
 
+
+
+### اصلاح خطای ذخیره برگه در نشانی ویرایش
+- [x] علت پیام «پارامترهای نشانی ویرایش محتوا معتبر نیستند» شناسایی شد: فرم POST به نشانی فعلی ارسال می‌شود و query string شامل `id` (و در صورت وجود `content_type`) باقی می‌ماند، اما guard درخواست POST را با allowlist خالی رد می‌کرد.
+- [x] allowlist نشانی ویرایش برای GET/HEAD/POST به `id` و `content_type` محدود شد؛ اعتبارسنجی scalar بودن مقادیر، شناسه POST و نوع محتوا بدون تغییر باقی ماند.
+- [x] assertion رگرسیون اضافه شد تا POST فرم ویرایش با query string معتبر پذیرفته شود.
+- [ ] اجرای تست JS در محیط Node/CI و تست واقعی ذخیره برگه در XAMPP پس از دریافت نسخه‌های به‌روزشده.
