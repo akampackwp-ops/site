@@ -620,12 +620,21 @@ function cms_order_chatgpt_retry_failed_sends(int $limit = 200): array
         $module = (string) ($local['module'] ?? '');
         $orderId = (string) ($local['order_id'] ?? '');
         if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) continue;
-        cms_order_chatgpt_update_local_order($module, $orderId, [
-            'status' => 'queued',
-            'send_attempts' => 0,
-            'send_error' => '',
-        ]);
-        $eligible[] = $module . '/' . $orderId;
+        $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+        try {
+            if (!flock($lock, LOCK_EX | LOCK_NB)) continue;
+            $current = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
+            if (($current['status'] ?? '') !== 'send_failed' || empty($current['local_outbox'])) continue;
+            cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
+                'status' => 'queued',
+                'send_attempts' => 0,
+                'send_error' => '',
+            ]);
+            $eligible[] = $module . '/' . $orderId;
+        } finally {
+            @flock($lock, LOCK_UN);
+            fclose($lock);
+        }
     }
 
     if ($eligible === []) return ['eligible' => [], 'published' => [], 'failed' => []];
@@ -634,8 +643,17 @@ function cms_order_chatgpt_retry_failed_sends(int $limit = 200): array
     foreach (($result['failed_keys'] ?? []) as $failedKey) {
         if (!is_string($failedKey) || !str_contains($failedKey, '/')) continue;
         [$module, $orderId] = explode('/', $failedKey, 2);
-        if (cms_order_chatgpt_module_valid($module) && cms_order_chatgpt_id_valid($orderId)) {
-            cms_order_chatgpt_update_local_order($module, $orderId, ['status' => 'send_failed']);
+        if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) continue;
+        $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+        try {
+            if (!flock($lock, LOCK_EX | LOCK_NB)) continue;
+            $current = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
+            if (($current['status'] ?? '') === 'queued' && !empty($current['local_outbox'])) {
+                cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['status' => 'send_failed']);
+            }
+        } finally {
+            @flock($lock, LOCK_UN);
+            fclose($lock);
         }
     }
 
