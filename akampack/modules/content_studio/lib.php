@@ -778,6 +778,8 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
     $index=content_studio_topic_index_read_unlocked();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
+    $localContentIndex=content_studio_json_read(content_studio_site_content_index_path(),['schema'=>1,'site_url'=>'','items'=>[]]);
+    $registry=content_studio_registry_build($index,$localContentIndex);$knownSocial=$registry['social_posts'];$incomingSocial=[];
     foreach($delivery['articles']as$i=>$a){
         if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??null)||strlen($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
@@ -788,6 +790,24 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
             $entry=$a['social'][$platform]??null;$caption=is_string($entry)?trim($entry):(is_array($entry)?trim((string)($entry['caption']??$entry['text']??$entry['content']??'')):'');
             $max=$platform==='instagram'?2200:1024;$length=function_exists('mb_strlen')?mb_strlen($caption,'UTF-8'):strlen($caption);
             if($caption===''||preg_match('//u',$caption)!==1||$length>$max)throw new InvalidArgumentException('محتوای اختصاصی شبکه '.$platform.' خالی یا بیش از حد مجاز است.');
+            $normalizedCaption=content_studio_registry_normalize($caption);$captionHash=hash('sha256',$normalizedCaption);
+            $captionTokens=array_values(array_unique(array_filter(preg_split('/\\s+/u',$normalizedCaption)?:[],static fn($token)=>strlen($token)>1)));
+            foreach(array_merge($knownSocial,$incomingSocial)as$oldSocial){
+                if(($oldSocial['platform']??null)!==$platform)continue;
+                $oldHash=(string)($oldSocial['caption_hash']??hash('sha256',content_studio_registry_normalize((string)($oldSocial['caption']??''))));
+                $oldTokens=is_array($oldSocial['tokens']??null)?$oldSocial['tokens']:array_values(array_unique(array_filter(preg_split('/\\s+/u',content_studio_registry_normalize((string)($oldSocial['caption']??'')))?:[],static fn($token)=>strlen($token)>1)));
+                $intersection=count(array_intersect($captionTokens,$oldTokens));$union=count(array_unique(array_merge($captionTokens,$oldTokens)));
+                $similarity=$union>0?$intersection/$union:0.0;
+                if(hash_equals($oldHash,$captionHash)||($intersection>=5&&$similarity>=0.90)){
+                    $report=['article_number'=>$i+1,'title'=>(string)$a['title'],'platform'=>$platform,'match_type'=>hash_equals($oldHash,$captionHash)?'exact_social_caption':'similar_social_caption','similarity'=>hash_equals($oldHash,$captionHash)?1.0:round($similarity,3),'matched_title'=>(string)($oldSocial['article_title']??''),'matched_file'=>(string)($oldSocial['article_file']??''),'checked_at'=>gmdate(DATE_ATOM)];
+                    $order['status']='open';$order['revision_note']='کپشن شبکه اجتماعی تکراری یا بسیار مشابه شناسایی شد؛ کپشن و زاویه محتوا را به‌طور معنادار تغییر بده.';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
+                    content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate social delivery '.$orderId,$orderEntry['sha']);
+                    $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json';
+                    try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate social delivery '.$orderId,$de['sha']);}catch(Throwable $e){error_log('Content Studio duplicate social delivery flag sync failed: '.get_class($e));throw new RuntimeException('سفارش به دلیل کپشن تکراری رد شد، اما ثبت وضعیت فایل تحویل در GitHub کامل نشد؛ همگام‌سازی باید دوباره بررسی شود.',0,$e);}
+                    throw new ContentStudioDuplicateDeliveryException('کپشن تکراری یا بسیار مشابه در شبکه '.$platform.' شناسایی شد.');
+                }
+            }
+            $incomingSocial[]=['platform'=>$platform,'caption'=>$caption,'caption_hash'=>$captionHash,'article_title'=>(string)$a['title'],'article_file'=>$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json'];
         }
         $targets=$a['translation_targets']??$defaultTargets;if(!is_array($targets)||!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('زبان‌های ترجمه مقاله معتبر نیستند.');foreach($targets as$locale)if(!is_string($locale)||preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)!==1)throw new InvalidArgumentException('کد یکی از زبان‌های ترجمه معتبر نیست.');
         $sig=content_studio_topic_signature($a);$sig['order_id']=$orderId;$sig['article_number']=$i+1;
