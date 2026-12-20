@@ -158,7 +158,7 @@ try {
 .seo-settings-form .check input{width:auto}
 .seo-settings-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}
 .seo-error{margin:12px 0;padding:11px 14px;border-radius:8px;background:#fff0ef;color:#9b3530;font-size:12px}
-.seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}
+.seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}.seo-proposal-list{padding-right:18px;margin:0}.seo-proposal-list li{margin:0 0 8px}.seo-proposal-value{max-width:360px;max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#657780}
 @media(max-width:760px){.seo-page{padding:22px 14px 40px}.seo-head{align-items:flex-start;flex-direction:column}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
 </style>
 </head>
@@ -282,12 +282,21 @@ try {
 <p class="seo-hint">در حال حاضر پیشنهاد اصلاحیِ منتظر تأیید وجود ندارد.</p>
 <?php else: ?>
 <div class="seo-table-wrap"><table class="seo-table">
-<thead><tr><th>محتوا</th><th>نوع تغییر</th><th>تعداد</th><th>دلیل</th><th>عملیات</th></tr></thead><tbody>
+<thead><tr><th>محتوا</th><th>نوع تغییر</th><th>تعداد</th><th>مقادیر پیشنهادی</th><th>دلیل</th><th>عملیات</th></tr></thead><tbody>
 <?php foreach ($pendingChanges as $change): ?>
 <tr>
 <td><?= cms_escape((string) ($change['content_title'] ?? '')) ?></td>
 <td><?= cms_escape(implode('، ', array_unique(array_map(static function (array $op): string { return match ($op['operation'] ?? '') { 'replace_internal_link' => 'لینک داخلی', 'set_alt' => 'متن جایگزین تصویر', 'propose_text_revision' => 'بازنگری متن', 'propose_external_link' => 'لینک خارجی', default => 'اصلاح محتوا' }; }, $change['operations'] ?? [])))) ?></td>
 <td><?= number_format(count($change['operations'] ?? [])) ?></td>
+<td><ul class="seo-proposal-list">
+<?php foreach ($change['operations'] as $operation): ?>
+<li>
+<strong><?= cms_escape(match ($operation['operation'] ?? '') { 'replace_internal_link' => 'لینک داخلی', 'set_alt' => 'Alt تصویر', 'propose_text_revision' => 'بازنویسی متن', 'propose_external_link' => 'لینک خارجی', default => 'اصلاح' }) ?></strong>
+<div class="seo-proposal-value"><del><?= cms_escape(function_exists('mb_substr') ? mb_substr((string) ($operation['old_value'] ?? ''), 0, 350, 'UTF-8') : substr((string) ($operation['old_value'] ?? ''), 0, 350)) ?></del></div>
+<div class="seo-proposal-value"><ins><?= cms_escape(function_exists('mb_substr') ? mb_substr((string) ($operation['new_value'] ?? ''), 0, 350, 'UTF-8') : substr((string) ($operation['new_value'] ?? ''), 0, 350)) ?></ins></div>
+</li>
+<?php endforeach; ?>
+</ul></td>
 <td><?= cms_escape((string) ($change['operations'][0]['reason'] ?? '')) ?></td>
 <td>
 <form method="post" style="display:inline">
