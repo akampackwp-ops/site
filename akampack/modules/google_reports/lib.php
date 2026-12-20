@@ -979,6 +979,22 @@ function google_reports_sync_deliveries_unlocked(): array {
         $centralId = (string) ($centralOrder['order_id'] ?? '');
         $filename=(string)($centralOrder['remote_order_filename']??'');if($filename===''&&preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$centralId)===1)$filename=$centralId.'.json';if(!preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D',$filename))continue;
         $requestPath = google_reports_root() . '/requests/' . $filename;
+        if (!is_file($requestPath) && preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$centralId)===1) {
+            $legacyRequestPath=google_reports_root().'/requests/'.$centralId.'.json';
+            if(!is_link($legacyRequestPath)&&is_file($legacyRequestPath)){
+                try{
+                    $legacyRequest=google_reports_json_read($legacyRequestPath);
+                    if(($legacyRequest['request_id']??'')===$centralId){
+                        $legacyRequest['request_id']=substr($filename,0,-5);
+                        $legacyRequest['order_id']=$centralId;
+                        $legacyRequest['remote_order_filename']=$filename;
+                        $legacyRequest['github_path']=google_reports_remote_order_directory().'/'.$filename;
+                        google_reports_json_write($requestPath,$legacyRequest);
+                        if(!@unlink($legacyRequestPath))error_log('Google Reports legacy local request could not be retired: '.$centralId);
+                    }
+                }catch(Throwable $migrationError){error_log('Google Reports legacy local request migration deferred: '.get_class($migrationError));}
+            }
+        }
         if (is_link($requestPath) || !is_file($requestPath)) continue;
         $requestLock = google_reports_open_private_lock(google_reports_root() . '/request-' . substr($filename,0,-5) . '.lock');
         if (!flock($requestLock, LOCK_EX | LOCK_NB)) {
