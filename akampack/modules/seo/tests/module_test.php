@@ -81,5 +81,11 @@ $url = cms_seo_audit_url('/article/guide', 'https://example.test');
 $assert(is_array($url) && $url['internal'] === true && $url['path'] === '/article/guide', 'SEO URL audit resolves verified relative internal links');
 $unsafe = cms_seo_audit_url('javascript:alert(1)', 'https://example.test');
 $assert($unsafe === null, 'SEO URL audit rejects unsafe schemes');
+$normalizedArabic = cms_seo_audit_topic_tokens('كلمات كليدي فیلم شیرینگ');
+$normalizedPersian = cms_seo_audit_topic_tokens('کلمات کلیدی فیلم شیرینگ');
+$assert($normalizedArabic === $normalizedPersian, 'Persian topic clustering normalizes Arabic Yeh and Kaf consistently');
+$assert(cms_seo_audit_topic_similarity($normalizedArabic, $normalizedPersian) === 1.0, 'identical normalized Persian topic terms have full Jaccard similarity');
+$assert(cms_seo_audit_topic_tokens('از به و در برای') === [], 'Persian topic extraction removes common stop words');
+
 
 echo "SEO module checks passed: {$assertions} assertions.\n";
