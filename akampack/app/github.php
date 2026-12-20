@@ -509,6 +509,23 @@ function cms_github_repository_settings_save(string $repository, string $branch,
     return ['repository' => $repository, 'branch' => $branch];
 }
 
+function cms_github_git_blob_read(string $sha): array
+{
+    if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $sha) !== 1) {
+        throw new InvalidArgumentException('شناسه blob در GitHub معتبر نیست.');
+    }
+    $settings = cms_github_repository_settings();
+    if ($settings['repository'] !== 'akampackwp-ops/site' || $settings['branch'] !== 'main') {
+        throw new RuntimeException('مخزن مرکزی ثابت GitHub در دسترس نیست.');
+    }
+    $token = cms_github_token();
+    if ($token === '') {
+        throw new RuntimeException('اتصال مرکزی GitHub در دسترس نیست.');
+    }
+    $url = 'https://api.github.com/repos/akampackwp-ops/site/git/blobs/' . rawurlencode($sha);
+    return cms_github_http_request('GET', $url, $token, [], 20 * 1024 * 1024);
+}
+
 function cms_github_workspace_request(string $method, string $path, array $payload = []): array
 {
     $settings = cms_github_repository_settings();
