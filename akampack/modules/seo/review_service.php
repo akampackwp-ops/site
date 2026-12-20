@@ -374,7 +374,9 @@ function cms_seo_review_pending_operations(int $limit = 50): array
     $files = glob($directory . '/seo-change-*.json') ?: [];
     rsort($files, SORT_STRING);
     $items = [];
-    foreach (array_slice($files, 0, max(1, min(200, $limit))) as $path) {
+    $maximum = max(1, min(200, $limit));
+    foreach ($files as $path) {
+        if (count($items) >= $maximum) break;
         if (is_link($path) || !is_file($path)) continue;
         try {
             $item = cms_order_chatgpt_json_read($path);
