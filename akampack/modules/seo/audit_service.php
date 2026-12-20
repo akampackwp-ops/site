@@ -242,6 +242,9 @@ function cms_seo_external_link_check_batch(array $urls, string $siteUrl, int $li
         cms_order_chatgpt_json_write($cachePath, $result);
         $results[] = $result;
     }
+    foreach (array_slice($unique, $limit) as $url) {
+        $results[] = ['url' => $url, 'status' => 'not_checked_limit'];
+    }
     return $results;
 }
 
