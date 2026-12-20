@@ -40,7 +40,8 @@ function cms_seo_review_settings_get(): array
     $saved = cms_order_chatgpt_json_read($path);
     if (($saved['schema_version'] ?? null) !== 1) throw new RuntimeException('ساختار تنظیمات بازنگری سئو معتبر نیست.');
     $settings['auto_batch_enabled'] = ($saved['auto_batch_enabled'] ?? true) === true;
-    $settings['batch_size'] = in_array((int) ($saved['batch_size'] ?? 10), [10, 20], true) ? (int) $saved['batch_size'] : 10;
+    $batchSize = (int) ($saved['batch_size'] ?? 10);
+    $settings['batch_size'] = in_array($batchSize, [10, 20], true) ? $batchSize : 10;
     return $settings;
 }
 
