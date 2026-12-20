@@ -71,37 +71,38 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
         if (isset($state['published'][$contentId])) return ['status' => 'already-counted', 'count' => count($state['published'])];
         $state['published'][$contentId] = $publishedAt !== '' ? $publishedAt : gmdate(DATE_ATOM);
         $count = count($state['published']);
-        $period = intdiv($count, 10);
-        if ($count % 10 === 0 && $period > 0 && !isset($state['periods'][(string) $period])) {
+        $lastBatchQueued = false;
+        for ($period = 1; $period <= intdiv($count, 10); $period++) {
+            if (isset($state['periods'][(string) $period])) continue;
             $query = $pdo->query(
                 "SELECT public_id FROM content_items
                  WHERE status = 'published'
                  ORDER BY published_at DESC, id DESC LIMIT 10"
             );
             $targetIds = array_values(array_filter(array_map('strval', $query->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
-            if (count($targetIds) === 10) {
-                $runId = 'seo-auto-' . str_pad((string) $period, 6, '0', STR_PAD_LEFT);
-                $jobPath = $storage['queue'] . '/' . $runId . '.json';
-                if (!is_file($jobPath) && !is_link($jobPath)) {
-                    cms_order_chatgpt_json_write($jobPath, [
-                        'schema_version' => 1,
-                        'run_id' => $runId,
-                        'type' => 'automatic_batch',
-                        'scope' => 'recent_10',
-                        'target_ids' => $targetIds,
-                        'actor_id' => 1,
-                        'status' => 'pending',
-                        'attempts' => 0,
-                        'publication_count' => $count,
-                        'created_at' => gmdate(DATE_ATOM),
-                        'updated_at' => gmdate(DATE_ATOM),
-                    ]);
-                }
-                $state['periods'][(string) $period] = $runId;
+            if (count($targetIds) !== 10) continue;
+            $runId = 'seo-auto-' . str_pad((string) $period, 6, '0', STR_PAD_LEFT);
+            $jobPath = $storage['queue'] . '/' . $runId . '.json';
+            if (!is_file($jobPath) && !is_link($jobPath)) {
+                cms_order_chatgpt_json_write($jobPath, [
+                    'schema_version' => 1,
+                    'run_id' => $runId,
+                    'type' => 'automatic_batch',
+                    'scope' => 'recent_10',
+                    'target_ids' => $targetIds,
+                    'actor_id' => 1,
+                    'status' => 'pending',
+                    'attempts' => 0,
+                    'publication_count' => $period * 10,
+                    'created_at' => gmdate(DATE_ATOM),
+                    'updated_at' => gmdate(DATE_ATOM),
+                ]);
             }
+            $state['periods'][(string) $period] = $runId;
+            $lastBatchQueued = true;
         }
         cms_order_chatgpt_json_write($storage['state'], $state);
-        return ['status' => 'counted', 'count' => $count, 'batch_queued' => isset($state['periods'][(string) $period]) && $count % 10 === 0];
+        return ['status' => 'counted', 'count' => $count, 'batch_queued' => $lastBatchQueued];
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
