@@ -221,7 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=toolbar-popover-js-20261220')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=featured-image-tile-20261220')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-mode-toggle-fix-20261220')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 
@@ -278,8 +278,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-tool-popover page-image-popover">
 <section class="featured-image-field" data-featured-image aria-label="تصویر شاخص">
 <div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویر معرفی برگه و اشتراک‌گذاری آن</span></div>
-<div class="featured-image-preview" data-featured-image-preview><span>هنوز تصویری انتخاب نشده است.</span></div>
-<div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div>
+<div class="featured-image-control">
+<button type="button" class="featured-image-preview" data-featured-image-preview aria-label="انتخاب تصویر شاخص"><span class="featured-image-add" aria-hidden="true">+</span></button>
+<button type="button" class="featured-image-remove" data-featured-image-remove aria-label="حذف تصویر شاخص" title="حذف تصویر" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>
+</div>
 </section>
 </div>
 </details>
@@ -310,7 +312,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=outside-click-close-20261220')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-mode-toggle-fix-20261220')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=featured-image-tile-20261220')) ?>" defer></script>
 
 </form>
 </section>
