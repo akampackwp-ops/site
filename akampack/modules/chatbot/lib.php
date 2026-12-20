@@ -166,16 +166,17 @@ function chatbot_detect_access_code(string $question): ?array {
     return $row;
 }
 function chatbot_private_file_read(string $path,int $maxBytes): string {
+    if($maxBytes<1||$maxBytes>1048576)throw new InvalidArgumentException('محدودیت خواندن فایل خصوصی معتبر نیست.');
     clearstatcache(true,$path);$before=@lstat($path);
     if(!is_array($before)||(($before['mode']&0170000)!==0100000)||is_link($path)||!is_int($before['size']??null)||$before['size']<0||$before['size']>$maxBytes)throw new RuntimeException('فایل دانش یا مجوز دسترسی معتبر نیست.');
     $handle=@fopen($path,'rb');if(!is_resource($handle))throw new RuntimeException('خواندن فایل دانش ممکن نیست.');
     try{
         $opened=fstat($handle);
-        if(!is_array($opened)||(($opened['mode']&0170000)!==0100000)||($opened['dev']??null)!==($before['dev']??null)||($opened['ino']??null)!==($before['ino']??null)||($opened['size']??null)!==$before['size'])throw new RuntimeException('هویت فایل دانش هنگام بازکردن تغییر کرده است.');
+        if(!is_array($opened)||(($opened['mode']&0170000)!==0100000)||($opened['dev']??null)!==($before['dev']??null)||($opened['ino']??null)!==($before['ino']??null)||($opened['size']??null)!==$before['size']||($opened['mtime']??null)!==($before['mtime']??null)||($opened['ctime']??null)!==($before['ctime']??null))throw new RuntimeException('هویت فایل دانش هنگام بازکردن تغییر کرده است.');
         $content=stream_get_contents($handle,$maxBytes+1);
         if(!is_string($content)||strlen($content)>$maxBytes)throw new RuntimeException('اندازه فایل دانش از حد مجاز بیشتر است.');
         $afterHandle=fstat($handle);clearstatcache(true,$path);$afterPath=@lstat($path);
-        if(!is_array($afterHandle)||!is_array($afterPath)||is_link($path)||($afterHandle['dev']??null)!==($opened['dev']??null)||($afterHandle['ino']??null)!==($opened['ino']??null)||($afterPath['dev']??null)!==($opened['dev']??null)||($afterPath['ino']??null)!==($opened['ino']??null)||($afterHandle['size']??null)!==strlen($content)||($afterPath['size']??null)!==strlen($content))throw new RuntimeException('فایل دانش حین خواندن تغییر کرده است.');
+        if(!is_array($afterHandle)||!is_array($afterPath)||is_link($path)||($afterHandle['dev']??null)!==($opened['dev']??null)||($afterHandle['ino']??null)!==($opened['ino']??null)||($afterPath['dev']??null)!==($opened['dev']??null)||($afterPath['ino']??null)!==($opened['ino']??null)||($afterHandle['size']??null)!==strlen($content)||($afterPath['size']??null)!==strlen($content)||($afterHandle['mtime']??null)!==($opened['mtime']??null)||($afterHandle['ctime']??null)!==($opened['ctime']??null)||($afterPath['mtime']??null)!==($opened['mtime']??null)||($afterPath['ctime']??null)!==($opened['ctime']??null))throw new RuntimeException('فایل دانش حین خواندن تغییر کرده است.');
         return $content;
     }finally{fclose($handle);}
 }
