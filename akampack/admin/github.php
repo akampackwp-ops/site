@@ -66,8 +66,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $ai = cms_openai_config_read();
                 if (empty($ai['enabled']) || empty($ai['tested_at']) || cms_openai_api_key() === '') throw new InvalidArgumentException('برای فعال‌کردن حالت خودکار، ابتدا کلید OpenAI را در تنظیمات اصلی ذخیره، فعال و آزمایش کن.');
             }
-            $githubConfig['order_execution_mode'] = $mode;
-            cms_github_config_write($githubConfig);
+            $githubConfig = cms_github_config_update(static function (array $current) use ($mode): array {
+                $current['order_execution_mode'] = $mode;
+                return $current;
+            });
             $notice = $mode === 'openai' ? 'اجرای خودکار OpenAI فعال شد؛ GitHub و آرشیو سفارش‌ها همچنان فعال می‌مانند.' : 'حالت دستی فعال شد؛ سفارش‌ها برای انجام توسط ChatGPT در GitHub قرار می‌گیرند.';
             cms_security_audit_log('order_execution_mode_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'save_github') {
