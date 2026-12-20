@@ -513,6 +513,20 @@ function content_studio_delivery_category_ids_validate(mixed $value,PDO $pdo):ar
     if(!function_exists('cms_content_category_validate_ids'))throw new RuntimeException('اعتبارسنجی دسته‌بندی‌های CMS در دسترس نیست.');
     return cms_content_category_validate_ids($pdo,'article',$ids);
 }
+function content_studio_order_reference_path(string $file):string {
+    if(!in_array($file,['WRITING_RULES.md','PRODUCTION_WORKFLOW.md'],true))throw new InvalidArgumentException('نام فایل مرجع سفارش معتبر نیست.');
+    $sharedDirectory=cms_order_chatgpt_remote_directory('content_studio','shared');
+    $root=dirname($sharedDirectory);
+    if($root===''||$root==='.'||$root==='/')throw new RuntimeException('مسیر ریشه مستندات Content Studio معتبر نیست.');
+    return $root.'/'.$file;
+}
+function content_studio_order_brand_reference_file():string {
+    if(!function_exists('cms_order_chatgpt_brand_reference'))throw new RuntimeException('مرجع برند سفارش در هسته در دسترس نیست.');
+    $reference=cms_order_chatgpt_brand_reference();
+    $entrypoint=$reference['entrypoint']??null;
+    if(!is_string($entrypoint)||trim($entrypoint)==='')throw new RuntimeException('مسیر مرجع برند سایت معتبر نیست.');
+    return $entrypoint;
+}
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null):array {
     if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
@@ -535,9 +549,9 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'social_platforms'=>$socialPlatforms,
         'social_policy'=>['instruction'=>'برای هر عضو social_platforms یک کپشن مستقل و متناسب با همان شبکه بنویس؛ متن با مقاله سازگار باشد و زاویه پست‌های قبلی همان شبکه را تکرار نکند.'],
         'social_duplicate_index_file'=>content_studio_registry_remote_path(),
-        'brand_reference_file'=>'akampack/docs-brand/README.md',
-        'writing_rules_file'=>'akampack/order-chatgpt/content_studio/WRITING_RULES.md',
-        'production_workflow_file'=>'akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md',
+        'brand_reference_file'=>content_studio_order_brand_reference_file(),
+        'writing_rules_file'=>content_studio_order_reference_path('WRITING_RULES.md'),
+        'production_workflow_file'=>content_studio_order_reference_path('PRODUCTION_WORKFLOW.md'),
         'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json',
         'content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json',
         'content_registry_file'=>content_studio_registry_remote_path(),
