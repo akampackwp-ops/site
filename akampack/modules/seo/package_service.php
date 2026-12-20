@@ -277,6 +277,10 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
         if (!is_array($operations) || !array_is_list($operations)) {
             throw new InvalidArgumentException('فهرست اصلاحات محتوایی سئو معتبر نیست.');
         }
+        $findings = $item['findings'] ?? [];
+        if (!is_array($findings) || !array_is_list($findings)) {
+            throw new InvalidArgumentException('گزارش یافته‌های سئو معتبر نیست.');
+        }
         $validated[] = [
             'id' => $id,
             'seo' => $seo,
@@ -284,6 +288,7 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
             'title' => (string) $current['title'],
             'source_sha256' => (string) $current['source_hash'],
             'content_operations' => $operations,
+            'findings' => $findings,
         ];
     }
 
@@ -303,6 +308,7 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
     if ($orderId !== '') {
         require_once __DIR__ . '/review_service.php';
         foreach ($validated as $item) {
+            cms_seo_review_store_findings($orderId, $item);
             if ($item['content_operations'] !== []) {
                 cms_seo_review_queue_content_operations($orderId, $item);
             }
