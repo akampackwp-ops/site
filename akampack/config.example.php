@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 return [
     'site_name' => 'My Website',
+    'brand_reference_folder' => 'your-site/docs-brand', // Repository-relative folder containing the active site's README.md
     'site_origin' => '', // Canonical origin, e.g. https://example.com
     'base_path' => '', // URL prefix when installed below the domain root, e.g. /cms
     'private_path' => '/absolute/path/outside/document-root/site-storage',
