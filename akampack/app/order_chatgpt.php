@@ -896,6 +896,7 @@ function cms_order_chatgpt_save_artifacts_unlocked(string $module, string $order
         throw new RuntimeException('فهرست فایل‌های پیوست تحویل معتبر نیست.');
     }
     $prepared = [];
+    $seenNames = [];
     $totalBytes = 0;
     $allowed = [
         'image/png' => 'png',
@@ -912,6 +913,11 @@ function cms_order_chatgpt_save_artifacts_unlocked(string $module, string $order
             || !is_string($encoded) || strlen($encoded) > 180000) {
             throw new RuntimeException('نام، نوع یا محتوای فایل پیوست مجاز نیست.');
         }
+        $normalizedName = strtolower($name);
+        if (isset($seenNames[$normalizedName])) {
+            throw new RuntimeException('نام فایل‌های پیوست باید یکتا باشد.');
+        }
+        $seenNames[$normalizedName] = true;
         $bytes = base64_decode($encoded, true);
         if (!is_string($bytes) || $bytes === '' || strlen($bytes) > 131072) {
             throw new RuntimeException('حجم یا کدگذاری فایل پیوست معتبر نیست.');
