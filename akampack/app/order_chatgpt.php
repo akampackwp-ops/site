@@ -653,6 +653,24 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
 }
 function cms_order_chatgpt_update_local_order(string $module, string $orderId, array $changes): array
 {
+    cms_order_chatgpt_storage_bootstrap();
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه سفارش برای به‌روزرسانی معتبر نیست.');
+    }
+    $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('سفارش هم‌اکنون در حال تغییر است؛ کمی بعد دوباره تلاش کنید.');
+        }
+        return cms_order_chatgpt_update_local_order_unlocked($module, $orderId, $changes);
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function cms_order_chatgpt_update_local_order_unlocked(string $module, string $orderId, array $changes): array
+{
     $path = cms_order_chatgpt_local_path('orders', $module, $orderId);
     $order = cms_order_chatgpt_json_read($path);
     foreach (['schema_version', 'module', 'order_id', 'order_path', 'delivery_path', 'created_at'] as $locked) {
