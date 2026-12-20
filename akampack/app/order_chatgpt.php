@@ -1410,7 +1410,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         throw new RuntimeException('سفارش در فرایند دیگری در حال همگام‌سازی است.');
                     }
                     try {
-                        $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
+                        $deliveryPath = ($module === 'google_reports' && preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$name)===1) ? cms_order_chatgpt_private_root() . '/deliveries/google_reports/' . $name : cms_order_chatgpt_local_path('deliveries', $module, $id);
                         clearstatcache(true, $deliveryPath);
                         $existingDeliveryStat = @lstat($deliveryPath);
                         if ($existingDeliveryStat !== false) {
