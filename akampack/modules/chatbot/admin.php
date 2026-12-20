@@ -92,17 +92,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = 'تاریخچه گفتگوها و کش پاک شد.';
             $tab = 'chats';
         } elseif ($action === 'export_csv') {
-            $rows = $pdo->query('SELECT visitor_name, visitor_phone, question, answer, created_at FROM mod_chatbot_chats ORDER BY created_at ASC')->fetchAll(PDO::FETCH_ASSOC);
             header('Content-Type: text/csv; charset=utf-8');
             header('Content-Disposition: attachment; filename=chatbot-conversations-' . gmdate('Y-m-d') . '.csv');
+            header('X-Content-Type-Options: nosniff');
             $out = fopen('php://output', 'w');
+            if (!is_resource($out)) throw new RuntimeException('ساخت خروجی CSV ممکن نیست.');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Name', 'Phone', 'Question', 'Answer', 'Date']);
             $safeCell = static function (mixed $value): string {
                 $text = (string)$value;
                 return preg_match('/\\A\\s*[=+@\\-]/u', $text) === 1 ? "'" . $text : $text;
             };
-            foreach ($rows as $row) fputcsv($out, array_map($safeCell, array_values($row)));
+            $lastCreatedAt = null;
+            $lastId = 0;
+            do {
+                if ($lastCreatedAt === null) {
+                    $stmt = $pdo->query('SELECT id, visitor_name, visitor_phone, question, answer, created_at FROM mod_chatbot_chats ORDER BY created_at ASC, id ASC LIMIT 500');
+                } else {
+                    $stmt = $pdo->prepare('SELECT id, visitor_name, visitor_phone, question, answer, created_at FROM mod_chatbot_chats WHERE created_at > :created OR (created_at = :created AND id > :id) ORDER BY created_at ASC, id ASC LIMIT 500');
+                    $stmt->execute(['created' => $lastCreatedAt, 'id' => $lastId]);
+                }
+                $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $row) {
+                    fputcsv($out, array_map($safeCell, [$row['visitor_name'], $row['visitor_phone'], $row['question'], $row['answer'], $row['created_at']]));
+                    $lastCreatedAt = (string)$row['created_at'];
+                    $lastId = (int)$row['id'];
+                }
+            } while (count($rows) === 500);
             fclose($out);
             exit;
         } else {
