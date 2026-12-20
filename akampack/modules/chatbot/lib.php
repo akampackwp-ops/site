@@ -16,7 +16,7 @@ function chatbot_storage_bootstrap(): void {
         clearstatcache(true,$dir);
         $before=@lstat($dir);
         if($before!==false&&(($before['mode']&0170000)!==0040000))throw new RuntimeException('مسیر ذخیره‌سازی چت‌بات باید پوشه واقعی و بدون symlink باشد.');
-        if($before===false&&!@mkdir($dir,0700)&&!is_dir($dir))throw new RuntimeException('ساخت فضای خصوصی چت‌بات ممکن نشد.');
+        if($before===false&&!@mkdir($dir,0700,true)&&!is_dir($dir))throw new RuntimeException('ساخت فضای خصوصی چت‌بات ممکن نشد.');
         clearstatcache(true,$dir);
         $after=@lstat($dir);
         if(!is_array($after)||(($after['mode']&0170000)!==0040000)||is_link($dir))throw new RuntimeException('هویت پوشه ذخیره‌سازی چت‌بات معتبر نیست.');
