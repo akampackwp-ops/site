@@ -217,6 +217,20 @@ function content_studio_topic_index_upsert(array $incoming):array {
     }finally{content_studio_topic_index_unlock($lock);}
 }
 
+function content_studio_topic_index_remove(string $articleFile):array {
+    if($articleFile===''||strlen($articleFile)>255||str_contains($articleFile,'/')||str_contains($articleFile,'\\\\')||str_contains($articleFile,"\0"))throw new InvalidArgumentException('شناسه مقاله برای حذف از فهرست موضوعات معتبر نیست.');
+    $lock=content_studio_topic_index_lock();
+    try{
+        $index=content_studio_topic_index_read_unlocked();$items=[];
+        foreach($index['items']as$item)if(($item['article_file']??null)!==$articleFile)$items[]=$item;
+        $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=$items;
+        $index=content_studio_topic_index_validate($index);
+        content_studio_json_write(content_studio_topic_index_path(),$index);
+        content_studio_topic_index_publish_unlocked($index);
+        return $index;
+    }finally{content_studio_topic_index_unlock($lock);}
+}
+
 function content_studio_config_path():string{return content_studio_storage_root().'/connection.json';}
 function content_studio_config():array {
     $path = content_studio_config_path();
