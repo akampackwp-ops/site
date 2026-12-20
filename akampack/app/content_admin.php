@@ -349,6 +349,30 @@ function cms_content_admin_decode_source(mixed $source): array
 
 
 /**
+ * Ensure a featured image references an existing image record, not a video or arbitrary identifier.
+ */
+function cms_content_admin_validate_featured_image(PDO $pdo, array $document): void
+{
+    $featured = $document['featured_image'] ?? null;
+    if ($featured === null) {
+        return;
+    }
+    if (!is_array($featured) || !is_string($featured['id'] ?? null)) {
+        throw new InvalidArgumentException('Featured image metadata is invalid.');
+    }
+
+    $statement = $pdo->prepare(
+        'SELECT mime_type FROM media_items WHERE public_id = :public_id LIMIT 1'
+    );
+    $statement->execute(['public_id' => $featured['id']]);
+    $mimeType = $statement->fetchColumn();
+    if (!is_string($mimeType) || !in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        throw new InvalidArgumentException('Featured image must reference an existing image media record.');
+    }
+}
+
+
+/**
  * Store a short-lived, allowlisted content-management notice in the authenticated
  * session. User input is never accepted as a notice code or display text.
  */
