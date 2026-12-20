@@ -674,5 +674,9 @@ $assert(($deliverySchema['properties']['articles']['items']['additionalPropertie
 $assert(($orderSchema['additionalProperties']??null)===false&&($orderSchema['properties']['translation_targets']['uniqueItems']??false)===true,'order schema rejects undeclared fields and duplicate translation locales');
 $assert(str_contains($importSource,'content_studio_topic_index_seed_cms_unlocked($pdo)')&&str_contains($importSource,'social_posts_truncated')&&str_contains($importSource,'content_inventory_truncated'),'delivery import refreshes CMS indexes before duplicate checks and fails closed on incomplete social history or URL inventory');
 $assert(in_array('initialized',$registrySchema['required']??[],true)&&in_array('social_posts_truncated',$registrySchema['required']??[],true)&&in_array('content_inventory_truncated',$registrySchema['required']??[],true),'shared registry schema requires explicit initialization and channel-specific completeness flags');
+$migrationStart=strpos($librarySource,'function content_studio_migrate_legacy_orders():array');
+$migrationEnd=strpos($librarySource,'function content_studio_order_accepts_delivery', $migrationStart);
+$migrationSource=$migrationStart!==false&&$migrationEnd!==false?substr($librarySource,$migrationStart,$migrationEnd-$migrationStart):'';
+$assert(str_contains($migrationSource,'social_posts_truncated')&&str_contains($migrationSource,'سفارش قدیمی چندمقاله‌ای')&&str_contains($migrationSource,"'brand_reference_file'=>'akampack/docs-brand/README.md'")&&str_contains($migrationSource,'content-studio-delivery-v1'),'legacy order migration applies current brand, delivery, registry completeness and one-article contract gates');
                                 echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
