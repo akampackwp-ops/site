@@ -190,7 +190,7 @@ const mediaPicker=(()=>{
     preview.src=item.url;
     if(preview.tagName==='IMG'){preview.alt=item.alt_text;preview.loading='lazy';}
     else{preview.muted=true;preview.preload='metadata';preview.playsInline=true;}
-    preview.addEventListener('error',()=>{preview.hidden=true;});
+    preview.addEventListener('error',()=>{preview.hidden=true;card.classList.add('is-unavailable');card.setAttribute('aria-disabled','true');card.tabIndex=-1;card.title='فایل در دسترس نیست؛ امکان انتخاب آن وجود ندارد.';});
     card.dataset.mediaId=item.id;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','انتخاب '+(item.mime_type.startsWith('video/')?'ویدئو':'تصویر'));
     const toggleItem=()=>{
      if(selectedItems.has(item.id))selectedItems.delete(item.id);else selectedItems.set(item.id,item);
@@ -198,6 +198,7 @@ const mediaPicker=(()=>{
      confirm.textContent='تأیید '+selectedItems.size+' تصویر';confirm.disabled=selectedItems.size===0;
     };
     const selectItem=event=>{
+     if(card.classList.contains('is-unavailable'))return;
      if(multiple){
       const current=result.items.indexOf(item);
       if(event?.shiftKey&&lastFocusedIndex>=0){
@@ -595,10 +596,11 @@ const render=()=>{
     const imageWrap=el('div','builder-image-wrap');
     if(section.video_url){
      const video=el('video','builder-video-preview');video.src=validImage(section.video_url)||'';video.poster=validImage(section.video_poster)||'';video.controls=true;video.preload='metadata';video.playsInline=true;
+     video.addEventListener('error',()=>{if(!imageWrap.querySelector('.builder-media-missing'))imageWrap.prepend(el('p','builder-media-missing','فایل ویدئو در دسترس نیست؛ آن را تعویض کن.'));});
      imageWrap.append(video);
     }else if(section.image_url){
      const choose=el('button','builder-image-choose');choose.type='button';choose.style.cursor='pointer';choose.title='انتخاب یا جایگزینی تصویر از کتابخانه رسانه';choose.setAttribute('aria-label','انتخاب تصویر از کتابخانه رسانه');choose.addEventListener('click',()=>chooseMediaForSection(index));
-     const image=el('img','builder-image');image.loading='lazy';image.decoding='async';image.src=validImage(section.image_url)||'';image.alt=section.image_alt||'';choose.append(image,el('span','','تغییر تصویر'));imageWrap.append(choose);
+     const image=el('img','builder-image');image.loading='lazy';image.decoding='async';image.src=validImage(section.image_url)||'';image.alt=section.image_alt||'';image.addEventListener('error',()=>{if(!choose.querySelector('.builder-media-missing'))choose.prepend(el('span','builder-media-missing','فایل تصویر در دسترس نیست؛ برای جایگزینی کلیک کن.'));});choose.append(image,el('span','','تغییر تصویر'));imageWrap.append(choose);
     }else if(section.type==='hero'||section.type==='image_text'){
      const choose=el('button','builder-image-placeholder','＋ انتخاب تصویر از کتابخانه رسانه');choose.type='button';choose.style.cursor='pointer';choose.title='انتخاب تصویر از کتابخانه رسانه';choose.setAttribute('aria-label','انتخاب تصویر از کتابخانه رسانه');choose.addEventListener('click',()=>chooseMediaForSection(index));imageWrap.append(choose);
     }
