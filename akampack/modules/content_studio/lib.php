@@ -521,7 +521,7 @@ function content_studio_order_reference_path(string $file):string {
     return $root.'/'.$file;
 }
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
-function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null):array {
+function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null,?int $slotNumber=null):array {
     if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=content_studio_translation_targets_validate($translationTargets);
     $id=$orderId??content_studio_order_id();
@@ -530,10 +530,14 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     content_studio_publish_shared_indexes($pdo);
     $socialPlatforms=content_studio_social_enabled_channels();
     if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
+    if($slotNumber!==null&&($slotNumber<1||$slotNumber>5))throw new InvalidArgumentException('شماره جایگاه سفارش معتبر نیست.');
+    $remoteFilename=$slotNumber!==null?'content-studio-'.$slotNumber.'.json':null;
     $order=[
         'schema_version'=>1,
         'module'=>'content_studio',
         'order_id'=>$id,
+        'display_id'=>$remoteFilename!==null?substr($remoteFilename,0,-5):null,
+        'remote_order_filename'=>$remoteFilename,
         'status'=>'open',
         'created_at'=>gmdate(DATE_ATOM),
         'quantity'=>$quantity,
@@ -556,7 +560,10 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json',
         'editorial_policy'=>['instruction'=>'writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند؛ تحقیق وب و سئوی پایه از جمله focus_keyword، related_keywords، seo_title، meta_description و slug باید در مرحله مقاله‌نویسی تا حد امکان تکمیل شود. seo_audit وضعیت واقعی تحقیق، تمایز، کلیدواژه، متادیتا و موارد ناقص/نیازمند بازبینی را ثبت کند؛ ماژول سئو بعداً موارد ناقص را نهایی می‌کند؛ امتیاز SEO یا رتبه تضمینی نساز.'],
         'notes'=>trim($notes),
-        'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
+        'delivery_file'=>$remoteFilename!==null?cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$remoteFilename:cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
+        'expected_delivery_path'=>$remoteFilename!==null?cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$remoteFilename:cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
+        'status_path'=>$remoteFilename!==null?cms_order_chatgpt_remote_directory('content_studio','status').'/'.$remoteFilename:cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',
+        'order_path'=>$remoteFilename!==null?cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$remoteFilename:cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json',
         'contract'=>'content-studio-delivery-v1'
     ];
     $instructions='ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file را بخوان و اجرا کن. پیش از نگارش، نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ اگر جست‌وجوی وب در دسترس است، عبارت‌ها را جست‌وجو کن، صفحات واقعی منابع و نتایج مرتبط را بازبینی کن، خلأ محتوایی و زاویه رقبا را بشناس و مقاله‌ای اصیل و متمایز بنویس؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، صریحاً در seo_audit ثبت کن و تحقیق انجام‌نشده را ادعا نکن. از ابتدا مقاله را سئو‌محور بنویس و focus_keyword، related_keywords، seo_title، meta_description و slug را تا حد امکان تکمیل کن؛ کلیدواژه طبیعی باشد و تکرار مصنوعی ممنوع است. ماژول سئو بعداً موارد ناقص را ممیزی و نهایی می‌کند، اما سئوی پایه را عمداً ناقص نگذار. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ منابع واقعی استفاده‌شده را در external_links ثبت کن؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. وضعیت تحقیق، سئو، محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
@@ -694,7 +701,7 @@ function content_studio_batch_generate_locked(array $state):array {
         if(is_string($id))$localById[$id]=$local;
     }
     foreach($state['order_ids'] as $id){
-        if(!isset($localById[$id]))content_studio_create_order(1,'both','',[],$id);
+        if(!isset($localById[$id]))content_studio_create_order(1,'both','',[],$id,$slot);
     }
     $state['status']='publishing';
     content_studio_batch_state_write($state);
