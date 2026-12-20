@@ -316,6 +316,11 @@ $assert(is_string($workerSource)&&str_contains($workerSource,"if(!is_int(\$retry
     $feedbackPublishEnd=$feedbackPublishOffset!==false?strpos($libSource,"\\nfunction ",$feedbackPublishOffset+10):false;
     $feedbackPublishSource=$feedbackPublishOffset!==false&&$feedbackPublishEnd!==false?substr($libSource,$feedbackPublishOffset,$feedbackPublishEnd-$feedbackPublishOffset):'';
     $assert(str_contains($feedbackValidateSource,"\$item['order_id']!==\$fileMatch[1]")&&str_contains($feedbackPublishSource,'feedback-index-sync.json')&&str_contains($feedbackPublishSource,"'status'=>'pending'")&&str_contains($feedbackPublishSource,'content_studio_feedback_index_sync_state_clear()'),'feedback entries must match the order ID embedded in their article filename, and remote publishing persists a pending marker until GitHub confirms the current index');
+    $feedbackRecoverOffset=is_string($libSource)?strpos($libSource,'function content_studio_feedback_index_recover_pending():bool'):false;
+    $feedbackRecoverEnd=$feedbackRecoverOffset!==false?strpos($libSource,"\\nfunction ",$feedbackRecoverOffset+10):false;
+    $feedbackRecoverSource=$feedbackRecoverOffset!==false&&$feedbackRecoverEnd!==false?substr($libSource,$feedbackRecoverOffset,$feedbackRecoverEnd-$feedbackRecoverOffset):'';
+    $workerFeedbackRecoveryOffset=is_string($workerSource)?strpos($workerSource,'content_studio_feedback_index_recover_pending()'):false;
+    $assert($feedbackRecoverOffset!==false&&str_contains($feedbackRecoverSource,'feedback-index-sync.json')&&str_contains($feedbackRecoverSource,'hash_equals($marker[\'items_hash\'],$localHash)')&&str_contains($feedbackRecoverSource,'content_studio_feedback_index_publish($index)')&&$workerFeedbackRecoveryOffset!==false&&str_contains($workerSource,'Pending feedback index recovery deferred'),'worker retries pending feedback index publication from the latest validated local snapshot and retains the marker when remote recovery fails');
     $deleteOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_delete('):false;
     $deleteEnd=$deleteOffset!==false?strpos($libSource,"\nfunction ",$deleteOffset+10):false;
     $deleteSource=$deleteOffset!==false&&$deleteEnd!==false?substr($libSource,$deleteOffset,$deleteEnd-$deleteOffset):'';
