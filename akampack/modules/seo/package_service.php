@@ -61,6 +61,7 @@ function cms_seo_store_inventory_snapshot(array $inventory): array
 
 function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetIds = null): array
 {
+    $buildStartedAt = hrtime(true);
     $rows = $pdo->query(
         "SELECT id, public_id, content_type, slug, title, excerpt, status,
                 source_hash, seo_title, seo_description, seo_keyword
@@ -251,6 +252,16 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'Import updates SEO metadata only; page and article content is never overwritten.',
         ];
     }
+    $encodedPackage = json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $topicCandidateCount = 0;
+    foreach ($siteInventory as $inventoryItem) $topicCandidateCount += count($inventoryItem['topic_candidates'] ?? []);
+    $package['build_metrics'] = [
+        'inventory_items' => count($siteInventory),
+        'target_items' => count($items),
+        'topic_candidate_count' => $topicCandidateCount,
+        'package_bytes_before_metrics' => strlen($encodedPackage),
+        'build_duration_ms' => round((hrtime(true) - $buildStartedAt) / 1000000, 2),
+    ];
     return $package;
 }
 
