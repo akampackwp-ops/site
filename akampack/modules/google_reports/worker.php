@@ -14,7 +14,7 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     fwrite(STDERR, "Kaveh CMS is not installed.\n");
     exit(1);
 }
-function google_reports_worker_finalize_schedule(array $schedule,string $requestId,string $completedAt):array {
+function google_reports_worker_finalize_schedule(string $requestId,string $completedAt):array {
     $zone=new DateTimeZone('Asia/Tehran');
     $completed=(new DateTimeImmutable($completedAt))->setTimezone($zone);
     return google_reports_schedule_update(static function(array $latest)use($requestId,$completed):array{
@@ -52,13 +52,13 @@ function google_reports_worker_process(): string {
                 if($created===false||$created<=$lastRun)continue;
                 $pendingStatus=(string)($pending['status']??'');
                 if($pendingStatus==='sent') {
-                    google_reports_worker_finalize_schedule($schedule,(string)$pending['request_id'],(string)($pending['sent_at']??$pending['created_at']));
+                    google_reports_worker_finalize_schedule((string)$pending['request_id'],(string)($pending['sent_at']??$pending['created_at']));
                     return 'recovered '.$pending['request_id'];
                 }
                 if($pendingStatus==='sending') {
                     if($created>time()-900)return 'waiting for in-progress package';
                     $retry=google_reports_retry_analysis_package((string)$pending['request_id']);
-                    google_reports_worker_finalize_schedule($schedule,$retry['request_id'],gmdate(DATE_ATOM));
+                    google_reports_worker_finalize_schedule($retry['request_id'],gmdate(DATE_ATOM));
                     return 'resumed '.$retry['request_id'];
                 }
                 if($pendingStatus==='send_failed') {
@@ -73,7 +73,7 @@ function google_reports_worker_process(): string {
         if(!google_reports_next_due($schedule))return 'not due';
         $snapshot=google_reports_collect_snapshot('scheduled');
         $package=google_reports_create_analysis_package($snapshot,'scheduled');
-        google_reports_worker_finalize_schedule($schedule,$package['request_id'],gmdate(DATE_ATOM));
+        google_reports_worker_finalize_schedule($package['request_id'],gmdate(DATE_ATOM));
         return 'created '.$package['request_id'];
     } catch(Throwable $error) {
         error_log('Google Reports worker failed: '.get_class($error).' / '.$error->getMessage());
