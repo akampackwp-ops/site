@@ -29,7 +29,13 @@ function google_reports_storage_bootstrap(): void {
         if (!is_dir($dir) && !@mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
         $real=realpath($dir);
         if ($real===false||is_link($dir)||!is_dir($real)||!is_readable($real)||!is_writable($real)) throw new RuntimeException('فضای خصوصی ماژول قابل دسترسی نیست.');
-        if (PHP_OS_FAMILY!=='Windows'&&!@chmod($dir,0700)) throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
+        if (PHP_OS_FAMILY!=='Windows') {
+            if(!@chmod($dir,0700))throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
+            clearstatcache(true,$dir);
+            $directoryStat=@lstat($dir);
+            $permissions=@fileperms($dir);
+            if(!is_array($directoryStat)||(($directoryStat['mode']&0170000)!==0040000)||is_link($dir)||!is_int($permissions)||(($permissions&0777)!==0700))throw new RuntimeException('مجوز نهایی پوشه خصوصی معتبر نیست.');
+        }
     }
 }
 
