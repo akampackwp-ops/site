@@ -647,7 +647,10 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
                 || !($candidate['last_failure_at'] === null || cms_github_api_backoff_timestamp_valid($candidate['last_failure_at']))
                 || !is_string($candidate['last_failure_reason']) || strlen($candidate['last_failure_reason']) > 80
                 || preg_match('/\\A[a-z0-9_-]*\\z/iD', $candidate['last_failure_reason']) !== 1
-                || !cms_github_api_backoff_retry_after_valid($candidate['retry_after'])) {
+                || !cms_github_api_backoff_retry_after_valid($candidate['retry_after'])
+                || ($candidate['failure_count'] === 0
+                    ? ($candidate['last_failure_at'] !== null || $candidate['last_failure_reason'] !== '' || $candidate['retry_after'] !== 0)
+                    : ($candidate['last_failure_at'] === null || $candidate['last_failure_reason'] === '' || $candidate['retry_after'] === 0))) {
                 throw new RuntimeException('مقادیر وضعیت محدودیت GitHub معتبر نیستند.');
             }
             $state = $candidate;
@@ -660,7 +663,10 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
             || !(($next['last_failure_at'] ?? null) === null || cms_github_api_backoff_timestamp_valid($next['last_failure_at']))
             || !is_string($next['last_failure_reason']) || strlen($next['last_failure_reason']) > 80
             || preg_match('/\\A[a-z0-9_-]*\\z/iD', $next['last_failure_reason']) !== 1
-            || !cms_github_api_backoff_retry_after_valid($next['retry_after'])) {
+            || !cms_github_api_backoff_retry_after_valid($next['retry_after'])
+            || ($next['failure_count'] === 0
+                ? (($next['last_failure_at'] ?? null) !== null || $next['last_failure_reason'] !== '' || $next['retry_after'] !== 0)
+                : (($next['last_failure_at'] ?? null) === null || $next['last_failure_reason'] === '' || $next['retry_after'] === 0))) {
             throw new RuntimeException('خروجی به‌روزرسانی وضعیت محدودیت GitHub معتبر نیست.');
         }
         if (!$write) {
