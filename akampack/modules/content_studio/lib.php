@@ -995,6 +995,7 @@ function content_studio_queue_cancel(string $queueFile):array {
             $previousSchedule=$article['state'][$type.'_schedule_at']??null;
         }
         $originalItem=$item;
+        $originalArticle=$article;
         $item['status']='cancelled';
         $item['cancelled_at']=gmdate(DATE_ATOM);
         $item['updated_at']=$item['cancelled_at'];
@@ -1004,7 +1005,10 @@ function content_studio_queue_cancel(string $queueFile):array {
             try{
                 content_studio_json_write($articlePath,$article);
             }catch(Throwable $e){
-                try{content_studio_json_write($path,$originalItem);}catch(Throwable $rollbackError){throw new RuntimeException('صف لغوشده است اما بازگردانی فایل صف ناموفق بود؛ انتشار متوقف می‌ماند و بررسی دستی لازم است.',0,$rollbackError);}
+                $rollbackErrors=[];
+                try{content_studio_json_write($articlePath,$originalArticle);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
+                try{content_studio_json_write($path,$originalItem);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
+                if($rollbackErrors!==[])throw new RuntimeException('لغو صف با خطا روبه‌رو شد و بازگردانی کامل مقاله و صف تأیید نشد؛ انتشار متوقف می‌ماند و بررسی دستی لازم است.',0,$rollbackErrors[0]);
                 throw $e;
             }
         }
