@@ -31,6 +31,10 @@ try {
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
     $assert(str_contains($publishSource,'$publishLock = null;')&&str_contains($publishSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($publishSource,'finally {')&&str_contains($publishSource,'LOCK_UN'),'outbox publishing holds the same per-order lock through GitHub and local reconciliation');
+    $updateStart=strpos($orderSource,'function cms_order_chatgpt_update_local_order(');
+    $updateEnd=strpos($orderSource,'function cms_order_chatgpt_update_local_order_unlocked(',max(0,(int)$updateStart));
+    $updateSource=is_int($updateStart)&&is_int($updateEnd)?substr($orderSource,$updateStart,$updateEnd-$updateStart):'';
+    $assert(str_contains($updateSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($updateSource,'LOCK_EX | LOCK_NB')&&str_contains($updateSource,'cms_order_chatgpt_update_local_order_unlocked('),'local order status mutations use the same per-order lock as submission and publishing');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
