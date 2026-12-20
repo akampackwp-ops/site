@@ -428,7 +428,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                 $validMp4 = $extension === 'mp4' && is_string($signature)
                     && strlen($signature) >= 8 && substr($signature, 4, 4) === 'ftyp';
                 $validWebm = $extension === 'webm' && is_string($signature)
-                    && str_starts_with($signature, "\\x1A\\x45\\xDF\\xA3");
+                    && str_starts_with($signature, "\x1A\x45\xDF\xA3");
                 if (!$validMp4 && !$validWebm) {
                     throw new InvalidArgumentException('امضای محتوای ویدئو معتبر نیست.');
                 }
