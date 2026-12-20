@@ -43,6 +43,8 @@ $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminS
 
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
+$assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');
+$assert(str_contains($packageSource, "'audit_context' =>") && str_contains($orderSource, "'audit_context' =>"), 'single and batch SEO packages include structured heading, image and link context');
 $assert(str_contains($automationSource, 'seo_delivery_applied'), 'SEO delivery events do not recursively generate SEO orders');
 
 $assert(str_contains($reviewSource, 'cms_content_json_save($type, $contentId, $updatedContent, $expectedHash)'), 'approved changes save a new immutable content revision');
