@@ -311,6 +311,16 @@ function cms_seo_review_queue_content_operations(string $orderId, array $item): 
     if (!cms_content_json_id_is_valid($contentId) || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
         throw new InvalidArgumentException('شناسه یا نسخه محتوای اصلاحات معتبر نیست.');
     }
+    $autoOperations = [];
+    $manualOperations = [];
+    foreach ($validated as $operation) {
+        if (in_array($operation['operation'], ['replace_internal_link', 'set_alt'], true)
+            && $operation['confidence'] >= 0.98) {
+            $autoOperations[] = $operation;
+        } else {
+            $manualOperations[] = $operation;
+        }
+    }
     $id = 'seo-change-' . substr(hash('sha256', $orderId . ':' . $contentId . ':' . $sourceHash), 0, 32);
     $path = $directory . '/' . $id . '.json';
     if (!is_file($path) && !is_link($path)) {
@@ -322,8 +332,9 @@ function cms_seo_review_queue_content_operations(string $orderId, array $item): 
             'content_type' => (string) ($item['content_type'] ?? ''),
             'content_title' => (string) ($item['title'] ?? ''),
             'source_sha256' => $sourceHash,
-            'operations' => $validated,
-            'status' => 'pending_approval',
+            'operations' => $autoOperations !== [] ? $autoOperations : $manualOperations,
+            'manual_operations' => $autoOperations !== [] ? $manualOperations : [],
+            'status' => $autoOperations !== [] ? 'pending_auto_apply' : 'pending_approval',
             'created_at' => gmdate(DATE_ATOM),
         ]);
     }
@@ -359,7 +370,7 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
     $path = $storage['root'] . '/pending-approvals/' . $changeId . '.json';
     if (is_link($path) || !is_file($path)) throw new RuntimeException('درخواست اصلاح سئو پیدا نشد.');
     $pending = cms_order_chatgpt_json_read($path);
-    if (($pending['status'] ?? '') !== 'pending_approval' || !is_array($pending['operations'] ?? null)) {
+    if (!in_array(($pending['status'] ?? ''), ['pending_approval', 'pending_auto_apply'], true) || !is_array($pending['operations'] ?? null)) {
         throw new RuntimeException('این اصلاح قبلاً بررسی شده یا ساختار معتبری ندارد.');
     }
     $contentId = (string) ($pending['content_id'] ?? '');
@@ -369,6 +380,7 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1) {
         throw new RuntimeException('شناسه یا نسخه محتوای اصلاحات معتبر نیست.');
     }
+    $autoMode = ($pending['status'] ?? '') === 'pending_auto_apply';
     $saved = null;
     $originalContent = null;
     $committed = false;
@@ -403,7 +415,9 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
                 'propose_text_revision' => in_array($field, ['text', 'body', 'paragraph', 'description', 'heading'], true),
                 default => false,
             };
-            if (!$allowedField || (float) ($operation['confidence'] ?? 0) < 0.9) {
+            $minimumConfidence = $autoMode ? 0.98 : 0.9;
+            if (!$allowedField || (float) ($operation['confidence'] ?? 0) < $minimumConfidence
+                || ($autoMode && !in_array($kind, ['replace_internal_link', 'set_alt'], true))) {
                 throw new InvalidArgumentException('نوع یا اطمینان یکی از اصلاحات برای اعمال تأییدشده نیست.');
             }
             if ($kind === 'replace_internal_link' && !isset($validInternalUrls[(string) $operation['new_value']])) {
@@ -465,17 +479,27 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         }
         throw $exception;
     }
-    $pending['status'] = 'applied';
-    $pending['applied_at'] = gmdate(DATE_ATOM);
-    $pending['applied_by'] = $actorId;
-    $pending['applied_source_sha256'] = (string) ($saved['hash'] ?? '');
-    $pending['applied_count'] = $applied;
+    if ($autoMode && is_array($pending['manual_operations'] ?? null) && $pending['manual_operations'] !== []) {
+        $pending['status'] = 'pending_approval';
+        $pending['operations'] = $pending['manual_operations'];
+        unset($pending['manual_operations']);
+        $pending['source_sha256'] = (string) ($saved['hash'] ?? '');
+        $pending['auto_applied_at'] = gmdate(DATE_ATOM);
+        $pending['auto_applied_count'] = $applied;
+    } else {
+        $pending['status'] = 'applied';
+        $pending['applied_at'] = gmdate(DATE_ATOM);
+        $pending['applied_by'] = $actorId;
+        $pending['applied_source_sha256'] = (string) ($saved['hash'] ?? '');
+        $pending['applied_count'] = $applied;
+        unset($pending['manual_operations']);
+    }
     try {
         cms_order_chatgpt_json_write($path, $pending);
     } catch (Throwable $logError) {
         error_log('SEO applied-change receipt could not be updated: ' . get_class($logError));
     }
-    return ['status' => 'applied', 'count' => $applied, 'source_hash' => (string) ($saved['hash'] ?? '')];
+    return ['status' => $pending['status'], 'count' => $applied, 'source_hash' => (string) ($saved['hash'] ?? '')];
 }
 
 /** Reject a pending content proposal without touching the source document. */
