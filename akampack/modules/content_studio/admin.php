@@ -45,7 +45,13 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     if(!is_array($upload)||($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new InvalidArgumentException('تصویر به‌درستی دریافت نشد.');
     $media=cms_media_repository_create(cms_auth_db(),(int)$actor['id'],$upload,$alt);
     $article['state'][$slot]=['public_id'=>$media['public_id'],'url'=>CMS_BASE_PATH.'/media.php?id='.rawurlencode($media['public_id']),'alt_text'=>$alt,'mime_type'=>$media['mime_type'],'saved_at'=>gmdate(DATE_ATOM)];
-    content_studio_json_write($path,$article);$notice=$slot==='website_image'?'تصویر وب‌سایت ذخیره شد.':'تصویر شبکه اجتماعی ذخیره شد.';
+    try{content_studio_json_write($path,$article);}catch(Throwable $writeError){
+     $keepMedia=false;
+     try{$latest=content_studio_json_read($path);$latestMedia=$latest['state'][$slot]['public_id']??null;$keepMedia=is_string($latestMedia)&&hash_equals((string)$media['public_id'],$latestMedia);}catch(Throwable $verifyError){error_log('Content Studio media compensation deferred because article reference could not be verified: '.$verifyError->getMessage());$keepMedia=true;}
+     if(!$keepMedia){try{if(!cms_media_repository_delete(cms_auth_db(),(int)$actor['id'],(string)$media['public_id']))error_log('Content Studio orphan media cleanup did not find the uploaded media record: '.$media['public_id']);}catch(Throwable $cleanupError){error_log('Content Studio orphan media cleanup failed: '.$cleanupError->getMessage());}}
+     throw $writeError;
+    }
+    $notice=$slot==='website_image'?'تصویر وب‌سایت ذخیره شد.':'تصویر شبکه اجتماعی ذخیره شد.';
    }finally{content_studio_queue_control_unlock($queueLock);}
   }elseif($action==='create_draft'){
    $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');
