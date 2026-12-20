@@ -103,7 +103,7 @@ function content_studio_social_validate_idempotency_key(string $key):void {
 
 function content_studio_social_decode(array $response):array {
     $data=json_decode((string)$response['raw'],true);
-    if($response['error']!==''||$response['status']<200||$response['status']>=300||!is_array($data)){
+    if($response['error']!==''||$response['status']<200||$response['status']>=300||!is_array($data)||$data===[]){
         $message=$response['error']!==''?$response['error']:'پاسخ سرویس انتشار معتبر نیست (HTTP '.$response['status'].').';
         // A timeout/no HTTP response, server-side error, or malformed success
         // response can happen after the provider accepted a post. Never offer
