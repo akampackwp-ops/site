@@ -222,7 +222,7 @@ try {
 
 <section class="seo-panel">
 <h2>بازنگری سئوی سایت</h2>
-<p class="seo-hint">با هر ۱۰ انتشار جدید و موفق، بازنگری خودکار ۱۰ محتوای منتشرشده اخیر در صف قرار می‌گیرد. فهرست کامل مقالات و برگه‌های منتشرشده نیز برای یافتن مقصدهای لینک داخلی در اختیار تحلیل قرار می‌گیرد.</p>
+<p class="seo-hint">با هر ۱۰ انتشار جدید و موفق، بازنگری خودکار <?= (int) ($reviewDashboard['settings']['batch_size'] ?? 10) ?> محتوای منتشرشده اخیر در صف قرار می‌گیرد. فهرست کامل مقالات و برگه‌های منتشرشده نیز برای یافتن مقصدهای لینک داخلی در اختیار تحلیل قرار می‌گیرد.</p>
 <div class="seo-audit-stats">
 <div><strong><?= number_format((int) $reviewDashboard['published_count']) ?></strong><span>انتشارهای یکتای شمارش‌شده</span></div>
 <div><strong><?= number_format((int) $reviewDashboard['until_next_batch']) ?></strong><span>انتشار تا بازنگری بعدی</span></div>
