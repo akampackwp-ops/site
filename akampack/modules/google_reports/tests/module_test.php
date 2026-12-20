@@ -62,6 +62,11 @@ try {
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
     $assert(str_contains($publishSource,'$currentAttempts = $current[\'send_attempts\'] ?? 0;')&&str_contains($publishSource,'$currentAttemptAt = strtotime')&&str_contains($publishSource,'$currentDelay = min(1800'),'publisher rechecks retry backoff using fresh order state while holding the per-order lock');
+    $inventoryStart=strpos($orderSource,'function cms_order_chatgpt_local_orders(');
+    $inventoryEnd=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$inventoryStart));
+    $inventorySource=is_int($inventoryStart)&&is_int($inventoryEnd)?substr($orderSource,$inventoryStart,$inventoryEnd-$inventoryStart):'';
+    $assert(str_contains($inventorySource,'$moduleEntries = @scandir($base)')&&str_contains($inventorySource,'if (!is_array($moduleEntries))')&&str_contains($inventorySource,'$entryStat = @lstat($entryPath)'),'central order inventory uses checked directory enumeration and rejects unsafe module directories');
+    $assert(str_contains($inventorySource,'$paths = glob($directory . \'/*.json\')')&&str_contains($inventorySource,'if (!is_array($paths))')&&str_contains($inventorySource,'فهرست سفارش‌های ماژول قابل خواندن نیست'),'central order inventory fails closed when an order directory cannot be enumerated');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
