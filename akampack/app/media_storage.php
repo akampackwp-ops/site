@@ -247,8 +247,8 @@ function cms_media_store_upload(array $upload): array
         if (!move_uploaded_file($temporaryPath, $staging)) {
             throw new RuntimeException('انتقال فایل به فضای موقت رسانه انجام نشد.');
         }
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0644)) {
-            throw new RuntimeException('تنظیم مجوز عمومی فایل رسانه ممکن نیست.');
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0600)) {
+            throw new RuntimeException('تنظیم مجوز فایل موقت رسانه ممکن نیست.');
         }
         clearstatcache(true, $staging);
         $info = @lstat($staging);
