@@ -122,6 +122,8 @@ assert.ok(source.includes('catch(error){sourceInvalid=true;throw error;}') && !s
 const mediaPicker = readFileSync('akampack/admin/media-picker.php', 'utf8');
 assert.ok(mediaPicker.includes("['page', 'mime_type', 'search']") && mediaPicker.includes("$filters = ['search' => $searchInput, 'mime_type' =>"), 'media picker endpoint must validate and apply server-side filename/alt search alongside MIME filters');
 assert.ok(source.includes("params.set('search',activeSearch)") && source.includes("utf8Bytes(activeSearch)>200") && source.includes("searchTimer=setTimeout(()=>{searchTimer=0;load(1);},250)"), 'media picker search must debounce requests, enforce UTF-8 byte limits and restart from page one');
+assert.ok(source.includes("card.classList.add('is-unavailable')") && source.includes("if(card.classList.contains('is-unavailable'))return"), 'media picker must prevent selecting records whose underlying file cannot be loaded');
+assert.ok(source.includes("builder-media-missing") && source.includes("فایل ویدئو در دسترس نیست") && source.includes("فایل تصویر در دسترس نیست"), 'structured media previews must explain missing image/video files and leave replacement controls available');
 assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url:item.media_url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
 assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
 
