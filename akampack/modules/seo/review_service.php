@@ -377,7 +377,7 @@ function cms_seo_review_reports_page(int $limit = 500, int $offset = 0): array
 {
     $storage = cms_seo_review_storage();
     $directory = $storage['root'] . '/reports';
-    if (is_link($directory) || !is_dir($directory)) return ['reports' => [], 'total' => 0, 'offset' => max(0, $offset), 'limit' => max(1, min(1000, $limit))];
+    if (is_link($directory) || !is_dir($directory)) return ['reports' => [], 'total' => 0, 'offset' => max(0, $offset), 'limit' => max(1, min(1000, $limit)), 'next_offset' => max(0, $offset), 'has_more' => false];
     $files = glob($directory . '/seo-report-*.json') ?: [];
     foreach (glob($directory . '/archive/*/*/seo-report-*.json') ?: [] as $archivedPath) $files[] = $archivedPath;
     usort($files, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
@@ -400,7 +400,7 @@ function cms_seo_review_reports_page(int $limit = 500, int $offset = 0): array
             $reports[] = $report;
         } catch (Throwable) {}
     }
-    return ['reports' => $reports, 'total' => $total, 'offset' => $safeOffset, 'limit' => $safeLimit];
+    return ['reports' => $reports, 'total' => $total, 'offset' => $safeOffset, 'limit' => $safeLimit, 'next_offset' => $safeOffset + count($reports), 'has_more' => $safeOffset + count($reports) < $total];
 }
 
 /** Return the newest bounded set of structured SEO audit reports. */
