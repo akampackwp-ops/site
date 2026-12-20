@@ -94,6 +94,10 @@
     tools.forEach((other) => { if (other !== tool) other.open = false; });
     place(tool);
   }));
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('body.page-editor .page-workbar-main > details.page-tool')) return;
+    tools.forEach((tool) => { tool.open = false; });
+  });
   const reposition = () => tools.forEach(place);
   window.addEventListener('resize', reposition, {passive:true});
   window.addEventListener('scroll', reposition, {passive:true, capture:true});
