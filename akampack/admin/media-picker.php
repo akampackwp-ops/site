@@ -51,7 +51,7 @@ try {
                     : ''),
             'width' => $item['width'] === null ? null : (int) $item['width'],
             'height' => $item['height'] === null ? null : (int) $item['height'],
-            'url' => CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id']),
+            'url' => cms_media_public_url($item),
         ], $items),
         'page' => $page,
         'total_pages' => $totalPages,
