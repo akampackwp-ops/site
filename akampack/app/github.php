@@ -573,6 +573,12 @@ function cms_github_http_request(string $method, string $url, string $token, arr
         },
         CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$responseHeaders): int {
             $length = strlen($line);
+            if (str_starts_with($line, 'HTTP/')) {
+                // A new HTTP response block (e.g. proxy/informational response) starts here.
+                // Discard retry headers from any preceding block; only the final response counts.
+                $responseHeaders = [];
+                return $length;
+            }
             $separator = strpos($line, ':');
             if ($separator !== false) {
                 $name = strtolower(trim(substr($line, 0, $separator)));
