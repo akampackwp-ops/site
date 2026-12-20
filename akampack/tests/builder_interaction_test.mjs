@@ -17,8 +17,6 @@ const required = [
   "root.dataset.sectionLibraryUrl",
   "root.dataset.themeBase",
   "frame.setAttribute('sandbox','allow-same-origin')",
-assert.ok(source.includes("const previewPolicy=\"<meta http-equiv=\\\"Content-Security-Policy\\\" content=\\\"default-src 'none';") && source.includes("script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; form-action 'none';"), 'HTML preview must deny scripts, nested frames, network connections, forms and plugin content with a restrictive CSP');
-assert.ok(source.includes("parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove())") && source.includes("['srcdoc','action','formaction','target','ping','autofocus'].includes(name)"), 'preview markup must strip active document elements and navigation/form attributes before placing HTML in the sandbox');
   "builder-html-preview",
   "contentEditable='true'",
   "mediaPicker(item=>",
@@ -41,6 +39,9 @@ assert.ok(source.includes("parsed.querySelectorAll('script,noscript,iframe,frame
 for (const marker of required) {
   assert.ok(source.includes(marker), 'Missing builder interaction: ' + marker);
 }
+
+assert.ok(source.includes("const previewPolicy=\"<meta http-equiv=\\\"Content-Security-Policy\\\" content=\\\"default-src 'none';") && source.includes("script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; form-action 'none';"), 'HTML preview must deny scripts, nested frames, network connections, forms and plugin content with a restrictive CSP');
+assert.ok(source.includes("parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove())") && source.includes("['srcdoc','action','formaction','target','ping','autofocus'].includes(name)"), 'preview markup must strip active document elements and navigation/form attributes before placing HTML in the sandbox');
 
 assert.ok(styles.includes('.builder-context-menu{position:fixed;z-index:10000;display:grid;min-width:170px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;'), 'Context menu must remain usable within narrow and short viewports');
 assert.ok(createForm.includes('data-media-picker-url=') && createForm.includes("'/admin/media-picker.php'"), 'new content builder must configure the media picker endpoint');
