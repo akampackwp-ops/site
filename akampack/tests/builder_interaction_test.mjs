@@ -98,8 +98,12 @@ assert.ok(styles.includes('.builder-mode-switch button[aria-pressed="true"]') &&
 assert.ok(createForm.includes('builder.css?v=builder-polish-1') && editForm.includes('builder.css?v=builder-polish-1'), 'both forms must bust the builder stylesheet cache after the UI refresh');
 
 assert.ok(editForm.includes('body class="<?= $item[\'content_type\'] === \'page\' ? \'page-editor\'') && contentStyles.includes('.page-editor main{width:100%;max-width:none;margin:0;padding:0}'), 'page editing must use a full-width, borderless surface rather than the standard admin content frame');
-assert.ok(editForm.includes('data-featured-image') && editForm.includes('data-featured-image-choose') && editForm.includes('data-featured-image-remove'), 'page editor must expose featured image selection and removal controls');
-assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
+assert.ok(createForm.includes('data-featured-image') && createForm.includes('data-featured-image-choose') && createForm.includes('data-featured-image-remove'), 'new content form must expose featured image selection and removal controls');
+assert.ok(editForm.includes('data-featured-image') && editForm.includes('data-featured-image-choose') && editForm.includes('data-featured-image-remove'), 'existing content form must expose featured image selection and removal controls');
+assert.ok(source.includes("options.mimeType") && source.includes("params.set('mime_type',activeMimeType)") && source.includes("item.media_url"), 'media picker must enforce image/video filters and retain a canonical internal URL for featured images');
+const mediaPicker = readFileSync('akampack/admin/media-picker.php', 'utf8');
+assert.ok(mediaPicker.includes("['', 'image', 'video']") && mediaPicker.includes("'media_url' =>") && mediaPicker.includes("$filters = ['mime_type' => $mimeTypeInput !== '' ? $mimeTypeInput : 'supported']"), 'media picker endpoint must filter image/video records and provide canonical internal media URLs');
+assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url:item.media_url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
 assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
 
 assert.ok(editForm.includes('builder.js?v=page-editor-featured-1') && editForm.includes('content.css?v=page-editor-featured-1'), 'page editor must refresh its JavaScript and layout stylesheet after the full-width redesign');
