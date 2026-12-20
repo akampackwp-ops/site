@@ -653,8 +653,15 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
             $state = $candidate;
         }
         $next = $mutator($state);
-        if (!is_array($next)) {
-            throw new RuntimeException('به‌روزرسانی وضعیت محدودیت GitHub معتبر نیست.');
+        if (!is_array($next) || array_is_list($next)
+            || array_diff(array_keys($next), ['failure_count', 'last_failure_at', 'last_failure_reason', 'retry_after']) !== []
+            || !isset($next['failure_count'], $next['last_failure_reason'], $next['retry_after'])
+            || !is_int($next['failure_count']) || $next['failure_count'] < 0 || $next['failure_count'] > 8
+            || !(($next['last_failure_at'] ?? null) === null || cms_github_api_backoff_timestamp_valid($next['last_failure_at']))
+            || !is_string($next['last_failure_reason']) || strlen($next['last_failure_reason']) > 80
+            || preg_match('/\\A[a-z0-9_-]*\\z/iD', $next['last_failure_reason']) !== 1
+            || !cms_github_api_backoff_retry_after_valid($next['retry_after'])) {
+            throw new RuntimeException('خروجی به‌روزرسانی وضعیت محدودیت GitHub معتبر نیست.');
         }
         if (!$write) {
             return $next;
