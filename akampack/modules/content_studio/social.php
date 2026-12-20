@@ -108,22 +108,11 @@ function content_studio_social_connections_summary(): array {
     return $summary;
 }
 function content_studio_social_chirpie_request(string $path,string $apiKey): array {
-    if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL در PHP فعال نیست.');
-    if(!str_starts_with($path,'/')||str_contains($path,'..'))throw new InvalidArgumentException('مسیر سرویس اینستاگرام معتبر نیست.');
-    $host='chirpie.ai';$records=@dns_get_record($host,DNS_A|DNS_AAAA);$resolve=[];
-    foreach(is_array($records)?$records:[] as$record){
-        $ip=(string)($record['ip']??$record['ipv6']??'');if($ip==='')continue;
-        $flags=(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
-        if(!filter_var($ip,FILTER_VALIDATE_IP,$flags))throw new RuntimeException('نشانی سرویس اینستاگرام امن نیست.');
-        $resolve[]=$host.':443:'.(str_contains($ip,':')?'['.$ip.']':$ip);
-    }
-    if($resolve===[])throw new RuntimeException('نشانی عمومی سرویس اینستاگرام قابل تأیید نیست.');
-    $raw='';$ch=curl_init('https://'.$host.'/api/v1'.$path);
-    curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>'GET',CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$apiKey,'Accept: application/json'],CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>20,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_WRITEFUNCTION=>static function($curl,$chunk)use(&$raw){if(strlen($raw)+strlen($chunk)>2097152)return 0;$raw.=$chunk;return strlen($chunk);}]);
-    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$error=curl_error($ch);curl_close($ch);
-    if($ok!==true||$status<200||$status>=300)throw new RuntimeException('دریافت حساب‌های اینستاگرام ناموفق بود (HTTP '.$status.'). '.substr($error,0,120));
-    $data=json_decode($raw,true);if(!is_array($data))throw new RuntimeException('پاسخ Chirpie معتبر نیست.');
-    return $data;
+    if(!str_starts_with($path,'/')||str_contains($path,'..')||preg_match('/[\\\\x00-\\\\x20]/',$path)===1)throw new InvalidArgumentException('مسیر سرویس اینستاگرام معتبر نیست.');
+    if(trim($apiKey)===''||strlen($apiKey)>4096)throw new InvalidArgumentException('کلید API سرویس اینستاگرام معتبر نیست.');
+    if(!function_exists('content_studio_social_http')||!function_exists('content_studio_social_decode'))throw new RuntimeException('لایه امن ارتباط شبکه اجتماعی در دسترس نیست.');
+    $response=content_studio_social_http('https://chirpie.ai/api/v1'.$path,[CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$apiKey,'Accept: application/json']],20,2097152);
+    return content_studio_social_decode($response);
 }
 function content_studio_social_refresh_instagram_accounts(): array {
     $stored=content_studio_social_connections_read();$row=$stored['platforms']['instagram']??[];
