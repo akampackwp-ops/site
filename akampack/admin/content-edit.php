@@ -161,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : ($item['status'] === 'published' ? 'content_status_changed_to_draft' : 'content_draft_updated');
             cms_security_audit_log($event, (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             cms_content_admin_flash_set($_SESSION, $formStatus === 'published' && $item['status'] !== 'published' ? 'published' : 'updated');
-            header('Location: ' . CMS_BASE_PATH . '/admin/content-edit.php?id=' . rawurlencode($id), true, 303);
+            header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode($id), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
             error_log('CMS content validation rejected update: ' . get_class($exception) . ': ' . $exception->getMessage());
