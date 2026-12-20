@@ -629,7 +629,7 @@ function content_studio_deleted_article_path(string $file):string {
     return content_studio_storage_root().'/deleted-articles/'.$file;
 }
 function content_studio_article_is_deleted(string $file):bool {
-    $path=content_studio_deleted_article_path($file);if(is_link($path))throw new RuntimeException('نشانگر حذف مقاله معتبر نیست.');return is_file($path);
+    $path=content_studio_deleted_article_path($file);$stat=@lstat($path);if($stat===false)return false;if(is_link($path)||(($stat['mode']??0)&0170000)!==0100000)throw new RuntimeException('نشانگر حذف مقاله باید یک فایل عادی و بدون symlink باشد.');return true;
 }
 function content_studio_article_path(string $file):string {
     if(preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\.json\z/D',$file)!==1)throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');
