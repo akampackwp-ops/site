@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/app/seo.php';
  * Build a portable SEO handoff package. The package carries the current content
  * as read-only context; imports are allowed to change SEO metadata only.
  */
-function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
+function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetIds = null): array
 {
     $rows = $pdo->query(
         "SELECT public_id, content_type, slug, title, excerpt, status,
@@ -18,6 +18,17 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
          ORDER BY content_type, id"
     )->fetchAll(PDO::FETCH_ASSOC);
 
+    $targetSet = null;
+    if ($targetIds !== null) {
+        $targetSet = [];
+        foreach ($targetIds as $targetId) {
+            if (!is_string($targetId) || !cms_content_json_id_is_valid($targetId)) {
+                throw new InvalidArgumentException('فهرست شناسه‌های محتوای بازنگری معتبر نیست.');
+            }
+            $targetSet[$targetId] = true;
+        }
+        if ($targetSet === []) throw new InvalidArgumentException('برای بازنگری انتخاب‌شده محتوایی تعیین نشده است.');
+    }
     $items = [];
     $siteInventory = [];
     $siteSettings = cms_seo_settings_get();
@@ -38,6 +49,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
             'focus_keyword' => (string) ($row['seo_keyword'] ?? ''),
             'source_sha256' => (string) $row['source_hash'],
         ];
+        if ($targetSet !== null && !isset($targetSet[$id])) continue;
         $entry = [
             'content_id' => $id,
             'content_type' => $type,
@@ -76,10 +88,17 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
             'Review every published page and article in the package. The site_inventory is the verified global index of published internal destinations.',
             'Use site_inventory to identify cross-page relationships, existing internal links, orphan pages and suitable internal-link opportunities.',
             'Keep content_id, content_type, slug, title, status, source_sha256 and source_metadata_sha256 unchanged.',
-            'Edit only seo.title, seo.description and seo.keyword in this legacy metadata delivery contract. Do not claim to have applied body, link or image-alt edits.',
+            'Return a content_operations array for each item. Each operation must contain path (array of existing object keys and numeric list indexes), operation, old_value, new_value, reason and confidence (0 to 1).',
+            'Allowed operations: replace_internal_link for an existing href/link/url/permalink string, set_alt for an existing alt/alt_text/image_alt string, and propose_text_revision for an existing text/body/paragraph/description/heading string.',
+            'Internal-link new_value must exactly match a URL in site_inventory. Never invent or normalize a destination URL.',
+            'set_alt is allowed only when the image subject is explicit in the supplied content; do not infer image content from its filename.',
+            'propose_text_revision is a suggestion only and requires human approval. External link changes are suggestions only and require a verified source and human approval.',
+            'Do not modify content_context directly. Never return arbitrary replacement content or change unrelated page-builder structure.',
+            'Keep content_operations empty when no safe, grounded change is justified.',
             'Do not invent product specifications, certifications, capacities, addresses or claims.',
             'Return the complete valid UTF-8 JSON package with the same format and schema.',
             'Do not remove items or content_context; do not modify content_context.',
+            'Return content_operations on each item, even when it is an empty array.',
         ];
     } else {
         $package['instructions'] = [
