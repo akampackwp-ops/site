@@ -907,8 +907,8 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     $localOrderPath=cms_order_chatgpt_local_path('orders','content_studio',$orderId);
     $localOrder=cms_order_chatgpt_json_read($localOrderPath);
     if(!content_studio_order_accepts_delivery($localOrder))throw new RuntimeException('سفارش بسته شده یا از چرخه فعال خارج شده است و تحویل آن قابل ورود نیست.');
-    $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
-    if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
+    $orderPath=cms_order_chatgpt_remote_order_path('content_studio','orders',$orderId,$localOrder);$deliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$orderId,$localOrder);$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
+    if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==$deliveryPath||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=array_key_exists('translation_targets',$order)?$order['translation_targets']:[];
     if(!is_array($defaultTargets))throw new InvalidArgumentException('فهرست زبان‌های ترجمه سفارش معتبر نیست.');
     $defaultTargets=content_studio_translation_targets_validate($defaultTargets);
@@ -993,7 +993,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
                     $report=['article_number'=>$i+1,'title'=>(string)$a['title'],'platform'=>$platform,'match_type'=>hash_equals($oldHash,$captionHash)?'exact_social_caption':'similar_social_caption','similarity'=>hash_equals($oldHash,$captionHash)?1.0:round($similarity,3),'matched_title'=>(string)($oldSocial['article_title']??''),'matched_file'=>(string)($oldSocial['article_file']??''),'checked_at'=>gmdate(DATE_ATOM)];
                     $order['status']='open';$order['revision_note']='کپشن شبکه اجتماعی تکراری یا بسیار مشابه شناسایی شد؛ کپشن و زاویه محتوا را به‌طور معنادار تغییر بده.';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
                     content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate social delivery '.$orderId,$orderEntry['sha']);
-                    $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json';
+                    $deliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$orderId,$localOrder);
                     try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate social delivery '.$orderId,$de['sha']);}catch(Throwable $e){error_log('Content Studio duplicate social delivery flag sync failed: '.get_class($e));throw new RuntimeException('سفارش به دلیل کپشن تکراری رد شد، اما ثبت وضعیت فایل تحویل در GitHub کامل نشد؛ همگام‌سازی باید دوباره بررسی شود.',0,$e);}
                     throw new ContentStudioDuplicateDeliveryException('کپشن تکراری یا بسیار مشابه در شبکه '.$platform.' شناسایی شد.');
                 }
@@ -1011,7 +1011,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
                 $report=['article_number'=>$i+1,'title'=>$a['title'],'matched_title'=>(string)($old['title']??''),'matched_order_id'=>(string)($old['order_id']??''),'matched_file'=>(string)($old['article_file']??''),'match_type'=>$match['kind'],'similarity'=>$match['score'],'checked_at'=>gmdate(DATE_ATOM)];
                 $order['status']='open';$order['revision_note']='خروجی قبلی به دلیل محتوای تکراری رد شد؛ گزارش duplicate_report را بررسی و موضوع را به‌طور معنادار تغییر بده.';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
                 content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate delivery '.$orderId,$orderEntry['sha']);
-                $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json';
+                $deliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$orderId,$localOrder);
                 try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate delivery '.$orderId,$de['sha']);}catch(Throwable $e){error_log('Content Studio duplicate delivery flag sync failed: '.get_class($e));throw new RuntimeException('سفارش به‌عنوان تکراری رد شد، اما ثبت وضعیت فایل تحویل در GitHub کامل نشد؛ همگام‌سازی باید دوباره بررسی شود.',0,$e);}
                 throw new ContentStudioDuplicateDeliveryException('مقاله تکراری یا بسیار مشابه شناسایی شد؛ سفارش رد شد. عنوان مشابه: '.(string)($old['title']??'نامشخص').' ('.$match['kind'].').');
             }
