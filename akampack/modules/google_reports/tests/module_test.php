@@ -100,6 +100,8 @@ try {
     $artifactEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactStart));
     $artifactSource=is_int($artifactStart)&&is_int($artifactEnd)?substr($orderSource,$artifactStart,$artifactEnd-$artifactStart):'';
     $assert(str_contains($artifactSource,'$temporaryIdentity')&&str_contains($artifactSource,'$afterWrite')&&str_contains($artifactSource,'$beforeRename')&&str_contains($artifactSource,"$"."final['ino']")&&str_contains($artifactSource,'fileperms($path)')&&str_contains($artifactSource,'فایل پیوست پس از ثبت نهایی قابل تأیید نیست'),'central order artifact writes verify private permissions, temporary inode, byte count and final file identity');
+    $artifactEndpointSource=file_get_contents(dirname(__DIR__,3).'/admin/order-artifact.php');
+    $assert(is_string($artifactEndpointSource)&&str_contains($artifactEndpointSource,'stream_get_contents($handle, 131073)')&&str_contains($artifactEndpointSource,"$"."afterHandle['ino']")&&str_contains($artifactEndpointSource,'$finfo->buffer($bytes)')&&str_contains($artifactEndpointSource,'echo $bytes')&&!str_contains($artifactEndpointSource,'readfile($real)'),'private artifact endpoint serves bounded bytes from an identity-verified handle and validates MIME from the same buffer');
     $artifactSaveStart=strpos($orderSource,'function cms_order_chatgpt_save_artifacts(');
     $artifactSaveEnd=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(',max(0,(int)$artifactSaveStart));
     $artifactSaveWrapper=is_int($artifactSaveStart)&&is_int($artifactSaveEnd)?substr($orderSource,$artifactSaveStart,$artifactSaveEnd-$artifactSaveStart):'';
