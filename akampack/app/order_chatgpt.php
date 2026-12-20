@@ -547,7 +547,6 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
         'order_path' => $remotePath,
         'delivery_path' => $package['expected_delivery_path'],
         'remote_order_filename' => $package['remote_order_filename'] ?? null,
-        'remote_order_filename' => $package['remote_order_filename'] ?? null,
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
         'quantity' => max(1, (int) ($package['quantity'] ?? 1)),
