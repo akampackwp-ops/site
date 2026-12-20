@@ -30,10 +30,10 @@ function cms_seo_order_split_package(array $package, int $maxBytes = 700000): ar
     return $chunks;
 }
 
-function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId): array
+function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds = null, array $reviewMeta = []): array
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر ثبت‌کننده سفارش معتبر نیست.');
-    $package = cms_seo_build_package($pdo, true);
+    $package = cms_seo_build_package($pdo, true, $targetIds);
     $chunks = cms_seo_order_split_package($package);
     $created = [];
     $failed = [];
@@ -41,6 +41,20 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId): array
     foreach ($chunks as $index => $chunk) {
         $id = 'seo-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
         $hash = hash('sha256', json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        $automationKey = isset($reviewMeta['run_id'])
+            ? 'seo-review:' . (string) $reviewMeta['run_id'] . ':' . ($index + 1)
+            : '';
+        if ($automationKey !== '') {
+            $duplicate = false;
+            foreach (cms_order_chatgpt_local_orders('seo') as $existingOrder) {
+                if (($existingOrder['automation_key'] ?? '') === $automationKey) {
+                    $created[] = (string) ($existingOrder['order_id'] ?? '');
+                    $duplicate = true;
+                    break;
+                }
+            }
+            if ($duplicate) continue;
+        }
         $order = [
             'schema_version' => 1,
             'module' => 'seo',
@@ -52,12 +66,16 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId): array
             'chunk_count' => $chunkCount,
             'item_count' => count($chunk['items']),
             'package_sha256' => $hash,
+            'review_run_id' => (string) ($reviewMeta['run_id'] ?? ''),
+            'review_type' => (string) ($reviewMeta['type'] ?? 'manual'),
+            'review_scope' => (string) ($reviewMeta['scope'] ?? 'all'),
+            'automation_key' => $automationKey,
             'seo_package' => $chunk,
         ];
         try {
             cms_order_chatgpt_submit('seo', $id, $order, [
-                'title' => 'بهینه‌سازی سئوی محتوا · بخش ' . ($index + 1) . ' از ' . $chunkCount,
-                'instructions' => 'فقط فیلدهای seo.title، seo.description و seo.keyword را کامل یا اصلاح کن. شناسه‌ها، slug، title، status، source_sha256 و content_context را تغییر نده. خروجی را در delivery ثبت کن.',
+                'title' => (string) ($reviewMeta['title'] ?? 'بازنگری سئوی محتوا') . ' · بخش ' . ($index + 1) . ' از ' . $chunkCount,
+                'instructions' => 'تمام محتوای بسته را با فهرست سراسری سایت بازنگری کن. متادیتا را تکمیل کن و فقط content_operations ساختاریافته مطابق دستورهای بسته برگردان. عملیات متن و لینک خارجی صرفاً پیشنهاد هستند؛ لینک داخلی و alt فقط با تطبیق دقیق مسیر، مقدار قبلی و مقصد معتبر قابل اعمال‌اند. شناسه‌ها، hashها و content_context را تغییر نده. خروجی کامل را در delivery ثبت کن.',
             ]);
             cms_order_chatgpt_update_local_order('seo', $id, [
                 'actor_id' => $actorId,
@@ -65,6 +83,10 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId): array
                 'chunk_count' => $chunkCount,
                 'item_count' => count($chunk['items']),
                 'package_sha256' => $hash,
+                'automation_key' => $automationKey,
+                'review_run_id' => (string) ($reviewMeta['run_id'] ?? ''),
+                'review_type' => (string) ($reviewMeta['type'] ?? 'manual'),
+                'review_scope' => (string) ($reviewMeta['scope'] ?? 'all'),
             ]);
             $created[] = $id;
         } catch (Throwable $exception) {
