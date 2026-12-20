@@ -580,6 +580,8 @@ try {
     $assert(!google_reports_delivery_is_valid($badDateDelivery,'gr-20261218-121212-abcdef12.json'),'invalid delivery timestamp is rejected');
     $badEvidenceDelivery=$delivery;$badEvidenceDelivery['evidence']='not-an-array';
     $assert(!google_reports_delivery_is_valid($badEvidenceDelivery,'gr-20261218-121212-abcdef12.json'),'invalid evidence collection is rejected');
+    $upperExtensionDelivery=$delivery;$upperExtensionDelivery['artifacts']=[['name'=>'report.PNG','mime_type'=>'image/png','content_base64'=>base64_encode('not an image')]];
+    $assert(!google_reports_delivery_is_valid($upperExtensionDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifact filename extension case matches the case-sensitive JSON schema');
     $badArtifactDelivery=$delivery;$badArtifactDelivery['artifacts']=[['name'=>'report.png','mime_type'=>'image/png','content_base64'=>base64_encode('not an image')]];
     $assert(!google_reports_delivery_is_valid($badArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts must contain a real image matching the declared MIME and extension');
     $extraArtifactDelivery=$delivery;$extraArtifactDelivery['artifacts']=[['name'=>'report.png','mime_type'=>'image/png','content_base64'=>base64_encode('not an image'),'unexpected'=>'value']];
