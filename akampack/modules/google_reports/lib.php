@@ -786,8 +786,16 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)\\z/iD', $artifact['name']) !== 1
             || !in_array($artifact['mime_type'] ?? '', ['image/png','image/jpeg','image/webp'], true)
             || !is_string($artifact['content_base64'] ?? null)
-            || strlen($artifact['content_base64']) > 180000
-            || base64_decode($artifact['content_base64'], true) === false) return false;
+            || strlen($artifact['content_base64']) > 180000) return false;
+        $binary=base64_decode($artifact['content_base64'],true);
+        if(!is_string($binary)||$binary===''||strlen($binary)>135000
+            ||base64_encode($binary)!==$artifact['content_base64'])return false;
+        $image=@getimagesizefromstring($binary);
+        if(!is_array($image)||!isset($image['mime'])||$image['mime']!==$artifact['mime_type'])return false;
+        $extension=strtolower(pathinfo($artifact['name'],PATHINFO_EXTENSION));
+        $expectedExtension=['image/png'=>'png','image/jpeg'=>['jpg','jpeg'],'image/webp'=>'webp'][$artifact['mime_type']]??null;
+        if(!is_array($expectedExtension))$expectedExtension=[$expectedExtension];
+        if(!in_array($extension,$expectedExtension,true))return false;
     }
     return true;
 }
