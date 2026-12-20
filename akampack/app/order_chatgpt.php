@@ -494,7 +494,7 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
         throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
     }
     $packageModule = (string) ($package['module'] ?? '');
-    $packageId = (string) ($package['order_id'] ?? $package['request_id'] ?? '');
+    $packageId = (string) ($package['internal_order_id'] ?? $package['order_id'] ?? $package['request_id'] ?? '');
     if ($packageModule !== $module || $packageId !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
@@ -513,7 +513,7 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
         $existingRemote = cms_order_chatgpt_github_read_if_exists($remotePath);
         if (is_array($existingRemote)) {
             if (($existingRemote['module'] ?? '') !== $module
-                || (string) ($existingRemote['order_id'] ?? '') !== $orderId
+                || (string) ($existingRemote['internal_order_id'] ?? $existingRemote['order_id'] ?? '') !== $orderId
                 || ($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt') {
                 throw new RuntimeException('سفارش موجود در GitHub با شناسه و مالکیت مورد انتظار مطابقت ندارد.');
             }
@@ -530,7 +530,12 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
     }
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
-    $package['order_id'] = $orderId;
+    $package['internal_order_id'] = $orderId;
+    if (in_array($module, ['content_studio', 'google_reports'], true) && is_string($package['request_id'] ?? null) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\z/D', $package['request_id']) === 1) {
+        $package['order_id'] = $package['request_id'];
+    } else {
+        $package['order_id'] = $orderId;
+    }
     if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
     $package['queue_status'] = 'pending';
     cms_order_chatgpt_attach_brand_reference($package, $task);
@@ -605,7 +610,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
     }
     if (($package['module'] ?? null) !== $module
-        || (string) ($package['order_id'] ?? $package['request_id'] ?? '') !== $orderId) {
+        || (string) ($package['internal_order_id'] ?? $package['order_id'] ?? $package['request_id'] ?? '') !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
     $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
@@ -1308,7 +1313,7 @@ function cms_order_chatgpt_sync_module(string $module): array
             try {
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
                 $remoteModule = $remote['module'] ?? null;
-                $remoteId = array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null);
+                $remoteId = array_key_exists('internal_order_id', $remote) ? $remote['internal_order_id'] : (array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null));
                 $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
                     $result['ignored'][] = $name;
                     continue;
