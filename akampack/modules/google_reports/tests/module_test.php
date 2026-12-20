@@ -224,12 +224,6 @@ try {
     $assert(str_contains($createSource,'google_reports_open_private_lock($root.')&&str_contains($createSource,'/snapshot-')&&str_contains($createSource,'LOCK_EX|LOCK_NB'),'analysis order creation serializes requests by snapshot ID');
     $assert(str_contains($createSource,'foreach(google_reports_requests() as $existing)')&&str_contains($createSource,'$existing[\'snapshot_id\']')&&str_contains($createSource,'$snapshotId'),'analysis order creation rechecks existing snapshot requests while holding its lock');
     $assert(str_contains((string)$workerSource,'$pending[\'retry_started_at\']??$pending[\'created_at\']??\'\''),'worker stale-send recovery measures from the most recent retry start');
-    $createSubmitEnd=strpos($createSource,'// Keep the durable sending claim');
-    $createCatchEnd=strpos($createSource,'$request[\'status\']=\'sent\'');
-    $assert(is_int($createSubmitEnd)&&is_int($createCatchEnd)&&$createSubmitEnd<$createCatchEnd,'initial submission marks sent only after remote submit returns, leaving sending recoverable on local status-write failure');
-    $retrySubmitEnd=strpos($retrySource,'// A local status-write failure');
-    $retrySent=strpos($retrySource,"$request['status']='sent'");
-    $assert(is_int($retrySubmitEnd)&&is_int($retrySent)&&$retrySubmitEnd<$retrySent,'retry marks sent only after remote submit returns, preserving sending state if local status persistence fails');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
     $retryStart=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package(string $id):array {'):false;
     $retryEnd=is_string($libSource)?strpos($libSource,'function google_reports_json_files',max(0,(int)$retryStart)):false;
@@ -237,6 +231,12 @@ try {
     $assert(str_contains($retrySource,"google_reports_open_private_lock(\$root.'/request-'")&&str_contains($retrySource,'LOCK_EX|LOCK_NB'),'Google Reports retry is protected by a per-request exclusive lock');
     $assert(str_contains($retrySource,"\$request['status']='sending'")&&str_contains($retrySource,"\$request['retry_started_at']")&&str_contains($retrySource,'$retryCount>=3'),'retry claim is persisted before remote submission and enforces a three-attempt cap');
     $assert(str_contains($retrySource,"\$request['status']='send_failed'")&&str_contains($retrySource,"\$request['status']='sent'"),'retry success and failure states are durably recorded');
+    $createSubmitEnd=strpos($createSource,'// Keep the durable sending claim');
+    $createSent=strpos($createSource,'$request[\'status\']=\'sent\'');
+    $assert(is_int($createSubmitEnd)&&is_int($createSent)&&$createSubmitEnd<$createSent,'initial submission marks sent only after remote submit returns, leaving sending recoverable on local status-write failure');
+    $retrySubmitEnd=strpos($retrySource,'// A local status-write failure');
+    $retrySent=strpos($retrySource,'$request[\'status\']=\'sent\'');
+    $assert(is_int($retrySubmitEnd)&&is_int($retrySent)&&$retrySubmitEnd<$retrySent,'retry marks sent only after remote submit returns, preserving sending state if local status persistence fails');
 
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com']);
