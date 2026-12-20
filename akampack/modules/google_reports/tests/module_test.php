@@ -218,6 +218,12 @@ try {
     $throws(static fn()=>cms_order_chatgpt_remote_directory('../bad','orders'),'invalid module names are rejected by the shared order service');
     $throws(static fn()=>cms_order_chatgpt_artifact_path('google_reports','gr-20261218-121212-abcdef12','../escape.png'),'artifact path traversal is rejected');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
+    $createStart=is_string($libSource)?strpos($libSource,"function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {"):false;
+    $createEnd=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package',max(0,(int)$createStart)):false;
+    $createSource=is_int($createStart)&&is_int($createEnd)?substr($libSource,$createStart,$createEnd-$createStart):'';
+    $assert(str_contains($createSource,"google_reports_open_private_lock($root.'/snapshot-'")&&str_contains($createSource,'LOCK_EX|LOCK_NB'),'analysis order creation serializes requests by snapshot ID');
+    $assert(str_contains($createSource,'foreach(google_reports_requests() as $existing)')&&str_contains($createSource,"$existing['snapshot_id']")&&str_contains($createSource,'$snapshotId'),'analysis order creation rechecks existing snapshot requests while holding its lock');
+    $assert(str_contains((string)$workerSource,"$pending['retry_started_at']??$pending['created_at']??''"),'worker stale-send recovery measures from the most recent retry start');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
     $retryStart=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package(string $id):array {'):false;
     $retryEnd=is_string($libSource)?strpos($libSource,'function google_reports_json_files',max(0,(int)$retryStart)):false;
