@@ -663,6 +663,7 @@ function content_studio_article_delete(string $file):array {
     }
     content_studio_feedback_sync_article($article,$file);
     if(is_link($path)||!is_file($path)||!@unlink($path))throw new RuntimeException('ثبت حذف مقاله کامل نشد؛ عملیات را دوباره بررسی کنید.');
+    content_studio_topic_index_remove($file);
     return ['article_file'=>$file,'title'=>(string)($article['title']??''),'deleted'=>true];
     }finally{content_studio_queue_control_unlock($lock);}
 }
