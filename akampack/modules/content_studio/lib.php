@@ -632,6 +632,20 @@ function content_studio_batch_state_read():array {
             $resultIds[$id]=true;
         }
     }
+    if(count($state['order_ids'])===5&&in_array($state['status'],['publishing','active','finalizing'],true)){
+        foreach($state['order_ids'] as $slot=>$orderId){
+            if(!is_string($orderId)||!cms_order_chatgpt_id_valid($orderId))continue;
+            $localPath=cms_order_chatgpt_local_path('orders','content_studio',$orderId);
+            if(is_link($localPath)||!is_file($localPath))continue;
+            $local=cms_order_chatgpt_json_read($localPath);
+            $filename='content-studio-'.($slot+1).'.json';
+            $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$filename;
+            $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$filename;
+            if(($local['remote_order_filename']??null)!==$filename||($local['order_path']??null)!==$orderPath||($local['delivery_path']??null)!==$deliveryPath){
+                cms_order_chatgpt_update_local_order('content_studio',$orderId,['remote_order_filename'=>$filename,'order_path'=>$orderPath,'delivery_path'=>$deliveryPath]);
+            }
+        }
+    }
     return $state;
 }
 function content_studio_batch_assert_article_mutable(string $file):void {
