@@ -352,12 +352,12 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? [])];
 }
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
-function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[]):array {
+function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null):array {
     if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1||count($translationTargets)>10)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=[];
     $pdo=cms_auth_db();content_studio_publish_shared_indexes($pdo);
     $socialPlatforms=content_studio_social_enabled_channels();if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
-    $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Generate platform-specific social copy for every social_platforms entry. Keep each caption native to that platform, concise and distinct, with a clear hook, useful teaser, appropriate CTA and restrained hashtags. Do not copy one identical caption across networks.'],'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json','content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json','editorial_policy'=>['read_feedback_before_drafting'=>true,'seo_requirements'=>['match_search_intent','one_clear_h1','logical_h2_h3_hierarchy','natural_focus_keyword_distribution','avoid_keyword_stuffing','readable_paragraphs_and_transitions','verified_internal_links_only','relevant_authoritative_external_sources','descriptive_image_alt','useful_metadata_and_slug','factual_accuracy_and_originality','final_editorial_review'],'keyword_rule'=>'Use the focus keyword naturally in the title, introduction and relevant headings only where it reads naturally; use related terms semantically, never force a density target.','link_rule'=>'Read content_inventory_file before drafting. Use only exact url values from items whose status is published; never derive URLs from slugs or invent internal links. If the inventory is truncated or no matching URL exists, omit the internal link and report the gap. External links must be relevant, authoritative and directly support claims.','readability_rule'=>'Write concise paragraphs, meaningful transitions, varied sentence lengths, descriptive headings and scannable lists only when useful.','seo_audit'=>'Return a concise seo_audit with checks passed, issues and human-review items; never fabricate a numeric SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
+    $id=$orderId??content_studio_order_id();if(!cms_order_chatgpt_id_valid($id))throw new InvalidArgumentException('شناسه سفارش معتبر نیست.');$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'social_platforms'=>$socialPlatforms,'social_policy'=>['instruction'=>'Generate platform-specific social copy for every social_platforms entry. Keep each caption native to that platform, concise and distinct, with a clear hook, useful teaser, appropriate CTA and restrained hashtags. Do not copy one identical caption across networks.'],'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json','content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json','editorial_policy'=>['read_feedback_before_drafting'=>true,'seo_requirements'=>['match_search_intent','one_clear_h1','logical_h2_h3_hierarchy','natural_focus_keyword_distribution','avoid_keyword_stuffing','readable_paragraphs_and_transitions','verified_internal_links_only','relevant_authoritative_external_sources','descriptive_image_alt','useful_metadata_and_slug','factual_accuracy_and_originality','final_editorial_review'],'keyword_rule'=>'Use the focus keyword naturally in the title, introduction and relevant headings only where it reads naturally; use related terms semantically, never force a density target.','link_rule'=>'Read content_inventory_file before drafting. Use only exact url values from items whose status is published; never derive URLs from slugs or invent internal links. If the inventory is truncated or no matching URL exists, omit the internal link and report the gap. External links must be relevant, authoritative and directly support claims.','readability_rule'=>'Write concise paragraphs, meaningful transitions, varied sentence lengths, descriptive headings and scannable lists only when useful.','seo_audit'=>'Return a concise seo_audit with checks passed, issues and human-review items; never fabricate a numeric SEO score or promise rankings.'],'notes'=>trim($notes),'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'طبق قرارداد content-studio-delivery-v1، سیاست ضدتکرار، فهرست محتوای سایت و راهنمای ماژول، مقاله‌ها و محتوای اختصاصی هر شبکه را تولید کن و تحویل را در مسیر مشخص‌شده ثبت کن.']);return$order;
 }
 
@@ -447,6 +447,14 @@ function content_studio_batch_publish_orders(array $state):array {
     $result['pending']=$pending;
     return $result;
 }
+function content_studio_batch_order_id(array $state,int $slot):string {
+    $batchId=$state['batch_id']??null;$createdAt=$state['created_at']??null;
+    if(!is_string($batchId)||preg_match('/\A[a-f0-9]{16}\z/D',$batchId)!==1||!is_string($createdAt)||$slot<1||$slot>5)throw new InvalidArgumentException('مشخصات شناسه قطعی سفارش چرخه معتبر نیست.');
+    try{$created=new DateTimeImmutable($createdAt);$errors=DateTimeImmutable::getLastErrors();}catch(Throwable $e){throw new InvalidArgumentException('زمان شروع چرخه برای ساخت شناسه سفارش معتبر نیست.',0,$e);}
+    if(is_array($errors)&&($errors['warning_count']>0||$errors['error_count']>0))throw new InvalidArgumentException('زمان شروع چرخه معتبر نیست.');
+    $prefix=$created->setTimezone(new DateTimeZone('UTC'))->format('Ymd-His');
+    return $prefix.'-'.substr(hash('sha256',$batchId.':'.$slot),0,8);
+}
 function content_studio_batch_generate_locked(array $state):array {
     $state['status']='creating';
     $state['batch_id']=$state['batch_id']?:bin2hex(random_bytes(8));
@@ -454,9 +462,17 @@ function content_studio_batch_generate_locked(array $state):array {
     $state['order_ids']=is_array($state['order_ids']??null)?array_values($state['order_ids']):[];
     content_studio_batch_state_write($state);
     while(count($state['order_ids'])<5){
-        $order=content_studio_create_order(1,'both','');
-        $state['order_ids'][]=$order['order_id'];
+        $slot=count($state['order_ids'])+1;
+        $state['order_ids'][]=content_studio_batch_order_id($state,$slot);
         content_studio_batch_state_write($state);
+    }
+    $localById=[];
+    foreach(cms_order_chatgpt_local_orders('content_studio') as $local){
+        $id=$local['order_id']??null;
+        if(is_string($id))$localById[$id]=$local;
+    }
+    foreach($state['order_ids'] as $id){
+        if(!isset($localById[$id]))content_studio_create_order(1,'both','',[],$id);
     }
     $state['status']='publishing';
     content_studio_batch_state_write($state);
