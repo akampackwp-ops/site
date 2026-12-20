@@ -699,8 +699,13 @@ function content_studio_article_delete(string $file):array {
     if(is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('مقاله دارای پیش‌نویس یا زمان‌بندی است؛ ابتدا وضعیت آن را در CMS و صف‌ها تعیین تکلیف کنید.');
     $base=substr($file,0,-5);
     foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';if(is_link($queuePath)||is_file($queuePath))throw new InvalidArgumentException('برای جلوگیری از حذف سابقه انتشار، ابتدا وضعیت صف مقاله را تعیین تکلیف کنید.');}
-    $tombstonePath=content_studio_deleted_article_path($file);if(is_link($tombstonePath))throw new RuntimeException('نشانگر حذف مقاله معتبر نیست.');
-    if(!is_file($tombstonePath)){
+    $tombstonePath=content_studio_deleted_article_path($file);$tombstoneStat=@lstat($tombstonePath);
+    if($tombstoneStat!==false){
+        if(!is_array($tombstoneStat)||(($tombstoneStat['mode']??0)&0170000)!==0100000||is_link($tombstonePath))throw new RuntimeException('نشانگر حذف مقاله باید فایل عادی و بدون symlink باشد.');
+        $existingTombstone=content_studio_json_read($tombstonePath);
+        if(($existingTombstone['schema_version']??null)!==1||($existingTombstone['article_file']??null)!==$file||($existingTombstone['order_id']??null)!==($article['order_id']??null)||($existingTombstone['article_number']??null)!==($article['article_number']??null)||!is_string($existingTombstone['deleted_at']??null)||$existingTombstone['deleted_at']==='')throw new RuntimeException('نشانگر حذف موجود با مقاله تطبیق ندارد؛ حذف مجدد متوقف شد.');
+    }
+    if($tombstoneStat===false){
         $feedback=is_array($article['feedback']??null)?$article['feedback']:[];
         $history=is_array($feedback['history']??null)?$feedback['history']:[];
         $history[]=['action'=>'delete','at'=>gmdate(DATE_ATOM)];
