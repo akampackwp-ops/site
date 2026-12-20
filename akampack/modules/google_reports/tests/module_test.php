@@ -141,6 +141,12 @@ try {
     $artifactSaveSource=is_int($artifactSaveStart)&&is_int($artifactSaveEnd)?substr($orderSource,$artifactSaveStart,$artifactSaveEnd-$artifactSaveStart):'';
     $assert(str_contains($artifactSaveSource,"hash_equals(hash('sha256', $"."artifact['bytes']), hash('sha256', $"."existingBytes))")&&str_contains($artifactSaveSource,'فایل پیوست موجود با محتوای تحویل جدید متفاوت است.')&&str_contains($artifactSaveSource,'$existingPathAfter')&&str_contains("$"."artifactSaveSource","$"."existingAfter['mtime']")&&str_contains("$"."artifactSaveSource","$"."existingAfter['ctime']")&&str_contains($artifactSaveSource,"chmod($"."path, 0600)"),'central delivery artifacts are immutable on repeat sync and existing file identity, timestamps and private mode are verified');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
+    $backoffStart=strpos($githubSource,'function cms_github_api_backoff_update(');
+    $backoffEnd=strpos($githubSource,'function cms_github_http_request(',max(0,(int)$backoffStart));
+    $backoffSource=is_int($backoffStart)&&is_int($backoffEnd)?substr($githubSource,$backoffStart,$backoffEnd-$backoffStart):'';
+    $assert(str_contains($backoffSource,'github-api-backoff.lock')&&str_contains($backoffSource,'LOCK_EX')&&str_contains($backoffSource,'github-api-backoff.json'),'GitHub API backoff state is stored separately behind a dedicated exclusive lock');
+    $assert(str_contains($backoffSource,'fopen($temporary, \'x+b\')')&&str_contains($backoffSource,'fsync($handle)')&&str_contains($backoffSource,'rename($temporary, $statePath)'),'GitHub API backoff state uses exclusive temporary creation, durable flush and atomic replacement');
+    $assert(str_contains($backoffSource,'cms_github_api_backoff_update(static function')&&str_contains($backoffSource,'failure_count'),'GitHub API failure counters are incremented under the dedicated lock without rewriting OAuth configuration');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
