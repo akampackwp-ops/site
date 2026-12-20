@@ -1013,8 +1013,8 @@ function content_studio_migrate_legacy_orders():array {
             $legacy['feedback_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
             $legacy['content_registry_file']=content_studio_registry_remote_path();
             $legacy['social_duplicate_index_file']=content_studio_registry_remote_path();
-            $legacy['writing_rules_file']='akampack/order-chatgpt/content_studio/WRITING_RULES.md';
-            $legacy['production_workflow_file']='akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md';
+            $legacy['writing_rules_file']=content_studio_order_reference_path('WRITING_RULES.md');
+            $legacy['production_workflow_file']=content_studio_order_reference_path('PRODUCTION_WORKFLOW.md');
             $legacyQuantity=filter_var($legacy['quantity']??1,FILTER_VALIDATE_INT);
             if($legacyQuantity!==1)throw new RuntimeException('سفارش قدیمی چندمقاله‌ای با قرارداد فعلی یک‌مقاله‌ای سازگار نیست و خودکار مهاجرت نمی‌شود.');
             $legacy['quantity']=1;$legacy['content_type']='both';$legacy['contract']='content-studio-delivery-v1';
