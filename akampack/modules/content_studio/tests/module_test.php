@@ -302,6 +302,13 @@ $assert(is_string($workerSource)&&str_contains($workerSource,"if(!is_int(\$retry
     $feedbackSyncEnd=$feedbackSyncOffset!==false?strpos($libSource,"\nfunction ",$feedbackSyncOffset+10):false;
     $feedbackSyncSource=$feedbackSyncOffset!==false&&$feedbackSyncEnd!==false?substr($libSource,$feedbackSyncOffset,$feedbackSyncEnd-$feedbackSyncOffset):'';
     $assert($feedbackLockOffset!==false&&str_contains($libSource,'feedback-index.lock')&&str_contains($feedbackSyncSource,'content_studio_feedback_index_lock()')&&strpos($feedbackSyncSource,'content_studio_json_read(content_studio_article_path($file))')<strpos($feedbackSyncSource,'content_studio_feedback_index_read()')&&str_contains($feedbackSyncSource,'finally{content_studio_feedback_index_unlock($lock);}'),'editorial feedback index updates are serialized and rebuild each entry from the latest article file to prevent stale concurrent writes');
+    $deleteOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_delete('):false;
+    $deleteEnd=$deleteOffset!==false?strpos($libSource,"\nfunction ",$deleteOffset+10):false;
+    $deleteSource=$deleteOffset!==false&&$deleteEnd!==false?substr($libSource,$deleteOffset,$deleteEnd-$deleteOffset):'';
+    $deletePersist=strpos($deleteSource,'content_studio_json_write($path,$article)');
+    $deleteFeedback=strpos($deleteSource,'content_studio_feedback_sync_article($article,$file)');
+    $deleteUnlink=strpos($deleteSource,'@unlink($path)');
+    $assert($deletePersist!==false&&$deleteFeedback!==false&&$deleteUnlink!==false&&$deletePersist<$deleteFeedback&&$deleteFeedback<$deleteUnlink,'article deletion persists its deleted feedback state before feedback sync reloads the latest article and before source unlink');
     $retrySource=is_string($libSource)?substr($libSource,strpos($libSource,'function content_studio_queue_retry(')?:0):'';
     $assert(str_contains($retrySource,'($item[\'schedule_policy\']??\'\')!==\'daily_content\'')&&str_contains($retrySource,'$settings[\'enabled\']'),'manual retry preserves the fixed daily-content schedule even when optional social scheduling is disabled');
 $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\'\')===\'daily_content\'?\'Asia/Tehran\'')&&str_contains($retrySource,'new DateTimeZone($retryTimezone)'),'daily-content social retries always use Asia/Tehran regardless of optional social schedule timezone settings');
