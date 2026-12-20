@@ -90,13 +90,9 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     );
     $query->execute(['id' => $contentId]);
     $row = $query->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($row) || !in_array(($row['status'] ?? ''), ['draft', 'published'], true)) {
-        return ['status' => 'not-eligible'];
+    if (!is_array($row) || ($row['status'] ?? '') !== 'published') {
+        return ['status' => 'not-published'];
     }
-    $missing = trim((string) ($row['seo_title'] ?? '')) === ''
-        || trim((string) ($row['seo_description'] ?? '')) === ''
-        || trim((string) ($row['seo_keyword'] ?? '')) === '';
-    if (!$missing) return ['status' => 'seo-complete'];
     $loaded = cms_content_json_load((string) $row['content_type'], $contentId);
     if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
         throw new RuntimeException('فایل منبع محتوا با نسخه پایگاه داده همگام نیست.');
