@@ -911,10 +911,16 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         if (!is_array($branchData) || ($branchData['name'] ?? '') !== $branch) {
             throw new RuntimeException('شاخه مرکزی سفارش‌ها در GitHub پیدا نشد.');
         }
-        $githubConfig['repository'] = $repository;
-        $githubConfig['branch'] = $branch;
-        $githubConfig['repository_verified_at'] = gmdate(DATE_ATOM);
-        cms_github_config_write($githubConfig);
+        cms_github_config_update(static function (array $current) use ($repository, $branch, $token): array {
+            $currentToken = cms_github_decrypt_token(is_array($current['token'] ?? null) ? $current['token'] : []);
+            if (!hash_equals($token, $currentToken)
+                || ($current['repository'] ?? '') !== $repository
+                || ($current['branch'] ?? 'main') !== $branch) {
+                throw new RuntimeException('تنظیمات اتصال GitHub هنگام تأیید مخزن تغییر کرده است؛ عملیات را دوباره اجرا کنید.');
+            }
+            $current['repository_verified_at'] = gmdate(DATE_ATOM);
+            return $current;
+        });
     }
     $url = 'https://api.github.com/repos/' . $repository . '/contents/'
         . implode('/', array_map('rawurlencode', explode('/', $path)));
