@@ -324,13 +324,17 @@ function content_studio_social_send_platform(string $platform,array $connection,
         $response=content_studio_social_http($base.rawurlencode($secret).'/sendPhoto',[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['chat_id'=>$target,'caption'=>$caption,'photo'=>$file]],60);
         $data=content_studio_social_decode($response);
         if(!content_studio_social_api_ok($data,$platform))throw new RuntimeException((string)($data['description']??$data['message']??'ارسال تصویر ناموفق بود.'));
-        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)($data['result']['message_id']??'')];
+        $messageId=$data['result']['message_id']??null;
+        if((!is_string($messageId)&&!is_int($messageId))||trim((string)$messageId)===''||strlen((string)$messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',(string)$messageId)===1)throw new ContentStudioDeliveryUncertainException('شناسه پیام بازگشتی سرویس معتبر نیست؛ نتیجه ارسال باید دستی بررسی شود.');
+        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)$messageId];
     }
     if($platform==='eitaa'){
         $response=content_studio_social_http('https://eitaayar.ir/api/'.rawurlencode($secret).'/sendFile',[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['chat_id'=>$target,'caption'=>$caption,'file'=>$file]],60);
         $data=content_studio_social_decode($response);
         if(!content_studio_social_api_ok($data,$platform))throw new RuntimeException((string)($data['description']??$data['message']??$data['error']??'ارسال ایتا ناموفق بود.'));
-        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)($data['result']['message_id']??$data['result']['message']['message_id']??'')];
+        $messageId=$data['result']['message_id']??$data['result']['message']['message_id']??null;
+        if((!is_string($messageId)&&!is_int($messageId))||trim((string)$messageId)===''||strlen((string)$messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',(string)$messageId)===1)throw new ContentStudioDeliveryUncertainException('شناسه پیام بازگشتی ایتا معتبر نیست؛ نتیجه ارسال باید دستی بررسی شود.');
+        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)$messageId];
     }
     if($platform==='rubika'){
         $base='https://botapi.rubika.ir/v3/'.rawurlencode($secret).'/';
