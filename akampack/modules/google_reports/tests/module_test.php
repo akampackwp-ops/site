@@ -455,8 +455,8 @@ try {
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','report_days'=>'0','start_date'=>$futureJalali]),'zero-day report period rejected');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','start_date'=>'1406/99/99']),'invalid Jalali date rejected');
 
-    $githubConfig=cms_github_config_read();$githubConfig['repository']='owner/repository';$githubConfig['branch']='main';cms_github_config_write($githubConfig);
-    $assert((cms_github_repository_settings()['repository']??'')==='owner/repository','central repository setting is shared by modules');
+    $centralRepositorySettings=cms_github_repository_settings();
+    $assert(($centralRepositorySettings['repository']??'')==='akampackwp-ops/site'&&($centralRepositorySettings['branch']??'')==='main','all modules use the fixed central GitHub repository and main branch');
     $assert(!array_key_exists('repository',google_reports_config())&&!array_key_exists('branch',google_reports_config()),'Google Reports does not retain module-specific GitHub destination settings');
     clearstatcache(true,google_reports_config_path());
     $configStatBefore=@lstat(google_reports_config_path());
