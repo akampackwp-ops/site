@@ -314,7 +314,12 @@ function google_reports_configure_sources(): void {
         $config['gsc_sites_error']=$error->getMessage();
     }
 
-    google_reports_json_write($path,$config);
+    google_reports_config_update(static function(array $latest)use($config):array{
+        foreach(['ga4_properties','selected_ga4_property','ga4_discovery_status','ga4_properties_checked_at','properties_checked_at','ga4_properties_error','property_discovery_error','selected_gsc_site','gsc_discovery_status','gsc_sites_checked_at','gsc_sites_error'] as $key){
+            if(array_key_exists($key,$config))$latest[$key]=$config[$key];else unset($latest[$key]);
+        }
+        return $latest;
+    });
 }
 function google_reports_run_ga4(string $propertyId,string $start,string $end,string $access,string $site=''): array {
     if(!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه GA4 معتبر نیست.');
