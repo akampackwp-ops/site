@@ -777,10 +777,26 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
         }
         foreach ($paths as $path) {
             if ($moduleName !== 'content_studio') {
-                if (is_link($path) || !is_file($path)) continue;
+                $fileName = basename($path);
+                if (preg_match('/\\A([a-zA-Z0-9][a-zA-Z0-9-]{5,95})\\.json\\z/D', $fileName, $fileMatch) !== 1) {
+                    error_log('ChatGPT order index entry skipped: invalid filename.');
+                    continue;
+                }
+                $fileStat = @lstat($path);
+                if (!is_array($fileStat) || (($fileStat['mode'] & 0170000) !== 0100000) || is_link($path)) {
+                    error_log('ChatGPT order index entry skipped: path is not a regular file.');
+                    continue;
+                }
                 try {
                     $item = cms_order_chatgpt_json_read($path);
-                    if (($item['module'] ?? '') === $moduleName && cms_order_chatgpt_id_valid($item['order_id'] ?? null)) $items[] = $item;
+                    if (!is_array($item) || array_is_list($item)
+                        || ($item['module'] ?? null) !== $moduleName
+                        || ($item['order_id'] ?? null) !== $fileMatch[1]
+                        || !is_string($item['status'] ?? null) || trim($item['status']) === '') {
+                        error_log('ChatGPT order index entry skipped: filename and order metadata mismatch.');
+                        continue;
+                    }
+                    $items[] = $item;
                 } catch (Throwable $exception) {
                     error_log('ChatGPT order index entry skipped: ' . get_class($exception));
                 }
