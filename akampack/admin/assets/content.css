@@ -222,3 +222,48 @@ body.page-editor .builder-html-source{min-height:65vh}
  body.page-editor .page-mode{align-self:flex-start}
  body.page-editor .page-mode button{padding-inline:13px}
 }
+
+
+/* Page editor refresh: a distinct workspace skin, without changing page content. */
+body.page-editor{min-height:100vh;background:#e9eef1;color:#203640}
+body.page-editor main{width:100%;max-width:none;margin:0;padding:0 0 64px}
+body.page-editor .page-editor-panel{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+body.page-editor .page-workbar{min-height:62px;padding:9px clamp(18px,4vw,64px);border:0;border-bottom:1px solid #294451;background:#183541;color:#f4f8f8;box-shadow:0 4px 16px rgba(20,43,53,.12);backdrop-filter:blur(14px)}
+body.page-editor .page-workbar-main,body.page-editor .page-workbar-actions{gap:10px}
+body.page-editor .page-workbar-divider{height:28px;background:#48616b}
+body.page-editor .page-tool-icon{width:38px;height:38px;border-color:#49616b;border-radius:11px;background:#244451;color:#e5f0ef}
+body.page-editor .page-tool-icon:hover,body.page-editor .page-tool[open]>.page-tool-icon{border-color:#6fa9a0;background:#315b62;color:#fff}
+body.page-editor .page-state{color:#c3d2d5}
+body.page-editor .page-state select{min-height:38px;border-color:#49616b;border-radius:9px;background:#244451;color:#f4f8f8}
+body.page-editor .page-workbar .primary{min-height:38px;padding-inline:20px;border:1px solid #4e9a8b;border-radius:9px;background:#347e73;color:#fff;font-size:12px}
+body.page-editor .page-workbar .primary:hover{border-color:#62ae9e;background:#3d9083}
+body.page-editor .page-intro{position:relative;max-width:1320px;min-height:126px;margin:26px auto 18px;padding:25px 30px;border:1px solid #dce5e8;border-inline-start:4px solid #438b80;border-radius:16px;background:#fff;box-shadow:0 8px 26px rgba(35,59,69,.055)}
+body.page-editor .page-intro-copy>h1{font-size:27px;line-height:1.55}
+body.page-editor .page-intro-copy>h1 input{color:#1d3742;font-size:inherit}
+body.page-editor .page-intro-copy>h1 input::placeholder{color:#9aa9ae}
+body.page-editor .page-slug-area{gap:9px;margin-top:12px}
+body.page-editor .page-slug-label{color:#7b8d94}
+body.page-editor .page-slug-value{padding:4px 9px;border:1px solid #e7edef;border-radius:6px;background:#f7f9fa;color:#637a82}
+body.page-editor .page-slug-edit{padding:5px 10px;border:1px solid #dce8e7;border-radius:7px;background:#edf5f3;color:#28665f}
+body.page-editor .page-mode{padding:4px;border:1px solid #dce5e8;border-radius:10px;background:#f2f5f6}
+body.page-editor .page-mode button{min-width:94px;min-height:38px;border-radius:7px;color:#60747d;font-size:12px}
+body.page-editor .page-mode button[aria-pressed=true]{background:#244b55;color:#fff;box-shadow:0 2px 6px rgba(27,58,67,.16)}
+body.page-editor .builder{max-width:1320px;margin:0 auto;padding:16px;border:1px solid #dce5e8;border-radius:17px;background:#fff;box-shadow:0 10px 32px rgba(35,59,69,.055)}
+body.page-editor .builder-status{margin:0 0 14px;padding:9px 13px;border:1px solid #e5ecee;border-radius:9px;background:#f5f8f9;color:#627780}
+body.page-editor .builder-status.is-error{border-color:#e5b7b7;background:#fff4f4;color:#8b3434}
+body.page-editor .builder-html-label{margin:0 0 14px}
+body.page-editor .builder-server-preview,body.page-editor .builder-advanced{margin-top:16px;padding:13px 15px;border:1px solid #e2e9ec;border-radius:10px;background:#f8fafb}
+body.page-editor .builder-server-preview summary,body.page-editor .builder-advanced summary{color:#385967;font-size:12px;font-weight:650}
+body.page-editor .notice{max-width:1320px;margin:12px auto;border-radius:9px}
+@media(max-width:1360px){body.page-editor .page-intro,body.page-editor .builder{margin-inline:18px}}
+@media(max-width:700px){
+ body.page-editor .page-workbar{padding:8px 12px}
+ body.page-editor .page-workbar-main,body.page-editor .page-workbar-actions{gap:6px}
+ body.page-editor .page-intro{min-height:0;margin:14px 10px 12px;padding:19px 17px;border-radius:12px}
+ body.page-editor .page-intro-copy>h1{font-size:22px}
+ body.page-editor .page-mode{width:100%}
+ body.page-editor .page-mode button{flex:1}
+ body.page-editor .builder{margin:0 10px;padding:9px;border-radius:12px}
+ body.page-editor .page-state select{min-width:88px}
+ body.page-editor .page-workbar .primary{padding-inline:10px;font-size:10px}
+}
