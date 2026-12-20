@@ -18,7 +18,6 @@ $assert(($manifest['slug'] ?? null) === 'chatbot', 'chatbot slug matches its dir
 $assert(($manifest['api'] ?? null) === 1 && ($manifest['entry'] ?? null) === 'module.php', 'chatbot uses the supported module contract');
 $assert(($manifest['admin_permission'] ?? null) === 'settings.manage', 'chatbot admin access is permission-gated');
 $assert(($manifest['public_entry'] ?? null) === 'frontend.php', 'chatbot declares its isolated public entrypoint');
-$assert(str_contains($lib,'KEY idx_chatbot_rate_window (window_started_at)')&&str_contains($lib,"SHOW INDEX FROM mod_chatbot_rate_limits WHERE Key_name = 'idx_chatbot_rate_window'")&&str_contains($lib,'ALTER TABLE mod_chatbot_rate_limits ADD KEY idx_chatbot_rate_window (window_started_at)'),'chatbot rate-limit expiry cleanup has an idempotent index definition and upgrade path for existing installations');
 foreach (['mod_chatbot_chats', 'mod_chatbot_cache', 'mod_chatbot_access_codes', 'mod_chatbot_rate_limits'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), "manifest registers {$table}");
 }
@@ -32,6 +31,10 @@ $public = (string)file_get_contents($root . '/public.php');
 $module = (string)file_get_contents($root . '/module.php');
 $frontend = (string)file_get_contents($root . '/frontend.php');
 $htaccess = (string)file_get_contents($root . '/.htaccess');
+$script = (string)file_get_contents($root . '/script.js');
+$assert(str_contains($lib,'KEY idx_chatbot_rate_window (window_started_at)')&&str_contains($lib,"SHOW INDEX FROM mod_chatbot_rate_limits WHERE Key_name = 'idx_chatbot_rate_window'")&&str_contains($lib,'ALTER TABLE mod_chatbot_rate_limits ADD KEY idx_chatbot_rate_window (window_started_at)'),'chatbot rate-limit expiry cleanup has an idempotent index definition and upgrade path for existing installations');
+$assert(str_contains($script,"getStore = name =>")&&str_contains($script,"getStore('localStorage')")&&str_contains($script,"getStore('sessionStorage')")&&str_contains($script,'writeStore(localStore, storage')&&str_contains($script,'writeStore(sessionStore,')&&!preg_match('/(?:localStorage|sessionStorage)\\./',$script),'chatbot widget tolerates blocked browser storage without aborting initialization or message handling');
+
 
 $assert(str_contains($lib, 'cms_openai_http(') && str_contains($lib, 'cms_openai_config_read()'), 'chatbot uses the shared CMS OpenAI gateway and configuration');
 $handlerStart=strpos($lib,'function chatbot_handle_question');$handlerEnd=strpos($lib,'function chatbot_log',$handlerStart===false?0:$handlerStart);$handlerBlock=$handlerStart!==false&&$handlerEnd!==false?substr($lib,$handlerStart,$handlerEnd-$handlerStart):'';
