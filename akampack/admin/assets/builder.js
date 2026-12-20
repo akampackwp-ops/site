@@ -137,7 +137,7 @@ const mediaPicker=(()=>{
   try{
    const url=new URL(item.url,window.location.href);
    const legacyPath=url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;
-   const publicPrefix=mediaEndpoint.path.replace(/\\/media\\.php$/,'/media/');
+   const publicPrefix=mediaEndpoint.path.replace(/\/media\.php$/,'/media/');
    let publicPath=false;
    if(url.origin===mediaEndpoint.origin&&url.pathname.startsWith(publicPrefix)&&!url.search&&!url.hash){
     const filename=decodeURIComponent(url.pathname.slice(publicPrefix.length));
