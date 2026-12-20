@@ -574,10 +574,25 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         foreach(google_reports_requests() as $existing){
             if(($existing['snapshot_id']??'')===$snapshotId)throw new RuntimeException('برای این گزارش قبلاً درخواست تحلیل ثبت شده است؛ وضعیت همان درخواست را بررسی یا در صورت شکست آن را مجدداً ارسال کنید.');
         }
+        $slot=0;
+        for($candidate=1;$candidate<=5;$candidate++){
+            $candidatePath=$root.'/requests/google-reports-'.$candidate.'.json';
+            if(!is_file($candidatePath)){$slot=$candidate;break;}
+            $candidateRequest=google_reports_json_read($candidatePath);
+            if(($candidateRequest['imported']??false)===true){$slot=$candidate;break;}
+        }
+        if($slot===0)throw new RuntimeException('هر پنج جایگاه سفارش تحلیل درگیر هستند؛ ابتدا سفارش‌های قبلی را همگام‌سازی کنید.');
         $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
-        $package=google_reports_analysis_package_build($snapshot,$id,$trigger);
-        $file=$id.'.json';$local=$root.'/requests/'.$file;
-        $request=['request_id'=>$id,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>$snapshotId];
+        $requestId='google-reports-'.$slot;$file=$requestId.'.json';$local=$root.'/requests/'.$file;
+        if(is_file($local)){
+            foreach(['orders','status','deliveries'] as $kind){
+                $remoteFile=cms_order_chatgpt_remote_directory('google_reports',$kind).'/'.$file;
+                cms_order_chatgpt_archive_remote_file($remoteFile,'archive-'.$id.'-slot-'.$slot.'-'.$kind.'.json');
+            }
+            if(!@unlink($local))throw new RuntimeException('پاک‌سازی درخواست تکمیل‌شده قبلی ممکن نشد.');
+        }
+        $package=google_reports_analysis_package_build($snapshot,$requestId,$trigger);$package['remote_order_filename']=$file;
+        $request=['request_id'=>$requestId,'order_id'=>$id,'remote_order_filename'=>$file,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>$snapshotId];
         google_reports_json_write($local,$request);
         try {
             $order=cms_order_chatgpt_submit('google_reports', $id, $package, [
@@ -593,22 +608,22 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         $request['github_path']=(string)($order['order_path']??$request['github_path']);
         $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);
         google_reports_json_write($local,$request);
-        return ['request_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
+        return ['request_id'=>$requestId,'order_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
     } finally {
         flock($lock,LOCK_UN);
         fclose($lock);
     }
 }
 function google_reports_retry_analysis_package(string $id):array {
-    if(preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
+    if(preg_match('/\\Agoogle-reports-[1-5]\\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
     $root=google_reports_root();
     $lock=google_reports_open_private_lock($root.'/request-'.$id.'.lock');
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('ارسال مجدد این درخواست در حال اجراست؛ کمی بعد دوباره تلاش کنید.');}
     try {
         $localPath=$root.'/requests/'.$id.'.json';
         $request=google_reports_json_read($localPath);
-        if(($request['request_id']??'')!==$id)throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
-        $path=google_reports_remote_order_directory().'/'.$id.'.json';
+        if(($request['request_id']??'')!==$id||!is_string($request['order_id']??null)||!cms_order_chatgpt_id_valid($request['order_id']))throw new RuntimeException('شناسه درخواست یا سفارش با فایل محلی مطابقت ندارد.');
+        $orderId=$request['order_id'];$path=google_reports_remote_order_directory().'/'.$id.'.json';
         $status=(string)($request['status']??'');
         if($status==='sending'){
             $started=strtotime((string)($request['retry_started_at']??$request['created_at']??''));
@@ -631,7 +646,7 @@ function google_reports_retry_analysis_package(string $id):array {
         unset($request['failed_at']);
         google_reports_json_write($localPath,$request);
         try {
-            $order=cms_order_chatgpt_submit('google_reports', $id, google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual')), [
+            $order=cms_order_chatgpt_submit('google_reports', $orderId, array_merge(google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual')),['remote_order_filename'=>$id.'.json']), [
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
                 'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
             ]);
@@ -648,7 +663,7 @@ function google_reports_retry_analysis_package(string $id):array {
         $request['sent_at']=gmdate(DATE_ATOM);
         unset($request['retry_started_at'],$request['failed_at']);
         google_reports_json_write($localPath,$request);
-        return ['request_id'=>$id,'path'=>$request['github_path']];
+        return ['request_id'=>$id,'order_id'=>$orderId,'path'=>$request['github_path']];
         } finally {
             flock($snapshotLock,LOCK_UN);
             fclose($snapshotLock);
@@ -755,7 +770,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||($delivery['module']??'')!=='google_reports'
         ||($delivery['package_type']??'')!=='analysis_delivery'
         ||!is_string($id)
-        ||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1
+        ||preg_match('/\\Agoogle-reports-[1-5]\\z/D',$id)!==1
         ||$id.'.json'!==$filename
         ||(array_key_exists('created_at',$delivery)&&(!is_string($delivery['created_at'])||!google_reports_delivery_datetime_is_valid($delivery['created_at'])))
         ||!google_reports_delivery_object_is_valid($analysis)
@@ -955,8 +970,8 @@ function google_reports_sync_deliveries_unlocked(): array {
     $synced = cms_order_chatgpt_sync_module('google_reports');
     foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
         $centralId = (string) ($centralOrder['order_id'] ?? '');
-        if (!preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $centralId)) continue;
-        $requestPath = google_reports_root() . '/requests/' . $centralId . '.json';
+        $filename=(string)($centralOrder['remote_order_filename']??'');if(!preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$filename))continue;
+        $requestPath = google_reports_root() . '/requests/' . $filename;
         if (is_link($requestPath) || !is_file($requestPath)) continue;
         $requestLock = google_reports_open_private_lock(google_reports_root() . '/request-' . $centralId . '.lock');
         if (!flock($requestLock, LOCK_EX | LOCK_NB)) {
@@ -966,7 +981,7 @@ function google_reports_sync_deliveries_unlocked(): array {
         }
         try {
             $request = google_reports_json_read($requestPath);
-            if (($request['request_id'] ?? '') !== $centralId) throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
+            if (($request['order_id'] ?? '') !== $centralId || ($request['request_id'] ?? '') !== substr($filename,0,-5)) throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
             $request['order_status'] = (string) ($centralOrder['status'] ?? 'pending');
             $request['order_status_note'] = (string) ($centralOrder['status_note'] ?? $centralOrder['error'] ?? '');
             $request['order_status_updated_at'] = (string) ($centralOrder['updated_at'] ?? '');
@@ -983,7 +998,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     $deliveryDirectory = cms_order_chatgpt_private_root() . '/deliveries/google_reports';
     foreach (google_reports_json_files($deliveryDirectory) as $deliveryPath) {
         $name = basename($deliveryPath);
-        if (!preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D', $name)) continue;
+        if (!preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D', $name)) continue;
         try {
             $delivery = cms_order_chatgpt_json_read($deliveryPath);
             if (!google_reports_delivery_is_valid($delivery, $name)) { google_reports_mark_order_needs_revision((string) pathinfo($name, PATHINFO_FILENAME), 'فایل تحویل با قرارداد delivery.schema.json سازگار نیست؛ خروجی را اصلاح کن.'); $ignored[] = $name; continue; }
@@ -1009,7 +1024,8 @@ function google_reports_sync_deliveries_unlocked(): array {
                 if (is_link($snapshotPath) || !is_file($snapshotPath)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'فایل آمار اصلی سفارش در فضای خصوصی پیدا نشد.'); $ignored[] = $name; continue; }
                 $snapshot = google_reports_json_read($snapshotPath);
                 if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'مشخصات سایت یا بازه زمانی تحویل با سفارش اصلی یکسان نیست.'); $ignored[] = $name; continue; }
-                $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', (string) $delivery['request_id']));
+                $orderId=(string)($local['order_id']??'');if(!cms_order_chatgpt_id_valid($orderId))throw new RuntimeException('شناسه داخلی سفارش گزارش معتبر نیست.');
+                $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', $orderId));
                 $history = [
                     'schema_version' => 1,
                     'request_id' => $delivery['request_id'],
@@ -1023,12 +1039,12 @@ function google_reports_sync_deliveries_unlocked(): array {
                     'artifacts' => is_array($centralOrder['artifacts'] ?? null) ? $centralOrder['artifacts'] : [],
                     'source_file' => cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name,
                 ];
-                google_reports_json_write(google_reports_root() . '/history/' . $delivery['request_id'] . '.json', $history);
+                google_reports_json_write(google_reports_root() . '/history/' . $orderId . '.json', $history);
                 $local['imported'] = true;
                 $local['imported_at'] = gmdate(DATE_ATOM);
                 $local['delivery_path'] = $history['source_file'];
                 google_reports_json_write($requestPath, $local);
-                cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['history_file' => $delivery['request_id'] . '.json']);
+                cms_order_chatgpt_mark_completed('google_reports', $orderId, ['history_file' => $orderId . '.json']);
             $imported[] = $delivery['request_id'];
             } finally {
                 flock($requestLock, LOCK_UN);
