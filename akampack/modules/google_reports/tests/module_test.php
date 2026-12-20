@@ -81,6 +81,10 @@ try {
     $artifactSaveEnd=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(',max(0,(int)$artifactSaveStart));
     $artifactSaveWrapper=is_int($artifactSaveStart)&&is_int($artifactSaveEnd)?substr($orderSource,$artifactSaveStart,$artifactSaveEnd-$artifactSaveStart):'';
     $assert(str_contains($artifactSaveWrapper,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($artifactSaveWrapper,'LOCK_EX | LOCK_NB')&&str_contains($artifactSaveWrapper,'cms_order_chatgpt_save_artifacts_unlocked($module, $orderId, $delivery)'),'central order artifact writes are serialized with the same per-order lock used by order mutations');
+    $artifactUnlockedStart=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(');
+    $artifactUnlockedEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactUnlockedStart));
+    $artifactUnlocked=is_int($artifactUnlockedStart)&&is_int($artifactUnlockedEnd)?substr($orderSource,$artifactUnlockedStart,$artifactUnlockedEnd-$artifactUnlockedStart):'';
+    $assert(str_contains($artifactUnlocked,'$seenNames = []')&&str_contains($artifactUnlocked,'$normalizedName = strtolower($name)')&&str_contains($artifactUnlocked,'isset($seenNames[$normalizedName])'),'central order artifact delivery rejects duplicate filenames case-insensitively for cross-platform filesystem safety');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
