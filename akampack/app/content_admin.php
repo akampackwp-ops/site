@@ -315,6 +315,17 @@ function cms_content_admin_decode_source(mixed $source): array
                     throw new InvalidArgumentException('Content video and poster URLs must be local paths or HTTPS URLs.');
                 }
             }
+            $hasVideo = !empty($section['video_url']);
+            $hasPoster = !empty($section['video_poster']);
+            $hasImage = !empty($section['image_url']);
+            $hasCaption = !empty($section['image_caption']);
+            if ($hasPoster && !$hasVideo) {
+                throw new InvalidArgumentException('A video poster requires a video URL.');
+            }
+            if (!in_array($section['type'], ['hero', 'image_text'], true)
+                && ($hasVideo || $hasPoster || $hasImage || $hasCaption)) {
+                throw new InvalidArgumentException('Section media is only supported by hero and image-text sections.');
+            }
             if (isset($section['image_caption']) && $section['image_caption'] !== '' && ($section['type'] !== 'image_text' || empty($section['image_url']))) {
                 throw new InvalidArgumentException('Image captions require an image-text section with an image URL.');
             }
