@@ -21,7 +21,8 @@
     "task",
     "order_path",
     "status_path",
-    "expected_delivery_path"
+    "expected_delivery_path",
+    "internal_order_id"
   ],
   "properties": {
     "schema_version": {
@@ -33,7 +34,10 @@
     "package_type": {
       "const": "analysis_request"
     },
-    "request_id": { "type": "string", "pattern": "^(google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$" },
+    "request_id": {
+      "type": "string",
+      "pattern": "^(google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$"
+    },
     "created_at": {
       "type": "string",
       "format": "date-time"
@@ -198,8 +202,14 @@
       },
       "additionalProperties": true
     },
-    "order_id": { "type": "string", "pattern": "^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$" },
-    "remote_order_filename": { "type": "string", "pattern": "^google-reports-[1-5]\\.json$" },
+    "order_id": {
+      "type": "string",
+      "pattern": "^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "remote_order_filename": {
+      "type": "string",
+      "pattern": "^google-reports-[1-5]\\.json$"
+    },
     "order_system": {
       "const": "kaveh-order-chatgpt"
     },
@@ -236,14 +246,24 @@
         },
         "brand_reference": {
           "type": "object",
-          "required": ["folder", "entrypoint", "instructions"],
+          "required": [
+            "folder",
+            "entrypoint",
+            "instructions"
+          ],
           "properties": {
-            "folder": { "const": "akampack/docs-brand" },
-            "entrypoint": { "const": "akampack/docs-brand/README.md" },
+            "folder": {
+              "const": "akampack/docs-brand"
+            },
+            "entrypoint": {
+              "const": "akampack/docs-brand/README.md"
+            },
             "instructions": {
               "type": "array",
               "minItems": 1,
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false
@@ -289,6 +309,10 @@
           }
         }
       }
+    },
+    "internal_order_id": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false
