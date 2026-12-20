@@ -232,7 +232,9 @@ function content_studio_worker_process(int $limit=10):array {
                             $connection=$platformRows[$platform]??[];
                             $caption=content_studio_social_caption(is_array($item['social_content']??null)?$item['social_content']:[],$platform);
                             $altText=is_array($image)?(string)($image['alt_text']??''):'';
-                            $idempotencyKey=hash('sha256','content-studio:'.$queueFile.':'.$platform);
+                            $retryAttempt=$item['retry_count']??0;
+                            if(!is_int($retryAttempt)||$retryAttempt<0||$retryAttempt>3)throw new RuntimeException('شمارنده تلاش صف اجتماعی معتبر نیست.');
+                            $idempotencyKey=hash('sha256','content-studio:'.$queueFile.':'.$platform.':attempt:'.$retryAttempt);
                             $sent=content_studio_social_send_platform($platform,is_array($connection)?$connection:[],$imagePath,$caption,$altText,$idempotencyKey);
                             $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??'','provider_status'=>$sent['provider_status']??''];
                         }catch(Throwable $sendError){
