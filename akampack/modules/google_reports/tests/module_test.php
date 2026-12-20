@@ -159,7 +159,9 @@ try {
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'120','x-ratelimit-reset'=>(string)($retryNow+300)],$retryNow)===$retryNow+300,'GitHub backoff honors the later valid retry signal');
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'Tue, 32 Jan 2027 00:00:00 GMT'],$retryNow)===null,'invalid calendar dates in Retry-After are rejected');
 
-        $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
+        $disconnectFormLine=is_string($githubAdminSource)?(array_values(array_filter(explode("\n",$githubAdminSource),static fn(string $line):bool=>str_contains($line,'name="confirm_disconnect"')))[0]??''):'';
+    $assert(!str_contains($githubAdminSource,'onsubmit=')&&str_contains($disconnectFormLine,'required')&&str_contains($disconnectFormLine,'value="yes"'),'GitHub disconnect relies on the required explicit confirmation checkbox and does not depend on an inline JavaScript handler blocked by strict CSP');
+    $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
     $executionModeStart=is_string($githubAdminSource)?strpos($githubAdminSource,"elseif ($action === 'save_execution_mode')"):false;
     $executionModeEnd=is_string($githubAdminSource)?strpos($githubAdminSource,"elseif ($action === 'save_github')",max(0,(int)$executionModeStart)):false;
     $executionModeSource=is_int($executionModeStart)&&is_int($executionModeEnd)?substr($githubAdminSource,$executionModeStart,$executionModeEnd-$executionModeStart):'';
