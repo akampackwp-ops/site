@@ -29,12 +29,11 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $started=content_studio_batch_start();$github=$started['github']??[];$notice=!empty($started['adopted_legacy'])?'چرخه قبلی با پنج سفارش موجود بازیابی شد و وضعیت ارسال آن‌ها به GitHub بررسی شد.':(($started['already_started']??false)?'چرخه پنج‌تایی از قبل فعال است؛ سفارش‌های ارسال‌نشده دوباره بررسی شدند.':'پنج سفارش مستقل ساخته شد و ارسال آن‌ها به GitHub آغاز شد.');
    if(!empty($github['failed'])||!empty($github['pending']))$notice.=' ارسال '.count(array_unique(array_merge($github['failed']??[],$github['pending']??[]))).' سفارش هنوز در GitHub تأیید نشده است؛ تلاش مجدد از همین دکمه ممکن است.';
   }elseif($action==='delete_article'){
-   $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');content_studio_batch_assert_article_mutable($file);$deleted=content_studio_article_delete($file);$notice='مقاله از بانک محلی حذف شد و سابقه جلوگیری از دریافت مجدد آن حفظ شد: '.$deleted['title'];
+   $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');$deleted=content_studio_article_delete($file);$notice='مقاله از بانک محلی حذف شد و سابقه جلوگیری از دریافت مجدد آن حفظ شد: '.$deleted['title'];
   }elseif(in_array($action,['feedback_like','feedback_dislike','edit_title','archive_article','restore_article'],true)){
    $file=$_POST['article_file']??'';$note=$_POST['feedback_note']??'';$title=$_POST['title']??'';
    if(!is_string($file)||!is_string($note)||!is_string($title))throw new InvalidArgumentException('اطلاعات بازخورد معتبر نیست.');
    $feedbackAction=['feedback_like'=>'like','feedback_dislike'=>'dislike','edit_title'=>'edit_title','archive_article'=>'archive','restore_article'=>'restore'][$action];
-   if($feedbackAction==='archive')content_studio_batch_assert_article_mutable($file);
    content_studio_article_feedback_action($file,$feedbackAction,trim($note),$title);
    $notice=['like'=>'بازخورد مثبت ثبت شد و در حافظه مشترک قرار گرفت.','dislike'=>'بازخورد منفی ثبت شد و برای سفارش‌های بعدی لحاظ می‌شود.','edit_title'=>'عنوان مقاله و حافظه موضوعات به‌روزرسانی شد.','archive'=>'مقاله بایگانی شد؛ سابقه و بازخورد آن حفظ شده است.','restore'=>'مقاله از بایگانی خارج شد.'][$feedbackAction];
   }elseif($action==='upload_image'){
