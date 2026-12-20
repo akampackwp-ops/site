@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "module": "content_studio",
+  "order_id": "20261219-205730-55a1bd4b",
+  "status": "open",
+  "created_at": "2026-12-19T20:57:30+00:00",
+  "quantity": 1,
+  "content_type": "both",
+  "social_platforms": [
+    "instagram",
+    "telegram",
+    "eitaa",
+    "bale",
+    "rubika"
+  ],
+  "social_policy": {
+    "instruction": "Write one platform-native caption for each requested social platform. Keep it consistent with the article and distinct from previous posts on that platform."
+  },
+  "duplicate_index_file": "akampack/order-chatgpt/content_studio/shared/topic-index.json",
+  "content_inventory_file": "akampack/order-chatgpt/content_studio/shared/content-index.json",
+  "duplicate_policy": {
+    "exact": "reject identical normalized title, slug or full-content hash",
+    "similarity": "review and reject topic-token Jaccard similarity >= 0.72",
+    "instruction": "Compare topic and search intent with the topic index and article history. Similar keywords alone do not prove duplication; the user need and answer must be meaningfully distinct."
+  },
+  "feedback_index_file": "akampack/order-chatgpt/content_studio/shared/feedback-index.json",
+  "editorial_policy": {
+    "instruction": "Use WRITING_RULES.md and PRODUCTION_WORKFLOW.md as the single editorial rule sources. Return factual SEO checks, unresolved issues and human-review items; never invent an SEO score or promise rankings."
+  },
+  "notes": "",
+  "delivery_file": "akampack/order-chatgpt/content_studio/deliveries/20261219-205730-55a1bd4b.json",
+  "contract": "content-studio-delivery-v1",
+  "order_system": "kaveh-order-chatgpt",
+  "queue_status": "pending",
+  "task": {
+    "title": "تولید مقاله و محتوای شبکه‌های اجتماعی",
+    "instructions": "ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده. اگر social_posts_truncated=true است، ناقص‌بودن سابقه قابل مشاهده مدل را در seo_audit اعلام کن؛ importer کپشن‌ها را با آرشیو کامل محلی تطبیق می‌دهد. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ CMS فعلی tags ندارد و فیلد tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن."
+  },
+  "expected_delivery_path": "akampack/order-chatgpt/content_studio/deliveries/20261219-205730-55a1bd4b.json",
+  "status_path": "akampack/order-chatgpt/content_studio/status/20261219-205730-55a1bd4b.json",
+  "order_path": "akampack/order-chatgpt/content_studio/orders/20261219-205730-55a1bd4b.json",
+  "content_registry_file": "akampack/order-chatgpt/content_studio/shared/content-registry.json",
+  "social_duplicate_index_file": "akampack/order-chatgpt/content_studio/shared/content-registry.json",
+  "registry_policy": {
+    "instruction": "content_registry_file فقط وقتی معتبر است که initialized=true باشد؛ اگر false یا غایب است، تولید را متوقف کن. اگر social_posts_truncated=true است، بخشی از سابقه در متن قابل مشاهده مدل نیست؛ این محدودیت را در seo_audit اعلام کن و بدان که importer کپشن‌ها را با آرشیو کامل محلی تطبیق می‌دهد. اگر articles_truncated=true است، برای بررسی موضوع از topic-index کامل استفاده کن. اگر content_inventory_truncated=true است، لینک داخلی نساز."
+  },
+  "writing_rules_file": "akampack/order-chatgpt/content_studio/WRITING_RULES.md",
+  "production_workflow_file": "akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md",
+  "translation_targets": [],
+  "brand_reference": {
+    "folder": "akampack/docs-brand",
+    "entrypoint": "akampack/docs-brand/README.md",
+    "instructions": [
+      "Read the site-specific brand entrypoint and follow its source hierarchy.",
+      "Use only relevant, public-safe facts supported by the referenced documents.",
+      "Never invent brand claims or disclose confidential internal information."
+    ]
+  }
+}
