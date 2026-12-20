@@ -586,6 +586,10 @@ try {
     $assert(!google_reports_delivery_is_valid($extraArtifactDelivery,'gr-20261218-121212-abcdef12.json'),'delivery artifacts reject fields not allowed by the JSON schema');
     $nullSourceDelivery=$delivery;$nullSourceDelivery['analysis']['findings'][0]['source']=null;
     $assert(!google_reports_delivery_is_valid($nullSourceDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional finding source declared as enum');
+    $invalidDateDelivery=$delivery;$invalidDateDelivery['created_at']='2026-02-31T12:00:00Z';
+    $assert(!google_reports_delivery_is_valid($invalidDateDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects impossible calendar dates in optional date-time');
+    $validFractionalDateDelivery=$delivery;$validFractionalDateDelivery['created_at']='2024-02-29T12:00:00.123Z';
+    $assert(google_reports_delivery_is_valid($validFractionalDateDelivery,'gr-20261218-121212-abcdef12.json'),'delivery accepts valid leap-day timestamp with fractional seconds');
     $nullCreatedAtDelivery=$delivery;$nullCreatedAtDelivery['created_at']=null;
     $assert(!google_reports_delivery_is_valid($nullCreatedAtDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional date-time field');
     $nullEvidenceDelivery=$delivery;$nullEvidenceDelivery['evidence']=null;
