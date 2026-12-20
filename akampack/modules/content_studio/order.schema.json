@@ -276,6 +276,10 @@
     "legacy_order_path": {
       "type": "string",
       "pattern": "^akampack/order-chatgpt/content_studio/orders/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+    },
+    "legacy_archive_path": {
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/content_studio/shared/archive-legacy-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
     }
   },
   "additionalProperties": false
