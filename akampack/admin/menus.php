@@ -15,7 +15,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('menus.manage');
-$allowedQueryKeys = ['id', 'created', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved', 'deleted'];
+$allowedQueryKeys = ['id', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی مدیریت منو معتبر نیستند.');
@@ -26,7 +26,7 @@ foreach ($_GET as $queryValue) {
         exit('مقدار پارامتر نشانی مدیریت منو معتبر نیست.');
     }
 }
-foreach (['created', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved', 'deleted'] as $flag) {
+foreach (['updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved'] as $flag) {
     if (isset($_GET[$flag]) && $_GET[$flag] !== '1') {
         http_response_code(400);
         exit('وضعیت عملیات منو معتبر نیست.');
@@ -38,13 +38,11 @@ if (isset($_GET['id']) && (preg_match('/\\A[1-9][0-9]{0,8}\\z/D', $_GET['id']) !
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $actionFields = [
-        'create' => ['csrf', 'action', 'name', 'slug'],
         'status' => ['csrf', 'action', 'menu_id', 'status'],
         'add_item' => ['csrf', 'action', 'menu_id', 'title', 'url', 'target', 'parent_id', 'link_type', 'content_id'],
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
         'delete_item' => ['csrf', 'action', 'menu_id', 'item_id'],
         'save_html' => ['csrf', 'action', 'menu_id', 'custom_html'],
-        'delete_menu' => ['csrf', 'action', 'menu_id', 'confirm_delete'],
     ];
     $submittedAction = $_POST['action'] ?? null;
     if (!is_string($submittedAction) || !isset($actionFields[$submittedAction])
@@ -71,13 +69,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->beginTransaction();
         if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'menus.manage')) {
             throw new RuntimeException('Menu-management permission was revoked.');
-        }
-        if ($action === 'create') {
-            $id = cms_menu_repository_create($pdo, $_POST['name'] ?? null, $_POST['slug'] ?? null);
-            $pdo->commit();
-            cms_security_audit_log('menu_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
-            header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&created=1', true, 303);
-            exit;
         }
         if ($action === 'status') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
@@ -145,19 +136,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&html_saved=1', true, 303);
             exit;
         }
-        if ($action === 'delete_menu') {
-            if (($_POST['confirm_delete'] ?? null) !== '1') {
-                throw new InvalidArgumentException('برای حذف منو، تأیید حذف الزامی است.');
-            }
-            $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
-            if (!$id || !cms_menu_repository_delete($pdo, $id)) {
-                throw new InvalidArgumentException('منو موردنظر پیدا نشد.');
-            }
-            $pdo->commit();
-            cms_security_audit_log('menu_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
-            header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?deleted=1', true, 303);
-            exit;
-        }
         throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
     } catch (InvalidArgumentException $exception) {
         if ($pdo->inTransaction()) {
@@ -179,13 +157,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-if (isset($_GET['created'])) { $success = 'منو ساخته شد.'; }
-elseif (isset($_GET['updated'])) { $success = 'وضعیت منو به‌روزرسانی شد.'; }
+if (isset($_GET['updated'])) { $success = 'وضعیت منو به‌روزرسانی شد.'; }
 elseif (isset($_GET['item_added'])) { $success = 'پیوند به منو اضافه شد.'; }
 elseif (isset($_GET['item_deleted'])) { $success = 'پیوند حذف شد.'; }
 elseif (isset($_GET['item_updated'])) { $success = 'تنظیمات پیوند ذخیره شد.'; }
 elseif (isset($_GET['html_saved'])) { $success = 'HTML منو ذخیره شد.'; }
-elseif (isset($_GET['deleted'])) { $success = 'منو حذف شد.'; }
 
 $menus = cms_menu_repository_list($pdo);
 $selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : null;
@@ -210,16 +186,15 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <body class="menu-builder-page">
 <header class="footer-topbar">
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">نمای کلی</a>
-<div><span>ساختار سایت</span><strong>مدیریت منو</strong></div>
-<a class="menu-topbar-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/footer.php') ?>">ویرایش فوتر</a>
+
 </header>
 <main class="menu-workspace">
-<header class="menu-page-heading"><div><p class="eyebrow">ساختار ناوبری سایت</p><h1>مدیریت منو</h1><span>ساخت و مدیریت منوها، پیوندها و ساختار اختصاصی هر منو</span></div></header>
+<header class="menu-page-heading"><div><h1>مدیریت منو</h1><span>ویرایش ساختار و پیوندهای منوی سایت</span></div></header>
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
 <div class="menu-layout">
 <section class="panel">
-<h2>منوهای سایت</h2>
+<h2>انتخاب منو</h2>
 <?php if ($menus === []): ?><p class="hint">هنوز منوی ساخته نشده است.</p><?php else: ?>
 <div class="menu-list">
 <?php foreach ($menus as $menu): ?>
@@ -232,17 +207,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 </div>
 <?php endif; ?>
 </section>
-<section class="panel">
-<h2>ساخت منوی جدید</h2>
-<p class="hint">برای هر بخش ناوبری سایت یک منو مستقل بسازید. شناسه منو فقط حروف کوچک لاتین، عدد، خط تیره و زیرخط دارد.</p>
-<form method="post" class="menu-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="create">
-<label>نام منو<input name="name" maxlength="120" required></label>
-<label>شناسه منو<input name="slug" minlength="3" maxlength="64" pattern="[a-z][a-z0-9_-]{2,63}" dir="ltr" required></label>
-<button class="primary" type="submit">ساخت منو</button>
-</form>
-</section>
+
 </div>
 <?php if (is_array($selected)): ?>
 <section class="panel menu-editor">
@@ -305,13 +270,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <div class="dialog-actions"><button type="submit" class="primary">ذخیره HTML منو</button></div>
 </form>
 </section>
-<form method="post" class="delete-menu">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="delete_menu">
-<input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
-<label class="delete-confirm"><input type="checkbox" name="confirm_delete" value="1" required> حذف این منو و تمام پیوندهای آن را تأیید می‌کنم</label>
-<button class="danger" type="submit">حذف کامل منو</button>
-</form>
+
 </section>
 <?php endif; ?>
 </main>
