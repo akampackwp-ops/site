@@ -527,6 +527,7 @@ try {
     $retryEnd=is_string($libSource)?strpos($libSource,'function google_reports_json_files',max(0,(int)$retryStart)):false;
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($libSource,$retryStart,$retryEnd-$retryStart):'';
     $assert(str_contains($retrySource,"google_reports_open_private_lock(\$root.'/request-'")&&str_contains($retrySource,'LOCK_EX|LOCK_NB'),'Google Reports retry is protected by a per-request exclusive lock');
+    $assert(str_contains($retrySource,"google_reports_open_private_lock(\$root.'/snapshot-'")&&str_contains($retrySource,'flock($snapshotLock,LOCK_UN)'),'Google Reports retry holds the shared per-snapshot lock through remote submission to prevent archive pruning races');
     $assert(str_contains($retrySource,"\$request['status']='sending'")&&str_contains($retrySource,"\$request['retry_started_at']")&&str_contains($retrySource,'$retryCount>=3'),'retry claim is persisted before remote submission and enforces a three-attempt cap');
     $assert(str_contains($retrySource,"\$request['status']='send_failed'")&&str_contains($retrySource,"\$request['status']='sent'"),'retry success and failure states are durably recorded');
     $createSubmitEnd=strpos($createSource,'// Keep the durable sending claim');
