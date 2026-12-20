@@ -87,8 +87,23 @@ function cms_github_key(): string
             || (int) $lockOpened['ino'] !== (int) $lockEntry['ino']) {
             throw new RuntimeException('هویت قفل کلید GitHub معتبر نیست.');
         }
-        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600)) {
-            throw new RuntimeException('مجوز قفل کلید GitHub تأیید نشد.');
+        if (PHP_OS_FAMILY !== 'Windows') {
+            if (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('مجوز قفل کلید GitHub تأیید نشد.');
+            }
+            clearstatcache(true, $lockPath);
+            $afterPermission = @lstat($lockPath);
+            $handleAfterPermission = @fstat($lock);
+            if (!is_array($afterPermission) || !is_array($handleAfterPermission)
+                || (($afterPermission['mode'] & 0170000) !== 0100000)
+                || is_link($lockPath)
+                || (int) $afterPermission['dev'] !== (int) $lockOpened['dev']
+                || (int) $afterPermission['ino'] !== (int) $lockOpened['ino']
+                || (int) $handleAfterPermission['dev'] !== (int) $lockOpened['dev']
+                || (int) $handleAfterPermission['ino'] !== (int) $lockOpened['ino']
+                || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('هویت یا مجوز نهایی قفل کلید GitHub تأیید نشد.');
+            }
         }
         if (!flock($lock, LOCK_EX)) {
             throw new RuntimeException('قفل کلید GitHub دریافت نشد.');
@@ -467,8 +482,23 @@ function cms_github_config_update(callable $mutator): array
             || (int) $opened['ino'] !== (int) $entry['ino']) {
             throw new RuntimeException('هویت قفل تنظیمات GitHub معتبر نیست.');
         }
-        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600)) {
-            throw new RuntimeException('مجوز قفل تنظیمات GitHub تأیید نشد.');
+        if (PHP_OS_FAMILY !== 'Windows') {
+            if (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('مجوز قفل تنظیمات GitHub تأیید نشد.');
+            }
+            clearstatcache(true, $lockPath);
+            $afterPermission = @lstat($lockPath);
+            $handleAfterPermission = @fstat($lock);
+            if (!is_array($afterPermission) || !is_array($handleAfterPermission)
+                || (($afterPermission['mode'] & 0170000) !== 0100000)
+                || is_link($lockPath)
+                || (int) $afterPermission['dev'] !== (int) $opened['dev']
+                || (int) $afterPermission['ino'] !== (int) $opened['ino']
+                || (int) $handleAfterPermission['dev'] !== (int) $opened['dev']
+                || (int) $handleAfterPermission['ino'] !== (int) $opened['ino']
+                || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('هویت یا مجوز نهایی قفل تنظیمات GitHub تأیید نشد.');
+            }
         }
         if (!flock($lock, LOCK_EX)) {
             throw new RuntimeException('قفل تنظیمات GitHub دریافت نشد.');
@@ -548,8 +578,23 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
             || (int) $opened['ino'] !== (int) $entry['ino']) {
             throw new RuntimeException('هویت قفل وضعیت محدودیت GitHub معتبر نیست.');
         }
-        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600)) {
-            throw new RuntimeException('مجوز قفل وضعیت محدودیت GitHub تأیید نشد.');
+        if (PHP_OS_FAMILY !== 'Windows') {
+            if (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('مجوز قفل وضعیت محدودیت GitHub تأیید نشد.');
+            }
+            clearstatcache(true, $lockPath);
+            $afterPermission = @lstat($lockPath);
+            $handleAfterPermission = @fstat($lock);
+            if (!is_array($afterPermission) || !is_array($handleAfterPermission)
+                || (($afterPermission['mode'] & 0170000) !== 0100000)
+                || is_link($lockPath)
+                || (int) $afterPermission['dev'] !== (int) $opened['dev']
+                || (int) $afterPermission['ino'] !== (int) $opened['ino']
+                || (int) $handleAfterPermission['dev'] !== (int) $opened['dev']
+                || (int) $handleAfterPermission['ino'] !== (int) $opened['ino']
+                || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('هویت یا مجوز نهایی قفل وضعیت محدودیت GitHub تأیید نشد.');
+            }
         }
         $lockMode = $write ? LOCK_EX : LOCK_SH;
         if (!flock($lock, $lockMode)) {
