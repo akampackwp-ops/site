@@ -339,8 +339,7 @@ function cms_seo_review_queue_content_operations(string $orderId, array $item): 
     $autoOperations = [];
     $manualOperations = [];
     foreach ($validated as $operation) {
-        if (in_array($operation['operation'], ['replace_internal_link', 'set_alt'], true)
-            && $operation['confidence'] >= 0.98) {
+        if ($operation['operation'] === 'replace_internal_link' && $operation['confidence'] >= 0.98) {
             $autoOperations[] = $operation;
         } else {
             $manualOperations[] = $operation;
@@ -462,7 +461,7 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
             };
             $minimumConfidence = $autoMode ? 0.98 : 0.9;
             if (!$allowedField || (float) ($operation['confidence'] ?? 0) < $minimumConfidence
-                || ($autoMode && !in_array($kind, ['replace_internal_link', 'set_alt'], true))) {
+                || ($autoMode && $kind !== 'replace_internal_link')) {
                 throw new InvalidArgumentException('نوع یا اطمینان یکی از اصلاحات برای اعمال تأییدشده نیست.');
             }
             if ($kind === 'replace_internal_link' && !isset($validInternalUrls[(string) $operation['new_value']])) {
