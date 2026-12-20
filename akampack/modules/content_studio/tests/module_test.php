@@ -395,6 +395,7 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
     $assert(is_array($storedConfig['token']??null)&&($storedConfig['token']['algorithm']??'')==='aes-256-gcm','GitHub token is encrypted at rest');
     $throws(static fn()=>content_studio_github_request('GET','.kaveh/orders/../escape.json'),'GitHub path traversal rejected before network request');
     $throws(static fn()=>content_studio_github_request('DELETE','.kaveh/orders/example.json'),'unsupported GitHub HTTP method rejected');
+    $assert(str_contains($libSource,'function content_studio_topic_index_lock()')&&str_contains($libSource,'topic-index.lock')&&str_contains($libSource,'function content_studio_topic_index_read_unlocked()')&&str_contains($libSource,'function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array')&&str_contains($libSource,'return content_studio_topic_index_seed_cms_unlocked($pdo);')&&str_contains($libSource,'فهرست موضوعات در حال به‌روزرسانی است؛ دوباره تلاش کنید.'),'topic index creation and CMS seeding share a validated exclusive lock to prevent concurrent lost updates');
     $articleA=['title'=>'راهنمای خرید فیلم استرچ صنعتی','slug'=>'stretch-film-buying-guide','focus_keyword'=>'فیلم استرچ','related_keywords'=>['بسته بندی صنعتی'],'sections'=>[['heading'=>'انتخاب فیلم استرچ','body'=>'ضخامت و کشش فیلم را با نوع بار مقایسه کنید.']]];
     $articleB=$articleA;
     $sigA=content_studio_topic_signature($articleA);$sigB=content_studio_topic_signature($articleB);
