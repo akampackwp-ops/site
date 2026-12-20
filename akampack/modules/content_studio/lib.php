@@ -888,7 +888,12 @@ function content_studio_queue_items():array {
             throw new RuntimeException('یکی از فایل‌های صف خراب بود و به قرنطینه منتقل شد؛ برای جلوگیری از زمان‌بندی اشتباه، برنامه‌ریزی صف تا بررسی دستی متوقف شد: '.$name,0,$error);
         }
     }
-    usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));
+    usort($items,static function(array $a,array $b):int {
+        $aTime=(new DateTimeImmutable((string)$a['schedule_at']))->getTimestamp();
+        $bTime=(new DateTimeImmutable((string)$b['schedule_at']))->getTimestamp();
+        $timeOrder=$aTime<=>$bTime;
+        return $timeOrder!==0?$timeOrder:strcmp((string)($a['_file']??''),(string)($b['_file']??''));
+    });
     return$items;
 }
 function content_studio_queue_control_lock() {
