@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/content_json.php';
+require_once __DIR__ . '/media_repository.php';
 
 /**
  * Validate content metadata before it reaches SQL.
@@ -269,6 +270,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
             || !cms_authorization_lock_permission($pdo, $authorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
+        cms_media_repository_lock_content_references($pdo, $content);
         $source = cms_content_json_save($metadata['content_type'], $id, $content);
         $statement = $pdo->prepare(
             "INSERT INTO content_items
@@ -549,6 +551,10 @@ function cms_content_repository_update(
             || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
+        cms_media_repository_lock_content_references($pdo, [
+            'previous_source' => $existing['source_document'],
+            'next_source' => $content,
+        ]);
         $source = cms_content_json_save(
             $existing['content_type'],
             $publicId,
