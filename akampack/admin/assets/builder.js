@@ -323,6 +323,7 @@ const chooseVideoPosterForSection=i=>mediaPicker(item=>{
  const poster=validImage(item.url);if(!poster){status.textContent='نشانی کاور معتبر نیست؛ کاور قبلی حفظ شد.';return;}
  data.sections[i].video_poster=poster;sync();render();status.textContent='کاور ویدئو به‌روزرسانی شد.';
 },{mimeType:'image',allowMultiple:false});
+const removeVideoPosterForSection=i=>{if(!data.sections[i]?.video_url)return;data.sections[i].video_poster='';sync();render();status.textContent='کاور ویدئو حذف شد.';};
 const removeVideoForSection=i=>{if(!data.sections[i])return;data.sections[i].video_url='';data.sections[i].video_poster='';sync();render();status.textContent='ویدئو و کاور آن از سکشن حذف شدند.';};
 const renderOutline=()=>{
  outline.replaceChildren();
@@ -590,7 +591,7 @@ const render=()=>{
      const mediaActions=el('div','builder-media-actions');
      const videoButton=el('button','builder-media-action',section.video_url?'تعویض ویدئو':'انتخاب ویدئو');videoButton.type='button';videoButton.addEventListener('click',()=>chooseVideoForSection(index));mediaActions.append(videoButton);
      if(section.video_url){
-      const posterButton=el('button','builder-media-action',section.video_poster?'تعویض کاور':'انتخاب کاور');posterButton.type='button';posterButton.addEventListener('click',()=>chooseVideoPosterForSection(index));
+      const posterButton=el('button','builder-media-action',section.video_poster?'تعویض کاور':'انتخاب کاور');posterButton.type='button';posterButton.addEventListener('click',()=>chooseVideoPosterForSection(index));if(section.video_poster){const removePoster=el('button','builder-media-action is-danger','حذف کاور');removePoster.type='button';removePoster.addEventListener('click',()=>removeVideoPosterForSection(index));mediaActions.append(removePoster);}
       const imageButton=el('button','builder-media-action','تبدیل به تصویر');imageButton.type='button';imageButton.addEventListener('click',()=>chooseMediaForSection(index));
       const removeVideo=el('button','builder-media-action is-danger','حذف ویدئو');removeVideo.type='button';removeVideo.addEventListener('click',()=>removeVideoForSection(index));mediaActions.append(posterButton,imageButton,removeVideo);
      }
