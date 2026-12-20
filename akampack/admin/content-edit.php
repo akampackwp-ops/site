@@ -262,7 +262,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-tools">
 <div class="page-workbar-actions"><button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button><button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button><?php if ($notice === 'published'): ?><span class="page-publish-success" role="status" aria-label="منتشر شد">✓</span><?php endif; ?></div>
 <div class="page-workbar-main">
-<a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 <span class="page-workbar-divider" aria-hidden="true"></span>
 
 <details class="page-tool">
@@ -284,7 +283,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 </div>
 </details>
-
+<a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 </div>
 <div class="page-mode" role="group" aria-label="حالت ویرایش">
 <button type="button" data-mode-visual aria-pressed="true">دیداری</button>
