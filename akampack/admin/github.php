@@ -149,10 +149,10 @@ $moduleLabels = [
     'articles' => 'مقالات',
 ];
 $moduleDefinitions = [
+    // Card order follows the RTL dashboard from right to left.
+    'content_studio' => ['label' => 'تولید مقاله', 'always' => true],
     'seo' => ['label' => 'سئو', 'always' => true],
     'multilingual' => ['label' => 'ترجمه', 'always' => false],
-    // Always show the Content Studio counter, including when it currently has no orders.
-    'content_studio' => ['label' => 'تولید مقاله', 'always' => true],
     'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
 ];
 $moduleState = cms_module_state_read();
