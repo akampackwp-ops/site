@@ -75,7 +75,9 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
         'schema_version' => 1,
         'event_type' => is_string($revisionKey) && str_starts_with($revisionKey, 'publication:')
             ? 'published_content'
-            : 'saved_content_changed',
+            : (is_string($revisionKey) && str_starts_with($revisionKey, 'seo-delivery-')
+                ? 'seo_delivery_applied'
+                : 'saved_content_changed'),
         'content_id' => $contentId,
         'fingerprint' => $fingerprint,
         'content' => $fingerprintInput,
@@ -133,7 +135,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
         try {
             $candidateEvent = cms_order_chatgpt_json_read($candidatePath);
             if (($candidateEvent['schema_version'] ?? null) === 1
-                && in_array(($candidateEvent['event_type'] ?? ''), ['saved_content_changed', 'published_content'], true)
+                && in_array(($candidateEvent['event_type'] ?? ''), ['saved_content_changed', 'published_content', 'seo_delivery_applied'], true)
                 && !in_array(($candidateEvent['status'] ?? ''), ['processed', 'failed'], true)) {
                 $pendingFiles[] = $candidatePath;
             }
@@ -144,7 +146,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
         try {
             $event = cms_order_chatgpt_json_read($path);
             if (($event['schema_version'] ?? null) !== 1
-                || !in_array(($event['event_type'] ?? ''), ['saved_content_changed', 'published_content'], true)
+                || !in_array(($event['event_type'] ?? ''), ['saved_content_changed', 'published_content', 'seo_delivery_applied'], true)
                 || in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
                 || !is_string($event['content_id'] ?? null)
                 || !cms_content_json_id_is_valid($event['content_id'])
@@ -192,13 +194,15 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
 
                 // SEO is required for every published page and article, even when
                 // the editor already supplied all metadata fields.
-                $seoResult = cms_seo_create_auto_chatgpt_order(
-                    $pdo,
-                    $event['content_id'],
-                    max(1, (int) ($current['author_id'] ?? 1))
-                );
-                $event['seo_result'] = (string) ($seoResult['status'] ?? 'seo-order-created');
-                $event['seo_order_id'] = (string) ($seoResult['order_id'] ?? '');
+                if (($event['event_type'] ?? '') !== 'seo_delivery_applied') {
+                    $seoResult = cms_seo_create_auto_chatgpt_order(
+                        $pdo,
+                        $event['content_id'],
+                        max(1, (int) ($current['author_id'] ?? 1))
+                    );
+                    $event['seo_result'] = (string) ($seoResult['status'] ?? 'seo-order-created');
+                    $event['seo_order_id'] = (string) ($seoResult['order_id'] ?? '');
+                }
                 if (($event['event_type'] ?? '') === 'published_content') {
                     require_once dirname(__DIR__) . '/modules/seo/review_service.php';
                     cms_seo_register_published_content($pdo, $event['content_id'], (string) ($current['published_at'] ?? ''));
