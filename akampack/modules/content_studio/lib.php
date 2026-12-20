@@ -970,6 +970,7 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     $lock=content_studio_queue_control_lock();
     try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('این مقاله از بانک حذف شده است.');
+    if($action==='archive')content_studio_batch_assert_article_mutable($file);
     $path=content_studio_article_path($file);$article=content_studio_json_read($path);$feedback=is_array($article['feedback']??null)?$article['feedback']:['rating'=>'unrated','archived'=>false,'note'=>'','history'=>[]];
     if($action==='edit_title'){
         $state=is_array($article['state']??null)?$article['state']:[];$base=substr($file,0,-5);$hasQueue=false;
@@ -996,6 +997,7 @@ function content_studio_article_feedback_action(string $file,string $action,stri
 function content_studio_article_delete(string $file):array {
     $lock=content_studio_queue_control_lock();
     try{
+    content_studio_batch_assert_article_mutable($file);
     $path=content_studio_article_path($file);$sourceStat=@lstat($path);$tombstonePath=content_studio_deleted_article_path($file);
     if($sourceStat===false){
         $tombstoneStat=@lstat($tombstonePath);
