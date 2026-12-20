@@ -110,51 +110,60 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
                 $candidate=(string)($entry['siteUrl']??'');
                 if($candidate===$target){$matched=$candidate;break;}
             }
-            $path=google_reports_config_path();
-            $configData=google_reports_json_read($path,['schema'=>1]);
-            if($matched==='') {
-                unset($configData['selected_gsc_site']);
-                $configData['gsc_discovery_status']='error';
-                $configData['gsc_sites_error']='این حساب گوگل برای Property واردشده دسترسی مالک یا کاربر کامل ندارد؛ آدرس و نوع مالکیت را بررسی کنید.';
-                google_reports_json_write($path,$configData);
-                throw new RuntimeException($configData['gsc_sites_error']);
-            }
-            $configData['selected_gsc_site']=$matched;
-            $configData['gsc_discovery_status']='ok';
-            $configData['gsc_sites_checked_at']=gmdate(DATE_ATOM);
-            unset($configData['gsc_sites_error']);
-            google_reports_json_write($path,$configData);
+            $gscError='این حساب گوگل برای Property واردشده دسترسی مالک یا کاربر کامل ندارد؛ آدرس و نوع مالکیت را بررسی کنید.';
+            google_reports_config_update(static function(array $config)use($matched,$gscError):array{
+                if($matched===''){
+                    unset($config['selected_gsc_site']);
+                    $config['gsc_discovery_status']='error';
+                    $config['gsc_sites_error']=$gscError;
+                }else{
+                    $config['selected_gsc_site']=$matched;
+                    $config['gsc_discovery_status']='ok';
+                    $config['gsc_sites_checked_at']=gmdate(DATE_ATOM);
+                    unset($config['gsc_sites_error']);
+                }
+                return $config;
+            });
+            if($matched==='')throw new RuntimeException($gscError);
             $notice='دسترسی Search Console تأیید شد و Property همین سایت انتخاب شد.';
         }elseif($action==='refresh_ga4_properties'){
             $properties=google_reports_discover_ga4_properties();
-            $p=google_reports_config_path();$stored=google_reports_json_read($p,['schema'=>1]);
-            $oldSelected=(string)($stored['selected_ga4_property']??'');$selectedValid=false;
-            foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$selectedValid=true;break;}}
-            $stored['ga4_properties']=$properties;
-            $stored['properties_checked_at']=gmdate(DATE_ATOM);$stored['ga4_properties_checked_at']=$stored['properties_checked_at'];
-            if(!$properties) {
-                unset($stored['selected_ga4_property']);
-                $stored['ga4_discovery_status']='error';
-                $stored['ga4_properties_error']='این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.';
-                google_reports_json_write($p,$stored);
-                throw new RuntimeException($stored['ga4_properties_error']);
-            }
-            if(!$selectedValid){if(count($properties)===1)$stored['selected_ga4_property']=(string)$properties[0]['id'];else unset($stored['selected_ga4_property']);}
-            $stored['ga4_discovery_status']='ok';
-            unset($stored['ga4_properties_error'],$stored['property_discovery_error']);
-            google_reports_json_write($p,$stored);
+            $ga4Error='این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.';
+            google_reports_config_update(static function(array $stored)use($properties,$ga4Error):array{
+                $oldSelected=(string)($stored['selected_ga4_property']??'');$selectedValid=false;
+                foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$selectedValid=true;break;}}
+                $stored['ga4_properties']=$properties;
+                $stored['properties_checked_at']=gmdate(DATE_ATOM);$stored['ga4_properties_checked_at']=$stored['properties_checked_at'];
+                if(!$properties){
+                    unset($stored['selected_ga4_property']);
+                    $stored['ga4_discovery_status']='error';
+                    $stored['ga4_properties_error']=$ga4Error;
+                    return $stored;
+                }
+                if(!$selectedValid){if(count($properties)===1)$stored['selected_ga4_property']=(string)$properties[0]['id'];else unset($stored['selected_ga4_property']);}
+                $stored['ga4_discovery_status']='ok';
+                unset($stored['ga4_properties_error'],$stored['property_discovery_error']);
+                return $stored;
+            });
+            if(!$properties)throw new RuntimeException($ga4Error);
             $notice='فهرست '.count($properties).' شناسه و Property آنالیتیکس از گوگل دریافت و به‌روز شد.';
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
             if(!is_string($propertyId)||!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه Property آنالیتیکس معتبر نیست.');
-            $path=google_reports_config_path();$stored=google_reports_json_read($path,['schema'=>1]);
-            $available=is_array($stored['ga4_properties']??null)?$stored['ga4_properties']:[];
-            $valid=false;foreach($available as $item){if(is_array($item)&&($item['id']??'')===$propertyId){$valid=true;break;}}
-            if(!$valid)throw new InvalidArgumentException('این Property در فهرست دسترسی‌های همین حساب گوگل نیست.');
-            $stored['selected_ga4_property']=$propertyId;google_reports_json_write($path,$stored);
+            google_reports_config_update(static function(array $stored)use($propertyId):array{
+                $available=is_array($stored['ga4_properties']??null)?$stored['ga4_properties']:[];
+                $valid=false;foreach($available as $item){if(is_array($item)&&($item['id']??'')===$propertyId){$valid=true;break;}}
+                if(!$valid)throw new InvalidArgumentException('این Property در فهرست دسترسی‌های همین حساب گوگل نیست.');
+                $stored['selected_ga4_property']=$propertyId;
+                return $stored;
+            });
             $notice='Property گوگل آنالیتیکس ذخیره شد.';
         }elseif($action==='disconnect_google'){
-            $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_checked_at','gsc_sites_checked_at','ga4_discovery_status','gsc_discovery_status','ga4_properties_error','gsc_sites_error'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
+            google_reports_config_update(static function(array $config):array{
+                foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_checked_at','gsc_sites_checked_at','ga4_discovery_status','gsc_discovery_status','ga4_properties_error','gsc_sites_error'] as $key)unset($config[$key]);
+                return $config;
+            });
+            $notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='collect_ga4_report'){
             $latestSnapshot=google_reports_collect_source_snapshot('ga4','manual_ga4');
             $notice='گزارش کامل Google Analytics 4 دریافت و ذخیره شد.';
