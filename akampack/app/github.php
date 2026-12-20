@@ -344,7 +344,7 @@ function cms_github_config_read(): array
     $config += ['token' => [], 'account' => '', 'updated_at' => null, 'repository' => '', 'branch' => 'main'];
     if (!is_array($config['token']) || !is_string($config['account'])
         || strlen($config['account']) > 39
-        || ($config['account'] !== '' && preg_match('/\\A[a-zA-Z0-9-]{1,39}\\z/D', $config['account']) !== 1)) {
+        || ($config['account'] !== '' && preg_match('/\\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\\z/D', $config['account']) !== 1)) {
         throw new RuntimeException('فیلدهای اتصال GitHub در تنظیمات معتبر نیستند.');
     }
     return $config;
@@ -355,7 +355,7 @@ function cms_github_config_write(array $config): void
     if (($config['schema'] ?? null) !== 1 || !isset($config['token'], $config['account'])
         || !is_array($config['token']) || !is_string($config['account'])
         || strlen($config['account']) > 39
-        || ($config['account'] !== '' && preg_match('/\\A[a-zA-Z0-9-]{1,39}\\z/D', $config['account']) !== 1)) {
+        || ($config['account'] !== '' && preg_match('/\\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\\z/D', $config['account']) !== 1)) {
         throw new RuntimeException('ساختار تنظیمات اتصال GitHub برای ذخیره معتبر نیست.');
     }
     if ($config['token'] !== []) {
@@ -978,7 +978,7 @@ function cms_github_connection_test_token(string $token, bool $bypassBackoff = f
 {
     $user = cms_github_http_request('GET', 'https://api.github.com/user', $token, [], 65536, $bypassBackoff);
     $login = $user['login'] ?? null;
-    if (!is_string($login) || preg_match('/\\A[a-zA-Z0-9-]{1,39}\\z/D', $login) !== 1) {
+    if (!is_string($login) || preg_match('/\\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\\z/D', $login) !== 1) {
         throw new RuntimeException('پاسخ حساب GitHub معتبر نیست.');
     }
     return ['login' => $login];
