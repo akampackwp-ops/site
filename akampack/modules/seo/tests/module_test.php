@@ -14,6 +14,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 $packageSource = (string) file_get_contents($root . '/package_service.php');
 $orderSource = (string) file_get_contents($root . '/order-chatgpt.php');
 $reviewSource = (string) file_get_contents($root . '/review_service.php');
+$auditSource = (string) file_get_contents($root . '/audit_service.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
 $adminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo.php');
