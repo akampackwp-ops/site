@@ -556,3 +556,7 @@ body.page-editor .page-mode button{
   flex:0 0 auto;
   min-width:88px;
 }
+
+
+/* Keep the save button on the left and the publication status on the right. */
+body.page-editor .page-workbar-actions{direction:rtl}
