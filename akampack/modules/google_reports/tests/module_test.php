@@ -27,6 +27,10 @@ try {
     $queueLocalEnd=strpos($orderSource,'function cms_order_chatgpt_queue_local_unlocked(',max(0,(int)$queueLocalStart));
     $queueLocalSource=is_int($queueLocalStart)&&is_int($queueLocalEnd)?substr($orderSource,$queueLocalStart,$queueLocalEnd-$queueLocalStart):'';
     $assert(str_contains($queueLocalSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($queueLocalSource,'LOCK_EX | LOCK_NB')&&str_contains($queueLocalSource,'cms_order_chatgpt_queue_local_unlocked('),'local outbox creation shares the per-order lock with direct submission');
+    $queueUnlockedStart=strpos($orderSource,'function cms_order_chatgpt_queue_local_unlocked(');
+    $queueUnlockedEnd=strpos($orderSource,'function cms_order_chatgpt_publish_queued(',max(0,(int)$queueUnlockedStart));
+    $queueUnlockedSource=is_int($queueUnlockedStart)&&is_int($queueUnlockedEnd)?substr($orderSource,$queueUnlockedStart,$queueUnlockedEnd-$queueUnlockedStart):'';
+    $assert(str_contains($queueUnlockedSource,'$outboxIdentity')&&str_contains($queueUnlockedSource,"$"."currentOutbox['ino']")&&str_contains($queueUnlockedSource,'Orphaned ChatGPT order outbox could not be removed'),'local order creation compensates an orphaned outbox only when its file identity still matches');
     $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
