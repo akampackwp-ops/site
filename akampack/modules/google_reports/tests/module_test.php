@@ -44,6 +44,14 @@ try {
     google_reports_json_write($path,['schema'=>1,'value'=>'نسخه جایگزین']);
     $assert(google_reports_json_read($path)===['schema'=>1,'value'=>'نسخه جایگزین'],'atomic JSON replacement preserves the complete new document');
     $assert((glob($path.'.tmp.*')?:[])===[],'atomic JSON replacement leaves no temporary files behind');
+    $invalidTarget=$firstRoot.'/snapshots/invalid-target.json';
+    if(function_exists('symlink')&&@symlink($path,$invalidTarget)){
+        $throws(static fn()=>google_reports_json_write($invalidTarget,['blocked'=>true]),'atomic JSON writer refuses a symbolic-link destination');
+        @unlink($invalidTarget);
+    }
+    $throws(static fn()=>google_reports_json_write($firstRoot.'/snapshots/too-large.json',['payload'=>str_repeat('x',GOOGLE_REPORTS_MAX_JSON_BYTES)]),'atomic JSON writer enforces the serialized byte limit');
+    $assert((glob($firstRoot.'/snapshots/.test.json.tmp.*')?:[])===[],'atomic JSON writer removes only its owned temporary files after successful replacement');
+
     if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($path)&0777)===0600,'private JSON files retain restrictive 0600 permissions');
 
     @unlink($path);
