@@ -835,14 +835,11 @@ function content_studio_queue_items():array {
     foreach($paths as$p){
         $name=basename($p);$queueFileStat=@lstat($p);
         if(!is_array($queueFileStat)||(($queueFileStat['mode']??0)&0170000)!==0100000||is_link($p))throw new RuntimeException('یکی از ورودی‌های صف فایل عادی و امن نیست؛ پردازش صف متوقف شد: '.$name);
-        if(preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\.json\z/D',$name)!==1)throw new RuntimeException('نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: '.$name);
+        $match=[];
+        if(preg_match('/\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3})-(social|website)\.json\z/D',$name,$match)!==1)throw new RuntimeException('نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: '.$name);
         try{
             $item=content_studio_json_read($p);
-            if(!is_array($item)||array_is_list($item)||($item['article_file']??null)!==preg_replace('/-(?:social|website)\.json\z/D','.json',$name)||($item['queue_type']??null)!==substr($name,-(strlen($name)-strpos($name,'-',strrpos($name,'-')-1)-1))) {
-                // Validate the queue identity from the filename without trusting JSON metadata.
-                $base=substr($name,0,-5);$type=str_ends_with($base,'-website')?'website':'social';$articleFile=substr($base,0,-strlen($type)-1).'.json';
-                if(!is_array($item)||array_is_list($item)||($item['article_file']??null)!==$articleFile||($item['queue_type']??null)!==$type)throw new RuntimeException('محتوای صف با شناسه فایل و نوع صف مطابقت ندارد.');
-            }
+            if(!is_array($item)||array_is_list($item)||($item['article_file']??null)!==$match[1].'.json'||($item['queue_type']??null)!==$match[2])throw new RuntimeException('محتوای صف با شناسه فایل و نوع صف مطابقت ندارد: '.$name);
             $item['_file']=$name;$items[]=$item;
         }catch(JsonException $error){
             clearstatcache(true,$p);$beforeQuarantine=@lstat($p);
