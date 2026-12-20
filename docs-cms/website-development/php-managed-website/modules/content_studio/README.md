@@ -102,7 +102,7 @@
 
 برای هر سفارش Content Studio، این مراجع باید پیش از نگارش بررسی شوند:
 
-1. **برند:** فقط از مسیر `akampack/docs-brand/README.md`؛ این مسیر در قرارداد مرکزی سفارش نیز درج می‌شود و هیچ نسخه تکراری داخل پوشه Content Studio وجود ندارد.
+1. **برند:** از شیء واحد `brand_reference` در ریشه سفارش استفاده کن. مسیر پوشه برند در تنظیم `brand_reference_folder` فایل config.php تعیین می‌شود؛ مقدار فعلی نصب آکام‌پک `akampack/docs-brand` است. این مسیر در task یا فیلد جداگانه تکرار نمی‌شود.
 2. **سوابق و ضدتکرار:** `shared/content-registry.json`، `topic-index.json`، `content-index.json` و `feedback-index.json`.
 3. **قواعد تحریریه:** `akampack/order-chatgpt/content_studio/WRITING_RULES.md`.
 4. **روند تولید:** `akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md`.
