@@ -97,11 +97,13 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
         throw new RuntimeException('فایل منبع محتوا با نسخه پایگاه داده همگام نیست.');
     }
+    $siteIndexPackage = cms_seo_build_package($pdo, false);
     $package = [
         'format' => 'kaveh-seo-package',
         'schema' => 2,
         'created_at' => gmdate(DATE_ATOM),
         'source_locale' => 'fa-IR',
+        'site_inventory' => $siteIndexPackage['site_inventory'] ?? [],
         'items' => [[
             'content_id' => $contentId,
             'content_type' => (string) $row['content_type'],
@@ -119,7 +121,9 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
             'content_context' => $loaded['document']['content'] ?? [],
         ]],
         'instructions' => [
-            'Complete all three SEO fields for this saved Persian content.',
+            'Review this newly published page or article against the complete verified site_inventory.',
+            'Use site_inventory to identify suitable internal destinations and avoid duplicate or competing topics.',
+            'Complete all three SEO metadata fields for this published Persian content.',
             'Keep content_id, content_type, slug, title, excerpt, status, source_sha256 and source_metadata_sha256 unchanged.',
             'Edit only seo.title, seo.description and seo.keyword. Never change content_context.',
             'Do not invent facts, specifications, certifications, capacities or claims.',
