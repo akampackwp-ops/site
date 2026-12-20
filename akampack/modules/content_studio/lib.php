@@ -146,17 +146,31 @@ function content_studio_topic_index_seed_cms(PDO $pdo):array {
 function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array {
     $index=content_studio_topic_index_read_unlocked();$items=is_array($index['items']??null)?$index['items']:[];$known=[];
     foreach($items as$item)if(is_array($item)&&isset($item['article_file']))$known[(string)$item['article_file']]=true;
-    $total=cms_content_repository_count($pdo,'article','','all');
+    $total=cms_content_repository_count($pdo,'article','','all');$scanned=0;
     for($offset=0;$offset<$total;$offset+=100){
-        foreach(cms_content_repository_list($pdo,'article',100,$offset,'','all')as$row){
-            $publicId=(string)($row['public_id']??'');if($publicId===''||isset($known['cms:'.$publicId]))continue;
-            $full=cms_content_repository_find($pdo,$publicId);if(!is_array($full)||!is_array($full['source_document']??null))continue;
-            $doc=$full['source_document'];$article=['title'=>(string)($full['title']??$doc['title']??''),'slug'=>(string)($full['slug']??''),'focus_keyword'=>(string)($full['seo_keyword']??''),'related_keywords'=>is_array($doc['related_keywords']??null)?$doc['related_keywords']:[],'sections'=>[]];
-            foreach(($doc['sections']??[])as$section){if(!is_array($section))continue;$article['sections'][]=['heading'=>(string)($section['heading']??''),'body'=>(string)($section['body']??strip_tags((string)($section['html']??'')))];}
-            $sig=content_studio_topic_signature($article);if($sig['title']==='')continue;
+        $rows=cms_content_repository_list($pdo,'article',min(100,$total-$offset),$offset,'','all');
+        if(!is_array($rows)||!array_is_list($rows))throw new RuntimeException('فهرست مقالات CMS ساختار معتبر ندارد؛ همگام‌سازی موضوعات متوقف شد.');
+        $expected=min(100,$total-$offset);
+        if(count($rows)!==$expected)throw new RuntimeException('تعداد مقالات CMS هنگام ساخت فهرست تغییر کرده یا ناقص است؛ همگام‌سازی موضوعات متوقف شد.');
+        foreach($rows as$row){
+            if(!is_array($row)||!is_string($row['public_id']??null)||$row['public_id']===''||!cms_content_json_id_is_valid($row['public_id']))throw new RuntimeException('شناسه یکی از مقالات CMS معتبر نیست؛ همگام‌سازی موضوعات متوقف شد.');
+            $publicId=$row['public_id'];$scanned++;
+            if(isset($known['cms:'.$publicId]))continue;
+            $full=cms_content_repository_find($pdo,$publicId);
+            if(!is_array($full)||($full['content_type']??null)!=='article'||!is_array($full['source_document']??null))throw new RuntimeException('منبع یکی از مقالات CMS قابل تأیید نیست؛ همگام‌سازی موضوعات متوقف شد.');
+            $doc=$full['source_document'];
+            if(!is_array($doc['sections']??null)||!array_is_list($doc['sections']))throw new RuntimeException('ساختار بخش‌های یکی از مقالات CMS معتبر نیست؛ همگام‌سازی موضوعات متوقف شد.');
+            $article=['title'=>(string)($full['title']??$doc['title']??''),'slug'=>(string)($full['slug']??''),'focus_keyword'=>(string)($full['seo_keyword']??''),'related_keywords'=>is_array($doc['related_keywords']??null)?$doc['related_keywords']:[],'sections'=>[]];
+            foreach($doc['sections']as$section){
+                if(!is_array($section))throw new RuntimeException('یکی از بخش‌های مقاله CMS معتبر نیست؛ همگام‌سازی موضوعات متوقف شد.');
+                $article['sections'][]=['heading'=>(string)($section['heading']??''),'body'=>(string)($section['body']??strip_tags((string)($section['html']??'')))];
+            }
+            $sig=content_studio_topic_signature($article);
+            if($sig['title']==='')throw new RuntimeException('عنوان یکی از مقالات CMS برای فهرست موضوعات خالی است؛ همگام‌سازی متوقف شد.');
             $sig['order_id']='cms-existing';$sig['article_file']='cms:'.$publicId;$sig['indexed_at']=gmdate(DATE_ATOM);$items[]=$sig;$known['cms:'.$publicId]=true;
         }
     }
+    if($scanned!==$total)throw new RuntimeException('همه مقالات CMS در فهرست موضوعات بررسی نشدند؛ همگام‌سازی متوقف شد.');
     $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=$items;
     $index=content_studio_topic_index_validate($index);
     content_studio_json_write(content_studio_topic_index_path(),$index);
