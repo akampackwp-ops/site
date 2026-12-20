@@ -366,6 +366,9 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
      $batchGenerateSource=$batchGenerateOffset!==false?substr($libSource,$batchGenerateOffset,3500):'';
      $batchFinalizeSource=$batchFinalizeOffset!==false?substr($libSource,$batchFinalizeOffset,9000):'';
      $batchPublishSource=$batchPublishOffset!==false?substr($libSource,$batchPublishOffset,5000):'';
+     $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_read(');
+     $batchStateReadSource=$batchStateReadOffset!==false?substr($libSource,$batchStateReadOffset,3500):'';
+     $assert($batchStateReadOffset!==false&&str_contains($batchStateReadSource,'!file_exists($path)&&!is_link($path)')&&str_contains($batchStateReadSource,'content_studio_deleted_at_is_valid($state[\'created_at\'])')&&str_contains($batchStateReadSource,'count($state[\'order_ids\'])!==5'),'batch state rejects dangling symlinks, invalid cycle metadata and incomplete publishing/finalizing order sets');
      $batchIdState=['batch_id'=>'abcdef0123456789','created_at'=>'2026-12-20T12:34:56+00:00'];
      $plannedBatchOrder1=content_studio_batch_order_id($batchIdState,1);
      $plannedBatchOrder1Again=content_studio_batch_order_id($batchIdState,1);
