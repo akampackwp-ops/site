@@ -145,6 +145,7 @@ body.page-editor .page-editor-label{color:#8a989e;font-size:11px}
 body.page-editor .page-editor-panel{margin:0;padding:0;border:0;border-radius:0;background:#fff}
 body.page-editor .page-workbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:7px clamp(14px,3vw,42px);border-bottom:1px solid #e5ecee;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
 body.page-editor .page-workbar-main,body.page-editor .page-workbar-actions{display:flex;align-items:center;gap:8px;min-width:0}
+body.page-editor .page-workbar-main{direction:rtl}
 body.page-editor .page-workbar-divider{width:1px;height:24px;margin-inline:3px;background:#e4eaec}
 body.page-editor .page-tool{position:relative}
 body.page-editor .page-tool>summary{list-style:none;cursor:pointer}
