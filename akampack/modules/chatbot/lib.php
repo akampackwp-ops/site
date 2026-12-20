@@ -75,7 +75,7 @@ function chatbot_config_write(array $data): void {
         if(is_link($path)||!@rename($tmp,$path))throw new RuntimeException('ثبت اتمیک تنظیمات انجام نشد.');
         clearstatcache(true,$path);$final=@lstat($path);
         if(!is_array($final)||(($final['mode']&0170000)!==0100000)||is_link($path)||(int)$final['size']!==$length)throw new RuntimeException('بررسی نهایی تنظیمات ناموفق بود.');
-        if(PHP_OS_FAMILY!=='Windows'&&((($final['mode']&0777)!==0600)||!@chmod($path,0600)))throw new RuntimeException('مجوز نهایی فایل تنظیمات خصوصی نیست.');
+        if(PHP_OS_FAMILY!=='Windows'){if(!@chmod($path,0600))throw new RuntimeException('مجوز نهایی فایل تنظیمات خصوصی نیست.');clearstatcache(true,$path);$final=@lstat($path);if(!is_array($final)||(($final['mode']&0777)!==0600))throw new RuntimeException('مجوز نهایی فایل تنظیمات خصوصی نیست.');}
     }catch(Throwable $exception){
         if(is_resource($handle))fclose($handle);
         clearstatcache(true,$tmp);$failed=@lstat($tmp);
