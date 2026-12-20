@@ -143,7 +143,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!is_string($scanCursor)) {
                 throw new InvalidArgumentException('نشانگر ادامه اسکن معتبر نیست.');
             }
-            $importResult = cms_media_repository_import_directory($pdo, (int) $actor['id'], 20, $scanCursor);
+            $importResult = cms_media_repository_import_public_directory($pdo, (int) $actor['id'], 20, $scanCursor);
             cms_security_audit_log(
                 'media_directory_import',
                 (string) $actor['username'],
@@ -226,7 +226,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             . ' [file=' . $exception->getFile() . ':' . $exception->getLine() . ']'
         );
         $error = ($action ?? null) === 'scan_import'
-            ? 'اسکن پوشه انجام نشد. جزئیات خطا در گزارش خطای PHP ثبت شد؛ پوشه خصوصی رسانه و مجوز خواندن/نوشتن آن را بررسی کنید.'
+            ? 'اسکن پوشه رسانه عمومی انجام نشد. جزئیات خطا در گزارش خطای PHP ثبت شد؛ پوشه akampack/media و مجوز دسترسی آن را بررسی کنید.'
             : 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
     }
 }
@@ -355,7 +355,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <?php if ($hasImportMore): ?><input type="hidden" name="cursor" value="<?= cms_escape($importCursor) ?>"><?php endif; ?>
 <button type="submit" class="media-scan-button">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-<?= $hasImportMore ? 'ادامه اسکن' : 'اسکن پوشه' ?>
+<?= $hasImportMore ? 'ادامه اسکن' : 'اسکن پوشه مدیا' ?>
 </button>
 </form>
 </header>
