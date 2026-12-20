@@ -973,7 +973,7 @@ function google_reports_sync_deliveries_unlocked(): array {
         $filename=(string)($centralOrder['remote_order_filename']??'');if(!preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$filename))continue;
         $requestPath = google_reports_root() . '/requests/' . $filename;
         if (is_link($requestPath) || !is_file($requestPath)) continue;
-        $requestLock = google_reports_open_private_lock(google_reports_root() . '/request-' . $centralId . '.lock');
+        $requestLock = google_reports_open_private_lock(google_reports_root() . '/request-' . substr($filename,0,-5) . '.lock');
         if (!flock($requestLock, LOCK_EX | LOCK_NB)) {
             fclose($requestLock);
             error_log('Google Reports order status update deferred because the request is busy: ' . $centralId);
@@ -1015,7 +1015,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             $local = google_reports_json_read($requestPath);
                 if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
                 if (!empty($local['imported'])) {
-                    cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['already_imported' => true]);
+                    cms_order_chatgpt_mark_completed('google_reports', (string)($local['order_id']??''), ['already_imported' => true]);
                     continue;
                 }
                 $snapshotId = (string) ($local['snapshot_id'] ?? '');
@@ -1045,6 +1045,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                 $local['delivery_path'] = $history['source_file'];
                 google_reports_json_write($requestPath, $local);
                 cms_order_chatgpt_mark_completed('google_reports', $orderId, ['history_file' => $orderId . '.json']);
+                if(!@unlink($deliveryPath))throw new RuntimeException('پاک‌سازی فایل تحویل واردشده پس از ثبت تاریخچه ممکن نشد.');
             $imported[] = $delivery['request_id'];
             } finally {
                 flock($requestLock, LOCK_UN);
