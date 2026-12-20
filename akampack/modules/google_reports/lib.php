@@ -526,12 +526,30 @@ function google_reports_retry_analysis_package(string $id):array {
     google_reports_json_write($localPath,$request);
     return ['request_id'=>$id,'path'=>$path];
 }
+function google_reports_json_files(string $directory): array {
+    clearstatcache(true,$directory);
+    $directoryStat=@lstat($directory);
+    if(!is_array($directoryStat)||(($directoryStat['mode']&0170000)!==0040000)||is_link($directory)||!is_readable($directory))throw new RuntimeException('پوشه فهرست فایل‌های گزارش معتبر یا قابل خواندن نیست.');
+    $names=@scandir($directory);
+    if(!is_array($names))throw new RuntimeException('خواندن فهرست فایل‌های گزارش ناموفق بود.');
+    $files=[];
+    foreach($names as $name){
+        if($name==='.'||$name==='..'||!str_ends_with($name,'.json'))continue;
+        if(preg_match('/\\A[a-zA-Z0-9._-]{1,180}\\.json\\z/D',$name)!==1)throw new RuntimeException('نام فایل JSON در فضای گزارش معتبر نیست.');
+        $path=$directory.DIRECTORY_SEPARATOR.$name;
+        clearstatcache(true,$path);
+        $stat=@lstat($path);
+        if(!is_array($stat)||(($stat['mode']&0170000)!==0100000)||is_link($path))throw new RuntimeException('فایل JSON در فهرست گزارش regular یا امن نیست.');
+        $files[]=$path;
+    }
+    return $files;
+}
 function google_reports_requests(): array {
-    $items=[];foreach(glob(google_reports_root().'/requests/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
+    $items=[];foreach(google_reports_json_files(google_reports_root().'/requests') as $path){$items[]=google_reports_json_read($path);}
     usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
 }
 function google_reports_history(): array {
-    $items=[];foreach(glob(google_reports_root().'/history/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
+    $items=[];foreach(google_reports_json_files(google_reports_root().'/history') as $path){$items[]=google_reports_json_read($path);}
     usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
 }
 function google_reports_snapshot_archive(int $limit=5): array {
@@ -539,10 +557,7 @@ function google_reports_snapshot_archive(int $limit=5): array {
     // Analysis requests and delivered analysis history are stored separately.
     $limit=max(1,min(5,$limit));
     $files=[];
-    foreach(glob(google_reports_root().'/snapshots/*.json')?:[] as $path){
-        if(is_link($path)||!is_file($path))continue;
-        $files[]=$path;
-    }
+    foreach(google_reports_json_files(google_reports_root().'/snapshots') as $path){$files[]=$path;}
     usort($files,static function(string $a,string $b):int {
         $timeA=(int)(filemtime($a)?:0);
         $timeB=(int)(filemtime($b)?:0);
