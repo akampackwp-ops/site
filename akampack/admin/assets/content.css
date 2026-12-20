@@ -361,3 +361,84 @@ body.page-editor .notice{
   body.page-editor .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
   body.page-editor .page-intro{padding:5px 1px 14px}
 }
+
+
+/* Page editor: one 1490px header row for title, address and all actions. */
+body.page-editor .page-workbar,
+body.page-editor .builder,
+body.page-editor .notice{
+  width:calc(100% - 40px);
+  max-width:1490px;
+}
+body.page-editor .page-workbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  min-height:82px;
+  padding:12px 20px;
+  direction:rtl;
+}
+body.page-editor .page-workbar .page-intro{
+  flex:1 1 auto;
+  width:auto;
+  min-width:0;
+  max-width:none;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+body.page-editor .page-intro-copy{min-width:0}
+body.page-editor .page-intro-copy>h1{font-size:21px;line-height:1.4}
+body.page-editor .page-intro-copy>h1 input{
+  width:100%;
+  max-width:620px;
+  min-height:32px;
+  color:#263f49;
+}
+body.page-editor .page-intro .page-slug-area{
+  max-width:100%;
+  margin-top:5px;
+  gap:7px;
+}
+body.page-editor .page-intro .page-slug-value{max-width:520px}
+body.page-editor .page-intro .page-mode{margin-inline-start:18px}
+body.page-editor .page-workbar-tools{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:18px;
+  direction:ltr;
+}
+body.page-editor .page-workbar-main,
+body.page-editor .page-workbar-actions{flex:0 0 auto}
+body.page-editor .builder{
+  margin:14px auto 28px;
+}
+@media(max-width:900px){
+  body.page-editor .page-workbar{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:12px;
+  }
+  body.page-editor .page-workbar-tools{
+    width:100%;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+  body.page-editor .page-intro{width:100%}
+}
+@media(max-width:700px){
+  body.page-editor .page-workbar,
+  body.page-editor .builder,
+  body.page-editor .notice{width:calc(100% - 20px)}
+  body.page-editor .page-workbar{margin-top:10px;padding:12px;border-radius:10px}
+  body.page-editor .page-intro{align-items:flex-start;flex-direction:row;gap:8px}
+  body.page-editor .page-intro .page-mode{margin:0}
+  body.page-editor .page-intro-copy>h1{font-size:19px}
+  body.page-editor .page-intro .page-slug-area{flex-wrap:wrap}
+  body.page-editor .page-workbar-tools{gap:8px}
+  body.page-editor .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
+}
