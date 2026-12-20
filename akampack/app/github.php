@@ -453,8 +453,17 @@ function cms_github_retry_after_timestamp(array $headers, ?int $now = null): ?in
                 $candidates[] = $now + $seconds;
             }
         } else {
-            $date = strtotime($retryAfter);
-            if ($date !== false && $date > $now && $date <= $now + 86400) {
+            $date = null;
+            if (preg_match('/\\A(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), [0-9]{2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT\\z/D', $retryAfter) === 1) {
+                $parsed = DateTimeImmutable::createFromFormat('!D, d M Y H:i:s \\G\\M\\T', $retryAfter, new DateTimeZone('GMT'));
+                $errors = DateTimeImmutable::getLastErrors();
+                if ($parsed instanceof DateTimeImmutable
+                    && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
+                    && $parsed->format('D, d M Y H:i:s \\G\\M\\T') === $retryAfter) {
+                    $date = $parsed->getTimestamp();
+                }
+            }
+            if (is_int($date) && $date > $now && $date <= $now + 86400) {
                 $candidates[] = $date;
             }
         }
