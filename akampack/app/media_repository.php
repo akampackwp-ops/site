@@ -422,7 +422,7 @@ function cms_media_repository_find(PDO $pdo, string $publicId): ?array
     );
     $statement->execute(['public_id' => $publicId]);
     $item = $statement->fetch();
-    return is_array($item) ? $item : null;
+    return is_array($item) ? cms_media_repository_publicize_item($pdo, $item) : null;
 }
 
 /** Validate bounded library filters before building a parameterized query. */
