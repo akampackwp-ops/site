@@ -344,6 +344,12 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
         'finding_count' => count($validated),
         'created_at' => gmdate(DATE_ATOM),
     ]);
+    $reports = glob($directory . '/seo-report-*.json') ?: [];
+    usort($reports, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
+    foreach (array_slice($reports, 1000) as $oldReport) {
+        if (is_link($oldReport) || !is_file($oldReport) || $oldReport === $path) continue;
+        @unlink($oldReport);
+    }
     return $reportId;
 }
 
