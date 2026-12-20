@@ -297,8 +297,11 @@ function google_reports_config(): array {
         $githubConfig['repository_updated_at'] = gmdate(DATE_ATOM);
         cms_github_config_write($githubConfig);
     }
+    $legacyFieldsPresent = array_key_exists('github_token',$c) || array_key_exists('repository',$c) || array_key_exists('branch',$c);
     unset($c['github_token'], $c['repository'], $c['branch']);
-    google_reports_json_write($path, $c);
+    // Avoid rewriting the configuration on every read. Besides unnecessary disk
+    // writes, a read-modify-write here could overwrite a concurrent settings save.
+    if($legacyFieldsPresent)google_reports_json_write($path, $c);
     $c['oauth_client_secret'] = google_reports_decrypt(is_array($c['oauth_client_secret'] ?? null) ? $c['oauth_client_secret'] : []);
     return $c;
 }
