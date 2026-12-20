@@ -312,7 +312,7 @@ const chooseVideoForSection=i=>mediaPicker(item=>{
  if(!data.sections[i])return;
  if(!item?.mime_type?.startsWith('video/')){status.textContent='برای ویدئوی سکشن فقط فایل ویدئویی انتخاب کن.';return;}
  const video=validImage(item.url);if(!video){status.textContent='نشانی ویدئوی انتخاب‌شده معتبر نیست؛ ویدئوی قبلی حفظ شد.';return;}
- data.sections[i].video_url=video;data.sections[i].image_url='';data.sections[i].image_alt='';
+ data.sections[i].video_url=video;data.sections[i].image_url='';data.sections[i].image_alt='';data.sections[i].image_caption='';
  sync();render();status.textContent='ویدئوی سکشن انتخاب شد.';
 },{mimeType:'video',allowMultiple:false});
 const chooseVideoPosterForSection=i=>mediaPicker(item=>{
