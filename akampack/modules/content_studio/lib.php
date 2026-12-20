@@ -384,6 +384,13 @@ function content_studio_batch_lock() {
     if(!is_array($opened)||!is_array($entry)||(($opened['mode']??0)&0170000)!==0100000||(($entry['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($entry['dev']??null)||($opened['ino']??null)!==($entry['ino']??null)){
         fclose($handle);throw new RuntimeException('هویت قفل چرخه تولید قابل تأیید نیست.');
     }
+    if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($path,0600)||((@fileperms($path)?:0)&0777)!==0600)){
+        fclose($handle);throw new RuntimeException('مجوز خصوصی قفل چرخه تولید تأیید نشد.');
+    }
+    clearstatcache(true,$path);$verified=@lstat($path);$handleStat=@fstat($handle);
+    if(!is_array($verified)||!is_array($handleStat)||($verified['dev']??null)!==($opened['dev']??null)||($verified['ino']??null)!==($opened['ino']??null)||($handleStat['ino']??null)!==($opened['ino']??null)||(PHP_OS_FAMILY!=='Windows'&&(($verified['mode']??0)&0777)!==0600)){
+        fclose($handle);throw new RuntimeException('هویت یا مجوز قفل چرخه تولید پس از تنظیم قابل تأیید نیست.');
+    }
     if(!flock($handle,LOCK_EX|LOCK_NB)){fclose($handle);throw new RuntimeException('چرخه تولید دیگری در حال اجراست؛ چند لحظه بعد دوباره تلاش کنید.');}
     return $handle;
 }
@@ -401,7 +408,7 @@ function content_studio_batch_state_read():array {
         if(!is_string($id)||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1||isset($seen[$id]))throw new RuntimeException('شناسه سفارش در چرخه تولید معتبر یا یکتا نیست.');
         $seen[$id]=true;
     }
-    if(!is_array($state['completed_batches']??[] )||!array_is_list($state['completed_batches']??[]))throw new RuntimeException('تاریخچه چرخه تولید معتبر نیست.');
+    if(!is_array($state['completed_batches']??[] )||!array_is_list($state['completed_batches']??[])||count($state['completed_batches']??[])>50)throw new RuntimeException('تاریخچه چرخه تولید معتبر نیست.');
     return $state;
 }
 function content_studio_batch_state_write(array $state):void {
@@ -451,8 +458,6 @@ function content_studio_batch_generate_locked(array $state):array {
     $result=content_studio_batch_publish_orders($state);
     $state=content_studio_batch_state_read();
     $state['status']='active';
-    $state['github_published']=array_values(array_unique(array_merge(is_array($state['github_published']??null)?$state['github_published']:[],is_array($result['published']??null)?$result['published']:[])));
-    $state['github_failed']=array_values(array_unique(is_array($result['failed']??null)?$result['failed']:[]));
     content_studio_batch_state_write($state);
     return ['state'=>$state,'github'=>$result];
 }
@@ -475,7 +480,8 @@ function content_studio_batch_start():array {
                 if(count($ids)!==5)throw new RuntimeException('سفارش‌های قدیمی استودیو محتوا شناسایی شدند؛ برای جلوگیری از حذف یا سفارش تکراری، ابتدا باید چرخه قدیمی تعیین تکلیف شود.');
                 $state['order_ids']=array_keys($ids);$state['batch_id']=bin2hex(random_bytes(8));$state['created_at']=gmdate(DATE_ATOM);$state['status']='active';
                 content_studio_batch_state_write($state);
-                return ['state'=>$state,'github'=>['published'=>[],'failed'=>[]],'adopted_legacy'=>true];
+                $github=content_studio_batch_publish_orders($state);
+                return ['state'=>content_studio_batch_state_read(),'github'=>$github,'adopted_legacy'=>true];
             }
             $state['order_ids']=[];$state['batch_id']=bin2hex(random_bytes(8));$state['created_at']=gmdate(DATE_ATOM);
         }
