@@ -173,7 +173,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 }
             }
             $lookup = $pdo->prepare(
-                'SELECT public_id, content_type, title, slug, excerpt, status, source_hash,
+                'SELECT public_id, content_type, title, slug, excerpt, status, published_at, source_hash,
                         seo_title, seo_description, seo_keyword, author_id
                  FROM content_items WHERE public_id = :id LIMIT 1'
             );
