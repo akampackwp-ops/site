@@ -436,6 +436,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
     $registry=['schema'=>1,'generated_at'=>gmdate(DATE_ATOM),'site_url'=>(string)($contentIndex['site_url']??''),'truncated'=>$truncated,'articles'=>$articles,'social_posts'=>$social];
     $json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     while(strlen($json)>850000&&$social!==[]) {$social=array_slice($social,0,max(0,count($social)-max(1,(int)ceil(count($social)/10))));$truncated=true;$registry['social_posts']=$social;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
+    while(strlen($json)>850000&&$articles!==[]) {$articles=array_slice($articles,0,max(0,count($articles)-max(1,(int)ceil(count($articles)/10))));$truncated=true;$registry['articles']=$articles;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
     if(strlen($json)>850000)throw new RuntimeException('فهرست محتوای تولیدشده از حد مجاز فایل مشترک بیشتر است؛ همگام‌سازی امن انجام نشد.');
     return $registry;
 }
