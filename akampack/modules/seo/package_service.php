@@ -124,7 +124,7 @@ function cms_seo_source_metadata_hash(array $source): string
 }
 
 /** Validate every item against the current content before changing any SEO field. */
-function cms_seo_import_package(PDO $pdo, array $package): int
+function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''): int
 {
     if (!$pdo->inTransaction()) {
         throw new LogicException('ورود بسته سئو باید داخل تراکنش انجام شود.');
@@ -179,7 +179,18 @@ function cms_seo_import_package(PDO $pdo, array $package): int
             || !hash_equals(cms_seo_source_metadata_hash($current), $item['source_metadata_sha256'])) {
             throw new InvalidArgumentException('محتوا پس از دریافت بسته تغییر کرده است؛ بسته قدیمی است و قابل ورود نیست.');
         }
-        $validated[] = ['id' => $id, 'seo' => $seo];
+        $operations = $item['content_operations'] ?? [];
+        if (!is_array($operations) || !array_is_list($operations)) {
+            throw new InvalidArgumentException('فهرست اصلاحات محتوایی سئو معتبر نیست.');
+        }
+        $validated[] = [
+            'id' => $id,
+            'seo' => $seo,
+            'content_type' => (string) $current['content_type'],
+            'title' => (string) $current['title'],
+            'source_sha256' => (string) $current['source_hash'],
+            'content_operations' => $operations,
+        ];
     }
 
     $update = $pdo->prepare(
@@ -194,6 +205,14 @@ function cms_seo_import_package(PDO $pdo, array $package): int
             'keyword' => trim($item['seo']['keyword']),
             'id' => $item['id'],
         ]);
+    }
+    if ($orderId !== '') {
+        require_once __DIR__ . '/review_service.php';
+        foreach ($validated as $item) {
+            if ($item['content_operations'] !== []) {
+                cms_seo_review_queue_content_operations($orderId, $item);
+            }
+        }
     }
     return count($validated);
 }
