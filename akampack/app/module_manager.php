@@ -380,14 +380,14 @@ function cms_module_force_deactivate(string $slug): void
     });
 }
 
-function cms_module_update(string $slug): void
+function cms_module_update(string $slug, bool $force = false): void
 {
-    cms_module_with_state_lock(static function () use ($slug): void {
+    cms_module_with_state_lock(static function () use ($slug, $force): void {
         $manifest = cms_module_manifest($slug);
         $state = cms_module_state_read();
         if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
         $old = (string) $state[$slug]['version'];
-        if ($old === $manifest['version']) return;
+        if ($old === $manifest['version'] && !$force) return;
         cms_module_lifecycle($slug, 'update', $old);
         cms_module_register_permissions($manifest);
         $state[$slug]['version'] = $manifest['version'];
