@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
+require_once dirname(__DIR__, 2) . '/app/content_repository.php';
 require_once dirname(__DIR__, 2) . '/app/seo.php';
 require_once __DIR__ . '/audit_service.php';
 
@@ -61,13 +62,32 @@ function cms_seo_store_inventory_snapshot(array $inventory): array
 function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetIds = null): array
 {
     $rows = $pdo->query(
-        "SELECT public_id, content_type, slug, title, excerpt, status,
+        "SELECT id, public_id, content_type, slug, title, excerpt, status,
                 source_hash, seo_title, seo_description, seo_keyword
          FROM content_items
          WHERE status = 'published'
          ORDER BY content_type, id"
     )->fetchAll(PDO::FETCH_ASSOC);
 
+    $categoryMap = [];
+    if (function_exists('cms_content_category_schema_ready') && cms_content_category_schema_ready($pdo)) {
+        $categoryRows = $pdo->query(
+            "SELECT relation.content_item_id, category.id, category.name, category.slug
+             FROM content_item_categories relation
+             INNER JOIN content_categories category ON category.id = relation.category_id
+             INNER JOIN content_items item ON item.id = relation.content_item_id
+             WHERE item.status = 'published'
+             ORDER BY category.name ASC, category.id ASC"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($categoryRows as $categoryRow) {
+            $itemId = (int) $categoryRow['content_item_id'];
+            $categoryMap[$itemId][] = [
+                'id' => (int) $categoryRow['id'],
+                'name' => (string) $categoryRow['name'],
+                'slug' => (string) $categoryRow['slug'],
+            ];
+        }
+    }
     $targetSet = null;
     if ($targetIds !== null) {
         $targetSet = [];
@@ -101,6 +121,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'seo_title' => (string) ($row['seo_title'] ?? ''),
             'seo_description' => (string) ($row['seo_description'] ?? ''),
             'excerpt' => $excerpt,
+            'categories' => $categoryMap[(int) $row['id']] ?? [],
         ];
         if ($targetSet !== null && !isset($targetSet[$id])) continue;
         $entry = [
@@ -112,6 +133,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'status' => (string) $row['status'],
             'source_sha256' => (string) $row['source_hash'],
             'source_metadata_sha256' => cms_seo_source_metadata_hash($row),
+            'categories' => $categoryMap[(int) $row['id']] ?? [],
             'seo' => [
                 'title' => (string) ($row['seo_title'] ?? ''),
                 'description' => (string) ($row['seo_description'] ?? ''),
