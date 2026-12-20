@@ -917,18 +917,34 @@ function cms_order_chatgpt_save_artifacts(string $module, string $orderId, array
     if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
         throw new RuntimeException('ساخت پوشه فایل‌های پیوست ممکن نشد.');
     }
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($directory, 0700);
+    $directoryStat = @lstat($directory);
+    if (!is_array($directoryStat) || (($directoryStat['mode'] & 0170000) !== 0040000) || is_link($directory)) {
+        throw new RuntimeException('پوشه فایل‌های پیوست معتبر نیست.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) ?: 0) & 0777) !== 0700)) {
+        throw new RuntimeException('دسترسی پوشه فایل‌های پیوست امن نیست.');
+    }
     $saved = [];
     foreach ($prepared as $artifact) {
         $path = $directory . DIRECTORY_SEPARATOR . $artifact['name'];
-        if (is_link($path) || (file_exists($path) && !is_file($path))) {
+        clearstatcache(true, $path);
+        $existing = @lstat($path);
+        if ($existing !== false && (!is_array($existing) || (($existing['mode'] & 0170000) !== 0100000) || is_link($path))) {
             throw new RuntimeException('مسیر فایل پیوست معتبر نیست.');
         }
-        $temporary = $path . '.tmp.' . bin2hex(random_bytes(10));
+        $temporary = $directory . DIRECTORY_SEPARATOR . '.artifact-' . bin2hex(random_bytes(16)) . '.tmp';
         $handle = @fopen($temporary, 'x+b');
         if (!is_resource($handle)) throw new RuntimeException('فایل موقت پیوست ساخته نشد.');
+        $temporaryStat = fstat($handle);
+        $temporaryPathStat = @lstat($temporary);
+        $temporaryIdentity = is_array($temporaryStat) ? ['dev' => (int) $temporaryStat['dev'], 'ino' => (int) $temporaryStat['ino']] : null;
         try {
-            if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+            if (!is_array($temporaryStat) || (($temporaryStat['mode'] & 0170000) !== 0100000)
+                || !is_array($temporaryPathStat) || $temporaryIdentity === null
+                || (int) $temporaryPathStat['dev'] !== $temporaryIdentity['dev'] || (int) $temporaryPathStat['ino'] !== $temporaryIdentity['ino']) {
+                throw new RuntimeException('هویت فایل موقت پیوست معتبر نیست.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($temporary, 0600) || ((@fileperms($temporary) ?: 0) & 0777) !== 0600)) {
                 throw new RuntimeException('مجوز فایل موقت پیوست تنظیم نشد.');
             }
             $length = strlen($artifact['bytes']);
@@ -941,22 +957,55 @@ function cms_order_chatgpt_save_artifacts(string $module, string $orderId, array
             if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
                 throw new RuntimeException('همگام‌سازی فایل پیوست ناموفق بود.');
             }
+            $afterWrite = fstat($handle);
+            $afterPath = @lstat($temporary);
+            if (!is_array($afterWrite) || !is_array($afterPath)
+                || (int) $afterWrite['dev'] !== $temporaryIdentity['dev'] || (int) $afterWrite['ino'] !== $temporaryIdentity['ino']
+                || (int) $afterPath['dev'] !== $temporaryIdentity['dev'] || (int) $afterPath['ino'] !== $temporaryIdentity['ino']
+                || (int) $afterWrite['size'] !== $length || (int) $afterPath['size'] !== $length) {
+                throw new RuntimeException('هویت یا اندازه فایل موقت پیوست تغییر کرده است.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows' && ((@fileperms($temporary) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('مجوز فایل موقت پیوست قابل تأیید نیست.');
+            }
         } catch (Throwable $exception) {
             fclose($handle);
-            @unlink($temporary);
+            clearstatcache(true, $temporary);
+            $cleanup = @lstat($temporary);
+            if (is_array($cleanup) && $temporaryIdentity !== null && (int) $cleanup['dev'] === $temporaryIdentity['dev']
+                && (int) $cleanup['ino'] === $temporaryIdentity['ino'] && (($cleanup['mode'] & 0170000) === 0100000) && !is_link($temporary)) {
+                @unlink($temporary);
+            }
             throw $exception;
         }
         fclose($handle);
+        clearstatcache(true, $path);
+        $beforeRename = @lstat($path);
+        if (($existing === false && $beforeRename !== false)
+            || ($existing !== false && (!is_array($beforeRename) || (int) $beforeRename['dev'] !== (int) $existing['dev']
+                || (int) $beforeRename['ino'] !== (int) $existing['ino'] || (($beforeRename['mode'] & 0170000) !== 0100000) || is_link($path)))) {
+            clearstatcache(true, $temporary);
+            $cleanup = @lstat($temporary);
+            if (is_array($cleanup) && $temporaryIdentity !== null && (int) $cleanup['dev'] === $temporaryIdentity['dev'] && (int) $cleanup['ino'] === $temporaryIdentity['ino']) @unlink($temporary);
+            throw new RuntimeException('فایل مقصد پیوست هنگام ذخیره تغییر کرده است.');
+        }
         if (!@rename($temporary, $path)) {
-            @unlink($temporary);
+            clearstatcache(true, $temporary);
+            $cleanup = @lstat($temporary);
+            if (is_array($cleanup) && $temporaryIdentity !== null && (int) $cleanup['dev'] === $temporaryIdentity['dev'] && (int) $cleanup['ino'] === $temporaryIdentity['ino']) @unlink($temporary);
             throw new RuntimeException('ثبت نهایی فایل پیوست ناموفق بود.');
         }
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
-        $saved[] = [
-            'name' => $artifact['name'],
-            'mime_type' => $artifact['mime_type'],
-            'size' => $length,
-        ];
+        clearstatcache(true, $path);
+        $final = @lstat($path);
+        if (!is_array($final) || (($final['mode'] & 0170000) !== 0100000) || is_link($path)
+            || (int) $final['dev'] !== $temporaryIdentity['dev'] || (int) $final['ino'] !== $temporaryIdentity['ino']
+            || (int) $final['size'] !== $length) {
+            throw new RuntimeException('فایل پیوست پس از ثبت نهایی قابل تأیید نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('دسترسی فایل پیوست پس از ثبت نهایی امن نیست.');
+        }
+        $saved[] = ['name' => $artifact['name'], 'mime_type' => $artifact['mime_type'], 'size' => $length];
     }
     return $saved;
 }
