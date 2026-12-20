@@ -439,41 +439,68 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
         throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
     }
     $base = cms_order_chatgpt_private_root() . '/orders';
-    // A module-specific lookup must scan its actual private directory, not the
-    // bare module slug relative to the current working directory.
     $modules = $module !== null ? [$base . DIRECTORY_SEPARATOR . $module] : (glob($base . '/*', GLOB_ONLYDIR) ?: []);
     $items = [];
     foreach ($modules as $directory) {
         $moduleName = $module ?? basename($directory);
-        if (!cms_order_chatgpt_module_valid($moduleName) || is_link($directory) || !is_dir($directory)) continue;
-        foreach (glob($directory . '/*.json') ?: [] as $path) {
-            if (is_link($path) || !is_file($path)) continue;
-            try {
-                $item = cms_order_chatgpt_json_read($path);
-                if (($item['module'] ?? '') === $moduleName && cms_order_chatgpt_id_valid($item['order_id'] ?? null)) {
-                    // Backfill the batch size for older queued orders while their private outbox exists.
-                    if (!isset($item['quantity']) && $moduleName === 'content_studio') {
-                        $outbox = cms_order_chatgpt_private_root() . '/outbox/' . $moduleName . '/' . (string) $item['order_id'] . '.json';
-                        if (is_file($outbox) && !is_link($outbox)) {
-                            try {
-                                $package = cms_order_chatgpt_json_read($outbox);
-                                $item['quantity'] = max(1, (int) ($package['quantity'] ?? 1));
-                            } catch (Throwable $outboxException) {
-                                error_log('ChatGPT order batch size could not be read: ' . get_class($outboxException));
-                            }
-                        }
-                    }
-                    $items[] = $item;
-                }
-            } catch (Throwable $exception) {
-                error_log('ChatGPT order index entry skipped: ' . get_class($exception));
+        if ($moduleName === 'content_studio') {
+            $directoryStat = @lstat($directory);
+            if (!is_array($directoryStat) || (($directoryStat['mode'] ?? 0) & 0170000) !== 0040000 || is_link($directory)) {
+                throw new RuntimeException('پوشه سفارش‌های استودیو محتوا معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
             }
+        } elseif (!cms_order_chatgpt_module_valid($moduleName) || is_link($directory) || !is_dir($directory)) {
+            continue;
+        }
+        $paths = glob($directory . '/*.json');
+        if (!is_array($paths)) {
+            if ($moduleName === 'content_studio') throw new RuntimeException('فهرست سفارش‌های استودیو محتوا قابل خواندن نیست؛ محاسبه ظرفیت متوقف شد.');
+            continue;
+        }
+        foreach ($paths as $path) {
+            if ($moduleName !== 'content_studio') {
+                if (is_link($path) || !is_file($path)) continue;
+                try {
+                    $item = cms_order_chatgpt_json_read($path);
+                    if (($item['module'] ?? '') === $moduleName && cms_order_chatgpt_id_valid($item['order_id'] ?? null)) $items[] = $item;
+                } catch (Throwable $exception) {
+                    error_log('ChatGPT order index entry skipped: ' . get_class($exception));
+                }
+                continue;
+            }
+            $stat = @lstat($path);$file = basename($path);$orderId = substr($file, 0, -5);
+            if (!is_array($stat) || (($stat['mode'] ?? 0) & 0170000) !== 0100000 || is_link($path)
+                || !str_ends_with($file, '.json') || !cms_order_chatgpt_id_valid($orderId)) {
+                throw new RuntimeException('یکی از فایل‌های سفارش استودیو محتوا فایل عادی با شناسه معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
+            }
+            $item = cms_order_chatgpt_json_read($path);
+            if (!is_array($item) || array_is_list($item) || ($item['module'] ?? null) !== $moduleName
+                || ($item['order_id'] ?? null) !== $orderId || !is_string($item['status'] ?? null) || trim($item['status']) === '') {
+                throw new RuntimeException('محتوای یکی از سفارش‌های استودیو محتوا با نام فایل یا ساختار سفارش سازگار نیست؛ محاسبه ظرفیت متوقف شد.');
+            }
+            if (!isset($item['quantity'])) {
+                $outbox = cms_order_chatgpt_private_root() . '/outbox/' . $moduleName . '/' . $orderId . '.json';
+                $outboxStat = @lstat($outbox);
+                if ($outboxStat !== false) {
+                    if (!is_array($outboxStat) || (($outboxStat['mode'] ?? 0) & 0170000) !== 0100000 || is_link($outbox)) {
+                        throw new RuntimeException('فایل بسته سفارش برای بازیابی تعداد مقاله معتبر نیست.');
+                    }
+                    $package = cms_order_chatgpt_json_read($outbox);
+                    $quantity = $package['quantity'] ?? null;
+                    if (!is_int($quantity) || $quantity < 1 || $quantity > 100) throw new RuntimeException('تعداد مقاله در بسته سفارش معتبر نیست.');
+                    $item['quantity'] = $quantity;
+                } else {
+                    $item['quantity'] = 1;
+                }
+            }
+            if (!is_int($item['quantity']) || $item['quantity'] < 1 || $item['quantity'] > 100) {
+                throw new RuntimeException('تعداد مقاله در سفارش استودیو محتوا معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
+            }
+            $items[] = $item;
         }
     }
     usort($items, static fn(array $a, array $b): int => strcmp((string) ($b['created_at'] ?? ''), (string) ($a['created_at'] ?? '')));
     return $items;
 }
-
 function cms_order_chatgpt_update_local_order(string $module, string $orderId, array $changes): array
 {
     $path = cms_order_chatgpt_local_path('orders', $module, $orderId);
