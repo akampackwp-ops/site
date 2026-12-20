@@ -44,6 +44,9 @@ $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminS
 
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
 $assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSource, 'cms_seo_review_store_findings'), 'SEO findings are persisted as per-content audit reports');
+$assert(str_contains($reviewSource, "'/archive/'") && str_contains($reviewSource, 'rename($oldReport, $archivePath)'), 'older SEO audit reports are archived instead of deleted');
+$assert(str_contains($reviewSource, "glob($directory . '/archive/*/*/seo-report-*.json')"), 'SEO report history includes archived monthly partitions');
+$assert(str_contains($reviewSource, 'min(10000, $limit)'), 'SEO report retrieval has a bounded ten-thousand item limit');
 $assert(str_contains($adminSource, 'آخرین گزارش‌های بازنگری') && str_contains($adminSource, 'finding_count'), 'SEO admin displays recent audit findings');
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');
