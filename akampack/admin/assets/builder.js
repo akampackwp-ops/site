@@ -347,6 +347,63 @@ const renderOutline=()=>{
 };
 const reorder=(from,to)=>{if(from<0||from>=data.sections.length||to<0||to>=data.sections.length||from===to)return;const [item]=data.sections.splice(from,1);data.sections.splice(to,0,item);selected=to;sync();render();canvas.querySelector('[data-section-index="'+to+'"]')?.focus();};
 let draggedSectionIndex=-1;
+let sectionPointerDrag=null;
+const clearSectionDrag=restore=>{
+ if(!sectionPointerDrag)return;
+ const drag=sectionPointerDrag;sectionPointerDrag=null;
+ document.removeEventListener('pointermove',moveSectionDrag,true);
+ document.removeEventListener('pointerup',finishSectionDrag,true);
+ document.removeEventListener('pointercancel',cancelSectionDrag,true);
+ document.removeEventListener('wheel',refreshSectionDrag);
+ window.removeEventListener('blur',cancelSectionDrag);
+ if(restore&&drag.card.isConnected&&drag.marker.isConnected)drag.marker.replaceWith(drag.card);
+ drag.card.classList.remove('is-dragging');drag.marker.remove();
+ ['position','top','left','width','height','z-index','margin','pointer-events'].forEach(name=>drag.card.style.removeProperty(name));
+};
+const placeSectionMarker=(x,y)=>{
+ const drag=sectionPointerDrag;if(!drag)return;
+ const target=document.elementFromPoint(x,y)?.closest?.('.builder-section');
+ if(target&&target!==drag.card&&canvas.contains(target)){
+  const rect=target.getBoundingClientRect(),after=y>rect.top+rect.height/2;
+  const reference=after?target.nextSibling:target;
+  if(reference!==drag.marker&&reference!==drag.card)canvas.insertBefore(drag.marker,reference);
+  drag.marker.classList.add('is-active');return;
+ }
+ const bounds=canvas.getBoundingClientRect();
+ if(y<bounds.top){const first=Array.from(canvas.children).find(node=>node.classList?.contains('builder-section'));if(first&&first!==drag.marker)canvas.insertBefore(drag.marker,first);}
+ else if(y>bounds.bottom)canvas.append(drag.marker);
+ drag.marker.classList.add('is-active');
+};
+const moveSectionDrag=event=>{
+ const drag=sectionPointerDrag;if(!drag||event.pointerId!==drag.pointerId)return;
+ event.preventDefault();drag.x=event.clientX;drag.y=event.clientY;
+ drag.card.style.left=(event.clientX-drag.offsetX)+'px';drag.card.style.top=(event.clientY-drag.offsetY)+'px';
+ placeSectionMarker(event.clientX,event.clientY);
+};
+const refreshSectionDrag=()=>{const drag=sectionPointerDrag;if(drag)requestAnimationFrame(()=>placeSectionMarker(drag.x,drag.y));};
+const finishSectionDrag=event=>{
+ const drag=sectionPointerDrag;if(!drag||event.pointerId!==drag.pointerId)return;
+ const children=Array.from(canvas.children),markerIndex=children.indexOf(drag.marker);
+ const to=children.slice(0,markerIndex).filter(node=>node.classList?.contains('builder-section')).length;
+ const from=drag.index;clearSectionDrag(false);
+ if(from!==to)reorder(from,to);else render();
+};
+const cancelSectionDrag=()=>{if(sectionPointerDrag)clearSectionDrag(true);};
+const startSectionDrag=(event,index,card)=>{
+ if(event.button!==0||sectionPointerDrag)return;
+ event.preventDefault();
+ const rect=card.getBoundingClientRect(),marker=el('div','builder-drop-marker');
+ marker.style.height=rect.height+'px';marker.setAttribute('aria-hidden','true');
+ card.before(marker);card.classList.add('is-dragging');
+ Object.assign(card.style,{position:'fixed',top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px',zIndex:'10001',margin:'0',pointerEvents:'none'});
+ document.body.append(card);
+ sectionPointerDrag={index,card,marker,pointerId:event.pointerId,offsetX:event.clientX-rect.left,offsetY:event.clientY-rect.top,x:event.clientX,y:event.clientY};
+ document.addEventListener('pointermove',moveSectionDrag,true);
+ document.addEventListener('pointerup',finishSectionDrag,true);
+ document.addEventListener('pointercancel',cancelSectionDrag,true);
+ document.addEventListener('wheel',refreshSectionDrag,{passive:true});
+ window.addEventListener('blur',cancelSectionDrag);
+};
 let contextMenu=null,contextMenuCleanup=null,contextInvoker=null,longPressTimer=0,longPressTriggered=false,longPressPointerId=null,longPressStartX=0,longPressStartY=0;
 const cancelLongPress=()=>{window.clearTimeout(longPressTimer);longPressTimer=0;longPressPointerId=null;longPressTriggered=false;};
 window.addEventListener('blur',cancelLongPress);
@@ -431,12 +488,8 @@ const render=()=>{
  data.sections.forEach((section,index)=>{
   const card=el('section','builder-section');card.dataset.sectionIndex=String(index);card.setAttribute('aria-label','سکشن '+(index+1));card.tabIndex=-1;
   const tools=el('div','builder-section-tools');
-  const dragHandle=el('button','builder-tool-button builder-drag-handle','⠿');dragHandle.type='button';dragHandle.draggable=true;dragHandle.title='برای جابه‌جایی، بکشید';dragHandle.setAttribute('aria-label','دسته جابه‌جایی سکشن '+(index+1));
-  dragHandle.addEventListener('dragstart',event=>{draggedSectionIndex=index;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(index));card.classList.add('is-dragging');});
-  dragHandle.addEventListener('dragend',()=>{draggedSectionIndex=-1;canvas.querySelectorAll('.is-dragging,.is-drop-target').forEach(node=>node.classList.remove('is-dragging','is-drop-target'));});
-  card.addEventListener('dragover',event=>{if(draggedSectionIndex<0||draggedSectionIndex===index)return;event.preventDefault();event.dataTransfer.dropEffect='move';canvas.querySelectorAll('.is-drop-target').forEach(node=>node.classList.remove('is-drop-target'));card.classList.add('is-drop-target');});
-  card.addEventListener('dragleave',event=>{if(!card.contains(event.relatedTarget))card.classList.remove('is-drop-target');});
-  card.addEventListener('drop',event=>{if(draggedSectionIndex<0)return;event.preventDefault();const from=draggedSectionIndex;draggedSectionIndex=-1;canvas.querySelectorAll('.is-dragging,.is-drop-target').forEach(node=>node.classList.remove('is-dragging','is-drop-target'));reorder(from,index);});
+  const dragHandle=el('button','builder-tool-button builder-drag-handle','⠿');dragHandle.type='button';dragHandle.draggable=false;dragHandle.title='برای جابه‌جایی بگیرید و بکشید؛ هنگام نگه‌داشتن با چرخ موس صفحه را بالا و پایین ببرید';dragHandle.setAttribute('aria-label','دسته جابه‌جایی سکشن '+(index+1));
+  dragHandle.addEventListener('pointerdown',event=>startSectionDrag(event,index,card));
   const remove=el('button','builder-tool-button is-danger','×');remove.type='button';remove.title='حذف سکشن';remove.setAttribute('aria-label','حذف سکشن '+(index+1));remove.addEventListener('click',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();}});
   tools.append(dragHandle,remove);card.append(tools);
   if(section.type==='html'){
