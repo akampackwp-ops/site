@@ -629,13 +629,10 @@ body.page-editor .page-workbar-main>.page-tool>.page-tool-icon{
   width:36px!important;
   height:36px!important;
 }
-body.page-editor .page-workbar-main>.page-tool{
-  anchor-name:auto;
-}
 body.page-editor .page-workbar-main>.page-tool>.page-tool-popover{
   position:absolute!important;
   top:calc(100% + 10px)!important;
-  left:18px!important;
+  left:50%!important;
   right:auto!important;
   inset-inline-start:auto!important;
   inset-inline-end:auto!important;
