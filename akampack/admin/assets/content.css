@@ -135,3 +135,64 @@ body:is(.page-editor,.article-editor){background:#fff}
 .category-options label{display:inline-flex;align-items:center;gap:7px;margin:0;color:#526b78;font-size:11px}
 .category-options input{width:15px;height:15px;margin:0;accent-color:#315c70}
 @media(max-width:760px){.category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Page editing: a restrained site-like workspace, with tools kept out of the canvas. */
+body.page-editor{background:#fff;color:#203744}
+body.page-editor .editor-header{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:7px clamp(14px,3vw,42px);border-bottom:1px solid #e6edef;background:#fff}
+body.page-editor .page-editor-heading{margin:0}
+body.page-editor .page-editor-label{color:#8a989e;font-size:11px}
+body.page-editor .page-editor-panel{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+body.page-editor .page-workbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:7px clamp(14px,3vw,42px);border-bottom:1px solid #e5ecee;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
+body.page-editor .page-workbar-main,body.page-editor .page-workbar-actions{display:flex;align-items:center;gap:8px;min-width:0}
+body.page-editor .page-workbar-divider{width:1px;height:24px;margin-inline:3px;background:#e4eaec}
+body.page-editor .page-tool{position:relative}
+body.page-editor .page-tool>summary{list-style:none;cursor:pointer}
+body.page-editor .page-tool>summary::-webkit-details-marker{display:none}
+body.page-editor .page-tool-icon{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #e0e8eb;border-radius:9px;background:#fff;color:#45616c;text-decoration:none;font-size:19px;line-height:1;transition:background .15s ease,border-color .15s ease,color .15s ease}
+body.page-editor .page-tool-icon:hover,body.page-editor .page-tool[open]>.page-tool-icon{border-color:#c6dcda;background:#edf6f4;color:#245f5b}
+body.page-editor .page-tool-popover{position:absolute;top:calc(100% + 10px);inset-inline-start:0;z-index:60;width:min(330px,calc(100vw - 28px));padding:17px;border:1px solid #e0e8eb;border-radius:12px;background:#fff;box-shadow:0 12px 35px rgba(24,54,66,.13)}
+body.page-editor .page-tool-popover .field{margin:0 0 12px}
+body.page-editor .page-tool-popover .field:last-child{margin-bottom:0}
+body.page-editor .page-tool-popover strong{display:block;margin-bottom:14px;color:#294653;font-size:13px}
+body.page-editor .page-tool-popover textarea{min-height:86px}
+body.page-editor .page-image-popover{width:min(360px,calc(100vw - 28px))}
+body.page-editor .featured-image-field{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;border:0;background:transparent}
+body.page-editor .featured-image-copy{gap:3px}
+body.page-editor .featured-image-copy strong{margin:0;font-size:12px}
+body.page-editor .featured-image-copy span{font-size:10px}
+body.page-editor .featured-image-preview{min-height:110px;max-height:160px}
+body.page-editor .featured-image-preview img{height:150px}
+body.page-editor .featured-image-actions{display:flex;gap:7px}
+body.page-editor .featured-image-actions button{min-height:34px;padding:7px 12px;border:1px solid #dce8e7;border-radius:8px;background:#fff;color:#315d63;font-size:11px}
+body.page-editor .featured-image-actions button:hover{background:#edf6f4;border-color:#bdd9d3}
+body.page-editor .page-state{display:flex;align-items:center;gap:8px;color:#71838b;font-size:11px}
+body.page-editor .page-state select{width:auto;min-width:112px;min-height:34px;padding:5px 9px;border:1px solid #e0e8eb;border-radius:8px;background:#fff;color:#34535f;font-size:11px}
+body.page-editor .page-workbar .primary{min-height:36px;padding:8px 17px;border:1px solid #245568;border-radius:8px;background:#245568;color:#fff;font-size:11px;font-weight:700}
+body.page-editor .page-workbar .primary:hover{border-color:#1b454f;background:#1b454f}
+body.page-editor .page-title-area{max-width:1180px;margin:0 auto;padding:30px clamp(18px,4vw,54px) 18px}
+body.page-editor .page-title-label{display:block;margin-bottom:8px;color:#93a0a5;font-size:10px}
+body.page-editor .page-fields{display:block;margin:0}
+body.page-editor .page-fields .field{margin:0}
+body.page-editor .page-fields .field input{min-height:54px;padding:5px 0;border:0;border-radius:0;background:transparent;color:#203b49;font-size:27px;font-weight:700;box-shadow:none}
+body.page-editor .page-fields .field input::placeholder{color:#aab5b9}
+body.page-editor .page-fields .field input:focus{border:0;outline:0;box-shadow:none}
+body.page-editor .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+body.page-editor .builder-mode-switch,body.page-editor .builder-status,body.page-editor .builder-structure{margin-inline:clamp(16px,3vw,48px)}
+body.page-editor .builder-mode-switch{margin-top:8px}
+body.page-editor .builder-status{margin-bottom:8px}
+body.page-editor .builder-structure{width:auto;max-width:380px}
+body.page-editor .builder-canvas{gap:0}
+body.page-editor .builder-section{border-radius:0;border-inline:0}
+body.page-editor .notice{max-width:900px;margin:12px auto}
+@media(max-width:650px){
+ body.page-editor .page-workbar{align-items:center;gap:7px;padding-inline:12px}
+ body.page-editor .page-workbar-main{gap:5px}
+ body.page-editor .page-tool-icon{width:33px;height:33px}
+ body.page-editor .page-state{gap:5px;font-size:10px}
+ body.page-editor .page-state select{min-width:94px}
+ body.page-editor .page-workbar .primary{padding-inline:11px}
+ body.page-editor .page-title-area{padding:24px 18px 12px}
+ body.page-editor .page-fields .field input{font-size:23px}
+ body.page-editor .page-tool-popover{inset-inline-start:auto;inset-inline-end:-45px}
+}
