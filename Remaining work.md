@@ -867,3 +867,9 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] allowlist نشانی ویرایش برای GET/HEAD/POST به `id` و `content_type` محدود شد؛ اعتبارسنجی scalar بودن مقادیر، شناسه POST و نوع محتوا بدون تغییر باقی ماند.
 - [x] assertion رگرسیون اضافه شد تا POST فرم ویرایش با query string معتبر پذیرفته شود.
 - [ ] اجرای تست JS در محیط Node/CI و تست واقعی ذخیره برگه در XAMPP پس از دریافت نسخه‌های به‌روزشده.
+
+
+### تشخیص علت رد اعتبارسنجی هنگام ذخیره برگه
+- [x] در catch اعتبارسنجی فرم ویرایش، نوع exception و پیام اعتبارسنجی در PHP error log ثبت می‌شود؛ پیام عمومی پنل دیگر علت دقیق را کاملاً پنهان نمی‌کند و اشاره می‌کند گزارش PHP لازم است.
+- [x] assertion رگرسیون برای ثبت جزئیات exception اضافه شد.
+- [ ] پس از جایگزینی `content-edit.php`، یک بار ذخیره مجدد انجام شود و خط `CMS content validation rejected update` از گزارش PHP ارسال شود؛ سپس علت واقعی schema/renderer اصلاح شود. تا دریافت علت، هیچ قاعده اعتبارسنجی محتوایی حذف نشود.
