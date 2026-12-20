@@ -217,8 +217,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        error_log('CMS media operation failed: ' . $exception->getCode());
-        $error = 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
+        error_log(
+            'CMS media operation failed'
+            . ' [action=' . (is_string($action ?? null) ? $action : 'unknown') . ']'
+            . ' [' . get_class($exception) . ']'
+            . ' [code=' . (string) $exception->getCode() . ']'
+            . ' [message=' . $exception->getMessage() . ']'
+            . ' [file=' . $exception->getFile() . ':' . $exception->getLine() . ']'
+        );
+        $error = ($action ?? null) === 'scan_import'
+            ? 'اسکن پوشه انجام نشد. جزئیات خطا در گزارش خطای PHP ثبت شد؛ پوشه خصوصی رسانه و مجوز خواندن/نوشتن آن را بررسی کنید.'
+            : 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
     }
 }
 
