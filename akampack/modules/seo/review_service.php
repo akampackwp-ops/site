@@ -199,6 +199,16 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
     $waiting = 0;
     foreach (array_slice($pendingFiles, 0, $limit) as $path) {
         if (is_link($path) || !is_file($path)) continue;
+        $jobLockPath = $path . '.lock';
+        if (is_link($jobLockPath)) { $waiting++; continue; }
+        $jobLock = @fopen($jobLockPath, 'c+b');
+        if (!is_resource($jobLock)) { $waiting++; continue; }
+        if (!flock($jobLock, LOCK_EX | LOCK_NB)) {
+            fclose($jobLock);
+            $waiting++;
+            continue;
+        }
+        try {
         try {
             $job = cms_order_chatgpt_json_read($path);
         } catch (Throwable) {
@@ -288,6 +298,10 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
             $failed++;
+        }
+        } finally {
+            flock($jobLock, LOCK_UN);
+            fclose($jobLock);
         }
     }
     return ['processed' => $processed, 'failed' => $failed, 'waiting' => $waiting];
