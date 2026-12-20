@@ -448,28 +448,25 @@ body.page-editor .builder{
 body.page-editor .page-workbar{gap:18px}
 body.page-editor .page-intro{
   display:grid;
-  grid-template-columns:minmax(220px,1fr) minmax(260px,1fr);
-  align-items:stretch;
-  gap:12px;
+  grid-template-columns:minmax(240px,1fr) minmax(220px,.8fr);
+  align-items:center;
+  gap:14px;
 }
-body.page-editor .page-intro-copy,
-body.page-editor .page-slug-area{
+body.page-editor .page-intro-copy{
   display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:5px;
+  align-items:center;
   min-width:0;
-  min-height:58px;
+  min-height:44px;
   margin:0;
-  padding:8px 13px;
+  padding:4px 11px;
   border:1px solid #e1e9eb;
-  border-radius:9px;
+  border-radius:8px;
   background:#f9fbfb;
 }
-body.page-editor .page-field-caption{color:#819198;font-size:10px;line-height:1.5}
-body.page-editor .page-intro-copy>h1{margin:0;font-size:18px;line-height:1.4}
-body.page-editor .page-intro-copy>h1 input{min-height:28px;max-width:100%;font-size:18px}
-body.page-editor .page-slug-area{max-width:none}
+body.page-editor .page-intro-copy>h1{width:100%;margin:0;font-size:17px;line-height:1.25}
+body.page-editor .page-intro-copy>h1 input{width:100%;min-height:25px;height:25px;max-width:100%;padding:2px 0;border:0;background:transparent;box-shadow:none;font-size:17px;line-height:1.3}
+body.page-editor .page-slug-area{display:flex;align-items:center;min-width:0;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+body.page-editor .page-slug-line{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
 body.page-editor .page-slug-line{display:flex;align-items:center;gap:8px;min-width:0}
 body.page-editor .page-slug-value{
   flex:1 1 auto;
@@ -493,13 +490,12 @@ body.page-editor .page-workbar .page-save{border:1px solid #dce5e8;background:#f
 body.page-editor .page-workbar .page-save:hover{background:#f1f6f6;border-color:#c8d8dc}
 body.page-editor .page-workbar-main{gap:7px}
 @media(max-width:900px){
-  body.page-editor .page-intro{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.page-editor .page-intro{grid-template-columns:minmax(220px,1fr) minmax(180px,.8fr)}
   body.page-editor .page-workbar-tools{justify-content:flex-start}
 }
 @media(max-width:700px){
-  body.page-editor .page-intro{grid-template-columns:1fr}
-  body.page-editor .page-intro-copy,
-  body.page-editor .page-slug-area{min-height:54px}
+  body.page-editor .page-intro{grid-template-columns:1fr;gap:6px}
+  body.page-editor .page-intro-copy{min-height:42px}
   body.page-editor .page-workbar-tools{align-items:center;justify-content:space-between}
   body.page-editor .page-workbar .page-publish,
   body.page-editor .page-workbar .page-save{padding-inline:10px}
