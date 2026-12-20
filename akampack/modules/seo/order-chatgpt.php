@@ -225,7 +225,7 @@ function cms_order_chatgpt_import_seo(): array
             $pdo = cms_auth_db();
             $pdo->beginTransaction();
             try {
-                $count = cms_seo_import_package($pdo, $delivery['seo_package']);
+                $count = cms_seo_import_package($pdo, $delivery['seo_package'], (string) $orderId);
                 $pdo->commit();
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
