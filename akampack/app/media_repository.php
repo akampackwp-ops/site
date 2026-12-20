@@ -499,7 +499,7 @@ function cms_media_repository_list(PDO $pdo, int $page = 1, int $perPage = 48, a
         try {
             $items[$index] = cms_media_repository_publicize_item($pdo, $item);
         } catch (Throwable $exception) {
-            error_log('Legacy media public migration deferred for ' . (string) ($item['public_id'] ?? '') . ': ' . get_class($exception));
+            error_log('Legacy media public migration deferred for ' . (string) ($item['public_id'] ?? '') . ': ' . get_class($exception) . ': ' . $exception->getMessage());
         }
     }
     return $items;
