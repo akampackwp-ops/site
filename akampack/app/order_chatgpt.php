@@ -1245,6 +1245,22 @@ function cms_order_chatgpt_sync_module(string $module): array
     cms_order_chatgpt_storage_bootstrap();
     if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
     $result = ['statuses' => [], 'deliveries' => [], 'ignored' => []];
+    $readableOrderIds = [];
+    $ambiguousReadableNames = [];
+    if ($module === 'content_studio') {
+        foreach (cms_order_chatgpt_local_orders($module) as $localOrder) {
+            $filename = $localOrder['remote_order_filename'] ?? null;
+            $localId = $localOrder['order_id'] ?? null;
+            if (!is_string($filename) || preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D', $filename) !== 1
+                || !is_string($localId) || !cms_order_chatgpt_id_valid($localId)) continue;
+            if (isset($readableOrderIds[$filename])) {
+                unset($readableOrderIds[$filename]);
+                $ambiguousReadableNames[$filename] = true;
+                continue;
+            }
+            if (!isset($ambiguousReadableNames[$filename])) $readableOrderIds[$filename] = $localId;
+        }
+    }
     $statusDir = cms_order_chatgpt_remote_directory($module, 'status');
     $deliveryDir = cms_order_chatgpt_remote_directory($module, 'deliveries');
     foreach (['status' => $statusDir, 'deliveries' => $deliveryDir] as $kind => $directory) {
@@ -1272,6 +1288,10 @@ function cms_order_chatgpt_sync_module(string $module): array
                 continue;
             }
             $id = substr($name, 0, -5);
+            if ($module === 'content_studio' && preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D', $name) === 1) {
+                $id = $readableOrderIds[$name] ?? '';
+                if (!cms_order_chatgpt_id_valid($id)) { $result['ignored'][] = $name; continue; }
+            }
             try {
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
                 $remoteModule = $remote['module'] ?? null;
@@ -1286,6 +1306,10 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                if ($module === 'content_studio' && str_starts_with($name, 'content-studio-') && ($currentOrder['remote_order_filename'] ?? null) !== $name) {
+                    $result['ignored'][] = $name;
+                    continue;
+                }
                 // Superseded Content Studio orders are terminal locally. Ignore any
                 // late status or delivery files so synchronization cannot revive them.
                 if (($currentOrder['status'] ?? '') === 'superseded') {
@@ -1403,7 +1427,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                             cms_order_chatgpt_update_local_order_unlocked($module, $id, ['status' => 'needs_revision', 'status_note' => $revisionNote]);
                             try {
                                 cms_order_chatgpt_github_write(
-                                    cms_order_chatgpt_remote_directory($module, 'status') . '/' . $id . '.json',
+                                    cms_order_chatgpt_remote_order_path($module, 'status', $id, $currentOrder),
                                     ['schema_version' => CMS_ORDER_CHATGPT_SCHEMA, 'module' => $module, 'order_id' => $id, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $revisionNote],
                                     'Request valid image artifacts for order ' . $id
                                 );
