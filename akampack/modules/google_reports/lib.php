@@ -591,7 +591,7 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
             }
             if(!@unlink($local))throw new RuntimeException('پاک‌سازی درخواست تکمیل‌شده قبلی ممکن نشد.');
         }
-        $package=google_reports_analysis_package_build($snapshot,$requestId,$trigger);$package['remote_order_filename']=$file;
+        $package=google_reports_analysis_package_build($snapshot,$requestId,$trigger);$package['remote_order_filename']=$file;$package['order_id']=$id;
         $request=['request_id'=>$requestId,'order_id'=>$id,'remote_order_filename'=>$file,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>$snapshotId];
         google_reports_json_write($local,$request);
         try {
@@ -646,7 +646,7 @@ function google_reports_retry_analysis_package(string $id):array {
         unset($request['failed_at']);
         google_reports_json_write($localPath,$request);
         try {
-            $order=cms_order_chatgpt_submit('google_reports', $orderId, array_merge(google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual')),['remote_order_filename'=>$id.'.json']), [
+            $order=cms_order_chatgpt_submit('google_reports', $orderId, array_merge(google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual')),['remote_order_filename'=>$id.'.json','order_id'=>$orderId]), [
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
                 'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
             ]);
