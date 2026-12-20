@@ -652,7 +652,17 @@ function content_studio_article_path(string $file):string {
     return content_studio_storage_root().'/articles/'.$file;
 }
 function content_studio_articles():array {
-    $items=[];foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$a=content_studio_json_read($p);$a['_file']=basename($p);$items[]=$a;}
+    $items=[];$paths=glob(content_studio_storage_root().'/articles/*.json');
+    if(!is_array($paths))throw new RuntimeException('فهرست فایل‌های مقاله قابل خواندن نیست؛ محاسبه ظرفیت متوقف شد.');
+    foreach($paths as$p){
+        $stat=@lstat($p);
+        if(!is_array($stat)||(($stat['mode']??0)&0170000)!==0100000||is_link($p))throw new RuntimeException('یکی از فایل‌های مقاله فایل عادی و معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
+        $file=basename($p);$match=[];
+        if(preg_match('/\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8})-([0-9]{3})\.json\z/D',$file,$match)!==1)throw new RuntimeException('نام یکی از فایل‌های مقاله معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
+        $a=content_studio_json_read($p);
+        if(!is_array($a)||array_is_list($a)||!is_string($a['order_id']??null)||$a['order_id']!==$match[1]||!is_int($a['article_number']??null)||$a['article_number']!==(int)$match[2]||isset($a['state'])&&!is_array($a['state'])||isset($a['feedback'])&&!is_array($a['feedback']))throw new RuntimeException('محتوای یکی از فایل‌های مقاله با شناسه فایل سازگار نیست؛ محاسبه ظرفیت متوقف شد.');
+        $a['_file']=$file;$items[]=$a;
+    }
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($b['received_at']??''),(string)($a['received_at']??'')));return$items;
 }
 function content_studio_feedback_index_path():string{return content_studio_storage_root().'/feedback-index.json';}
