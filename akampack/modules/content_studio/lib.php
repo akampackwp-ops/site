@@ -694,7 +694,17 @@ function content_studio_article_feedback_action(string $file,string $action,stri
 function content_studio_article_delete(string $file):array {
     $lock=content_studio_queue_control_lock();
     try{
-    $path=content_studio_article_path($file);$article=content_studio_json_read($path);
+    $path=content_studio_article_path($file);$sourceStat=@lstat($path);$tombstonePath=content_studio_deleted_article_path($file);
+    if($sourceStat===false){
+        $tombstoneStat=@lstat($tombstonePath);
+        if(!is_array($tombstoneStat)||(($tombstoneStat['mode']??0)&0170000)!==0100000||is_link($tombstonePath))throw new RuntimeException('فایل مقاله وجود ندارد و نشانگر حذف معتبر برای بازیابی عملیات پیدا نشد.');
+        $existingTombstone=content_studio_json_read($tombstonePath);$fileMatch=[];
+        if(($existingTombstone['schema_version']??null)!==1||($existingTombstone['article_file']??null)!==$file||preg_match('/\\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8})-([0-9]{3})\\.json\\z/D',$file,$fileMatch)!==1||($existingTombstone['order_id']??null)!==$fileMatch[1]||($existingTombstone['article_number']??null)!==(int)$fileMatch[2]||!is_string($existingTombstone['deleted_at']??null)||$existingTombstone['deleted_at']==='')throw new RuntimeException('نشانگر حذف با نام و هویت مقاله تطبیق ندارد؛ بازیابی حذف متوقف شد.');
+        content_studio_topic_index_remove($file);
+        return ['article_file'=>$file,'title'=>(string)($existingTombstone['title']??''),'deleted'=>true];
+    }
+    if(!is_array($sourceStat)||(($sourceStat['mode']??0)&0170000)!==0100000||is_link($path))throw new RuntimeException('فایل مقاله برای حذف باید فایل عادی و بدون symlink باشد.');
+    $article=content_studio_json_read($path);
     $state=is_array($article['state']??null)?$article['state']:[];
     if(is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('مقاله دارای پیش‌نویس یا زمان‌بندی است؛ ابتدا وضعیت آن را در CMS و صف‌ها تعیین تکلیف کنید.');
     $base=substr($file,0,-5);
