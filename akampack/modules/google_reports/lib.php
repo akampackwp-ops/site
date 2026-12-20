@@ -534,23 +534,38 @@ function google_reports_analysis_package_build(array $snapshot,string $id,string
     return ['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'collection_warnings'=>$snapshot['collection_warnings']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'metric_notes'=>['GA4 engagementRate و bounceRate نسبت اعشاری هستند و برای نمایش درصد در ۱۰۰ ضرب می‌شوند.','GSC ctr نیز نسبت اعشاری است؛ position میانگین جایگاه است، نه رتبه ثابت. داده Search Console معمولاً با تأخیر چندروزه به‌روز می‌شود؛ روزهای انتهایی بازه را قطعی و کامل فرض نکن.','GA4 pageTitle از Analytics و pageHeading از نخستین H1 صفحه در صورت دسترسی امن به HTML می‌آید؛ خالی بودن pageHeading به معنی نبود عنوان صفحه نیست.'],'row_limits'=>['GA4 summary'=>1,'GA4 summary_extra'=>1,'GA4 daily'=>90,'GA4 landing_pages'=>50,'GA4 page headings'=>20,'GA4 channels'=>30,'GA4 sources'=>30,'GA4 cities'=>30,'GA4 browsers'=>20,'GA4 operating_systems'=>20,'GA4 events'=>50,'GSC daily'=>90,'GSC pages'=>50,'GSC queries'=>100,'GSC devices'=>20,'GSC countries'=>30,'GSC search_appearance'=>20,'GSC page_queries'=>100,'GSC sitemaps'=>100,'GSC URL inspections'=>12],'gsc_completeness'=>'Search Console ممکن است فقط ردیف‌های برتر را برگرداند؛ این فهرست‌ها را کل داده‌های سایت معرفی نکن. ترکیب page و query می‌تواند بخشی از داده را حذف کند. searchAppearance در این بسته فقط نوع ظاهر را فهرست می‌کند و برای جزئیات هر نوع به درخواست جداگانه با فیلتر همان appearance نیاز است. URL Inspection حداکثر ۱۲ صفحه برتر را نمونه‌گیری می‌کند و نماینده همه URLهای سایت نیست؛ آمار Sitemap از اطلاعات ثبت‌شده خود Search Console می‌آید.','chart_outputs'=>['یک تصویر PNG خوانا و فارسی‌پسند از نمودارهای اصلی روند بازدید، کلیک و نمایش جست‌وجو بساز. فقط از داده‌های همین سفارش استفاده کن و مقدار یا روندی را حدس نزن.','نمودارها باید عنوان، بازه زمانی و واحد روشن داشته باشند.'],'expected_artifacts'=>[['name'=>'google-reports-charts.png','mime_type'=>'image/png','description'=>'نمودارهای کلیدی GA4 و Search Console']], 'no_openai_api'=>true]];
 }
 function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {
-    $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));$package=google_reports_analysis_package_build($snapshot,$id,$trigger);
-    $file=$id.'.json';$local=google_reports_root().'/requests/'.$file;
-    $request=['request_id'=>$id,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>(string)($snapshot['snapshot_id']??'')];
-    google_reports_json_write($local,$request);
+    $snapshotId=$snapshot['snapshot_id']??'';
+    if(($snapshot['module']??'')!=='google_reports'||!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه یا مالکیت Snapshot برای ثبت سفارش معتبر نیست.');
+    $root=google_reports_root();
+    $lock=google_reports_open_private_lock($root.'/snapshot-'.$snapshotId.'.lock');
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('برای این گزارش سفارش دیگری در حال ثبت است؛ کمی بعد دوباره تلاش کنید.');}
     try {
-        $order = cms_order_chatgpt_submit('google_reports', $id, $package, [
-            'title' => 'تحلیل گزارش تلفیقی گوگل',
-            'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
-        ]);
-        $request['github_path']=(string)($order['order_path']??$request['github_path']);
-        $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);google_reports_json_write($local,$request);
-    } catch(Throwable $e) {
-        $request['status']='send_failed';$request['failed_at']=gmdate(DATE_ATOM);
-        try{google_reports_json_write($local,$request);}catch(Throwable $writeError){error_log('Google Reports request state could not be updated: '.get_class($writeError));}
-        throw $e;
+        foreach(google_reports_requests() as $existing){
+            if(($existing['snapshot_id']??'')===$snapshotId)throw new RuntimeException('برای این گزارش قبلاً درخواست تحلیل ثبت شده است؛ وضعیت همان درخواست را بررسی یا در صورت شکست آن را مجدداً ارسال کنید.');
+        }
+        $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
+        $package=google_reports_analysis_package_build($snapshot,$id,$trigger);
+        $file=$id.'.json';$local=$root.'/requests/'.$file;
+        $request=['request_id'=>$id,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>$snapshotId];
+        google_reports_json_write($local,$request);
+        try {
+            $order=cms_order_chatgpt_submit('google_reports', $id, $package, [
+                'title' => 'تحلیل گزارش تلفیقی گوگل',
+                'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+            ]);
+            $request['github_path']=(string)($order['order_path']??$request['github_path']);
+            $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);
+            google_reports_json_write($local,$request);
+        } catch(Throwable $error) {
+            $request['status']='send_failed';$request['failed_at']=gmdate(DATE_ATOM);
+            try{google_reports_json_write($local,$request);}catch(Throwable $stateError){error_log('Google Reports request state could not be updated: '.get_class($stateError));}
+            throw $error;
+        }
+        return ['request_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
+    } finally {
+        flock($lock,LOCK_UN);
+        fclose($lock);
     }
-    return ['request_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
 }
 function google_reports_retry_analysis_package(string $id):array {
     if(preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
