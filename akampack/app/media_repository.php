@@ -525,8 +525,14 @@ function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId): 
     if ($actorId < 1 || $pdo->inTransaction() || !cms_media_public_id_is_valid($publicId)) {
         throw new InvalidArgumentException('شناسه کاربر، رسانه یا وضعیت تراکنش معتبر نیست.');
     }
-    $item = cms_media_repository_find($pdo, $publicId);
-    if ($item === null) {
+    // Deletion must not depend on successful legacy-file migration/publication.
+    // Read the stored identity directly so an unavailable preview cannot block removal.
+    $lookup = $pdo->prepare(
+        'SELECT id, stored_name FROM media_items WHERE public_id = :public_id LIMIT 1'
+    );
+    $lookup->execute(['public_id' => $publicId]);
+    $item = $lookup->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($item)) {
         return false;
     }
     $pdo->beginTransaction();
