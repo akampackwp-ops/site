@@ -24,6 +24,8 @@
     "content_registry_file",
     "social_duplicate_index_file",
     "brand_reference_file",
+    "writing_rules_file",
+    "production_workflow_file",
     "registry_policy",
     "order_system",
     "queue_status",
@@ -130,6 +132,12 @@
     },
     "brand_reference_file": {
       "const": "akampack/order-chatgpt/content_studio/docs-brand/README.md"
+    },
+    "writing_rules_file": {
+      "const": "akampack/order-chatgpt/content_studio/WRITING_RULES.md"
+    },
+    "production_workflow_file": {
+      "const": "akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md"
     },
     "registry_policy": {
       "type": "object",
