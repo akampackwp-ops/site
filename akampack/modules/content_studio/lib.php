@@ -400,7 +400,7 @@ function content_studio_batch_unlock($handle):void {
 }
 function content_studio_batch_state_read():array {
     $path=content_studio_batch_state_path();
-    if(!file_exists($path))return ['schema_version'=>1,'status'=>'idle','batch_id'=>'','order_ids'=>[],'created_at'=>'','updated_at'=>'','completed_batches'=>[]];
+    if(!file_exists($path)&&!is_link($path))return ['schema_version'=>1,'status'=>'idle','batch_id'=>'','order_ids'=>[],'created_at'=>'','updated_at'=>'','completed_batches'=>[]];
     if(is_link($path)||!is_file($path))throw new RuntimeException('فایل وضعیت چرخه تولید معتبر نیست.');
     $state=content_studio_json_read($path);
     if(($state['schema_version']??null)!==1||!in_array($state['status']??null,['idle','creating','publishing','active','finalizing'],true)||!is_array($state['order_ids']??null)||!array_is_list($state['order_ids'])||count($state['order_ids'])>5)throw new RuntimeException('ساختار وضعیت چرخه تولید معتبر نیست.');
@@ -450,9 +450,8 @@ function content_studio_batch_publish_orders(array $state):array {
 }
 function content_studio_batch_order_id(array $state,int $slot):string {
     $batchId=$state['batch_id']??null;$createdAt=$state['created_at']??null;
-    if(!is_string($batchId)||preg_match('/\A[a-f0-9]{16}\z/D',$batchId)!==1||!is_string($createdAt)||$slot<1||$slot>5)throw new InvalidArgumentException('مشخصات شناسه قطعی سفارش چرخه معتبر نیست.');
-    try{$created=new DateTimeImmutable($createdAt);$errors=DateTimeImmutable::getLastErrors();}catch(Throwable $e){throw new InvalidArgumentException('زمان شروع چرخه برای ساخت شناسه سفارش معتبر نیست.',0,$e);}
-    if(is_array($errors)&&($errors['warning_count']>0||$errors['error_count']>0))throw new InvalidArgumentException('زمان شروع چرخه معتبر نیست.');
+    if(!is_string($batchId)||preg_match('/\A[a-f0-9]{16}\z/D',$batchId)!==1||!is_string($createdAt)||!content_studio_deleted_at_is_valid($createdAt)||$slot<1||$slot>5)throw new InvalidArgumentException('مشخصات شناسه قطعی سفارش چرخه معتبر نیست.');
+    try{$created=new DateTimeImmutable($createdAt);}catch(Throwable $e){throw new InvalidArgumentException('زمان شروع چرخه برای ساخت شناسه سفارش معتبر نیست.',0,$e);}
     $prefix=$created->setTimezone(new DateTimeZone('UTC'))->format('Ymd-His');
     return $prefix.'-'.substr(hash('sha256',$batchId.':'.$slot),0,8);
 }
