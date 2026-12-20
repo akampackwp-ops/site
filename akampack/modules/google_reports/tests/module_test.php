@@ -66,6 +66,11 @@ try {
     $githubReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$githubReadStart));
     $githubReadSource=is_int($githubReadStart)&&is_int($githubReadEnd)?substr($orderSource,$githubReadStart,$githubReadEnd-$githubReadStart):'';
     $assert(str_contains($githubReadSource,"$"."response['path']")&&str_contains($githubReadSource,"$"."response['type']")&&str_contains($githubReadSource,"$"."response['sha']")&&str_contains($githubReadSource,"$"."response['encoding']")&&str_contains($githubReadSource,"$"."response['content']")&&str_contains($githubReadSource,'base64_decode($encoded, true)'),'central GitHub reads validate exact path, regular-file type, blob SHA, encoding and strict base64 before decoding');
+    $blobReadStart=strpos($githubSource,'function cms_github_git_blob_read(');
+    $blobReadEnd=strpos($githubSource,'function cms_github_workspace_request(',max(0,(int)$blobReadStart));
+    $blobReadSource=is_int($blobReadStart)&&is_int($blobReadEnd)?substr($githubSource,$blobReadStart,$blobReadEnd-$blobReadStart):'';
+    $assert(str_contains($blobReadSource,'/git/blobs/')&&str_contains($blobReadSource,'20 * 1024 * 1024')&&str_contains($blobReadSource,'preg_match'),'GitHub large-file blob fallback validates SHA and bounds the API response');
+    $assert(str_contains($githubReadSource,"$"."encoding === 'none'")&&str_contains($githubReadSource,'cms_github_git_blob_read($responseSha)')&&str_contains($githubReadSource,"$"."blob['size'] > CMS_ORDER_CHATGPT_MAX_BYTES"),'GitHub order reads retrieve large-file content through the verified Git blob API');
     $retryStart=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(');
     $retryEnd=strpos($orderSource,'function cms_order_chatgpt_local_orders(',max(0,(int)$retryStart));
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($orderSource,$retryStart,$retryEnd-$retryStart):'';
