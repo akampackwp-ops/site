@@ -39,15 +39,15 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             continue;
         }
         $canonicalUrl = cms_seo_canonical_url($siteSettings, $type, (string) $row['slug']);
+        $excerpt = trim((string) ($row['excerpt'] ?? ''));
+        $excerpt = function_exists('mb_substr') ? mb_substr($excerpt, 0, 180, 'UTF-8') : substr($excerpt, 0, 540);
         $siteInventory[] = [
             'content_id' => $id,
             'content_type' => $type,
             'title' => (string) $row['title'],
-            'slug' => (string) $row['slug'],
             'url' => $canonicalUrl,
-            'excerpt' => (string) ($row['excerpt'] ?? ''),
             'focus_keyword' => (string) ($row['seo_keyword'] ?? ''),
-            'source_sha256' => (string) $row['source_hash'],
+            'excerpt' => $excerpt,
         ];
         if ($targetSet !== null && !isset($targetSet[$id])) continue;
         $entry = [
