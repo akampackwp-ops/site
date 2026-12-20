@@ -1183,17 +1183,20 @@ function cms_order_chatgpt_sync_module(string $module): array
                             continue;
                         }
                         $remoteUpdatedAt = $remote['updated_at'] ?? null;
+                        if (!is_string($remoteUpdatedAt) || !cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)) {
+                            $result['ignored'][] = $name;
+                            error_log('ChatGPT duplicate-rejection delivery ignored: invalid remote timestamp for ' . $module . '/' . $id);
+                            continue;
+                        }
                         $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
-                        if (is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)
-                            && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
+                        if (is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
                             $result['ignored'][] = $name;
                             continue;
                         }
                         cms_order_chatgpt_update_local_order_unlocked($module, $id, [
                             'status' => 'needs_revision',
-                            'status_updated_at' => is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)
-                                ? $remoteUpdatedAt : gmdate(DATE_ATOM),
+                            'status_updated_at' => $remoteUpdatedAt,
                             'status_note' => 'تحویل به دلیل محتوای تکراری رد شده و نیازمند اصلاح است.',
                         ]);
                     } finally {
@@ -1222,17 +1225,20 @@ function cms_order_chatgpt_sync_module(string $module): array
                             continue;
                         }
                         $remoteUpdatedAt = $remote['updated_at'] ?? null;
-                        $remoteTimestampValid = is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt);
-                        $statusUpdatedAt = $remoteTimestampValid ? $remoteUpdatedAt : gmdate(DATE_ATOM);
+                        if (!is_string($remoteUpdatedAt) || !cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)) {
+                            $result['ignored'][] = $name;
+                            error_log('ChatGPT remote status ignored: invalid timestamp for ' . $module . '/' . $id);
+                            continue;
+                        }
                         $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
-                        if ($remoteTimestampValid && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
-                            && strtotime($statusUpdatedAt) <= strtotime($localUpdatedAt)) {
+                        if (is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
+                            && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
                             $result['ignored'][] = $name;
                             continue;
                         }
                         cms_order_chatgpt_update_local_order_unlocked($module, $id, [
                             'status' => $status,
-                            'status_updated_at' => $statusUpdatedAt,
+                            'status_updated_at' => $remoteUpdatedAt,
                             'status_note' => is_string($remote['note'] ?? null) ? substr($remote['note'], 0, 2000) : '',
                         ]);
                         $result['statuses'][] = $id;
