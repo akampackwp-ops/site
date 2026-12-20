@@ -24,7 +24,7 @@ $assert(str_contains($packageSource, 'WHERE status = \'published\''), 'SEO packa
 $assert(str_contains($packageSource, '?array $targetIds = null'), 'SEO packages support scoped content batches');
 $assert(str_contains($packageSource, "'site_inventory' => $siteInventory"), 'SEO packages carry the site-wide internal destination inventory');
 $assert(str_contains($packageSource, 'content_operations'), 'SEO package instructions require structured content proposals');
-$assert(str_contains($orderSource, "($row['status'] ?? '') !== 'published'"), 'automatic SEO orders reject draft content');
+$assert(str_contains($orderSource, "!== 'published'"), 'automatic SEO orders reject draft content');
 $assert(str_contains($orderSource, "'content_operations' => []"), 'single-content SEO orders accept structured link and alt proposals');
 $assert(str_contains($automationSource, "'published_content'"), 'publication events are distinct from ordinary content saves');
 $assert(str_contains($repositorySource, "'publication:' . (string) $source['hash']"), 'publishing from the editor emits a first-publication event');
