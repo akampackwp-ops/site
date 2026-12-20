@@ -416,7 +416,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
         $id=substr($item['article_file'],4);$slug=(string)($item['slug']??'');
         $published=$publishedBySlug[$slug]??null;
         $articles[]=[
-            'title'=>(string)($item['title']??''),'normalized_title'=>(string)($item['title']??''),
+            'title'=>(string)($item['title']??''),'normalized_title'=>content_studio_registry_normalize((string)($item['title']??'')),
             'slug'=>$slug,'focus_keyword'=>(string)($item['focus_keyword']??''),
             'topic_tokens'=>is_array($item['tokens']??null)?$item['tokens']:[],
             'content_hash'=>(string)($item['content_hash']??''),
