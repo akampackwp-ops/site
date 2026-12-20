@@ -108,6 +108,16 @@ $assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key(
 $assert(str_contains($publisherSource,'$white===false||!@imagefill($dest,0,0,$white)')&&str_contains($publisherSource,'!@imagecopyresampled('),'Instagram image processing rejects background allocation/fill and resampling failures');
 
 $assert(str_contains($publisherSource,'content_studio_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
+
+$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'published']])['id']==='post_123','Chirpie published response returns a validated post record');
+$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'processing']])['status']==='processing','Chirpie processing response is treated as accepted without resubmission');
+$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'queued']]),'Chirpie unknown post status is marked as an uncertain delivery outcome');
+$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post 123','status'=>'published']]),'Chirpie post identity containing whitespace is rejected as uncertain');
+$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('p',256),'status'=>'published']]),'Chirpie post identity exceeding 255 bytes is rejected as uncertain');
+$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>['nested'],'status'=>'published']]),'Chirpie non-string post identity is rejected as uncertain');
+$failedPostIsDefinitive=false;
+try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'failed','error_message'=>'provider rejected']]);}catch(ContentStudioDeliveryUncertainException){$failedPostIsDefinitive=false;}catch(RuntimeException){$failedPostIsDefinitive=true;}
+$assert($failedPostIsDefinitive,'Chirpie explicit failed status remains a definitive failure eligible for controlled retry');
 $assert(str_contains($publisherSource,"\$idempotencyKey!==''?'cs-post-'.\$idempotencyKey:''")&&!str_contains($publisherSource,"'cs-post-'.\$idempotencyKey)"),'Instagram post requests omit the idempotency header when no key is supplied instead of sharing a constant key');
 $assert(str_contains($publisherSource,'$tempCreated=@lstat($temp)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($tempCreated[\'ino\']??null)'),'failed Instagram temporary-handle opens clean up only the original tempnam file');
 $assert(str_contains($publisherSource,'$tempIdentity=null;')&&str_contains($publisherSource,'try{' . "\n" . '        $tempIdentity=@lstat($temp)')&&str_contains($publisherSource,'if(is_array($tempIdentity)&&is_array($current)'),'Instagram temporary image identity validation is inside try/finally and cleanup is conditional on a successfully captured identity');
