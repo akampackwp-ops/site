@@ -384,6 +384,24 @@ function cms_order_chatgpt_queue_local(string $module, string $orderId, array $p
     if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
         throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
     }
+    $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('این سفارش هم‌اکنون در حال ثبت یا ارسال است؛ کمی بعد دوباره تلاش کنید.');
+        }
+        return cms_order_chatgpt_queue_local_unlocked($module, $orderId, $package, $task);
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId, array $package, array $task = []): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
+    }
     if (($package['module'] ?? null) !== $module
         || (string) ($package['order_id'] ?? $package['request_id'] ?? '') !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
@@ -457,7 +475,14 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
         $orderKey = $module . '/' . $orderId;
         if ($onlyOrderKeys !== null && !in_array($orderKey, $onlyOrderKeys, true)) continue;
         $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
+        $publishLock = null;
         try {
+            $publishLock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+            if (!flock($publishLock, LOCK_EX | LOCK_NB)) {
+                fclose($publishLock);
+                $publishLock = null;
+                continue;
+            }
             $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
             // Re-read immediately before publishing: slot reconciliation may have
             // superseded this order after the worker built its initial queue snapshot.
@@ -506,6 +531,11 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             }
             $failed[] = $orderId;
             $failedKeys[] = $orderKey;
+        } finally {
+            if (is_resource($publishLock)) {
+                @flock($publishLock, LOCK_UN);
+                fclose($publishLock);
+            }
         }
     }
     return ['published' => $published, 'failed' => $failed, 'failed_keys' => $failedKeys];
