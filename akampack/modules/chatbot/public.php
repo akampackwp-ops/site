@@ -21,8 +21,9 @@ $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? ''); $host = preg_replace('/:\\d+$
 if ($origin !== '') { $originHost = parse_url($origin, PHP_URL_HOST); if (!is_string($originHost) || strcasecmp($originHost, $host) !== 0) { http_response_code(403); echo json_encode(['error' => 'درخواست نامعتبر است.']); exit; } }
 $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
 if ($contentLength > 12000) { http_response_code(413); echo json_encode(['error' => 'حجم درخواست بیش از حد مجاز است.'], JSON_UNESCAPED_UNICODE); exit; }
-$raw = file_get_contents('php://input');
-if (is_string($raw) && strlen($raw) > 12000) { http_response_code(413); echo json_encode(['error' => 'حجم درخواست بیش از حد مجاز است.'], JSON_UNESCAPED_UNICODE); exit; }
+$raw = file_get_contents('php://input',false,null,0,12001);
+if (!is_string($raw)) { http_response_code(400); echo json_encode(['error' => 'خواندن درخواست ممکن نیست.'], JSON_UNESCAPED_UNICODE); exit; }
+if (strlen($raw) > 12000) { http_response_code(413); echo json_encode(['error' => 'حجم درخواست بیش از حد مجاز است.'], JSON_UNESCAPED_UNICODE); exit; }
 $data = is_string($raw) ? json_decode($raw, true) : null;
 if (!is_array($data)) { http_response_code(400); echo json_encode(['error' => 'درخواست معتبر نیست.']); exit; }
 try {
