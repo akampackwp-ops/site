@@ -847,8 +847,9 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     $localContentIndex=content_studio_json_read(content_studio_site_content_index_path(),['schema'=>1,'site_url'=>'','items'=>[]]);
     $registry=content_studio_registry_build($index,$localContentIndex);$knownSocial=array_values(array_filter($registry['social_posts'],static fn(array $post):bool=>!str_starts_with((string)($post['article_file']??''),$orderId.'-')));$incomingSocial=[];
     $requestedPlatforms=$order['social_platforms']??null;
-    if(!is_array($requestedPlatforms)||!array_is_list($requestedPlatforms)||$requestedPlatforms===[]||count(array_unique($requestedPlatforms))!==count($requestedPlatforms))throw new InvalidArgumentException('فهرست شبکه‌های درخواستی سفارش معتبر نیست.');
+    if(!is_array($requestedPlatforms)||!array_is_list($requestedPlatforms)||$requestedPlatforms===[])throw new InvalidArgumentException('فهرست شبکه‌های درخواستی سفارش معتبر نیست.');
     foreach($requestedPlatforms as$platform)if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))throw new InvalidArgumentException('شبکه درخواستی سفارش معتبر نیست.');
+    if(count(array_unique($requestedPlatforms))!==count($requestedPlatforms))throw new InvalidArgumentException('فهرست شبکه‌های درخواستی سفارش دارای مورد تکراری است.');
     foreach($delivery['articles']as$i=>$a){
         $allowedArticleKeys=['title','slug','excerpt','seo_title','meta_description','focus_keyword','related_keywords','translation_targets','categories','tags','sections','internal_links','external_links','social','seo_audit','readability'];
         if(!is_array($a)||array_is_list($a)||array_diff(array_keys($a),$allowedArticleKeys)!==[]||!is_string($a['title']??null)||trim($a['title'])===''||content_studio_text_length($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??null)||array_is_list($a['social'])||$a['social']===[])throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
