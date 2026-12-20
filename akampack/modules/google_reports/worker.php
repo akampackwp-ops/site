@@ -57,6 +57,8 @@ function google_reports_worker_process(): string {
                 }
                 if($pendingStatus==='sending') {
                     if($created>time()-900)return 'waiting for in-progress package';
+                    $currentSchedule=google_reports_schedule();
+                    if(!google_reports_next_due($currentSchedule))return 'not due';
                     $retry=google_reports_retry_analysis_package((string)$pending['request_id']);
                     google_reports_worker_finalize_schedule($retry['request_id'],gmdate(DATE_ATOM));
                     return 'resumed '.$retry['request_id'];
@@ -64,12 +66,17 @@ function google_reports_worker_process(): string {
                 if($pendingStatus==='send_failed') {
                     $failed=strtotime((string)($pending['failed_at']??''));
                     if($failed===false||$failed>time()-3600)return 'waiting for retry window';
+                    $currentSchedule=google_reports_schedule();
+                    if(!google_reports_next_due($currentSchedule))return 'not due';
                     $retry=google_reports_retry_analysis_package((string)$pending['request_id']);
                     google_reports_worker_finalize_schedule($retry['request_id'],gmdate(DATE_ATOM));
                     return 'retried '.$retry['request_id'];
                 }
             }
         }
+        // Re-read after pending-package recovery: an administrator may have
+        // changed or disabled the schedule while this worker was inspecting requests.
+        $schedule=google_reports_schedule();
         if(!google_reports_next_due($schedule))return 'not due';
         $snapshot=google_reports_collect_snapshot('scheduled');
         $package=google_reports_create_analysis_package($snapshot,'scheduled');
