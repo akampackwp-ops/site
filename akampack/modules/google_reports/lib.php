@@ -466,6 +466,25 @@ function google_reports_schedule(): array {
     unset($schedule['timezone']);
     return $schedule;
 }
+function google_reports_schedule_validate_candidate(array $schedule): array {
+    if(($schedule['schema']??null)!==1||!is_bool($schedule['enabled']??null))throw new RuntimeException('ساختار زمان‌بندی جدید معتبر نیست.');
+    foreach(['interval_days'=>[1,90],'report_days'=>[1,90]] as $field=>$bounds){
+        $value=$schedule[$field]??null;
+        if(!is_int($value)||$value<$bounds[0]||$value>$bounds[1])throw new RuntimeException('محدوده یکی از مقادیر زمان‌بندی جدید معتبر نیست.');
+    }
+    $start=$schedule['start_date']??null;
+    if(!is_string($start)||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}\\z/D',$start)!==1)throw new RuntimeException('تاریخ شروع زمان‌بندی جدید معتبر نیست.');
+    $zone=new DateTimeZone('Asia/Tehran');
+    $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
+    if(!$date||($errors!==false&&($errors['warning_count']>0||$errors['error_count']>0))||$date->format('Y-m-d')!==$start)throw new RuntimeException('تاریخ شروع زمان‌بندی جدید معتبر نیست.');
+    foreach(['last_run_at','next_run_at'] as $field){
+        if(!is_string($schedule[$field]??null)||!google_reports_schedule_timestamp_is_valid($schedule[$field]))throw new RuntimeException('زمان اجرای زمان‌بندی جدید معتبر نیست.');
+    }
+    foreach(['updated_at','last_request_id','last_error_class','last_failed_at'] as $field){
+        if(array_key_exists($field,$schedule)&&(!is_string($schedule[$field])||strlen($schedule[$field])>512))throw new RuntimeException('اطلاعات تکمیلی زمان‌بندی جدید معتبر نیست.');
+    }
+    return $schedule;
+}
 function google_reports_schedule_update(callable $mutator): array {
     $lock=google_reports_open_private_lock(google_reports_root().'/schedule.lock');
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل زمان‌بندی Google Reports در دسترس نیست.');}
@@ -473,6 +492,7 @@ function google_reports_schedule_update(callable $mutator): array {
         $current=google_reports_schedule();
         $updated=$mutator($current);
         if(!is_array($updated))throw new RuntimeException('نتیجه به‌روزرسانی زمان‌بندی معتبر نیست.');
+        $updated=google_reports_schedule_validate_candidate($updated);
         google_reports_json_write(google_reports_schedule_path(),$updated);
         return $updated;
     }finally{flock($lock,LOCK_UN);fclose($lock);}
