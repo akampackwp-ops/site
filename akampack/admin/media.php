@@ -308,7 +308,7 @@ if (isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['impor
         http_response_code(400);
         exit('نشانگر اسکن بدون ادامه معتبر نیست.');
     }
-    $notice = number_format($importedCount) . ' تصویر جدید وارد شد؛ '
+    $notice = number_format($importedCount) . ' فایل رسانه‌ای جدید وارد شد؛ '
         . number_format($duplicateCount) . ' مورد تکراری بود؛ '
         . number_format($importFailedCount) . ' مورد نامعتبر یا ناموفق بود.';
     if ($hasImportMore) {
