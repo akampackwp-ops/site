@@ -604,6 +604,10 @@ try {
     $assert(!google_reports_delivery_is_valid($listFindingDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped finding object');
     $listAnalysisActionDelivery=$delivery;$listAnalysisActionDelivery['analysis']['actions']=[['bad-list']];
     $assert(!google_reports_delivery_is_valid($listAnalysisActionDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped analysis action object');
+    $topLevelExtraActionDelivery=$delivery;$topLevelExtraActionDelivery['actions'][0]['expected_effect']=['schema-allows-extra-property'];
+    $assert(google_reports_delivery_is_valid($topLevelExtraActionDelivery,'gr-20261218-121212-abcdef12.json'),'top-level action additional properties follow the permissive JSON schema');
+    $nestedExtraActionDelivery=$delivery;$nestedExtraActionDelivery['analysis']['actions'][0]['expected_effect']=['must-be-string'];
+    $assert(!google_reports_delivery_is_valid($nestedExtraActionDelivery,'gr-20261218-121212-abcdef12.json'),'analysis action declared optional fields remain strings');
     $listActionDelivery=$delivery;$listActionDelivery['actions']=[['bad-list']];
     $assert(!google_reports_delivery_is_valid($listActionDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped top-level action object');
     $listSiteDelivery=$delivery;$listSiteDelivery['site']=['not-an-object'];
