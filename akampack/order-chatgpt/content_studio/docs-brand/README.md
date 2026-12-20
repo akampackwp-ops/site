@@ -10,12 +10,13 @@
 
 ابتدا فایل بالا را بخوان؛ سپس طبق فهرست و اولویت منابع آن، اسناد مرتبط با هویت شرکت، محصولات، شواهد، وب‌سایت، لحن و زبان را باز کن. این فایل فقط نقطه اتصال سفارش مقاله به بانک دانش برند است و جایگزین یا کپی بانک دانش نیست.
 
-## فایل‌های الزامی همین سفارش
+## سه مرجع الزامی سفارش مقاله
 
-1. `akampack/order-chatgpt/content_studio/docs-brand/README.md` — همین راهنمای اتصال به اسناد برند.
-2. `akampack/order-chatgpt/content_studio/shared/content-registry.json` — سابقه مرکزی مقاله‌ها و پست‌های اجتماعی.
+1. `akampack/order-chatgpt/content_studio/docs-brand/README.md` — همین راهنمای اتصال به اسناد برند؛ سپس `akampack/docs-brand/README.md` و اسناد مرتبط را بخوان.
+2. `akampack/order-chatgpt/content_studio/shared/content-registry.json` — سابقه مرکزی مقاله‌ها و پست‌های اجتماعی. همچنین `duplicate_index_file`، `content_inventory_file` و `feedback_index_file` درج‌شده در بسته سفارش را بخوان.
+3. `akampack/order-chatgpt/content_studio/WRITING_RULES.md` — قوانین قطعی و قابل‌ویرایش نگارش عنوان، مقاله، سئو و محتوای اجتماعی.
 
-علاوه بر این دو فایل، فایل‌های `duplicate_index_file`، `content_inventory_file` و `feedback_index_file` درج‌شده در بسته سفارش را نیز بخوان.
+برای روش تولید مرحله‌ای و گزارش پیشرفت نیز `akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md` را رعایت کن.
 
 ## قواعد تولید
 
