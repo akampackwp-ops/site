@@ -766,7 +766,9 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||trim($finding['interpretation'])===''
             ||strlen($finding['title'])>500
             ||strlen($finding['interpretation'])>4000
-            ||(isset($finding['source'])&&!in_array($finding['source'],['ga4','gsc','combined'],true)))return false;
+            ||(isset($finding['source'])&&!in_array($finding['source'],['ga4','gsc','combined'],true))
+            ||(array_key_exists('metric',$finding)&&!is_string($finding['metric']))
+            ||(array_key_exists('evidence',$finding)&&(!is_array($finding['evidence'])||!array_is_list($finding['evidence'])||count(array_filter($finding['evidence'],'is_string'))!==count($finding['evidence']))))return false;
     }
     foreach(array_merge($analysis['actions'],$delivery['actions']) as $action) {
         if(!is_array($action)
@@ -777,6 +779,9 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||trim($action['reason'])===''
             ||strlen($action['title'])>1000
             ||strlen($action['reason'])>4000)return false;
+        if(array_key_exists('expected_effect',$action)&&!is_string($action['expected_effect']))return false;
+        if(array_key_exists('owner',$action)&&!is_string($action['owner']))return false;
+        if(array_key_exists('timeframe',$action)&&!is_string($action['timeframe']))return false;
     }
     foreach($delivery['evidence']??[] as $evidenceItem)if(!is_array($evidenceItem))return false;
     if (isset($delivery['artifacts']) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
