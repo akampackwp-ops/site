@@ -442,3 +442,65 @@ body.page-editor .builder{
   body.page-editor .page-workbar-tools{gap:8px}
   body.page-editor .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
 }
+
+
+/* Page editor: paired title/address fields and explicit publish/save actions. */
+body.page-editor .page-workbar{gap:18px}
+body.page-editor .page-intro{
+  display:grid;
+  grid-template-columns:minmax(220px,1fr) minmax(260px,1fr);
+  align-items:stretch;
+  gap:12px;
+}
+body.page-editor .page-intro-copy,
+body.page-editor .page-slug-area{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  min-height:58px;
+  margin:0;
+  padding:8px 13px;
+  border:1px solid #e1e9eb;
+  border-radius:9px;
+  background:#f9fbfb;
+}
+body.page-editor .page-field-caption{color:#819198;font-size:10px;line-height:1.5}
+body.page-editor .page-intro-copy>h1{margin:0;font-size:18px;line-height:1.4}
+body.page-editor .page-intro-copy>h1 input{min-height:28px;max-width:100%;font-size:18px}
+body.page-editor .page-slug-area{max-width:none}
+body.page-editor .page-slug-line{display:flex;align-items:center;gap:8px;min-width:0}
+body.page-editor .page-slug-value{
+  flex:1 1 auto;
+  min-width:0;
+  max-width:none;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  background:transparent;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+body.page-editor .page-slug-edit{padding:5px 9px;border:1px solid #dce8e7;border-radius:7px;background:#edf5f3;color:#28665f}
+body.page-editor .page-workbar-tools{gap:12px}
+body.page-editor .page-workbar-actions{display:flex;align-items:center;gap:7px}
+body.page-editor .page-workbar .page-publish,
+body.page-editor .page-workbar .page-save{min-height:36px;padding:8px 15px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap}
+body.page-editor .page-workbar .page-publish{border:1px solid #347e73;background:#347e73;color:#fff}
+body.page-editor .page-workbar .page-publish:hover{background:#286d64}
+body.page-editor .page-workbar .page-save{border:1px solid #dce5e8;background:#fff;color:#405d68}
+body.page-editor .page-workbar .page-save:hover{background:#f1f6f6;border-color:#c8d8dc}
+body.page-editor .page-workbar-main{gap:7px}
+@media(max-width:900px){
+  body.page-editor .page-intro{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.page-editor .page-workbar-tools{justify-content:flex-start}
+}
+@media(max-width:700px){
+  body.page-editor .page-intro{grid-template-columns:1fr}
+  body.page-editor .page-intro-copy,
+  body.page-editor .page-slug-area{min-height:54px}
+  body.page-editor .page-workbar-tools{align-items:center;justify-content:space-between}
+  body.page-editor .page-workbar .page-publish,
+  body.page-editor .page-workbar .page-save{padding-inline:10px}
+}
