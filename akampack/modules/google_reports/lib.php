@@ -553,25 +553,53 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
     return ['request_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
 }
 function google_reports_retry_analysis_package(string $id):array {
-    if(preg_match('/\Agr-[a-zA-Z0-9-]+\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
-    $localPath=google_reports_root().'/requests/'.$id.'.json';$request=google_reports_json_read($localPath);
-    if(($request['request_id']??'')!==$id)throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
-    $path=google_reports_remote_order_directory().'/'.$id.'.json';
-    $status=(string)($request['status']??'');
-    if($status==='sending'){
-        $created=strtotime((string)($request['created_at']??''));if($created===false||$created>time()-900)throw new RuntimeException('درخواست هنوز در حال ثبت است؛ کمی بعد دوباره بررسی کنید.');
-    }elseif($status!=='send_failed')throw new RuntimeException('فقط بسته‌های ناموفق یا نیمه‌کاره قابل ارسال مجدد هستند.');
-    $snapshotId=(string)($request['snapshot_id']??'');
-    if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
-    $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
-    $package=google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual'));
-    cms_order_chatgpt_submit('google_reports', $id, $package, [
-        'title' => 'تحلیل گزارش تلفیقی گوگل',
-        'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
-    ]);
-    $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);$request['retry_count']=(int)($request['retry_count']??0)+1;
-    google_reports_json_write($localPath,$request);
-    return ['request_id'=>$id,'path'=>$path];
+    if(preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
+    $root=google_reports_root();
+    $lock=google_reports_open_private_lock($root.'/request-'.$id.'.lock');
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('ارسال مجدد این درخواست در حال اجراست؛ کمی بعد دوباره تلاش کنید.');}
+    try {
+        $localPath=$root.'/requests/'.$id.'.json';
+        $request=google_reports_json_read($localPath);
+        if(($request['request_id']??'')!==$id)throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
+        $path=google_reports_remote_order_directory().'/'.$id.'.json';
+        $status=(string)($request['status']??'');
+        if($status==='sending'){
+            $started=strtotime((string)($request['retry_started_at']??$request['created_at']??''));
+            if($started===false||$started>time()-900)throw new RuntimeException('درخواست هنوز در حال ثبت است؛ کمی بعد دوباره بررسی کنید.');
+        }elseif($status!=='send_failed')throw new RuntimeException('فقط بسته‌های ناموفق یا نیمه‌کاره قابل ارسال مجدد هستند.');
+        $retryCount=filter_var($request['retry_count']??0,FILTER_VALIDATE_INT);
+        if(!is_int($retryCount)||$retryCount<0||$retryCount>=3)throw new RuntimeException('سقف سه تلاش برای ارسال این درخواست تکمیل شده است.');
+        $snapshotId=(string)($request['snapshot_id']??'');
+        if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
+        $snapshot=google_reports_json_read($root.'/snapshots/'.$snapshotId.'.json');
+        if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('مالکیت یا شناسه نسخه آمار اصلی معتبر نیست.');
+        $request['status']='sending';
+        $request['retry_started_at']=gmdate(DATE_ATOM);
+        $request['retry_count']=$retryCount+1;
+        unset($request['failed_at']);
+        google_reports_json_write($localPath,$request);
+        try {
+            $order=cms_order_chatgpt_submit('google_reports', $id, google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual')), [
+                'title' => 'تحلیل گزارش تلفیقی گوگل',
+                'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+            ]);
+            $request['github_path']=(string)($order['order_path']??$path);
+            $request['status']='sent';
+            $request['sent_at']=gmdate(DATE_ATOM);
+            unset($request['retry_started_at'],$request['failed_at']);
+            google_reports_json_write($localPath,$request);
+        } catch(Throwable $error) {
+            $request['status']='send_failed';
+            $request['failed_at']=gmdate(DATE_ATOM);
+            unset($request['retry_started_at']);
+            try{google_reports_json_write($localPath,$request);}catch(Throwable $stateError){error_log('Google Reports retry state could not be updated: '.get_class($stateError));}
+            throw $error;
+        }
+        return ['request_id'=>$id,'path'=>$request['github_path']];
+    } finally {
+        flock($lock,LOCK_UN);
+        fclose($lock);
+    }
 }
 function google_reports_json_files(string $directory): array {
     clearstatcache(true,$directory);
