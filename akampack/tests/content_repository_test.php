@@ -203,6 +203,26 @@ try {
     $assert($created['content_type'] === 'page', 'created type returned');
     $tests += 3;
 
+    $publishedCreated = cms_content_repository_create($pdo, 7, [
+        'content_type' => 'page',
+        'title' => 'صفحه منتشرشده از ویرایشگر یکپارچه',
+        'slug' => 'published-from-unified-editor',
+    ], ['title' => 'محتوای منتشرشده'], 'published', '2026-12-20 12:30:00');
+    $publishedRecord = cms_content_repository_find($pdo, $publishedCreated['public_id']);
+    $assert($publishedCreated['status'] === 'published', 'new content can be created as published');
+    $assert(is_array($publishedRecord)
+        && $publishedRecord['status'] === 'published'
+        && $publishedRecord['published_at'] === '2026-12-20 12:30:00',
+        'published creation persists publication timestamp');
+    $tests += 2;
+
+    $throws(static fn () => cms_content_repository_create($pdo, 7, [
+        'content_type' => 'page',
+        'title' => 'تاریخ نامعتبر',
+        'slug' => 'invalid-published-date',
+    ], ['title' => 'محتوا'], 'published', 'invalid-date'), 'published creation rejects invalid timestamps');
+    $tests++;
+
     $contentPermissionAllowed = false;
     $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'غیرمجاز', 'slug' => 'denied-create',
