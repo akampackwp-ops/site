@@ -83,6 +83,25 @@ $chunks = cms_seo_order_split_package([
 $assert(count($chunks) >= 2, 'SEO package splitter creates multiple bounded chunks');
 $assert(array_sum(array_map(static fn(array $chunk): int => count($chunk['items']), $chunks)) === 3, 'SEO package splitter preserves every content item exactly once');
 
+require_once $root . '/review_service.php';
+$archiveTestDirectory = sys_get_temp_dir() . '/seo-archive-test-' . bin2hex(random_bytes(5));
+if (!mkdir($archiveTestDirectory, 0700, true)) throw new RuntimeException('Could not create SEO archive test directory.');
+foreach ([1, 2, 3] as $index) {
+    $reportPath = $archiveTestDirectory . '/seo-report-test-' . $index . '.json';
+    file_put_contents($reportPath, json_encode(['schema_version' => 1, 'findings' => []], JSON_THROW_ON_ERROR));
+    touch($reportPath, time() - ($index * 60));
+}
+$movedReports = cms_seo_review_archive_old_reports($archiveTestDirectory, 1);
+$remainingReports = glob($archiveTestDirectory . '/seo-report-*.json') ?: [];
+$archivedReports = glob($archiveTestDirectory . '/archive/*/*/seo-report-*.json') ?: [];
+$assert($movedReports === 2 && count($remainingReports) === 1 && count($archivedReports) === 2, 'SEO report archival preserves old reports in monthly partitions');
+foreach ($archivedReports as $archivedReport) @unlink($archivedReport);
+foreach (glob($archiveTestDirectory . '/archive/*/*') ?: [] as $monthDirectory) @rmdir($monthDirectory);
+foreach (glob($archiveTestDirectory . '/archive/*') ?: [] as $yearDirectory) @rmdir($yearDirectory);
+@rmdir($archiveTestDirectory . '/archive');
+foreach ($remainingReports as $remainingReport) @unlink($remainingReport);
+@rmdir($archiveTestDirectory);
+
 require_once $root . '/audit_service.php';
 $url = cms_seo_audit_url('/article/guide', 'https://example.test');
 $assert(is_array($url) && $url['internal'] === true && $url['path'] === '/article/guide', 'SEO URL audit resolves verified relative internal links');
