@@ -786,7 +786,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 36. [x] P1 — حلقه resize: محاسبه ارتفاع در یک animation frame تجمیع می‌شود و frame قبلی لغو می‌شود؛ تغییر ارتفاع iframe در سند والد انجام می‌شود و observer سند داخلی را دوباره تحریک نمی‌کند. assertion رگرسیون برای coalescing و observer اضافه شد.
 37. [ ] P1 — شکست preview: خطای HTTP، پاسخ غیر HTML، timeout، قطع شبکه و نشست منقضی باید وضعیت قابل بازیابی و دکمه تلاش مجدد داشته باشند.
 38. [ ] P1 — همسانی preview سرور: CSS، RTL، فونت Dana، asset path و base URL در نصب ریشه و زیرپوشه باید با خروجی عمومی برابر باشند.
-39. [ ] P1 — داده ذخیره‌نشده: preview fragment و preview واقعی باید آخرین مقدار تایپ‌شده را حتی پیش از پایان debounce دریافت کنند.
+39. [x] P1 — داده ذخیره‌نشده: submit پیش‌نمایش، `flushSync()` را پیش از ارسال اجرا می‌کند؛ تغییرات دیداری/کد آخرین مقدار را به source مشترک منتقل می‌کنند و preview در تب جدید، فرم را به‌عنوان ذخیره عادی قفل نمی‌کند. assertionهای debounce/submit موجودند.
 40. [x] P1 — حریم پیش‌نمایش: endpoint با مجوز `content.manage` محافظت می‌شود، `Cache-Control: no-store` و `Vary: Cookie` می‌فرستد و با `X-Robots-Tag` از index/archive/snippet خارج است؛ assertion رگرسیون افزوده شد.
 
 ### کتابخانه سکشن و واردکردن قالب
