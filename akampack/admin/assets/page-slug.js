@@ -57,7 +57,7 @@
   toggle.addEventListener('click', () => {
     editing = !editing;
     popover.hidden = !editing;
-    toggle.textContent = editing ? 'پایان ویرایش' : 'ویرایش آدرس';
+    toggle.textContent = 'ویرایش آدرس';
     toggle.setAttribute('aria-expanded', editing ? 'true' : 'false');
     if (editing) {
       manualAddress = true;
@@ -66,6 +66,14 @@
     } else {
       showPreview();
     }
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!editing || area.contains(event.target)) return;
+    editing = false;
+    popover.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    showPreview();
   });
 
   if (initialTitle && input.value) showPreview();
