@@ -277,23 +277,55 @@ function chatbot_log(string $sessionId, array $context, string $question, string
     $stmt = chatbot_db()->prepare('INSERT INTO mod_chatbot_chats (session_id, visitor_name, visitor_phone, user_level, question, answer) VALUES (:session, :name, :phone, :level, :question, :answer)');
     $stmt->execute(['session' => $sessionId, 'name' => mb_substr((string)($context['name'] ?? ''), 0, 120), 'phone' => mb_substr((string)($context['phone'] ?? ''), 0, 40), 'level' => (string)($context['level'] ?? 'PUBLIC'), 'question' => $question, 'answer' => $answer]);
 }
+function chatbot_private_file_write(string $path,string $content): void {
+    $directory=dirname($path);clearstatcache(true,$directory);$dir=@lstat($directory);
+    if(!is_array($dir)||(($dir['mode']&0170000)!==0040000)||is_link($directory))throw new RuntimeException('پوشه مقصد فایل خصوصی معتبر نیست.');
+    clearstatcache(true,$path);if(@lstat($path)!==false||is_link($path))throw new RuntimeException('فایل مقصد از قبل وجود دارد.');
+    $tmp=$path.'.tmp.'.bin2hex(random_bytes(16));$handle=@fopen($tmp,'x+b');
+    if(!is_resource($handle))throw new RuntimeException('ساخت فایل موقت خصوصی ممکن نیست.');
+    $identity=fstat($handle);$offset=0;$length=strlen($content);
+    try{
+        if(!is_array($identity)||(($identity['mode']&0170000)!==0100000))throw new RuntimeException('هویت فایل موقت خصوصی معتبر نیست.');
+        while($offset<$length){$written=fwrite($handle,substr($content,$offset));if(!is_int($written)||$written<1)throw new RuntimeException('نوشتن فایل خصوصی کامل نشد.');$offset+=$written;}
+        if(!fflush($handle))throw new RuntimeException('ثبت فایل خصوصی ناموفق بود.');
+        if(function_exists('fsync')&&!@fsync($handle))throw new RuntimeException('پایدارسازی فایل خصوصی ناموفق بود.');
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600))throw new RuntimeException('تنظیم مجوز فایل خصوصی ناموفق بود.');
+        clearstatcache(true,$tmp);$info=@lstat($tmp);$opened=fstat($handle);
+        if(!is_array($info)||!is_array($opened)||(($info['mode']&0170000)!==0100000)||is_link($tmp)||($info['dev']??null)!==($identity['dev']??null)||($info['ino']??null)!==($identity['ino']??null)||($opened['dev']??null)!==($identity['dev']??null)||($opened['ino']??null)!==($identity['ino']??null)||(int)$info['size']!==$length)throw new RuntimeException('بررسی فایل موقت خصوصی ناموفق بود.');
+        if(PHP_OS_FAMILY!=='Windows'&&(($info['mode']&0777)!==0600))throw new RuntimeException('مجوز فایل موقت خصوصی معتبر نیست.');
+        if(!fclose($handle))throw new RuntimeException('بستن فایل خصوصی ناموفق بود.');$handle=null;
+        clearstatcache(true,$path);if(@lstat($path)!==false||is_link($path)||!@rename($tmp,$path))throw new RuntimeException('ثبت اتمیک فایل خصوصی ناموفق بود.');
+        clearstatcache(true,$path);$final=@lstat($path);
+        if(!is_array($final)||(($final['mode']&0170000)!==0100000)||is_link($path)||($final['dev']??null)!==($identity['dev']??null)||($final['ino']??null)!==($identity['ino']??null)||(int)$final['size']!==$length)throw new RuntimeException('بررسی نهایی فایل خصوصی ناموفق بود.');
+        if(PHP_OS_FAMILY!=='Windows'&&(($final['mode']&0777)!==0600))throw new RuntimeException('مجوز نهایی فایل خصوصی معتبر نیست.');
+    }catch(Throwable $e){
+        if(is_resource($handle))fclose($handle);
+        clearstatcache(true,$tmp);$failed=@lstat($tmp);
+        if(is_array($failed)&&is_array($identity)&&($failed['dev']??null)===($identity['dev']??null)&&($failed['ino']??null)===($identity['ino']??null))@unlink($tmp);
+        throw $e;
+    }
+}
 function chatbot_add_knowledge(array $file, string $level, array $allowedHashes = []): void {
     chatbot_storage_bootstrap();
-    if (!isset(CHATBOT_LEVELS[$level]) || ($level === 'RESTRICTED' && $allowedHashes === []) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int)$file['size'] > 1048576) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
-    $extension = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
-    if (!in_array($extension, ['txt', 'md'], true) || !is_uploaded_file((string)$file['tmp_name'])) throw new InvalidArgumentException('فقط فایل متنی TXT یا MD مجاز است.');
-    $content = file_get_contents((string)$file['tmp_name']);
-    if (!is_string($content) || preg_match('//u', $content) !== 1 || trim($content) === '') throw new InvalidArgumentException('محتوای فایل باید متن UTF-8 معتبر باشد.');
-    $path = chatbot_root() . '/knowledge/' . strtolower($level) . '/' . bin2hex(random_bytes(12)) . '.txt';
-    if (file_put_contents($path, $content, LOCK_EX) !== strlen($content)) throw new RuntimeException('ذخیره فایل دانش انجام نشد.');
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
-    if ($level === 'RESTRICTED') {
-        $allowedHashes = array_values(array_unique(array_filter($allowedHashes, static fn($v): bool => is_string($v) && preg_match('/\\A[a-f0-9]{64}\\z/D', $v) === 1)));
-        if ($allowedHashes === []) { @unlink($path); throw new InvalidArgumentException('برای فایل محدود، دست‌کم یک کد دسترسی فعال انتخاب کنید.'); }
-        $stmt = chatbot_db()->prepare('SELECT code_hash FROM mod_chatbot_access_codes WHERE active = 1 AND code_hash = :hash');
-        foreach ($allowedHashes as $hash) { $stmt->execute(['hash' => $hash]); if ($stmt->fetchColumn() === false) { @unlink($path); throw new InvalidArgumentException('یکی از کدهای انتخاب‌شده معتبر یا فعال نیست.'); } }
-        $meta = $path . '.json';
-        if (file_put_contents($meta, json_encode($allowedHashes, JSON_THROW_ON_ERROR), LOCK_EX) === false) { @unlink($path); throw new RuntimeException('ثبت محدودیت دسترسی فایل انجام نشد.'); }
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($meta, 0600);
+    if (!isset(CHATBOT_LEVELS[$level]) || ($level === 'RESTRICTED' && $allowedHashes === []) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_int($file['size']??null) || $file['size']<1 || $file['size']>1048576) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
+    $extension=strtolower(pathinfo((string)($file['name']??''),PATHINFO_EXTENSION));
+    if(!in_array($extension,['txt','md'],true)||!is_string($file['tmp_name']??null)||!is_uploaded_file($file['tmp_name']))throw new InvalidArgumentException('فقط فایل متنی TXT یا MD مجاز است.');
+    $content=file_get_contents($file['tmp_name']);
+    if(!is_string($content)||strlen($content)!==$file['size']||preg_match('//u',$content)!==1||trim($content)==='')throw new InvalidArgumentException('محتوای فایل باید متن UTF-8 معتبر باشد.');
+    $allowedHashes=array_values(array_unique(array_filter($allowedHashes,static fn($v):bool=>is_string($v)&&preg_match('/\\A[a-f0-9]{64}\\z/D',$v)===1)));
+    if($level==='RESTRICTED'){
+        if($allowedHashes===[])throw new InvalidArgumentException('برای فایل محدود، دست‌کم یک کد دسترسی فعال انتخاب کنید.');
+        $stmt=chatbot_db()->prepare('SELECT code_hash FROM mod_chatbot_access_codes WHERE active = 1 AND code_hash = :hash');
+        foreach($allowedHashes as $hash){$stmt->execute(['hash'=>$hash]);if($stmt->fetchColumn()===false)throw new InvalidArgumentException('یکی از کدهای انتخاب‌شده معتبر یا فعال نیست.');}
+    }
+    $path=chatbot_root().'/knowledge/'.strtolower($level).'/'.bin2hex(random_bytes(12)).'.txt';
+    chatbot_private_file_write($path,$content);
+    if($level==='RESTRICTED'){
+        try{chatbot_private_file_write($path.'.json',json_encode($allowedHashes,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));}
+        catch(Throwable $e){
+            clearstatcache(true,$path);$info=@lstat($path);
+            if(is_array($info)&&(($info['mode']&0170000)===0100000)&&!is_link($path)&&!@unlink($path))throw new RuntimeException('ثبت مجوز فایل و پاک‌سازی فایل ناقص هر دو ناموفق بودند.',0,$e);
+            throw $e;
+        }
     }
 }
