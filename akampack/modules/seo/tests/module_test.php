@@ -42,6 +42,8 @@ $assert(str_contains($reviewSource, 'cms_seo_external_link_check') && str_contai
 $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminSource, 'approve_content_changes'), 'higher-risk SEO text and external-link changes remain subject to human approval');
 
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
+$assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSource, 'cms_seo_review_store_findings'), 'SEO findings are persisted as per-content audit reports');
+$assert(str_contains($adminSource, 'آخرین گزارش‌های بازنگری') && str_contains($adminSource, 'finding_count'), 'SEO admin displays recent audit findings');
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');
 $assert(str_contains($packageSource, "'audit_context' =>") && str_contains($orderSource, "'audit_context' =>"), 'single and batch SEO packages include structured heading, image and link context');
@@ -54,6 +56,7 @@ $assert(str_contains($adminSource, 'approve_content_changes'), 'SEO admin expose
 $assert(!str_contains($adminSource, 'cms_seo_audit_inventory($pdo)'), 'SEO admin page does not synchronously audit the whole site');
 $assert(isset($orderSchema['properties']['seo_package']['properties']['items']['items']['properties']['content_operations']), 'order schema documents structured content operations');
 $assert(isset($deliverySchema['properties']['seo_package']['properties']['items']['items']['properties']['content_operations']), 'delivery schema documents structured content operations');
+$assert(isset($deliverySchema['properties']['seo_package']['properties']['items']['items']['properties']['findings']), 'delivery schema documents structured audit findings');
 
 require_once $root . '/order-chatgpt.php';
 $chunks = cms_seo_order_split_package([
