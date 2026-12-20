@@ -162,6 +162,48 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
         $items[] = $entry;
     }
 
+    // Add conservative lexical topic-overlap candidates to help ChatGPT detect possible cannibalization.
+    $topicTokensById = [];
+    foreach ($siteInventory as $inventoryIndex => $inventoryItem) {
+        $categoryNames = array_map(static fn(array $category): string => (string) ($category['name'] ?? ''), $inventoryItem['categories'] ?? []);
+        $topicText = implode(' ', [
+            (string) ($inventoryItem['title'] ?? ''),
+            (string) ($inventoryItem['focus_keyword'] ?? ''),
+            (string) ($inventoryItem['excerpt'] ?? ''),
+            implode(' ', $categoryNames),
+        ]);
+        $topicTokensById[$inventoryItem['content_id']] = cms_seo_audit_topic_tokens($topicText);
+    }
+    foreach ($siteInventory as $inventoryIndex => &$inventoryItem) {
+        $sourceId = (string) $inventoryItem['content_id'];
+        $candidates = [];
+        foreach ($siteInventory as $candidateItem) {
+            $candidateId = (string) $candidateItem['content_id'];
+            if ($candidateId === $sourceId) continue;
+            $sharedTerms = array_values(array_intersect(
+                $topicTokensById[$sourceId] ?? [],
+                $topicTokensById[$candidateId] ?? []
+            ));
+            if (count($sharedTerms) < 2) continue;
+            $similarity = cms_seo_audit_topic_similarity(
+                $topicTokensById[$sourceId] ?? [],
+                $topicTokensById[$candidateId] ?? []
+            );
+            if ($similarity < 0.08) continue;
+            $candidates[] = [
+                'content_id' => $candidateId,
+                'content_type' => (string) ($candidateItem['content_type'] ?? ''),
+                'title' => (string) ($candidateItem['title'] ?? ''),
+                'url' => (string) ($candidateItem['url'] ?? ''),
+                'shared_terms' => array_slice($sharedTerms, 0, 5),
+                'lexical_similarity' => $similarity,
+            ];
+        }
+        usort($candidates, static fn(array $left, array $right): int => $right['lexical_similarity'] <=> $left['lexical_similarity']);
+        $inventoryItem['topic_candidates'] = array_slice($candidates, 0, 5);
+    }
+    unset($inventoryItem);
+
     $externalLinkChecks = $aiReady
         ? cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12)
         : [];
@@ -180,6 +222,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
         $package['instructions'] = [
             'Review every published page and article in the package. The site_inventory is the verified global index of published internal destinations.',
             'Use site_inventory to identify cross-page relationships, existing internal links, orphan pages and suitable internal-link opportunities.',
+            'Review topic_candidates as lexical-overlap signals only; verify search intent and actual subject before calling pages competing or cannibalizing. Do not treat lexical similarity as search-volume or ranking evidence.',
             'Use external_link_checks as worker-verified HTTP reachability evidence. A not_checked, restricted or request_failed result is not proof that a URL is broken; do not replace external URLs without a trustworthy replacement source.',
             'Keep content_id, content_type, slug, title, status, source_sha256 and source_metadata_sha256 unchanged.',
             'Return a content_operations array for each item. Each operation must contain path (array of existing object keys and numeric list indexes), operation, old_value, new_value, reason and confidence (0 to 1).',
