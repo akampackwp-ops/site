@@ -155,7 +155,7 @@ function chatbot_access_context(): array {
         $stmt = chatbot_db()->prepare('SELECT full_name, access_level, gender FROM mod_chatbot_access_codes WHERE code_hash = :hash AND active = 1 LIMIT 1');
         $stmt->execute(['hash' => $codeHash]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!is_array($row) || !isset(CHATBOT_LEVELS[$row['access_level']]) || $row['access_level'] === 'RESTRICTED') {
+        if (!is_array($row) || !isset(CHATBOT_LEVELS[$row['access_level']])) {
             unset($_SESSION['chatbot_name'], $_SESSION['chatbot_level'], $_SESSION['chatbot_gender'], $_SESSION['chatbot_code_hash']);
             $codeHash = '';
         } else {
