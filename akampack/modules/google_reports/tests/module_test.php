@@ -148,6 +148,15 @@ try {
     $assert(cms_github_retry_after_timestamp(['x-ratelimit-reset'=>(string)($retryNow+600)],$retryNow)===$retryNow+600,'GitHub rate-limit reset timestamps are parsed deterministically');
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'tomorrow'],$retryNow)===null,'arbitrary natural-language Retry-After values are rejected');
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'99999999'],$retryNow)===null,'Retry-After delays above 24 hours are rejected');
+
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'0'],$retryNow)===null,'zero Retry-After delay does not create an artificial backoff');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'1199999999'],$retryNow)===null,'oversized Retry-After integer strings are rejected');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'Mon, 29 Feb 2024 12:00:00 GMT'],$retryNow)===null,'Retry-After weekday must match its calendar date');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'Wed, 21 Oct 2015 25:00:00 GMT'],$retryNow)===null,'Retry-After rejects out-of-range clock values');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>gmdate('D, d M Y H:i:s \\G\\M\\T',$retryNow-60)],$retryNow)===null,'past HTTP-date Retry-After values are ignored');
+    $assert(cms_github_retry_after_timestamp(['x-ratelimit-reset'=>(string)($retryNow+86401)],$retryNow)===null,'rate-limit reset timestamps beyond 24 hours are rejected');
+    $assert(cms_github_retry_after_timestamp(['x-ratelimit-reset'=>'not-a-timestamp'],$retryNow)===null,'malformed rate-limit reset timestamps are rejected');
+    $assert(cms_github_retry_after_timestamp(['retry-after'=>'120','x-ratelimit-reset'=>(string)($retryNow+300)],$retryNow)===$retryNow+300,'GitHub backoff honors the later valid retry signal');
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'Tue, 32 Jan 2027 00:00:00 GMT'],$retryNow)===null,'invalid calendar dates in Retry-After are rejected');
 
         $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
