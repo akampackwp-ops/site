@@ -755,6 +755,7 @@ function cms_media_repository_is_referenced(PDO $pdo, array $item): bool
             if (!is_array($entries) || count($entries) > 1002) {
                 throw new RuntimeException('Content revision history could not be checked safely.');
             }
+            $currentRevisionMatches = 0;
             foreach ($entries as $entry) {
                 if ($entry === '.' || $entry === '..') continue;
                 if (preg_match('/\A([0-9]{10})-([a-f0-9]{64})\.json\z/D', $entry, $matches) !== 1) {
@@ -769,7 +770,16 @@ function cms_media_repository_is_referenced(PDO $pdo, array $item): bool
                 if ($revisionDocument['revision'] !== (int) $matches[1]) {
                     throw new RuntimeException('A content revision number could not be verified.');
                 }
+                if (hash_equals($current['hash'], $revision['hash'])) {
+                    if ($revisionDocument['revision'] !== $document['revision']) {
+                        throw new RuntimeException('The current content revision metadata is inconsistent.');
+                    }
+                    $currentRevisionMatches++;
+                }
                 if ($containsReference($revisionDocument)) return true;
+            }
+            if ($currentRevisionMatches !== 1) {
+                throw new RuntimeException('The current immutable content revision cannot be verified; media deletion was refused.');
             }
         } finally {
             flock($lock, LOCK_UN);
