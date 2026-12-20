@@ -730,6 +730,9 @@ function google_reports_snapshot_archive(int $limit=5): array {
     usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     return array_slice($archive,0,$limit);
 }
+function google_reports_delivery_object_is_valid($value): bool {
+    return is_array($value)&&($value===[]||!array_is_list($value));
+}
 function google_reports_delivery_datetime_is_valid(string $value): bool {
     if(preg_match('/\\A([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\\.([0-9]+))?(Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$value,$matches)!==1)return false;
     $zone=$matches[3]==='Z'?'+00:00':$matches[3];
@@ -760,8 +763,8 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||!is_array($analysis['actions']??null)
         ||!array_is_list($analysis['actions'])
         ||count($analysis['actions'])>100
-        ||!is_array($delivery['site']??null)
-        ||!is_array($delivery['period']??null)
+        ||!google_reports_delivery_object_is_valid($delivery['site']??null)
+        ||!google_reports_delivery_object_is_valid($delivery['period']??null)
         ||!is_array($delivery['actions']??null)
         ||!array_is_list($delivery['actions'])
         ||count($delivery['actions'])>100
@@ -791,7 +794,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         if(array_key_exists('owner',$action)&&!is_string($action['owner']))return false;
         if(array_key_exists('timeframe',$action)&&!is_string($action['timeframe']))return false;
     }
-    foreach($delivery['evidence']??[] as $evidenceItem)if(!is_array($evidenceItem))return false;
+    foreach($delivery['evidence']??[] as $evidenceItem)if(!google_reports_delivery_object_is_valid($evidenceItem))return false;
     if (array_key_exists('artifacts',$delivery) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
     $artifactNames=[];$artifactTotalBytes=0;
     foreach ($delivery['artifacts'] ?? [] as $artifact) {
