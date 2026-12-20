@@ -218,7 +218,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'imported', 'duplicates', 'import_failed', 'more', 'page', 'q', 'type'];
+$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'imported', 'duplicates', 'import_failed', 'more', 'page', 'cursor'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی رسانه معتبر نیستند.');
@@ -308,28 +308,13 @@ if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $pageInput) !== 1) {
     exit('شماره صفحه رسانه معتبر نیست.');
 }
 $page = min((int) $pageInput, 100000);
-$search = $_GET['q'] ?? '';
-$mimeType = $_GET['type'] ?? '';
-if (preg_match('//u', $search) !== 1 || strlen($search) > 200
-    || preg_match('/[\\x00-\\x1F\\x7F]/', $search) === 1) {
-    http_response_code(400);
-    exit('عبارت جست‌وجوی رسانه معتبر نیست.');
-}
-if (!in_array($mimeType, ['', 'image', 'video'], true)) {
-    http_response_code(400);
-    exit('نوع رسانه معتبر نیست.');
-}
-$filters = ['search' => trim($search), 'mime_type' => $mimeType];
+$filters = ['search' => '', 'mime_type' => ''];
 $totalItems = cms_media_repository_count($pdo, $filters);
 $totalPages = max(1, (int) ceil($totalItems / 48));
 $page = min($page, $totalPages);
 $items = cms_media_repository_list($pdo, $page, 48, $filters);
 $pageUrl = static function (int $targetPage) use ($filters): string {
-    return CMS_BASE_PATH . '/admin/media.php?' . http_build_query([
-        'q' => $filters['search'],
-        'type' => $filters['mime_type'],
-        'page' => $targetPage,
-    ]);
+    return CMS_BASE_PATH . '/admin/media.php?' . http_build_query(['page' => $targetPage]);
 };
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -346,7 +331,18 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <body>
 <?php $adminUser = $actor; $activeSection = 'media'; $adminTitle = 'رسانه'; require __DIR__ . '/layout-start.php'; ?>
 <main class="media-page">
-<header><div><p class="eyebrow">مدیریت فایل‌ها</p><h1>کتابخانه رسانه</h1></div></header>
+<header class="media-heading">
+<h1>کتابخانه رسانه</h1>
+<form method="post" class="media-scan-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="scan_import">
+<?php if ($hasImportMore): ?><input type="hidden" name="cursor" value="<?= cms_escape($importCursor) ?>"><?php endif; ?>
+<button type="submit" class="media-scan-button">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+<?= $hasImportMore ? 'ادامه اسکن' : 'اسکن پوشه' ?>
+</button>
+</form>
+</header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <section class="panel media-upload-panel">
@@ -360,42 +356,28 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
 <button type="submit" class="media-upload-submit">بارگذاری</button>
 </form>
-<form method="post" class="media-import-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="scan_import">
-<?php if ($hasImportMore): ?><input type="hidden" name="cursor" value="<?= cms_escape($importCursor) ?>"><?php endif; ?>
-<p>برای ورود گروهی، تصاویر JPEG، PNG یا WebP را در پوشه خصوصی <code>media/import</code> قرار بده؛ فایل‌های اصلی حذف یا جابه‌جا نمی‌شوند و هر نوبت حداکثر ۲۰ فایل بررسی می‌شود.</p>
-<button type="submit"><?= $hasImportMore ? 'ادامه اسکن (۲۰ فایل بعدی)' : 'اسکن پوشه تصاویر' ?></button>
-</form>
+
 </section>
 <section class="media-library">
-<h2>فایل‌های بارگذاری‌شده <small>(<?= number_format($totalItems) ?>)</small></h2>
-<form method="get" class="media-filters" role="search">
-<input type="search" name="q" value="<?= cms_escape($filters['search']) ?>" maxlength="200" placeholder="جست‌وجوی نام فایل یا متن جایگزین" aria-label="جست‌وجوی رسانه">
-<select name="type" aria-label="نوع رسانه">
-<option value="">همه فایل‌ها</option>
-<option value="image" <?= $filters['mime_type'] === 'image' ? 'selected' : '' ?>>تصویر</option>
-<option value="video" <?= $filters['mime_type'] === 'video' ? 'selected' : '' ?>>ویدئو</option>
-</select>
-<button type="submit">جست‌وجو</button>
-<?php if ($filters['search'] !== '' || $filters['mime_type'] !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
-</form>
+<h2><span>فایل‌های بارگذاری‌شده</span><strong><?= number_format($totalItems) ?></strong></h2>
 
-<?php if ($items === []): ?><p class="empty"><?= $filters['search'] !== '' || $filters['mime_type'] !== '' ? 'هیچ رسانه‌ای با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز فایلی در کتابخانه ثبت نشده است.' ?></p><?php else: ?>
+<?php if ($items === []): ?><p class="empty">هنوز فایلی در کتابخانه ثبت نشده است.</p><?php else: ?>
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
+<div class="media-preview">
 <?php if (str_starts_with((string) $item['mime_type'], 'video/')): ?>
 <video src="<?= cms_escape(cms_media_public_url($item)) ?>" controls preload="metadata" playsinline></video>
 <?php else: ?>
 <img src="<?= cms_escape(cms_media_public_url($item)) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
 <?php endif; ?>
+<small class="media-edit-status" data-alt-status aria-live="polite"></small>
+</div>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
 <input type="text" name="alt_text" maxlength="500" value="<?= cms_escape(trim((string) $item['alt_text']) !== '' ? (string) $item['alt_text'] : (str_starts_with((string) $item['mime_type'], 'image/') ? pathinfo((string) $item['original_name'], PATHINFO_FILENAME) : '')) ?>" placeholder="نام تصویر (متن جایگزین)" aria-label="نام تصویر" autocomplete="off">
-<small class="media-edit-status" data-alt-status aria-live="polite"></small>
 </form>
 <form method="post" class="media-delete" data-media-delete>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
