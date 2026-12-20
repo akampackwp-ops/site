@@ -473,7 +473,7 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     $registry = content_studio_registry_build($topicIndex, $contentIndex);
     content_studio_registry_publish($registry);
     $feedbackLock=content_studio_feedback_index_lock();
-    try{$feedbackIndex=content_studio_feedback_index_read();content_studio_feedback_index_publish($feedbackIndex);}
+    try{$feedbackIndex=content_studio_feedback_index_seed_unlocked();content_studio_feedback_index_publish($feedbackIndex);}
     finally{content_studio_feedback_index_unlock($feedbackLock);}
     return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
 }
@@ -1043,6 +1043,31 @@ function content_studio_feedback_index_validate(array $index):array {
 }
 function content_studio_feedback_index_read():array {
     return content_studio_feedback_index_validate(content_studio_json_read(content_studio_feedback_index_path(),['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>[]]));
+}
+function content_studio_feedback_index_seed_unlocked():array {
+    $index=content_studio_feedback_index_read();$byFile=[];
+    foreach($index['items'] as $entry)$byFile[(string)$entry['article_file']]=$entry;
+    foreach(content_studio_articles() as $article){
+        $file=(string)($article['_file']??'');
+        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$file)!==1)throw new RuntimeException('شناسه مقاله برای بازسازی فهرست بازخورد معتبر نیست.');
+        $feedback=is_array($article['feedback']??null)?$article['feedback']:[];
+        $byFile[$file]=[
+            'article_file'=>$file,
+            'order_id'=>(string)($article['order_id']??''),
+            'title'=>(string)($article['title']??''),
+            'slug'=>(string)($article['slug']??''),
+            'rating'=>(string)($feedback['rating']??'unrated'),
+            'archived'=>(bool)($feedback['archived']??false),
+            'deleted'=>(bool)($feedback['deleted']??false),
+            'note'=>(string)($feedback['note']??''),
+            'updated_at'=>(string)($feedback['updated_at']??$article['received_at']??gmdate(DATE_ATOM)),
+            'history'=>is_array($feedback['history']??null)&&array_is_list($feedback['history'])?array_slice($feedback['history'],-12):[],
+        ];
+    }
+    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
+    $index=content_studio_feedback_index_validate($index);
+    content_studio_json_write(content_studio_feedback_index_path(),$index);
+    return$index;
 }
 function content_studio_feedback_index_sync_state_path():string{return content_studio_storage_root().'/feedback-index-sync.json';}
 function content_studio_feedback_index_sync_state_clear():void {
