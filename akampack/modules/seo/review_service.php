@@ -406,6 +406,28 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         throw new RuntimeException('شناسه یا نسخه محتوای اصلاحات معتبر نیست.');
     }
     $autoMode = ($pending['status'] ?? '') === 'pending_auto_apply';
+    $sitePackage = cms_seo_build_package($pdo, false);
+    $validInternalUrls = array_fill_keys(array_column($sitePackage['site_inventory'] ?? [], 'url'), true);
+    $siteSettings = cms_seo_settings_get();
+    $validExternalUrls = [];
+    foreach ($pending['operations'] as $candidateOperation) {
+        if (!is_array($candidateOperation) || ($candidateOperation['operation'] ?? '') !== 'propose_external_link') continue;
+        $candidateUrl = (string) ($candidateOperation['new_value'] ?? '');
+        $parts = parse_url($candidateUrl);
+        $host = is_array($parts) ? strtolower(rtrim((string) ($parts['host'] ?? ''), '.')) : '';
+        if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+            || $host === '' || $host === 'localhost' || str_ends_with($host, '.local')
+            || !str_contains($host, '.') || isset($parts['user']) || isset($parts['pass'])
+            || (filter_var($host, FILTER_VALIDATE_IP) !== false
+                && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false)) {
+            throw new InvalidArgumentException('نشانی لینک خارجی پیشنهادی معتبر یا عمومی نیست.');
+        }
+        $externalCheck = cms_seo_external_link_check($candidateUrl, (string) ($siteSettings['site_url'] ?? ''));
+        if (($externalCheck['status'] ?? '') !== 'reachable') {
+            throw new InvalidArgumentException('لینک خارجی پیشنهادی از نظر دسترسی عمومی تأیید نشد.');
+        }
+        $validExternalUrls[$candidateUrl] = true;
+    }
     $saved = null;
     $originalContent = null;
     $committed = false;
@@ -425,8 +447,6 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         if (!hash_equals($expectedHash, (string) $loaded['hash'])) throw new RuntimeException('نسخه فایل محتوا با نسخه ثبت‌شده یکسان نیست.');
         $originalContent = $loaded['document']['content'];
         $updatedContent = $originalContent;
-        $sitePackage = cms_seo_build_package($pdo, false);
-        $validInternalUrls = array_fill_keys(array_column($sitePackage['site_inventory'] ?? [], 'url'), true);
         foreach ($pending['operations'] as $operation) {
             if (!is_array($operation) || !is_array($operation['path'] ?? null) || !array_is_list($operation['path'])) {
                 throw new InvalidArgumentException('ساختار مسیر اصلاح معتبر نیست.');
@@ -448,21 +468,8 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
             if ($kind === 'replace_internal_link' && !isset($validInternalUrls[(string) $operation['new_value']])) {
                 throw new InvalidArgumentException('مقصد لینک داخلی در فهرست واقعی سایت وجود ندارد.');
             }
-            if ($kind === 'propose_external_link') {
-                $parts = parse_url((string) $operation['new_value']);
-                $host = strtolower(rtrim((string) ($parts['host'] ?? ''), '.'));
-                if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
-                    || $host === '' || $host === 'localhost' || str_ends_with($host, '.local')
-                    || !str_contains($host, '.') || isset($parts['user']) || isset($parts['pass'])
-                    || (filter_var($host, FILTER_VALIDATE_IP) !== false
-                        && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false)) {
-                    throw new InvalidArgumentException('نشانی لینک خارجی پیشنهادی معتبر یا عمومی نیست.');
-                }
-                $siteSettings = cms_seo_settings_get();
-                $externalCheck = cms_seo_external_link_check((string) $operation['new_value'], (string) ($siteSettings['site_url'] ?? ''));
-                if (($externalCheck['status'] ?? '') !== 'reachable') {
-                    throw new InvalidArgumentException('لینک خارجی پیشنهادی از نظر دسترسی عمومی تأیید نشد.');
-                }
+            if ($kind === 'propose_external_link' && !isset($validExternalUrls[(string) $operation['new_value']])) {
+                throw new InvalidArgumentException('لینک خارجی پیشنهادی در مرحله اعتبارسنجی عمومی تأیید نشد.');
             }
             if ($kind === 'set_alt' && (trim((string) $operation['new_value']) === '' || strlen((string) $operation['new_value']) > 500)) {
                 throw new InvalidArgumentException('متن جایگزین تصویر معتبر نیست.');
