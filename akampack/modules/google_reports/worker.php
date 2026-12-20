@@ -80,6 +80,10 @@ function google_reports_worker_process(): string {
         $schedule=google_reports_schedule();
         if(!google_reports_next_due($schedule))return 'not due';
         $snapshot=google_reports_collect_snapshot('scheduled');
+        // Collection can take several minutes; honor schedule changes made while
+        // Google APIs were being queried before submitting a paid/remote analysis order.
+        $schedule=google_reports_schedule();
+        if(!google_reports_next_due($schedule))return 'schedule changed during collection';
         $package=google_reports_create_analysis_package($snapshot,'scheduled');
         google_reports_worker_finalize_schedule($package['request_id'],gmdate(DATE_ATOM));
         return 'created '.$package['request_id'];
