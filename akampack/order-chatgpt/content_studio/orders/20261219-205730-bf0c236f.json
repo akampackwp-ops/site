@@ -88,5 +88,6 @@
     },
     "brand_reference_file": "akampack/docs-brand/README.md",
     "writing_rules_file": "akampack/order-chatgpt/content_studio/WRITING_RULES.md",
-    "production_workflow_file": "akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md"
+    "production_workflow_file": "akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md",
+    "translation_targets": []
 }
