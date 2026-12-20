@@ -85,7 +85,7 @@ function content_studio_topic_signature(array $article):array {
     $headings=[];$bodies=[];
     foreach(($article['sections']??[])as$section){if(!is_array($section))continue;$headings[]=content_studio_topic_normalize((string)($section['heading']??''));$bodies[]=content_studio_topic_normalize((string)($section['body']??''));}
     $topic=trim(implode(' ',array_filter(array_merge([$title,$focus],$related,$headings),static fn($v)=>is_string($v)&&$v!=='')));
-    $tokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$topic)?:[],static fn($v)=>(function_exists('mb_strlen')?mb_strlen($v,'UTF-8'):strlen($v))>1)));
+    $tokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$topic)?:[],static fn($v)=>content_studio_text_length($v)>1)));
     sort($tokens);$tokens=array_slice($tokens,0,40);
     $full=trim(implode(' ',$headings).' '.implode(' ',$bodies));
     return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'tokens'=>$tokens,'content_hash'=>$full!==''?hash('sha256',$full):''];
