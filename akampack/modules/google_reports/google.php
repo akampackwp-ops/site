@@ -211,18 +211,33 @@ function google_reports_oauth_transaction_consume(string $state): string {
 }
 function google_reports_oauth_callback(string $code,string $state): void {
     if($code===''||strlen($code)>4096)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
-    $verifier=google_reports_oauth_transaction_consume($state);
-    if(!is_string($verifier)||strlen($verifier)<43)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
-    $c=google_reports_config();$redirect=(string)($c['redirect_uri']??'');
-    $token=google_reports_token_request(['code'=>$code,'code_verifier'=>$verifier,'redirect_uri'=>$redirect,'grant_type'=>'authorization_code']);
-    google_reports_store_tokens($token);
-    $stored=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
-    if(empty($stored['refresh_token']['value']))throw new RuntimeException('گوگل مجوز ماندگار صادر نکرد؛ دسترسی برنامه را از حساب گوگل لغو و دوباره با اجازه کامل متصل کنید.');
-    try { google_reports_configure_sources(); }
-    catch(Throwable $e) {
-        error_log('Google Reports source configuration failed: '.get_class($e));
-        throw new RuntimeException('حساب گوگل متصل شد، اما دسترسی هم‌زمان به Analytics و Search Console کامل نیست: '.$e->getMessage(),0,$e);
-    }
+    $lock=google_reports_open_private_lock(google_reports_root().'/token-refresh.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل اتصال گوگل در دسترس نیست.');}
+    try {
+        $verifier=google_reports_oauth_transaction_consume($state);
+        if(!is_string($verifier)||strlen($verifier)<43)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
+        $c=google_reports_config();$redirect=(string)($c['redirect_uri']??'');
+        $token=google_reports_token_request(['code'=>$code,'code_verifier'=>$verifier,'redirect_uri'=>$redirect,'grant_type'=>'authorization_code']);
+        google_reports_store_tokens($token);
+        $stored=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
+        if(empty($stored['refresh_token']['value']))throw new RuntimeException('گوگل مجوز ماندگار صادر نکرد؛ دسترسی برنامه را از حساب گوگل لغو و دوباره با اجازه کامل متصل کنید.');
+        try { google_reports_configure_sources(); }
+        catch(Throwable $e) {
+            error_log('Google Reports source configuration failed: '.get_class($e));
+            throw new RuntimeException('حساب گوگل متصل شد، اما دسترسی هم‌زمان به Analytics و Search Console کامل نیست: '.$e->getMessage(),0,$e);
+        }
+    } finally {flock($lock,LOCK_UN);fclose($lock);}
+}
+function google_reports_disconnect(): void {
+    $lock=google_reports_open_private_lock(google_reports_root().'/token-refresh.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل قطع اتصال گوگل در دسترس نیست.');}
+    try {
+        google_reports_config_update(static function(array $config):array{
+            foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_checked_at','gsc_sites_checked_at','ga4_discovery_status','gsc_discovery_status','ga4_properties_error','gsc_sites_error'] as $key)unset($config[$key]);
+            return $config;
+        });
+        unset($_SESSION['google_reports_oauth_state'],$_SESSION['google_reports_oauth_verifier'],$_SESSION['google_reports_oauth_created_at']);
+    } finally {flock($lock,LOCK_UN);fclose($lock);}
 }
 function google_reports_discover_ga4_properties(?string $accessToken=null): array {
     $accessToken=$accessToken??google_reports_access_token();
