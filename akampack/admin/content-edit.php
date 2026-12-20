@@ -164,7 +164,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/content-edit.php?id=' . rawurlencode($id), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
-            $error = 'اطلاعات محتوا معتبر نیست؛ ساختار JSON و فیلدها را بررسی کنید.';
+            error_log('CMS content validation rejected update: ' . get_class($exception) . ': ' . $exception->getMessage());
+            $error = 'اطلاعات محتوا معتبر نیست؛ جزئیات خطا در گزارش PHP ثبت شد. گزارش خطا را برای بررسی ارسال کنید.';
         } catch (Throwable $exception) {
             error_log('CMS content update failed: ' . $exception->getCode());
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
