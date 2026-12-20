@@ -531,7 +531,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json',
         'content_inventory_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json',
         'content_registry_file'=>content_studio_registry_remote_path(),
-        'registry_policy'=>['instruction'=>'content_registry_file مرجع سابقه مقاله‌ها و پست‌های هر شبکه است. فایل مفقود را سابقه خالی فرض نکن؛ در صورت truncated بودن، بررسی تکرار را ناقص اعلام کن.'],
+        'registry_policy'=>['instruction'=>'content_registry_file فقط وقتی معتبر است که initialized=true باشد؛ اگر false یا غایب است، تولید را متوقف کن. اگر social_posts_truncated=true است، کپشن اجتماعی تحویل نده تا سوابق کامل شوند. اگر articles_truncated=true است، برای بررسی موضوع از topic-index کامل استفاده کن. اگر content_inventory_truncated=true است، لینک داخلی نساز.'],
         'duplicate_policy'=>[
             'exact'=>'reject identical normalized title, slug or full-content hash',
             'similarity'=>'review and reject topic-token Jaccard similarity >= 0.72',
@@ -543,7 +543,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
         'contract'=>'content-studio-delivery-v1'
     ];
-    $instructions='ابتدا brand_reference_file را بخوان و فقط اسناد factual مرتبط و مجاز را از روی همان راهنما بررسی کن. سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن و اگر مرجعی truncated است، محدودیت را گزارش کن. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
+    $instructions='ابتدا brand_reference_file را بخوان و فقط اسناد factual مرتبط و مجاز را از روی همان راهنما بررسی کن. سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست یا social_posts_truncated=true است، تحویل ready نده. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$instructions]);
     return$order;
 }
