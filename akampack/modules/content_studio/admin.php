@@ -89,7 +89,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <script src="<?=cms_escape($asset.'script.js')?>" defer></script></head><body>
 <?php $adminUser=$actor;$activeSection='module-content_studio';$adminTitle='استودیو محتوا';require dirname(__DIR__,2).'/admin/layout-start.php';?>
 <main class="content-studio">
-<header class="cs-head"><div><p class="eyebrow">مدیریت سفارش و محتوای هوشمند</p><h1>استودیو محتوا</h1><p>درخواست مقاله در صف مرکزی ثبت می‌شود و خروجی پس از آماده‌شدن به‌صورت خودکار دریافت خواهد شد.</p></div></header>
+<header class="cs-head"><div><p class="eyebrow">مدیریت سفارش و محتوای هوشمند</p><h1>استودیو محتوا</h1><p>با شروع ساخت، پنج سفارش مستقل به GitHub ارسال می‌شوند؛ پس از آماده‌شدن هر پنج مقاله، آن‌ها را یکجا ثبت نهایی و چرخه بعدی را آغاز کنید.</p></div></header>
 <?php if($notice!==''):?><div class="cs-notice success" role="status"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="cs-notice error" role="alert"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="cs-tabs" aria-label="بخش‌های استودیو محتوا">
 <a href="?module=content_studio&amp;tab=orders" class="cs-tab<?= $activeTab==='orders'?' is-active':'' ?>"<?= $activeTab==='orders'?' aria-current="page"':'' ?>>سفارش‌ها</a>
