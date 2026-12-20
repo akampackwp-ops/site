@@ -225,6 +225,15 @@ $assert($uncertainEmptyArray,'social provider empty JSON array on HTTP success i
 $assert(content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>''])===['ok'=>true],'social provider non-empty successful JSON object remains accepted by the response decoder');
 $uncertainTransportError=false;try{content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'connection closed after response']);}catch(ContentStudioDeliveryUncertainException){$uncertainTransportError=true;}catch(Throwable){}
 $assert($uncertainTransportError,'social provider transport error remains uncertain even when an HTTP success body was received');
+
+$assert(content_studio_social_chirpie_media_id(['data'=>['id'=>'media-123']])==='media-123','Chirpie media upload accepts a valid direct media identifier');
+$assert(content_studio_social_chirpie_media_id(['data'=>['data'=>['id'=>'media-456']]])==='media-456','Chirpie media upload accepts the documented nested data envelope');
+$chirpieArrayMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>['unexpected']]]);}catch(RuntimeException){$chirpieArrayMediaIdRejected=true;}catch(Throwable){}
+$assert($chirpieArrayMediaIdRejected,'Chirpie media upload rejects array-shaped identifiers rather than coercing them to the string Array');
+$chirpieControlMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>"media-123\\nInjected"]]);}catch(RuntimeException){$chirpieControlMediaIdRejected=true;}catch(Throwable){}
+$assert($chirpieControlMediaIdRejected,'Chirpie media upload rejects identifiers containing whitespace or control characters');
+$chirpieMissingMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>[]]);}catch(RuntimeException){$chirpieMissingMediaIdRejected=true;}catch(Throwable){}
+$assert($chirpieMissingMediaIdRejected,'Chirpie media upload rejects missing identifiers before constructing a post request');
 $assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
 $assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
 $chirpieMissingIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
