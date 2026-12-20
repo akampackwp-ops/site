@@ -354,3 +354,21 @@
 .builder-section-tools .builder-drag-handle:active{cursor:grabbing!important}
 .builder-section.is-dragging{opacity:.42}
 .builder-section.is-drop-target{outline:2px dashed #789aaa;outline-offset:3px}
+
+
+/* Refreshed page-editor canvas framing. Public section previews remain untouched. */
+body.page-editor .builder-canvas{gap:0;overflow:visible}
+body.page-editor .builder-section{border:0;border-radius:0;background:transparent}
+body.page-editor .builder-section-tools{inset-block-start:9px;inset-inline-start:9px}
+body.page-editor .builder-section-tools .builder-tool-button{width:34px;min-width:34px;height:34px;border:1px solid #d7e2e5;border-radius:9px;background:#fff!important;color:#45636d!important;box-shadow:0 3px 10px rgba(25,49,58,.10)}
+body.page-editor .builder-section-tools .builder-tool-button.is-danger{color:#a34848!important}
+body.page-editor .builder-section-tools .builder-tool-button:hover{border-color:#9bbab5!important;background:#edf5f3!important}
+body.page-editor .builder-section.is-dragging{opacity:.42}
+body.page-editor .builder-section.is-drop-target{outline:2px dashed #6b9b93;outline-offset:3px}
+body.page-editor .builder-insert{width:36px;height:36px;border:1px solid #cbdcda;background:#f1f7f5;color:#34756c;box-shadow:0 3px 10px rgba(33,83,77,.08)}
+body.page-editor .builder-insert:hover{border-color:#7eaaa2;background:#e4f1ed}
+body.page-editor .builder-library-dialog,body.page-editor .builder-media-dialog,body.page-editor .builder-icon-dialog,body.page-editor .builder-link-dialog{border-radius:16px;box-shadow:0 22px 70px rgba(13,31,39,.22)}
+@media(max-width:700px){
+ body.page-editor .builder-section-tools{inset-block-start:6px;inset-inline-start:6px}
+ body.page-editor .builder-section-tools .builder-tool-button{width:30px;min-width:30px;height:30px}
+}
