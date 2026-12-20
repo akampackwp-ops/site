@@ -388,7 +388,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <?php if (str_starts_with((string) $item['mime_type'], 'video/')): ?>
 <video src="<?= cms_escape(cms_media_public_url($item)) ?>" controls preload="metadata" playsinline></video>
 <?php else: ?>
-<img src="<?= cms_escape(CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
+<img src="<?= cms_escape(cms_media_public_url($item)) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
 <?php endif; ?>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
