@@ -164,6 +164,9 @@ try {
     $executionModeEnd=is_string($githubAdminSource)?strpos($githubAdminSource,"elseif ($action === 'save_github')",max(0,(int)$executionModeStart)):false;
     $executionModeSource=is_int($executionModeStart)&&is_int($executionModeEnd)?substr($githubAdminSource,$executionModeStart,$executionModeEnd-$executionModeStart):'';
     $assert(str_contains($executionModeSource,'cms_github_config_update(static function (array $current) use ($mode)')&&!str_contains($executionModeSource,'cms_github_config_write($githubConfig)'),'GitHub execution-mode updates re-read and mutate current configuration under lock instead of overwriting a stale page snapshot');
+    $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
+    $githubTokenFormLine=is_string($githubAdminSource)?(array_values(array_filter(explode("\n",$githubAdminSource),static fn(string $line):bool=>str_contains($line,'name="github_token"')))[0]??''):'';
+    $assert(!str_contains($githubAdminSource,'$currentGithubToken')&&!str_contains($githubAdminSource,"cms_github_token()")&&!str_contains($githubTokenFormLine,'value=')&&str_contains($githubTokenFormLine,'autocomplete="new-password"'),'GitHub admin never decrypts or embeds the stored access token in the HTML form');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
     $apiRequestEnd=strpos($githubSource,'function cms_github_read_file(',max(0,(int)$apiRequestStart));
