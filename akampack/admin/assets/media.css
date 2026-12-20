@@ -26,8 +26,18 @@
 .media-scan-button:hover{border-color:#1b454f;background:#1b454f}
 .media-scan-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .media-library{margin-top:28px}
-.media-library>h2{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px}
-.media-library>h2 strong{display:grid;place-items:center;min-width:42px;height:42px;padding:0 11px;border:1px solid #dce8e7;border-radius:10px;background:#edf5f4;color:#245f5b;font-size:20px;line-height:1;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+.media-library-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
+.media-library-heading h2{margin:0}
+.media-type-counts{display:flex;align-items:center;gap:9px}
+.media-type-counts>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:112px;padding:9px 12px;border-radius:9px}
+.media-type-counts strong{font-size:20px;line-height:1;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+.media-type-counts span{font-size:11px;font-weight:700}
+.media-count-images{border:1px solid #d9e8f7;background:#edf5ff;color:#285d9b}
+.media-count-videos{border:1px solid #d8eadf;background:#eaf7ee;color:#237044}
+.media-page .media-upload-submit{min-width:190px;min-height:48px;padding:12px 28px;border:1px solid #245f5b;border-radius:10px;background:#245f5b;color:#fff;font-size:14px;font-weight:800;box-shadow:0 3px 0 #194a47;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}
+.media-page .media-upload-submit:hover:not(:disabled){background:#1d514e;transform:translateY(-1px);box-shadow:0 4px 0 #194a47}
+.media-page .media-upload-submit:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #194a47}
+.media-page .media-upload-submit:disabled{opacity:.6;cursor:wait;box-shadow:none}
 .media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
 .media-card{position:relative;display:flex;flex-direction:column;min-width:0;width:100%;padding:8px;break-inside:avoid;background:#fff;border:1px solid #e1e8ec;border-radius:9px}
 .media-preview{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#edf1f3}
