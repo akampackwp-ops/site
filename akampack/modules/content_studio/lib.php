@@ -206,11 +206,13 @@ function content_studio_topic_index_upsert(array $incoming):array {
     if(!array_is_list($incoming)||count($incoming)>100)throw new InvalidArgumentException('فهرست تغییرات موضوعات معتبر نیست.');
     $lock=content_studio_topic_index_lock();
     try{
-        $index=content_studio_topic_index_read_unlocked();$byFile=[];
+        $index=content_studio_topic_index_read_unlocked();$byFile=[];$incomingFiles=[];
         foreach($index['items']as$item)$byFile[$item['article_file']]=$item;
         foreach($incoming as$item){
-            if(!is_array($item)||!is_string($item['article_file']??null)||$item['article_file']==='')throw new InvalidArgumentException('شناسه مقاله در تغییرات فهرست موضوعات معتبر نیست.');
-            $byFile[$item['article_file']]=$item;
+            if(!is_array($item)||array_is_list($item)||!is_string($item['article_file']??null)||$item['article_file']==='')throw new InvalidArgumentException('شناسه مقاله در تغییرات فهرست موضوعات معتبر نیست.');
+            $file=$item['article_file'];
+            if(isset($incomingFiles[$file]))throw new InvalidArgumentException('شناسه مقاله در یک بسته تغییرات تکرار شده است.');
+            $incomingFiles[$file]=true;$byFile[$file]=$item;
         }
         $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
         $index=content_studio_topic_index_validate($index);
