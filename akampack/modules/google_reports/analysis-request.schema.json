@@ -238,6 +238,20 @@
         },
         "instructions": {
           "type": "string"
+        },
+        "brand_reference": {
+          "type": "object",
+          "required": ["folder", "entrypoint", "instructions"],
+          "properties": {
+            "folder": { "const": "akampack/docs-brand" },
+            "entrypoint": { "const": "akampack/docs-brand/README.md" },
+            "instructions": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
