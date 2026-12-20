@@ -98,6 +98,8 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'title' => (string) $row['title'],
             'url' => $canonicalUrl,
             'focus_keyword' => (string) ($row['seo_keyword'] ?? ''),
+            'seo_title' => (string) ($row['seo_title'] ?? ''),
+            'seo_description' => (string) ($row['seo_description'] ?? ''),
             'excerpt' => $excerpt,
         ];
         if ($targetSet !== null && !isset($targetSet[$id])) continue;
