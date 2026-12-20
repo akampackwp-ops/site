@@ -730,6 +730,10 @@ function google_reports_snapshot_archive(int $limit=5): array {
     usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     return array_slice($archive,0,$limit);
 }
+function google_reports_delivery_string_length(string $value): int {
+    $length=preg_match_all('/./us',$value);
+    return is_int($length)?$length:PHP_INT_MAX;
+}
 function google_reports_delivery_object_is_valid($value): bool {
     return is_array($value)&&($value===[]||!array_is_list($value));
 }
@@ -756,7 +760,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||!google_reports_delivery_object_is_valid($analysis)
         ||!is_string($analysis['overview']??null)
         ||trim($analysis['overview'])===''
-        ||strlen($analysis['overview'])>12000
+        ||google_reports_delivery_string_length($analysis['overview'])>12000
         ||!is_array($analysis['findings']??null)
         ||!array_is_list($analysis['findings'])
         ||count($analysis['findings'])>100
@@ -775,8 +779,8 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||trim($finding['title'])===''
             ||!is_string($finding['interpretation']??null)
             ||trim($finding['interpretation'])===''
-            ||strlen($finding['title'])>500
-            ||strlen($finding['interpretation'])>4000
+            ||google_reports_delivery_string_length($finding['title'])>500
+            ||google_reports_delivery_string_length($finding['interpretation'])>4000
             ||(array_key_exists('source',$finding)&&!in_array($finding['source'],['ga4','gsc','combined'],true))
             ||(array_key_exists('metric',$finding)&&!is_string($finding['metric']))
             ||(array_key_exists('evidence',$finding)&&(!is_array($finding['evidence'])||!array_is_list($finding['evidence'])||count(array_filter($finding['evidence'],'is_string'))!==count($finding['evidence']))))return false;
@@ -788,8 +792,8 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||!in_array($action['priority']??'', ['high','medium','low'],true)
             ||!is_string($action['reason']??null)
             ||trim($action['reason'])===''
-            ||strlen($action['title'])>1000
-            ||strlen($action['reason'])>4000)return false;
+            ||google_reports_delivery_string_length($action['title'])>1000
+            ||google_reports_delivery_string_length($action['reason'])>4000)return false;
         if(array_key_exists('expected_effect',$action)&&!is_string($action['expected_effect']))return false;
         if(array_key_exists('owner',$action)&&!is_string($action['owner']))return false;
         if(array_key_exists('timeframe',$action)&&!is_string($action['timeframe']))return false;
