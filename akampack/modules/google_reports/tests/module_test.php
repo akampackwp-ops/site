@@ -108,6 +108,12 @@ try {
     google_reports_json_write($firstRoot.'/requests/'.$pendingRequest['request_id'].'.json',$pendingRequest);
     google_reports_snapshot_archive(5);
     $assert(!is_file($firstRoot.'/snapshots/'.$pendingSnapshotId.'.json'),'older snapshot is deleted after its analysis order is imported');
+    $invalidSnapshotId='invalid-retained';
+    $invalidSnapshotPath=$firstRoot.'/snapshots/'.$invalidSnapshotId.'.json';
+    google_reports_json_write($invalidSnapshotPath,['module'=>'unexpected','snapshot_id'=>$invalidSnapshotId]);
+    $throws(static fn()=>google_reports_snapshot_archive(5),'snapshot archive fails closed when a retained snapshot has invalid ownership metadata');
+    @unlink($invalidSnapshotPath);
+
 
     $secret='google-module-secret-'.bin2hex(random_bytes(8));
     $box=google_reports_encrypt($secret);
