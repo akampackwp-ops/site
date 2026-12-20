@@ -626,6 +626,7 @@ titleInput?.addEventListener('input',()=>{if(sourceInvalid)return;data.title=tit
 buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};if(type==='cards'){section.columns=3;section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'},{title:'عنوان دوم',body:'توضیح کارت دوم.'},{title:'عنوان سوم',body:'توضیح کارت سوم.'}];}data.sections.push(section);selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
 source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';}});
 source.form.addEventListener('submit',event=>{
+ if(formSubmitting){event.preventDefault();return;}
  try{
   if(sourceInvalid)throw new Error('ساختار JSON نامعتبر است؛ ابتدا خطا را اصلاح کنید.');
   if(source.value!==lastSyncedValue){try{data=normalize(JSON.parse(source.value));sourceInvalid=false;}catch(error){sourceInvalid=true;throw error;}}
@@ -636,12 +637,19 @@ source.form.addEventListener('submit',event=>{
   }
   if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
   data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');sync();
+  if(event.submitter?.formTarget!=='_blank')formSubmitting=true;
  }catch(error){
   event.preventDefault();status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'ساختار HTML یا JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';
  }
 });
 if(!sourceInvalid){source.value=JSON.stringify(data,null,2);lastSyncedValue=source.value;}
+let formSubmitting=false;
+const initialSavedValue=source.value;
+window.addEventListener('beforeunload',event=>{
+ if(formSubmitting)return;
+ if(syncTimer||sourceInvalid||source.value!==initialSavedValue){event.preventDefault();event.returnValue='';}
+});
 const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n\n');
 const setMode=mode=>{
  const code=mode==='code';
