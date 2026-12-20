@@ -1051,6 +1051,7 @@ function content_studio_feedback_index_seed_unlocked():array {
         $file=(string)($article['_file']??'');
         if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$file)!==1)throw new RuntimeException('شناسه مقاله برای بازسازی فهرست بازخورد معتبر نیست.');
         $feedback=is_array($article['feedback']??null)?$article['feedback']:[];
+        $history=$feedback['history']??[];if(!is_array($history)||!array_is_list($history))throw new RuntimeException('سابقه بازخورد مقاله برای بازسازی فهرست معتبر نیست.');
         $byFile[$file]=[
             'article_file'=>$file,
             'order_id'=>(string)($article['order_id']??''),
@@ -1061,7 +1062,7 @@ function content_studio_feedback_index_seed_unlocked():array {
             'deleted'=>(bool)($feedback['deleted']??false),
             'note'=>(string)($feedback['note']??''),
             'updated_at'=>(string)($feedback['updated_at']??$article['received_at']??gmdate(DATE_ATOM)),
-            'history'=>is_array($feedback['history']??null)&&array_is_list($feedback['history'])?array_slice($feedback['history'],-12):[],
+            'history'=>array_slice($history,-12),
         ];
     }
     $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
