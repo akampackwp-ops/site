@@ -141,7 +141,7 @@ function content_studio_social_api_json(string $url,array $headers,array $payloa
 }
 function content_studio_social_api_ok(array $data,string $platform):bool {
     if($platform==='rubika')return strtoupper((string)($data['status']??''))==='OK';
-    return !empty($data['ok']);
+    return ($data['ok']??null)===true;
 }
 function content_studio_social_temp_instagram_image(string $imagePath):string {
     if(!function_exists('imagecreatefromstring')||!function_exists('imagecreatetruecolor')||!function_exists('imagejpeg'))throw new RuntimeException('برای آماده‌سازی تصویر اینستاگرام، افزونه GD در PHP فعال باشد.');
