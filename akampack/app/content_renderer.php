@@ -244,6 +244,9 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         if ($poster !== '' && $video === '') {
             throw new InvalidArgumentException('A video poster requires a video URL.');
         }
+        if ($video !== '' && $image !== '') {
+            throw new InvalidArgumentException('A section cannot contain both image and video media.');
+        }
         if (isset($section['image_caption']) && $section['image_caption'] !== '' && ($type !== 'image_text' || empty($section['image_url']))) {
             throw new InvalidArgumentException('Image captions require an image-text section with an image URL.');
         }
