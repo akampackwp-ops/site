@@ -54,6 +54,9 @@ try {
     $assert(str_contains($jsonWriteSource,'$temporaryIdentity')&&str_contains($jsonWriteSource,'$afterWrite[\'dev\']')&&str_contains($jsonWriteSource,'$targetBefore')&&str_contains($jsonWriteSource,'$final[\'ino\']'),'central order JSON writes verify temporary identity, destination stability and final inode');
     $assert(str_contains($jsonWriteSource,'fileperms($directory)')&&str_contains($jsonWriteSource,'fileperms($path)')&&str_contains($jsonWriteSource,'0600'),'central order JSON writes verify private directory and file permissions');
     $assert(str_contains($jsonReadSource,"$"."entryAfter['ctime']")&&str_contains($jsonReadSource,"$"."after['mtime']")&&str_contains($jsonReadSource,"$"."entryAfter['dev']")&&str_contains($jsonReadSource,'CMS_ORDER_CHATGPT_MAX_BYTES + 1'),'central order JSON reads verify file identity, metadata stability and bounded size');
+    $githubWriteEnd=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$githubWriteStart));
+    $githubWriteSource=is_int($githubWriteStart)&&is_int($githubWriteEnd)?substr($orderSource,$githubWriteStart,$githubWriteEnd-$githubWriteStart):'';
+    $assert(strpos($githubWriteSource,'json_encode(')<strpos($githubWriteSource,"cms_github_workspace_request('GET'")&&strpos($githubWriteSource,'strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES')<strpos($githubWriteSource,"cms_github_workspace_request('GET'"),'central GitHub writes validate and size-limit serialized data before making network requests');
     $githubWriteStart=strpos($orderSource,'function cms_order_chatgpt_github_write(');
     $githubReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$githubWriteStart));
     $githubWriteSource=is_int($githubWriteStart)&&is_int($githubReadStart)?substr($orderSource,$githubWriteStart,$githubReadStart-$githubWriteStart):'';
