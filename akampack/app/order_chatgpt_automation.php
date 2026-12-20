@@ -167,45 +167,52 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 $event['status'] = 'processed';
                 $event['result'] = 'content-not-found-or-not-eligible';
             } else {
-                $hasSeo = trim((string) ($current['seo_title'] ?? '')) !== ''
-                    && trim((string) ($current['seo_description'] ?? '')) !== ''
-                    && trim((string) ($current['seo_keyword'] ?? '')) !== '';
-                if (!$hasSeo) {
-                    $result = cms_seo_create_auto_chatgpt_order($pdo, $event['content_id'], max(1, (int) ($current['author_id'] ?? 1)));
-                    $event['result'] = (string) ($result['status'] ?? 'seo-order-created');
-                    $event['order_id'] = (string) ($result['order_id'] ?? '');
-                } elseif (($current['status'] ?? '') !== 'published') {
+                if (($current['status'] ?? '') !== 'published') {
                     $event['status'] = 'waiting';
                     $event['result'] = 'waiting-for-publication';
                     $event['updated_at'] = gmdate(DATE_ATOM);
                     cms_order_chatgpt_json_write($path, $event);
                     $waiting++;
                     continue;
-                } else {
-                    $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
-                    $multilingualManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
-                    $multilingualReady = ($moduleState['multilingual']['status'] ?? '') === 'active'
-                        && is_string($moduleState['multilingual']['version'] ?? null)
-                        && is_string($multilingualManifest['version'] ?? null)
-                        && hash_equals((string) $multilingualManifest['version'], (string) $moduleState['multilingual']['version']);
-                    if (!$multilingualReady) {
-                        $event['status'] = 'waiting';
-                        $event['result'] = 'multilingual-module-update-required-or-inactive';
-                        $event['updated_at'] = gmdate(DATE_ATOM);
-                        cms_order_chatgpt_json_write($path, $event);
-                        $waiting++;
-                        continue;
-                    }
-                    if (!function_exists('cms_multilingual_create_auto_chatgpt_orders_for_content')) {
-                        throw new RuntimeException('سرویس خودکار سفارش ترجمه در دسترس نیست.');
-                    }
-                    $result = cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, $event['content_id'], max(1, (int) ($current['author_id'] ?? 1)));
-                    if (!empty($result['failed'])) {
-                        throw new RuntimeException('ارسال یک یا چند سفارش ترجمه ناموفق بود و در اجرای بعدی دوباره تلاش می‌شود.');
-                    }
-                    $event['result'] = (string) ($result['status'] ?? 'translation-checked');
-                    $event['order_ids'] = $result['created'] ?? [];
                 }
+
+                // SEO is required for every published page and article, even when
+                // the editor already supplied all metadata fields.
+                $seoResult = cms_seo_create_auto_chatgpt_order(
+                    $pdo,
+                    $event['content_id'],
+                    max(1, (int) ($current['author_id'] ?? 1))
+                );
+                $event['seo_result'] = (string) ($seoResult['status'] ?? 'seo-order-created');
+                $event['seo_order_id'] = (string) ($seoResult['order_id'] ?? '');
+
+                $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
+                $multilingualManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
+                $multilingualReady = ($moduleState['multilingual']['status'] ?? '') === 'active'
+                    && is_string($moduleState['multilingual']['version'] ?? null)
+                    && is_string($multilingualManifest['version'] ?? null)
+                    && hash_equals((string) $multilingualManifest['version'], (string) $moduleState['multilingual']['version']);
+                if (!$multilingualReady) {
+                    $event['status'] = 'waiting';
+                    $event['result'] = 'multilingual-module-update-required-or-inactive';
+                    $event['updated_at'] = gmdate(DATE_ATOM);
+                    cms_order_chatgpt_json_write($path, $event);
+                    $waiting++;
+                    continue;
+                }
+                if (!function_exists('cms_multilingual_create_auto_chatgpt_orders_for_content')) {
+                    throw new RuntimeException('سرویس خودکار سفارش ترجمه در دسترس نیست.');
+                }
+                $result = cms_multilingual_create_auto_chatgpt_orders_for_content(
+                    $pdo,
+                    $event['content_id'],
+                    max(1, (int) ($current['author_id'] ?? 1))
+                );
+                if (!empty($result['failed'])) {
+                    throw new RuntimeException('ارسال یک یا چند سفارش ترجمه ناموفق بود و در اجرای بعدی دوباره تلاش می‌شود.');
+                }
+                $event['result'] = (string) ($result['status'] ?? 'translation-checked');
+                $event['order_ids'] = $result['created'] ?? [];
                 $event['status'] = 'processed';
             }
             $event['updated_at'] = gmdate(DATE_ATOM);
