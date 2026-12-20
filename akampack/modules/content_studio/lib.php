@@ -520,13 +520,6 @@ function content_studio_order_reference_path(string $file):string {
     if($root===''||$root==='.'||$root==='/')throw new RuntimeException('مسیر ریشه مستندات Content Studio معتبر نیست.');
     return $root.'/'.$file;
 }
-function content_studio_order_brand_reference_file():string {
-    if(!function_exists('cms_order_chatgpt_brand_reference'))throw new RuntimeException('مرجع برند سفارش در هسته در دسترس نیست.');
-    $reference=cms_order_chatgpt_brand_reference();
-    $entrypoint=$reference['entrypoint']??null;
-    if(!is_string($entrypoint)||trim($entrypoint)==='')throw new RuntimeException('مسیر مرجع برند سایت معتبر نیست.');
-    return $entrypoint;
-}
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null):array {
     if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
@@ -549,7 +542,6 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'social_platforms'=>$socialPlatforms,
         'social_policy'=>['instruction'=>'برای هر عضو social_platforms یک کپشن مستقل و متناسب با همان شبکه بنویس؛ متن با مقاله سازگار باشد و زاویه پست‌های قبلی همان شبکه را تکرار نکند.'],
         'social_duplicate_index_file'=>content_studio_registry_remote_path(),
-        'brand_reference_file'=>content_studio_order_brand_reference_file(),
         'writing_rules_file'=>content_studio_order_reference_path('WRITING_RULES.md'),
         'production_workflow_file'=>content_studio_order_reference_path('PRODUCTION_WORKFLOW.md'),
         'duplicate_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json',
@@ -567,7 +559,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'delivery_file'=>cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
         'contract'=>'content-studio-delivery-v1'
     ];
-    $instructions='ابتدا brand_reference_file را بخوان و فقط اسناد factual مرتبط و مجاز را از روی همان راهنما بررسی کن. سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، ناقص‌بودن سابقه قابل مشاهده مدل را در seo_audit اعلام کن و بررسی نهایی را به اعتبارسنجی آرشیو کامل ماژول بسپار. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ CMS فعلی tags ندارد و فیلد tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
+    $instructions='از مرجع برند ضمیمه‌شده در brand_reference فقط اطلاعات factual مرتبط و مناسب انتشار عمومی را استفاده کن؛ سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، ناقص‌بودن سابقه قابل مشاهده مدل را در seo_audit اعلام کن و بررسی نهایی را به اعتبارسنجی آرشیو کامل ماژول بسپار. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ CMS فعلی tags ندارد و فیلد tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$instructions]);
     return$order;
 }
@@ -1041,7 +1033,7 @@ function content_studio_migrate_legacy_orders():array {
             $legacy['editorial_policy']=['instruction'=>'writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند؛ seo_audit باید ایرادها و موارد نیازمند بازبینی انسانی را ثبت کند.'];
             unset($legacy['brand_reference']);
             $legacy['delivery_file']=$deliveryPath;
-            $legacyInstructions='ابتدا brand_reference_file را بخوان و فقط اسناد factual مرتبط و مجاز را از روی همان راهنما بررسی کن. سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را بخوان؛ فایل مفقود را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، ناقص‌بودن سابقه قابل مشاهده مدل را در seo_audit اعلام کن و بررسی نهایی را به اعتبارسنجی آرشیو کامل ماژول بسپار. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ CMS فعلی tags ندارد و فیلد tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش هستند. دقیقاً quantity مقاله و برای هر social_platforms کپشن مستقل تولید کن؛ خروجی را مطابق قرارداد content-studio-delivery-v1 ثبت و موارد نیازمند بازبینی را در seo_audit گزارش کن.';
+            $legacyInstructions='از مرجع برند ضمیمه‌شده در brand_reference فقط اطلاعات factual مرتبط و مناسب انتشار عمومی را استفاده کن؛ سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را بخوان؛ فایل مفقود را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، ناقص‌بودن سابقه قابل مشاهده مدل را در seo_audit اعلام کن و بررسی نهایی را به اعتبارسنجی آرشیو کامل ماژول بسپار. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ CMS فعلی tags ندارد و فیلد tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش هستند. دقیقاً quantity مقاله و برای هر social_platforms کپشن مستقل تولید کن؛ خروجی را مطابق قرارداد content-studio-delivery-v1 ثبت و موارد نیازمند بازبینی را در seo_audit گزارش کن.';
             $status=(string)($legacy['status']??'open');
             if(!in_array($status,['received','duplicate_rejected'],true))$legacy['status']='open';
             if($status==='received'){
