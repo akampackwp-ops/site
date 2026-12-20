@@ -53,7 +53,7 @@ function content_studio_json_write(string $path,array $value):void {
     $tmp=$path.'.tmp.'.bin2hex(random_bytes(8)); $h=@fopen($tmp,'x+b');
     if(!is_resource($h)) throw new RuntimeException('فایل موقت JSON ساخته نشد.');
     $createdHandleStat=@fstat($h);$createdPathStat=@lstat($tmp);
-    if(!is_array($createdHandleStat)||!is_array($createdPathStat)||(($createdHandleStat['mode']??0)&0170000)!==0100000||(($createdPathStat['mode']??0)&0170000)!==0100000||($createdHandleStat['dev']??null)!==($createdPathStat['dev']??null)||($createdHandleStat['ino']??null)!==($createdPathStat['ino']??null)){fclose($h);throw new RuntimeException('هویت فایل موقت JSON قابل تأیید نیست.');}
+    if(!is_array($createdHandleStat)||!is_array($createdPathStat)||(($createdHandleStat['mode']??0)&0170000)!==0100000||(($createdPathStat['mode']??0)&0170000)!==0100000||($createdHandleStat['dev']??null)!==($createdPathStat['dev']??null)||($createdHandleStat['ino']??null)!==($createdPathStat['ino']??null)){fclose($h);if(is_array($createdHandleStat)&&is_array($createdPathStat)&&($createdHandleStat['dev']??null)===($createdPathStat['dev']??null)&&($createdHandleStat['ino']??null)===($createdPathStat['ino']??null))@unlink($tmp);throw new RuntimeException('هویت فایل موقت JSON قابل تأیید نیست.');}
     try {
         if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.');
         $n=fwrite($h,$json);if($n!==strlen($json)||!fflush($h))throw new RuntimeException('ذخیره JSON کامل نشد.');
