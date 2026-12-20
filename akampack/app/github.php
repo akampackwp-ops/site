@@ -288,20 +288,50 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
                 || !is_int($before['size']) || $before['size'] < 2 || $before['size'] > 4096) {
                 throw new RuntimeException('فایل وضعیت محدودیت GitHub معتبر نیست.');
             }
-            $raw = @file_get_contents($statePath);
-            $after = @lstat($statePath);
-            if (!is_string($raw) || strlen($raw) !== (int) $before['size']
-                || !is_array($after) || (int) $before['dev'] !== (int) $after['dev']
-                || (int) $before['ino'] !== (int) $after['ino']
-                || (int) $before['size'] !== (int) $after['size']
-                || is_link($statePath)) {
-                throw new RuntimeException('خواندن پایدار وضعیت محدودیت GitHub ناموفق بود.');
+            $handle = @fopen($statePath, 'rb');
+            if (!is_resource($handle)) {
+                throw new RuntimeException('بازکردن وضعیت محدودیت GitHub ناموفق بود.');
+            }
+            try {
+                $opened = @fstat($handle);
+                $raw = stream_get_contents($handle, 4097);
+                $after = @lstat($statePath);
+                if (!is_array($opened) || (($opened['mode'] & 0170000) !== 0100000)
+                    || (int) $opened['dev'] !== (int) $before['dev']
+                    || (int) $opened['ino'] !== (int) $before['ino']
+                    || (int) $opened['size'] !== (int) $before['size']
+                    || !is_string($raw) || strlen($raw) !== (int) $before['size']
+                    || !is_array($after) || (int) $before['dev'] !== (int) $after['dev']
+                    || (int) $before['ino'] !== (int) $after['ino']
+                    || (int) $before['size'] !== (int) $after['size']
+                    || is_link($statePath)) {
+                    throw new RuntimeException('خواندن پایدار وضعیت محدودیت GitHub ناموفق بود.');
+                }
+                $openedAfter = @fstat($handle);
+                if (!is_array($openedAfter) || (int) $opened['dev'] !== (int) $openedAfter['dev']
+                    || (int) $opened['ino'] !== (int) $openedAfter['ino']
+                    || (int) $opened['size'] !== (int) $openedAfter['size']
+                    || (int) $opened['mtime'] !== (int) $openedAfter['mtime']
+                    || (int) $opened['ctime'] !== (int) $openedAfter['ctime']) {
+                    throw new RuntimeException('وضعیت محدودیت GitHub هنگام خواندن تغییر کرده است.');
+                }
+            } finally {
+                fclose($handle);
             }
             $decoded = json_decode($raw, true, 8);
-            if (!is_array($decoded) || array_is_list($decoded)) {
+            if (!is_array($decoded) || array_is_list($decoded)
+                || array_diff(array_keys($decoded), ['failure_count', 'last_failure_at', 'last_failure_reason', 'retry_after']) !== []) {
                 throw new RuntimeException('ساختار وضعیت محدودیت GitHub معتبر نیست.');
             }
-            $state = $decoded + $state;
+            $candidate = $decoded + $state;
+            if (!is_int($candidate['failure_count']) || $candidate['failure_count'] < 0 || $candidate['failure_count'] > 8
+                || !($candidate['last_failure_at'] === null || (is_string($candidate['last_failure_at']) && strlen($candidate['last_failure_at']) <= 40 && strtotime($candidate['last_failure_at']) !== false))
+                || !is_string($candidate['last_failure_reason']) || strlen($candidate['last_failure_reason']) > 80
+                || preg_match('/\\A[a-z0-9_-]*\\z/iD', $candidate['last_failure_reason']) !== 1
+                || !is_int($candidate['retry_after']) || $candidate['retry_after'] < 0) {
+                throw new RuntimeException('مقادیر وضعیت محدودیت GitHub معتبر نیستند.');
+            }
+            $state = $candidate;
         }
         $next = $mutator($state);
         if (!is_array($next)) {
