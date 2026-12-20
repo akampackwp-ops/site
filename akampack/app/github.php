@@ -752,8 +752,20 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
             || is_link($statePath)) {
             throw new RuntimeException('هویت فایل نهایی وضعیت محدودیت GitHub تأیید نشد.');
         }
-        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($statePath, 0600) || ((@fileperms($statePath) ?: 0) & 0777) !== 0600)) {
-            throw new RuntimeException('مجوز فایل وضعیت محدودیت GitHub تأیید نشد.');
+        if (PHP_OS_FAMILY !== 'Windows') {
+            if (!@chmod($statePath, 0600) || ((@fileperms($statePath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('مجوز فایل وضعیت محدودیت GitHub تأیید نشد.');
+            }
+            clearstatcache(true, $statePath);
+            $permissionEntry = @lstat($statePath);
+            if (!is_array($permissionEntry) || (($permissionEntry['mode'] & 0170000) !== 0100000)
+                || is_link($statePath)
+                || (int) $permissionEntry['dev'] !== $temporaryIdentity['dev']
+                || (int) $permissionEntry['ino'] !== $temporaryIdentity['ino']
+                || (int) $permissionEntry['size'] !== strlen($json)
+                || ((@fileperms($statePath) ?: 0) & 0777) !== 0600) {
+                throw new RuntimeException('هویت یا مجوز نهایی فایل وضعیت محدودیت GitHub تأیید نشد.');
+            }
         }
         return $next;
     } finally {
