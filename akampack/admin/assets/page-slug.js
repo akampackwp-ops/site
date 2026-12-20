@@ -6,7 +6,8 @@
   const input = area.querySelector('#page-slug-input');
   const preview = area.querySelector('[data-page-slug-value]');
   const toggle = area.querySelector('[data-page-slug-edit]');
-  if (!input || !preview || !toggle) return;
+  const popover = area.querySelector('[data-page-slug-popover]');
+  if (!input || !preview || !toggle || !popover) return;
 
   const letters = {
     'ا':'a','آ':'a','أ':'a','إ':'e','ب':'b','پ':'p','ت':'t','ث':'s','ج':'j',
@@ -55,7 +56,7 @@
 
   toggle.addEventListener('click', () => {
     editing = !editing;
-    input.hidden = !editing;
+    popover.hidden = !editing;
     toggle.textContent = editing ? 'پایان ویرایش' : 'ویرایش آدرس';
     toggle.setAttribute('aria-expanded', editing ? 'true' : 'false');
     if (editing) {
