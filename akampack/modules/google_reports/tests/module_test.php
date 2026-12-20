@@ -22,6 +22,8 @@ try {
     $assert(!is_dir($firstRoot.'/users'),'module does not create per-user storage directories');
     cms_order_chatgpt_storage_bootstrap();
     $assert(is_dir(cms_order_chatgpt_private_root().'/orders')&&is_dir(cms_order_chatgpt_private_root().'/deliveries')&&is_dir(cms_order_chatgpt_private_root().'/artifacts'),'central orders, deliveries and artifacts use private local storage');
+    $librarySource=file_get_contents(dirname(__DIR__).'/lib.php');
+    $assert(is_string($librarySource)&&preg_match('/function google_reports_sync_deliveries\\(\\): array \\{\\s*\\$lock=google_reports_open_private_lock\\(/',$librarySource)===1,'delivery synchronization uses the shared hardened private-lock helper');
     $lockHandle=google_reports_open_private_lock($firstRoot.'/queue/private.lock');
     $assert(is_resource($lockHandle)&&flock($lockHandle,LOCK_EX|LOCK_NB),'private lock helper creates and exclusively locks a regular private file');
     flock($lockHandle,LOCK_UN);fclose($lockHandle);
