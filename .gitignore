@@ -2,6 +2,7 @@
 /theme-jpg/
 /theme/backup/img/
 /theme/backup/fonts/
+/akampack/media/
 
 # Per-install CMS configuration and installation state
 /akampack/config.php
