@@ -765,12 +765,12 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 50. [ ] P1 — rollback واردکردن قالب: خطا در مرحله نهایی import باید data قبلی، انتخاب فعلی و source JSON را بدون تغییر باقی بگذارد.
 
 ### رسانه، آیکون و پس‌زمینه
-51. [ ] P0 — انتخاب ویدئو برای سکشن: picker باید فقط video/* را در فیلد video_url عرضه کند و callback نوع MIME را دوباره بررسی کند.
-52. [ ] P0 — poster مستقل: UI استاندارد باید انتخاب، تعویض و حذف poster را جدا از ویدئو پشتیبانی کند و فقط تصویر بپذیرد.
+51. [x] P0 — انتخاب ویدئو برای سکشن: picker باید فقط video/* را در فیلد video_url عرضه کند و callback نوع MIME را دوباره بررسی کند.
+52. [x] P0 — poster مستقل: UI استاندارد باید انتخاب، تعویض و حذف poster را جدا از ویدئو پشتیبانی کند و فقط تصویر بپذیرد.
 53. [ ] P1 — تعویض ویدئو با تصویر: حذف sourceهای قبلی، poster، class، controls و metadata باید بدون باقی‌ماندن node یا CSS قدیمی انجام شود.
-54. [ ] P1 — تصویر پس‌زمینه: clearBackgroundMedia باید همه شکل‌های پشتیبانی‌شده media node و background CSS را پاک کند، بدون حذف محتوای واقعی سکشن.
-55. [ ] P1 — poster پس‌زمینه ویدئو: تعویض ویدئو باید poster قبلی یا انتخاب‌شده را آگاهانه حفظ کند؛ تصویر قبلی نباید به‌صورت تصادفی poster شود.
-56. [ ] P1 — background target: انتخاب اولین section یا hero در HTML سفارشی ممکن است عنصر اشتباه باشد؛ انتخاب هدف باید به عنصر کلیک‌شده یا انتخاب صریح کاربر متصل باشد.
+54. [x] P1 — تصویر پس‌زمینه: clearBackgroundMedia باید همه شکل‌های پشتیبانی‌شده media node و background CSS را پاک کند، بدون حذف محتوای واقعی سکشن.
+55. [x] P1 — poster پس‌زمینه ویدئو: تعویض ویدئو باید poster قبلی یا انتخاب‌شده را آگاهانه حفظ کند؛ تصویر قبلی نباید به‌صورت تصادفی poster شود.
+56. [x] P1 — background target: انتخاب اولین section یا hero در HTML سفارشی ممکن است عنصر اشتباه باشد؛ انتخاب هدف باید به عنصر کلیک‌شده یا انتخاب صریح کاربر متصل باشد.
 57. [ ] P1 — media playback cleanup: هنگام حذف سکشن یا rerender، ویدئوی در حال پخش pause و sourceها آزاد شوند.
 58. [ ] P1 — icon SVG sanitization: style، href، xlink:href، external reference، animation، filter و entityهای SVG باید بررسی شوند؛ حذف صرف script و foreignObject کافی نیست.
 59. [ ] P1 — icon replacement: جایگزینی آیکون باید viewBox، title/desc، fill/stroke، dimensions و accessibility label را حفظ کند.
