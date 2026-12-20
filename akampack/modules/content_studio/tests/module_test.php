@@ -366,7 +366,10 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
      $batchGenerateSource=$batchGenerateOffset!==false?substr($libSource,$batchGenerateOffset,3500):'';
      $batchFinalizeSource=$batchFinalizeOffset!==false?substr($libSource,$batchFinalizeOffset,9000):'';
      $batchPublishSource=$batchPublishOffset!==false?substr($libSource,$batchPublishOffset,5000):'';
-     $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_read(');
+          $batchMutableOffset=strpos($libSource,'function content_studio_batch_assert_article_mutable(');
+     $batchMutableSource=$batchMutableOffset!==false?substr($libSource,$batchMutableOffset,1400):'';
+     $assert($batchMutableOffset!==false&&str_contains($batchMutableSource,"['active','finalizing']")&&str_contains($batchMutableSource,'$batch[\'order_ids\']')&&str_contains($batchMutableSource,'حذف یا بایگانی آن مجاز نیست')&&str_contains($adminSource,'content_studio_batch_assert_article_mutable($file)'),'articles in the active batch cannot be archived or permanently deleted before all five are finalized');
+$batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_read(');
      $batchStateReadSource=$batchStateReadOffset!==false?substr($libSource,$batchStateReadOffset,3500):'';
      $assert($batchStateReadOffset!==false&&str_contains($batchStateReadSource,'!file_exists($path)&&!is_link($path)')&&str_contains($batchStateReadSource,'content_studio_deleted_at_is_valid($state[\'created_at\'])')&&str_contains($batchStateReadSource,'count($state[\'order_ids\'])!==5'),'batch state rejects dangling symlinks, invalid cycle metadata and incomplete publishing/finalizing order sets');
      $batchIdState=['batch_id'=>'abcdef0123456789','created_at'=>'2026-12-20T12:34:56+00:00'];
