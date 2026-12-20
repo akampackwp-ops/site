@@ -983,10 +983,20 @@ function content_studio_migrate_legacy_orders():array {
             $legacy['feedback_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
             $legacy['content_registry_file']=content_studio_registry_remote_path();
             $legacy['social_duplicate_index_file']=content_studio_registry_remote_path();
-            $legacy['registry_policy']=['instruction'=>'Read content_registry_file before drafting. Avoid existing article titles, topics, draft/published articles and repeated social captions; if the registry is truncated, report that duplicate checking is incomplete.'];
-            $legacy['duplicate_policy']['instruction']='Read duplicate_index_file and content_registry_file before drafting. Reject duplicate or substantially similar titles, slugs and article topics.';
-            $legacy['social_policy']['instruction']='Read content_registry_file and avoid reusing previous social captions or substantially similar post angles.';
+            $legacy['brand_reference_file']='akampack/docs-brand/README.md';
+            $legacy['writing_rules_file']='akampack/order-chatgpt/content_studio/WRITING_RULES.md';
+            $legacy['production_workflow_file']='akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md';
+            $legacy['translation_targets']=content_studio_translation_targets_validate(is_array($legacy['translation_targets']??null)?$legacy['translation_targets']:[]);
+            $legacy['registry_policy']=['instruction'=>'content_registry_file فقط وقتی معتبر است که initialized=true باشد؛ اگر false یا غایب است، تولید را متوقف کن. اگر social_posts_truncated=true است، کپشن اجتماعی تحویل نده تا سوابق کامل شوند. اگر articles_truncated=true است، برای بررسی موضوع از topic-index کامل استفاده کن. اگر content_inventory_truncated=true است، لینک داخلی نساز.'];
+            $legacy['duplicate_policy']=is_array($legacy['duplicate_policy']??null)?$legacy['duplicate_policy']:[];
+            $legacy['duplicate_policy']['exact']='reject identical normalized title, slug or full-content hash';
+            $legacy['duplicate_policy']['similarity']='review and reject topic-token Jaccard similarity >= 0.72';
+            $legacy['duplicate_policy']['instruction']='موضوع و نیت جست‌وجو را با duplicate_index_file و سابقه مقاله‌ها مقایسه کن؛ شباهت کلیدواژه به‌تنهایی تکراری‌بودن نیست.';
+            $legacy['social_policy']=['instruction'=>'برای هر شبکه درخواستی یک کپشن مستقل و متناسب با همان شبکه بنویس؛ متن با مقاله سازگار باشد و زاویه پست‌های قبلی همان شبکه را تکرار نکند.'];
+            $legacy['editorial_policy']=['instruction'=>'writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند؛ seo_audit باید ایرادها و موارد نیازمند بازبینی انسانی را ثبت کند.'];
+            unset($legacy['brand_reference']);
             $legacy['delivery_file']=$deliveryPath;
+            $legacyInstructions='ابتدا brand_reference_file را بخوان و فقط اسناد factual مرتبط و مجاز را از روی همان راهنما بررسی کن. سپس content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را بخوان؛ فایل مفقود را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست یا social_posts_truncated=true است، تحویل ready نده. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش هستند. دقیقاً quantity مقاله و برای هر social_platforms کپشن مستقل تولید کن؛ خروجی را مطابق قرارداد content-studio-delivery-v1 ثبت و موارد نیازمند بازبینی را در seo_audit گزارش کن.';
             $status=(string)($legacy['status']??'open');
             if(!in_array($status,['received','duplicate_rejected'],true))$legacy['status']='open';
             if($status==='received'){
@@ -996,12 +1006,12 @@ function content_studio_migrate_legacy_orders():array {
             if($status==='duplicate_rejected'){
                 $revisionNote='سفارش قدیمی به دلیل محتوای تکراری رد شده است؛ زاویه و موضوع مقاله را به‌طور معنادار تغییر بده.';
                 $legacy['status']='open';$legacy['revision_note']=$revisionNote;
-                cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'اصلاح سفارش محتوای تکراری','instructions'=>'گزارش تکراری‌بودن را بررسی کن و موضوعی واقعاً متفاوت بساز؛ متن قبلی را با واژه‌های دیگر بازنویسی نکن.']);
+                cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'اصلاح سفارش محتوای تکراری','instructions'=>$legacyInstructions.' گزارش duplicate_report را بررسی کن و موضوعی واقعاً متفاوت بساز؛ متن قبلی را با واژه‌های دیگر بازنویسی نکن.']);
                 cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$revisionNote,'migrated_from_legacy'=>true]);
                 cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$revisionNote],'Reopen duplicate Content Studio order '.$id);
                 $result['registered']++;continue;
             }
-            cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>'طبق قرارداد content-studio-delivery-v1 و سیاست‌های سفارش، خروجی معتبر را در مسیر تحویل جدید ثبت کن.']);
+            cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$legacyInstructions]);
             $legacyDeliveryPath='.kaveh/deliveries/content_studio/'.$id.'.json';
             try{
                 $oldDelivery=content_studio_github_file_read($legacyDeliveryPath)['data'];
