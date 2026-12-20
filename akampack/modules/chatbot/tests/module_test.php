@@ -18,6 +18,7 @@ $assert(($manifest['slug'] ?? null) === 'chatbot', 'chatbot slug matches its dir
 $assert(($manifest['api'] ?? null) === 1 && ($manifest['entry'] ?? null) === 'module.php', 'chatbot uses the supported module contract');
 $assert(($manifest['admin_permission'] ?? null) === 'settings.manage', 'chatbot admin access is permission-gated');
 $assert(($manifest['public_entry'] ?? null) === 'frontend.php', 'chatbot declares its isolated public entrypoint');
+$assert(str_contains($lib,'KEY idx_chatbot_rate_window (window_started_at)')&&str_contains($lib,"SHOW INDEX FROM mod_chatbot_rate_limits WHERE Key_name = 'idx_chatbot_rate_window'")&&str_contains($lib,'ALTER TABLE mod_chatbot_rate_limits ADD KEY idx_chatbot_rate_window (window_started_at)'),'chatbot rate-limit expiry cleanup has an idempotent index definition and upgrade path for existing installations');
 foreach (['mod_chatbot_chats', 'mod_chatbot_cache', 'mod_chatbot_access_codes', 'mod_chatbot_rate_limits'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), "manifest registers {$table}");
 }
