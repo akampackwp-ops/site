@@ -842,7 +842,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     if(!content_studio_order_accepts_delivery($localOrder))throw new RuntimeException('سفارش بسته شده یا از چرخه فعال خارج شده است و تحویل آن قابل ورود نیست.');
     $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
     if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
-    $defaultTargets=$order['translation_targets']??[];
+    $defaultTargets=array_key_exists('translation_targets',$order)?$order['translation_targets']:[];
     if(!is_array($defaultTargets))throw new InvalidArgumentException('فهرست زبان‌های ترجمه سفارش معتبر نیست.');
     $defaultTargets=content_studio_translation_targets_validate($defaultTargets);
     $index=content_studio_topic_index_read_unlocked();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
@@ -858,7 +858,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         foreach($a['sections']as$s){
             if(!is_array($s)||array_is_list($s)||array_diff(array_keys($s),['level','heading','body'])!==[]||!is_string($s['body']??null)||trim($s['body'])===''||content_studio_text_length($s['body'])>20000||!is_string($s['heading']??null)||trim($s['heading'])===''||content_studio_text_length($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
         }
-        foreach(['related_keywords'=>[30,300],'categories'=>[20,120],'tags'=>[30,120]]as$field=>$limits)$a[$field]=content_studio_delivery_string_list_validate($a[$field]??[],$limits[0],$limits[1],'فهرست '.$field);
+        foreach(['related_keywords'=>[30,300],'categories'=>[20,120],'tags'=>[30,120]]as$field=>$limits){$value=array_key_exists($field,$a)?$a[$field]:[];$a[$field]=content_studio_delivery_string_list_validate($value,$limits[0],$limits[1],'فهرست '.$field);}
         foreach(['excerpt'=>5000,'seo_title'=>500,'meta_description'=>1000,'focus_keyword'=>300]as$field=>$maxLength)if(array_key_exists($field,$a)&&(!is_string($a[$field])||content_studio_text_length($a[$field])>$maxLength))throw new InvalidArgumentException('فیلد '.$field.' معتبر نیست.');
         if(array_key_exists('seo_audit',$a)){
             $audit=$a['seo_audit'];$allowedAudit=['readability_notes','keyword_placement','internal_link_review','external_source_review','metadata_review','image_alt_review','final_quality_notes'];
@@ -873,7 +873,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
             foreach($readability as$value)if(!is_string($value)||content_studio_text_length($value)>2000)throw new InvalidArgumentException('گزارش خوانایی معتبر نیست.');
         }
         foreach(['internal_links','external_links']as$linkType){
-            $links=$a[$linkType]??[];
+            $links=array_key_exists($linkType,$a)?$a[$linkType]:[];
             if(!is_array($links)||!array_is_list($links)||count($links)>30)throw new InvalidArgumentException('فهرست پیوندهای مقاله معتبر نیست.');
             foreach($links as$link){
                 if(!is_array($link)||array_is_list($link)||array_diff(array_keys($link),['url','anchor','reason'])!==[]||!is_string($link['url']??null)||strlen($link['url'])>2048||!is_string($link['anchor']??null)||trim($link['anchor'])===''||content_studio_text_length($link['anchor'])>300||array_key_exists('reason',$link)&&(!is_string($link['reason'])||content_studio_text_length($link['reason'])>1000))throw new InvalidArgumentException('ساختار یکی از پیوندهای مقاله معتبر نیست.');
@@ -910,7 +910,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
             }
             $incomingSocial[]=['platform'=>$platform,'caption'=>$caption,'caption_hash'=>$captionHash,'article_title'=>(string)$a['title'],'article_file'=>$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json'];
         }
-        $targets=$a['translation_targets']??$defaultTargets;
+        $targets=array_key_exists('translation_targets',$a)?$a['translation_targets']:$defaultTargets;
         if(!is_array($targets))throw new InvalidArgumentException('فهرست زبان‌های ترجمه مقاله معتبر نیست.');
         $targets=content_studio_translation_targets_validate($targets);
         $sig=content_studio_topic_signature($a);$sig['order_id']=$orderId;$sig['article_number']=$i+1;
