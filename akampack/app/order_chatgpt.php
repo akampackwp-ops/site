@@ -967,6 +967,33 @@ function cms_order_chatgpt_save_artifacts_unlocked(string $module, string $order
         if ($existing !== false && (!is_array($existing) || (($existing['mode'] & 0170000) !== 0100000) || is_link($path))) {
             throw new RuntimeException('مسیر فایل پیوست معتبر نیست.');
         }
+        if ($existing !== false) {
+            $existingHandle = @fopen($path, 'rb');
+            if (!is_resource($existingHandle)) throw new RuntimeException('خواندن فایل پیوست قبلی ممکن نشد.');
+            try {
+                $existingOpened = @fstat($existingHandle);
+                $existingBytes = stream_get_contents($existingHandle, 131073);
+                $existingAfter = @fstat($existingHandle);
+                clearstatcache(true, $path);
+                $existingPathAfter = @lstat($path);
+                if (!is_array($existingOpened) || !is_string($existingBytes) || strlen($existingBytes) > 131072
+                    || !is_array($existingAfter) || !is_array($existingPathAfter)
+                    || (int) $existingOpened['dev'] !== (int) $existing['dev'] || (int) $existingOpened['ino'] !== (int) $existing['ino']
+                    || (int) $existingAfter['dev'] !== (int) $existing['dev'] || (int) $existingAfter['ino'] !== (int) $existing['ino']
+                    || (int) $existingPathAfter['dev'] !== (int) $existing['dev'] || (int) $existingPathAfter['ino'] !== (int) $existing['ino']
+                    || (int) $existingAfter['size'] !== (int) $existing['size'] || (int) $existingPathAfter['size'] !== (int) $existing['size']
+                    || is_link($path)) {
+                    throw new RuntimeException('هویت فایل پیوست قبلی هنگام بررسی تغییر کرده است.');
+                }
+            } finally {
+                fclose($existingHandle);
+            }
+            if (!hash_equals(hash('sha256', $artifact['bytes']), hash('sha256', $existingBytes))) {
+                throw new RuntimeException('فایل پیوست موجود با محتوای تحویل جدید متفاوت است.');
+            }
+            $saved[] = ['name' => $artifact['name'], 'mime_type' => $artifact['mime_type'], 'size' => strlen($artifact['bytes'])];
+            continue;
+        }
         $temporary = $directory . DIRECTORY_SEPARATOR . '.artifact-' . bin2hex(random_bytes(16)) . '.tmp';
         $handle = @fopen($temporary, 'x+b');
         if (!is_resource($handle)) throw new RuntimeException('فایل موقت پیوست ساخته نشد.');
