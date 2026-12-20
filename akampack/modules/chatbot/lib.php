@@ -325,8 +325,13 @@ function chatbot_private_file_write(string $path,string $content): void {
         if(PHP_OS_FAMILY!=='Windows'&&(($final['mode']&0777)!==0600))throw new RuntimeException('مجوز نهایی فایل خصوصی معتبر نیست.');
     }catch(Throwable $e){
         if(is_resource($handle))fclose($handle);
-        clearstatcache(true,$tmp);$failed=@lstat($tmp);
-        if(is_array($failed)&&is_array($identity)&&($failed['dev']??null)===($identity['dev']??null)&&($failed['ino']??null)===($identity['ino']??null))@unlink($tmp);
+        foreach([$tmp,$path] as $cleanupPath){
+            clearstatcache(true,$cleanupPath);$failed=@lstat($cleanupPath);
+            if(is_array($failed)&&(($failed['mode']&0170000)===0100000)&&!is_link($cleanupPath)
+                &&is_array($identity)&&($failed['dev']??null)===($identity['dev']??null)&&($failed['ino']??null)===($identity['ino']??null)){
+                @unlink($cleanupPath);
+            }
+        }
         throw $e;
     }
 }
