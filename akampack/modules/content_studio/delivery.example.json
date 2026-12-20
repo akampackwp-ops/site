@@ -20,12 +20,6 @@
         "de",
         "en"
       ],
-      "categories": [
-        "دسته‌بندی"
-      ],
-      "tags": [
-        "برچسب"
-      ],
       "sections": [
         {
           "level": 2,
@@ -98,7 +92,8 @@
         "final_quality_notes": [
           "صحت ادعاها، اصالت محتوا، پوشش هدف جست‌وجو و تکراری‌نبودن بررسی شود."
         ]
-      }
+      },
+      "category_ids": []
     }
   ],
   "seo_policy_version": "1.0"
