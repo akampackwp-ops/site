@@ -438,7 +438,7 @@ function content_studio_batch_publish_orders(array $state):array {
     }
     foreach($state['order_ids'] as $id){
         $local=$freshById[$id]??null;
-        if(!is_array($local)||(!empty($local['local_outbox'])&&in_array(($local['status']??''),['queued','send_failed'],true)))$pending[]=$id;
+        if(!is_array($local)||!in_array(($local['status']??''),['pending','delivery_received','completed','needs_revision'],true)||!empty($local['local_outbox']))$pending[]=$id;
     }
     $state['github_published']=array_values(array_unique(array_merge(is_array($state['github_published']??null)?$state['github_published']:[],is_array($result['published']??null)?$result['published']:[])));
     $state['github_failed']=array_values(array_unique(array_merge(is_array($result['failed']??null)?$result['failed']:[],$pending)));
