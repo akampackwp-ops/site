@@ -231,6 +231,49 @@ function cms_github_config_write(array $config): void
     }
 }
 
+function cms_github_config_update(callable $mutator): array
+{
+    $directory = dirname(cms_github_config_path());
+    if (is_link($directory) || !is_dir($directory)) {
+        throw new RuntimeException('مسیر تنظیمات GitHub برای قفل‌گذاری معتبر نیست.');
+    }
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'github-config.lock';
+    if (is_link($lockPath)) {
+        throw new RuntimeException('قفل تنظیمات GitHub معتبر نیست.');
+    }
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) {
+        throw new RuntimeException('قفل تنظیمات GitHub ساخته نشد.');
+    }
+    try {
+        $opened = @fstat($lock);
+        $entry = @lstat($lockPath);
+        if (!is_array($opened) || !is_array($entry)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (($entry['mode'] & 0170000) !== 0100000)
+            || (int) $opened['dev'] !== (int) $entry['dev']
+            || (int) $opened['ino'] !== (int) $entry['ino']) {
+            throw new RuntimeException('هویت قفل تنظیمات GitHub معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($lockPath, 0600) || ((@fileperms($lockPath) ?: 0) & 0777) !== 0600)) {
+            throw new RuntimeException('مجوز قفل تنظیمات GitHub تأیید نشد.');
+        }
+        if (!flock($lock, LOCK_EX)) {
+            throw new RuntimeException('قفل تنظیمات GitHub دریافت نشد.');
+        }
+        $config = cms_github_config_read();
+        $next = $mutator($config);
+        if (!is_array($next)) {
+            throw new RuntimeException('تغییر تنظیمات GitHub معتبر نیست.');
+        }
+        cms_github_config_write($next);
+        return $next;
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
 function cms_github_token(): string
 {
     $config = cms_github_config_read();
@@ -679,13 +722,14 @@ function cms_github_connection_save(string $token): array
     }
     // Saving a replacement token is an explicit user action and must recover from a previous cooldown.
     $account = cms_github_connection_test_token($token, true);
-    $config = cms_github_config_read();
-    $config['schema'] = 1;
-    $config['token'] = cms_github_encrypt_token($token);
-    $config['account'] = $account['login'];
-    $config['updated_at'] = gmdate(DATE_ATOM);
-    unset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after'], $config['repository_verified_at']);
-    cms_github_config_write($config);
+    cms_github_config_update(static function (array $config) use ($token, $account): array {
+        $config['schema'] = 1;
+        $config['token'] = cms_github_encrypt_token($token);
+        $config['account'] = $account['login'];
+        $config['updated_at'] = gmdate(DATE_ATOM);
+        unset($config['api_failure_count'], $config['api_last_failure_at'], $config['api_last_failure_reason'], $config['api_retry_after'], $config['repository_verified_at']);
+        return $config;
+    });
     return ['connected' => true, 'account' => $account['login']];
 }
 
@@ -698,22 +742,24 @@ function cms_github_connection_test(): array
     $account = cms_github_connection_test_token($token, true);
     $settings = cms_github_repository_settings();
     cms_github_repository_settings_save($settings['repository'], $settings['branch'], true);
-    $config = cms_github_config_read();
-    $config['account'] = $account['login'];
-    $config['last_checked_at'] = gmdate(DATE_ATOM);
-    cms_github_config_write($config);
+    cms_github_config_update(static function (array $config) use ($account): array {
+        $config['account'] = $account['login'];
+        $config['last_checked_at'] = gmdate(DATE_ATOM);
+        return $config;
+    });
     return $account;
 }
 
 function cms_github_connection_disconnect(): void
 {
-    $config = cms_github_config_read();
-    $config['schema'] = 1;
-    $config['token'] = [];
-    $config['account'] = '';
-    $config['updated_at'] = gmdate(DATE_ATOM);
-    unset($config['last_checked_at']);
-    cms_github_config_write($config);
+    cms_github_config_update(static function (array $config): array {
+        $config['schema'] = 1;
+        $config['token'] = [];
+        $config['account'] = '';
+        $config['updated_at'] = gmdate(DATE_ATOM);
+        unset($config['last_checked_at']);
+        return $config;
+    });
 }
 
 function cms_github_import_legacy_token(string $token): bool
@@ -722,16 +768,19 @@ function cms_github_import_legacy_token(string $token): bool
     if ($token === '' || strlen($token) < 20 || strlen($token) > 4096 || preg_match('/[\\x00-\\x20\\x7f]/', $token)) {
         return false;
     }
-    if (cms_github_token() !== '') {
-        return false;
-    }
-    $config = cms_github_config_read();
-    $config['schema'] = 1;
-    $config['token'] = cms_github_encrypt_token($token);
-    $config['account'] = '';
-    $config['updated_at'] = gmdate(DATE_ATOM);
-    cms_github_config_write($config);
-    return true;
+    $imported = false;
+    cms_github_config_update(static function (array $config) use ($token, &$imported): array {
+        if (cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []) !== '') {
+            return $config;
+        }
+        $config['schema'] = 1;
+        $config['token'] = cms_github_encrypt_token($token);
+        $config['account'] = '';
+        $config['updated_at'] = gmdate(DATE_ATOM);
+        $imported = true;
+        return $config;
+    });
+    return $imported;
 }
 
 function cms_github_repository_settings(): array
@@ -777,12 +826,15 @@ function cms_github_repository_settings_save(string $repository, string $branch,
             throw new RuntimeException('شاخه انتخاب‌شده در مخزن GitHub پیدا نشد.');
         }
     }
-    $config = cms_github_config_read();
-    $config['repository'] = $repository;
-    $config['branch'] = $branch;
-    $config['repository_updated_at'] = gmdate(DATE_ATOM);
-    if ($verify) $config['repository_verified_at'] = gmdate(DATE_ATOM);
-    cms_github_config_write($config);
+    cms_github_config_update(static function (array $config) use ($repository, $branch, $verify): array {
+        $config['repository'] = $repository;
+        $config['branch'] = $branch;
+        $config['repository_updated_at'] = gmdate(DATE_ATOM);
+        if ($verify) {
+            $config['repository_verified_at'] = gmdate(DATE_ATOM);
+        }
+        return $config;
+    });
     return ['repository' => $repository, 'branch' => $branch];
 }
 
