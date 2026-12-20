@@ -31,33 +31,52 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csr
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
+$expectedType = $_GET['content_type'] ?? null;
+if (!is_string($expectedType) || !in_array($expectedType, ['page', 'article'], true)) {
+    http_response_code(400);
+    exit('نوع محتوای درخواستی معتبر نیست.');
+}
 $idSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     ? ($_POST['public_id'] ?? '')
     : ($_GET['id'] ?? '');
+if (!is_string($idSource)) {
+    http_response_code(400);
+    exit('شناسه محتوا معتبر نیست.');
+}
+$isNew = $idSource === '';
 $id = $idSource;
-if (!is_string($id) || !cms_content_json_id_is_valid($id)) {
+if (!$isNew && !cms_content_json_id_is_valid($id)) {
     http_response_code(400);
     exit('شناسه محتوا معتبر نیست.');
 }
 $pdo = cms_auth_db();
-$item = cms_content_repository_find($pdo, $id);
-if ($item === null) {
+$item = $isNew ? null : cms_content_repository_find($pdo, $id);
+if (!$isNew && $item === null) {
     http_response_code(404);
     exit('محتوا پیدا نشد.');
 }
-$expectedType = $_GET['content_type'] ?? null;
-if ($expectedType !== null && (!is_string($expectedType) || $item['content_type'] !== $expectedType)) {
+if ($item !== null && $item['content_type'] !== $expectedType) {
     http_response_code(404);
     exit('محتوا در این بخش پیدا نشد.');
 }
-if (!in_array($item['status'], ['draft', 'published', 'archived'], true)) {
+if ($item !== null && !in_array($item['status'], ['draft', 'published', 'archived'], true)) {
     http_response_code(409);
     exit('وضعیت این محتوا قابل ویرایش نیست.');
+}
+if ($isNew) {
+    $emptyDocument = ['title' => 'عنوان محتوا', 'sections' => []];
+    $item = [
+        'id' => 0, 'public_id' => '', 'content_type' => $expectedType, 'status' => 'draft',
+        'title' => '', 'slug' => '', 'excerpt' => '', 'seo_keyword' => '',
+        'seo_title' => '', 'seo_description' => '', 'source_hash' => '',
+        'published_at' => null, 'source_document' => ['content' => $emptyDocument],
+    ];
 }
 if ($item['content_type'] === 'article') cms_content_admin_require_category_schema($pdo, $actor);
 $categories = $item['content_type'] === 'article' ? cms_content_category_list($pdo) : [];
 $selectedCategoryIds = $item['content_type'] === 'article' ? cms_content_category_ids_for_item($pdo, (int) $item['id']) : [];
 $error = '';
+$notice = cms_content_admin_flash_take($_SESSION);
 $formStatus = in_array($item['status'], ['draft', 'published'], true) ? $item['status'] : 'draft';
 $values = [
     'title' => (string) $item['title'],
@@ -70,9 +89,9 @@ $publishedAtLocal = $item['content_type'] === 'article' ? cms_content_admin_tehr
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-$viewUrl = $item['status'] === 'published'
+$viewUrl = $isNew ? null : ($item['status'] === 'published'
     ? CMS_BASE_PATH . '/' . ($item['content_type'] === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
-    : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id);
+    : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $allowedPostFields = [
@@ -95,7 +114,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $formStatus = $postedStatus;
     }
     $postedHash = $_POST['expected_hash'] ?? null;
-    $postedHashValid = is_string($postedHash) && preg_match('/\A[a-f0-9]{64}\z/D', $postedHash) === 1;
+    $postedHashValid = $isNew
+        ? ($postedHash === '')
+        : (is_string($postedHash) && preg_match('/\A[a-f0-9]{64}\z/D', $postedHash) === 1);
     if (!$postedHashValid) {
         $error = 'نسخه محتوای فرم معتبر نیست؛ صفحه را دوباره بارگذاری کنید.';
     }
@@ -146,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($formStatus === 'published') {
                 cms_content_render_document($document);
             }
-            $updated = cms_content_repository_update($pdo, (int) $actor['id'], $id, $postedHash, [
+            $metadata = [
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
                 'slug' => $values['slug'],
@@ -155,7 +176,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
                 'category_ids' => $selectedCategoryIds,
-            ], $document, $formStatus, $publishedAtUtc);
+            ];
+            if ($isNew) {
+                $saved = cms_content_repository_create($pdo, (int) $actor['id'], $metadata, $document, $formStatus, $publishedAtUtc);
+                cms_security_audit_log(
+                    $formStatus === 'published' ? 'content_published' : 'content_draft_created',
+                    (string) $actor['username'],
+                    filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
+                );
+                cms_content_admin_flash_set($_SESSION, $formStatus === 'published' ? 'published' : 'created');
+                header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $saved['public_id']), true, 303);
+                exit;
+            }
+            $updated = cms_content_repository_update($pdo, (int) $actor['id'], $id, (string) $postedHash, $metadata, $document, $formStatus, $publishedAtUtc);
             $event = $formStatus === 'published'
                 ? ($item['status'] === 'published' ? 'content_published_updated' : 'content_published')
                 : ($item['status'] === 'published' ? 'content_status_changed_to_draft' : 'content_draft_updated');
@@ -164,8 +197,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode($id), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
-            error_log('CMS content validation rejected update: ' . get_class($exception) . ': ' . $exception->getMessage());
-            $error = 'اطلاعات محتوا معتبر نیست؛ جزئیات خطا در گزارش PHP ثبت شد. گزارش خطا را برای بررسی ارسال کنید.';
+            error_log('CMS content validation rejected save: ' . get_class($exception) . ': ' . $exception->getMessage());
+            $error = $exception instanceof InvalidArgumentException
+                ? $exception->getMessage()
+                : 'ساختار JSON محتوا معتبر نیست؛ جزئیات خطا در گزارش PHP ثبت شد.';
         } catch (Throwable $exception) {
             error_log('CMS content update failed: ' . get_class($exception) . ': ' . $exception->getMessage());
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
@@ -173,7 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (isset($updated) && is_array($updated) && is_string($updated['source_hash'] ?? null)) {
         $expectedHash = $updated['source_hash'];
-    } elseif ($postedHashValid) {
+    } elseif (!$isNew && $postedHashValid) {
         $expectedHash = $postedHash;
     }
 }
@@ -182,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></title>
+<title><?= $item['content_type'] === 'page' ? ($isNew ? 'ایجاد برگه' : 'ویرایش برگه') : ($isNew ? 'ایجاد مقاله' : 'ویرایش مقاله') ?></title>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
@@ -193,7 +228,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
-<header class="editor-header"><h1><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a><?php if ($item['content_type'] === 'page'): ?><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a><?php endif; ?></div></header>
+<header class="editor-header"><h1><?= $item['content_type'] === 'page' ? ($isNew ? 'ایجاد برگه' : 'ویرایش برگه') : ($isNew ? 'ایجاد مقاله' : 'ویرایش مقاله') ?></h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a><?php if ($item['content_type'] === 'page'): ?><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a><?php endif; ?></div></header>
+<?php if ($notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
 
@@ -203,7 +239,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
 <div class="editor-meta">
-<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><?php if ($item['content_type'] === 'article'): ?><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><?php endif; ?><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
+<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><?php if ($item['content_type'] === 'article'): ?><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><?php endif; ?><button class="primary" type="submit"><?= $isNew ? "ذخیره" : "ذخیره تغییرات" ?></button><?php if ($viewUrl !== null): ?><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a><?php endif; ?></div>
 <div class="form-grid page-fields">
 <label class="field"><?= $item['content_type'] === 'page' ? 'عنوان برگه' : 'عنوان مقاله' ?><input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
 <label class="field">نشانی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
@@ -228,12 +264,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div>
 </section>
 </div>
-<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" aria-label="صفحه‌ساز">
-<div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>
+<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز">
+<?php if ($item['content_type'] === 'page'): ?><div class="builder-import-actions"><button type="button" class="secondary" data-import-home>واردکردن ۱۰ سکشن صفحه اصلی از قالب</button></div><?php endif; ?><div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>
 <p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
 <details class="builder-structure"><summary>ساختار صفحه</summary><ol class="builder-outline" data-builder-outline aria-label="فهرست سکشن‌های صفحه"></ol></details>
 <div class="builder-canvas" data-builder-canvas></div>
-<textarea class="json-source" name="source_json" hidden spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea>
+<details class="builder-server-preview"><summary>پیش‌نمایش با قالب واقعی سایت</summary><p class="builder-preview-status" data-builder-preview-status role="status" aria-live="polite">در حال آماده‌سازی پیش‌نمایش…</p><div class="builder-preview-content" data-builder-preview-content></div></details>
+<details class="builder-advanced"><summary>ویرایش پیشرفته ساختار محتوا (JSON)</summary><label class="field">ساختار محتوا<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea></label></details>
 
 
 </section>
