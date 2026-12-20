@@ -1,21 +1,18 @@
 /eraee/img/
 /theme-jpg/
+/akampack/media/
 /theme/backup/img/
 /theme/backup/fonts/
-/akampack/media/
 
-# Per-install CMS configuration and installation state
 /akampack/config.php
 /akampack/installed.lock
 
-# CMS runtime/private artifacts
 /akampack/storage/
 /akampack/private/
 /akampack/logs/
 /akampack/backups/
 /akampack/vendor/
 
-# Local artifacts and database exports
 *.log
 *.sql
 *.sql.gz
