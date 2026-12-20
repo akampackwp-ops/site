@@ -222,7 +222,7 @@ function cms_github_config_write(array $config): void
     if ($target !== false && (($target['mode'] & 0170000) !== 0100000 || is_link($path))) {
         throw new RuntimeException('فایل مقصد تنظیمات GitHub معتبر نیست.');
     }
-    $json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\\n";
+    $json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     $length = strlen($json);
     if ($length > 16384) {
         throw new RuntimeException('تنظیمات GitHub بیش از حد مجاز است.');
