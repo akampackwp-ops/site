@@ -33,20 +33,23 @@ function content_studio_social_safe_ip(string $ip): bool {
     return filter_var($ip,FILTER_VALIDATE_IP,$flags)!==false;
 }
 function content_studio_social_build_resolve_entries(string $host,array $records):array {
-    if($host===''||count($records)>64)throw new RuntimeException('پاسخ DNS دامنه سرویس معتبر یا در محدوده مجاز نیست.');
+    if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~iD',$host)!==1||count($records)>64)throw new RuntimeException('پاسخ DNS دامنه سرویس معتبر یا در محدوده مجاز نیست.');
     $resolve=[];
     foreach($records as $record){
-        if(!is_array($record))throw new RuntimeException('ساختار رکورد DNS معتبر نیست.');
-        $type=strtoupper((string)($record['type']??''));
+        if(!is_array($record)||!is_string($record['type']??null))throw new RuntimeException('ساختار رکورد DNS معتبر نیست.');
+        $type=strtoupper($record['type']);
         if($type==='CNAME'){
-            if(!is_string($record['target']??null)||$record['target']==='')throw new RuntimeException('رکورد CNAME ناقص است.');
+            $target=$record['target']??null;
+            if(!is_string($target)||$target===''||strlen($target)>254)throw new RuntimeException('رکورد CNAME ناقص است.');
+            $target=rtrim(strtolower($target),'.');
+            if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~D',$target)!==1)throw new RuntimeException('مقصد رکورد CNAME معتبر نیست.');
             continue;
         }
-        if($type==='A')$ip=$record['ip']??null;
-        elseif($type==='AAAA')$ip=$record['ipv6']??null;
+        if($type==='A'){$ip=$record['ip']??null;$validFamily=is_string($ip)&&filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4)!==false;}
+        elseif($type==='AAAA'){$ip=$record['ipv6']??null;$validFamily=is_string($ip)&&filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV6)!==false;}
         else throw new RuntimeException('نوع رکورد DNS پشتیبانی نمی‌شود.');
-        if(!is_string($ip)||$ip===''||!content_studio_social_safe_ip($ip))throw new RuntimeException('رکورد DNS دارای IP نامعتبر یا غیرعمومی است.');
-        $resolve[]=$host.':443:'.(str_contains($ip,':')?'['.$ip.']':$ip);
+        if(!$validFamily||!content_studio_social_safe_ip($ip))throw new RuntimeException('رکورد DNS دارای IP نامعتبر یا غیرعمومی است.');
+        $resolve[]=$host.':443:'.($type==='AAAA'?'['.$ip.']':$ip);
     }
     $resolve=array_values(array_unique($resolve));
     if($resolve===[])throw new RuntimeException('IP عمومی سرویس قابل تأیید نیست.');
