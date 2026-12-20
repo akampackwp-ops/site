@@ -221,7 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=draft-publish-actions-20261220')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=publish-inline-check-20261220')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-mode-toggle-fix-20261220')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 
@@ -232,7 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php else: ?>
 <header class="editor-header"><h1>ویرایش مقاله</h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت</a></div></header>
 <?php endif; ?>
-<?php if ($notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php endif; ?>
+<?php if ($notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
 <form method="post" autocomplete="off"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
@@ -255,7 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 </div>
 <div class="page-workbar-tools">
-<div class="page-workbar-actions"><button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button><button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button></div>
+<div class="page-workbar-actions"><button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button><button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button><?php if ($notice === 'published'): ?><span class="page-publish-success" role="status" aria-label="منتشر شد">✓</span><?php endif; ?></div>
 <div class="page-workbar-main">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 <span class="page-workbar-divider" aria-hidden="true"></span>
