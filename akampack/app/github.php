@@ -394,9 +394,10 @@ function cms_github_api_backoff_clear(): void
                 'last_failure_reason' => '',
                 'retry_after' => 0,
             ];
-            return $state === array_intersect_key($cleared, $state) && $state === $cleared
-                ? $state
-                : $cleared;
+            if ($state === $cleared) {
+                return $state;
+            }
+            return $cleared;
         }, true);
     } catch (Throwable $stateError) {
         error_log('GitHub API backoff state could not be cleared: ' . get_class($stateError));
