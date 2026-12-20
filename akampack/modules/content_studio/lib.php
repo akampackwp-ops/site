@@ -425,6 +425,13 @@ function content_studio_batch_state_read():array {
     }
     return $state;
 }
+function content_studio_batch_assert_article_mutable(string $file):void {
+    $path=content_studio_article_path($file);
+    if(is_link($path)||!is_file($path))return;
+    $article=content_studio_json_read($path);
+    $batch=content_studio_batch_state_read();
+    if(in_array($batch['status']??'',['active','finalizing'],true)&&in_array((string)($article['order_id']??''),$batch['order_ids']??[],true))throw new RuntimeException('مقاله متعلق به چرخه پنج‌تایی فعال است؛ تا ثبت نهایی هر پنج مقاله، حذف یا بایگانی آن مجاز نیست.');
+}
 function content_studio_batch_state_write(array $state):void {
     $state['schema_version']=1;$state['updated_at']=gmdate(DATE_ATOM);
     content_studio_json_write(content_studio_batch_state_path(),$state);
