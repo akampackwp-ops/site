@@ -454,7 +454,7 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
     if ($packageModule !== $module || $packageId !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
-    $remotePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json';
+    $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
     $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
     if (is_file($localPath) || is_link($localPath)) {
         $existingLocal = cms_order_chatgpt_json_read($localPath);
@@ -494,8 +494,8 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
         'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
         'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
     ];
-    $package['expected_delivery_path'] = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $orderId . '.json';
-    $package['status_path'] = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $orderId . '.json';
+    $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
+    $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
     $package['order_path'] = $remotePath;
     $local = [
         'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
@@ -563,7 +563,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         || (string) ($package['order_id'] ?? $package['request_id'] ?? '') !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
-    $remotePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json';
+    $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
     $package['order_id'] = $orderId;
@@ -574,8 +574,8 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
         'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
     ];
-    $package['expected_delivery_path'] = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $orderId . '.json';
-    $package['status_path'] = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $orderId . '.json';
+    $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
+    $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
     $package['order_path'] = $remotePath;
     $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
     if (is_file($localPath)) {
@@ -705,7 +705,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             }
             $outboxIdentity = ['dev' => (int) $outboxStat['dev'], 'ino' => (int) $outboxStat['ino']];
             if (($package['module'] ?? '') !== $module || ($package['order_id'] ?? '') !== $orderId
-                || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json') {
+                || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package)) {
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
             $remote = cms_order_chatgpt_github_write(
@@ -1396,7 +1396,7 @@ function cms_order_chatgpt_mark_completed(string $module, string $orderId, array
     if ($metadata !== []) $changes['completion'] = $metadata;
     $local = cms_order_chatgpt_update_local_order($module, $orderId, $changes);
     try {
-        $remotePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json';
+        $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
         $remoteOrder = cms_order_chatgpt_github_read($remotePath);
         $remoteOrder['queue_status'] = 'completed';
         $remoteOrder['completed_at'] = $completedAt;
