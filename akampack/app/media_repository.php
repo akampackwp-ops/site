@@ -312,7 +312,7 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
 }
 
 /**
- * Register verified image files already placed in the public media directory.
+ * Register verified image and video files already placed in the public media directory.
  * Files are never moved, renamed, overwritten, or deleted by this scan.
  */
 function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, int $limit = 20, string $cursor = ''): array
@@ -441,8 +441,8 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                     'original_name' => $originalName,
                     'mime_type' => $mime,
                     'file_size' => $size,
-                    'width' => $image[0],
-                    'height' => $image[1],
+                    'width' => $width,
+                    'height' => $height,
                     'alt_text' => '',
                     'created_by' => $actorId,
                 ]);
