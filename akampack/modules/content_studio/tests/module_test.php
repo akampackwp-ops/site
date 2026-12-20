@@ -687,5 +687,12 @@ $assert(str_contains($importSource,'content_studio_delivery_category_ids_validat
 $assert(($deliverySchema['properties']['articles']['items']['properties']['category_ids']['items']['type']??'')==='integer'&&!isset($deliverySchema['properties']['articles']['items']['properties']['categories'])&&!isset($deliverySchema['properties']['articles']['items']['properties']['tags']),'delivery contract accepts CMS category IDs and does not advertise unsupported free-form categories or tags');
 $assert(str_contains($librarySource,'cms_content_category_validate_ids')&&str_contains($librarySource,'$ids')&&str_contains($librarySource,'category_ids'),'category assignment uses the CMS repository validator rather than unverified category names');
 $assert(str_contains($bootstrapSource,'CMS_BRAND_REFERENCE_FOLDER')&&str_contains($bootstrapSource,"$"."config['brand_reference_folder']")&&str_contains($configExampleSource,"'brand_reference_folder' => 'your-site/docs-brand'"),'brand-document folder is configured per site and validated before the order service attaches it');
+$hashArticle=['title'=>'عنوان آزمایشی','slug'=>'test-article','category_ids'=>[12],'sections'=>[['level'=>2,'heading'=>'بخش','body'=>'متن']], 'state'=>['website_image'=>['public_id'=>'img_test','alt_text'=>'تصویر']]];
+$hashA=content_studio_article_source_hash($hashArticle);
+$changedHashArticle=$hashArticle;$changedHashArticle['category_ids']=[13];
+$assert($hashA!==content_studio_article_source_hash($changedHashArticle),'article source fingerprint changes when taxonomy metadata changes');
+$draftSource=['content_studio_source'=>['module'=>'content_studio','article_file'=>'test-article.json','order_id'=>'order-test','article_hash'=>$hashA]];
+$hashArticle['order_id']='order-test';
+$assert(content_studio_draft_source_matches($draftSource,$hashArticle,'test-article.json')&&!content_studio_draft_source_matches($draftSource,$changedHashArticle,'test-article.json'),'CMS draft reuse is allowed only while the current article fingerprint still matches');
                                 echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
