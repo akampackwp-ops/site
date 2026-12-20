@@ -311,6 +311,85 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
     return $result;
 }
 
+/** Move legacy private hash-named media into the public, original-filename media directory. */
+function cms_media_repository_publicize_item(PDO $pdo, array $item): array
+{
+    $storedName = (string) ($item['stored_name'] ?? '');
+    if (preg_match('/\\A[a-f0-9]{64}\\z/D', $storedName) !== 1) return $item;
+
+    $source = cms_media_resolve_stored_file($storedName);
+    $directories = cms_media_storage_directories();
+    $extension = match ((string) ($item['mime_type'] ?? '')) {
+        'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp',
+        'video/mp4' => 'mp4', 'video/webm' => 'webm', default => null,
+    };
+    if ($extension === null) throw new RuntimeException('نوع رسانه قدیمی پشتیبانی نمی‌شود.');
+    $original = cms_media_original_name((string) ($item['original_name'] ?? ''));
+    $base = pathinfo($original, PATHINFO_FILENAME);
+    if ($base === '' || $base === '.' || $base === '..') $base = 'media';
+    while (strlen($base) > 220) {
+        $base = substr($base, 0, -1);
+        while ($base !== '' && preg_match('//u', $base) !== 1) $base = substr($base, 0, -1);
+    }
+
+    $lock = @fopen($directories['temporary'] . DIRECTORY_SEPARATOR . 'public-name.lock', 'c+b');
+    if ($lock === false || !flock($lock, LOCK_EX)) {
+        if (is_resource($lock)) fclose($lock);
+        throw new RuntimeException('قفل نام‌گذاری رسانه در دسترس نیست.');
+    }
+    $destination = '';
+    $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . bin2hex(random_bytes(24)) . '.migrate';
+    try {
+        $candidate = $base . '.' . $extension;
+        $suffix = 1;
+        while (file_exists($directories['public_files'] . DIRECTORY_SEPARATOR . $candidate)
+            || is_link($directories['public_files'] . DIRECTORY_SEPARATOR . $candidate)) {
+            $suffix++;
+            $candidate = $base . '-' . $suffix . '.' . $extension;
+            if ($suffix > 100000) throw new RuntimeException('تعداد نام‌های تکراری فایل بیش از حد مجاز است.');
+        }
+        $destination = $directories['public_files'] . DIRECTORY_SEPARATOR . $candidate;
+        if (!@copy($source, $staging)) throw new RuntimeException('کپی رسانه قدیمی ناموفق بود.');
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0644)) throw new RuntimeException('تنظیم مجوز رسانه ناموفق بود.');
+        if ((int) filesize($staging) !== (int) $item['file_size']
+            || (new finfo(FILEINFO_MIME_TYPE))->file($staging) !== $item['mime_type']
+            || file_exists($destination) || is_link($destination)
+            || !@rename($staging, $destination)) {
+            throw new RuntimeException('بررسی یا انتقال رسانه قدیمی ناموفق بود.');
+        }
+        $pdo->beginTransaction();
+        $update = $pdo->prepare('UPDATE media_items SET stored_name = :stored_name WHERE public_id = :public_id AND stored_name = :old_name');
+        $update->execute(['stored_name' => $candidate, 'public_id' => $item['public_id'], 'old_name' => $storedName]);
+        if ($update->rowCount() !== 1) {
+            $pdo->rollBack();
+            throw new RuntimeException('به‌روزرسانی مسیر رسانه قدیمی انجام نشد.');
+        }
+        $pdo->commit();
+        @unlink($source);
+        $item['stored_name'] = $candidate;
+        return $item;
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($destination !== '' && is_file($destination) && !is_link($destination)) @unlink($destination);
+        throw $exception;
+    } finally {
+        if (is_file($staging) && !is_link($staging)) @unlink($staging);
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+/** Return a direct, readable URL for public media, retaining the legacy route until migrated. */
+function cms_media_public_url(array $item): string
+{
+    $storedName = (string) ($item['stored_name'] ?? '');
+    if (preg_match('/\\A[A-Za-z0-9_\\p{L}\\p{N}][A-Za-z0-9._ \\p{L}\\p{N}-]{0,254}\\.(?:jpg|jpeg|png|webp|mp4|webm)\\z/uD', $storedName) === 1
+        && !str_contains($storedName, '..')) {
+        return rtrim((string) CMS_BASE_PATH, '/') . '/media/' . rawurlencode($storedName);
+    }
+    return rtrim((string) CMS_BASE_PATH, '/') . '/media.php?id=' . rawurlencode((string) ($item['public_id'] ?? ''));
+}
+
 /** Fetch one media record using its public identifier. */
 function cms_media_repository_find(PDO $pdo, string $publicId): ?array
 {
@@ -387,7 +466,7 @@ function cms_media_repository_list(PDO $pdo, int $page = 1, int $perPage = 48, a
     $where = cms_media_repository_where($filters);
     $offset = ($page - 1) * $perPage;
     $statement = $pdo->prepare(
-        'SELECT public_id, original_name, mime_type, file_size, width, height, alt_text, created_at
+        'SELECT public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_at
          FROM media_items' . $where['sql'] . ' ORDER BY id DESC LIMIT :limit OFFSET :offset'
     );
     foreach ($where['parameters'] as $name => $value) {
@@ -396,7 +475,15 @@ function cms_media_repository_list(PDO $pdo, int $page = 1, int $perPage = 48, a
     $statement->bindValue(':limit', $perPage, PDO::PARAM_INT);
     $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
     $statement->execute();
-    return $statement->fetchAll();
+    $items = $statement->fetchAll();
+    foreach ($items as $index => $item) {
+        try {
+            $items[$index] = cms_media_repository_publicize_item($pdo, $item);
+        } catch (Throwable $exception) {
+            error_log('Legacy media public migration deferred for ' . (string) ($item['public_id'] ?? '') . ': ' . get_class($exception));
+        }
+    }
+    return $items;
 }
 
 /** Update only the accessible text field; the stored file identity is immutable. */
