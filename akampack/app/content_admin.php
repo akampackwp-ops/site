@@ -416,7 +416,7 @@ function cms_content_admin_validate_section_media(PDO $pdo, array $document): vo
                 $storedName = rawurldecode($encodedName);
                 if ($storedName === ''
                     || str_contains($storedName, '/')
-                    || str_contains($storedName, '\\\\')
+                    || str_contains($storedName, '\\')
                     || str_contains($storedName, "\\0")
                     || $storedName === '.'
                     || $storedName === '..'
