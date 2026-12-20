@@ -185,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=page-editor-featured-1')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-polish-1')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-video-controls-1')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 
 </head>
@@ -236,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-editor-featured-1')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-video-controls-1')) ?>" defer></script>
 
 </form>
 </section>
