@@ -126,12 +126,15 @@ function content_studio_topic_index_validate(array $index):array {
 function content_studio_topic_index_read_unlocked():array {
     $path=content_studio_topic_index_path();
     if(is_file($path))return content_studio_topic_index_validate(content_studio_json_read($path,['schema'=>1,'items'=>[]]));
-    $items=[];
-    foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$file){
-        if(is_link($file)||!is_file($file))continue;
-        try{$article=content_studio_json_read($file);$sig=content_studio_topic_signature($article);if($sig['title']!=='')$items[]=$sig+['order_id'=>(string)($article['order_id']??''),'article_file'=>basename($file),'indexed_at'=>gmdate(DATE_ATOM)];}catch(Throwable $e){}
+    $items=[];$files=glob(content_studio_storage_root().'/articles/*.json');
+    if(!is_array($files))throw new RuntimeException('فهرست فایل‌های مقاله قابل خواندن نیست.');
+    foreach($files as$file){
+        $stat=@lstat($file);
+        if(!is_array($stat)||(($stat['mode']??0)&0170000)!==0100000||is_link($file))throw new RuntimeException('یکی از فایل‌های بانک مقالات معتبر نیست؛ ساخت فهرست موضوعات متوقف شد.');
+        $article=content_studio_json_read($file);$sig=content_studio_topic_signature($article);
+        if($sig['title']!=='')$items[]=$sig+['order_id'=>(string)($article['order_id']??''),'article_file'=>basename($file),'indexed_at'=>gmdate(DATE_ATOM)];
     }
-    $index=['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>$items];
+    $index=content_studio_topic_index_validate(['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>$items]);
     content_studio_json_write($path,$index);
     return $index;
 }
