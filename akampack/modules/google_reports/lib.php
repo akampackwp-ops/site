@@ -153,32 +153,54 @@ function google_reports_key(): string {
     $lock=google_reports_open_private_lock($lockPath);
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل کلید رمزنگاری در دسترس نیست.');}
     try {
-        if(!file_exists($path)) {
+        clearstatcache(true,$path);
+        $existing=@lstat($path);
+        if($existing===false){
+            if(file_exists($path)||is_link($path))throw new RuntimeException('وضعیت فایل کلید قابل بررسی نیست.');
             $create=@fopen($path,'x+b');
-            if(!$create)throw new RuntimeException('ساخت کلید رمزنگاری ناموفق بود.');
+            if(!is_resource($create))throw new RuntimeException('ساخت کلید رمزنگاری ناموفق بود.');
+            $createdStat=null;
             try {
+                $createdStat=fstat($create);
+                clearstatcache(true,$path);
+                $createdPath=@lstat($path);
+                if(!is_array($createdStat)||!is_array($createdPath)||(($createdStat['mode']&0170000)!==0100000)||(($createdPath['mode']&0170000)!==0100000)||($createdStat['dev']??null)!==($createdPath['dev']??null)||($createdStat['ino']??null)!==($createdPath['ino']??null)||is_link($path))throw new RuntimeException('هویت فایل کلید رمزنگاری معتبر نیست.');
+                if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($path,0600)||((@fileperms($path)&0777)!==0600)))throw new RuntimeException('مجوز کلید خصوصی تنظیم نشد.');
                 $key=random_bytes(32);
-                if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی تنظیم نشد.');
-                if(fwrite($create,$key)!==32||!fflush($create))throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.');
-                if(function_exists('fsync'))@fsync($create);
+                $offset=0;
+                while($offset<32){
+                    $written=fwrite($create,substr($key,$offset));
+                    if(!is_int($written)||$written<1)throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.');
+                    $offset+=$written;
+                }
+                if(!fflush($create)||(function_exists('fsync')&&!@fsync($create)))throw new RuntimeException('همگام‌سازی کلید رمزنگاری ناموفق بود.');
+                $afterWrite=fstat($create);
+                clearstatcache(true,$path);
+                $afterPath=@lstat($path);
+                if(!is_array($afterWrite)||!is_array($afterPath)||($afterWrite['dev']??null)!==($createdStat['dev']??null)||($afterWrite['ino']??null)!==($createdStat['ino']??null)||($afterPath['dev']??null)!==($createdStat['dev']??null)||($afterPath['ino']??null)!==($createdStat['ino']??null)||($afterWrite['size']??null)!==32||($afterPath['size']??null)!==32||is_link($path))throw new RuntimeException('تأیید فایل کلید رمزنگاری ناموفق بود.');
+                if(PHP_OS_FAMILY!=='Windows'&&((@fileperms($path)&0777)!==0600))throw new RuntimeException('مجوز کلید خصوصی معتبر نیست.');
             } catch(Throwable $error) {
                 fclose($create);
-                @unlink($path);
+                clearstatcache(true,$path);
+                $current=@lstat($path);
+                if(is_array($current)&&is_array($createdStat)&&($current['dev']??null)===($createdStat['dev']??null)&&($current['ino']??null)===($createdStat['ino']??null))@unlink($path);
                 throw $error;
             }
             fclose($create);
         }
         $handle=@fopen($path,'rb');
-        if(!$handle)throw new RuntimeException('خواندن کلید رمزنگاری ناموفق بود.');
+        if(!is_resource($handle))throw new RuntimeException('خواندن کلید رمزنگاری ناموفق بود.');
         try {
             $before=@fstat($handle);
+            clearstatcache(true,$path);
             $pathStat=@lstat($path);
-            if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(int)$before['size']!==32||(int)$before['dev']!==(int)$pathStat['dev']||(int)$before['ino']!==(int)$pathStat['ino'])throw new RuntimeException('فایل کلید رمزنگاری معتبر نیست.');
+            if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(($pathStat['mode']&0170000)!==0100000)||($before['size']??null)!==32||($before['dev']??null)!==($pathStat['dev']??null)||($before['ino']??null)!==($pathStat['ino']??null)||($before['mtime']??null)!==($pathStat['mtime']??null)||($before['ctime']??null)!==($pathStat['ctime']??null))throw new RuntimeException('فایل کلید رمزنگاری معتبر نیست.');
             $key=stream_get_contents($handle,33);
             $after=@fstat($handle);
+            clearstatcache(true,$path);
             $pathAfter=@lstat($path);
-            if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
-            if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی معتبر نیست.');
+            if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||($after['dev']??null)!==($before['dev']??null)||($after['ino']??null)!==($before['ino']??null)||($pathAfter['dev']??null)!==($before['dev']??null)||($pathAfter['ino']??null)!==($before['ino']??null)||($after['size']??null)!==32||($pathAfter['size']??null)!==32||($after['mtime']??null)!==($before['mtime']??null)||($after['ctime']??null)!==($before['ctime']??null)||($pathAfter['mtime']??null)!==($before['mtime']??null)||($pathAfter['ctime']??null)!==($before['ctime']??null)||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
+            if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($path,0600)||((@fileperms($path)&0777)!==0600)))throw new RuntimeException('مجوز کلید خصوصی معتبر نیست.');
             return $key;
         } finally {
             fclose($handle);
