@@ -7,8 +7,8 @@ require_once dirname(__DIR__, 2) . '/app/seo.php';
 require_once __DIR__ . '/audit_service.php';
 
 /**
- * Build a portable SEO handoff package. The package carries the current content
- * as read-only context; imports are allowed to change SEO metadata only.
+ * Build a portable SEO handoff package. Full content is read-only context;
+ * imports may update SEO metadata and queue validated structured content operations.
  */
 /** Persist a content-addressed, versioned private snapshot of the complete published-site index. */
 function cms_seo_store_inventory_snapshot(array $inventory): array
@@ -215,7 +215,7 @@ function cms_seo_source_metadata_hash(array $source): string
     ]));
 }
 
-/** Validate every item against the current content before changing any SEO field. */
+/** Validate current published revisions before updating SEO metadata or queuing content proposals. */
 function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''): int
 {
     if (!$pdo->inTransaction()) {
