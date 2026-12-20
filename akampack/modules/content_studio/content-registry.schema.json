@@ -175,6 +175,25 @@
               "null"
             ]
           },
+          "published_url": {
+            "type": "string"
+          },
+          "provider_post_id": {
+            "type": "string"
+          },
+          "channel_status": {
+            "enum": [
+              "generated",
+              "queued",
+              "processing",
+              "published",
+              "sent",
+              "failed",
+              "partial_failed",
+              "needs_review",
+              "cancelled"
+            ]
+          },
           "scheduled_at": {
             "type": "string"
           },
