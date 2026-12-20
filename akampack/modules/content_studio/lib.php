@@ -81,7 +81,7 @@ function content_studio_topic_signature(array $article):array {
     $title=content_studio_topic_normalize((string)($article['title']??''));
     $slug=content_studio_topic_normalize(str_replace('-',' ',(string)($article['slug']??'')));
     $focus=content_studio_topic_normalize((string)($article['focus_keyword']??''));
-    $related=is_array($article['related_keywords']??null)?array_values(array_filter($article['related_keywords'],'is_string')):[];
+    $related=is_array($article['related_keywords']??null)?array_values(array_filter(array_map('content_studio_topic_normalize',array_values(array_filter($article['related_keywords'],'is_string'))),static fn($value)=>$value!=='')) : [];
     $headings=[];$bodies=[];
     foreach(($article['sections']??[])as$section){if(!is_array($section))continue;$headings[]=content_studio_topic_normalize((string)($section['heading']??''));$bodies[]=content_studio_topic_normalize((string)($section['body']??''));}
     $topic=trim(implode(' ',array_filter(array_merge([$title,$focus],$related,$headings),static fn($v)=>is_string($v)&&$v!=='')));
