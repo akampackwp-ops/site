@@ -278,8 +278,8 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
                     'original_name' => $originalName,
                     'mime_type' => $mime,
                     'file_size' => $size,
-                    'width' => $image[0],
-                    'height' => $image[1],
+                    'width' => $width,
+                    'height' => $height,
                     'alt_text' => '',
                     'created_by' => $actorId,
                 ]);
@@ -374,28 +374,40 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
         try {
             $originalName = cms_media_original_name($entry);
             if ($originalName !== $entry) {
-                throw new InvalidArgumentException('نام فایل تصویر معتبر نیست.');
+                throw new InvalidArgumentException('نام فایل رسانه معتبر نیست.');
             }
             $extension = strtolower((string) pathinfo($originalName, PATHINFO_EXTENSION));
-            if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
-                throw new InvalidArgumentException('پسوند تصویر پشتیبانی نمی‌شود.');
-            }
             $size = (int) $sourceInfo['size'];
-            if ($size < 1 || $size > CMS_MEDIA_MAX_BYTES || $size !== (int) filesize($source)) {
-                throw new InvalidArgumentException('حجم تصویر معتبر نیست یا از ۱۰ مگابایت بیشتر است.');
+            if ($size < 1 || $size !== (int) filesize($source)) {
+                throw new InvalidArgumentException('اندازه فایل رسانه معتبر نیست.');
             }
             $mime = (new finfo(FILEINFO_MIME_TYPE))->file($source);
-            if (!is_string($mime) || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                throw new InvalidArgumentException('محتوای فایل JPEG، PNG یا WebP معتبر نیست.');
-            }
-            $image = @getimagesize($source);
-            if (!is_array($image) || !isset($image[0], $image[1], $image['mime'])
-                || !is_int($image[0]) || !is_int($image[1])
-                || $image[0] < 1 || $image[1] < 1
-                || $image[0] > CMS_MEDIA_MAX_DIMENSION || $image[1] > CMS_MEDIA_MAX_DIMENSION
-                || ($image[0] * $image[1]) > CMS_MEDIA_MAX_PIXELS
-                || $image['mime'] !== $mime) {
-                throw new InvalidArgumentException('ساختار یا ابعاد تصویر معتبر نیست.');
+            $width = null;
+            $height = null;
+
+            if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                if ($size > CMS_MEDIA_MAX_BYTES
+                    || !is_string($mime) || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                    throw new InvalidArgumentException('محتوای تصویر معتبر نیست یا از ۱۰ مگابایت بیشتر است.');
+                }
+                $image = @getimagesize($source);
+                if (!is_array($image) || !isset($image[0], $image[1], $image['mime'])
+                    || !is_int($image[0]) || !is_int($image[1])
+                    || $image[0] < 1 || $image[1] < 1
+                    || $image[0] > CMS_MEDIA_MAX_DIMENSION || $image[1] > CMS_MEDIA_MAX_DIMENSION
+                    || ($image[0] * $image[1]) > CMS_MEDIA_MAX_PIXELS
+                    || $image['mime'] !== $mime) {
+                    throw new InvalidArgumentException('ساختار یا ابعاد تصویر معتبر نیست.');
+                }
+                $width = $image[0];
+                $height = $image[1];
+            } elseif (in_array($extension, ['mp4', 'webm'], true)) {
+                $expectedMime = $extension === 'mp4' ? 'video/mp4' : 'video/webm';
+                if ($size > CMS_MEDIA_MAX_VIDEO_BYTES || $mime !== $expectedMime) {
+                    throw new InvalidArgumentException('محتوای ویدئو معتبر نیست یا از ۱۰۰ مگابایت بیشتر است.');
+                }
+            } else {
+                throw new InvalidArgumentException('فرمت فایل رسانه پشتیبانی نمی‌شود.');
             }
 
             $lookup->execute(['stored_name' => $entry]);
