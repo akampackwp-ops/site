@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
+require_once dirname(__DIR__, 2) . '/app/seo.php';
 
 /**
  * Build a portable SEO handoff package. The package carries the current content
@@ -13,16 +14,29 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
         "SELECT public_id, content_type, slug, title, excerpt, status,
                 source_hash, seo_title, seo_description, seo_keyword
          FROM content_items
+         WHERE status = 'published'
          ORDER BY content_type, id"
     )->fetchAll(PDO::FETCH_ASSOC);
 
     $items = [];
+    $siteInventory = [];
     foreach ($rows as $row) {
         $id = (string) $row['public_id'];
         $type = (string) $row['content_type'];
         if (!cms_content_json_id_is_valid($id) || !cms_content_json_type_is_valid($type)) {
             continue;
         }
+        $canonicalUrl = cms_seo_canonical_url(cms_seo_settings_get(), $type, (string) $row['slug']);
+        $siteInventory[] = [
+            'content_id' => $id,
+            'content_type' => $type,
+            'title' => (string) $row['title'],
+            'slug' => (string) $row['slug'],
+            'url' => $canonicalUrl,
+            'excerpt' => (string) ($row['excerpt'] ?? ''),
+            'focus_keyword' => (string) ($row['seo_keyword'] ?? ''),
+            'source_sha256' => (string) $row['source_hash'],
+        ];
         $entry = [
             'content_id' => $id,
             'content_type' => $type,
@@ -53,12 +67,15 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
         'schema' => 2,
         'created_at' => gmdate('c'),
         'source_locale' => 'fa-IR',
+        'site_inventory' => $siteInventory,
         'items' => $items,
     ];
     if ($aiReady) {
         $package['instructions'] = [
-            'Complete SEO fields for every item. Keep content_id, content_type, slug, title, status, source_sha256 and source_metadata_sha256 unchanged.',
-            'Edit only seo.title, seo.description and seo.keyword. Use natural Persian SEO copy for fa-IR.',
+            'Review every published page and article in the package. The site_inventory is the verified global index of published internal destinations.',
+            'Use site_inventory to identify cross-page relationships, existing internal links, orphan pages and suitable internal-link opportunities.',
+            'Keep content_id, content_type, slug, title, status, source_sha256 and source_metadata_sha256 unchanged.',
+            'Edit only seo.title, seo.description and seo.keyword in this legacy metadata delivery contract. Do not claim to have applied body, link or image-alt edits.',
             'Do not invent product specifications, certifications, capacities, addresses or claims.',
             'Return the complete valid UTF-8 JSON package with the same format and schema.',
             'Do not remove items or content_context; do not modify content_context.',
