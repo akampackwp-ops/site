@@ -142,6 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $document = cms_content_admin_decode_source($sourceText);
             cms_content_admin_validate_featured_image($pdo, $document);
+            cms_content_admin_validate_section_media($pdo, $document);
             if ($formStatus === 'published') {
                 cms_content_render_document($document);
             }
