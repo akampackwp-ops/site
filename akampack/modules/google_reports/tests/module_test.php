@@ -169,6 +169,13 @@ try {
     $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
     $githubTokenFormLine=is_string($githubAdminSource)?(array_values(array_filter(explode("\n",$githubAdminSource),static fn(string $line):bool=>str_contains($line,'name="github_token"')))[0]??''):'';
     $assert(!str_contains($githubAdminSource,'$currentGithubToken')&&!str_contains($githubAdminSource,"cms_github_token()")&&!str_contains($githubTokenFormLine,'value=')&&str_contains($githubTokenFormLine,'autocomplete="new-password"'),'GitHub admin never decrypts or embeds the stored access token in the HTML form');
+    $repositorySaveStart=strpos($githubSource,'function cms_github_repository_settings_save(');
+    $repositorySaveEnd=strpos($githubSource,'function cms_github_api_request(',max(0,(int)$repositorySaveStart));
+    $repositorySaveSource=is_int($repositorySaveStart)&&is_int($repositorySaveEnd)?substr($githubSource,$repositorySaveStart,$repositorySaveEnd-$repositorySaveStart):'';
+    $connectionTestStart=strpos($githubSource,'function cms_github_connection_test(');
+    $connectionTestEnd=strpos($githubSource,'function cms_github_connection_disconnect(',max(0,(int)$connectionTestStart));
+    $connectionTestSource=is_int($connectionTestStart)&&is_int($connectionTestEnd)?substr($githubSource,$connectionTestStart,$connectionTestEnd-$connectionTestStart):'';
+    $assert(str_contains($repositorySaveSource,'bool $bypassBackoff = false')&&substr_count($repositorySaveSource,'$bypassBackoff)')===2&&str_contains($connectionTestSource,"cms_github_repository_settings_save($"."settings['repository'], $"."settings['branch'], true, true)"),'explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
     $apiRequestEnd=strpos($githubSource,'function cms_github_read_file(',max(0,(int)$apiRequestStart));
