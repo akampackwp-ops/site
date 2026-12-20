@@ -10,6 +10,8 @@
 
 ## اولویت‌های فوری ممیزی ۶۰ مرحله‌ای
 
+- [ ] **P0 — ممیزی ۶۰ مرحله‌ای Content Studio:** گزارش ایستای اختصاصی در [CONTENT_STUDIO_60_STAGE_AUDIT.md](docs-cms/website-development/php-managed-website/modules/content_studio/CONTENT_STUDIO_60_STAGE_AUDIT.md) ثبت شد. مسیر بانک برند، Schema سفارش‌ها، پنج سفارش موجود، قوانین نگارش، ضدتکرار، Registry، seed بازخورد و دکمه «به‌روزرسانی مراجع و فهرست‌های محتوا» اصلاح/بررسی شدند. در آخرین snapshot مخزن فقط `content-registry.json` موجود بود و سه index دیگر هنوز از CMS واقعی منتشر نشده‌اند؛ تا اجرای دکمه همگام‌سازی و تطبیق شمارها، سفارش‌های موجود نباید با ادعای بررسی کامل ضدتکرار وارد نگارش نهایی شوند. تست PHP/XAMPP اجرا نشده و GitHub Actions نیز با `runner_id=0` و بدون step خاتمه یافته است.
+
 گزارش تفصیلی در [CMS_60_STAGE_AUDIT.md](docs-cms/website-development/php-managed-website/CMS_60_STAGE_AUDIT.md) است. موارد زیر تا زمان آزمون موفق باز می‌مانند:
 
 - [ ] **P0 — CI:** بررسی دسترسی/وضعیت GitHub Actions و تخصیص hosted runner برای workflowهای PHP و ماژول؛ آخرین اجرای قابل بررسی `50595079353` با وضعیت failure تمام شده، اما job هیچ stepای برنگردانده و لاگ قابل دریافت نیست؛ علت شکست از داده موجود مشخص نیست. اجرای تست PHP روی runner هنوز تأیید نشده است. جزئیات قبلی در [گزارش CI](docs-cms/website-development/php-managed-website/CI_DIAGNOSTICS.md) ثبت شده.
