@@ -1702,12 +1702,37 @@ function content_studio_internal_link_target(string $url):array {
     $slug=rawurldecode($segments[1]);if(preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D',$slug)!==1)throw new InvalidArgumentException('شناسه محتوای پیوند داخلی معتبر نیست.');
     return ['content_type'=>$segments[0],'slug'=>$slug,'path'=>$path];
 }
+function content_studio_article_source_hash(array $article):string {
+    $state=is_array($article['state']??null)?$article['state']:[];
+    $image=is_array($state['website_image']??null)?$state['website_image']:[];
+    $source=[
+        'title'=>(string)($article['title']??''),
+        'slug'=>(string)($article['slug']??''),
+        'excerpt'=>(string)($article['excerpt']??''),
+        'seo_title'=>(string)($article['seo_title']??''),
+        'meta_description'=>(string)($article['meta_description']??''),
+        'focus_keyword'=>(string)($article['focus_keyword']??''),
+        'related_keywords'=>is_array($article['related_keywords']??null)?$article['related_keywords']:[],
+        'translation_targets'=>is_array($article['translation_targets']??null)?$article['translation_targets']:[],
+        'category_ids'=>is_array($article['category_ids']??null)?$article['category_ids']:[],
+        'sections'=>is_array($article['sections']??null)?$article['sections']:[],
+        'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],
+        'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],
+        'social'=>is_array($article['social']??null)?$article['social']:[],
+        'website_image'=>['public_id'=>(string)($image['public_id']??''),'alt_text'=>(string)($image['alt_text']??'')],
+    ];
+    return hash('sha256',json_encode($source,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+}
 function content_studio_draft_source_matches(array $content,array $article,string $file):bool {
     $marker=$content['content_studio_source']??null;
+    $storedHash=is_array($marker)?($marker['article_hash']??null):null;
     return is_array($marker)
         &&($marker['module']??'')==='content_studio'
         &&($marker['article_file']??'')===$file
-        &&($marker['order_id']??'')===(string)($article['order_id']??'');
+        &&($marker['order_id']??'')===(string)($article['order_id']??'')
+        &&is_string($storedHash)
+        &&preg_match('/\\A[a-f0-9]{64}\\z/D',$storedHash)===1
+        &&hash_equals(content_studio_article_source_hash($article),$storedHash);
 }
 function content_studio_create_cms_draft_unlocked(PDO $pdo,int $actorId,array $article,string $file):array {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تبدیل به پیش‌نویس نیست.');
@@ -1758,7 +1783,7 @@ function content_studio_create_cms_draft_unlocked(PDO $pdo,int $actorId,array $a
     $imageUrl=rtrim(CMS_BASE_PATH,'/').'/media.php?id='.rawurlencode($imgId);$imageAlt=(string)($img['alt_text']??$article['title']);
     $sections=[['type'=>'image_text','image_url'=>$imageUrl,'image_alt'=>$imageAlt,'image_position'=>'right','palette'=>'light'],['type'=>'html','html'=>$html]];
     $title=(string)$article['title'];$meta=['content_type'=>'article','title'=>$title,'slug'=>(string)$article['slug'],'excerpt'=>is_string($article['excerpt']??null)?$article['excerpt']:'','seo_keyword'=>is_string($article['focus_keyword']??null)?$article['focus_keyword']:'','seo_title'=>is_string($article['seo_title']??null)?$article['seo_title']:'','seo_description'=>is_string($article['meta_description']??null)?$article['meta_description']:'','category_ids'=>is_array($article['category_ids']??null)?$article['category_ids']:[]];
-    $content=['title'=>$title,'sections'=>$sections,'translation_targets'=>is_array($article['translation_targets']??null)?$article['translation_targets']:[],'related_keywords'=>is_array($article['related_keywords']??null)?$article['related_keywords']:[],'featured_image'=>['id'=>$imgId,'url'=>$imageUrl,'alt_text'=>$imageAlt],'category_ids'=>is_array($article['category_ids']??null)?$article['category_ids']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[],'content_studio_source'=>['module'=>'content_studio','article_file'=>$file,'order_id'=>(string)($article['order_id']??'')]];
+    $content=['title'=>$title,'sections'=>$sections,'translation_targets'=>is_array($article['translation_targets']??null)?$article['translation_targets']:[],'related_keywords'=>is_array($article['related_keywords']??null)?$article['related_keywords']:[],'featured_image'=>['id'=>$imgId,'url'=>$imageUrl,'alt_text'=>$imageAlt],'category_ids'=>is_array($article['category_ids']??null)?$article['category_ids']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[],'content_studio_source'=>['module'=>'content_studio','article_file'=>$file,'order_id'=>(string)($article['order_id']??''),'article_hash'=>content_studio_article_source_hash($article)]];
     $created=cms_content_repository_create_draft($pdo,$actorId,$meta,$content);
     $article['state']['cms_draft']=['public_id'=>$created['public_id'],'source_hash'=>$created['source_hash'],'actor_id'=>$actorId,'content_type'=>'article','created_at'=>gmdate(DATE_ATOM),'status'=>'draft'];content_studio_json_write(content_studio_article_path($file),$article);return$created;
 }
