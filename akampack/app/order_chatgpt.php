@@ -874,6 +874,23 @@ function cms_order_chatgpt_local_delivery(string $module, string $orderId): arra
 
 function cms_order_chatgpt_save_artifacts(string $module, string $orderId, array $delivery): array
 {
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه سفارش برای ذخیره پیوست معتبر نیست.');
+    }
+    $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('فایل‌های تحویل این سفارش هم‌اکنون در حال ذخیره هستند.');
+        }
+        return cms_order_chatgpt_save_artifacts_unlocked($module, $orderId, $delivery);
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function cms_order_chatgpt_save_artifacts_unlocked(string $module, string $orderId, array $delivery): array
+{
     $artifacts = $delivery['artifacts'] ?? [];
     if (!is_array($artifacts) || !array_is_list($artifacts) || count($artifacts) > 4) {
         throw new RuntimeException('فهرست فایل‌های پیوست تحویل معتبر نیست.');
