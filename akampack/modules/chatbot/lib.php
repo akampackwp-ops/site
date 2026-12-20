@@ -120,6 +120,11 @@ function chatbot_input_string(array $input,string $key,string $default=''): stri
     if(!is_string($input[$key]))throw new InvalidArgumentException('یکی از فیلدهای متنی درخواست معتبر نیست.');
     return $input[$key];
 }
+function chatbot_input_checkbox(array $input,string $key): bool {
+    if(!array_key_exists($key,$input))return false;
+    if($input[$key]!=='1')throw new InvalidArgumentException('مقدار گزینه تنظیمات معتبر نیست.');
+    return true;
+}
 function chatbot_config_save(array $input): void {
     $lock=chatbot_config_lock();
     try{
@@ -129,7 +134,7 @@ function chatbot_config_save(array $input): void {
         if ($token === '') $token = (string)($current['telegram_token'] ?? '');
         $chatId = trim(chatbot_input_string($input, 'telegram_chat_id'));
         if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
-        $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1, 'history_version' => (int)($current['history_version'] ?? 1)];
+        $data = ['enabled' => chatbot_input_checkbox($input, 'enabled'), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => chatbot_input_checkbox($input, 'cache_enabled'), 'version' => (int)($current['version'] ?? 1) + 1, 'history_version' => (int)($current['history_version'] ?? 1)];
         chatbot_config_write($data);
     }finally{chatbot_config_unlock($lock);}
 }
@@ -327,7 +332,7 @@ function chatbot_private_file_write(string $path,string $content): void {
 }
 function chatbot_add_knowledge(array $file, string $level, array $allowedHashes = []): void {
     chatbot_storage_bootstrap();
-    if (!isset(CHATBOT_LEVELS[$level]) || ($level === 'RESTRICTED' && $allowedHashes === []) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_int($file['size']??null) || $file['size']<1 || $file['size']>1048576) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
+    if (!isset(CHATBOT_LEVELS[$level]) || ($level === 'RESTRICTED' && $allowedHashes === []) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_int($file['size']??null) || $file['size']<1 || $file['size']>1048576 || !is_string($file['name']??null)) throw new InvalidArgumentException('فایل یا سطح دسترسی معتبر نیست.');
     $extension=strtolower(pathinfo((string)($file['name']??''),PATHINFO_EXTENSION));
     if(!in_array($extension,['txt','md'],true)||!is_string($file['tmp_name']??null)||!is_uploaded_file($file['tmp_name']))throw new InvalidArgumentException('فقط فایل متنی TXT یا MD مجاز است.');
     $content=file_get_contents($file['tmp_name']);
