@@ -340,7 +340,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <main class="media-page">
 <header class="media-heading">
 <h1>کتابخانه رسانه</h1>
-<form method="post" class="media-scan-form">
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-scan-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="scan_import">
 <?php if ($hasImportMore): ?><input type="hidden" name="cursor" value="<?= cms_escape($importCursor) ?>"><?php endif; ?>
@@ -353,7 +353,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <section class="panel media-upload-panel">
-<form method="post" enctype="multipart/form-data" class="media-upload" data-media-upload>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" enctype="multipart/form-data" class="media-upload" data-media-upload>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="upload">
 <label class="media-dropzone" tabindex="0" aria-label="انتخاب یا رهاکردن تصویر و ویدئو برای بارگذاری">
@@ -386,7 +386,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
 <input type="text" name="alt_text" maxlength="500" value="<?= cms_escape(trim((string) $item['alt_text']) !== '' ? (string) $item['alt_text'] : (str_starts_with((string) $item['mime_type'], 'image/') ? pathinfo((string) $item['original_name'], PATHINFO_FILENAME) : '')) ?>" placeholder="نام تصویر (متن جایگزین)" aria-label="نام تصویر" autocomplete="off">
 </form>
-<form method="post" class="media-delete" data-media-delete>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-delete" data-media-delete>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
