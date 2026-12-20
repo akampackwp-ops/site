@@ -171,7 +171,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             $job['order_ids'] = array_values(array_filter($allCreated, 'is_string'));
             $job['chunk_count'] = $totalChunks;
             $job['failed_chunks'] = $allFailed;
-            if ($result['failed'] === []) {
+            if ($allFailed === []) {
                 $job['status'] = 'completed';
                 $job['completed_at'] = gmdate(DATE_ATOM);
                 $processed++;
@@ -299,6 +299,8 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
     }
     $saved = null;
     $originalContent = null;
+    $committed = false;
+    $applied = 0;
     $pdo->beginTransaction();
     try {
         $lookup = $pdo->prepare(
@@ -316,7 +318,6 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         $updatedContent = $originalContent;
         $sitePackage = cms_seo_build_package($pdo, false);
         $validInternalUrls = array_fill_keys(array_column($sitePackage['site_inventory'] ?? [], 'url'), true);
-        $applied = 0;
         foreach ($pending['operations'] as $operation) {
             if (!is_array($operation) || !is_array($operation['path'] ?? null) || !array_is_list($operation['path'])) {
                 throw new InvalidArgumentException('ساختار مسیر اصلاح معتبر نیست.');
@@ -372,16 +373,10 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         $update->execute(['new_hash' => $saved['hash'], 'id' => $contentId, 'old_hash' => $expectedHash, 'status' => 'published']);
         if ($update->rowCount() !== 1) throw new RuntimeException('نسخه محتوا هنگام اعمال اصلاح تغییر کرد.');
         $pdo->commit();
-        $pending['status'] = 'applied';
-        $pending['applied_at'] = gmdate(DATE_ATOM);
-        $pending['applied_by'] = $actorId;
-        $pending['applied_source_sha256'] = $saved['hash'];
-        $pending['applied_count'] = $applied;
-        cms_order_chatgpt_json_write($path, $pending);
-        return ['status' => 'applied', 'count' => $applied, 'source_hash' => $saved['hash']];
+        $committed = true;
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
-        if (is_array($saved) && is_array($originalContent)) {
+        if (!$committed && is_array($saved) && is_array($originalContent)) {
             try {
                 $restored = cms_content_json_save($type, $contentId, $originalContent, (string) $saved['hash']);
                 $pdo->beginTransaction();
@@ -395,6 +390,17 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
         }
         throw $exception;
     }
+    $pending['status'] = 'applied';
+    $pending['applied_at'] = gmdate(DATE_ATOM);
+    $pending['applied_by'] = $actorId;
+    $pending['applied_source_sha256'] = (string) ($saved['hash'] ?? '');
+    $pending['applied_count'] = $applied;
+    try {
+        cms_order_chatgpt_json_write($path, $pending);
+    } catch (Throwable $logError) {
+        error_log('SEO applied-change receipt could not be updated: ' . get_class($logError));
+    }
+    return ['status' => 'applied', 'count' => $applied, 'source_hash' => (string) ($saved['hash'] ?? '')];
 }
 
 /** Reject a pending content proposal without touching the source document. */
