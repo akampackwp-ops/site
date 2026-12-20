@@ -27,6 +27,16 @@ try {
     $assert(!is_dir($firstRoot.'/users'),'module does not create per-user storage directories');
     cms_order_chatgpt_storage_bootstrap();
     $assert(is_dir(cms_order_chatgpt_private_root().'/orders')&&is_dir(cms_order_chatgpt_private_root().'/deliveries')&&is_dir(cms_order_chatgpt_private_root().'/artifacts'),'central orders, deliveries and artifacts use private local storage');
+    $centralDeliveryDirectory=cms_order_chatgpt_private_root().'/deliveries/google_reports';
+    if(!is_dir($centralDeliveryDirectory)&&!@mkdir($centralDeliveryDirectory,0700,true))throw new RuntimeException('test delivery directory could not be created');
+    $centralDeliveryFile=$centralDeliveryDirectory.'/inventory-test.json';
+    file_put_contents($centralDeliveryFile,"{}\\n");
+    $assert(in_array($centralDeliveryFile,google_reports_json_files($centralDeliveryDirectory),true),'central delivery inventory returns regular JSON files');
+    if(function_exists('symlink')&&@symlink($centralDeliveryFile,$centralDeliveryDirectory.'/inventory-link.json')){
+        $throws(static fn()=>google_reports_json_files($centralDeliveryDirectory),'central delivery inventory rejects symbolic links');
+        @unlink($centralDeliveryDirectory.'/inventory-link.json');
+    }
+    @unlink($centralDeliveryFile);
     $librarySource=file_get_contents(dirname(__DIR__).'/lib.php');
     $assert(is_string($librarySource)&&preg_match('/function google_reports_sync_deliveries\\(\\): array \\{\\s*\\$lock=google_reports_open_private_lock\\(/',$librarySource)===1,'delivery synchronization uses the shared hardened private-lock helper');
     $inventoryFile=$firstRoot.'/requests/inventory-test.json';
