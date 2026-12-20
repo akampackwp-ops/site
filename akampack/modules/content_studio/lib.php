@@ -684,7 +684,22 @@ function content_studio_batch_order_id(array $state,int $slot):string {
     $prefix=$created->setTimezone(new DateTimeZone('UTC'))->format('Ymd-His');
     return $prefix.'-'.substr(hash('sha256',$batchId.':'.$slot),0,8);
 }
+
+function content_studio_batch_archive_previous_cycle_files(array $state):void {
+    $history=is_array($state['completed_batches']??null)?$state['completed_batches']:[];
+    if($history===[])return;
+    $previous=$history[count($history)-1];$previousId=is_array($previous)?($previous['batch_id']??null):null;
+    if(!is_string($previousId)||preg_match('/\\A[a-f0-9]{16}\\z/D',$previousId)!==1)throw new RuntimeException('شناسه چرخه قبلی برای آرشیو معتبر نیست.');
+    foreach(['orders','status','deliveries'] as $kind){
+        for($slot=1;$slot<=5;$slot++){
+            $source=cms_order_chatgpt_remote_directory('content_studio',$kind).'/content-studio-'.$slot.'.json';
+            $archive='archive-'.$previousId.'-slot-'.$slot.'-'.$kind.'.json';
+            cms_order_chatgpt_archive_remote_file($source,$archive);
+        }
+    }
+}
 function content_studio_batch_generate_locked(array $state):array {
+    content_studio_batch_archive_previous_cycle_files($state);
     $state['status']='creating';
     $state['batch_id']=$state['batch_id']?:bin2hex(random_bytes(8));
     $state['created_at']=$state['created_at']?:gmdate(DATE_ATOM);
