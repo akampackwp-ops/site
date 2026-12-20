@@ -69,10 +69,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->exec('TRUNCATE TABLE mod_chatbot_chats');
             $pdo->exec('DELETE FROM mod_chatbot_cache');
             $config = chatbot_config(); $config['history_version'] = (int)($config['history_version'] ?? 1) + 1;
-            $tmp = chatbot_config_path() . '.tmp.' . bin2hex(random_bytes(6));
-            file_put_contents($tmp, json_encode($config, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
-            if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
-            rename($tmp, chatbot_config_path());
+            chatbot_config_write($config);
             $notice = 'تاریخچه گفتگوها و کش پاک شد.';
             $tab = 'chats';
         } elseif ($action === 'export_csv') {
