@@ -464,7 +464,7 @@ function google_reports_schedule(): array {
         if(!is_string($schedule[$field]??null)||!google_reports_schedule_timestamp_is_valid($schedule[$field]))throw new RuntimeException('زمان ذخیره‌شده زمان‌بندی گزارش معتبر نیست.');
     }
     unset($schedule['timezone']);
-    return $schedule;
+    return google_reports_schedule_validate_candidate($schedule);
 }
 function google_reports_schedule_validate_candidate(array $schedule): array {
     $allowed=['schema','enabled','interval_days','report_days','start_date','last_run_at','next_run_at','updated_at','last_request_id','last_error_class','last_failed_at'];
