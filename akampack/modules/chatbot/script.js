@@ -15,7 +15,7 @@
   fetch(endpoint + '?asset=version').then(r => r.json()).then(data => {
     if (!localStore) return;
     const current = String(data.version || '1'), previous = readStore(localStore, 'kaveh_chat_version');
-    if (previous !== current) { removeStore(localStore, storage); removeStore(localStore, userKey); writeStore(localStore, 'kaveh_chat_version', current); messages = []; visitor = null; body.replaceChildren(); userForm.hidden = false; userForm.reset(); }
+    if (previous !== current) { removeStore(localStore, storage); removeStore(localStore, userKey); removeStore(sessionStore, 'kaveh_chat_session'); sessionId = ''; writeStore(localStore, 'kaveh_chat_version', current); messages = []; visitor = null; body.replaceChildren(); userForm.hidden = false; userForm.reset(); }
   }).catch(() => {});
   try { visitor = JSON.parse(readStore(localStore, userKey) || 'null'); } catch (_) {}
   try { messages = JSON.parse(readStore(localStore, storage) || '[]'); } catch (_) {}
