@@ -401,7 +401,10 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
                 'normalized_caption'=>content_studio_registry_normalize($caption),
                 'caption_hash'=>hash('sha256',content_studio_registry_normalize($caption)),
                 'status'=>(string)($queue['status']??'generated'),
-                'queue_path'=>is_array($queue)?'modules/content_studio/queue/'.$queueName:null,
+                'queue_path'=>is_file($queuePath)&&!is_link($queuePath)?'modules/content_studio/queue/'.$queueName:null,
+                'published_url'=>is_array($queue['results'][$platform]??null)?(string)($queue['results'][$platform]['url']??''):'',
+                'provider_post_id'=>is_array($queue['results'][$platform]??null)?(string)($queue['results'][$platform]['provider_id']??''):'',
+                'channel_status'=>is_array($queue['results'][$platform]??null)?(!empty($queue['results'][$platform]['ok'])?'published':(!empty($queue['results'][$platform]['uncertain'])?'needs_review':'failed')):(string)($queue['status']??'generated'),
                 'scheduled_at'=>(string)($queue['schedule_at']??''),
                 'updated_at'=>(string)($queue['updated_at']??$article['received_at']??''),
             ];
