@@ -311,6 +311,157 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
     return $result;
 }
 
+/**
+ * Register verified image files already placed in the public media directory.
+ * Files are never moved, renamed, overwritten, or deleted by this scan.
+ */
+function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, int $limit = 20, string $cursor = ''): array
+{
+    if ($actorId < 1 || $pdo->inTransaction() || $limit < 1 || $limit > 20
+        || ($cursor !== '' && (strlen($cursor) > 342 || preg_match('/\\A[A-Za-z0-9_-]{1,342}\\z/D', $cursor) !== 1))) {
+        throw new InvalidArgumentException('پارامترهای اسکن پوشه رسانه معتبر نیستند.');
+    }
+    $after = null;
+    if ($cursor !== '') {
+        $padding = str_repeat('=', (4 - strlen($cursor) % 4) % 4);
+        $decodedCursor = base64_decode(strtr($cursor, '-_', '+/') . $padding, true);
+        if (!is_string($decodedCursor) || strlen($decodedCursor) > 255
+            || $decodedCursor === '' || $decodedCursor === '.' || $decodedCursor === '..'
+            || str_contains($decodedCursor, '/') || str_contains($decodedCursor, '\\\\')) {
+            throw new InvalidArgumentException('نشانگر ادامه اسکن معتبر نیست.');
+        }
+        $after = $decodedCursor;
+    }
+
+    $directories = cms_media_storage_directories();
+    $publicRoot = realpath($directories['public_files']);
+    if ($publicRoot === false || is_link($directories['public_files'])
+        || !is_dir($publicRoot) || !is_readable($publicRoot)) {
+        throw new RuntimeException('پوشه عمومی رسانه در دسترس نیست.');
+    }
+    $entries = @scandir($publicRoot);
+    if (!is_array($entries)) {
+        throw new RuntimeException('خواندن پوشه عمومی رسانه ممکن نیست.');
+    }
+    usort($entries, 'strcmp');
+
+    $result = ['scanned' => 0, 'imported' => 0, 'duplicates' => 0, 'failed' => 0, 'remaining' => 0];
+    $processed = 0;
+    $lookup = $pdo->prepare('SELECT public_id FROM media_items WHERE stored_name = :stored_name LIMIT 1');
+
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.')) {
+            continue;
+        }
+        $source = $publicRoot . DIRECTORY_SEPARATOR . $entry;
+        clearstatcache(true, $source);
+        $sourceInfo = @lstat($source);
+        if (!is_array($sourceInfo) || (($sourceInfo['mode'] & 0170000) !== 0100000)
+            || is_link($source) || realpath(dirname($source)) !== $publicRoot) {
+            continue;
+        }
+        if ($after !== null && strcmp($entry, $after) <= 0) {
+            continue;
+        }
+        if ($processed >= $limit) {
+            $result['remaining']++;
+            continue;
+        }
+        $processed++;
+        $result['scanned']++;
+        $result['next_cursor'] = rtrim(strtr(base64_encode($entry), '+/', '-_'), '=');
+
+        try {
+            $originalName = cms_media_original_name($entry);
+            if ($originalName !== $entry) {
+                throw new InvalidArgumentException('نام فایل تصویر معتبر نیست.');
+            }
+            $extension = strtolower((string) pathinfo($originalName, PATHINFO_EXTENSION));
+            if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                throw new InvalidArgumentException('پسوند تصویر پشتیبانی نمی‌شود.');
+            }
+            $size = (int) $sourceInfo['size'];
+            if ($size < 1 || $size > CMS_MEDIA_MAX_BYTES || $size !== (int) filesize($source)) {
+                throw new InvalidArgumentException('حجم تصویر معتبر نیست یا از ۱۰ مگابایت بیشتر است.');
+            }
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($source);
+            if (!is_string($mime) || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                throw new InvalidArgumentException('محتوای فایل JPEG، PNG یا WebP معتبر نیست.');
+            }
+            $image = @getimagesize($source);
+            if (!is_array($image) || !isset($image[0], $image[1], $image['mime'])
+                || !is_int($image[0]) || !is_int($image[1])
+                || $image[0] < 1 || $image[1] < 1
+                || $image[0] > CMS_MEDIA_MAX_DIMENSION || $image[1] > CMS_MEDIA_MAX_DIMENSION
+                || ($image[0] * $image[1]) > CMS_MEDIA_MAX_PIXELS
+                || $image['mime'] !== $mime) {
+                throw new InvalidArgumentException('ساختار یا ابعاد تصویر معتبر نیست.');
+            }
+
+            $lookup->execute(['stored_name' => $entry]);
+            if ($lookup->fetchColumn() !== false) {
+                $result['duplicates']++;
+                continue;
+            }
+
+            $pdo->beginTransaction();
+            $commitAttempted = false;
+            try {
+                if (!function_exists('cms_authorization_lock_permission')
+                    || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
+                    throw new RuntimeException('مجوز مدیریت رسانه لغو شده است.');
+                }
+                $lookup->execute(['stored_name' => $entry]);
+                if ($lookup->fetchColumn() !== false) {
+                    $pdo->rollBack();
+                    $result['duplicates']++;
+                    continue;
+                }
+                $insert = $pdo->prepare(
+                    'INSERT INTO media_items
+                        (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_by)
+                     VALUES
+                        (:public_id, :stored_name, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
+                );
+                $insert->execute([
+                    'public_id' => cms_media_new_public_id(),
+                    'stored_name' => $entry,
+                    'original_name' => $originalName,
+                    'mime_type' => $mime,
+                    'file_size' => $size,
+                    'width' => $image[0],
+                    'height' => $image[1],
+                    'alt_text' => '',
+                    'created_by' => $actorId,
+                ]);
+                $commitAttempted = true;
+                $pdo->commit();
+                $result['imported']++;
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                if (!$commitAttempted) {
+                    $lookup->execute(['stored_name' => $entry]);
+                    if ($lookup->fetchColumn() !== false) {
+                        $result['duplicates']++;
+                        continue;
+                    }
+                }
+                throw $exception;
+            }
+        } catch (Throwable $exception) {
+            $result['failed']++;
+            error_log('CMS public media directory import failed: ' . $exception->getMessage());
+        }
+    }
+
+    if ($result['remaining'] === 0) {
+        $result['next_cursor'] = null;
+    }
+    return $result;
+}
+
 /** Move legacy private hash-named media into the public, original-filename media directory. */
 function cms_media_repository_publicize_item(PDO $pdo, array $item): array
 {
