@@ -229,10 +229,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
 <?php if ($item['content_type'] === 'page'): ?>
-<header class="editor-header page-editor-heading" aria-label="ویرایش برگه">
-<a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>">بازگشت به برگه‌ها</a>
-<span class="page-editor-label"><?= $isNew ? 'برگه جدید' : 'ویرایش برگه' ?></span>
-</header>
 <?php else: ?>
 <header class="editor-header"><h1>ویرایش مقاله</h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت</a></div></header>
 <?php endif; ?>
