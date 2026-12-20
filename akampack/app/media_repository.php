@@ -759,34 +759,45 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
         throw new InvalidArgumentException('Content media references must be locked inside the content transaction.');
     }
     $requiredIds = [];
+    $idPaths = [];
     $fileNames = [];
-    $walk = static function (mixed $value, string $key = '') use (&$walk, &$requiredIds, &$fileNames): void {
+    $fileNamePaths = [];
+    $hasNextSource = array_key_exists('next_source', $content);
+    $hasPreviousSource = array_key_exists('previous_source', $content);
+    $walk = static function (mixed $value, string $key = '', string $path = '$') use (&$walk, &$requiredIds, &$idPaths, &$fileNames, &$fileNamePaths): void {
         if (is_array($value)) {
-            if ($key === 'featured_image' && is_array($value) && is_string($value['id'] ?? null)) {
-                $requiredIds[] = $value['id'];
+            if ($key === 'featured_image' && is_string($value['id'] ?? null)) {
+                $id = $value['id'];
+                $requiredIds[] = $id;
+                $idPaths[$id][] = $path . '.id';
             }
             foreach ($value as $childKey => $child) {
-                $walk($child, is_string($childKey) ? $childKey : '');
+                $segment = is_int($childKey) ? '[' . $childKey . ']' : '.' . $childKey;
+                $walk($child, is_string($childKey) ? $childKey : '', $path . $segment);
             }
             return;
         }
         if (!is_string($value)) return;
-        $isLocalMediaRoute = preg_match('~(?:^|[\\s\\x22\\x27(=])/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~', $value) === 1;
+        $isLocalMediaRoute = preg_match('~(?:^|[\\\\s\\\\x22\\\\x27(=])/(?:[^/?#\\\\x22\\\\x27\\\\s<>]+/)*media\\\\.php\\\\?~', $value) === 1;
         $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
         if (!$isLocalMediaRoute && $requestHost !== '') {
             $hostPattern = preg_quote($requestHost, '~');
-            $isLocalMediaRoute = preg_match('~(?:https?:)?//'.$hostPattern.'/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~i', $value) === 1;
+            $isLocalMediaRoute = preg_match('~(?:https?:)?//'.$hostPattern.'/(?:[^/?#\\\\x22\\\\x27\\\\s<>]+/)*media\\\\.php\\\\?~i', $value) === 1;
         }
         if ($isLocalMediaRoute) {
-            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\x22\\x27\\s<>]|$)~', $value, $matches);
-            foreach ($matches[1] ?? [] as $id) $requiredIds[] = $id;
+            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\\\x22\\\\x27\\\\s<>]|$)~', $value, $matches);
+            foreach ($matches[1] ?? [] as $id) {
+                $requiredIds[] = $id;
+                $idPaths[$id][] = $path;
+            }
         }
         if (str_contains($value, '/media/')) {
-            preg_match_all('~/(?:[^/?#\\x22\\x27\\s<>]+/)*media/([^/?#\\x22\\x27\\s<>]+)~u', $value, $matches);
+            preg_match_all('~/(?:[^/?#\\\\x22\\\\x27\\\\s<>]+/)*media/([^/?#\\\\x22\\\\x27\\\\s<>]+)~u', $value, $matches);
             foreach ($matches[1] ?? [] as $encodedName) {
                 $name = rawurldecode($encodedName);
-                if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\')) {
+                if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\\\')) {
                     $fileNames[] = $name;
+                    $fileNamePaths[$name][] = $path;
                 }
             }
         }
@@ -800,14 +811,32 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
         if (count($matches) > 1) {
             throw new RuntimeException('A public media filename maps to multiple media records.');
         }
-        if (count($matches) === 1) $requiredIds[] = (string) $matches[0];
+        if (count($matches) === 1) {
+            $id = (string) $matches[0];
+            $requiredIds[] = $id;
+            foreach ($fileNamePaths[$fileName] ?? [] as $path) $idPaths[$id][] = $path;
+        }
     }
 
     $requiredIds = array_values(array_unique($requiredIds));
     sort($requiredIds, SORT_STRING);
     foreach ($requiredIds as $publicId) {
-        if (!cms_media_public_id_is_valid($publicId) || cms_media_repository_lock_item($pdo, $publicId) === null) {
-            throw new InvalidArgumentException('محتوا به رسانه‌ای ارجاع می‌دهد که دیگر در کتابخانه موجود نیست؛ شناسه رسانه: ' . $publicId . '؛ رسانه را جایگزین کنید.');
+        $paths = array_values(array_unique($idPaths[$publicId] ?? ['$']));
+        $referencedByNextSource = $hasNextSource
+            ? count(array_filter($paths, static fn (string $path): bool => str_starts_with($path, '$.next_source')) > 0
+            : !$hasPreviousSource;
+        $mediaItem = cms_media_public_id_is_valid($publicId)
+            ? cms_media_repository_lock_item($pdo, $publicId)
+            : null;
+        if ($mediaItem === null) {
+            // A stale reference in the old source must not prevent an editor
+            // from replacing it. Only references retained by the next source
+            // (or any reference during content creation) are mandatory.
+            if (!$referencedByNextSource) continue;
+            throw new InvalidArgumentException(
+                'محتوا به رسانه‌ای ارجاع می‌دهد که دیگر در کتابخانه موجود نیست؛ شناسه رسانه: '
+                . $publicId . '؛ مسیر داده: ' . implode(', ', $paths) . '؛ رسانه را جایگزین کنید.'
+            );
         }
     }
 }
