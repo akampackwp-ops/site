@@ -45,6 +45,12 @@ function cms_seo_store_inventory_snapshot(array $inventory): array
         'item_count' => count($inventory),
         'updated_at' => gmdate(DATE_ATOM),
     ]);
+    $snapshots = glob($directory . '/inventory-*.json') ?: [];
+    usort($snapshots, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
+    foreach (array_slice($snapshots, 30) as $oldSnapshot) {
+        if (is_link($oldSnapshot) || !is_file($oldSnapshot) || $oldSnapshot === $snapshotPath) continue;
+        @unlink($oldSnapshot);
+    }
     return [
         'sha256' => $hash,
         'storage_key' => 'seo/shared/' . $filename,
