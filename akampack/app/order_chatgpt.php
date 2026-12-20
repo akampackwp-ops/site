@@ -1170,11 +1170,35 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 if ($kind === 'deliveries' && ($remote['status'] ?? '') === 'duplicate_rejected') {
-                    if (($currentOrder['status'] ?? '') !== 'completed') {
-                        cms_order_chatgpt_update_local_order($module, $id, [
+                    $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
+                    $syncLock = cms_order_chatgpt_open_submit_lock($syncLockPath);
+                    if (!flock($syncLock, LOCK_EX | LOCK_NB)) {
+                        fclose($syncLock);
+                        throw new RuntimeException('سفارش در فرایند دیگری در حال همگام‌سازی است.');
+                    }
+                    try {
+                        $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                        if (in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded'], true)) {
+                            $result['ignored'][] = $name;
+                            continue;
+                        }
+                        $remoteUpdatedAt = $remote['updated_at'] ?? null;
+                        $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
+                        if (is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)
+                            && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
+                            && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
+                            $result['ignored'][] = $name;
+                            continue;
+                        }
+                        cms_order_chatgpt_update_local_order_unlocked($module, $id, [
                             'status' => 'needs_revision',
+                            'status_updated_at' => is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)
+                                ? $remoteUpdatedAt : gmdate(DATE_ATOM),
                             'status_note' => 'تحویل به دلیل محتوای تکراری رد شده و نیازمند اصلاح است.',
                         ]);
+                    } finally {
+                        flock($syncLock, LOCK_UN);
+                        fclose($syncLock);
                     }
                     $result['ignored'][] = $name;
                     continue;
