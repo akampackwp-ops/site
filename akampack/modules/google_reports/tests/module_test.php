@@ -77,6 +77,10 @@ try {
     $artifactEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactStart));
     $artifactSource=is_int($artifactStart)&&is_int($artifactEnd)?substr($orderSource,$artifactStart,$artifactEnd-$artifactStart):'';
     $assert(str_contains($artifactSource,'$temporaryIdentity')&&str_contains($artifactSource,'$afterWrite')&&str_contains($artifactSource,'$beforeRename')&&str_contains($artifactSource,"$"."final['ino']")&&str_contains($artifactSource,'fileperms($path)')&&str_contains($artifactSource,'فایل پیوست پس از ثبت نهایی قابل تأیید نیست'),'central order artifact writes verify private permissions, temporary inode, byte count and final file identity');
+    $artifactSaveStart=strpos($orderSource,'function cms_order_chatgpt_save_artifacts(');
+    $artifactSaveEnd=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(',max(0,(int)$artifactSaveStart));
+    $artifactSaveWrapper=is_int($artifactSaveStart)&&is_int($artifactSaveEnd)?substr($orderSource,$artifactSaveStart,$artifactSaveEnd-$artifactSaveStart):'';
+    $assert(str_contains($artifactSaveWrapper,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($artifactSaveWrapper,'LOCK_EX | LOCK_NB')&&str_contains($artifactSaveWrapper,'cms_order_chatgpt_save_artifacts_unlocked($module, $orderId, $delivery)'),'central order artifact writes are serialized with the same per-order lock used by order mutations');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
