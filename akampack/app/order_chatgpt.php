@@ -563,6 +563,17 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             if (($current['status'] ?? '') !== 'queued' || empty($current['local_outbox'])) {
                 continue;
             }
+            $currentAttempts = $current['send_attempts'] ?? 0;
+            if (!is_int($currentAttempts) || $currentAttempts < 0 || $currentAttempts > 255) {
+                throw new RuntimeException('تعداد تلاش‌های ارسال سفارش معتبر نیست.');
+            }
+            if ($currentAttempts > 0) {
+                $currentAttemptAt = strtotime((string) ($current['updated_at'] ?? ''));
+                $currentDelay = min(1800, 120 * (2 ** min(4, $currentAttempts - 1)));
+                if ($currentAttemptAt === false || time() < $currentAttemptAt + $currentDelay) {
+                    continue;
+                }
+            }
             $package = cms_order_chatgpt_json_read($outboxPath);
             if (($package['module'] ?? '') !== $module || ($package['order_id'] ?? '') !== $orderId
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $orderId . '.json') {
