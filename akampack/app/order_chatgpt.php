@@ -1185,17 +1185,37 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
-                    $remoteUpdatedAt = $remote['updated_at'] ?? null;
-                    $statusUpdatedAt = is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)
-                        ? $remoteUpdatedAt : gmdate(DATE_ATOM);
-                    if (($currentOrder['status'] ?? '') !== 'completed') {
-                        cms_order_chatgpt_update_local_order($module, $id, [
+                    $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
+                    $syncLock = cms_order_chatgpt_open_submit_lock($syncLockPath);
+                    if (!flock($syncLock, LOCK_EX | LOCK_NB)) {
+                        fclose($syncLock);
+                        throw new RuntimeException('سفارش در فرایند دیگری در حال همگام‌سازی است.');
+                    }
+                    try {
+                        $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                        if (($currentOrder['status'] ?? '') === 'superseded' || ($currentOrder['status'] ?? '') === 'completed') {
+                            $result['ignored'][] = $name;
+                            continue;
+                        }
+                        $remoteUpdatedAt = $remote['updated_at'] ?? null;
+                        $remoteTimestampValid = is_string($remoteUpdatedAt) && cms_order_chatgpt_timestamp_valid($remoteUpdatedAt);
+                        $statusUpdatedAt = $remoteTimestampValid ? $remoteUpdatedAt : gmdate(DATE_ATOM);
+                        $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
+                        if ($remoteTimestampValid && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
+                            && strtotime($statusUpdatedAt) <= strtotime($localUpdatedAt)) {
+                            $result['ignored'][] = $name;
+                            continue;
+                        }
+                        cms_order_chatgpt_update_local_order_unlocked($module, $id, [
                             'status' => $status,
                             'status_updated_at' => $statusUpdatedAt,
                             'status_note' => is_string($remote['note'] ?? null) ? substr($remote['note'], 0, 2000) : '',
                         ]);
+                        $result['statuses'][] = $id;
+                    } finally {
+                        flock($syncLock, LOCK_UN);
+                        fclose($syncLock);
                     }
-                    $result['statuses'][] = $id;
                 } else {
                     $packageType = $remote['package_type'] ?? null;
                     if ($packageType !== null && (!is_string($packageType) || !in_array($packageType, ['analysis_delivery', 'delivery'], true))) {
