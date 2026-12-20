@@ -25,6 +25,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }elseif($action==='refresh_instagram_accounts'){
    cms_require_permission('settings.manage');$accounts=content_studio_social_refresh_instagram_accounts();$notice='حساب‌های فعال اینستاگرام دریافت شد: '.count($accounts).' حساب.';
   }elseif($action==='start_batch'){
+   if(function_exists('set_time_limit'))@set_time_limit(180);
    $started=content_studio_batch_start();$github=$started['github']??[];$notice=($started['already_started']??false)?'چرخه پنج‌تایی از قبل فعال است؛ سفارش‌های ارسال‌نشده دوباره بررسی شدند.':'پنج سفارش مستقل ساخته شد و ارسال آن‌ها به GitHub آغاز شد.';
    if(!empty($github['failed']))$notice.=' ارسال '.count($github['failed']).' سفارش به GitHub ناموفق بود؛ تلاش مجدد از همین دکمه ممکن است.';
   }elseif($action==='delete_article'){
@@ -57,6 +58,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $article=content_studio_json_read(content_studio_article_path($file));$created=content_studio_create_cms_draft(cms_auth_db(),(int)$actor['id'],$article,$file);
    $notice='پیش‌نویس مقاله در بخش مقالات CMS ساخته شد: '.$created['public_id'];
   }elseif($action==='finalize_batch'){
+   if(function_exists('set_time_limit'))@set_time_limit(180);
    $completed=content_studio_batch_finalize((int)$actor['id']);$notice='پنج مقاله در CMS و صف‌های وب‌سایت و سوشال ثبت شدند؛ پنج سفارش جدید نیز ساخته و برای GitHub ارسال شدند.';
    if(!empty($completed['github']['failed']))$notice.=' ارسال '.count($completed['github']['failed']).' سفارش جدید به GitHub ناموفق بود و از همان دکمه قابل تلاش مجدد است.';
   }elseif($action==='retry_social_queue'){
