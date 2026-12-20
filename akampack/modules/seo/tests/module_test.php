@@ -27,6 +27,7 @@ $assert(str_contains($packageSource, "'site_inventory' => \$siteInventory"), 'SE
 $assert(str_contains($packageSource, 'content_operations'), 'SEO package instructions require structured content proposals');
 $assert(str_contains($packageSource, "['topic_candidates'] = array_slice($candidates, 0, 5)"), 'SEO packages include bounded lexical topic-overlap candidates');
 $assert(str_contains($packageSource, 'count($topicOwners[$token] ?? []) < 100'), 'SEO topic indexing caps common-term fanout for large sites');
+$assert(str_contains($packageSource, "'build_duration_ms' =>") && str_contains($packageSource, "'package_bytes_before_metrics' =>"), 'SEO packages expose bounded build-time and payload-size diagnostics');
 $assert(str_contains($orderSource, "!== 'published'"), 'automatic SEO orders reject draft content');
 $assert(str_contains($orderSource, "'content_operations' => []"), 'single-content SEO orders accept structured link and alt proposals');
 $assert(str_contains($automationSource, "'published_content'"), 'publication events are distinct from ordinary content saves');
