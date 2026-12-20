@@ -59,5 +59,6 @@
   "legacy_order_id": "20261219-205730-bf0c236f",
   "legacy_order_path": "akampack/order-chatgpt/content_studio/orders/20261219-205730-bf0c236f.json",
   "display_id": "content-studio-5",
-  "remote_order_filename": "content-studio-5.json"
+  "remote_order_filename": "content-studio-5.json",
+  "legacy_archive_path": "akampack/order-chatgpt/content_studio/shared/archive-legacy-20261219-205730-bf0c236f.json"
 }
