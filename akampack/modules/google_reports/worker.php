@@ -30,9 +30,7 @@ function google_reports_worker_finalize_schedule(array $schedule,string $request
 function google_reports_worker_process(): string {
     google_reports_storage_bootstrap();
     $lockPath=google_reports_root().'/worker.lock';
-    if(is_link($lockPath))throw new RuntimeException('Worker lock path is not valid.');
-    $lock=@fopen($lockPath,'c');
-    if(!$lock)throw new RuntimeException('Worker lock could not be opened.');
+    $lock=google_reports_open_private_lock($lockPath);
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return 'already-running';}
     $schedule=null;
     try {
