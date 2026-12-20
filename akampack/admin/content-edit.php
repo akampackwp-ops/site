@@ -228,42 +228,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
-<header class="editor-header"><h1><?= $item['content_type'] === 'page' ? ($isNew ? 'ایجاد برگه' : 'ویرایش برگه') : ($isNew ? 'ایجاد مقاله' : 'ویرایش مقاله') ?></h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a><?php if ($item['content_type'] === 'page'): ?><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a><?php endif; ?></div></header>
+<?php if ($item['content_type'] === 'page'): ?>
+<header class="editor-header page-editor-heading" aria-label="ویرایش برگه">
+<a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>">بازگشت به برگه‌ها</a>
+<span class="page-editor-label"><?= $isNew ? 'برگه جدید' : 'ویرایش برگه' ?></span>
+</header>
+<?php else: ?>
+<header class="editor-header"><h1>ویرایش مقاله</h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت</a></div></header>
+<?php endif; ?>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
-
 <form method="post" autocomplete="off"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
-<div class="editor-meta">
-<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><?php if ($item['content_type'] === 'article'): ?><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><?php endif; ?><button class="primary" type="submit"><?= $isNew ? "ذخیره" : "ذخیره تغییرات" ?></button><?php if ($viewUrl !== null): ?><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a><?php endif; ?></div>
-<div class="form-grid page-fields">
-<label class="field"><?= $item['content_type'] === 'page' ? 'عنوان برگه' : 'عنوان مقاله' ?><input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
-<label class="field">نشانی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
-</div>
-<?php if ($item['content_type'] === 'article'): ?>
-<section class="category-fields" aria-label="دسته‌بندی مقاله">
-<h2>دسته‌بندی‌ها</h2>
-<?php if ($categories === []): ?><p class="hint">هنوز دسته‌ای ساخته نشده است. <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a></p><?php else: ?>
-<div class="category-options"><?php foreach ($categories as $category): ?><label><input type="checkbox" name="category_ids[]" value="<?= (int) $category['id'] ?>"<?= in_array((int) $category['id'], $selectedCategoryIds, true) ? ' checked' : '' ?>><?= cms_escape((string) $category['name']) ?></label><?php endforeach; ?></div>
-<?php endif; ?>
-</section>
-<?php endif; ?>
-<section class="seo-fields" aria-label="تنظیمات سئو">
-<h2>سئو</h2>
+<?php if ($item['content_type'] === 'page'): ?>
+<div class="page-workbar">
+<div class="page-workbar-main">
+<a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
+<span class="page-workbar-divider" aria-hidden="true"></span>
+<label class="page-state">وضعیت<select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label>
+<details class="page-tool">
+<summary class="page-tool-icon" aria-label="تنظیمات نشانی" title="نشانی">⌁</summary>
+<div class="page-tool-popover"><label class="field">نشانی برگه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label></div>
+</details>
+<details class="page-tool">
+<summary class="page-tool-icon" aria-label="تنظیمات سئو" title="سئو">⌕</summary>
+<div class="page-tool-popover page-seo-popover">
+<strong>تنظیمات سئو</strong>
 <label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value="<?= cms_escape($values['seo_keyword']) ?>"></label>
 <label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
 <label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
-</section>
+</div>
+</details>
+<details class="page-tool">
+<summary class="page-tool-icon" aria-label="تصویر شاخص" title="تصویر شاخص">▧</summary>
+<div class="page-tool-popover page-image-popover">
 <section class="featured-image-field" data-featured-image aria-label="تصویر شاخص">
-<div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویری که برای معرفی محتوا و اشتراک‌گذاری آن استفاده می‌شود.</span></div>
+<div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویر معرفی برگه و اشتراک‌گذاری آن</span></div>
 <div class="featured-image-preview" data-featured-image-preview><span>هنوز تصویری انتخاب نشده است.</span></div>
 <div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div>
 </section>
 </div>
+</details>
+<?php if ($viewUrl !== null): ?><a class="page-tool-icon" href="<?= cms_escape($viewUrl) ?>" target="_blank" rel="noopener" aria-label="مشاهده برگه" title="مشاهده برگه">↗</a><?php endif; ?>
+</div>
+<div class="page-workbar-actions"><button class="primary" type="submit"><?= $isNew ? 'ذخیره برگه' : 'ذخیره تغییرات' ?></button></div>
+</div>
+<div class="page-title-area">
+<label class="page-title-label" for="page-title-input">عنوان برگه</label>
+<div class="form-grid page-fields"><label class="field"><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="عنوان برگه را وارد کنید"></label></div>
+</div>
+<?php else: ?>
+<div class="editor-meta">
+<div class="editor-sticky-actions"><label class="editor-status">وضعیت مقاله<select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><button class="primary" type="submit"><?= $isNew ? 'ذخیره' : 'ذخیره تغییرات' ?></button><?php if ($viewUrl !== null): ?><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a><?php endif; ?></div>
+<div class="form-grid page-fields"><label class="field">عنوان مقاله<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label><label class="field">نشانی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label></div>
+<section class="category-fields" aria-label="دسته‌بندی مقاله"><h2>دسته‌بندی‌ها</h2><?php if ($categories === []): ?><p class="hint">هنوز دسته‌ای ساخته نشده است. <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a></p><?php else: ?><div class="category-options"><?php foreach ($categories as $category): ?><label><input type="checkbox" name="category_ids[]" value="<?= (int) $category['id'] ?>"<?= in_array((int) $category['id'], $selectedCategoryIds, true) ? ' checked' : '' ?>><?= cms_escape((string) $category['name']) ?></label><?php endforeach; ?></div><?php endif; ?></section>
+<section class="seo-fields" aria-label="تنظیمات سئو"><h2>سئو</h2><label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value="<?= cms_escape($values['seo_keyword']) ?>"></label><label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label><label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label></section>
+<section class="featured-image-field" data-featured-image aria-label="تصویر شاخص"><div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویری که برای معرفی محتوا و اشتراک‌گذاری آن استفاده می‌شود.</span></div><div class="featured-image-preview" data-featured-image-preview><span>هنوز تصویری انتخاب نشده است.</span></div><div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div></section>
+</div>
+<?php endif; ?>
 <section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز">
 <?php if ($item['content_type'] === 'page'): ?><div class="builder-import-actions"><button type="button" class="secondary" data-import-home>واردکردن ۱۰ سکشن صفحه اصلی از قالب</button></div><?php endif; ?><div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>
 <p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
