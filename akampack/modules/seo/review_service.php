@@ -307,6 +307,40 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
     return ['processed' => $processed, 'failed' => $failed, 'waiting' => $waiting];
 }
 
+/** Move old report files into private year/month partitions without deleting history. */
+function cms_seo_review_archive_old_reports(string $directory, int $keep = 1000): int
+{
+    if ($keep < 1 || $keep > 10000 || is_link($directory) || !is_dir($directory)) {
+        throw new InvalidArgumentException('مسیر یا سقف آرشیو گزارش‌های سئو معتبر نیست.');
+    }
+    $reports = glob($directory . '/seo-report-*.json') ?: [];
+    usort($reports, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
+    $archiveRoot = $directory . '/archive';
+    $moved = 0;
+    foreach (array_slice($reports, $keep) as $oldReport) {
+        if (is_link($oldReport) || !is_file($oldReport)) continue;
+        $timestamp = filemtime($oldReport) ?: time();
+        $archiveDirectory = $archiveRoot . '/' . gmdate('Y', $timestamp) . '/' . gmdate('m', $timestamp);
+        if (is_link($archiveRoot) || is_link(dirname($archiveDirectory))) continue;
+        if (!is_dir($archiveDirectory) && !@mkdir($archiveDirectory, 0700, true) && !is_dir($archiveDirectory)) {
+            throw new RuntimeException('ساخت آرشیو گزارش‌های قدیمی سئو ممکن نشد.');
+        }
+        if (is_link($archiveDirectory) || !is_dir($archiveDirectory)) {
+            throw new RuntimeException('مسیر ماهانه آرشیو گزارش‌های سئو معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($archiveDirectory, 0700) || ((@fileperms($archiveDirectory) ?: 0) & 0777) !== 0700)) {
+            throw new RuntimeException('مجوز آرشیو گزارش‌های سئو امن نشد.');
+        }
+        $archivePath = $archiveDirectory . '/' . basename($oldReport);
+        if (is_link($archivePath) || is_file($archivePath)) continue;
+        if (!@rename($oldReport, $archivePath)) {
+            throw new RuntimeException('انتقال گزارش قدیمی به آرشیو سئو انجام نشد.');
+        }
+        $moved++;
+    }
+    return $moved;
+}
+
 /** Persist structured SEO findings separately from editable content operations. */
 function cms_seo_review_store_findings(string $orderId, array $item): ?string
 {
@@ -360,29 +394,7 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
     ];
     $report['report_sha256'] = hash('sha256', json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     cms_order_chatgpt_json_write($path, $report);
-    $reports = glob($directory . '/seo-report-*.json') ?: [];
-    usort($reports, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
-    $archiveRoot = $directory . '/archive';
-    foreach (array_slice($reports, 1000) as $oldReport) {
-        if (is_link($oldReport) || !is_file($oldReport) || $oldReport === $path) continue;
-        $timestamp = filemtime($oldReport) ?: time();
-        $archiveDirectory = $archiveRoot . '/' . gmdate('Y', $timestamp) . '/' . gmdate('m', $timestamp);
-        if (is_link($archiveRoot) || is_link(dirname($archiveDirectory))) continue;
-        if (!is_dir($archiveDirectory) && !@mkdir($archiveDirectory, 0700, true) && !is_dir($archiveDirectory)) {
-            throw new RuntimeException('ساخت آرشیو گزارش‌های قدیمی سئو ممکن نشد.');
-        }
-        if (is_link($archiveDirectory) || !is_dir($archiveDirectory)) {
-            throw new RuntimeException('مسیر ماهانه آرشیو گزارش‌های سئو معتبر نیست.');
-        }
-        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($archiveDirectory, 0700) || ((@fileperms($archiveDirectory) ?: 0) & 0777) !== 0700)) {
-            throw new RuntimeException('مجوز آرشیو گزارش‌های سئو امن نشد.');
-        }
-        $archivePath = $archiveDirectory . '/' . basename($oldReport);
-        if (is_link($archivePath) || is_file($archivePath)) continue;
-        if (!@rename($oldReport, $archivePath)) {
-            throw new RuntimeException('انتقال گزارش قدیمی به آرشیو سئو انجام نشد.');
-        }
-    }
+    cms_seo_review_archive_old_reports($directory, 1000);
     return $reportId;
 }
 
