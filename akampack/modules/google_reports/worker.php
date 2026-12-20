@@ -56,7 +56,8 @@ function google_reports_worker_process(): string {
                     return 'recovered '.$pending['request_id'];
                 }
                 if($pendingStatus==='sending') {
-                    if($created>time()-900)return 'waiting for in-progress package';
+                    $sendingSince=strtotime((string)($pending['retry_started_at']??$pending['created_at']??''));
+                    if($sendingSince===false||$sendingSince>time()-900)return 'waiting for in-progress package';
                     $currentSchedule=google_reports_schedule();
                     if(!google_reports_next_due($currentSchedule))return 'not due';
                     $retry=google_reports_retry_analysis_package((string)$pending['request_id']);
