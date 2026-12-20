@@ -48,7 +48,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $name = trim(chatbot_input_string($_POST, 'full_name'));
             $level = chatbot_input_string($_POST, 'access_level', 'PUBLIC');
             $gender = chatbot_input_string($_POST, 'gender');
-            if ($name === '' || mb_strlen($name) > 120 || !isset(CHATBOT_LEVELS[$level]) || !in_array($gender, ['', 'M', 'F'], true)) throw new InvalidArgumentException('اطلاعات کد دسترسی معتبر نیست.');
+            if ($name === '' || mb_strlen($name) > 120 || !isset(CHATBOT_LEVELS[$level]) || $level === 'RESTRICTED' || !in_array($gender, ['', 'M', 'F'], true)) throw new InvalidArgumentException('اطلاعات کد دسترسی معتبر نیست.');
             $code = strtolower(trim(chatbot_input_string($_POST, 'access_code')));
             if ($code === '') $code = bin2hex(random_bytes(8));
             if (!preg_match('/\A[a-z0-9]{8,32}\z/D', $code)) throw new InvalidArgumentException('کد باید ۸ تا ۳۲ نویسه انگلیسی یا عددی باشد.');
