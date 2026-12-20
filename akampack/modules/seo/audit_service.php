@@ -254,6 +254,14 @@ function cms_seo_audit_inventory(PDO $pdo): array
             $previous = $level;
         }
         $missingAlt = count(array_filter($item['images'], static fn(array $image): bool => trim((string)$image['alt']) === ''));
+        $weakAlt = count(array_filter($item['images'], static function (array $image): bool {
+            $alt = trim((string)($image['alt'] ?? ''));
+            if ($alt === '') return false;
+            $words = cms_seo_audit_words($alt);
+            return count($words) < 2 || count($words) > 20
+                || preg_match('/\\A(?:image|photo|picture|تصویر|عکس|عکس محصول|تصویر محصول|بدون عنوان)\\z/iu', $alt) === 1;
+        }));
+        $h1Count = count(array_filter($headingLevels, static fn(int $level): bool => $level === 1));
         $issues[] = [
             'content_id' => $item['content_id'],
             'title' => $item['title'],
@@ -262,6 +270,8 @@ function cms_seo_audit_inventory(PDO $pdo): array
             'missing_h1' => !$hasH1,
             'heading_jump' => $jumps,
             'missing_alt' => $missingAlt,
+            'weak_alt' => $weakAlt,
+            'multiple_h1' => $h1Count > 1,
             'missing_seo_title' => $item['seo_title_missing'],
             'missing_seo_description' => $item['seo_description_missing'],
             'missing_seo_keyword' => $item['seo_keyword_missing'],
