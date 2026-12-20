@@ -396,7 +396,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
             $caption=is_string($entry)?trim($entry):(is_array($entry)?trim((string)($entry['caption']??$entry['text']??$entry['content']??'')):'');
             if($caption==='')continue;
             $social[]=[
-                'article_file'=>$file,'article_title'=>(string)($article['title']??''),
+                'article_file'=>$file,'article_title'=>(string)($article['title']??''),'source_path'=>'modules/content_studio/articles/'.$file,
                 'platform'=>$platform,'caption'=>$caption,
                 'normalized_caption'=>content_studio_registry_normalize($caption),
                 'caption_hash'=>hash('sha256',content_studio_registry_normalize($caption)),
