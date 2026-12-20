@@ -778,24 +778,24 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
             return;
         }
         if (!is_string($value)) return;
-        $isLocalMediaRoute = preg_match('~(?:^|[\\\\s\\\\x22\\\\x27(=])/(?:[^/?#\\\\x22\\\\x27\\\\s<>]+/)*media\\\\.php\\\\?~', $value) === 1;
+        $isLocalMediaRoute = preg_match('~(?:^|[\\s\\x22\\x27(=])/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~', $value) === 1;
         $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
         if (!$isLocalMediaRoute && $requestHost !== '') {
             $hostPattern = preg_quote($requestHost, '~');
-            $isLocalMediaRoute = preg_match('~(?:https?:)?//'.$hostPattern.'/(?:[^/?#\\\\x22\\\\x27\\\\s<>]+/)*media\\\\.php\\\\?~i', $value) === 1;
+            $isLocalMediaRoute = preg_match('~(?:https?:)?//'.$hostPattern.'/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~i', $value) === 1;
         }
         if ($isLocalMediaRoute) {
-            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\\\x22\\\\x27\\\\s<>]|$)~', $value, $matches);
+            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\x22\\x27\\s<>]|$)~', $value, $matches);
             foreach ($matches[1] ?? [] as $id) {
                 $requiredIds[] = $id;
                 $idPaths[$id][] = $path;
             }
         }
         if (str_contains($value, '/media/')) {
-            preg_match_all('~/(?:[^/?#\\\\x22\\\\x27\\\\s<>]+/)*media/([^/?#\\\\x22\\\\x27\\\\s<>]+)~u', $value, $matches);
+            preg_match_all('~/(?:[^/?#\\x22\\x27\\s<>]+/)*media/([^/?#\\x22\\x27\\s<>]+)~u', $value, $matches);
             foreach ($matches[1] ?? [] as $encodedName) {
                 $name = rawurldecode($encodedName);
-                if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\\\')) {
+                if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\')) {
                     $fileNames[] = $name;
                     $fileNamePaths[$name][] = $path;
                 }
@@ -823,7 +823,7 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
     foreach ($requiredIds as $publicId) {
         $paths = array_values(array_unique($idPaths[$publicId] ?? ['$']));
         $referencedByNextSource = $hasNextSource
-            ? count(array_filter($paths, static fn (string $path): bool => str_starts_with($path, '$.next_source')) > 0
+            ? count(array_filter($paths, static fn (string $path): bool => str_starts_with($path, '$.next_source'))) > 0
             : !$hasPreviousSource;
         $mediaItem = cms_media_public_id_is_valid($publicId)
             ? cms_media_repository_lock_item($pdo, $publicId)
