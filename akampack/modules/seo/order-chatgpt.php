@@ -157,6 +157,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
                 'paragraph_count' => count($contentExtract['paragraphs']),
             ],
             'content_operations' => [],
+            'findings' => [],
         ]],
         'instructions' => [
             'Review this newly published page or article against the complete verified site_inventory.',
@@ -169,6 +170,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
             'Internal-link targets must exactly match a URL in site_inventory. Text rewrites and external-link changes are proposals requiring approval; no direct body replacement.',
             'Set image alt only when the image subject is explicit in the supplied content; do not infer from a filename.',
             'Never change content_context, identifiers, source hashes or unrelated metadata.',
+            'Return findings with severity, code, issue, details and recommendation. Report only problems supported by supplied content or verification results; clearly mark anything not checked.',
             'Do not invent facts, specifications, certifications, capacities or claims.',
             'Return the complete valid kaveh-seo-package JSON structure.',
         ],
