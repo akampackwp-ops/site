@@ -56,8 +56,7 @@ $assert($videoDocument['sections'][0]['video_url'] === '/media/intro.mp4' && $vi
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"hero","video_url":"javascript:alert(1)"}]}'), 'builder rejects executable video URL schemes');
 $altDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/sample.webp","image_alt":"نمای نزدیک محصول"}]}');
 $assert($altDocument['sections'][0]['image_alt'] === 'نمای نزدیک محصول', 'admin decoder preserves explicit image alternative text');
-$captionDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":"نمای محصول"}]}');
-$assert($captionDocument['sections'][0]['image_caption'] === 'نمای محصول', 'admin decoder preserves an explicit image caption');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":"نمای محصول"}]}'), 'admin decoder rejects captions without an image URL');
 $zeroCaptionDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/a.webp","image_caption":"0"}]}');
 $assert($zeroCaptionDocument['sections'][0]['image_caption'] === '0', 'admin decoder preserves numeric-looking non-empty caption text');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":"زیرنویس بدون تصویر"}]}'), 'admin decoder rejects captions without an image URL');
