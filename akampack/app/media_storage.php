@@ -192,7 +192,7 @@ function cms_media_storage_directories(): array
         // Windows editors commonly save CRLF while the expected rules use LF.
         // Normalize line endings and an optional UTF-8 BOM before strict comparison.
         $existingRules = preg_replace('/^\\xEF\\xBB\\xBF/', '', $existingRules);
-        $existingRules = str_replace([\"\\r\\n\", \"\\r\"], \"\\n\", $existingRules);
+        $existingRules = str_replace(["\r\n", "\r"], "\n", $existingRules);
         if ($existingRules !== $rules) {
             throw new RuntimeException('قوانین حفاظت پوشه رسانه با نسخه مورد انتظار مطابقت ندارند.');
         }
