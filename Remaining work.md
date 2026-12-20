@@ -679,7 +679,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - **اصلاح کد انجام شد:** Builder اکنون URL عمومی و legacy را می‌پذیرد؛ برای تصویر شاخص نیز `media_url` داخلی `/media.php?id=...` استفاده می‌شود تا با اعتبارسنجی PHP سازگار بماند.
 - **اصلاح کد انجام شد:** گزینه `mimeType` اکنون به پارامتر `mime_type` تبدیل می‌شود؛ endpoint فیلتر `image` و `video` را در query repository اعمال می‌کند و Builder نوع آیتم‌ها را نیز کنترل می‌کند.
 - **اصلاح کد انجام شد:** کنترل تصویر شاخص در فرم ایجاد و ویرایش برای هر دو نوع برگه و مقاله قرار گرفت؛ انتخاب فقط تصویر و URL canonical داخلی برای سازگاری با PHP تنظیم شد.
-- draggedSectionIndex در ابتدای فایل تعریف شده اما مسیر drag-and-drop متناظری در فایل دیده نمی‌شود؛ reorder فعلی از دکمه‌های بالا/پایین و منوی زمینه انجام می‌شود. اگر drag هدف محصول نیست، متغیر/فرض‌های مرده حذف شوند؛ اگر هست، پیاده‌سازی و آزمون لازم است.
+- متغیر `draggedSectionIndex` که مسیر drag-and-drop متناظری نداشت حذف شد؛ جابه‌جایی سکشن‌ها همچنان از دکمه‌های بالا/پایین و منوی زمینه انجام می‌شود.
 - preview سکشن HTML با iframe و sandbox=allow-same-origin ساخته می‌شود؛ عدم اجرای script در CSP وجود دارد، اما مرز اعتماد DOM و دسترسی parent باید جداگانه تست امنیتی شود.
 
 
@@ -735,7 +735,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] تست ساختاری تعاملات صفحه‌ساز: ۱۰۲ assertion فایل `builder_interaction_test.mjs` با محتوای تازه شاخه main در V8 ایزوله اجرا شد و همگی PASS شدند؛ parse نحوی `builder.js` نیز PASS شد. این اجرا جایگزین Node CI، تست مرورگر و PHP/XAMPP نیست.
 - [ ] CI JavaScript هنوز failure گزارش می‌کند (آخرین run: `50641172117`، job: `156261626173`)؛ فهرست jobها step قابل مشاهده‌ای ندارد و GitHub log endpoint پاسخ 404 می‌دهد. بنابراین runner اجرا نشده یا گزارش مرحله‌ها در دسترس نیست و علت شکست کد اثبات نشده است.
 - [ ] آزمون دستی XAMPP و مرورگر: انتخاب سکشن‌های متعدد، تغییر تصویر/ویدئو پس‌زمینه، پخش MP4/WebM، save/reopen، موبایل و خطاهای عمدی باید روی نصب واقعی تأیید شوند.
-- [ ] CI PHP و browser E2E: نتیجه workflowها و اجرای PHP runtime/Playwright هنوز باید بررسی و در صورت failure اصلاح شود.
+- [ ] CI PHP و browser E2E: آخرین PHP run `50641464417` نیز بدون runner/step اجرا نشده است. در محیط ابزار PHP 8.4 موجود است اما PDO SQLite نصب نیست؛ فقط syntax بلوک جدید media-reference guard با `php -l` بررسی شد. اجرای کامل PHP test suite، PHP 8.5 CI و Playwright/XAMPP هنوز لازم است.
 
 ### فهرست ۸۰ مرحله‌ای
 
