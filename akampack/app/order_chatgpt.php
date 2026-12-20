@@ -1202,48 +1202,59 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['ignored'][] = $name;
                         continue;
                     }
-                    $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
-                    clearstatcache(true, $deliveryPath);
-                    $existingDeliveryStat = @lstat($deliveryPath);
-                    if ($existingDeliveryStat !== false) {
-                        if (!is_array($existingDeliveryStat) || (($existingDeliveryStat['mode'] & 0170000) !== 0100000) || is_link($deliveryPath)) {
-                            throw new RuntimeException('فایل تحویل محلی موجود معتبر نیست.');
-                        }
-                        $existingDelivery = cms_order_chatgpt_json_read($deliveryPath);
-                        if ($existingDelivery !== $remote) {
-                            throw new RuntimeException('تحویل محلی قبلی با نسخه جدید GitHub متفاوت است و قابل بازنویسی نیست.');
-                        }
-                    } else {
-                        cms_order_chatgpt_json_write($deliveryPath, $remote);
+                    $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
+                    $syncLock = cms_order_chatgpt_open_submit_lock($syncLockPath);
+                    if (!flock($syncLock, LOCK_EX | LOCK_NB)) {
+                        fclose($syncLock);
+                        throw new RuntimeException('سفارش در فرایند دیگری در حال همگام‌سازی است.');
                     }
                     try {
-                        $artifactMetadata = cms_order_chatgpt_save_artifacts($module, $id, $remote);
-                    } catch (Throwable $artifactError) {
-                        $revisionNote = 'فایل‌های تصویری تحویل معتبر نیستند: ' . substr($artifactError->getMessage(), 0, 1000);
-                        cms_order_chatgpt_update_local_order($module, $id, ['status' => 'needs_revision', 'status_note' => $revisionNote]);
-                        try {
-                            cms_order_chatgpt_github_write(
-                                cms_order_chatgpt_remote_directory($module, 'status') . '/' . $id . '.json',
-                                ['schema_version' => CMS_ORDER_CHATGPT_SCHEMA, 'module' => $module, 'order_id' => $id, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $revisionNote],
-                                'Request valid image artifacts for order ' . $id
-                            );
-                        } catch (Throwable $statusError) {
-                            error_log('ChatGPT artifact revision status could not be published: ' . get_class($statusError));
+                        $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $id);
+                        clearstatcache(true, $deliveryPath);
+                        $existingDeliveryStat = @lstat($deliveryPath);
+                        if ($existingDeliveryStat !== false) {
+                            if (!is_array($existingDeliveryStat) || (($existingDeliveryStat['mode'] & 0170000) !== 0100000) || is_link($deliveryPath)) {
+                                throw new RuntimeException('فایل تحویل محلی موجود معتبر نیست.');
+                            }
+                            $existingDelivery = cms_order_chatgpt_json_read($deliveryPath);
+                            if ($existingDelivery !== $remote) {
+                                throw new RuntimeException('تحویل محلی قبلی با نسخه جدید GitHub متفاوت است و قابل بازنویسی نیست.');
+                            }
+                        } else {
+                            cms_order_chatgpt_json_write($deliveryPath, $remote);
                         }
-                        throw $artifactError;
+                        try {
+                            $artifactMetadata = cms_order_chatgpt_save_artifacts_unlocked($module, $id, $remote);
+                        } catch (Throwable $artifactError) {
+                            $revisionNote = 'فایل‌های تصویری تحویل معتبر نیستند: ' . substr($artifactError->getMessage(), 0, 1000);
+                            cms_order_chatgpt_update_local_order_unlocked($module, $id, ['status' => 'needs_revision', 'status_note' => $revisionNote]);
+                            try {
+                                cms_order_chatgpt_github_write(
+                                    cms_order_chatgpt_remote_directory($module, 'status') . '/' . $id . '.json',
+                                    ['schema_version' => CMS_ORDER_CHATGPT_SCHEMA, 'module' => $module, 'order_id' => $id, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $revisionNote],
+                                    'Request valid image artifacts for order ' . $id
+                                );
+                            } catch (Throwable $statusError) {
+                                error_log('ChatGPT artifact revision status could not be published: ' . get_class($statusError));
+                            }
+                            throw $artifactError;
+                        }
+                        $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                        $remoteCreatedAt = $remote['created_at'] ?? null;
+                        $deliveryCreatedAt = is_string($remoteCreatedAt) && cms_order_chatgpt_timestamp_valid($remoteCreatedAt)
+                            ? $remoteCreatedAt : gmdate(DATE_ATOM);
+                        $deliveryChanges = [
+                            'delivery_received_at' => $deliveryCreatedAt,
+                            'remote_delivery_path' => $directory . '/' . $name,
+                            'artifacts' => $artifactMetadata,
+                        ];
+                        if (($currentOrder['status'] ?? '') !== 'completed') $deliveryChanges['status'] = 'delivery_received';
+                        cms_order_chatgpt_update_local_order_unlocked($module, $id, $deliveryChanges);
+                        $result['deliveries'][] = $id;
+                    } finally {
+                        flock($syncLock, LOCK_UN);
+                        fclose($syncLock);
                     }
-                    $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                    $remoteCreatedAt = $remote['created_at'] ?? null;
-                    $deliveryCreatedAt = is_string($remoteCreatedAt) && cms_order_chatgpt_timestamp_valid($remoteCreatedAt)
-                        ? $remoteCreatedAt : gmdate(DATE_ATOM);
-                    $deliveryChanges = [
-                        'delivery_received_at' => $deliveryCreatedAt,
-                        'remote_delivery_path' => $directory . '/' . $name,
-                        'artifacts' => $artifactMetadata,
-                    ];
-                    if (($currentOrder['status'] ?? '') !== 'completed') $deliveryChanges['status'] = 'delivery_received';
-                    cms_order_chatgpt_update_local_order($module, $id, $deliveryChanges);
-                    $result['deliveries'][] = $id;
                 }
             } catch (Throwable $exception) {
                 $result['ignored'][] = $name;
