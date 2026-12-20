@@ -155,6 +155,7 @@ function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array {
         }
     }
     $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=$items;
+    $index=content_studio_topic_index_validate($index);
     content_studio_json_write(content_studio_topic_index_path(),$index);
     return $index;
 }
