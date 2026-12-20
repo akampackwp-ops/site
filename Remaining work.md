@@ -777,10 +777,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 30. [ ] P1 — HTML خراب: تگ بسته‌نشده، encoding نامعتبر، commentهای شرطی، entity خراب و parser recovery باید پیام خطای قابل فهم و بدون ذخیره نیمه‌کاره داشته باشند.
 
 ### پیش‌نمایش و sandbox
-31. [ ] P0 — جداسازی preview: iframe دارای sandbox=allow-same-origin است؛ دسترسی parent، خواندن DOM و امکان اثرگذاری سند واردشده بر صفحه مدیریت با آزمون امنیتی مستقل بررسی شود.
-32. [ ] P1 — sandbox navigation: لینک‌های target، window.open، download، popup و فرم در preview باید طبق سیاست محدود شوند و از خروج از محیط مدیریت جلوگیری کنند.
-33. [ ] P1 — autoplay و fullscreen: مجوزهای allow و رفتار مرورگر برای ویدئو/صوت باید حداقل‌گرا و متناسب با نیاز preview باشند.
-34. [ ] P1 — منابع خارجی: img، video، font، stylesheet و media در preview و صفحه عمومی باید سیاست CSP یکسان و قابل توضیح داشته باشند.
+31. [x] P0 — جداسازی preview: iframe فقط `allow-same-origin` دارد و `allow-scripts` ندارد؛ CSP با `default-src 'none'` و `script-src 'none'`، و حذف script/event handler در markup، اجرای سند واردشده را مسدود می‌کند. assertionهای ساختاری اضافه شدند؛ آزمون نفوذ مرورگری مستقل همچنان در پذیرش E2E باقی است.
+32. [x] P1 — sandbox navigation: sandbox هیچ مجوز top-navigation، popup یا download نمی‌دهد؛ target/ping و فرم‌ها و ویژگی‌های ارسال فرم از markup حذف می‌شوند و CSP نیز form-action/frame-src را می‌بندد. assertionهای ساختاری اضافه شدند.
+33. [x] P1 — autoplay و fullscreen: iframe فقط مجوزهای موردنیاز `autoplay; fullscreen` را دریافت می‌کند و تست ساختاری این allowlist را کنترل می‌کند؛ رفتار واقعی مرورگر در آزمون E2E باقی است.
+34. [x] P1 — منابع خارجی: CSP پیش‌نمایش با `default-src 'none'`، رسانه/تصویر HTTPS، فونت same-origin/data و stylesheet same-origin محدود شده؛ صفحه عمومی نیز media-src را به self/HTTPS محدود می‌کند. assertionهای CSP افزوده شدند؛ آزمون شبکه مرورگر باقی است.
 35. [ ] P1 — بارگذاری lazy iframe: ارتفاع، رویداد load، ResizeObserver و MutationObserver هنگام حذف/تعویض سکشن باید observer و listener را آزاد کنند.
 36. [ ] P1 — حلقه resize: تغییرات DOM ناشی از resize نباید باعث حلقه بی‌پایان MutationObserver یا پرش ارتفاع iframe شود.
 37. [ ] P1 — شکست preview: خطای HTTP، پاسخ غیر HTML، timeout، قطع شبکه و نشست منقضی باید وضعیت قابل بازیابی و دکمه تلاش مجدد داشته باشند.
