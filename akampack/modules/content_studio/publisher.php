@@ -335,14 +335,16 @@ function content_studio_social_send_platform(string $platform,array $connection,
     if($platform==='rubika'){
         $base='https://botapi.rubika.ir/v3/'.rawurlencode($secret).'/';
         $request=content_studio_social_api_json($base.'requestSendFile',['Accept: application/json'],['type'=>'Image']);
-        $uploadUrl=(string)($request['data']['upload_url']??$request['upload_url']??'');
-        if($uploadUrl==='')throw new RuntimeException('روبیکا نشانی بارگذاری تصویر را برنگرداند.');
+        $uploadUrl=$request['data']['upload_url']??$request['upload_url']??null;
+        if(!is_string($uploadUrl)||trim($uploadUrl)===''||strlen($uploadUrl)>2048)throw new RuntimeException('روبیکا نشانی بارگذاری تصویر معتبر برنگرداند.');
         $upload=content_studio_social_http($uploadUrl,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['file'=>$file]],60);
-        $uploadData=content_studio_social_decode($upload);$fileId=(string)($uploadData['data']['file_id']??$uploadData['file_id']??'');
-        if($fileId==='')throw new RuntimeException('شناسه فایل بارگذاری‌شده در روبیکا دریافت نشد.');
+        $uploadData=content_studio_social_decode($upload);$fileId=$uploadData['data']['file_id']??$uploadData['file_id']??null;
+        if(!is_string($fileId)||trim($fileId)===''||strlen($fileId)>512||preg_match('/[\\x00-\\x20\\x7f]/',$fileId)===1)throw new RuntimeException('شناسه فایل بارگذاری‌شده در روبیکا معتبر نیست.');
         $send=content_studio_social_api_json($base.'sendFile',['Accept: application/json'],['chat_id'=>$target,'file_id'=>$fileId,'text'=>$caption]);
         if(!content_studio_social_api_ok($send,$platform))throw new RuntimeException((string)($send['status_det']??$send['message']??'ارسال روبیکا ناموفق بود.'));
-        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)($send['data']['message_id']??'')];
+        $messageId=$send['data']['message_id']??null;
+        if($messageId!==null&&(!is_string($messageId)&&!is_int($messageId)||trim((string)$messageId)===''||strlen((string)$messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',(string)$messageId)===1))throw new ContentStudioDeliveryUncertainException('شناسه پیام بازگشتی روبیکا معتبر نیست؛ نتیجه ارسال باید بررسی شود.');
+        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>$messageId===null?'':(string)$messageId];
     }
     throw new InvalidArgumentException('شبکه اجتماعی پشتیبانی نمی‌شود.');
     }finally{
