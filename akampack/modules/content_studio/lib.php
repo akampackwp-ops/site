@@ -861,8 +861,8 @@ function content_studio_queue_items():array {
         if(preg_match('/\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3})-(social|website)\.json\z/D',$name,$match)!==1)throw new RuntimeException('نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: '.$name);
         try{
             $item=content_studio_json_read($p);
-            if(!is_array($item)||array_is_list($item)||($item['article_file']??null)!==$match[1].'.json'||($item['queue_type']??null)!==$match[2])throw new RuntimeException('محتوای صف با شناسه فایل و نوع صف مطابقت ندارد: '.$name);
-            if(($item['schedule_policy']??null)!=='daily_content'||!is_string($item['schedule_at']??null))throw new RuntimeException('سیاست یا زمان انتشار صف معتبر نیست: '.$name);
+            if(!is_array($item)||array_is_list($item)||($item['schema_version']??null)!==1||($item['article_file']??null)!==$match[1].'.json'||($item['queue_type']??null)!==$match[2])throw new RuntimeException('نسخه ساختار، شناسه مقاله یا نوع صف معتبر نیست: '.$name);
+            if(($item['schedule_policy']??null)!=='daily_content'||($item['timezone']??null)!=='Asia/Tehran'||!is_string($item['schedule_at']??null))throw new RuntimeException('سیاست، منطقه زمانی یا زمان انتشار صف معتبر نیست: '.$name);
             $retryCount=$item['retry_count']??0;
             if(!is_int($retryCount)||$retryCount<0||$retryCount>3)throw new RuntimeException('شمارنده تلاش مجدد صف معتبر نیست: '.$name);
             if($retryCount===0){
