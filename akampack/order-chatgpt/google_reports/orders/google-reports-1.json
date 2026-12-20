@@ -5177,7 +5177,7 @@
         "no_openai_api": true
     },
     "order_system": "kaveh-order-chatgpt",
-    "order_id": "gr-20261219-160015-91324909",
+    "order_id": "google-reports-1",
     "status": "pending",
     "queue_status": "pending",
     "task": {
@@ -5187,5 +5187,6 @@
     "expected_delivery_path": "akampack/order-chatgpt/google_reports/deliveries/google-reports-1.json",
     "status_path": "akampack/order-chatgpt/google_reports/status/google-reports-1.json",
     "order_path": "akampack/order-chatgpt/google_reports/orders/google-reports-1.json",
-    "remote_order_filename": "google-reports-1.json"
+    "remote_order_filename": "google-reports-1.json",
+    "internal_order_id": "gr-20261219-160015-91324909"
 }
