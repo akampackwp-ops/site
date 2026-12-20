@@ -692,7 +692,7 @@ $hashA=content_studio_article_source_hash($hashArticle);
 $changedHashArticle=$hashArticle;$changedHashArticle['category_ids']=[13];
 $assert($hashA!==content_studio_article_source_hash($changedHashArticle),'article source fingerprint changes when taxonomy metadata changes');
 $draftSource=['content_studio_source'=>['module'=>'content_studio','article_file'=>'test-article.json','order_id'=>'order-test','article_hash'=>$hashA]];
-$hashArticle['order_id']='order-test';
+$hashArticle['order_id']='order-test';$changedHashArticle['order_id']='order-test';
 $assert(content_studio_draft_source_matches($draftSource,$hashArticle,'test-article.json')&&!content_studio_draft_source_matches($draftSource,$changedHashArticle,'test-article.json'),'CMS draft reuse is allowed only while the current article fingerprint still matches');
                                 echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
