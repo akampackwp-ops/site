@@ -592,6 +592,12 @@ try {
     $assert(google_reports_delivery_is_valid($validFractionalDateDelivery,'gr-20261218-121212-abcdef12.json'),'delivery accepts valid leap-day timestamp with fractional seconds');
     $nullCreatedAtDelivery=$delivery;$nullCreatedAtDelivery['created_at']=null;
     $assert(!google_reports_delivery_is_valid($nullCreatedAtDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional date-time field');
+    $listSiteDelivery=$delivery;$listSiteDelivery['site']=['not-an-object'];
+    $assert(!google_reports_delivery_is_valid($listSiteDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped site metadata');
+    $listPeriodDelivery=$delivery;$listPeriodDelivery['period']=['not-an-object'];
+    $assert(!google_reports_delivery_is_valid($listPeriodDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped period metadata');
+    $listEvidenceItemDelivery=$delivery;$listEvidenceItemDelivery['evidence']=[['not-an-object']];
+    $assert(!google_reports_delivery_is_valid($listEvidenceItemDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects list-shaped evidence objects');
     $nullEvidenceDelivery=$delivery;$nullEvidenceDelivery['evidence']=null;
     $assert(!google_reports_delivery_is_valid($nullEvidenceDelivery,'gr-20261218-121212-abcdef12.json'),'delivery rejects null optional evidence array');
     $nullArtifactsDelivery=$delivery;$nullArtifactsDelivery['artifacts']=null;
