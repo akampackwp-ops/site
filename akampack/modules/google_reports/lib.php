@@ -998,37 +998,37 @@ function google_reports_sync_deliveries_unlocked(): array {
             }
             try {
             $local = google_reports_json_read($requestPath);
-            if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
-            if (!empty($local['imported'])) {
-                cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['already_imported' => true]);
-                continue;
-            }
-            $snapshotId = (string) ($local['snapshot_id'] ?? '');
-            if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'نسخه آمار اصلی برای این سفارش پیدا نشد.'); $ignored[] = $name; continue; }
-            $snapshotPath = google_reports_root() . '/snapshots/' . $snapshotId . '.json';
-            if (is_link($snapshotPath) || !is_file($snapshotPath)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'فایل آمار اصلی سفارش در فضای خصوصی پیدا نشد.'); $ignored[] = $name; continue; }
-            $snapshot = google_reports_json_read($snapshotPath);
-            if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'مشخصات سایت یا بازه زمانی تحویل با سفارش اصلی یکسان نیست.'); $ignored[] = $name; continue; }
-            $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', (string) $delivery['request_id']));
-            $history = [
-                'schema_version' => 1,
-                'request_id' => $delivery['request_id'],
-                'created_at' => (string) ($delivery['created_at'] ?? gmdate(DATE_ATOM)),
-                'received_at' => gmdate(DATE_ATOM),
-                'site' => $snapshot['site'],
-                'period' => $snapshot['period'],
-                'analysis' => $delivery['analysis'],
-                'evidence' => is_array($delivery['evidence'] ?? null) ? $delivery['evidence'] : [],
-                'actions' => is_array($delivery['actions'] ?? null) ? $delivery['actions'] : [],
-                'artifacts' => is_array($centralOrder['artifacts'] ?? null) ? $centralOrder['artifacts'] : [],
-                'source_file' => cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name,
-            ];
-            google_reports_json_write(google_reports_root() . '/history/' . $delivery['request_id'] . '.json', $history);
-            $local['imported'] = true;
-            $local['imported_at'] = gmdate(DATE_ATOM);
-            $local['delivery_path'] = $history['source_file'];
-            google_reports_json_write($requestPath, $local);
-            cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['history_file' => $delivery['request_id'] . '.json']);
+                if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
+                if (!empty($local['imported'])) {
+                    cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['already_imported' => true]);
+                    continue;
+                }
+                $snapshotId = (string) ($local['snapshot_id'] ?? '');
+                if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'نسخه آمار اصلی برای این سفارش پیدا نشد.'); $ignored[] = $name; continue; }
+                $snapshotPath = google_reports_root() . '/snapshots/' . $snapshotId . '.json';
+                if (is_link($snapshotPath) || !is_file($snapshotPath)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'فایل آمار اصلی سفارش در فضای خصوصی پیدا نشد.'); $ignored[] = $name; continue; }
+                $snapshot = google_reports_json_read($snapshotPath);
+                if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'مشخصات سایت یا بازه زمانی تحویل با سفارش اصلی یکسان نیست.'); $ignored[] = $name; continue; }
+                $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', (string) $delivery['request_id']));
+                $history = [
+                    'schema_version' => 1,
+                    'request_id' => $delivery['request_id'],
+                    'created_at' => (string) ($delivery['created_at'] ?? gmdate(DATE_ATOM)),
+                    'received_at' => gmdate(DATE_ATOM),
+                    'site' => $snapshot['site'],
+                    'period' => $snapshot['period'],
+                    'analysis' => $delivery['analysis'],
+                    'evidence' => is_array($delivery['evidence'] ?? null) ? $delivery['evidence'] : [],
+                    'actions' => is_array($delivery['actions'] ?? null) ? $delivery['actions'] : [],
+                    'artifacts' => is_array($centralOrder['artifacts'] ?? null) ? $centralOrder['artifacts'] : [],
+                    'source_file' => cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name,
+                ];
+                google_reports_json_write(google_reports_root() . '/history/' . $delivery['request_id'] . '.json', $history);
+                $local['imported'] = true;
+                $local['imported_at'] = gmdate(DATE_ATOM);
+                $local['delivery_path'] = $history['source_file'];
+                google_reports_json_write($requestPath, $local);
+                cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['history_file' => $delivery['request_id'] . '.json']);
             $imported[] = $delivery['request_id'];
             } finally {
                 flock($requestLock, LOCK_UN);
