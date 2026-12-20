@@ -362,6 +362,13 @@ function cms_order_chatgpt_github_read_if_exists(string $path): ?array
     if (!is_string($raw) || strlen($raw) < 2 || strlen($raw) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('محتوای فایل GitHub معتبر نیست.');
     }
+    $computedBlobSha = sha1('blob ' . strlen($raw) . "\0" . $raw);
+    if (!hash_equals(strtolower($responseSha), $computedBlobSha)) {
+        throw new RuntimeException('اثر انگشت محتوای فایل GitHub با SHA اعلام‌شده مطابقت ندارد.');
+    }
+    if ($encoding === 'none' && isset($blob['size']) && $blob['size'] !== strlen($raw)) {
+        throw new RuntimeException('اندازه محتوای blob با اندازه اعلام‌شده GitHub مطابقت ندارد.');
+    }
     $data = json_decode($raw, true, 64);
     if (!is_array($data) || array_is_list($data)) {
         throw new RuntimeException('ساختار فایل GitHub معتبر نیست.');
