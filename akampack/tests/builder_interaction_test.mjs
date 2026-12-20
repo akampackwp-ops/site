@@ -7,6 +7,7 @@ const contentStyles = readFileSync('akampack/admin/assets/content.css', 'utf8');
 const adminSource = readFileSync('akampack/app/content_admin.php', 'utf8');
 const createForm = readFileSync('akampack/admin/content-create.php', 'utf8');
 const editForm = readFileSync('akampack/admin/content-edit.php', 'utf8');
+assert.ok(editForm.includes("$allowedQueryKeys = ['id', 'content_type'];") && !editForm.includes("=== 'POST' ? [] : ['id', 'content_type']"), 'edit form must accept its validated id/content_type query string on POST because the form submits to its current URL');
 const required = [
   "const libraryPicker=(()=>{",
   "template[data-section-template]",
