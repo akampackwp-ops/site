@@ -275,6 +275,10 @@ try {
     $optionalListEnd=is_string($libSource)?strpos($libSource,'function google_reports_github_request',max(0,(int)$optionalListStart)):false;
     $optionalListSource=is_int($optionalListStart)&&is_int($optionalListEnd)?substr($libSource,$optionalListStart,$optionalListEnd-$optionalListStart):'';
     $assert(str_contains($optionalListSource,'catch(CmsGitHubNotFoundException)')&&!str_contains($optionalListSource,'getMessage()')&&!str_contains($optionalListSource,"str_contains("),'optional Google Reports GitHub listings suppress only typed 404 responses, not unrelated errors');
+    $jsonWriteStart=is_string($libSource)?strpos($libSource,'function google_reports_json_write(string $path, array $value): void {'):false;
+    $jsonWriteEnd=is_string($libSource)?strpos($libSource,'function google_reports_open_private_lock',max(0,(int)$jsonWriteStart)):false;
+    $jsonWriteSource=is_int($jsonWriteStart)&&is_int($jsonWriteEnd)?substr($libSource,$jsonWriteStart,$jsonWriteEnd-$jsonWriteStart):'';
+    $assert(str_contains($jsonWriteSource,'$secured=@lstat($path)')&&str_contains($jsonWriteSource,"($secured['dev']??null)!==($tempStat['dev']??null)")&&str_contains($jsonWriteSource,"($secured['ino']??null)!==($tempStat['ino']??null)")&&str_contains($jsonWriteSource,'$permissions=@fileperms($path)')&&str_contains($jsonWriteSource,'(($permissions&0777)!==0600)'),'Google Reports JSON writer verifies final file identity, size and private permissions after chmod');
     $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
     $configSaveStart=is_string($libSource)?strpos($libSource,'function google_reports_config_save(array $input): array {'):false;
     $configSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_jalali_date_from_gregorian',max(0,(int)$configSaveStart)):false;
