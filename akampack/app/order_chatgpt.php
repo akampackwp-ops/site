@@ -1302,7 +1302,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 if (!cms_order_chatgpt_id_valid($id) && $module === 'google_reports') {
                     try {
                         $orderPackage = cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory($module,'orders') . '/' . $name);
-                        $candidateId = $orderPackage['order_id'] ?? null;
+                        $candidateId = $orderPackage['internal_order_id'] ?? $orderPackage['order_id'] ?? null;
                         if (is_string($candidateId) && cms_order_chatgpt_id_valid($candidateId)) $id = $candidateId;
                     } catch (Throwable $lookupError) {
                         error_log('Google Reports readable order mapping deferred for ' . $name . ': ' . get_class($lookupError));
