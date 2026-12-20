@@ -1068,20 +1068,22 @@ function content_studio_queue_cancel(string $queueFile):array {
         if(is_link($articlePath)||(file_exists($articlePath)&&!is_file($articlePath)))throw new RuntimeException('مسیر مقاله مرتبط با صف معتبر نیست.');
         $articleExists=is_file($articlePath);
         $article=null;
-        $previousSchedule=null;
-        $hadPreviousSchedule=false;
         if($articleExists){
             $article=content_studio_json_read($articlePath);
             if(!is_array($article['state']??null))throw new RuntimeException('وضعیت مقاله مرتبط با صف معتبر نیست.');
-            $hadPreviousSchedule=array_key_exists($type.'_schedule_at',$article['state']);
-            $previousSchedule=$article['state'][$type.'_schedule_at']??null;
         }
         $originalItem=$item;
         $originalArticle=$article;
         $item['status']='cancelled';
         $item['cancelled_at']=gmdate(DATE_ATOM);
         $item['updated_at']=$item['cancelled_at'];
-        content_studio_json_write($path,$item);
+        try{
+            content_studio_json_write($path,$item);
+        }catch(Throwable $e){
+            try{content_studio_json_write($path,$originalItem);}
+            catch(Throwable $rollbackError){throw new RuntimeException('ثبت لغو صف ناموفق بود و بازگردانی وضعیت اولیه صف تأیید نشد؛ پردازش این مورد نیازمند بررسی دستی است.',0,$rollbackError);}
+            throw $e;
+        }
         if($articleExists){
             $article['state'][$type.'_schedule_at']='';
             try{
