@@ -474,6 +474,10 @@ try {
     $badStoredSchedule=$legacySchedule;$badStoredSchedule['next_run_at']='2026-02-31T08:00:00+03:30';
     google_reports_json_write(google_reports_schedule_path(),$badStoredSchedule);
     $throws(static fn()=>google_reports_schedule(),'invalid persisted schedule timestamps are rejected before worker execution');
+    $unknownStoredSchedule=$legacySchedule;$unknownStoredSchedule['unrecognized_legacy_flag']=true;
+    google_reports_json_write(google_reports_schedule_path(),$unknownStoredSchedule);
+    $throws(static fn()=>google_reports_schedule(),'unknown persisted schedule fields are rejected on read, not deferred until the next update');
+
     google_reports_json_write(google_reports_schedule_path(),['enabled'=>false,'report_days'=>45]);
     $futureJalali='1406/01/01';
     $schedule=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
