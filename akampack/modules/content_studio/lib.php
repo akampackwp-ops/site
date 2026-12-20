@@ -1014,7 +1014,8 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
         if(!is_int($retryCount)||$retryCount<0)throw new RuntimeException('شمارنده تلاش بازیابی صف وب‌سایت معتبر نیست.');
         if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش بازیابی برای این انتشار انجام شده است.');
         $articleFile=(string)($item['article_file']??'');
-        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله مبدأ معتبر نیست یا حذف شده است.');
+        $expectedArticleFile=substr($queueFile,0,-strlen('-website.json')).'.json';
+        if($articleFile!==$expectedArticleFile||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله مبدأ معتبر نیست یا حذف شده است.');
         $articlePath=content_studio_article_path($articleFile);
         if(is_link($articlePath)||!is_file($articlePath))throw new RuntimeException('فایل مقاله مبدأ پیدا نشد.');
         $article=content_studio_json_read($articlePath);
@@ -1064,6 +1065,8 @@ function content_studio_queue_cancel(string $queueFile):array {
         $suffix=$type==='social'?'-social.json':($type==='website'?'-website.json':'');
         if($suffix===''||!str_ends_with($queueFile,$suffix))throw new InvalidArgumentException('نوع صف با شناسه فایل آن مطابقت ندارد.');
         $articleFile=(string)($item['article_file']??'');
+        $expectedArticleFile=substr($queueFile,0,-strlen($suffix)).'.json';
+        if($articleFile!==$expectedArticleFile)throw new RuntimeException('شناسه مقاله با نام فایل صف مطابقت ندارد؛ لغو متوقف شد.');
         $articlePath=content_studio_article_path($articleFile);
         if(is_link($articlePath)||(file_exists($articlePath)&&!is_file($articlePath)))throw new RuntimeException('مسیر مقاله مرتبط با صف معتبر نیست.');
         $articleExists=is_file($articlePath);
@@ -1109,7 +1112,8 @@ function content_studio_queue_retry(string $queueFile):array {
         $item=content_studio_json_read($path);
         if(($item['queue_type']??'')!=='social'||!in_array(($item['status']??''),['failed','partial_failed'],true))throw new InvalidArgumentException('فقط ارسال اجتماعی ناموفق یا ناقص قابل تلاش مجدد است.');
         $articleFile=$item['article_file']??null;
-        if(!is_string($articleFile)||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله مبدأ صف اجتماعی معتبر نیست یا حذف شده است.');
+        $expectedArticleFile=substr($queueFile,0,-strlen('-social.json')).'.json';
+        if(!is_string($articleFile)||$articleFile!==$expectedArticleFile||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله مبدأ صف اجتماعی معتبر نیست یا حذف شده است.');
         $articlePath=content_studio_article_path($articleFile);
         if(is_link($articlePath)||!is_file($articlePath))throw new RuntimeException('فایل مقاله مبدأ صف اجتماعی پیدا نشد.');
         $article=content_studio_json_read($articlePath);
