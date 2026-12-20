@@ -222,9 +222,9 @@ try {
     $retryStart=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package(string $id):array {'):false;
     $retryEnd=is_string($libSource)?strpos($libSource,'function google_reports_json_files',max(0,(int)$retryStart)):false;
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($libSource,$retryStart,$retryEnd-$retryStart):'';
-    $assert(str_contains($retrySource,"google_reports_open_private_lock($root.'/request-'")&&str_contains($retrySource,'LOCK_EX|LOCK_NB'),'Google Reports retry is protected by a per-request exclusive lock');
-    $assert(str_contains($retrySource,"$request['status']='sending'")&&str_contains($retrySource,"$request['retry_started_at']")&&str_contains($retrySource,'$retryCount>=3'),'retry claim is persisted before remote submission and enforces a three-attempt cap');
-    $assert(str_contains($retrySource,"$request['status']='send_failed'")&&str_contains($retrySource,"$request['status']='sent'"),'retry success and failure states are durably recorded');
+    $assert(str_contains($retrySource,"google_reports_open_private_lock(\\$root.'/request-'")&&str_contains($retrySource,'LOCK_EX|LOCK_NB'),'Google Reports retry is protected by a per-request exclusive lock');
+    $assert(str_contains($retrySource,"\\$request['status']='sending'")&&str_contains($retrySource,"\\$request['retry_started_at']")&&str_contains($retrySource,'$retryCount>=3'),'retry claim is persisted before remote submission and enforces a three-attempt cap');
+    $assert(str_contains($retrySource,"\\$request['status']='send_failed'")&&str_contains($retrySource,"\\$request['status']='sent'"),'retry success and failure states are durably recorded');
 
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
     google_reports_config_save(['oauth_client_id'=>'123456789-oldclient.apps.googleusercontent.com']);
