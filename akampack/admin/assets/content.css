@@ -753,3 +753,39 @@ body.page-editor .featured-image-remove{
 }
 body.page-editor .featured-image-remove:hover{background:#fff0f0;border-color:#e7c2c2}
 body.page-editor .featured-image-remove[hidden]{display:none!important}
+
+
+/* Refined SEO tool and professional live SEO panel. */
+body.page-editor .page-workbar-main>.page-tool>.page-seo-trigger{
+  display:inline-grid!important;
+  width:38px!important;height:38px!important;
+  padding:0!important;
+  place-items:center!important;
+  line-height:1!important;
+  vertical-align:middle;
+  transform:translateY(0)!important;
+}
+body.page-editor .page-workbar-main>.page-tool>.page-seo-trigger svg{
+  display:block;width:20px;height:20px;flex:none;
+}
+body.page-editor .page-seo-popover{width:min(390px,calc(100vw - 28px));padding:18px!important;border-color:#dce7e9!important;border-radius:15px!important;box-shadow:0 18px 48px rgba(20,48,60,.18)!important}
+body.page-editor .seo-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+body.page-editor .seo-panel-heading strong{margin:0!important;font-size:14px!important;color:#203f4b!important}
+body.page-editor .seo-status{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+body.page-editor .seo-status.is-none{background:#f0f2f3;color:#74818a}
+body.page-editor .seo-status.is-weak{background:#fff0e7;color:#b65d2d}
+body.page-editor .seo-status.is-bad{background:#fdebed;color:#b33d4b}
+body.page-editor .seo-status.is-medium{background:#fff6df;color:#9b741d}
+body.page-editor .seo-status.is-good{background:#e8f4ee;color:#287a55}
+body.page-editor .seo-status.is-excellent{background:#dff3ee;color:#176b60}
+body.page-editor .seo-score-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+body.page-editor .seo-score-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding:12px;border:1px solid #e5ecee;border-radius:11px;background:linear-gradient(145deg,#fbfdfd,#f4f8f8)}
+body.page-editor .seo-score-card span{color:#607780;font-size:10px}
+body.page-editor .seo-score-card strong{grid-row:span 2;color:#234b56;font-size:25px;line-height:1;font-weight:800}
+body.page-editor .seo-score-card small{color:#9aa8ad;font-size:9px}
+body.page-editor .seo-progress{height:6px;overflow:hidden;border-radius:9px;background:#edf1f2}
+body.page-editor .seo-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d59a4c,#3a9a7c);transition:width .2s ease}
+body.page-editor .seo-hint{margin:10px 0 16px;color:#71838a;font-size:10px;line-height:1.9}
+body.page-editor .page-seo-popover .field{margin-bottom:11px!important}
+body.page-editor .page-seo-popover input,
+body.page-editor .page-seo-popover textarea{border:1px solid #dfe8ea;border-radius:8px;background:#fbfcfc}
