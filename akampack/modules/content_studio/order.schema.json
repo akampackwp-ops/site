@@ -110,7 +110,7 @@
     },
     "delivery_file": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "contract": {
       "const": "content-studio-delivery-v1"
@@ -220,15 +220,15 @@
     },
     "order_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/orders/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+      "pattern": "^akampack/order-chatgpt/content_studio/orders/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "status_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/status/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+      "pattern": "^akampack/order-chatgpt/content_studio/status/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "expected_delivery_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
+      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "brand_reference": {
       "type": "object",
@@ -260,6 +260,22 @@
         }
       },
       "additionalProperties": false
+    },
+    "display_id": {
+      "type": "string",
+      "pattern": "^content-studio-[1-5]$"
+    },
+    "remote_order_filename": {
+      "type": "string",
+      "pattern": "^content-studio-[1-5]\\.json$"
+    },
+    "legacy_order_id": {
+      "type": "string",
+      "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "legacy_order_path": {
+      "type": "string",
+      "pattern": "^akampack/order-chatgpt/content_studio/orders/[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json$"
     }
   },
   "additionalProperties": false
