@@ -150,18 +150,18 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
         } elseif (preg_match('/<(?:a|img|h[1-6]|p)\\b/i', $raw)) {
-            if (preg_match_all('/<a\\b[^>]*href=["\\']([^"\\']+)["\\'][^>]*>(.*?)<\\/a>/is', $raw, $anchors, PREG_SET_ORDER)) {
+            if (preg_match_all('/<a\\b[^>]*href=(["\\x27])([^"\\x27]+)["\\x27][^>]*>(.*?)<\\/a>/is', $raw, $anchors, PREG_SET_ORDER)) {
                 foreach ($anchors as $anchor) {
-                    $url = cms_seo_audit_url((string)$anchor[1], $siteUrl);
-                    if ($url !== null) $result['links'][] = $url + ['anchor' => trim(strip_tags((string)$anchor[2]))];
+                    $url = cms_seo_audit_url((string)$anchor[2], $siteUrl);
+                    if ($url !== null) $result['links'][] = $url + ['anchor' => trim(strip_tags((string)$anchor[3]))];
                 }
             }
             if (preg_match_all('/<img\\b([^>]*)>/is', $raw, $images, PREG_SET_ORDER)) {
                 foreach ($images as $image) {
-                    preg_match('/\\bsrc=["\\']([^"\\']+)["\\']/i', $image[1], $src);
-                    preg_match('/\\balt=["\\']([^"\\']*)["\\']/i', $image[1], $alt);
-                    $url = isset($src[1]) ? cms_seo_audit_url((string)$src[1], $siteUrl) : null;
-                    if ($url !== null) $result['images'][] = ['url' => $url['url'], 'alt' => trim((string)($alt[1] ?? ''))];
+                    preg_match('/\\bsrc=(["\\x27])([^"\\x27]+)["\\x27]/i', $image[1], $src);
+                    preg_match('/\\balt=(["\\x27])([^"\\x27]*)["\\x27]/i', $image[1], $alt);
+                    $url = isset($src[1]) ? cms_seo_audit_url((string)$src[2], $siteUrl) : null;
+                    if ($url !== null) $result['images'][] = ['url' => $url['url'], 'alt' => trim((string)($alt[2] ?? ''))];
                 }
             }
             preg_match_all('/<h([1-6])\\b[^>]*>(.*?)<\\/h\\1>/is', $raw, $headings, PREG_SET_ORDER);
