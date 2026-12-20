@@ -26,6 +26,9 @@ try {
     $sourceStart=is_string($googleSource)?strpos($googleSource,'function google_reports_configure_sources(): void {'):false;
     $sourceEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_run_ga4',max(0,(int)$sourceStart)):false;
     $assert(is_int($sourceStart)&&is_int($sourceEnd)&&str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_config_update(')&&!str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_json_write('),'Google source discovery merges its state under the shared config lock');
+    $sourceDiscovery=is_int($sourceStart)&&is_int($sourceEnd)?substr($googleSource,$sourceStart,$sourceEnd-$sourceStart):'';
+    $assert(str_contains($sourceDiscovery,'$latest[\'selected_ga4_property\']')&&str_contains($sourceDiscovery,'$selectionStillValid')&&str_contains($sourceDiscovery,'count($ga4Properties)===1'),'GA4 discovery reconciles the latest selected property instead of a stale snapshot');
+    $assert(str_contains($sourceDiscovery,'$sameGscConfiguration')&&str_contains($sourceDiscovery,'$lookupSiteUrl')&&str_contains($sourceDiscovery,'$lookupPropertyType'),'Search Console discovery ignores results when site settings changed during the request');
     $migrationStart=is_string($libSource)?strpos($libSource,'function google_reports_config(): array {'):false;
     $migrationEnd=is_string($libSource)?strpos($libSource,'function google_reports_config_update',max(0,(int)$migrationStart)):false;
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
