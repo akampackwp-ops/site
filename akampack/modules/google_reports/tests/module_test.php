@@ -85,6 +85,10 @@ try {
     $artifactUnlockedEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactUnlockedStart));
     $artifactUnlocked=is_int($artifactUnlockedStart)&&is_int($artifactUnlockedEnd)?substr($orderSource,$artifactUnlockedStart,$artifactUnlockedEnd-$artifactUnlockedStart):'';
     $assert(str_contains($artifactUnlocked,'$seenNames = []')&&str_contains($artifactUnlocked,'$normalizedName = strtolower($name)')&&str_contains($artifactUnlocked,'isset($seenNames[$normalizedName])'),'central order artifact delivery rejects duplicate filenames case-insensitively for cross-platform filesystem safety');
+    $updateUnlockedStart=strpos($orderSource,'function cms_order_chatgpt_update_local_order_unlocked(');
+    $updateUnlockedEnd=strpos($orderSource,'function cms_order_chatgpt_local_delivery(',max(0,(int)$updateUnlockedStart));
+    $updateUnlocked=is_int($updateUnlockedStart)&&is_int($updateUnlockedEnd)?substr($orderSource,$updateUnlockedStart,$updateUnlockedEnd-$updateUnlockedStart):'';
+    $assert(str_contains($updateUnlocked,"$"."currentStatus === 'superseded'")&&str_contains($updateUnlocked,"$"."currentStatus === 'completed'")&&str_contains($updateUnlocked,'سفارش جایگزین‌شده قابل احیا')&&str_contains($updateUnlocked,'سفارش تکمیل‌شده قابل بازگشت'),'central order updates enforce terminal completed and superseded states under the per-order lock');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
