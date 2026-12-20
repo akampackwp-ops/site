@@ -282,7 +282,16 @@ function content_studio_worker_process(int $limit=10):array {
             content_studio_json_write($queuePath,$item);
             $items[]=['file'=>$queueFile,'queue_type'=>$type,'status'=>$item['status'],'results'=>$result['channels']??$result,'error'=>$result['error']??$item['last_error']??''];
         }
-        return['status'=>'ok','processed'=>$processed,'items'=>$items,'checked_at'=>gmdate(DATE_ATOM)];
+        $registrySync=['status'=>'not_needed'];
+        if($processed>0){
+            try{
+                $registrySync=['status'=>'updated']+content_studio_publish_shared_indexes($GLOBALS['pdo']??null);
+            }catch(Throwable $registryError){
+                error_log('[Content Studio worker] Shared content registry refresh failed: '.get_class($registryError));
+                $registrySync=['status'=>'needs_sync','message'=>'وضعیت انتشار ثبت شد، اما همگام‌سازی فهرست مشترک محتوا نیازمند تلاش مجدد است.'];
+            }
+        }
+        return['status'=>'ok','processed'=>$processed,'items'=>$items,'registry_sync'=>$registrySync,'checked_at'=>gmdate(DATE_ATOM)];
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 try{
