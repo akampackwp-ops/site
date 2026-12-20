@@ -884,6 +884,8 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     if (strlen($token) < 20 || strlen($token) > 4096
         || preg_match('/[\\x00-\\x20\\x7f]/', $token) === 1
         || !in_array($method, ['GET', 'PUT'], true)
+        || ($method === 'GET' && $payload !== [])
+        || ($method === 'PUT' && ($payload === [] || array_is_list($payload)))
         || $maxBytes < 1 || $maxBytes > 20971520) {
         throw new InvalidArgumentException('درخواست GitHub معتبر نیست.');
     }
