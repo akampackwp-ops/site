@@ -431,9 +431,14 @@ function content_studio_batch_publish_orders(array $state):array {
     }
     $result=cms_order_chatgpt_publish_queued(5,$keys);
     $pending=[];
+    $freshById=[];
     foreach(cms_order_chatgpt_local_orders('content_studio') as $local){
         $id=$local['order_id']??null;
-        if(is_string($id)&&in_array($id,$state['order_ids'],true)&&($local['status']??'')==='queued'&&!empty($local['local_outbox']))$pending[]=$id;
+        if(is_string($id))$freshById[$id]=$local;
+    }
+    foreach($state['order_ids'] as $id){
+        $local=$freshById[$id]??null;
+        if(!is_array($local)||(!empty($local['local_outbox'])&&in_array(($local['status']??''),['queued','send_failed'],true)))$pending[]=$id;
     }
     $state['github_published']=array_values(array_unique(array_merge(is_array($state['github_published']??null)?$state['github_published']:[],is_array($result['published']??null)?$result['published']:[])));
     $state['github_failed']=array_values(array_unique(array_merge(is_array($result['failed']??null)?$result['failed']:[],$pending)));
