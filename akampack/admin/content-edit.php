@@ -167,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             error_log('CMS content validation rejected update: ' . get_class($exception) . ': ' . $exception->getMessage());
             $error = 'اطلاعات محتوا معتبر نیست؛ جزئیات خطا در گزارش PHP ثبت شد. گزارش خطا را برای بررسی ارسال کنید.';
         } catch (Throwable $exception) {
-            error_log('CMS content update failed: ' . $exception->getCode());
+            error_log('CMS content update failed: ' . get_class($exception) . ': ' . $exception->getMessage());
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
         }
     }
