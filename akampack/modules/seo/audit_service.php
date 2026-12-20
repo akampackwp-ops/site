@@ -322,16 +322,33 @@ function cms_seo_audit_inventory(PDO $pdo): array
     }
     unset($item);
     $linkOpportunities = [];
+    $tokenOwners = [];
+    $tokenCounts = [];
+    foreach ($topicTokens as $contentId => $tokens) {
+        $tokenCounts[$contentId] = count($tokens);
+        foreach ($tokens as $token) $tokenOwners[$token][] = $contentId;
+    }
     foreach ($items as $sourceId => $sourceItem) {
+        $sharedCounts = [];
+        foreach ($topicTokens[$sourceId] ?? [] as $token) {
+            foreach ($tokenOwners[$token] ?? [] as $targetId) {
+                if ($targetId !== $sourceId) $sharedCounts[$targetId] = ($sharedCounts[$targetId] ?? 0) + 1;
+            }
+        }
         $candidates = [];
-        foreach ($items as $targetId => $targetItem) {
-            if ($sourceId === $targetId) continue;
-            $shared = array_values(array_intersect($topicTokens[$sourceId] ?? [], $topicTokens[$targetId] ?? []));
-            if (count($shared) < 2) continue;
-            $union = array_unique(array_merge($topicTokens[$sourceId] ?? [], $topicTokens[$targetId] ?? []));
-            $score = count($union) > 0 ? round(count($shared) / count($union), 3) : 0;
+        foreach ($sharedCounts as $targetId => $sharedCount) {
+            if ($sharedCount < 2 || !isset($items[$targetId])) continue;
+            $unionCount = ($tokenCounts[$sourceId] ?? 0) + ($tokenCounts[$targetId] ?? 0) - $sharedCount;
+            $score = $unionCount > 0 ? round($sharedCount / $unionCount, 3) : 0;
             if ($score < 0.08) continue;
-            $candidates[] = ['target_id' => $targetId, 'target_title' => $targetItem['title'], 'target_url' => $targetItem['url'], 'shared_terms' => array_slice($shared, 0, 5), 'relevance' => $score];
+            $sharedTerms = array_values(array_intersect($topicTokens[$sourceId] ?? [], $topicTokens[$targetId] ?? []));
+            $candidates[] = [
+                'target_id' => $targetId,
+                'target_title' => $items[$targetId]['title'],
+                'target_url' => $items[$targetId]['url'],
+                'shared_terms' => array_slice($sharedTerms, 0, 5),
+                'relevance' => $score,
+            ];
         }
         usort($candidates, static fn(array $a, array $b): int => $b['relevance'] <=> $a['relevance']);
         foreach (array_slice($candidates, 0, 3) as $candidate) {
