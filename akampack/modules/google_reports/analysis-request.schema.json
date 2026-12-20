@@ -33,7 +33,7 @@
     "package_type": {
       "const": "analysis_request"
     },
-    "request_id": { "type": "string", "pattern": "^google-reports-[1-5]$" },
+    "request_id": { "type": "string", "pattern": "^(google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$" },
     "created_at": {
       "type": "string",
       "format": "date-time"
