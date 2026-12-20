@@ -34,7 +34,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             exit('دسترسی مجاز نیست.');
         }
         $pdo->commit();
-        $reports = cms_seo_review_recent_reports(100);
+        $reports = cms_seo_review_recent_reports(1000);
         cms_security_audit_log('seo_reports_exported', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         header('Content-Type: application/json; charset=utf-8');
         header('Content-Disposition: attachment; filename="seo-reports-' . gmdate('Ymd-His') . '.json"');
