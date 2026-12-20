@@ -43,7 +43,7 @@ try {
 
     google_reports_json_write($path,['schema'=>1,'value'=>'نسخه جایگزین']);
     $assert(google_reports_json_read($path)===['schema'=>1,'value'=>'نسخه جایگزین'],'atomic JSON replacement preserves the complete new document');
-    $assert((glob($path.'.tmp.*')?:[])===[],'atomic JSON replacement leaves no temporary files behind');
+    $assert((glob($firstRoot.'/snapshots/.test.json.tmp.*')?:[])===[],'atomic JSON replacement leaves no temporary files behind');
     $invalidTarget=$firstRoot.'/snapshots/invalid-target.json';
     if(function_exists('symlink')&&@symlink($path,$invalidTarget)){
         $throws(static fn()=>google_reports_json_write($invalidTarget,['blocked'=>true]),'atomic JSON writer refuses a symbolic-link destination');
