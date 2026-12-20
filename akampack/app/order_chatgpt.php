@@ -32,14 +32,34 @@ function cms_order_chatgpt_storage_bootstrap(): void
     }
     $root = cms_order_chatgpt_private_root();
     foreach ([$root, $root . '/orders', $root . '/deliveries', $root . '/artifacts', $root . '/logs', $root . '/outbox', $root . '/events', $root . '/events/content', $root . '/locks'] as $directory) {
-        if (is_link($directory)) {
-            throw new RuntimeException('مسیر ذخیره سفارش‌ها امن نیست.');
+        clearstatcache(true, $directory);
+        $before = @lstat($directory);
+        if ($before !== false && (!is_array($before) || (($before['mode'] & 0170000) !== 0040000) || is_link($directory))) {
+            throw new RuntimeException('مسیر ذخیره سفارش‌ها باید پوشه عادی و بدون پیوند نمادین باشد.');
         }
-        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
-            throw new RuntimeException('ساخت فضای خصوصی سفارش‌ها ممکن نشد.');
+        if ($before === false && !@mkdir($directory, 0700, true)) {
+            clearstatcache(true, $directory);
+            $created = @lstat($directory);
+            if (!is_array($created) || (($created['mode'] & 0170000) !== 0040000) || is_link($directory)) {
+                throw new RuntimeException('ساخت فضای خصوصی سفارش‌ها ممکن نشد.');
+            }
         }
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($directory, 0700)) {
-            throw new RuntimeException('محدودکردن دسترسی فضای سفارش‌ها ممکن نشد.');
+        clearstatcache(true, $directory);
+        $after = @lstat($directory);
+        if (!is_array($after) || (($after['mode'] & 0170000) !== 0040000) || is_link($directory)) {
+            throw new RuntimeException('هویت پوشه فضای سفارش‌ها قابل تأیید نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') {
+            if (!@chmod($directory, 0700)) {
+                throw new RuntimeException('محدودکردن دسترسی فضای سفارش‌ها ممکن نشد.');
+            }
+            clearstatcache(true, $directory);
+            $verified = @lstat($directory);
+            if (!is_array($verified) || (($verified['mode'] & 0170000) !== 0040000)
+                || (($verified['mode'] & 0777) !== 0700) || is_link($directory)
+                || (int) $verified['dev'] !== (int) $after['dev'] || (int) $verified['ino'] !== (int) $after['ino']) {
+                throw new RuntimeException('مجوز یا هویت پوشه فضای سفارش‌ها تأیید نشد.');
+            }
         }
     }
     $rootReal = realpath($root);
