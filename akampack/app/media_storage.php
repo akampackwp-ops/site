@@ -225,6 +225,7 @@ function cms_media_store_upload(array $upload): array
         throw new RuntimeException('قفل نام‌گذاری رسانه در دسترس نیست.');
     }
     $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . bin2hex(random_bytes(24)) . '.upload';
+    $publicStaging = '';
     $destination = '';
     try {
         $candidate = $base . '.' . $extension;
@@ -251,9 +252,19 @@ function cms_media_store_upload(array $upload): array
             || (new finfo(FILEINFO_MIME_TYPE))->file($staging) !== $validated['mime_type']) {
             throw new RuntimeException('بررسی فایل بارگذاری‌شده ناموفق بود.');
         }
-        if (file_exists($destination) || is_link($destination) || !@rename($staging, $destination)) {
+        $publicStaging = $directories['public_files'] . DIRECTORY_SEPARATOR . '.' . bin2hex(random_bytes(24)) . '.upload';
+        if (file_exists($publicStaging) || is_link($publicStaging) || !@copy($staging, $publicStaging)) {
+            throw new RuntimeException('کپی امن فایل به پوشه عمومی رسانه ناموفق بود.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($publicStaging, 0644)) {
+            throw new RuntimeException('تنظیم مجوز فایل عمومی رسانه ناموفق بود.');
+        }
+        if ((int) filesize($publicStaging) !== (int) $validated['file_size']
+            || (new finfo(FILEINFO_MIME_TYPE))->file($publicStaging) !== $validated['mime_type']
+            || file_exists($destination) || is_link($destination) || !@rename($publicStaging, $destination)) {
             throw new RuntimeException('ثبت امن فایل در پوشه عمومی رسانه ناموفق بود.');
         }
+        $publicStaging = '';
         clearstatcache(true, $destination);
         $final = @lstat($destination);
         if (!is_array($final) || (($final['mode'] & 0170000) !== 0100000)
@@ -264,6 +275,7 @@ function cms_media_store_upload(array $upload): array
         }
     } catch (Throwable $exception) {
         if (is_file($staging) && !is_link($staging)) @unlink($staging);
+        if ($publicStaging !== '' && is_file($publicStaging) && !is_link($publicStaging)) @unlink($publicStaging);
         if ($destination !== '' && is_file($destination) && !is_link($destination)) @unlink($destination);
         throw $exception;
     } finally {
