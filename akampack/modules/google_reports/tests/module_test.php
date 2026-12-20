@@ -154,6 +154,14 @@ try {
     $githubConfig=cms_github_config_read();$githubConfig['repository']='owner/repository';$githubConfig['branch']='main';cms_github_config_write($githubConfig);
     $assert((cms_github_repository_settings()['repository']??'')==='owner/repository','central repository setting is shared by modules');
     $assert(!array_key_exists('repository',google_reports_config())&&!array_key_exists('branch',google_reports_config()),'Google Reports does not retain module-specific GitHub destination settings');
+    clearstatcache(true,google_reports_config_path());
+    $configStatBefore=@lstat(google_reports_config_path());
+    google_reports_config();
+    clearstatcache(true,google_reports_config_path());
+    $configStatAfter=@lstat(google_reports_config_path());
+    if(is_array($configStatBefore)&&is_array($configStatAfter)&&PHP_OS_FAMILY!=='Windows'){
+        $assert(($configStatBefore['dev']??null)===($configStatAfter['dev']??null)&&($configStatBefore['ino']??null)===($configStatAfter['ino']??null),'reading a current Google Reports config does not atomically rewrite the file');
+    }
     $storedConfig=google_reports_json_read(google_reports_config_path());
     $assert(!isset($storedConfig['github_token'])&&!isset($storedConfig['repository'])&&!isset($storedConfig['branch']),'module does not store GitHub credentials or destination settings');
     $storedConfig['ga4_properties']=[['id'=>'123456789','display_name'=>'Test property']];
