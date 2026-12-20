@@ -84,3 +84,4 @@
 .media-filters button{min-height:40px}
 .media-filters a{padding:10px;color:#31566a;font-size:12px;text-decoration:underline}
 @media(max-width:520px){.media-filters{align-items:stretch}.media-filters label{width:100%;min-width:0}.media-filters button{width:100%}}
+.media-total-count{color:#607987;font-size:12px;font-weight:600}
