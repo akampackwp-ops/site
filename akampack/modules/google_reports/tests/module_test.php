@@ -12,6 +12,10 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {
+    $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
+    $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
+    $assert(is_string($libSource)&&preg_match('/function google_reports_config_save\(array \\$input\\): array \\{[\\s\\S]*?google_reports_open_private_lock\\(google_reports_root\\(\\)\\.\\x27\\/config\\.lock\\x27\\)/',$libSource)===1,'Google Reports settings saves use the shared private config lock');
+    $assert(is_string($googleSource)&&preg_match('/function google_reports_store_tokens\\(array \\$tokens\\): void \\{[\\s\\S]*?google_reports_open_private_lock\\(google_reports_root\\(\\)\\.\\x27\\/config\\.lock\\x27\\)/',$googleSource)===1,'OAuth token writes use the same private config lock as settings saves');
     $_SESSION=[];
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
