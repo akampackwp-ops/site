@@ -684,6 +684,92 @@ function cms_media_repository_update_alt(PDO $pdo, string $publicId, string $alt
 }
 
 /**
+ * Lock one media row for the duration of a content write or media deletion.
+ * MySQL uses row-level FOR UPDATE; SQLite takes its write lock with a no-op update.
+ */
+function cms_media_repository_lock_item(PDO $pdo, string $publicId): ?array
+{
+    if (!$pdo->inTransaction() || !cms_media_public_id_is_valid($publicId)) {
+        throw new InvalidArgumentException('A media row lock requires an active transaction and valid identifier.');
+    }
+    $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'mysql') {
+        $statement = $pdo->prepare(
+            'SELECT id, public_id, stored_name, mime_type FROM media_items WHERE public_id = :public_id LIMIT 1 FOR UPDATE'
+        );
+    } elseif ($driver === 'sqlite') {
+        $writeLock = $pdo->prepare('UPDATE media_items SET alt_text = alt_text WHERE public_id = :public_id');
+        $writeLock->execute(['public_id' => $publicId]);
+        $statement = $pdo->prepare(
+            'SELECT id, public_id, stored_name, mime_type FROM media_items WHERE public_id = :public_id LIMIT 1'
+        );
+    } else {
+        throw new RuntimeException('The active database driver cannot guarantee media row locking.');
+    }
+    if ($driver === 'mysql') $statement->execute(['public_id' => $publicId]);
+    else $statement->execute(['public_id' => $publicId]);
+    $item = $statement->fetch(PDO::FETCH_ASSOC);
+    return is_array($item) ? $item : null;
+}
+
+/**
+ * Lock every registered media row referenced by a new/current source before
+ * writing its JSON. This shares the same media-row lock order as deletion.
+ */
+function cms_media_repository_lock_content_references(PDO $pdo, array $content): void
+{
+    if (!$pdo->inTransaction()) {
+        throw new InvalidArgumentException('Content media references must be locked inside the content transaction.');
+    }
+    $requiredIds = [];
+    $fileNames = [];
+    $walk = static function (mixed $value, string $key = '') use (&$walk, &$requiredIds, &$fileNames): void {
+        if (is_array($value)) {
+            if ($key === 'featured_image' && is_array($value) && is_string($value['id'] ?? null)) {
+                $requiredIds[] = $value['id'];
+            }
+            foreach ($value as $childKey => $child) {
+                $walk($child, is_string($childKey) ? $childKey : '');
+            }
+            return;
+        }
+        if (!is_string($value)) return;
+        if (str_contains($value, 'media.php')) {
+            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#"\\'\\s<>]|$)~', $value, $matches);
+            foreach ($matches[1] ?? [] as $id) $requiredIds[] = $id;
+        }
+        if (str_contains($value, '/media/')) {
+            preg_match_all('~/(?:[^/?#"\\'\\s<>]+/)*media/([^/?#"\\'\\s<>]+)~u', $value, $matches);
+            foreach ($matches[1] ?? [] as $encodedName) {
+                $name = rawurldecode($encodedName);
+                if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\\\')) {
+                    $fileNames[] = $name;
+                }
+            }
+        }
+    };
+    $walk($content);
+
+    foreach (array_unique($fileNames) as $fileName) {
+        $lookup = $pdo->prepare('SELECT public_id FROM media_items WHERE stored_name = :stored_name ORDER BY id ASC LIMIT 2');
+        $lookup->execute(['stored_name' => $fileName]);
+        $matches = $lookup->fetchAll(PDO::FETCH_COLUMN);
+        if (count($matches) > 1) {
+            throw new RuntimeException('A public media filename maps to multiple media records.');
+        }
+        if (count($matches) === 1) $requiredIds[] = (string) $matches[0];
+    }
+
+    $requiredIds = array_values(array_unique($requiredIds));
+    sort($requiredIds, SORT_STRING);
+    foreach ($requiredIds as $publicId) {
+        if (!cms_media_public_id_is_valid($publicId) || cms_media_repository_lock_item($pdo, $publicId) === null) {
+            throw new InvalidArgumentException('محتوا به رسانه‌ای ارجاع می‌دهد که دیگر در کتابخانه موجود نیست؛ رسانه را جایگزین کنید.');
+        }
+    }
+}
+
+/**
  * Hold shared locks on all current content sources while checking current JSON
  * and retained revisions. Callers must release the returned handles only after
  * the media row and physical file have been removed or the operation aborted.
@@ -830,6 +916,12 @@ function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId): 
                 || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
                 throw new RuntimeException('Media-management permission was revoked.');
             }
+            $lockedItem = cms_media_repository_lock_item($pdo, $publicId);
+            if ($lockedItem === null) {
+                $pdo->rollBack();
+                return false;
+            }
+            $item = $lockedItem;
             $referenceCheck = cms_media_repository_lock_references($pdo, $item);
             $contentLocks = $referenceCheck['locks'];
             if ($referenceCheck['referenced']) {
