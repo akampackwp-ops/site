@@ -93,7 +93,7 @@ try {
     $syncStart=strpos($orderSource,'function cms_order_chatgpt_sync_module(');
     $syncEnd=strpos($orderSource,'function cms_order_chatgpt_mark_completed(',max(0,(int)$syncStart));
     $syncSource=is_int($syncStart)&&is_int($syncEnd)?substr($orderSource,$syncStart,$syncEnd-$syncStart):'';
-    $assert(str_contains($syncSource,"!is_string($"."entry['name'] ?? null)")&&str_contains($syncSource,"!is_string($"."entry['path'] ?? null)")&&str_contains($syncSource,"!is_string($"."remoteModule)")&&str_contains($syncSource,"!is_string($"."remoteId)")&&str_contains($syncSource,"!is_string($"."status)")&&str_contains($syncSource,'strtotime($remoteCreatedAt) !== false'),'central order sync strictly validates remote identity, status and delivery timestamp types');
+    $assert(str_contains($syncSource,'!is_string($name)')&&str_contains($syncSource,"!is_string($"."entry['path'] ?? null)")&&str_contains($syncSource,"!is_string($"."remoteModule)")&&str_contains($syncSource,"!is_string($"."remoteId)")&&str_contains($syncSource,"!is_string($"."status)")&&str_contains($syncSource,'strtotime($remoteCreatedAt) !== false'),'central order sync strictly validates remote identity, status and delivery timestamp types');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
