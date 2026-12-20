@@ -13,6 +13,12 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
 
 try {
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
+    $orderSource=file_get_contents(dirname(__DIR__,3).'/app/order_chatgpt.php');
+    $submitStart=is_string($orderSource)?strpos($orderSource,'function cms_order_chatgpt_submit('):false;
+    $submitEnd=is_string($orderSource)?strpos($orderSource,'function cms_order_chatgpt_queue_local',max(0,(int)$submitStart)):false;
+    $submitSource=is_int($submitStart)&&is_int($submitEnd)?substr($orderSource,$submitStart,$submitEnd-$submitStart):'';
+    $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSource,"!in_array($existingStatus, ['sending', 'send_failed'], true)")&&str_contains($submitSource,'return $existingLocal;'),'central submit does not reset an already accepted local order to pending');
+    $assert(str_contains($submitSource,'cms_order_chatgpt_github_read($remotePath)')&&str_contains($submitSource,"($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'")&&str_contains($submitSource,'preserve its remote queue state'),'central submit recognizes an already accepted remote order and preserves it on retry');
     $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
     $configSaveStart=is_string($libSource)?strpos($libSource,'function google_reports_config_save(array $input): array {'):false;
     $configSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_jalali_date_from_gregorian',max(0,(int)$configSaveStart)):false;
