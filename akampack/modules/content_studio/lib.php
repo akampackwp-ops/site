@@ -378,7 +378,7 @@ function content_studio_deleted_at_is_valid(mixed $value):bool {
     if(!is_string($value)||strlen($value)!==25)return false;
     $date=DateTimeImmutable::createFromFormat('!'.DATE_ATOM,$value);
     $errors=DateTimeImmutable::getLastErrors();
-    return $date instanceof DateTimeImmutable&&($errors===false||(($errors['warning_count']??1)===0&&($errors['error_count']??1)===0))&&$date->format(DATE_ATOM)===$value&&$date->format('P')==='+03:30';
+    return $date instanceof DateTimeImmutable&&($errors===false||(($errors['warning_count']??1)===0&&($errors['error_count']??1)===0))&&$date->format(DATE_ATOM)===$value;
 }
 function content_studio_deleted_article_records():array {
     $records=[];$paths=glob(content_studio_storage_root().'/deleted-articles/*.json');
@@ -754,7 +754,7 @@ function content_studio_article_delete(string $file):array {
 function content_studio_queue_retry_datetime_is_valid(mixed $value):bool {
     if(!is_string($value)||strlen($value)!==25)return false;
     $date=DateTimeImmutable::createFromFormat('!'.DATE_ATOM,$value);$errors=DateTimeImmutable::getLastErrors();
-    return $date instanceof DateTimeImmutable&&($errors===false||(($errors['warning_count']??1)===0&&($errors['error_count']??1)===0))&&$date->format(DATE_ATOM)===$value;
+    return $date instanceof DateTimeImmutable&&($errors===false||(($errors['warning_count']??1)===0&&($errors['error_count']??1)===0))&&$date->format(DATE_ATOM)===$value&&$date->format('P')==='+03:30';
 }
 
 function content_studio_daily_schedule_local_datetime(string $schedule): DateTimeImmutable {
