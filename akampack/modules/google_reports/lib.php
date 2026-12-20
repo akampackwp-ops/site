@@ -531,6 +531,11 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
     $lock=google_reports_open_private_lock($root.'/snapshot-'.$snapshotId.'.lock');
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('برای این گزارش سفارش دیگری در حال ثبت است؛ کمی بعد دوباره تلاش کنید.');}
     try {
+        $snapshotPath=$root.'/snapshots/'.$snapshotId.'.json';
+        if(is_link($snapshotPath)||!is_file($snapshotPath))throw new RuntimeException('فایل آمار اصلی برای ثبت یا ارسال مجدد سفارش در دسترس نیست.');
+        $storedSnapshot=google_reports_json_read($snapshotPath);
+        if(($storedSnapshot['module']??'')!=='google_reports'||($storedSnapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('مالکیت یا شناسه فایل آمار اصلی معتبر نیست.');
+        $snapshot=$storedSnapshot;
         foreach(google_reports_requests() as $existing){
             if(($existing['snapshot_id']??'')===$snapshotId)throw new RuntimeException('برای این گزارش قبلاً درخواست تحلیل ثبت شده است؛ وضعیت همان درخواست را بررسی یا در صورت شکست آن را مجدداً ارسال کنید.');
         }
@@ -665,8 +670,18 @@ function google_reports_snapshot_archive(int $limit=5): array {
             if(count($archive)<$limit)$archive[]=$snapshot;
             continue;
         }
-        // Do not silently leave old JSON files behind when pruning fails.
-        if(!@unlink($path)&&is_file($path))throw new RuntimeException('حذف گزارش خام قدیمی از آرشیو ممکن نشد: '.$id);
+        // Coordinate pruning with package creation/retry for this exact snapshot.
+        $snapshotLock=google_reports_open_private_lock(google_reports_root().'/snapshot-'.$id.'.lock');
+        if(!flock($snapshotLock,LOCK_EX|LOCK_NB)){fclose($snapshotLock);continue;}
+        try{
+            $stillReferenced=false;
+            foreach(google_reports_requests() as $request){
+                if(($request['snapshot_id']??null)===$id&&($request['imported']??false)!==true){$stillReferenced=true;break;}
+            }
+            if($stillReferenced)continue;
+            // Do not silently leave old JSON files behind when pruning fails.
+            if(!@unlink($path)&&is_file($path))throw new RuntimeException('حذف گزارش خام قدیمی از آرشیو ممکن نشد: '.$id);
+        }finally{flock($snapshotLock,LOCK_UN);fclose($snapshotLock);}
     }
     usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     return array_slice($archive,0,$limit);
