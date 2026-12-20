@@ -175,6 +175,7 @@ function cms_seo_external_link_check(string $url, string $siteUrl): array
     }
     if ($addresses === []) return ['url' => $url, 'status' => 'dns_failed'];
     $port = (int) ($parts['port'] ?? (strtolower((string) ($parts['scheme'] ?? '')) === 'https' ? 443 : 80));
+    if ($port < 1 || $port > 65535) return ['url' => $url, 'status' => 'invalid_port'];
     $ip = $addresses[0];
     $resolveIp = str_contains($ip, ':') ? '[' . $ip . ']' : $ip;
     $handle = curl_init($url);
@@ -213,6 +214,7 @@ function cms_seo_external_link_check(string $url, string $siteUrl): array
 function cms_seo_external_link_check_batch(array $urls, string $siteUrl, int $limit = 12): array
 {
     if ($limit < 1 || $limit > 30) throw new InvalidArgumentException('محدوده بررسی لینک خارجی معتبر نیست.');
+    if (function_exists('cms_order_chatgpt_storage_bootstrap')) cms_order_chatgpt_storage_bootstrap();
     $root = cms_order_chatgpt_private_root() . '/seo/link-cache';
     if (is_link(dirname($root)) || is_link($root)) throw new RuntimeException('مسیر حافظه بررسی لینک خارجی امن نیست.');
     if (!is_dir($root) && !@mkdir($root, 0700, true) && !is_dir($root)) throw new RuntimeException('ساخت حافظه بررسی لینک خارجی ممکن نشد.');
