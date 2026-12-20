@@ -123,7 +123,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
         if (is_link($candidatePath) || !is_file($candidatePath)) continue;
         try {
             $candidateJob = cms_order_chatgpt_json_read($candidatePath);
-            if (($candidateJob['schema_version'] ?? null) === 1 && in_array(($candidateJob['status'] ?? ''), ['pending', 'retry'], true)) {
+            if (($candidateJob['schema_version'] ?? null) === 1 && in_array(($candidateJob['status'] ?? ''), ['pending', 'retry', 'processing'], true)) {
                 $pendingFiles[] = $candidatePath;
             }
         } catch (Throwable) {}
@@ -136,6 +136,10 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
         $job = cms_order_chatgpt_json_read($path);
         $retryAt = strtotime((string) ($job['retry_at'] ?? ''));
         if ($retryAt !== false && $retryAt > time()) { $waiting++; continue; }
+        if (($job['status'] ?? '') === 'processing') {
+            $processingAt = strtotime((string) ($job['processing_at'] ?? ''));
+            if ($processingAt !== false && time() < $processingAt + 900) { $waiting++; continue; }
+        }
         try {
             $scope = (string) ($job['scope'] ?? 'all');
             if (!in_array($scope, ['all', 'recent_10', 'recent_20'], true)) throw new InvalidArgumentException('دامنه ذخیره‌شده بازنگری معتبر نیست.');
@@ -151,6 +155,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             }
             if ($targetIds === []) throw new RuntimeException('محتوای منتشرشده‌ای برای این دامنه بازنگری وجود ندارد.');
             $job['status'] = 'processing';
+            $job['processing_at'] = gmdate(DATE_ATOM);
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
             $allCreated = [];
