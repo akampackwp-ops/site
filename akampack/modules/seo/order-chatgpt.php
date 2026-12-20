@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/order_chatgpt.php';
 require_once __DIR__ . '/package_service.php';
 
-function cms_seo_order_split_package(array $package, int $maxBytes = 700000): array
+function cms_seo_order_split_package(array $package, int $maxBytes = 6000000): array
 {
     $base = $package;
     unset($base['items']);
