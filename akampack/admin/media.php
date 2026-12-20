@@ -328,7 +328,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-4')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-5')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-layout-3')) ?>" defer></script>
 </head>
 <body>
@@ -386,7 +386,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<button type="submit" class="danger" aria-label="حذف رسانه">حذف</button>
+<button type="submit" class="danger media-delete-button" aria-label="حذف رسانه" title="حذف رسانه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"></path></svg></button>
 </form>
 </article>
 <?php endforeach; ?>
