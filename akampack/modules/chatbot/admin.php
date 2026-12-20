@@ -66,8 +66,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = 'کد دسترسی غیرفعال شد.';
             $tab = 'access';
         } elseif ($action === 'delete_phone') {
-            $phone = trim((string)($_POST['phone'] ?? ''));
-            if ($phone === '') throw new InvalidArgumentException('شماره تماس معتبر نیست.');
+            if (!isset($_POST['phone']) || !is_string($_POST['phone'])) throw new InvalidArgumentException('شماره تماس معتبر نیست.');
+            $phone = trim($_POST['phone']);
+            if ($phone === '' || mb_strlen($phone) > 40) throw new InvalidArgumentException('شماره تماس معتبر نیست.');
             $stmt = $pdo->prepare('DELETE FROM mod_chatbot_chats WHERE visitor_phone = :phone');
             $stmt->execute(['phone' => $phone]);
             $notice = 'گفتگوهای این شماره حذف شد.';
@@ -210,7 +211,7 @@ $base = CMS_BASE_PATH;
 <div class="chat-panel"><div class="chat-actions"><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="export_csv"><button type="submit">خروجی CSV</button></form><form method="post" ><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_all"><label><input type="checkbox" name="confirm_delete" value="1" required> حذف دائمی همه گفتگوها و کش را تأیید می‌کنم</label><button type="submit">حذف همه گفتگوها</button></form></div>
 <table class="chat-table"><thead><tr><th>نام</th><th>موبایل</th><th>تعداد پیام</th><th>آخرین گفتگو</th><th>عملیات</th></tr></thead><tbody>
 <?php foreach ($chats as $chat): ?><tr><td><?= cms_escape($chat['visitor_name']) ?></td><td><?= cms_escape($chat['visitor_phone']) ?></td><td><?= (int)$chat['message_count'] ?></td><td><?= cms_escape($chat['last_time']) ?></td><td><a href="<?= cms_escape($base . '/admin/modules.php?module=chatbot&tab=chats&phone=' . rawurlencode((string)$chat['visitor_phone'])) ?>">مشاهده</a> <form method="post" style="display:inline" ><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_phone"><input type="hidden" name="phone" value="<?= cms_escape($chat['visitor_phone']) ?>"><button type="submit">حذف</button></form></td></tr><?php endforeach; ?><?php if (!$chats): ?><tr><td colspan="5">گفتگویی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
-<?php if (isset($_GET['phone']) && is_string($_GET['phone'])): $stmt=$pdo->prepare('SELECT question, answer, created_at FROM mod_chatbot_chats WHERE visitor_phone=:phone ORDER BY created_at ASC'); $stmt->execute(['phone'=>$_GET['phone']]); $messages=$stmt->fetchAll(PDO::FETCH_ASSOC); ?>
+<?php if (isset($_GET['phone']) && is_string($_GET['phone']) && trim($_GET['phone']) !== ''): $stmt=$pdo->prepare('SELECT question, answer, created_at FROM mod_chatbot_chats WHERE visitor_phone=:phone ORDER BY created_at DESC, id DESC LIMIT 500'); $stmt->execute(['phone'=>trim($_GET['phone'])]); $messages=array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)); ?>
 <div class="chat-panel"><h2>متن گفتگو</h2><?php foreach ($messages as $message): ?><p><strong>کاربر:</strong> <?= nl2br(cms_escape($message['question'])) ?><br><small><?= cms_escape($message['created_at']) ?></small></p><p><strong>چت‌بات:</strong> <?= nl2br(cms_escape($message['answer'])) ?></p><hr><?php endforeach; ?></div>
 <?php endif; ?>
 <?php endif; ?>
