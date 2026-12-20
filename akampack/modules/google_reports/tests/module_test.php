@@ -49,7 +49,7 @@ try {
     $retryEnd=strpos($orderSource,'function cms_order_chatgpt_local_orders(',max(0,(int)$retryStart));
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($orderSource,$retryStart,$retryEnd-$retryStart):'';
     $assert(str_contains($retrySource,'LOCK_EX | LOCK_NB')&&str_contains($retrySource,'cms_order_chatgpt_update_local_order_unlocked(')&&str_contains($retrySource,"(\$current['status'] ?? '') !== 'send_failed'"),'failed-send retries recheck state and claim under the shared order lock');
-    $assert(str_contains($retrySource,"(\$current['status'] ?? '') === 'queued' && !empty($current['local_outbox'])")&&str_contains($retrySource,"['status' => 'send_failed']"),'failed-send retry finalization is conditional under the shared order lock');
+    $assert(str_contains($retrySource,"(\$current['status'] ?? '') === 'queued' && !empty(\$current['local_outbox'])")&&str_contains($retrySource,"['status' => 'send_failed']"),'failed-send retry finalization is conditional under the shared order lock');
     $bootstrapStart=strpos($orderSource,'function cms_order_chatgpt_storage_bootstrap(');
     $bootstrapEnd=strpos($orderSource,'function cms_order_chatgpt_open_submit_lock(',max(0,(int)$bootstrapStart));
     $bootstrapSource=is_int($bootstrapStart)&&is_int($bootstrapEnd)?substr($orderSource,$bootstrapStart,$bootstrapEnd-$bootstrapStart):'';
