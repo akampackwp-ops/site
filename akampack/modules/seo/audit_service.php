@@ -114,7 +114,7 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
                     if ($url !== null) $result['images'][] = ['url' => $url['url'], 'alt' => trim((string)($alt[1] ?? ''))];
                 }
             }
-        } elseif (in_array($key, [ ['text', 'body', 'content', 'description', 'excerpt', 'caption', 'title', 'heading', 'paragraph'], true)) {
+        } elseif (in_array($key, ['text', 'body', 'content', 'description', 'excerpt', 'caption', 'title', 'heading', 'paragraph'], true)) {
             $result['text'][] = $raw;
             if (in_array($key, ['heading', 'title'], true)) $result['headings'][] = ['level' => 0, 'text' => $raw];
             if ($key === 'paragraph') $result['paragraphs'][] = $raw;
@@ -151,7 +151,6 @@ function cms_seo_audit_inventory(PDO $pdo): array
         if ($url === '') continue;
         try {
             $loaded = cms_content_json_load($type, $id);
-            if (!is_string($row['source_hash'] ?? null) && isset($row['source_hash'])) throw new RuntimeException('Source hash missing.');
             if (!is_string($row['source_hash'] ?? null) || !hash_equals((string)$row['source_hash'], (string)$loaded['hash'])) throw new RuntimeException('source_hash_mismatch');
             $extract = cms_seo_audit_extract($loaded['document']['content'] ?? [], $siteUrl);
         } catch (Throwable $exception) {
