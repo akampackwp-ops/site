@@ -1138,8 +1138,10 @@ function content_studio_sync_unlocked():array {
     $orders=[];
     foreach(content_studio_github_directory(cms_order_chatgpt_remote_directory('content_studio','orders'))as$file){
         $name=(string)($file['name']??'');$path=(string)($file['path']??'');
-        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D',$name)!==1||$path!==cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$name)continue;
-        try{$order=content_studio_github_file_read($path)['data'];if(($order['module']??'')==='content_studio'&&($order['order_id']??'')===substr($name,0,-5))$orders[]=$order;}catch(Throwable $readError){}
+        $legacyName=preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D',$name)===1;
+        $slotName=preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$name)===1;
+        if((!$legacyName&&!$slotName)||$path!==cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$name)continue;
+        try{$order=content_studio_github_file_read($path)['data'];$orderId=$order['order_id']??null;$nameMatches=$legacyName&&$orderId===substr($name,0,-5)||$slotName&&($order['remote_order_filename']??null)===$name;if(($order['module']??'')==='content_studio'&&is_string($orderId)&&cms_order_chatgpt_id_valid($orderId)&&$nameMatches)$orders[]=$order;}catch(Throwable $readError){}
     }
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];$ignored=$sync['ignored']??[];
@@ -1148,6 +1150,9 @@ function content_studio_sync_unlocked():array {
         $delivery=null;
         if(!content_studio_order_accepts_delivery($localOrder))continue;
         $localDeliveryPath=cms_order_chatgpt_local_path('deliveries','content_studio',$id);
+        $remoteOrderPath=cms_order_chatgpt_remote_order_path('content_studio','orders',$id,$localOrder);
+        $remoteDeliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$id,$localOrder);
+        $remoteStatusPath=cms_order_chatgpt_remote_order_path('content_studio','status',$id,$localOrder);
         if(($localOrder['status']??'')!=='delivery_received'&&!is_file($localDeliveryPath))continue;
         if(($localOrder['status']??'')==='needs_revision'&&is_file($localDeliveryPath)){
             try{if((cms_order_chatgpt_local_delivery('content_studio',$id)['status']??'')==='duplicate_rejected')continue;}catch(Throwable $readDeliveryError){}
@@ -1157,11 +1162,10 @@ function content_studio_sync_unlocked():array {
             $expected=is_array($delivery['articles']??null)?count($delivery['articles']):0;
             content_studio_import_delivery($delivery,$id);
             content_studio_topic_index_publish(content_studio_topic_index_read());
-            $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json';
-            $orderEntry=content_studio_github_file_read($orderPath);
+            $orderEntry=content_studio_github_file_read($remoteOrderPath);
             if(($orderEntry['data']['status']??'')!=='received'){
                 $orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);
-                content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);
+                content_studio_github_file_write($remoteOrderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);
             }
             cms_order_chatgpt_mark_completed('content_studio',$id,['article_count'=>$expected]);
             $imported[]=$id;
@@ -1172,7 +1176,7 @@ function content_studio_sync_unlocked():array {
                 $delivery['status']='duplicate_rejected';$delivery['revision_note']=$note;
                 try{
                     cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries','content_studio',$id),$delivery);
-                    cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',$delivery,'Reject duplicate Content Studio delivery '.$id);
+                    cms_order_chatgpt_github_write($remoteDeliveryPath,$delivery,'Reject duplicate Content Studio delivery '.$id);
                 }catch(Throwable $deliveryRevisionError){
                     error_log('Content Studio duplicate delivery rejection sync failed: '.get_class($deliveryRevisionError));
                 }
@@ -1182,7 +1186,7 @@ function content_studio_sync_unlocked():array {
             if($duplicateRejected){
                 try{
                     cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$note]);
-                    cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for duplicate Content Studio order '.$id);
+                    cms_order_chatgpt_github_write($remoteStatusPath,['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for duplicate Content Studio order '.$id);
                 }catch(Throwable $statusError){
                     error_log('Content Studio duplicate order status sync failed: '.get_class($statusError));
                 }
