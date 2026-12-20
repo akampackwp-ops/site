@@ -284,17 +284,7 @@ function google_reports_config_path(): string { return google_reports_root().'/c
 function google_reports_config_migrate_legacy_unlocked(array $config): array {
     $legacyToken = google_reports_decrypt(is_array($config['github_token'] ?? null) ? $config['github_token'] : []);
     if ($legacyToken !== '') cms_github_import_legacy_token($legacyToken);
-    $legacyRepository = is_string($config['repository'] ?? null) ? trim($config['repository']) : '';
-    $legacyBranch = is_string($config['branch'] ?? null) && trim($config['branch']) !== '' ? trim($config['branch']) : 'main';
-    $central = cms_github_repository_settings();
-    if ($central['repository'] === '' && $legacyRepository !== ''
-        && preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $legacyRepository) === 1) {
-        $githubConfig = cms_github_config_read();
-        $githubConfig['repository'] = $legacyRepository;
-        $githubConfig['branch'] = $legacyBranch;
-        $githubConfig['repository_updated_at'] = gmdate(DATE_ATOM);
-        cms_github_config_write($githubConfig);
-    }
+    // Repository and branch are now fixed centrally; discard obsolete module-local copies.
     unset($config['github_token'], $config['repository'], $config['branch']);
     google_reports_json_write(google_reports_config_path(), $config);
     return $config;
