@@ -26,6 +26,11 @@ try {
     $sourceStart=is_string($googleSource)?strpos($googleSource,'function google_reports_configure_sources(): void {'):false;
     $sourceEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_run_ga4',max(0,(int)$sourceStart)):false;
     $assert(is_int($sourceStart)&&is_int($sourceEnd)&&str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_config_update(')&&!str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_json_write('),'Google source discovery merges its state under the shared config lock');
+    $migrationStart=is_string($libSource)?strpos($libSource,'function google_reports_config(): array {'):false;
+    $migrationEnd=is_string($libSource)?strpos($libSource,'function google_reports_config_update',max(0,(int)$migrationStart)):false;
+    $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
+    $assert(str_contains($migrationSource,'google_reports_open_private_lock(google_reports_root().\'/config.lock\')')&&str_contains($migrationSource,'Re-read after acquiring the lock')&&str_contains($migrationSource,'google_reports_config_migrate_legacy_unlocked($config)'),'legacy config migration re-reads and writes under the shared config lock');
+    $assert(str_contains($libSource,'function google_reports_config_migrate_legacy_unlocked(array $config): array {')&&str_contains($libSource,'google_reports_config_migrate_legacy_unlocked($legacyConfig)'),'settings save migrates legacy config without recursively acquiring its lock');
     $_SESSION=[];
     google_reports_storage_bootstrap();
     $firstRoot=google_reports_root();
