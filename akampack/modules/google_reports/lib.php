@@ -983,7 +983,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                 $name=is_array($entry)?($entry['name']??null):null;
                 if(!is_string($name)||preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$name)!==1)continue;
                 $package=cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory('google_reports','orders').'/'.$name);
-                $orderId=$package['order_id']??null;
+                $orderId=$package['internal_order_id']??$package['order_id']??null;
                 if(is_string($orderId)&&cms_order_chatgpt_id_valid($orderId))$filenameByOrderId[$orderId]=$name;
             }
         }
