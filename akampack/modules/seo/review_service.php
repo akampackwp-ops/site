@@ -206,6 +206,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                 $waiting++;
             }
             $job['next_offset'] = $offset;
+            $job['chunk_count'] = count($job['order_ids']);
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
         } catch (Throwable $exception) {
