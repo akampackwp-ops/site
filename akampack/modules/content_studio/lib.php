@@ -416,8 +416,12 @@ function content_studio_batch_state_read():array {
     }
     foreach(['github_published','github_failed'] as $field){
         $values=$state[$field]??[];
-        if(!is_array($values)||!array_is_list($values)||count($values)>5||count(array_unique($values))!==count($values))throw new RuntimeException('فهرست وضعیت ارسال GitHub معتبر نیست.');
-        foreach($values as $id)if(!is_string($id)||!in_array($id,$state['order_ids'],true))throw new RuntimeException('شناسه وضعیت GitHub خارج از چرخه جاری است.');
+        if(!is_array($values)||!array_is_list($values)||count($values)>5)throw new RuntimeException('فهرست وضعیت ارسال GitHub معتبر نیست.');
+        $resultIds=[];
+        foreach($values as $id){
+            if(!is_string($id)||!in_array($id,$state['order_ids'],true)||isset($resultIds[$id]))throw new RuntimeException('شناسه وضعیت GitHub خارج از چرخه جاری یا تکراری است.');
+            $resultIds[$id]=true;
+        }
     }
     return $state;
 }
