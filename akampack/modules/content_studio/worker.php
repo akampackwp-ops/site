@@ -236,7 +236,13 @@ function content_studio_worker_process(int $limit=10):array {
                             if(!is_int($retryAttempt)||$retryAttempt<0||$retryAttempt>3)throw new RuntimeException('شمارنده تلاش صف اجتماعی معتبر نیست.');
                             $idempotencyKey=hash('sha256','content-studio:'.$queueFile.':'.$platform.':attempt:'.$retryAttempt);
                             $sent=content_studio_social_send_platform($platform,is_array($connection)?$connection:[],$imagePath,$caption,$altText,$idempotencyKey);
-                            $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??'','provider_status'=>$sent['provider_status']??''];
+                            $providerStatus=$sent['provider_status']??'';
+                            if($platform==='instagram'&&$providerStatus==='processing'){
+                                $uncertainOutcome=true;
+                                $result['channels'][$platform]=['ok'=>false,'uncertain'=>true,'message'=>'Chirpie درخواست انتشار را پذیرفته اما وضعیت نهایی هنوز تأیید نشده است؛ نتیجه را دستی بررسی کنید.','url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??'','provider_status'=>$providerStatus];
+                            }else{
+                                $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??'','provider_status'=>$providerStatus];
+                            }
                         }catch(Throwable $sendError){
                             $uncertain=$sendError instanceof ContentStudioDeliveryUncertainException;
                             $uncertainOutcome=$uncertainOutcome||$uncertain;
