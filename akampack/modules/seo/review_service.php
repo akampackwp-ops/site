@@ -425,9 +425,18 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
             }
             if ($kind === 'propose_external_link') {
                 $parts = parse_url((string) $operation['new_value']);
+                $host = strtolower(rtrim((string) ($parts['host'] ?? ''), '.'));
                 if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
-                    || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
-                    throw new InvalidArgumentException('نشانی لینک خارجی پیشنهادی معتبر نیست.');
+                    || $host === '' || $host === 'localhost' || str_ends_with($host, '.local')
+                    || !str_contains($host, '.') || isset($parts['user']) || isset($parts['pass'])
+                    || (filter_var($host, FILTER_VALIDATE_IP) !== false
+                        && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false)) {
+                    throw new InvalidArgumentException('نشانی لینک خارجی پیشنهادی معتبر یا عمومی نیست.');
+                }
+                $siteSettings = cms_seo_settings_get();
+                $externalCheck = cms_seo_external_link_check((string) $operation['new_value'], (string) ($siteSettings['site_url'] ?? ''));
+                if (($externalCheck['status'] ?? '') !== 'reachable') {
+                    throw new InvalidArgumentException('لینک خارجی پیشنهادی از نظر دسترسی عمومی تأیید نشد.');
                 }
             }
             if ($kind === 'set_alt' && (trim((string) $operation['new_value']) === '' || strlen((string) $operation['new_value']) > 500)) {
