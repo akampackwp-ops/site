@@ -27,7 +27,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }elseif($action==='start_batch'){
    if(function_exists('set_time_limit'))@set_time_limit(180);
    $started=content_studio_batch_start();$github=$started['github']??[];$notice=($started['already_started']??false)?'چرخه پنج‌تایی از قبل فعال است؛ سفارش‌های ارسال‌نشده دوباره بررسی شدند.':'پنج سفارش مستقل ساخته شد و ارسال آن‌ها به GitHub آغاز شد.';
-   if(!empty($github['failed']))$notice.=' ارسال '.count($github['failed']).' سفارش به GitHub ناموفق بود؛ تلاش مجدد از همین دکمه ممکن است.';
+   if(!empty($github['failed'])||!empty($github['pending']))$notice.=' ارسال '.count(array_unique(array_merge($github['failed']??[],$github['pending']??[]))).' سفارش هنوز در GitHub تأیید نشده است؛ تلاش مجدد از همین دکمه ممکن است.';
   }elseif($action==='delete_article'){
    $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');$deleted=content_studio_article_delete($file);$notice='مقاله از بانک محلی حذف شد و سابقه جلوگیری از دریافت مجدد آن حفظ شد: '.$deleted['title'];
   }elseif(in_array($action,['feedback_like','feedback_dislike','edit_title','archive_article','restore_article'],true)){
@@ -59,8 +59,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $notice='پیش‌نویس مقاله در بخش مقالات CMS ساخته شد: '.$created['public_id'];
   }elseif($action==='finalize_batch'){
    if(function_exists('set_time_limit'))@set_time_limit(180);
-   $completed=content_studio_batch_finalize((int)$actor['id']);$notice='پنج مقاله در CMS و صف‌های وب‌سایت و سوشال ثبت شدند؛ پنج سفارش جدید نیز ساخته و برای GitHub ارسال شدند.';
-   if(!empty($completed['github']['failed']))$notice.=' ارسال '.count($completed['github']['failed']).' سفارش جدید به GitHub ناموفق بود و از همان دکمه قابل تلاش مجدد است.';
+   $completed=content_studio_batch_finalize((int)$actor['id']);$notice='پنج مقاله در CMS و صف‌های وب‌سایت و سوشال ثبت شدند؛ پنج سفارش جدید نیز ساخته و برای ارسال به GitHub در صف قرار گرفتند.';
+   if(!empty($completed['github']['failed'])||!empty($completed['github']['pending']))$notice.=' ارسال '.count(array_unique(array_merge($completed['github']['failed']??[],$completed['github']['pending']??[]))).' سفارش هنوز در GitHub تأیید نشده است و از همان دکمه قابل تلاش مجدد است.';
   }elseif($action==='retry_social_queue'){
    $queueFile=$_POST['queue_file']??'';if(!is_string($queueFile))throw new InvalidArgumentException('شناسه صف معتبر نیست.');$retried=content_studio_queue_retry($queueFile);$notice='ارسال مجدد برای '.implode('، ',$retried['channels']).' در صف قرار گرفت.';
   }elseif($action==='retry_website_queue'){
