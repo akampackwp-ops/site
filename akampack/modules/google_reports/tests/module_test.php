@@ -37,6 +37,8 @@ try {
         @unlink($centralDeliveryDirectory.'/inventory-link.json');
     }
     @unlink($centralDeliveryFile);
+    $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
+    $assert(is_string($googleSource)&&preg_match('/function google_reports_access_token\(\): string \{[\s\S]*?\$lock=google_reports_open_private_lock\(\$lockPath\)/',$googleSource)===1,'OAuth token refresh uses the shared hardened private-lock helper');
     $librarySource=file_get_contents(dirname(__DIR__).'/lib.php');
     $assert(is_string($librarySource)&&preg_match('/function google_reports_sync_deliveries\\(\\): array \\{\\s*\\$lock=google_reports_open_private_lock\\(/',$librarySource)===1,'delivery synchronization uses the shared hardened private-lock helper');
     $inventoryFile=$firstRoot.'/requests/inventory-test.json';
