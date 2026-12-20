@@ -433,6 +433,19 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
             if ($kind === 'set_alt' && (trim((string) $operation['new_value']) === '' || strlen((string) $operation['new_value']) > 500)) {
                 throw new InvalidArgumentException('متن جایگزین تصویر معتبر نیست.');
             }
+            if ($kind === 'set_alt') {
+                $parentNode = $updatedContent;
+                foreach (array_slice($pathParts, 0, -1) as $parentSegment) {
+                    if (!is_array($parentNode) || !array_key_exists($parentSegment, $parentNode)) {
+                        throw new RuntimeException('ساختار تصویر برای اصلاح Alt پیدا نشد.');
+                    }
+                    $parentNode = $parentNode[$parentSegment];
+                }
+                if (!is_array($parentNode)
+                    || !(isset($parentNode['src']) || isset($parentNode['image_url']) || isset($parentNode['image']) || isset($parentNode['media_id']))) {
+                    throw new InvalidArgumentException('فیلد Alt به یک تصویر مشخص در ساختار محتوا متصل نیست.');
+                }
+            }
             $cursor =& $updatedContent;
             foreach ($pathParts as $index => $segment) {
                 if (!is_array($cursor) || !array_key_exists($segment, $cursor)) {
