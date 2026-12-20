@@ -99,7 +99,22 @@ function cms_seo_audit_extract(array $value, string $siteUrl): array
             }
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
-        } elseif (in_array($key, ['text', 'body', 'content', 'description', 'excerpt', 'caption', 'title', 'heading', 'paragraph'], true)) {
+        } elseif (preg_match('/<(?:a|img)\\b/i', $raw)) {
+            if (preg_match_all('/<a\\b[^>]*href=["\\']([^"\\']+)["\\'][^>]*>(.*?)<\\/a>/is', $raw, $anchors, PREG_SET_ORDER)) {
+                foreach ($anchors as $anchor) {
+                    $url = cms_seo_audit_url((string)$anchor[1], $siteUrl);
+                    if ($url !== null) $result['links'][] = $url + ['anchor' => trim(strip_tags((string)$anchor[2]))];
+                }
+            }
+            if (preg_match_all('/<img\\b([^>]*)>/is', $raw, $images, PREG_SET_ORDER)) {
+                foreach ($images as $image) {
+                    preg_match('/\\bsrc=["\\']([^"\\']+)["\\']/i', $image[1], $src);
+                    preg_match('/\\balt=["\\']([^"\\']*)["\\']/i', $image[1], $alt);
+                    $url = isset($src[1]) ? cms_seo_audit_url((string)$src[1], $siteUrl) : null;
+                    if ($url !== null) $result['images'][] = ['url' => $url['url'], 'alt' => trim((string)($alt[1] ?? ''))];
+                }
+            }
+        } elseif (in_array($key, [ ['text', 'body', 'content', 'description', 'excerpt', 'caption', 'title', 'heading', 'paragraph'], true)) {
             $result['text'][] = $raw;
             if (in_array($key, ['heading', 'title'], true)) $result['headings'][] = ['level' => 0, 'text' => $raw];
             if ($key === 'paragraph') $result['paragraphs'][] = $raw;
@@ -119,12 +134,13 @@ function cms_seo_audit_inventory(PDO $pdo): array
     $siteUrl = rtrim((string)($settings['site_url'] ?? ''), '/');
     if ($siteUrl === '') throw new RuntimeException('برای ممیزی لینک‌های داخلی، ابتدا نشانی اصلی سایت را در تنظیمات سئو ثبت کنید.');
     $rows = $pdo->query(
-        "SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description, seo_keyword
+        "SELECT public_id, content_type, slug, title, excerpt, status, source_hash, seo_title, seo_description, seo_keyword
          FROM content_items WHERE status = 'published'
          ORDER BY content_type, title, id"
     )->fetchAll(PDO::FETCH_ASSOC);
     if (!is_array($rows) || count($rows) > 10000) throw new RuntimeException('فهرست محتوای منتشرشده معتبر یا بیش از حد بزرگ است.');
     $items = [];
+    $topicTokens = [];
     $byPath = [];
     $unreadable = [];
     foreach ($rows as $row) {
@@ -136,6 +152,7 @@ function cms_seo_audit_inventory(PDO $pdo): array
         try {
             $loaded = cms_content_json_load($type, $id);
             if (!is_string($row['source_hash'] ?? null) && isset($row['source_hash'])) throw new RuntimeException('Source hash missing.');
+            if (!is_string($row['source_hash'] ?? null) || !hash_equals((string)$row['source_hash'], (string)$loaded['hash'])) throw new RuntimeException('source_hash_mismatch');
             $extract = cms_seo_audit_extract($loaded['document']['content'] ?? [], $siteUrl);
         } catch (Throwable $exception) {
             $unreadable[] = ['title' => (string)($row['title'] ?? ''), 'content_id' => $id, 'reason' => 'source_unavailable'];
@@ -166,6 +183,10 @@ function cms_seo_audit_inventory(PDO $pdo): array
             'inbound_internal' => 0,
         ];
         $items[$id] = $item;
+        $topicText = implode(' ', [(string)($row['title'] ?? ''), (string)($row['slug'] ?? ''), (string)($row['excerpt'] ?? ''), (string)($row['seo_keyword'] ?? ''), implode(' ', array_column($extract['headings'], 'text'))]);
+        $stopWords = ['از','به','با','در','برای','که','این','آن','را','و','یا','تا','یک','های','است','شود','می','روی','بر','هم','اما','اگر','چه','چگونه'];
+        $tokens = array_values(array_unique(array_filter(cms_seo_audit_words($topicText), static fn(string $word): bool => cms_seo_audit_text_length($word) > 2 && !in_array($word, $stopWords, true))));
+        $topicTokens[$id] = $tokens;
         $path = (string)(parse_url($url, PHP_URL_PATH) ?: '/');
         $byPath[rtrim(rawurldecode($path), '/') ?: '/'] = $id;
     }
@@ -187,6 +208,23 @@ function cms_seo_audit_inventory(PDO $pdo): array
         }
     }
     unset($item);
+    $linkOpportunities = [];
+    foreach ($items as $sourceId => $sourceItem) {
+        $candidates = [];
+        foreach ($items as $targetId => $targetItem) {
+            if ($sourceId === $targetId) continue;
+            $shared = array_values(array_intersect($topicTokens[$sourceId] ?? [], $topicTokens[$targetId] ?? []));
+            if (count($shared) < 2) continue;
+            $union = array_unique(array_merge($topicTokens[$sourceId] ?? [], $topicTokens[$targetId] ?? []));
+            $score = count($union) > 0 ? round(count($shared) / count($union), 3) : 0;
+            if ($score < 0.08) continue;
+            $candidates[] = ['target_id' => $targetId, 'target_title' => $targetItem['title'], 'target_url' => $targetItem['url'], 'shared_terms' => array_slice($shared, 0, 5), 'relevance' => $score];
+        }
+        usort($candidates, static fn(array $a, array $b): int => $b['relevance'] <=> $a['relevance']);
+        foreach (array_slice($candidates, 0, 3) as $candidate) {
+            $linkOpportunities[] = ['source_id' => $sourceId, 'source_title' => $sourceItem['title']] + $candidate;
+        }
+    }
     $issues = [];
     foreach ($items as $item) {
         $headingLevels = array_values(array_filter(array_column($item['headings'], 'level'), static fn(int $level): bool => $level > 0));
@@ -221,6 +259,7 @@ function cms_seo_audit_inventory(PDO $pdo): array
         'items' => array_values($items),
         'issues' => $issues,
         'external_links' => array_values($external),
+        'link_opportunities' => $linkOpportunities,
         'broken_internal_links' => $brokenInternal,
         'unreadable_sources' => $unreadable,
     ];
