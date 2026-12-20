@@ -127,6 +127,9 @@ assert.ok(source.includes("params.set('search',activeSearch)") && source.include
 assert.ok(source.includes("card.classList.add('is-unavailable')") && source.includes("if(card.classList.contains('is-unavailable'))return"), 'media picker must prevent selecting records whose underlying file cannot be loaded');
 assert.ok(source.includes("builder-media-missing") && source.includes("فایل ویدئو در دسترس نیست") && source.includes("فایل تصویر در دسترس نیست"), 'structured media previews must explain missing image/video files and leave replacement controls available');
 assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url:item.media_url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
+const captionDeclaration = source.indexOf("const caption=Object.prototype.hasOwnProperty.call(s,'image_caption')");
+const mediaContract = source.indexOf("if(!['hero','image_text'].includes(s.type)&&(image||video||poster||caption))");
+assert.ok(captionDeclaration !== -1 && mediaContract !== -1 && captionDeclaration < mediaContract, 'section normalization must initialize the optional caption before validating media fields to avoid a temporal-dead-zone runtime error');
 assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
 
 assert.ok(createForm.includes('builder.css?v=builder-media-final-20261220') && editForm.includes('builder.css?v=builder-media-final-20261220') && createForm.includes('builder.js?v=builder-media-final-20261220') && editForm.includes('builder.js?v=builder-media-final-20261220'), 'both builder forms must load the latest builder JavaScript and CSS assets without stale browser cache');
