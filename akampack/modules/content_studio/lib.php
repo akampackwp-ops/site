@@ -861,14 +861,14 @@ function content_studio_daily_schedule_local_datetime(string $schedule): DateTim
     return $local;
 }
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
+    $lock=content_studio_queue_control_lock();
+    try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
     if(!is_array($article['state']['website_image']??null)||!is_array($article['state']['social_image']??null))throw new InvalidArgumentException('برای تکمیل، تصویر وب‌سایت و تصویر شبکه اجتماعی را بارگذاری کنید.');
     if(content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
-    content_studio_create_cms_draft($pdo,$actorId,$article,$file);
-    $lock=content_studio_queue_control_lock();
-    try{
+    content_studio_create_cms_draft_unlocked($pdo,$actorId,$article,$file);
         if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
         $path=content_studio_article_path($file);$article=content_studio_json_read($path);
         if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
@@ -1175,9 +1175,7 @@ function content_studio_draft_source_matches(array $content,array $article,strin
         &&($marker['article_file']??'')===$file
         &&($marker['order_id']??'')===(string)($article['order_id']??'');
 }
-function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
-    $lock=content_studio_queue_control_lock();
-    try{
+function content_studio_create_cms_draft_unlocked(PDO $pdo,int $actorId,array $article,string $file):array {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تبدیل به پیش‌نویس نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تبدیل به پیش‌نویس نیست؛ ابتدا آن را بازگردانید.');
@@ -1229,5 +1227,10 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     $content=['title'=>$title,'sections'=>$sections,'translation_targets'=>is_array($article['translation_targets']??null)?$article['translation_targets']:[],'related_keywords'=>is_array($article['related_keywords']??null)?$article['related_keywords']:[],'featured_image'=>['id'=>$imgId,'url'=>$imageUrl,'alt_text'=>$imageAlt],'categories'=>is_array($article['categories']??null)?$article['categories']:[],'tags'=>is_array($article['tags']??null)?$article['tags']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[],'content_studio_source'=>['module'=>'content_studio','article_file'=>$file,'order_id'=>(string)($article['order_id']??'')]];
     $created=cms_content_repository_create_draft($pdo,$actorId,$meta,$content);
     $article['state']['cms_draft']=['public_id'=>$created['public_id'],'source_hash'=>$created['source_hash'],'actor_id'=>$actorId,'content_type'=>'article','created_at'=>gmdate(DATE_ATOM),'status'=>'draft'];content_studio_json_write(content_studio_article_path($file),$article);return$created;
-    }finally{content_studio_queue_control_unlock($lock);}
+}
+
+function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
+    $lock=content_studio_queue_control_lock();
+    try{return content_studio_create_cms_draft_unlocked($pdo,$actorId,$article,$file);}
+    finally{content_studio_queue_control_unlock($lock);}
 }
