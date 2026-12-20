@@ -1063,7 +1063,9 @@ function cms_order_chatgpt_sync_module(string $module): array
     $deliveryDir = cms_order_chatgpt_remote_directory($module, 'deliveries');
     foreach (['status' => $statusDir, 'deliveries' => $deliveryDir] as $kind => $directory) {
         $entries = cms_github_workspace_request('GET', $directory);
-        if (!is_array($entries) || !array_is_list($entries)) continue;
+        if (!is_array($entries) || !array_is_list($entries)) {
+            throw new RuntimeException('فهرست فایل‌های وضعیت یا تحویل از GitHub ساختار معتبری ندارد.');
+        }
         foreach ($entries as $entry) {
             if (!is_array($entry) || ($entry['type'] ?? '') !== 'file') continue;
             $name = $entry['name'] ?? null;
