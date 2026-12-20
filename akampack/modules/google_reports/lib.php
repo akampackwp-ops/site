@@ -741,7 +741,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||!is_string($id)
         ||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1
         ||$id.'.json'!==$filename
-        ||(isset($delivery['created_at'])&&(!is_string($delivery['created_at'])||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$delivery['created_at'])!==1||strtotime($delivery['created_at'])===false))
+        ||(array_key_exists('created_at',$delivery)&&(!is_string($delivery['created_at'])||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$delivery['created_at'])!==1||strtotime($delivery['created_at'])===false))
         ||!is_array($analysis)
         ||!is_string($analysis['overview']??null)
         ||trim($analysis['overview'])===''
@@ -757,7 +757,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||!is_array($delivery['actions']??null)
         ||!array_is_list($delivery['actions'])
         ||count($delivery['actions'])>100
-        ||(isset($delivery['evidence'])&&(!is_array($delivery['evidence'])||!array_is_list($delivery['evidence'])||count($delivery['evidence'])>500)))return false;
+        ||(array_key_exists('evidence',$delivery)&&(!is_array($delivery['evidence'])||!array_is_list($delivery['evidence'])||count($delivery['evidence'])>500)))return false;
     foreach($analysis['findings'] as $finding) {
         if(!is_array($finding)
             ||!is_string($finding['title']??null)
@@ -766,7 +766,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
             ||trim($finding['interpretation'])===''
             ||strlen($finding['title'])>500
             ||strlen($finding['interpretation'])>4000
-            ||(isset($finding['source'])&&!in_array($finding['source'],['ga4','gsc','combined'],true))
+            ||(array_key_exists('source',$finding)&&!in_array($finding['source'],['ga4','gsc','combined'],true))
             ||(array_key_exists('metric',$finding)&&!is_string($finding['metric']))
             ||(array_key_exists('evidence',$finding)&&(!is_array($finding['evidence'])||!array_is_list($finding['evidence'])||count(array_filter($finding['evidence'],'is_string'))!==count($finding['evidence']))))return false;
     }
@@ -784,7 +784,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         if(array_key_exists('timeframe',$action)&&!is_string($action['timeframe']))return false;
     }
     foreach($delivery['evidence']??[] as $evidenceItem)if(!is_array($evidenceItem))return false;
-    if (isset($delivery['artifacts']) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
+    if (array_key_exists('artifacts',$delivery) && (!is_array($delivery['artifacts']) || !array_is_list($delivery['artifacts']) || count($delivery['artifacts']) > 4)) return false;
     $artifactNames=[];$artifactTotalBytes=0;
     foreach ($delivery['artifacts'] ?? [] as $artifact) {
         if (!is_array($artifact)
