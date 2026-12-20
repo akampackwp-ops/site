@@ -184,6 +184,7 @@ try {
     
     $assert(str_contains($backoffSource,"fopen(\$statePath, 'rb')")&&str_contains($backoffSource,'fstat($handle)')&&str_contains($backoffSource,'$openedAfter[\'ctime\']'),'GitHub API backoff state reads verify opened-file identity and metadata stability');
     $assert(str_contains($backoffSource,'array_diff(array_keys($decoded)')&&str_contains($backoffSource,'is_int($candidate[\'failure_count\'])')&&str_contains($backoffSource,'preg_match('),'GitHub API backoff state rejects unknown fields and malformed values');
+    $assert(str_contains($backoffSource,'$next = $mutator($state)')&&str_contains($backoffSource,'خروجی به‌روزرسانی وضعیت محدودیت GitHub معتبر نیست.')&&str_contains($backoffSource,'!cms_github_api_backoff_retry_after_valid($next[\'retry_after\'])'),'GitHub API backoff validates mutated state before returning or persisting it');
     $assert(str_contains($githubSource,'if ($state === $cleared)')&&str_contains($backoffSource,'}, true);'),'GitHub API successful requests avoid rewriting an already-cleared backoff state');
     $assert(str_contains($githubSource,'function cms_github_api_backoff_timestamp_valid')&&str_contains($githubSource,"cms_github_api_backoff_timestamp_valid($"."candidate['last_failure_at'])")&&!str_contains($githubSource,"strtotime($"."candidate['last_failure_at'])"),'GitHub backoff state accepts only strict round-tripped ISO timestamps and rejects loosely parsed relative dates');
 
