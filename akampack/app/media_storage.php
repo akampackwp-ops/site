@@ -210,6 +210,12 @@ function cms_media_store_upload(array $upload): array
         throw new InvalidArgumentException('نام فایل برای ذخیره‌سازی معتبر نیست.');
     }
     $extension = (string) $validated['extension'];
+    $clientExtension = strtolower((string) pathinfo($original, PATHINFO_EXTENSION));
+    $mimeExtensions = match ((string) $validated['mime_type']) {
+        'image/jpeg' => ['jpg', 'jpeg'], 'image/png' => ['png'], 'image/webp' => ['webp'],
+        'video/mp4' => ['mp4'], 'video/webm' => ['webm'], default => [],
+    };
+    if (in_array($clientExtension, $mimeExtensions, true)) $extension = $clientExtension;
     $baseBytes = strlen($base);
     while ($baseBytes > 220) {
         $base = substr($base, 0, -1);
