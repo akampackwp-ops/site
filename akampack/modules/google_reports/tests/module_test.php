@@ -48,12 +48,12 @@ try {
     $retryStart=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(');
     $retryEnd=strpos($orderSource,'function cms_order_chatgpt_local_orders(',max(0,(int)$retryStart));
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($orderSource,$retryStart,$retryEnd-$retryStart):'';
-    $assert(str_contains($retrySource,'LOCK_EX | LOCK_NB')&&str_contains($retrySource,'cms_order_chatgpt_update_local_order_unlocked(')&&str_contains($retrySource,"($current['status'] ?? '') !== 'send_failed'"),'failed-send retries recheck state and claim under the shared order lock');
-    $assert(str_contains($retrySource,"($current['status'] ?? '') === 'queued' && !empty($current['local_outbox'])")&&str_contains($retrySource,"['status' => 'send_failed']"),'failed-send retry finalization is conditional under the shared order lock');
+    $assert(str_contains($retrySource,'LOCK_EX | LOCK_NB')&&str_contains($retrySource,'cms_order_chatgpt_update_local_order_unlocked(')&&str_contains($retrySource,"(\$current['status'] ?? '') !== 'send_failed'"),'failed-send retries recheck state and claim under the shared order lock');
+    $assert(str_contains($retrySource,"(\$current['status'] ?? '') === 'queued' && !empty($current['local_outbox'])")&&str_contains($retrySource,"['status' => 'send_failed']"),'failed-send retry finalization is conditional under the shared order lock');
     $bootstrapStart=strpos($orderSource,'function cms_order_chatgpt_storage_bootstrap(');
     $bootstrapEnd=strpos($orderSource,'function cms_order_chatgpt_open_submit_lock(',max(0,(int)$bootstrapStart));
     $bootstrapSource=is_int($bootstrapStart)&&is_int($bootstrapEnd)?substr($orderSource,$bootstrapStart,$bootstrapEnd-$bootstrapStart):'';
-    $assert(str_contains($bootstrapSource,"(($verified['mode'] & 0777) !== 0700)")&&str_contains($bootstrapSource,"(($verified['mode'] & 0170000) !== 0040000)")&&str_contains($bootstrapSource,"(int) $verified['ino'] !== (int) $after['ino']"),'central order storage bootstrap verifies directory type, inode and private mode');
+    $assert(str_contains($bootstrapSource,"((\$verified['mode'] & 0777) !== 0700)")&&str_contains($bootstrapSource,"((\$verified['mode'] & 0170000) !== 0040000)")&&str_contains($bootstrapSource,"(int) \$verified['ino'] !== (int) \$after['ino']"),'central order storage bootstrap verifies directory type, inode and private mode');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
