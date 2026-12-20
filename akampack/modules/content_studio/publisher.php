@@ -108,7 +108,7 @@ function content_studio_social_decode(array $response):array {
         // A timeout/no HTTP response, server-side error, or malformed success
         // response can happen after the provider accepted a post. Never offer
         // an ordinary retry for these ambiguous outcomes.
-        if((int)$response['status']===0||(int)$response['status']>=500||((int)$response['status']>=200&&(int)$response['status']<300&&(!is_array($data)||$data===[]))){
+        if((string)$response['error']!==''||(int)$response['status']===0||(int)$response['status']>=500||((int)$response['status']>=200&&(int)$response['status']<300&&(!is_array($data)||$data===[]))){
             throw new ContentStudioDeliveryUncertainException($message);
         }
         throw new RuntimeException($message);
