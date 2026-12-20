@@ -355,7 +355,12 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
         if (!is_dir($archiveDirectory) && !@mkdir($archiveDirectory, 0700, true) && !is_dir($archiveDirectory)) {
             throw new RuntimeException('ساخت آرشیو گزارش‌های قدیمی سئو ممکن نشد.');
         }
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($archiveDirectory, 0700);
+        if (is_link($archiveDirectory) || !is_dir($archiveDirectory)) {
+            throw new RuntimeException('مسیر ماهانه آرشیو گزارش‌های سئو معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($archiveDirectory, 0700) || ((@fileperms($archiveDirectory) ?: 0) & 0777) !== 0700)) {
+            throw new RuntimeException('مجوز آرشیو گزارش‌های سئو امن نشد.');
+        }
         $archivePath = $archiveDirectory . '/' . basename($oldReport);
         if (is_link($archivePath) || is_file($archivePath)) continue;
         if (!@rename($oldReport, $archivePath)) {
