@@ -86,6 +86,8 @@ const normalize=value=>{
   if(image&&validImage(image)!==image)throw new Error('نشانی تصویر باید مسیر داخلی یا HTTPS معتبر باشد.');
   if(video&&validImage(video)!==video)throw new Error('نشانی ویدئو باید مسیر داخلی یا HTTPS معتبر باشد.');
   if(poster&&validImage(poster)!==poster)throw new Error('نشانی کاور ویدئو باید مسیر داخلی یا HTTPS معتبر باشد.');
+  if(poster&&!video)throw new Error('برای ثبت کاور، ابتدا ویدئو را انتخاب کنید.');
+  if(!['hero','image_text'].includes(s.type)&&(image||video||poster||caption))throw new Error('رسانه فقط برای سکشن معرفی یا تصویر و متن پشتیبانی می‌شود.');
   const caption=Object.prototype.hasOwnProperty.call(s,'image_caption')?s.image_caption:'';
   if(caption!==''&&(s.type!=='image_text'||!image))throw new Error('برای ثبت زیرنویس، ابتدا یک تصویر به سکشن تصویری اضافه کنید.');
   if(s.palette!==undefined&&!['light','muted','dark'].includes(s.palette))throw new Error('رنگ زمینه سکشن پشتیبانی نمی‌شود.');
