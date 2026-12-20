@@ -293,6 +293,11 @@ $assert(is_string($workerSource)&&str_contains($workerSource,"if(!is_int(\$retry
     $feedbackSource=$feedbackOffset!==false&&$feedbackEnd!==false?substr($libSource,$feedbackOffset,$feedbackEnd-$feedbackOffset):'';
     $assert($feedbackOffset!==false&&str_contains($feedbackSource,"if(\$action==='archive')")&&str_contains($feedbackSource,"['queued','processing','failed','partial_failed','needs_review']")&&str_contains($feedbackSource,'ابتدا صف فعال یا ناموفق این مقاله را لغو یا تعیین تکلیف کنید')&&str_contains($feedbackSource,"(\$draft['status']??'')==='draft'")&&str_contains($feedbackSource,'$queueStat=@lstat($queuePath)')&&str_contains($feedbackSource,'is_link($queuePath)||(($queueStat[\'mode\']??0)&0170000)!==0100000')&&strpos($feedbackSource,'content_studio_queue_control_lock()')<strpos($feedbackSource,"if(\$action==='archive')"),'archiving is serialized with workers and blocked while a publication queue is active or unresolved');
     $assert(str_contains($feedbackSource,'$queueStat=@lstat($queuePath)')&&str_contains($feedbackSource,'ویرایش عنوان متوقف شد')&&str_contains($feedbackSource,'is_link($queuePath)||(($queueStat[\'mode\']??0)&0170000)!==0100000'),'article title edits fail closed when a related queue path is a symlink or non-regular file');
+    $feedbackWrite=strpos($feedbackSource,'content_studio_json_write($path,$article)');
+    $feedbackTopic=strpos($feedbackSource,'content_studio_topic_index_upsert([$sig])');
+    $feedbackSync=strpos($feedbackSource,'content_studio_feedback_sync_article($article,$file)');
+    $feedbackUnlock=strpos($feedbackSource,'content_studio_queue_control_unlock($lock)');
+    $assert($feedbackWrite!==false&&$feedbackTopic!==false&&$feedbackSync!==false&&$feedbackUnlock!==false&&$feedbackWrite<$feedbackTopic&&$feedbackTopic<$feedbackSync&&$feedbackSync<$feedbackUnlock,'article feedback keeps the shared queue lock through topic and remote feedback index synchronization, preventing delete/update races');
     $cancelOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_cancel('):false;
     $cancelEnd=$cancelOffset!==false?strpos($libSource,"\nfunction ",$cancelOffset+10):false;
     $cancelSource=$cancelOffset!==false&&$cancelEnd!==false?substr($libSource,$cancelOffset,$cancelEnd-$cancelOffset):'';
