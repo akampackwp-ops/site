@@ -23,7 +23,7 @@ try {
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
-    $assert(str_contains($remoteReadBlock,"if ($response === []) return null;")&&str_contains($submitSource,'cms_order_chatgpt_github_read_if_exists($remotePath)')&&!str_contains($submitSource,'منبع در GitHub پیدا نشد.'),'central order retry distinguishes a genuine missing remote order from GitHub transport or content errors');
+    $assert(str_contains($remoteReadBlock,'if ($response === []) return null;')&&str_contains($submitSource,'cms_order_chatgpt_github_read_if_exists($remotePath)')&&!str_contains($submitSource,'منبع در GitHub پیدا نشد.'),'central order retry distinguishes a genuine missing remote order from GitHub transport or content errors');
     $googleSource=file_get_contents(dirname(__DIR__).'/google.php');
     $configSaveStart=is_string($libSource)?strpos($libSource,'function google_reports_config_save(array $input): array {'):false;
     $configSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_jalali_date_from_gregorian',max(0,(int)$configSaveStart)):false;
