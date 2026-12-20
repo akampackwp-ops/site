@@ -958,14 +958,24 @@ function google_reports_sync_deliveries_unlocked(): array {
         if (!preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $centralId)) continue;
         $requestPath = google_reports_root() . '/requests/' . $centralId . '.json';
         if (is_link($requestPath) || !is_file($requestPath)) continue;
+        $requestLock = google_reports_open_private_lock(google_reports_root() . '/request-' . $centralId . '.lock');
+        if (!flock($requestLock, LOCK_EX | LOCK_NB)) {
+            fclose($requestLock);
+            error_log('Google Reports order status update deferred because the request is busy: ' . $centralId);
+            continue;
+        }
         try {
             $request = google_reports_json_read($requestPath);
+            if (($request['request_id'] ?? '') !== $centralId) throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
             $request['order_status'] = (string) ($centralOrder['status'] ?? 'pending');
             $request['order_status_note'] = (string) ($centralOrder['status_note'] ?? $centralOrder['error'] ?? '');
             $request['order_status_updated_at'] = (string) ($centralOrder['updated_at'] ?? '');
             google_reports_json_write($requestPath, $request);
         } catch (Throwable $stateError) {
             error_log('Google Reports order status update skipped: ' . get_class($stateError));
+        } finally {
+            flock($requestLock, LOCK_UN);
+            fclose($requestLock);
         }
     }
     $imported = [];
@@ -979,6 +989,14 @@ function google_reports_sync_deliveries_unlocked(): array {
             if (!google_reports_delivery_is_valid($delivery, $name)) { google_reports_mark_order_needs_revision((string) pathinfo($name, PATHINFO_FILENAME), 'فایل تحویل با قرارداد delivery.schema.json سازگار نیست؛ خروجی را اصلاح کن.'); $ignored[] = $name; continue; }
             $requestPath = google_reports_root() . '/requests/' . $delivery['request_id'] . '.json';
             if (is_link($requestPath) || !is_file($requestPath)) { $ignored[] = $name; continue; }
+            $requestLock = google_reports_open_private_lock(google_reports_root() . '/request-' . $delivery['request_id'] . '.lock');
+            if (!flock($requestLock, LOCK_EX | LOCK_NB)) {
+                fclose($requestLock);
+                $ignored[] = $name;
+                error_log('Google Reports delivery import deferred because the request is busy: ' . $delivery['request_id']);
+                continue;
+            }
+            try {
             $local = google_reports_json_read($requestPath);
             if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
             if (!empty($local['imported'])) {
@@ -1012,6 +1030,10 @@ function google_reports_sync_deliveries_unlocked(): array {
             google_reports_json_write($requestPath, $local);
             cms_order_chatgpt_mark_completed('google_reports', (string) $delivery['request_id'], ['history_file' => $delivery['request_id'] . '.json']);
             $imported[] = $delivery['request_id'];
+            } finally {
+                flock($requestLock, LOCK_UN);
+                fclose($requestLock);
+            }
         } catch (Throwable $deliveryError) {
             error_log('Google Reports delivery import skipped for file ' . $name . ': ' . get_class($deliveryError));
             $ignored[] = $name;
