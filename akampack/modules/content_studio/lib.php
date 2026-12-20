@@ -158,7 +158,7 @@ function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array {
     $index=content_studio_topic_index_read_unlocked();$byFile=[];
     foreach($index['items']as$item){
         $file=$item['article_file'];
-        if(!str_starts_with($file,'cms:'))$byFile[$file]=$item;
+        if(!str_starts_with($file,'cms:')&&!content_studio_article_is_deleted($file))$byFile[$file]=$item;
     }
     $total=cms_content_repository_count($pdo,'article','','all');$scanned=0;$seen=[];
     for($offset=0;$offset<$total;$offset+=100){
@@ -636,7 +636,10 @@ function content_studio_deleted_article_path(string $file):string {
     return content_studio_storage_root().'/deleted-articles/'.$file;
 }
 function content_studio_article_is_deleted(string $file):bool {
-    $path=content_studio_deleted_article_path($file);$stat=@lstat($path);if($stat===false)return false;if(is_link($path)||(($stat['mode']??0)&0170000)!==0100000)throw new RuntimeException('نشانگر حذف مقاله باید یک فایل عادی و بدون symlink باشد.');return true;
+    $path=content_studio_deleted_article_path($file);$stat=@lstat($path);if($stat===false)return false;if(is_link($path)||(($stat['mode']??0)&0170000)!==0100000)throw new RuntimeException('نشانگر حذف مقاله باید یک فایل عادی و بدون symlink باشد.');
+    $tombstone=content_studio_json_read($path);$match=[];
+    if(($tombstone['schema_version']??null)!==1||($tombstone['article_file']??null)!==$file||preg_match('/\\\\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8})-([0-9]{3})\\\\.json\\\\z/D',$file,$match)!==1||($tombstone['order_id']??null)!==$match[1]||($tombstone['article_number']??null)!==(int)$match[2]||!is_string($tombstone['deleted_at']??null)||$tombstone['deleted_at']==='')throw new RuntimeException('نشانگر حذف مقاله با هویت فایل معتبر تطبیق ندارد.');
+    return true;
 }
 function content_studio_article_path(string $file):string {
     if(preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\.json\z/D',$file)!==1)throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');
