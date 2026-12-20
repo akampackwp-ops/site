@@ -546,6 +546,8 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
         'updated_at' => gmdate(DATE_ATOM),
         'order_path' => $remotePath,
         'delivery_path' => $package['expected_delivery_path'],
+        'remote_order_filename' => $package['remote_order_filename'] ?? null,
+        'remote_order_filename' => $package['remote_order_filename'] ?? null,
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
         'quantity' => max(1, (int) ($package['quantity'] ?? 1)),
@@ -993,7 +995,15 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
     if ($currentStatus === 'completed' && $requestedStatus !== 'completed') {
         throw new RuntimeException('سفارش تکمیل‌شده قابل بازگشت به وضعیت قبلی نیست.');
     }
-    foreach (['schema_version', 'module', 'order_id', 'order_path', 'delivery_path', 'created_at'] as $locked) {
+    $remoteFilename=$changes['remote_order_filename']??$order['remote_order_filename']??null;
+    if(array_key_exists('remote_order_filename',$changes)||array_key_exists('order_path',$changes)||array_key_exists('delivery_path',$changes)){
+        if($module!=='content_studio'||!is_string($remoteFilename)||preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$remoteFilename)!==1)throw new InvalidArgumentException('مسیر خوانای سفارش معتبر نیست.');
+        $expectedOrder=cms_order_chatgpt_remote_directory($module,'orders').'/'.$remoteFilename;
+        $expectedDelivery=cms_order_chatgpt_remote_directory($module,'deliveries').'/'.$remoteFilename;
+        if(isset($changes['order_path'])&&$changes['order_path']!==$expectedOrder)throw new InvalidArgumentException('مسیر سفارش با نام فایل خوانا همخوانی ندارد.');
+        if(isset($changes['delivery_path'])&&$changes['delivery_path']!==$expectedDelivery)throw new InvalidArgumentException('مسیر تحویل با نام فایل خوانا همخوانی ندارد.');
+    }
+    foreach (['schema_version', 'module', 'order_id', 'created_at'] as $locked) {
         unset($changes[$locked]);
     }
     $order = array_merge($order, $changes);
