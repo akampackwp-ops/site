@@ -1298,7 +1298,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
                 $remoteModule = $remote['module'] ?? null;
                 $remoteId = array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null);
-                $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
+                $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if($module==='content_studio'&&preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$name)===1)$identityMatches=(($remote['request_id']??null)===$readableStem)&&$remoteId===$id;if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
                     $result['ignored'][] = $name;
                     continue;
                 }
