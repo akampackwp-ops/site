@@ -771,6 +771,7 @@ function content_studio_article_delete(string $file):array {
     }else{
         $article['feedback']['archived']=true;$article['feedback']['deleted']=true;$article['feedback']['updated_at']=gmdate(DATE_ATOM);
     }
+    content_studio_json_write($path,$article);
     content_studio_feedback_sync_article($article,$file);
     if(is_link($path)||!is_file($path)||!@unlink($path))throw new RuntimeException('ثبت حذف مقاله کامل نشد؛ عملیات را دوباره بررسی کنید.');
     content_studio_topic_index_remove($file);
