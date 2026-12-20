@@ -722,7 +722,7 @@ function content_studio_article_delete(string $file):array {
     if($tombstoneStat!==false){
         if(!is_array($tombstoneStat)||(($tombstoneStat['mode']??0)&0170000)!==0100000||is_link($tombstonePath))throw new RuntimeException('نشانگر حذف مقاله باید فایل عادی و بدون symlink باشد.');
         $existingTombstone=content_studio_json_read($tombstonePath);
-        if(($existingTombstone['schema_version']??null)!==1||($existingTombstone['article_file']??null)!==$file||($existingTombstone['order_id']??null)!==(string)($article['order_id']??'')||($existingTombstone['article_number']??null)!==(int)($article['article_number']??0)||!is_string($existingTombstone['deleted_at']??null)||$existingTombstone['deleted_at']==='')throw new RuntimeException('نشانگر حذف موجود با مقاله تطبیق ندارد؛ حذف مجدد متوقف شد.');
+        if(($existingTombstone['schema_version']??null)!==1||($existingTombstone['article_file']??null)!==$file||($existingTombstone['order_id']??null)!==(string)($article['order_id']??'')||($existingTombstone['article_number']??null)!==(int)($article['article_number']??0)||!content_studio_deleted_at_is_valid($existingTombstone['deleted_at']??null))throw new RuntimeException('نشانگر حذف موجود با مقاله تطبیق ندارد؛ حذف مجدد متوقف شد.');
     }
     if($tombstoneStat===false){
         $feedback=is_array($article['feedback']??null)?$article['feedback']:[];
