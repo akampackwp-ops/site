@@ -310,6 +310,9 @@ if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $pageInput) !== 1) {
 $page = min((int) $pageInput, 100000);
 $filters = ['search' => '', 'mime_type' => ''];
 $totalItems = cms_media_repository_count($pdo, $filters);
+$typeCounts = $pdo->query("SELECT SUM(CASE WHEN mime_type LIKE 'image/%' THEN 1 ELSE 0 END) AS images, SUM(CASE WHEN mime_type LIKE 'video/%' THEN 1 ELSE 0 END) AS videos FROM media_items")->fetch(PDO::FETCH_ASSOC) ?: ['images' => 0, 'videos' => 0];
+$imageCount = (int) ($typeCounts['images'] ?? 0);
+$videoCount = (int) ($typeCounts['videos'] ?? 0);
 $totalPages = max(1, (int) ceil($totalItems / 48));
 $page = min($page, $totalPages);
 $items = cms_media_repository_list($pdo, $page, 48, $filters);
@@ -359,7 +362,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 
 </section>
 <section class="media-library">
-<h2><span>فایل‌های بارگذاری‌شده</span><strong><?= number_format($totalItems) ?></strong></h2>
+<div class="media-library-heading"><h2>فایل‌های بارگذاری‌شده</h2><div class="media-type-counts" aria-label="تعداد فایل‌ها"><div class="media-count-images"><strong><?= number_format($imageCount) ?></strong><span>تصویر</span></div><div class="media-count-videos"><strong><?= number_format($videoCount) ?></strong><span>ویدئو</span></div></div></div>
 
 <?php if ($items === []): ?><p class="empty">هنوز فایلی در کتابخانه ثبت نشده است.</p><?php else: ?>
 <div class="media-grid">
