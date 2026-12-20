@@ -265,6 +265,12 @@ function cms_github_api_backoff_timestamp_valid(mixed $value): bool
         && $parsed->format('Y-m-d\\TH:i:sP') === $value;
 }
 
+function cms_github_api_backoff_retry_after_valid(mixed $value, ?int $now = null): bool
+{
+    $now = $now ?? time();
+    return is_int($value) && $value >= 0 && $value <= $now + 86400;
+}
+
 function cms_github_api_backoff_update(callable $mutator, bool $write = true): array
 {
     $directory = cms_github_storage_directory();
@@ -341,7 +347,7 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
                 || !($candidate['last_failure_at'] === null || cms_github_api_backoff_timestamp_valid($candidate['last_failure_at']))
                 || !is_string($candidate['last_failure_reason']) || strlen($candidate['last_failure_reason']) > 80
                 || preg_match('/\\A[a-z0-9_-]*\\z/iD', $candidate['last_failure_reason']) !== 1
-                || !is_int($candidate['retry_after']) || $candidate['retry_after'] < 0) {
+                || !cms_github_api_backoff_retry_after_valid($candidate['retry_after'])) {
                 throw new RuntimeException('مقادیر وضعیت محدودیت GitHub معتبر نیستند.');
             }
             $state = $candidate;
