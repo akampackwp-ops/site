@@ -426,8 +426,10 @@ const render=()=>{
   tools.append(moveUp,moveDown,remove);card.append(tools);
   if(section.type==='html'){
    let saveHtmlVisualEdit=null;const frame=el('iframe','builder-html-preview');frame.loading='lazy';frame.style.height='220px';frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('allow','autoplay; fullscreen');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
-   const backgroundTarget=doc=>doc?.querySelector('section.hero')||doc?.querySelector('section')||Array.from(doc?.body?.children||[]).find(node=>!['STYLE','LINK','META','SCRIPT'].includes(node.tagName))||doc?.body||null;
-   const backgroundOptions=[],backgroundMenu=el('div','builder-background-menu');
+   let selectedBackgroundTarget=null;
+   const backgroundTarget=doc=>(selectedBackgroundTarget?.ownerDocument===doc&&selectedBackgroundTarget.isConnected?selectedBackgroundTarget:null)||doc?.querySelector('section.hero')||doc?.querySelector('section')||Array.from(doc?.body?.children||[]).find(node=>!['STYLE','LINK','META','SCRIPT'].includes(node.tagName))||doc?.body||null;
+   const backgroundOptions=[],backgroundMenu=el('div','builder-background-menu'),backgroundTargetSelect=el('select','builder-background-target');
+   backgroundTargetSelect.setAttribute('aria-label','انتخاب سکشن برای تنظیم پس‌زمینه');backgroundTargetSelect.title='انتخاب سکشن هدف';backgroundMenu.append(backgroundTargetSelect);
    const backgroundControl=el('details','builder-background-control'),backgroundToggle=el('summary','builder-background-toggle','');backgroundToggle.title='تنظیم پس‌زمینه سکشن';backgroundToggle.setAttribute('aria-label','تنظیم پس‌زمینه سکشن');
    const clearBackgroundMedia=target=>{
     if(!target)return;
@@ -461,7 +463,7 @@ const render=()=>{
     if(!url||(!isImage&&!isVideo)){status.textContent='فقط تصویر یا ویدئوی معتبر از کتابخانه رسانه قابل انتخاب است.';return;}
     const previous=target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media');
     let poster='';
-    if(previous){if(previous.tagName==='IMG')poster=previous.currentSrc||previous.src||'';else poster=previous.poster||'';if(previous.tagName==='VIDEO'){previous.pause();previous.removeAttribute('src');previous.querySelectorAll('source').forEach(source=>source.remove());previous.load();}previous.remove();}
+    if(previous){if(previous.tagName==='VIDEO')poster=previous.poster||'';if(previous.tagName==='VIDEO'){previous.pause();previous.removeAttribute('src');previous.querySelectorAll('source').forEach(source=>source.remove());previous.load();}previous.remove();}
     target.classList.remove('cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
     target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
     target.classList.add('cms-section-media-background');
@@ -500,6 +502,13 @@ const render=()=>{
    frame.addEventListener('load',()=>{
     try{
      const doc=frame.contentDocument;if(!doc)return;
+     const backgroundCandidates=Array.from(doc.querySelectorAll('section,[data-page-section-id],.hero')).filter((node,index,list)=>list.indexOf(node)===index).slice(0,50);
+     backgroundTargetSelect.replaceChildren();
+     backgroundCandidates.forEach((node,index)=>{const option=document.createElement('option');option.value=String(index);const label=node.querySelector('h1,h2,h3')?.textContent?.trim()||node.getAttribute('data-page-section-id')||Array.from(node.classList).slice(0,2).join(' ')||'سکشن '+(index+1);option.textContent=(index+1)+'. '+label.replace(/\s+/g,' ').slice(0,80);backgroundTargetSelect.append(option);});
+     const preferredBackgroundIndex=backgroundCandidates.findIndex(node=>node.matches('section.hero,.hero'));
+     const initialBackgroundIndex=preferredBackgroundIndex>=0?preferredBackgroundIndex:0;
+     selectedBackgroundTarget=backgroundCandidates[initialBackgroundIndex]||null;backgroundTargetSelect.value=String(initialBackgroundIndex);backgroundTargetSelect.disabled=backgroundCandidates.length<2;
+     backgroundTargetSelect.onchange=()=>{selectedBackgroundTarget=backgroundCandidates[Number(backgroundTargetSelect.value)]||null;syncBackgroundSelection();status.textContent='سکشن هدف پس‌زمینه تغییر کرد.';};
      let resizeFrame=0;const resize=()=>{if(resizeFrame)cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;const height=Math.ceil(Math.max(doc.documentElement.scrollHeight,doc.documentElement.offsetHeight,doc.body.scrollHeight,doc.body.offsetHeight,doc.body.getBoundingClientRect().height,1));frame.style.height=height+'px';});};resize();const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;resizeObserver?.observe(doc.documentElement);resizeObserver?.observe(doc.body);const mutationObserver=new MutationObserver(resize);mutationObserver.observe(doc.body,{subtree:true,childList:true,attributes:true,characterData:true});doc.querySelectorAll('img').forEach(img=>{if(!img.complete)img.addEventListener('load',resize);});doc.fonts?.ready.then(resize).catch(()=>{});frame.addEventListener('load',resize);
      const saveVisualEdit=()=>{const snapshot=doc.body.cloneNode(true);snapshot.querySelectorAll('[data-builder-control]').forEach(node=>node.remove());snapshot.querySelectorAll('[data-builder-image-target]').forEach(node=>node.removeAttribute('data-builder-image-target'));const updated=snapshot.innerHTML;if(utf8Bytes(updated)<=1048576){section.html=updated;scheduleSync();resize();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
      doc.body.contentEditable='true';doc.body.spellcheck=true;
