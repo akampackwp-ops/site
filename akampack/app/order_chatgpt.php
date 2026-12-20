@@ -933,8 +933,12 @@ function cms_order_chatgpt_save_artifacts_unlocked(string $module, string $order
         $totalBytes += strlen($bytes);
         if ($totalBytes > 393216) throw new RuntimeException('حجم مجموع فایل‌های پیوست بیش از حد مجاز است.');
         $image = @getimagesizefromstring($bytes);
-        if (!is_array($image) || ($image['mime'] ?? '') !== $mime) {
-            throw new RuntimeException('محتوای فایل با نوع تصویر اعلام‌شده مطابقت ندارد.');
+        $width = is_array($image) ? ($image[0] ?? null) : null;
+        $height = is_array($image) ? ($image[1] ?? null) : null;
+        if (!is_array($image) || ($image['mime'] ?? '') !== $mime
+            || !is_int($width) || !is_int($height) || $width < 1 || $height < 1
+            || $width > 10000 || $height > 10000 || ($width * $height) > 20000000) {
+            throw new RuntimeException('محتوای تصویر، ابعاد یا نوع فایل معتبر نیست.');
         }
         $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
         if (($allowed[$mime] ?? '') !== $extension && !($mime === 'image/jpeg' && $extension === 'jpeg')) {
