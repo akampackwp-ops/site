@@ -122,7 +122,7 @@ const mediaPicker=(()=>{
  dialog.append(close,heading,multiLabel,message,list,pages,confirm);document.body.append(dialog);
  let onSelect=null,opener=null,restoreFocus=true,requestSequence=0,requestController=null,multiple=false,selectedItems=new Map(),lastFocusedIndex=-1,scrollSnapshot=null;
  const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace('/admin/media-picker.php','/media.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
- const mediaItemError=item=>{
+ const mediaItemError=(item,filter='')=>{
   if(!item||typeof item!=='object')return 'ساختار رکورد فایل';
   if(typeof item.id!=='string'||item.id.length<1||item.id.length>128)return 'شناسه فایل';
   if(typeof item.url!=='string'||!mediaEndpoint)return 'نشانی فایل یا مسیر کتابخانه';
@@ -136,16 +136,27 @@ const mediaPicker=(()=>{
   }
   try{
    const url=new URL(item.url,window.location.href);
-   if(url.origin!==mediaEndpoint.origin||url.pathname!==mediaEndpoint.path||url.searchParams.size!==1||url.searchParams.getAll('id').length!==1||url.searchParams.get('id')!==item.id||url.hash)return 'نشانی فایل با شناسه آن مطابقت ندارد';
+   const legacyPath=url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;
+   const publicPrefix=mediaEndpoint.path.replace(/\\/media\\.php$/,'/media/');
+   let publicPath=false;
+   if(url.origin===mediaEndpoint.origin&&url.pathname.startsWith(publicPrefix)&&!url.search&&!url.hash){
+    const filename=decodeURIComponent(url.pathname.slice(publicPrefix.length));
+    publicPath=filename!==''&&!filename.includes('/')&&filename!=='.'&&filename!=='..'&&!/[\\u0000-\\u001f\\u007f\\\\]/.test(filename);
+   }
+   if(!legacyPath&&!publicPath)return 'نشانی فایل با شناسه آن مطابقت ندارد';
+   const mediaUrl=new URL(item.media_url,window.location.href);
+   if(mediaUrl.origin!==mediaEndpoint.origin||mediaUrl.pathname!==mediaEndpoint.path||mediaUrl.searchParams.size!==1||mediaUrl.searchParams.getAll('id').length!==1||mediaUrl.searchParams.get('id')!==item.id||mediaUrl.hash)return 'نشانی داخلی رسانه معتبر نیست';
   }catch(_){return 'قالب نشانی فایل';}
+  if(filter==='image'&&!item.mime_type.startsWith('image/'))return 'نوع فایل با فیلتر تصویر سازگار نیست';
+  if(filter==='video'&&!item.mime_type.startsWith('video/'))return 'نوع فایل با فیلتر ویدئو سازگار نیست';
   return '';
  };
- const validMediaItem=item=>mediaItemError(item)==='';
+ const validMediaItem=(item,filter)=>mediaItemError(item,filter)==='';
 
  const load=async(page=1)=>{
   if(!mediaEndpoint){message.textContent='مسیر امن کتابخانه رسانه پیکربندی نشده است.';return;}
   const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت فایل‌ها…';list.replaceChildren();pages.replaceChildren();
-  const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1)});
+  const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1)});if(['image','video'].includes(activeMimeType))params.set('mime_type',activeMimeType);
   let failureMessage='اتصال به کتابخانه رسانه برقرار نشد؛ اتصال و نشانی سایت را بررسی کنید.';
   try{
    const response=await fetch(mediaEndpoint.requestUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});
@@ -162,8 +173,8 @@ const mediaPicker=(()=>{
    if(!result||typeof result!=='object')throw new Error('invalid media picker response: پاسخ خالی یا غیرشیء');
    if(!Array.isArray(result.items))throw new Error('invalid media picker response: فهرست فایل‌ها آرایه نیست');
    if(result.items.length>36)throw new Error('invalid media picker response: تعداد فایل‌های صفحه بیشتر از ۳۶ است');
-   const invalidItemIndex=result.items.findIndex(item=>!validMediaItem(item));
-   if(invalidItemIndex!==-1)throw new Error('invalid media picker response: فایل شماره '+(invalidItemIndex+1)+'؛ '+mediaItemError(result.items[invalidItemIndex]));
+   const invalidItemIndex=result.items.findIndex(item=>!validMediaItem(item,activeMimeType));
+   if(invalidItemIndex!==-1)throw new Error('invalid media picker response: فایل شماره '+(invalidItemIndex+1)+'؛ '+mediaItemError(result.items[invalidItemIndex],activeMimeType));
    if(!Number.isSafeInteger(result.total)||result.total<0)throw new Error('invalid media picker response: تعداد کل فایل‌ها معتبر نیست');
    if(!Number.isSafeInteger(result.page)||result.page<1)throw new Error('invalid media picker response: شماره صفحه معتبر نیست');
    if(!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36)))throw new Error('invalid media picker response: تعداد صفحات با تعداد کل فایل‌ها سازگار نیست');
@@ -210,7 +221,8 @@ const mediaPicker=(()=>{
  multiToggle.addEventListener('change',()=>{multiple=multiToggle.checked;selectedItems.clear();confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';load(1);});
 
  const restorePageScroll=()=>{if(!scrollSnapshot)return;window.scrollTo({top:scrollSnapshot.top,left:scrollSnapshot.left,behavior:'instant'});if(scrollSnapshot.frame?.isConnected&&scrollSnapshot.frameView)scrollSnapshot.frameView.scrollTo({top:scrollSnapshot.frameTop,left:scrollSnapshot.frameLeft,behavior:'instant'});};dialog.addEventListener('close',()=>{requestSequence++;requestController?.abort();if(restoreFocus&&opener?.isConnected)opener.focus({preventScroll:true});restorePageScroll();scrollSnapshot=null;restoreFocus=true;opener=null;});
- return (callback,options={})=>{onSelect=callback;multiple=options.multiple===true;selectedItems.clear();multiToggle.checked=multiple;multiLabel.hidden=options.allowMultiple===false;multiToggle.disabled=options.allowMultiple===false;confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';opener=document.activeElement instanceof HTMLElement?document.activeElement:null;const frame=opener?.tagName==='IFRAME'?opener:null,frameView=frame?.contentWindow||null;scrollSnapshot={top:window.scrollY,left:window.scrollX,frame,frameView,frameTop:frameView?.scrollY||0,frameLeft:frameView?.scrollX||0};restoreFocus=true;dialog.showModal();requestAnimationFrame(restorePageScroll);load(1);};
+ let activeMimeType='';
+  return (callback,options={})=>{onSelect=callback;activeMimeType=['image','video'].includes(options.mimeType)?options.mimeType:'';multiple=options.multiple===true;selectedItems.clear();multiToggle.checked=multiple;multiLabel.hidden=options.allowMultiple===false;multiToggle.disabled=options.allowMultiple===false;confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';opener=document.activeElement instanceof HTMLElement?document.activeElement:null;const frame=opener?.tagName==='IFRAME'?opener:null,frameView=frame?.contentWindow||null;scrollSnapshot={top:window.scrollY,left:window.scrollX,frame,frameView,frameTop:frameView?.scrollY||0,frameLeft:frameView?.scrollX||0};restoreFocus=true;dialog.showModal();requestAnimationFrame(restorePageScroll);load(1);};
 })();
 const safeLink=value=>{
  if(typeof value!=='string'||value.length>2048||/[\\u0000-\\u0020\\u007f\\\\]/.test(value)||value.startsWith('//'))return '';
@@ -558,7 +570,7 @@ canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarg
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
 const featuredField=source.form.querySelector('[data-featured-image]'),featuredPreview=featuredField?.querySelector('[data-featured-image-preview]'),featuredChoose=featuredField?.querySelector('[data-featured-image-choose]'),featuredRemove=featuredField?.querySelector('[data-featured-image-remove]');
 const renderFeaturedImage=()=>{if(!featuredField)return;featuredPreview.replaceChildren();const item=data.featured_image;if(item){const image=el('img');image.src=item.url;image.alt=item.alt_text;image.loading='lazy';image.decoding='async';featuredPreview.append(image);featuredRemove.hidden=false;featuredChoose.textContent='تغییر تصویر';}else{featuredPreview.append(el('span','','هنوز تصویری انتخاب نشده است.'));featuredRemove.hidden=true;featuredChoose.textContent='انتخاب تصویر';}};
-featuredChoose?.addEventListener('click',()=>mediaPicker(item=>{if(!item?.mime_type?.startsWith('image/')){status.textContent='برای تصویر شاخص فقط فایل تصویری قابل انتخاب است.';return;}const url=validImage(item.url);if(!url){status.textContent='نشانی تصویر شاخص معتبر نیست.';return;}data.featured_image={id:item.id,url,alt_text:typeof item.alt_text==='string'?item.alt_text.slice(0,500):''};sync();renderFeaturedImage();}));
+featuredChoose?.addEventListener('click',()=>mediaPicker(item=>{if(!item?.mime_type?.startsWith('image/')){status.textContent='برای تصویر شاخص فقط فایل تصویری قابل انتخاب است.';return;}const url=validImage(item.url);if(!url){status.textContent='نشانی تصویر شاخص معتبر نیست.';return;}data.featured_image={id:item.id,url:item.media_url,alt_text:typeof item.alt_text==='string'?item.alt_text.slice(0,500):''};sync();renderFeaturedImage();}));
 featuredRemove?.addEventListener('click',()=>{data.featured_image=null;sync();renderFeaturedImage();});
 renderFeaturedImage();
 if(!sourceInvalid){const firstHtml=data.sections.find(section=>section.type==='html');if(firstHtml){const styleDoc=new DOMParser().parseFromString(firstHtml.html,'text/html');importedStyles=collectHeadStyles(styleDoc);}}
