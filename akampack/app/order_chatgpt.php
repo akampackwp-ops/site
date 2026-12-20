@@ -345,7 +345,9 @@ function cms_order_chatgpt_git_blob_sha(string $content): string
 
 function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiveFilename):bool
 {
-    if(preg_match('#\\Aakampack/order-chatgpt/content_studio/(?:orders|status|deliveries)/content-studio-[1-5]\\.json\\z#D',$sourcePath)!==1
+    if(preg_match('#\\Aakampack/order-chatgpt/(content_studio|google_reports)/(?:orders|status|deliveries)/(?:content-studio|google-reports)-[1-5]\\.json\\z#D',$sourcePath,$sourceMatch)!==1
+        ||($sourceMatch[1]==='content_studio'&&!str_contains(basename($sourcePath),'content-studio-'))
+        ||($sourceMatch[1]==='google_reports'&&!str_contains(basename($sourcePath),'google-reports-'))
         ||preg_match('/\\Aarchive-[a-zA-Z0-9-]{6,80}\\.json\\z/D',$archiveFilename)!==1)throw new InvalidArgumentException('مسیر آرشیو سفارش معتبر نیست.');
     $source=cms_github_workspace_request('GET',$sourcePath);
     if($source===[])return false;
@@ -359,7 +361,7 @@ function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiv
     if(($encoding!=='base64'&&$encoding!=='none')||!is_string($encoded)||$encoded==='')throw new RuntimeException('کدگذاری فایل مبدأ آرشیو معتبر نیست.');
     $encoded=preg_replace('/\\s+/','',$encoded);
     if(!is_string($encoded)||$encoded==='')throw new RuntimeException('محتوای رمزگذاری‌شده فایل آرشیو خالی است.');
-    $archivePath=cms_order_chatgpt_remote_directory('content_studio','shared').'/'.$archiveFilename;
+    $archivePath=cms_order_chatgpt_remote_directory($sourceMatch[1],'shared').'/'.$archiveFilename;
     $existing=cms_github_workspace_request('GET',$archivePath);
     if($existing!==[]){
         if(($existing['path']??null)!==$archivePath||($existing['type']??null)!=='file'||!is_string($existing['sha']??null)||!hash_equals($sha,(string)$existing['sha']))throw new RuntimeException('فایل آرشیو هم‌نام با محتوای دیگری وجود دارد؛ حذف مبدأ متوقف شد.');
