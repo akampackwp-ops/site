@@ -193,10 +193,28 @@ function content_studio_topic_match(array $candidate,array $existing):?array {
     if($score>=0.72)return ['kind'=>'similar_topic','score'=>round($score,3)];
     return null;
 }
+function content_studio_topic_index_sync_state_path():string{return content_studio_storage_root().'/topic-index-sync.json';}
+function content_studio_topic_index_sync_state_clear():void {
+    $path=content_studio_topic_index_sync_state_path();$stat=@lstat($path);
+    if($stat===false)return;
+    if((($stat['mode']??0)&0170000)!==0100000||is_link($path))throw new RuntimeException('فایل وضعیت همگام‌سازی فهرست موضوعات معتبر نیست.');
+    if(!@unlink($path))throw new RuntimeException('وضعیت همگام‌سازی فهرست موضوعات پس از انتشار پاک نشد.');
+    clearstatcache(true,$path);if(@lstat($path)!==false)throw new RuntimeException('پاک‌شدن وضعیت همگام‌سازی فهرست موضوعات تأیید نشد.');
+}
 function content_studio_topic_index_publish_unlocked(array $index):void {
+    $index=content_studio_topic_index_validate($index);
+    $itemsJson=json_encode($index['items'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    content_studio_json_write(content_studio_topic_index_sync_state_path(),['schema'=>1,'status'=>'pending','items_hash'=>hash('sha256',$itemsJson),'updated_at'=>gmdate(DATE_ATOM)]);
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
-    try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: update topic index',$current['sha']);}
-    catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create topic index');}
+    try{
+        $current=content_studio_github_file_read($path);
+        if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)=== $itemsJson){content_studio_topic_index_sync_state_clear();return;}
+        content_studio_github_file_write($path,$index,'content-studio: update topic index',$current['sha']);
+    }catch(RuntimeException $e){
+        if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;
+        content_studio_github_file_write($path,$index,'content-studio: create topic index');
+    }
+    content_studio_topic_index_sync_state_clear();
 }
 function content_studio_topic_index_publish(array $index):void {
     $lock=content_studio_topic_index_lock();
