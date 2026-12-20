@@ -70,3 +70,31 @@
 
   if (initialTitle && input.value) showPreview();
 })();
+
+
+/* Precisely align SEO and featured-image popovers with their own toolbar icons. */
+(() => {
+  const tools = document.querySelectorAll('body.page-editor .page-workbar-main > details.page-tool');
+  const place = (tool) => {
+    if (!tool.open) return;
+    const trigger = tool.querySelector(':scope > summary');
+    const popup = tool.querySelector(':scope > .page-tool-popover');
+    if (!trigger || !popup) return;
+    popup.classList.add('is-toolbar-positioned');
+    const rect = trigger.getBoundingClientRect();
+    const popupWidth = popup.getBoundingClientRect().width || 340;
+    const left = Math.max(14, Math.min(window.innerWidth - popupWidth - 14, rect.left + rect.width / 2 - popupWidth / 2));
+    popup.style.setProperty('top', (rect.bottom + 10) + 'px', 'important');
+    popup.style.setProperty('left', left + 'px', 'important');
+    popup.style.setProperty('right', 'auto', 'important');
+    popup.style.setProperty('--popover-arrow-left', (rect.left + rect.width / 2 - left) + 'px');
+  };
+  tools.forEach((tool) => tool.addEventListener('toggle', () => {
+    if (!tool.open) return;
+    tools.forEach((other) => { if (other !== tool) other.open = false; });
+    place(tool);
+  }));
+  const reposition = () => tools.forEach(place);
+  window.addEventListener('resize', reposition, {passive:true});
+  window.addEventListener('scroll', reposition, {passive:true, capture:true});
+})();
