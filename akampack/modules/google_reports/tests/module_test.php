@@ -54,6 +54,10 @@ try {
     $assert(str_contains($jsonWriteSource,'$temporaryIdentity')&&str_contains($jsonWriteSource,'$afterWrite[\'dev\']')&&str_contains($jsonWriteSource,'$targetBefore')&&str_contains($jsonWriteSource,'$final[\'ino\']'),'central order JSON writes verify temporary identity, destination stability and final inode');
     $assert(str_contains($jsonWriteSource,'fileperms($directory)')&&str_contains($jsonWriteSource,'fileperms($path)')&&str_contains($jsonWriteSource,'0600'),'central order JSON writes verify private directory and file permissions');
     $assert(str_contains($jsonReadSource,"$"."entryAfter['ctime']")&&str_contains($jsonReadSource,"$"."after['mtime']")&&str_contains($jsonReadSource,"$"."entryAfter['dev']")&&str_contains($jsonReadSource,'CMS_ORDER_CHATGPT_MAX_BYTES + 1'),'central order JSON reads verify file identity, metadata stability and bounded size');
+    $githubWriteStart=strpos($orderSource,'function cms_order_chatgpt_github_write(');
+    $githubReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$githubWriteStart));
+    $githubWriteSource=is_int($githubWriteStart)&&is_int($githubReadStart)?substr($orderSource,$githubWriteStart,$githubReadStart-$githubWriteStart):'';
+    $assert(str_contains($githubWriteSource,"$"."existing !== []")&&str_contains($githubWriteSource,"preg_match('/\\\\A[a-f0-9]{40}\\\\z/iD', $"."existingSha)")&&str_contains($githubWriteSource,'از بازنویسی بدون کنترل نسخه جلوگیری شد.'),'central GitHub writes require a valid existing blob SHA before updating a file');
     $retryStart=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(');
     $retryEnd=strpos($orderSource,'function cms_order_chatgpt_local_orders(',max(0,(int)$retryStart));
     $retrySource=is_int($retryStart)&&is_int($retryEnd)?substr($orderSource,$retryStart,$retryEnd-$retryStart):'';
