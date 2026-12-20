@@ -142,7 +142,7 @@ $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public i
 $assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
 $assert(str_contains($pickerRoute, "header('Allow: GET')") && str_contains($pickerRoute, "!== 'GET'"), 'media picker is read-only');
 $assert(str_contains($pickerRoute, "header('Cache-Control: no-store, private')") && str_contains($pickerRoute, "header('Vary: Cookie')"), 'authenticated picker responses are not shared or cached');
-$assert(str_contains($pickerRoute, "'url' => cms_media_public_url($item)") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns direct public URLs for image and video media');
+$assert(str_contains($pickerRoute, "'url' => cms_media_public_url(\$item)") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns direct public URLs for image and video media');
 $assert(str_contains($pickerRoute, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)") && str_contains($pickerRoute, "trim((string) \$item['alt_text']) !== ''"), 'picker uses the registered filename as default image ALT while preserving a custom ALT');
 $assert(str_contains($page, 'placeholder="نام تصویر (متن جایگزین)"') && str_contains($page, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)"), 'media gallery displays an editable image name field with the original filename as its initial value');
 $assert(str_contains($pickerRoute, "'width' => \$item['width'] === null ? null") && str_contains($pickerRoute, "'height' => \$item['height'] === null ? null"), 'picker preserves nullable dimensions for video records');
