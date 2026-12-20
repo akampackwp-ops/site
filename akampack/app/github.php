@@ -349,9 +349,19 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
         if (!is_resource($handle)) {
             throw new RuntimeException('فایل موقت وضعیت محدودیت GitHub ساخته نشد.');
         }
+        $temporaryIdentity = null;
         try {
-            if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
-                throw new RuntimeException('مجوز فایل موقت وضعیت محدودیت GitHub تنظیم نشد.');
+            $openedTemp = @fstat($handle);
+            $tempEntry = @lstat($temporary);
+            if (!is_array($openedTemp) || !is_array($tempEntry)
+                || (($openedTemp['mode'] & 0170000) !== 0100000)
+                || (int) $openedTemp['dev'] !== (int) $tempEntry['dev']
+                || (int) $openedTemp['ino'] !== (int) $tempEntry['ino']) {
+                throw new RuntimeException('هویت فایل موقت وضعیت محدودیت GitHub معتبر نیست.');
+            }
+            $temporaryIdentity = ['dev' => (int) $openedTemp['dev'], 'ino' => (int) $openedTemp['ino']];
+            if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($temporary, 0600) || ((@fileperms($temporary) ?: 0) & 0777) !== 0600)) {
+                throw new RuntimeException('مجوز فایل موقت وضعیت محدودیت GitHub تأیید نشد.');
             }
             $offset = 0;
             while ($offset < strlen($json)) {
@@ -364,15 +374,51 @@ function cms_github_api_backoff_update(callable $mutator, bool $write = true): a
             if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
                 throw new RuntimeException('همگام‌سازی وضعیت محدودیت GitHub ناموفق بود.');
             }
+            $afterWrite = @fstat($handle);
+            $tempAfterWrite = @lstat($temporary);
+            if (!is_array($afterWrite) || !is_array($tempAfterWrite)
+                || (int) $afterWrite['dev'] !== $temporaryIdentity['dev']
+                || (int) $afterWrite['ino'] !== $temporaryIdentity['ino']
+                || (int) $afterWrite['size'] !== strlen($json)
+                || (int) $tempAfterWrite['dev'] !== $temporaryIdentity['dev']
+                || (int) $tempAfterWrite['ino'] !== $temporaryIdentity['ino']
+                || (int) $tempAfterWrite['size'] !== strlen($json)
+                || is_link($temporary)) {
+                throw new RuntimeException('هویت یا اندازه فایل موقت وضعیت محدودیت GitHub پس از نوشتن تغییر کرده است.');
+            }
         } catch (Throwable $exception) {
             fclose($handle);
-            @unlink($temporary);
+            $currentTemp = @lstat($temporary);
+            if (is_array($currentTemp) && is_array($temporaryIdentity)
+                && (int) $currentTemp['dev'] === $temporaryIdentity['dev']
+                && (int) $currentTemp['ino'] === $temporaryIdentity['ino']) {
+                @unlink($temporary);
+            }
             throw $exception;
         }
         fclose($handle);
-        if (!@rename($temporary, $statePath)) {
-            @unlink($temporary);
+        $tempBeforeRename = @lstat($temporary);
+        if (!is_array($tempBeforeRename) || !is_array($temporaryIdentity)
+            || (int) $tempBeforeRename['dev'] !== $temporaryIdentity['dev']
+            || (int) $tempBeforeRename['ino'] !== $temporaryIdentity['ino']
+            || (int) $tempBeforeRename['size'] !== strlen($json)
+            || is_link($temporary)
+            || !@rename($temporary, $statePath)) {
+            $currentTemp = @lstat($temporary);
+            if (is_array($currentTemp) && is_array($temporaryIdentity)
+                && (int) $currentTemp['dev'] === $temporaryIdentity['dev']
+                && (int) $currentTemp['ino'] === $temporaryIdentity['ino']) {
+                @unlink($temporary);
+            }
             throw new RuntimeException('ثبت اتمیک وضعیت محدودیت GitHub ناموفق بود.');
+        }
+        $finalState = @lstat($statePath);
+        if (!is_array($finalState) || (($finalState['mode'] & 0170000) !== 0100000)
+            || (int) $finalState['dev'] !== $temporaryIdentity['dev']
+            || (int) $finalState['ino'] !== $temporaryIdentity['ino']
+            || (int) $finalState['size'] !== strlen($json)
+            || is_link($statePath)) {
+            throw new RuntimeException('هویت فایل نهایی وضعیت محدودیت GitHub تأیید نشد.');
         }
         if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($statePath, 0600) || ((@fileperms($statePath) ?: 0) & 0777) !== 0600)) {
             throw new RuntimeException('مجوز فایل وضعیت محدودیت GitHub تأیید نشد.');
