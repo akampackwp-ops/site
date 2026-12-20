@@ -721,23 +721,36 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
         throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
     }
     $base = cms_order_chatgpt_private_root() . '/orders';
-    $modules = $module !== null ? [$base . DIRECTORY_SEPARATOR . $module] : (glob($base . '/*', GLOB_ONLYDIR) ?: []);
+    if ($module !== null) {
+        $modules = [$base . DIRECTORY_SEPARATOR . $module];
+    } else {
+        $moduleEntries = @scandir($base);
+        if (!is_array($moduleEntries)) {
+            throw new RuntimeException('فهرست پوشه‌های سفارش مرکزی قابل خواندن نیست.');
+        }
+        $modules = [];
+        foreach ($moduleEntries as $entryName) {
+            if ($entryName === '.' || $entryName === '..') continue;
+            if (!cms_order_chatgpt_module_valid($entryName)) continue;
+            $entryPath = $base . DIRECTORY_SEPARATOR . $entryName;
+            $entryStat = @lstat($entryPath);
+            if (!is_array($entryStat) || (($entryStat['mode'] & 0170000) !== 0040000) || is_link($entryPath)) {
+                throw new RuntimeException('پوشه یکی از ماژول‌های سفارش مرکزی معتبر نیست.');
+            }
+            $modules[] = $entryPath;
+        }
+    }
     $items = [];
     foreach ($modules as $directory) {
         $moduleName = $module ?? basename($directory);
-        if ($moduleName === 'content_studio') {
-            $directoryStat = @lstat($directory);
-            if ($directoryStat === false) continue;
-            if (!is_array($directoryStat) || (($directoryStat['mode'] ?? 0) & 0170000) !== 0040000 || is_link($directory)) {
-                throw new RuntimeException('پوشه سفارش‌های استودیو محتوا معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
-            }
-        } elseif (!cms_order_chatgpt_module_valid($moduleName) || is_link($directory) || !is_dir($directory)) {
-            continue;
+        $directoryStat = @lstat($directory);
+        if ($directoryStat === false) continue;
+        if (!is_array($directoryStat) || (($directoryStat['mode'] ?? 0) & 0170000) !== 0040000 || is_link($directory)) {
+            throw new RuntimeException('پوشه سفارش‌های ماژول معتبر نیست.');
         }
         $paths = glob($directory . '/*.json');
         if (!is_array($paths)) {
-            if ($moduleName === 'content_studio') throw new RuntimeException('فهرست سفارش‌های استودیو محتوا قابل خواندن نیست؛ محاسبه ظرفیت متوقف شد.');
-            continue;
+            throw new RuntimeException('فهرست سفارش‌های ماژول قابل خواندن نیست.');
         }
         foreach ($paths as $path) {
             if ($moduleName !== 'content_studio') {
