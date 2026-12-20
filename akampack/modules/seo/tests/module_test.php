@@ -53,6 +53,7 @@ $assert(str_contains($reviewSource, 'cms_content_json_save($type, $contentId, $u
 $assert(str_contains($reviewSource, 'hash_equals($expectedHash, (string) $loaded[\'hash\'])'), 'approved changes reject stale source revisions');
 $assert(str_contains($adminSource, "'start_review'"), 'SEO admin exposes a queued manual review action');
 $assert(str_contains($adminSource, 'approve_content_changes'), 'SEO admin exposes explicit content-change approval');
+$assert(str_contains($adminSource, 'download_reports') && str_contains($adminSource, 'application/json'), 'SEO admin provides a permission-protected JSON report export');
 $assert(!str_contains($adminSource, 'cms_seo_audit_inventory($pdo)'), 'SEO admin page does not synchronously audit the whole site');
 $assert(isset($orderSchema['properties']['seo_package']['properties']['items']['items']['properties']['content_operations']), 'order schema documents structured content operations');
 $assert(isset($deliverySchema['properties']['seo_package']['properties']['items']['items']['properties']['content_operations']), 'delivery schema documents structured content operations');
