@@ -12,8 +12,8 @@ $activeSection = is_string($activeSection ?? null) ? $activeSection : '';
 $adminTitle = is_string($adminTitle ?? null) ? $adminTitle : 'مدیریت سامانه';
 $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '';
 $currentPageKey = match (true) {
-    str_ends_with($requestPath, '/page-edit.php') => 'page-edit',
-    str_ends_with($requestPath, '/article-edit.php') => 'article-edit',
+    str_ends_with($requestPath, '/page-edit.php') => (isset($_GET['id']) ? 'page-edit' : 'page-create'),
+    str_ends_with($requestPath, '/article-edit.php') => (isset($_GET['id']) ? 'article-edit' : 'article-create'),
     str_ends_with($requestPath, '/categories.php') => 'categories',
     default => '',
 };
@@ -21,11 +21,11 @@ $adminNavigation = [
     ['key' => 'dashboard', 'label' => 'نمای کلی', 'icon' => 'layout-dashboard', 'permission' => 'dashboard.view', 'url' => '/admin/'],
     ['key' => 'pages', 'label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'url' => '/admin/pages.php', 'children' => [
         ['key' => 'pages', 'label' => 'همه برگه‌ها', 'url' => '/admin/pages.php'],
-        ['key' => 'page-edit', 'label' => 'افزودن برگه', 'url' => '/admin/page-edit.php'],
+        ['key' => 'page-create', 'label' => 'افزودن برگه', 'url' => '/admin/page-edit.php'],
     ]],
     ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php', 'children' => [
         ['key' => 'articles', 'label' => 'همه مقالات', 'url' => '/admin/articles.php'],
-        ['key' => 'article-edit', 'label' => 'افزودن مقاله', 'url' => '/admin/article-edit.php'],
+        ['key' => 'article-create', 'label' => 'افزودن مقاله', 'url' => '/admin/article-edit.php'],
         ['key' => 'categories', 'label' => 'دسته‌بندی‌ها', 'url' => '/admin/categories.php'],
     ]],
     ['key' => 'media', 'label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage', 'url' => '/admin/media.php'],
@@ -62,8 +62,8 @@ try {
         <?php
             $children = $navItem['children'] ?? [];
             $parentActive = $activeSection === $navItem['key']
-                || ($navItem['key'] === 'pages' && $currentPageKey === 'page-edit')
-                || ($navItem['key'] === 'articles' && $currentPageKey === 'article-edit')
+                || ($navItem['key'] === 'pages' && in_array($currentPageKey, ['page-create', 'page-edit'], true))
+                || ($navItem['key'] === 'articles' && in_array($currentPageKey, ['article-create', 'article-edit'], true))
                 || ($navItem['key'] === 'modules' && str_starts_with($activeSection, 'module-'));
             $childActive = false;
             foreach ($children as $childItem) {
