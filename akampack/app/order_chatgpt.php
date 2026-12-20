@@ -306,8 +306,12 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
         throw new RuntimeException('حجم سفارش از حد مجاز GitHub بیشتر است.');
     }
     $payload = ['message' => $message, 'content' => base64_encode($json)];
-    if (isset($existing['sha']) && is_string($existing['sha'])) {
-        $payload['sha'] = $existing['sha'];
+    if ($existing !== []) {
+        $existingSha = $existing['sha'] ?? null;
+        if (!is_string($existingSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) !== 1) {
+            throw new RuntimeException('شناسه نسخه فایل موجود در GitHub معتبر نیست؛ از بازنویسی بدون کنترل نسخه جلوگیری شد.');
+        }
+        $payload['sha'] = $existingSha;
     }
     return cms_github_workspace_request('PUT', $path, $payload);
 }
