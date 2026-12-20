@@ -525,7 +525,8 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     if (!function_exists('curl_init')) {
         throw new RuntimeException('برای اتصال امن GitHub افزونه cURL در PHP باید فعال باشد.');
     }
-    if ($token === '' || strlen($token) > 4096 || !in_array($method, ['GET', 'PUT'], true)) {
+    if ($token === '' || strlen($token) > 4096 || !in_array($method, ['GET', 'PUT'], true)
+        || $maxBytes < 1 || $maxBytes > 20971520) {
         throw new InvalidArgumentException('درخواست GitHub معتبر نیست.');
     }
     if (PHP_SAPI !== 'cli' && strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
@@ -607,7 +608,10 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     if ($handle === false) {
         throw new RuntimeException('ساخت درخواست GitHub ناموفق بود.');
     }
-    curl_setopt_array($handle, $options);
+    if (!curl_setopt_array($handle, $options)) {
+        curl_close($handle);
+        throw new RuntimeException('تنظیمات درخواست امن GitHub اعمال نشد.');
+    }
     $ok = curl_exec($handle);
     $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
     $curlError = curl_error($handle);
