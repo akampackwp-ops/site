@@ -32,6 +32,12 @@ $assert(str_contains($repositorySource, "'publication:' . $expectedHash"), 'publ
 $assert(str_contains($reviewSource, 'intdiv($count, 10)'), 'every tenth unique publication queues a batch review');
 $assert(str_contains($reviewSource, "'recent_10'"), 'automatic batch review targets ten recent publications');
 $assert(str_contains($reviewSource, 'array_chunk($targetIds, 10)'), 'full-site reviews are processed in bounded ten-content batches');
+$assert(str_contains($reviewSource, 'cms_seo_review_settings_save') && str_contains($reviewSource, "'batch_size' => 10"), 'automatic SEO review cadence and batch size are configurable');
+$assert(str_contains($reviewSource, 'awaiting_deliveries') && str_contains($reviewSource, 'next_offset'), 'large SEO reviews resume in bounded worker batches and track delivery completion');
+$assert(str_contains($reviewSource, 'pending_approval') && str_contains($reviewSource, 'cms_content_json_save'), 'content edits are held for explicit approval and saved as immutable revisions');
+$assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
+$assert(str_contains($automationSource, 'seo_delivery_applied'), 'SEO delivery events do not recursively generate SEO orders');
+
 $assert(str_contains($reviewSource, 'cms_content_json_save($type, $contentId, $updatedContent, $expectedHash)'), 'approved changes save a new immutable content revision');
 $assert(str_contains($reviewSource, 'hash_equals($expectedHash, (string) $loaded[\'hash\'])'), 'approved changes reject stale source revisions');
 $assert(str_contains($adminSource, "'start_review'"), 'SEO admin exposes a queued manual review action');
