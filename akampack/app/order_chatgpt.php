@@ -858,6 +858,14 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
 {
     $path = cms_order_chatgpt_local_path('orders', $module, $orderId);
     $order = cms_order_chatgpt_json_read($path);
+    $currentStatus = $order['status'] ?? '';
+    $requestedStatus = $changes['status'] ?? $currentStatus;
+    if ($currentStatus === 'superseded' && $requestedStatus !== 'superseded') {
+        throw new RuntimeException('سفارش جایگزین‌شده قابل احیا یا تغییر وضعیت نیست.');
+    }
+    if ($currentStatus === 'completed' && $requestedStatus !== 'completed') {
+        throw new RuntimeException('سفارش تکمیل‌شده قابل بازگشت به وضعیت قبلی نیست.');
+    }
     foreach (['schema_version', 'module', 'order_id', 'order_path', 'delivery_path', 'created_at'] as $locked) {
         unset($changes[$locked]);
     }
