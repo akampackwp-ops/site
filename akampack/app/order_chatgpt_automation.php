@@ -22,8 +22,8 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     );
     $statement->execute(['id' => $contentId]);
     $content = $statement->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($content) || !in_array(($content['status'] ?? ''), ['draft', 'published'], true)) {
-        return ['queued' => false, 'reason' => 'content-not-eligible'];
+    if (!is_array($content) || ($content['status'] ?? '') !== 'published') {
+        return ['queued' => false, 'reason' => 'content-not-published'];
     }
     $targetLocales = [];
     try {
