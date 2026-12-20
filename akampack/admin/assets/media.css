@@ -76,3 +76,11 @@
 .media-confirm-actions button:disabled{opacity:.65;cursor:wait}
 @keyframes media-confirm-appear{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.media-confirm-dialog{animation:none}.media-confirm-overlay{transition:none}}
+
+.media-filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:18px 0 16px;padding:14px;border:1px solid #e0e7eb;border-radius:10px;background:#fff}
+.media-filters label{display:grid;gap:5px;min-width:min(240px,100%);color:#4d6470;font-size:12px}
+.media-filters input,.media-filters select{min-height:40px;padding:8px 10px;border:1px solid #cbd8de;border-radius:7px;background:#fff;color:#294858;font:inherit;font-size:13px}
+.media-filters input:focus-visible,.media-filters select:focus-visible{outline:2px solid #28617a;outline-offset:2px}
+.media-filters button{min-height:40px}
+.media-filters a{padding:10px;color:#31566a;font-size:12px;text-decoration:underline}
+@media(max-width:520px){.media-filters{align-items:stretch}.media-filters label{width:100%;min-width:0}.media-filters button{width:100%}}
