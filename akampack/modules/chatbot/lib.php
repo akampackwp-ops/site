@@ -142,8 +142,7 @@ function chatbot_access_context(): array {
             unset($_SESSION['chatbot_name'], $_SESSION['chatbot_level'], $_SESSION['chatbot_gender'], $_SESSION['chatbot_code_hash']);
             $codeHash = '';
         } else {
-            if (session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(true);
-    $_SESSION['chatbot_name'] = (string)$row['full_name'];
+            $_SESSION['chatbot_name'] = (string)$row['full_name'];
             $_SESSION['chatbot_level'] = (string)$row['access_level'];
             $_SESSION['chatbot_gender'] = (string)$row['gender'];
         }
@@ -157,6 +156,7 @@ function chatbot_detect_access_code(string $question): ?array {
     $stmt->execute(['hash' => hash_hmac('sha256', $code, cms_rate_limit_secret())]); $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!is_array($row) || !isset(CHATBOT_LEVELS[$row['access_level']])) return null;
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    if (!session_regenerate_id(true)) throw new RuntimeException('تغییر شناسه نشست پس از ورود ناموفق بود.');
     $_SESSION['chatbot_name'] = (string)$row['full_name']; $_SESSION['chatbot_level'] = (string)$row['access_level'];
     $_SESSION['chatbot_gender'] = (string)$row['gender']; $_SESSION['chatbot_code_hash'] = (string)$row['code_hash'];
     return $row;
