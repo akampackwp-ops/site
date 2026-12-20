@@ -193,6 +193,12 @@ try {
     $assert(!cms_github_api_backoff_timestamp_valid('2024-01-01T12:30:45'),'GitHub backoff requires an explicit timezone offset');
     $assert(!cms_github_api_backoff_timestamp_valid('yesterday'),'GitHub backoff rejects relative date strings');
     $assert(!cms_github_api_backoff_timestamp_valid(['2024-01-01T00:00:00+00:00']),'GitHub backoff rejects non-string timestamp values');
+    $assert(cms_github_api_backoff_retry_after_valid(0,$retryNow),'GitHub backoff accepts a cleared retry timestamp');
+    $assert(cms_github_api_backoff_retry_after_valid($retryNow+86400,$retryNow),'GitHub backoff accepts the maximum one-day retry timestamp');
+    $assert(!cms_github_api_backoff_retry_after_valid($retryNow+86401,$retryNow),'GitHub backoff rejects retry timestamps beyond the one-day safety cap');
+    $assert(!cms_github_api_backoff_retry_after_valid(-1,$retryNow),'GitHub backoff rejects negative retry timestamps');
+    $assert(!cms_github_api_backoff_retry_after_valid((string)($retryNow+60),$retryNow),'GitHub backoff rejects stringified retry timestamps');
+
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
