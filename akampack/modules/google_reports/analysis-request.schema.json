@@ -253,15 +253,15 @@
     },
     "order_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/google_reports/orders/google-reports-[1-5]\\.json$"
+      "pattern": "^akampack/order-chatgpt/google_reports/orders/(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json$"
     },
     "status_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/google_reports/status/google-reports-[1-5]\\.json$"
+      "pattern": "^akampack/order-chatgpt/google_reports/status/(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json$"
     },
     "expected_delivery_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/google_reports/deliveries/google-reports-[1-5]\\.json$"
+      "pattern": "^akampack/order-chatgpt/google_reports/deliveries/(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json$"
     },
     "expected_artifacts": {
       "type": "array",
