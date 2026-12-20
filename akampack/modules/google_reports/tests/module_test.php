@@ -476,6 +476,7 @@ try {
     foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
     $contractPackage=google_reports_analysis_package_build(['site'=>[],'period'=>['days'=>14],'data'=>['ga4'=>['status'=>'ok'],'gsc'=>['status'=>'skipped']]],'gr-20261218-121212-abcdef12','manual');
     $assert(($contractPackage['period']['days']??0)===14&&($contractPackage['data']['gsc']['status']??'')==='skipped','analysis package preserves custom report period and skipped source status');
+    $throws(static fn()=>google_reports_analysis_package_build(['site'=>[],'period'=>[],'data'=>[]],'gr-20261218-121212-abcdef12','unexpected'),'analysis package rejects unsupported trigger values');
     $assert(!array_key_exists('timezone',$schedule),'schedule timezone is fixed by module policy');
     $assert(google_reports_next_due($schedule)===false,'scheduled report waits until start date');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'0','start_date'=>$futureJalali]),'zero-day interval rejected');
