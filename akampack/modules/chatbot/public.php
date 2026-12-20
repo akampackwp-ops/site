@@ -17,8 +17,32 @@ if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { header('Allow: POST'); http_response_code(405); exit; }
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
-$origin = (string)($_SERVER['HTTP_ORIGIN'] ?? ''); $host = preg_replace('/:\\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
-if ($origin !== '') { $originHost = parse_url($origin, PHP_URL_HOST); if (!is_string($originHost) || strcasecmp($originHost, $host) !== 0) { http_response_code(403); echo json_encode(['error' => 'درخواست نامعتبر است.']); exit; } }
+$origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+$fetchSite = strtolower((string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
+if ($fetchSite === 'cross-site') { http_response_code(403); echo json_encode(['error' => 'درخواست بین‌سایتی مجاز نیست.'], JSON_UNESCAPED_UNICODE); exit; }
+if ($origin !== '') {
+    $originParts = parse_url($origin);
+    $hostHeader = (string)($_SERVER['HTTP_HOST'] ?? '');
+    $hostParts = parse_url('//' . $hostHeader);
+    $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
+    $expectedScheme = ($https !== '' && $https !== 'off' && $https !== '0') ? 'https' : 'http';
+    $expectedHost = is_array($hostParts) ? strtolower((string)($hostParts['host'] ?? '')) : '';
+    $originHost = is_array($originParts) ? strtolower((string)($originParts['host'] ?? '')) : '';
+    $originScheme = is_array($originParts) ? strtolower((string)($originParts['scheme'] ?? '')) : '';
+    $expectedPort = is_array($hostParts) && isset($hostParts['port']) ? (int)$hostParts['port'] : ($expectedScheme === 'https' ? 443 : 80);
+    $originPort = is_array($originParts) && isset($originParts['port']) ? (int)$originParts['port'] : ($originScheme === 'https' ? 443 : 80);
+    $validOrigin = is_array($originParts)
+        && in_array($originScheme, ['http', 'https'], true)
+        && $originScheme === $expectedScheme
+        && $originHost !== ''
+        && hash_equals($expectedHost, $originHost)
+        && $originPort === $expectedPort
+        && !isset($originParts['user'], $originParts['pass'], $originParts['query'], $originParts['fragment'])
+        && in_array($originParts['path'] ?? '', ['', '/'], true);
+    if (!$validOrigin) { http_response_code(403); echo json_encode(['error' => 'درخواست نامعتبر است.'], JSON_UNESCAPED_UNICODE); exit; }
+}
+$contentType = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''), 2)[0]));
+if ($contentType !== 'application/json') { http_response_code(415); echo json_encode(['error' => 'نوع محتوای درخواست معتبر نیست.'], JSON_UNESCAPED_UNICODE); exit; }
 $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
 if ($contentLength > 12000) { http_response_code(413); echo json_encode(['error' => 'حجم درخواست بیش از حد مجاز است.'], JSON_UNESCAPED_UNICODE); exit; }
 $raw = file_get_contents('php://input',false,null,0,12001);
