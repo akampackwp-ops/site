@@ -1235,7 +1235,10 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         . implode('/', array_map('rawurlencode', explode('/', $path)));
     if ($method === 'GET') {
         $url .= '?ref=' . rawurlencode($branch);
-    } elseif (!isset($payload['branch'])) {
+    } else {
+        if (isset($payload['branch']) && (!is_string($payload['branch']) || $payload['branch'] !== $branch)) {
+            throw new InvalidArgumentException('شاخه داخل داده درخواست GitHub با شاخه مجاز یکسان نیست.');
+        }
         $payload['branch'] = $branch;
     }
     try {
