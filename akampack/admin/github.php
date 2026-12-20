@@ -159,7 +159,7 @@ $moduleState = cms_module_state_read();
 $moduleCounts = [];
 foreach ($moduleDefinitions as $module => $definition) {
     if (!$definition['always'] && ($moduleState[$module]['status'] ?? '') !== 'active') continue;
-    $moduleCounts[$module] = ['label' => $definition['label'], 'pending' => 0, 'completed' => 0];
+    $moduleCounts[$module] = ['label' => $definition['label'], 'pending' => 0, 'send_failed' => 0];
 }
 foreach ($orders as $order) {
     $module = (string) ($order['module'] ?? '');
@@ -167,9 +167,11 @@ foreach ($orders as $order) {
     // Content Studio's pending figure is the fixed number of live production slots,
     // not the sum of historical batch quantities or archived orders.
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
-    if (($order['status'] ?? '') === 'completed') {
-        $moduleCounts[$module]['completed'] += $units;
-    } elseif ($module !== 'content_studio') {
+    if (($order['status'] ?? '') === 'completed') continue;
+    if (($order['status'] ?? '') === 'send_failed') {
+        $moduleCounts[$module]['send_failed'] += $units;
+    }
+    if ($module !== 'content_studio') {
         $moduleCounts[$module]['pending'] += $units;
     }
 }
@@ -258,7 +260,8 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-module-values strong{font-size:22px;line-height:1}
 .github-module-values span{font-size:11px;font-weight:600}
 .github-module-pending{background:#fff3e5;color:#b85b08}
-.github-module-completed{background:#eaf7ee;color:#18713a}
+.github-module-failed{background:#eaf7ee;color:#18713a}
+.github-module-failed.has-failures{background:#ffeaea;color:#b42318}
 .github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
 .github-order:hover{padding-inline:10px;background:#f8fbfb}
 .github-order-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
@@ -312,15 +315,16 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <article class="github-module-card">
 <h3><?= cms_escape($moduleCount['label']) ?></h3>
 <div class="github-module-values">
-<div class="github-module-pending"><strong><?= (int) $moduleCount['pending'] ?></strong><span><?= $module === 'content_studio' ? 'جایگاه فعال' : 'انجام‌نشده' ?></span></div>
-<div class="github-module-completed"><strong><?= (int) $moduleCount['completed'] ?></strong><span>انجام‌شده</span></div>
+<div class="github-module-pending"><strong><?= (int) $moduleCount['pending'] ?></strong><span>انجام‌نشده</span></div>
+<div class="github-module-failed<?= (int) $moduleCount['send_failed'] > 0 ? ' has-failures' : '' ?>"><strong><?= (int) $moduleCount['send_failed'] ?></strong><span>ارسال ناموفق</span></div>
 </div>
 </article>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
-<?php if (!$orders): ?><div class="github-empty">هنوز سفارشی در صف مرکزی ثبت نشده است.</div><?php else: ?>
-<?php foreach ($orders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = $labels[$state] ?? $state; $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$module==='content_studio'&&($state==='queued'||!empty($order['local_outbox'])); $canViewOrder=$orderUrl!==''&&!$contentQueued&&!in_array($state,['send_failed','failed'],true); ?>
+<?php $visibleOrders = array_values(array_filter($orders, static fn(array $order): bool => ($order['status'] ?? '') !== 'completed')); ?>
+<?php if (!$visibleOrders): ?><div class="github-empty">سفارش باز یا ناموفقی برای نمایش وجود ندارد.</div><?php else: ?>
+<?php foreach ($visibleOrders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = $labels[$state] ?? $state; $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$module==='content_studio'&&($state==='queued'||!empty($order['local_outbox'])); $canViewOrder=$orderUrl!==''&&!$contentQueued&&!in_array($state,['send_failed','failed'],true); ?>
 <?php $displayNumber=$orderDisplayNumbers[$module.':'.$orderId]??null;$displayOrderId=$module==='content_studio'&&is_int($displayNumber)?'content-studio-'.$displayNumber:($module==='google_reports'&&is_int($displayNumber)?'google-reports-'.$displayNumber:$orderId);$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=$module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT'))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
 <?php if (!empty($order['status_note']) || !empty($order['error']) || !empty($order['send_error'])): ?><details><summary>جزئیات وضعیت</summary><p><?= cms_escape((string) ($order['status_note'] ?? $order['error'] ?? $order['send_error'])) ?></p></details><?php endif; ?>
 </div><div class="github-order-side"><?php $displayState=$contentQueued?'queued':(in_array($state,['send_failed','failed'],true)?'failed':$state);$displayStateLabel=$contentQueued?'در صف ارسال به GitHub':($labels[$state]??$state); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
