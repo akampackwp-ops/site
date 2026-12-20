@@ -445,6 +445,7 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
         $moduleName = $module ?? basename($directory);
         if ($moduleName === 'content_studio') {
             $directoryStat = @lstat($directory);
+            if ($directoryStat === false) continue;
             if (!is_array($directoryStat) || (($directoryStat['mode'] ?? 0) & 0170000) !== 0040000 || is_link($directory)) {
                 throw new RuntimeException('پوشه سفارش‌های استودیو محتوا معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
             }
