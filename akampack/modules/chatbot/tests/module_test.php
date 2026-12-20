@@ -33,6 +33,8 @@ $frontend = (string)file_get_contents($root . '/frontend.php');
 $htaccess = (string)file_get_contents($root . '/.htaccess');
 
 $assert(str_contains($lib, 'cms_openai_http(') && str_contains($lib, 'cms_openai_config_read()'), 'chatbot uses the shared CMS OpenAI gateway and configuration');
+$handlerStart=strpos($lib,'function chatbot_handle_question');$handlerEnd=strpos($lib,'function chatbot_log',$handlerStart===false?0:$handlerStart);$handlerBlock=$handlerStart!==false&&$handlerEnd!==false?substr($lib,$handlerStart,$handlerEnd-$handlerStart):'';
+$assert(str_contains($handlerBlock,"!isset(\$data['question']) || !is_string(\$data['question'])")&&str_contains($handlerBlock,"array_key_exists(\$field, \$data) && !is_string(\$data[\$field])")&&!str_contains($handlerBlock,"(string)(\$data['question']")&&!str_contains($handlerBlock,"(string)(\$data['name']"),'chatbot request fields reject arrays and non-string JSON values before trimming or casting');
 $assert(!str_contains($lib, "empty(\$openai['enabled'])"), 'chatbot does not depend on the separate GitHub automatic-execution toggle');
 $assert(str_contains($lib, "'module' => 'chatbot'"), 'chatbot API usage is attributed to its module');
 $assert(!str_contains($lib, 'api.openai.com') && !str_contains($lib, 'ai_openai_key'), 'chatbot has no direct OpenAI endpoint or private API key');
