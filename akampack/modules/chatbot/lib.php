@@ -115,14 +115,19 @@ function chatbot_config_write(array $data): void {
         throw $exception;
     }
 }
+function chatbot_input_string(array $input,string $key,string $default=''): string {
+    if(!array_key_exists($key,$input))return $default;
+    if(!is_string($input[$key]))throw new InvalidArgumentException('یکی از فیلدهای متنی درخواست معتبر نیست.');
+    return $input[$key];
+}
 function chatbot_config_save(array $input): void {
     $lock=chatbot_config_lock();
     try{
         $current = chatbot_config();
-        $title = trim((string)($input['title'] ?? 'پشتیبانی آنلاین'));
-        $token = trim((string)($input['telegram_token'] ?? ''));
+        $title = trim(chatbot_input_string($input, 'title', 'پشتیبانی آنلاین'));
+        $token = trim(chatbot_input_string($input, 'telegram_token'));
         if ($token === '') $token = (string)($current['telegram_token'] ?? '');
-        $chatId = trim((string)($input['telegram_chat_id'] ?? ''));
+        $chatId = trim(chatbot_input_string($input, 'telegram_chat_id'));
         if ($title === '' || mb_strlen($title) > 80 || strlen($token) > 300 || strlen($chatId) > 80) throw new InvalidArgumentException('تنظیمات واردشده معتبر نیست.');
         $data = ['enabled' => isset($input['enabled']), 'title' => $title, 'telegram_token' => $token, 'telegram_chat_id' => $chatId, 'cache_enabled' => isset($input['cache_enabled']), 'version' => (int)($current['version'] ?? 1) + 1, 'history_version' => (int)($current['history_version'] ?? 1)];
         chatbot_config_write($data);
