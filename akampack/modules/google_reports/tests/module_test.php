@@ -285,6 +285,10 @@ try {
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($adminSource)&&substr_count($adminSource,'google_reports_config_update(static function')>=4,'Google Reports admin property selection, discovery and disconnect updates use locked config mutation');
     $assert(is_string($adminSource)&&!preg_match('/google_reports_json_write\\(\$path,\$configData\\)|google_reports_json_write\\(\$p,\$stored\\)|google_reports_json_write\\(\$path,\$stored\\)|google_reports_json_write\\(\$p,\$c\\)/',$adminSource),'Google Reports admin actions do not directly overwrite config from stale read snapshots');
+    $disconnectStart=is_string($adminSource)?strpos($adminSource,"}elseif(\$action==='disconnect_google'){"):false;
+    $disconnectEnd=is_string($adminSource)?strpos($adminSource,"}elseif(\$action==='collect_ga4_report'){",max(0,(int)$disconnectStart)):false;
+    $disconnectHandler=is_int($disconnectStart)&&is_int($disconnectEnd)?substr($adminSource,$disconnectStart,$disconnectEnd-$disconnectStart):'';
+    $assert(str_contains($disconnectHandler,"\$_POST['confirm_disconnect']??''")&&!str_contains($adminSource,'onsubmit="return confirm(')&&str_contains($adminSource,'name="confirm_disconnect" value="1" required'),'Google disconnect uses server-validated explicit confirmation without CSP-blocked inline JavaScript');
     $sourceStart=is_string($googleSource)?strpos($googleSource,'function google_reports_configure_sources(): void {'):false;
     $sourceEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_run_ga4',max(0,(int)$sourceStart)):false;
     $assert(is_int($sourceStart)&&is_int($sourceEnd)&&str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_config_update(')&&!str_contains(substr($googleSource,$sourceStart,$sourceEnd-$sourceStart),'google_reports_json_write('),'Google source discovery merges its state under the shared config lock');
