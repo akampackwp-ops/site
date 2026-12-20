@@ -320,6 +320,10 @@ try {
     $scheduleUpdateEnd=is_string($libSource)?strpos($libSource,'function google_reports_schedule_save',max(0,(int)$scheduleUpdateStart)):false;
     $scheduleUpdateSource=is_int($scheduleUpdateStart)&&is_int($scheduleUpdateEnd)?substr($libSource,$scheduleUpdateStart,$scheduleUpdateEnd-$scheduleUpdateStart):'';
     $assert(str_contains($libSource,'function google_reports_schedule_validate_candidate(array $schedule): array {')&&str_contains($scheduleUpdateSource,'google_reports_schedule_validate_candidate($updated)'),'all schedule mutations are validated before the JSON state is persisted');
+    $scheduleValidatorStart=strpos($libSource,'function google_reports_schedule_validate_candidate(');
+    $scheduleValidatorEnd=strpos($libSource,'function google_reports_schedule_update',max(0,(int)$scheduleValidatorStart));
+    $scheduleValidatorSource=is_int($scheduleValidatorStart)&&is_int($scheduleValidatorEnd)?substr($libSource,$scheduleValidatorStart,$scheduleValidatorEnd-$scheduleValidatorStart):'';
+    $assert(str_contains($scheduleValidatorSource,'array_diff(array_keys($schedule),$allowed)')&&str_contains($scheduleValidatorSource,'last_request_id')&&str_contains($scheduleValidatorSource,'google_reports_schedule_timestamp_is_valid($schedule[$field])'),'schedule mutations reject unknown fields and validate timestamps, request IDs and error class values');
     $assert(is_string($workerSource)&&str_contains($workerSource,'google_reports_schedule_update(static function')&&substr_count($workerSource,'google_reports_json_write(google_reports_schedule_path()')===0,'Worker schedule completion and retry updates use the same locked read-modify-write path');
     $finalizeStart=is_string($workerSource)?strpos($workerSource,'function google_reports_worker_finalize_schedule('):false;
     $finalizeEnd=is_string($workerSource)?strpos($workerSource,'function google_reports_worker_process',max(0,(int)$finalizeStart)):false;
