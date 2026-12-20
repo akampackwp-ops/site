@@ -88,7 +88,7 @@ function cms_seo_review_enqueue(int $actorId, string $scope = 'all'): array
  * Count only distinct first-publication events. Every tenth successful publication
  * queues a deep review of the ten most recently published pages/articles.
  */
-function cms_seo_register_published_content(PDO $pdo, string $contentId, string $publishedAt = ''): array
+function cms_seo_register_published_content(PDO $pdo, string $contentId, string $publishedAt = '', int $actorId = 1): array
 {
     if (!cms_content_json_id_is_valid($contentId)) throw new InvalidArgumentException('شناسه محتوای منتشرشده معتبر نیست.');
     $storage = cms_seo_review_storage();
@@ -135,7 +135,7 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
                     'type' => 'automatic_batch',
                     'scope' => $batchSize === 20 ? 'recent_20' : 'recent_10',
                     'target_ids' => $targetIds,
-                    'actor_id' => 1,
+                    'actor_id' => max(1, $actorId),
                     'status' => 'pending',
                     'attempts' => 0,
                     'publication_count' => $period * 10,
