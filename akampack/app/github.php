@@ -1190,7 +1190,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         || preg_match('/[\\x00-\\x20~^:?*\\\\]/', $branch)) {
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
-    if (!in_array($method, ['GET', 'PUT'], true)
+    if (!in_array($method, ['GET', 'PUT', 'DELETE'], true)
         || preg_match('#\\A(?:\\.kaveh/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|akampack/order-chatgpt/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*)\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
     }
