@@ -144,9 +144,12 @@ function content_studio_topic_index_seed_cms(PDO $pdo):array {
     try{return content_studio_topic_index_seed_cms_unlocked($pdo);}finally{content_studio_topic_index_unlock($lock);}
 }
 function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array {
-    $index=content_studio_topic_index_read_unlocked();$items=is_array($index['items']??null)?$index['items']:[];$known=[];
-    foreach($items as$item)if(is_array($item)&&isset($item['article_file']))$known[(string)$item['article_file']]=true;
-    $total=cms_content_repository_count($pdo,'article','','all');$scanned=0;
+    $index=content_studio_topic_index_read_unlocked();$byFile=[];
+    foreach($index['items']as$item){
+        $file=$item['article_file'];
+        if(!str_starts_with($file,'cms:'))$byFile[$file]=$item;
+    }
+    $total=cms_content_repository_count($pdo,'article','','all');$scanned=0;$seen=[];
     for($offset=0;$offset<$total;$offset+=100){
         $rows=cms_content_repository_list($pdo,'article',min(100,$total-$offset),$offset,'','all');
         if(!is_array($rows)||!array_is_list($rows))throw new RuntimeException('فهرست مقالات CMS ساختار معتبر ندارد؛ همگام‌سازی موضوعات متوقف شد.');
@@ -154,8 +157,9 @@ function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array {
         if(count($rows)!==$expected)throw new RuntimeException('تعداد مقالات CMS هنگام ساخت فهرست تغییر کرده یا ناقص است؛ همگام‌سازی موضوعات متوقف شد.');
         foreach($rows as$row){
             if(!is_array($row)||!is_string($row['public_id']??null)||$row['public_id']===''||!cms_content_json_id_is_valid($row['public_id']))throw new RuntimeException('شناسه یکی از مقالات CMS معتبر نیست؛ همگام‌سازی موضوعات متوقف شد.');
-            $publicId=$row['public_id'];$scanned++;
-            if(isset($known['cms:'.$publicId]))continue;
+            $publicId=$row['public_id'];$file='cms:'.$publicId;
+            if(isset($seen[$file]))throw new RuntimeException('شناسه تکراری مقاله در فهرست CMS دیده شد؛ همگام‌سازی موضوعات متوقف شد.');
+            $seen[$file]=true;$scanned++;
             $full=cms_content_repository_find($pdo,$publicId);
             if(!is_array($full)||($full['content_type']??null)!=='article'||!is_array($full['source_document']??null))throw new RuntimeException('منبع یکی از مقالات CMS قابل تأیید نیست؛ همگام‌سازی موضوعات متوقف شد.');
             $doc=$full['source_document'];
@@ -167,11 +171,11 @@ function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array {
             }
             $sig=content_studio_topic_signature($article);
             if($sig['title']==='')throw new RuntimeException('عنوان یکی از مقالات CMS برای فهرست موضوعات خالی است؛ همگام‌سازی متوقف شد.');
-            $sig['order_id']='cms-existing';$sig['article_file']='cms:'.$publicId;$sig['indexed_at']=gmdate(DATE_ATOM);$items[]=$sig;$known['cms:'.$publicId]=true;
+            $sig['order_id']='cms-existing';$sig['article_file']=$file;$sig['indexed_at']=gmdate(DATE_ATOM);$byFile[$file]=$sig;
         }
     }
     if($scanned!==$total)throw new RuntimeException('همه مقالات CMS در فهرست موضوعات بررسی نشدند؛ همگام‌سازی متوقف شد.');
-    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=$items;
+    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($byFile);
     $index=content_studio_topic_index_validate($index);
     content_studio_json_write(content_studio_topic_index_path(),$index);
     return $index;
