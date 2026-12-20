@@ -177,6 +177,13 @@ try {
     $assert(str_contains($backoffSource,'array_diff(array_keys($decoded)')&&str_contains($backoffSource,'is_int($candidate[\'failure_count\'])')&&str_contains($backoffSource,'preg_match('),'GitHub API backoff state rejects unknown fields and malformed values');
     $assert(str_contains($githubSource,'if ($state === $cleared)')&&str_contains($backoffSource,'}, true);'),'GitHub API successful requests avoid rewriting an already-cleared backoff state');
     $assert(str_contains($githubSource,'function cms_github_api_backoff_timestamp_valid')&&str_contains($githubSource,"cms_github_api_backoff_timestamp_valid($"."candidate['last_failure_at'])")&&!str_contains($githubSource,"strtotime($"."candidate['last_failure_at'])"),'GitHub backoff state accepts only strict round-tripped ISO timestamps and rejects loosely parsed relative dates');
+
+    $assert(cms_github_api_backoff_timestamp_valid('2024-02-29T12:30:45+00:00'),'GitHub backoff accepts a valid leap-day ISO timestamp');
+    $assert(!cms_github_api_backoff_timestamp_valid('2023-02-29T12:30:45+00:00'),'GitHub backoff rejects an invalid leap-day timestamp');
+    $assert(!cms_github_api_backoff_timestamp_valid('2024-02-30T12:30:45+00:00'),'GitHub backoff rejects impossible calendar dates');
+    $assert(!cms_github_api_backoff_timestamp_valid('2024-01-01T12:30:45'),'GitHub backoff requires an explicit timezone offset');
+    $assert(!cms_github_api_backoff_timestamp_valid('yesterday'),'GitHub backoff rejects relative date strings');
+    $assert(!cms_github_api_backoff_timestamp_valid(['2024-01-01T00:00:00+00:00']),'GitHub backoff rejects non-string timestamp values');
     $assert(is_string($githubSource)&&str_contains($githubSource,'class CmsGitHubNotFoundException extends RuntimeException')&&str_contains($githubSource,'$exception instanceof CmsGitHubNotFoundException'),'GitHub missing-file handling uses a typed 404 exception rather than matching error text');
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
