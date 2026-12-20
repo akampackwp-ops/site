@@ -161,6 +161,20 @@ function chatbot_detect_access_code(string $question): ?array {
     $_SESSION['chatbot_gender'] = (string)$row['gender']; $_SESSION['chatbot_code_hash'] = (string)$row['code_hash'];
     return $row;
 }
+function chatbot_private_file_read(string $path,int $maxBytes): string {
+    clearstatcache(true,$path);$before=@lstat($path);
+    if(!is_array($before)||(($before['mode']&0170000)!==0100000)||is_link($path)||!is_int($before['size']??null)||$before['size']<0||$before['size']>$maxBytes)throw new RuntimeException('فایل دانش یا مجوز دسترسی معتبر نیست.');
+    $handle=@fopen($path,'rb');if(!is_resource($handle))throw new RuntimeException('خواندن فایل دانش ممکن نیست.');
+    try{
+        $opened=fstat($handle);
+        if(!is_array($opened)||(($opened['mode']&0170000)!==0100000)||($opened['dev']??null)!==($before['dev']??null)||($opened['ino']??null)!==($before['ino']??null)||($opened['size']??null)!==$before['size'])throw new RuntimeException('هویت فایل دانش هنگام بازکردن تغییر کرده است.');
+        $content=stream_get_contents($handle,$maxBytes+1);
+        if(!is_string($content)||strlen($content)>$maxBytes)throw new RuntimeException('اندازه فایل دانش از حد مجاز بیشتر است.');
+        $afterHandle=fstat($handle);clearstatcache(true,$path);$afterPath=@lstat($path);
+        if(!is_array($afterHandle)||!is_array($afterPath)||is_link($path)||($afterHandle['dev']??null)!==($opened['dev']??null)||($afterHandle['ino']??null)!==($opened['ino']??null)||($afterPath['dev']??null)!==($opened['dev']??null)||($afterPath['ino']??null)!==($opened['ino']??null)||($afterHandle['size']??null)!==strlen($content)||($afterPath['size']??null)!==strlen($content))throw new RuntimeException('فایل دانش حین خواندن تغییر کرده است.');
+        return $content;
+    }finally{fclose($handle);}
+}
 function chatbot_knowledge_text(array $context): string {
     $root = chatbot_root() . '/knowledge'; $userLevel = (string)($context['level'] ?? 'PUBLIC'); $rank = chatbot_level($userLevel); $codeHash = (string)($context['code_hash'] ?? ''); $chunks = []; $used = 0;
     $append = static function (string $text) use (&$chunks, &$used): void {
@@ -172,30 +186,38 @@ function chatbot_knowledge_text(array $context): string {
     foreach (CHATBOT_LEVELS as $name => $requiredRank) {
         if ($name === 'RESTRICTED' || ($name !== 'PUBLIC' && $name !== $userLevel)) continue;
         $directory = $root . '/' . strtolower($name);
-        foreach (glob($directory . '/*.txt') ?: [] as $path) {
-            if (is_link($path) || !is_file($path) || !is_readable($path) || filesize($path) > 1048576) continue;
-            $allowedPath = $path . '.json';
-            if (is_file($allowedPath)) { $allowed = json_decode((string)file_get_contents($allowedPath), true); if (!is_array($allowed) || !in_array($codeHash, $allowed, true)) continue; }
-            $text = file_get_contents($path); if (is_string($text)) $append($text);
+        clearstatcache(true,$directory);$dirStat=@lstat($directory);
+        if(!is_array($dirStat)||(($dirStat['mode']&0170000)!==0040000)||is_link($directory))throw new RuntimeException('پوشه دانش دارای سطح دسترسی معتبر نیست.');
+        $files=glob($directory.'/*.txt');
+        if($files===false)throw new RuntimeException('فهرست فایل‌های دانش خوانده نشد.');
+        foreach($files as $path){
+            $text=chatbot_private_file_read($path,1048576);
+            $allowedPath=$path.'.json';clearstatcache(true,$allowedPath);$allowedStat=@lstat($allowedPath);
+            if($allowedStat!==false){
+                $allowed=json_decode(chatbot_private_file_read($allowedPath,65536),true,16,JSON_THROW_ON_ERROR);
+                if(!is_array($allowed)||!array_is_list($allowed)||!in_array($codeHash,$allowed,true))continue;
+            }
+            $append($text);
         }
     }
-    $restrictedDirectory = $root . '/restricted';
-    if ($codeHash !== '') {
-        foreach (glob($restrictedDirectory . '/*.txt') ?: [] as $path) {
-            if (is_link($path) || !is_file($path) || !is_readable($path) || filesize($path) > 1048576) continue;
-            $allowedPath = $path . '.json';
-            if (!is_file($allowedPath) || is_link($allowedPath)) continue;
-            $allowed = json_decode((string)file_get_contents($allowedPath), true);
-            if (!is_array($allowed) || !in_array($codeHash, $allowed, true)) continue;
-            $text = file_get_contents($path);
-            if (is_string($text)) $append($text);
+    $restrictedDirectory=$root.'/restricted';
+    if($codeHash!==''){
+        clearstatcache(true,$restrictedDirectory);$dirStat=@lstat($restrictedDirectory);
+        if(!is_array($dirStat)||(($dirStat['mode']&0170000)!==0040000)||is_link($restrictedDirectory))throw new RuntimeException('پوشه دانش محدود معتبر نیست.');
+        $files=glob($restrictedDirectory.'/*.txt');
+        if($files===false)throw new RuntimeException('فهرست دانش محدود خوانده نشد.');
+        foreach($files as $path){
+            $text=chatbot_private_file_read($path,1048576);
+            $allowedPath=$path.'.json';$allowed=json_decode(chatbot_private_file_read($allowedPath,65536),true,16,JSON_THROW_ON_ERROR);
+            if(!is_array($allowed)||!array_is_list($allowed)||!in_array($codeHash,$allowed,true))continue;
+            $append($text);
         }
     }
-    $knowledge = implode("\n\n", array_slice($chunks, 0, 40));
-    foreach (CHATBOT_LEVELS as $levelName => $requiredRank) {
-        if ($levelName === 'RESTRICTED' || $rank >= $requiredRank) continue;
-        $pattern = '/\\[ACCESS:' . preg_quote($levelName, '/') . '\\](.*?)\\[\\/ACCESS:' . preg_quote($levelName, '/') . '\\]/s';
-        $knowledge = preg_replace($pattern, '', $knowledge) ?? $knowledge;
+    $knowledge=implode("\n\n",array_slice($chunks,0,40));
+    foreach(CHATBOT_LEVELS as $levelName=>$requiredRank){
+        if($levelName==='RESTRICTED'||$rank>=$requiredRank)continue;
+        $pattern='/\\[ACCESS:'.preg_quote($levelName,'/').'\\](.*?)\\[\\/ACCESS:'.preg_quote($levelName,'/') .'\\]/s';
+        $knowledge=preg_replace($pattern,'',$knowledge)??$knowledge;
     }
     return $knowledge;
 }
