@@ -197,8 +197,12 @@ body.page-editor .notice{max-width:900px;margin:12px auto}
  body.page-editor .page-tool-popover{inset-inline-start:auto;inset-inline-end:-45px}
 }
 
-body.page-editor .page-slug-area{display:flex;align-items:center;gap:12px;max-width:420px;margin-top:8px;color:#8a989e;font-size:10px}
-body.page-editor .page-slug-area label{flex:0 0 auto}
-body.page-editor .page-slug-area input{width:100%;min-width:0;min-height:30px;padding:4px 9px;border:1px solid #e7edef;border-radius:7px;background:#fbfcfc;color:#71838b;font-size:10px}
+body.page-editor .page-slug-area{display:flex;align-items:center;gap:10px;max-width:620px;min-height:30px;margin-top:7px;color:#8a989e;font-size:10px}
+body.page-editor .page-slug-label{flex:0 0 auto}
+body.page-editor .page-slug-value{min-width:0;overflow-wrap:anywhere;color:#71838b;font:10px/1.7 Consolas,monospace;direction:ltr;text-align:left}
+body.page-editor .page-slug-edit{flex:0 0 auto;padding:3px 8px;border:0;border-radius:5px;background:#f0f5f5;color:#37666a;font:inherit;font-size:10px;cursor:pointer}
+body.page-editor .page-slug-edit:hover{background:#e5f0ee}
+body.page-editor .page-slug-area input{width:min(100%,360px);min-width:0;min-height:30px;padding:4px 9px;border:1px solid #e7edef;border-radius:7px;background:#fbfcfc;color:#34535f;font-size:11px}
 body.page-editor .page-slug-area input:focus{border-color:#b9d8d3;background:#fff;outline:0;box-shadow:0 0 0 2px rgba(67,139,138,.1)}
-@media(max-width:650px){body.page-editor .page-slug-area{max-width:100%}}
+body.page-editor .page-slug-area input[hidden]{display:none}
+@media(max-width:650px){body.page-editor .page-slug-area{max-width:100%;flex-wrap:wrap}}
