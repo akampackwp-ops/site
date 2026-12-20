@@ -119,10 +119,12 @@ $items = $pdo->query(
 try {
     $reviewDashboard = cms_seo_review_dashboard();
     $pendingChanges = cms_seo_review_pending_operations(30);
+    $recentReports = cms_seo_review_recent_reports(30);
 } catch (Throwable $reviewError) {
     error_log('SEO review dashboard could not be loaded: ' . get_class($reviewError));
     $reviewDashboard = ['published_count' => 0, 'until_next_batch' => 10, 'jobs' => []];
     $pendingChanges = [];
+    $recentReports = [];
 }
 
 ?><!doctype html>
@@ -269,6 +271,33 @@ try {
 <td dir="ltr"><?= cms_escape((string) ($job['created_at'] ?? '')) ?></td>
 <td><?= number_format(count($job['order_ids'] ?? [])) ?></td>
 <td><?= cms_escape(implode('، ', array_unique(array_map(static function (string $status): string { return match ($status) { 'queued', 'pending' => 'در صف', 'processing' => 'در حال پردازش', 'completed' => 'تکمیل', 'failed', 'send_failed' => 'ناموفق', 'needs_revision' => 'نیازمند اصلاح', default => $status }; }, array_values($job['order_statuses'] ?? []))))) ?></td>
+</tr>
+<?php endforeach; ?>
+</tbody></table></div>
+<?php endif; ?>
+<h3>آخرین گزارش‌های بازنگری</h3>
+<?php if ($recentReports === []): ?>
+<p class="seo-hint">پس از دریافت نخستین تحویل سئو، گزارش‌های ساختاریافته اینجا نمایش داده می‌شوند.</p>
+<?php else: ?>
+<div class="seo-table-wrap"><table class="seo-table">
+<thead><tr><th>محتوا</th><th>تاریخ بررسی</th><th>یافته‌ها</th><th>جزئیات</th></tr></thead><tbody>
+<?php foreach ($recentReports as $report): ?>
+<tr>
+<td><?= cms_escape((string) ($report['content_title'] ?? '')) ?> <small><?= ($report['content_type'] ?? '') === 'article' ? 'مقاله' : 'برگه' ?></small></td>
+<td dir="ltr"><?= cms_escape((string) ($report['created_at'] ?? '')) ?></td>
+<td><?= number_format((int) ($report['finding_count'] ?? 0)) ?></td>
+<td>
+<?php if (empty($report['findings'])): ?>مورد مشخصی گزارش نشده است.
+<?php else: ?>
+<ul class="seo-proposal-list">
+<?php foreach ($report['findings'] as $finding): ?>
+<li><strong><?= cms_escape(match ($finding['severity'] ?? '') { 'critical' => 'بحرانی', 'high' => 'زیاد', 'medium' => 'متوسط', 'low' => 'کم', default => 'اطلاعاتی' }) ?> · <?= cms_escape((string) ($finding['issue'] ?? '')) ?></strong>
+<div><?= cms_escape((string) ($finding['details'] ?? '')) ?></div>
+<div><?= cms_escape((string) ($finding['recommendation'] ?? '')) ?></div></li>
+<?php endforeach; ?>
+</ul>
+<?php endif; ?>
+</td>
 </tr>
 <?php endforeach; ?>
 </tbody></table></div>
