@@ -46,4 +46,7 @@ $assert(str_contains($frontend, 'ob_start') && str_contains($frontend, 'kaveh-ch
 $assert(str_contains($htaccess, 'public\\.php') && str_contains($htaccess, 'Require all denied'), 'direct module files are blocked by Apache except the public gateway');
 $assert(!str_contains($lib, 'CompanyAI_AccessControl') && !str_contains($lib, 'علی رضایی'), 'legacy hardcoded identities are not migrated');
 
+$adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php');
+$assert(str_contains($lib,'function chatbot_config_write(array $data): void')&&str_contains($lib,"fopen($".'tmp,\'x+b\')')&&str_contains($lib,'fsync($handle)')&&str_contains($lib,'$handleInfo=fstat($handle)')&&str_contains($lib,'$pathInfo=@lstat($tmp)')&&str_contains($lib,'chatbot_config_write($data);'),'chatbot settings use exclusive temporary files, complete writes, flush/sync, identity checks and atomic replacement');
+$assert(str_contains($adminSource,"chatbot_config_write($".'config)')&&!str_contains($adminSource,'file_put_contents($tmp, json_encode($config'),'deleting chatbot history persists its cache-busting version through the verified atomic settings writer');
 echo "Chatbot module checks passed: {$assertions} assertions.\n";
