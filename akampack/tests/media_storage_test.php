@@ -37,6 +37,7 @@ $assert($throws(static fn () => cms_media_alt_text_validate("bad\0text")), 'cont
 $root = dirname(__DIR__);
 $storage = file_get_contents($root . '/app/media_storage.php');
 $repository = file_get_contents($root . '/app/media_repository.php');
+$contentRepository = file_get_contents($root . '/app/content_repository.php');
 $page = file_get_contents($root . '/admin/media.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
 $publicRoute = file_get_contents($root . '/media.php');
@@ -129,7 +130,7 @@ $assert($searchWhere['parameters']['search_name'] === 'a%_b' && $searchWhere['pa
 $assert(str_contains($repository, 'function cms_media_repository_count') && str_contains($repository, 'LIMIT :limit OFFSET :offset'), 'filtered results have bounded pagination');
 $assert(str_contains($repository, 'function cms_media_repository_lock_references') && str_contains($repository, 'cms_content_json_load') === false && str_contains($repository, 'cms_content_json_read_path') && str_contains($repository, 'cms_content_json_validate_document'), 'media deletion must verify current content JSON and every retained revision before unlinking');
 $assert(str_contains($repository, 'function cms_media_repository_lock_item') && str_contains($repository, 'function cms_media_repository_lock_content_references') && str_contains($repository, 'FOR UPDATE') && str_contains($repository, 'UPDATE media_items SET alt_text = alt_text'), 'content writes and media deletion must serialize through the same MySQL or SQLite media-row lock');
-$assert(str_contains($repoSource ?? '', 'cms_media_repository_lock_content_references') === false, 'repository file is inspected separately below');
+$assert(str_contains($contentRepository, 'cms_media_repository_lock_content_references($pdo, $content)') && str_contains($contentRepository, 'previous_source') && str_contains($contentRepository, 'next_source'), 'content create and update must lock media referenced by new content and the previous revision before writing JSON');
 $assert(str_contains($repository, 'cms_media_repository_release_content_locks($contentLocks)') && str_contains($repository, 'cms_media_delete_stored_file((string) $item[\'stored_name\'])'), 'media deletion must retain shared content locks until after the physical media file is removed');
 $assert(str_contains($repository, 'A content source is being edited; retry media deletion later.') && str_contains($repository, 'این رسانه در محتوای فعلی یا نسخه‌های قبلی استفاده شده است'), 'media deletion must fail closed on active content edits and block files still referenced by content');
 $assert(str_contains($repository, '$currentRevisionMatches !== 1') && str_contains($repository, 'The current immutable content revision cannot be verified'), 'media deletion must refuse to proceed when the current immutable revision cannot be matched to the live source');
