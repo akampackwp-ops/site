@@ -734,7 +734,7 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
             return;
         }
         if (!is_string($value)) return;
-        if (str_contains($value, 'media.php')) {
+        if (preg_match('~(?:^|[\\s\\x22\\x27(=])/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~', $value) === 1) {
             preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\x22\\x27\\s<>]|$)~', $value, $matches);
             foreach ($matches[1] ?? [] as $id) $requiredIds[] = $id;
         }
