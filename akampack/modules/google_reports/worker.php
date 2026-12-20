@@ -17,14 +17,15 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
 function google_reports_worker_finalize_schedule(array $schedule,string $requestId,string $completedAt):array {
     $zone=new DateTimeZone('Asia/Tehran');
     $completed=(new DateTimeImmutable($completedAt))->setTimezone($zone);
-    $next=$completed->modify('+'.max(1,(int)($schedule['interval_days']??7)).' days')->setTime(8,0);
-    $schedule['last_run_at']=$completed->format(DATE_ATOM);
-    $schedule['next_run_at']=$next->format(DATE_ATOM);
-    $schedule['last_request_id']=$requestId;
-    $schedule['updated_at']=gmdate(DATE_ATOM);
-    unset($schedule['last_error_class'],$schedule['last_failed_at']);
-    google_reports_json_write(google_reports_schedule_path(),$schedule);
-    return $schedule;
+    return google_reports_schedule_update(static function(array $latest)use($requestId,$completed):array{
+        $next=$completed->modify('+'.max(1,(int)($latest['interval_days']??7)).' days')->setTime(8,0);
+        $latest['last_run_at']=$completed->format(DATE_ATOM);
+        $latest['next_run_at']=$next->format(DATE_ATOM);
+        $latest['last_request_id']=$requestId;
+        $latest['updated_at']=gmdate(DATE_ATOM);
+        unset($latest['last_error_class'],$latest['last_failed_at']);
+        return $latest;
+    });
 }
 
 function google_reports_worker_process(): string {
