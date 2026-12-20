@@ -858,24 +858,31 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
 }
 function google_reports_mark_order_needs_revision(string $id, string $note): void
 {
-    if (preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $id) !== 1) return;
+    $orderId=$id;$filename=$id.'.json';
+    if(preg_match('/\\Agoogle-reports-[1-5]\\z/D',$id)===1){
+        $requestPath=google_reports_root().'/requests/'.$id.'.json';
+        if(is_link($requestPath)||!is_file($requestPath))return;
+        try{$request=google_reports_json_read($requestPath);}catch(Throwable){return;}
+        if(($request['request_id']??'')!==$id||!is_string($request['order_id']??null)||!cms_order_chatgpt_id_valid($request['order_id']))return;
+        $orderId=$request['order_id'];
+    }elseif(preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1)return;
     $note = substr(trim($note), 0, 1500);
     try {
-        cms_order_chatgpt_update_local_order('google_reports', $id, [
+        cms_order_chatgpt_update_local_order('google_reports', $orderId, [
             'status' => 'needs_revision',
             'status_note' => $note,
         ]);
-        $statusPath = cms_order_chatgpt_remote_directory('google_reports', 'status') . '/' . $id . '.json';
+        $statusPath = cms_order_chatgpt_remote_directory('google_reports', 'status') . '/' . $filename;
         google_reports_github_write($statusPath, [
             'schema_version' => 1,
             'module' => 'google_reports',
-            'order_id' => $id,
+            'order_id' => $orderId,
             'status' => 'needs_revision',
             'updated_at' => gmdate(DATE_ATOM),
             'note' => $note,
-        ], 'Request revision for Google Reports order ' . $id);
+        ], 'Request revision for Google Reports order ' . $orderId);
     } catch (Throwable $statusError) {
-        error_log('Google Reports revision status could not be published for ' . $id . ': ' . get_class($statusError));
+        error_log('Google Reports revision status could not be published for ' . $orderId . ': ' . get_class($statusError));
     }
 }
 
@@ -1016,6 +1023,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                 if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
                 if (!empty($local['imported'])) {
                     cms_order_chatgpt_mark_completed('google_reports', (string)($local['order_id']??''), ['already_imported' => true]);
+                    if(is_file($deliveryPath)&&!@unlink($deliveryPath))$ignored[]=$name;
                     continue;
                 }
                 $snapshotId = (string) ($local['snapshot_id'] ?? '');
