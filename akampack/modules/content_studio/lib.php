@@ -674,13 +674,38 @@ function content_studio_feedback_index_publish(array $index):void {
     try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: publish editorial feedback index',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create editorial feedback index');}
 }
+function content_studio_feedback_index_lock() {
+    $dir=content_studio_storage_root();$path=$dir.'/feedback-index.lock';
+    if(is_link($dir)||!is_dir($dir)||is_link($path))throw new RuntimeException('مسیر قفل بازخورد مقاله معتبر نیست.');
+    $before=@lstat($path);if($before!==false&&(($before['mode']??0)&0170000)!==0100000)throw new RuntimeException('نوع فایل قفل بازخورد مقاله معتبر نیست.');
+    $handle=@fopen($path,'c+b');if(!is_resource($handle))throw new RuntimeException('قفل بازخورد مقاله ایجاد نشد.');
+    try{
+        $opened=@fstat($handle);$after=@lstat($path);
+        if(!is_array($opened)||(($opened['mode']??0)&0170000)!==0100000||!is_array($after)||(($after['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($after['dev']??null)||($opened['ino']??null)!==($after['ino']??null))throw new RuntimeException('هویت فایل قفل بازخورد مقاله قابل تأیید نیست.');
+        if(PHP_OS_FAMILY!=='Windows'){
+            if(!@chmod($path,0600))throw new RuntimeException('مجوز خصوصی قفل بازخورد مقاله تنظیم نشد.');
+            clearstatcache(true,$path);$mode=@fstat($handle);$verified=@lstat($path);
+            if(!is_array($mode)||!is_array($verified)||($mode['dev']??null)!==($opened['dev']??null)||($mode['ino']??null)!==($opened['ino']??null)||($verified['dev']??null)!==($opened['dev']??null)||($verified['ino']??null)!==($opened['ino']??null)||(($mode['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل بازخورد مقاله قابل تأیید نیست.');
+        }
+        if(!flock($handle,LOCK_EX|LOCK_NB))throw new RuntimeException('فهرست بازخورد مقاله در حال به‌روزرسانی است؛ دوباره تلاش کنید.');
+        return $handle;
+    }catch(Throwable $e){fclose($handle);throw $e;}
+}
+function content_studio_feedback_index_unlock($handle):void {
+    if(is_resource($handle)){flock($handle,LOCK_UN);fclose($handle);}
+}
 function content_studio_feedback_sync_article(array $article,string $file):void {
-    $index=content_studio_feedback_index_read();$items=is_array($index['items']??null)?$index['items']:[];
-    $entry=['article_file'=>$file,'order_id'=>(string)($article['order_id']??''),'title'=>(string)($article['title']??''),'slug'=>(string)($article['slug']??''),'rating'=>(string)($article['feedback']['rating']??'unrated'),'archived'=>(bool)($article['feedback']['archived']??false),'deleted'=>(bool)($article['feedback']['deleted']??false),'note'=>(string)($article['feedback']['note']??''),'updated_at'=>(string)($article['feedback']['updated_at']??$article['received_at']??gmdate(DATE_ATOM)),'history'=>array_slice(is_array($article['feedback']['history']??null)?$article['feedback']['history']:[],-12)];
-    $found=false;foreach($items as$i=>$item){if(is_array($item)&&($item['article_file']??'')===$file){$items[$i]=$entry;$found=true;break;}}
-    if(!$found)$items[]=$entry;
-    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($items);
-    content_studio_json_write(content_studio_feedback_index_path(),$index);content_studio_feedback_index_publish($index);
+    $lock=content_studio_feedback_index_lock();
+    try{
+        $latest=content_studio_json_read(content_studio_article_path($file));
+        $article=$latest;
+        $index=content_studio_feedback_index_read();$items=is_array($index['items']??null)?$index['items']:[];
+        $entry=['article_file'=>$file,'order_id'=>(string)($article['order_id']??''),'title'=>(string)($article['title']??''),'slug'=>(string)($article['slug']??''),'rating'=>(string)($article['feedback']['rating']??'unrated'),'archived'=>(bool)($article['feedback']['archived']??false),'deleted'=>(bool)($article['feedback']['deleted']??false),'note'=>(string)($article['feedback']['note']??''),'updated_at'=>(string)($article['feedback']['updated_at']??$article['received_at']??gmdate(DATE_ATOM)),'history'=>array_slice(is_array($article['feedback']['history']??null)?$article['feedback']['history']:[],-12)];
+        $found=false;foreach($items as$i=>$item){if(is_array($item)&&($item['article_file']??'')===$file){$items[$i]=$entry;$found=true;break;}}
+        if(!$found)$items[]=$entry;
+        $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($items);
+        content_studio_json_write(content_studio_feedback_index_path(),$index);content_studio_feedback_index_publish($index);
+    }finally{content_studio_feedback_index_unlock($lock);}
 }
 function content_studio_article_feedback_action(string $file,string $action,string $note='',string $title=''):array {
     if(!in_array($action,['like','dislike','edit_title','archive','restore'],true))throw new InvalidArgumentException('عملیات بازخورد معتبر نیست.');
