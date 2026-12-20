@@ -27,12 +27,27 @@ function cms_github_storage_directory(): string
     if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
         throw new RuntimeException('ساخت فضای خصوصی اتصالات ممکن نشد.');
     }
+    clearstatcache(true, $directory);
+    $directoryBefore = @lstat($directory);
     $real = realpath($directory);
-    if ($real === false || is_link($directory) || !is_dir($real) || !is_readable($real) || !is_writable($real)) {
+    if (!is_array($directoryBefore) || (($directoryBefore['mode'] & 0170000) !== 0040000)
+        || is_link($directory) || $real === false || !is_dir($real)
+        || !is_readable($real) || !is_writable($real)) {
         throw new RuntimeException('فضای خصوصی اتصالات قابل دسترسی نیست.');
     }
-    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($directory, 0700)) {
-        throw new RuntimeException('محدودکردن دسترسی فضای خصوصی اتصالات ممکن نشد.');
+    if (PHP_OS_FAMILY !== 'Windows') {
+        if (!@chmod($directory, 0700)) {
+            throw new RuntimeException('محدودکردن دسترسی فضای خصوصی اتصالات ممکن نشد.');
+        }
+        clearstatcache(true, $directory);
+        $directoryAfter = @lstat($directory);
+        if (!is_array($directoryAfter) || (($directoryAfter['mode'] & 0170000) !== 0040000)
+            || is_link($directory)
+            || (int) $directoryAfter['dev'] !== (int) $directoryBefore['dev']
+            || (int) $directoryAfter['ino'] !== (int) $directoryBefore['ino']
+            || ((@fileperms($directory) ?: 0) & 0777) !== 0700) {
+            throw new RuntimeException('مجوز یا هویت فضای خصوصی اتصالات تأیید نشد.');
+        }
     }
     $documentRootRaw = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
     $documentRoot = $documentRootRaw !== '' ? realpath($documentRootRaw) : false;
