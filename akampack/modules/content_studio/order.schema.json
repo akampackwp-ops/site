@@ -262,7 +262,7 @@
       },
       "additionalProperties": false
     },
-    "request_id": { "type": "string", "pattern": "^content-studio-[1-5]$" },
+    "request_id": { "type": "string", "pattern": "^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$" },
     "display_id": {
       "type": "string",
       "pattern": "^content-studio-[1-5]$"
