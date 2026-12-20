@@ -118,6 +118,20 @@
     "content_inventory_file": {
       "const": "akampack/order-chatgpt/content_studio/shared/content-index.json"
     },
+    "content_registry_file": {
+      "const": "akampack/order-chatgpt/content_studio/shared/content-registry.json"
+    },
+    "social_duplicate_index_file": {
+      "const": "akampack/order-chatgpt/content_studio/shared/content-registry.json"
+    },
+    "registry_policy": {
+      "type": "object",
+      "required": ["instruction"],
+      "properties": {
+        "instruction": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
     "order_system": {
       "const": "kaveh-order-chatgpt"
     },
