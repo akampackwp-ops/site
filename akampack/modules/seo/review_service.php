@@ -293,6 +293,77 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
     return ['processed' => $processed, 'failed' => $failed, 'waiting' => $waiting];
 }
 
+/** Persist structured SEO findings separately from editable content operations. */
+function cms_seo_review_store_findings(string $orderId, array $item): ?string
+{
+    $findings = $item['findings'] ?? [];
+    if (!is_array($findings) || !array_is_list($findings) || count($findings) > 50) {
+        throw new InvalidArgumentException('گزارش یافته‌های سئو ساختار معتبری ندارد.');
+    }
+    $validated = [];
+    foreach ($findings as $finding) {
+        if (!is_array($finding)
+            || !in_array(($finding['severity'] ?? ''), ['critical', 'high', 'medium', 'low', 'info'], true)
+            || !is_string($finding['code'] ?? null) || trim($finding['code']) === '' || strlen($finding['code']) > 80
+            || !is_string($finding['issue'] ?? null) || trim($finding['issue']) === '' || strlen($finding['issue']) > 500
+            || !is_string($finding['details'] ?? null) || strlen($finding['details']) > 2000
+            || !is_string($finding['recommendation'] ?? null) || strlen($finding['recommendation']) > 2000) {
+            throw new InvalidArgumentException('یکی از یافته‌های گزارش سئو معتبر نیست.');
+        }
+        $validated[] = [
+            'severity' => $finding['severity'],
+            'code' => trim($finding['code']),
+            'issue' => trim($finding['issue']),
+            'details' => trim($finding['details']),
+            'recommendation' => trim($finding['recommendation']),
+        ];
+    }
+    $contentId = (string) ($item['content_id'] ?? '');
+    $sourceHash = (string) ($item['source_sha256'] ?? '');
+    if (!cms_content_json_id_is_valid($contentId) || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
+        throw new InvalidArgumentException('شناسه یا نسخه محتوای گزارش سئو معتبر نیست.');
+    }
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/reports';
+    if (is_link($directory)) throw new RuntimeException('مسیر گزارش‌های سئو معتبر نیست.');
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('ساخت فضای گزارش‌های سئو ممکن نشد.');
+    }
+    $reportId = 'seo-report-' . substr(hash('sha256', $orderId . ':' . $contentId), 0, 32);
+    $path = $directory . '/' . $reportId . '.json';
+    if (is_link($path)) throw new RuntimeException('فایل گزارش سئو معتبر نیست.');
+    cms_order_chatgpt_json_write($path, [
+        'schema_version' => 1,
+        'report_id' => $reportId,
+        'order_id' => $orderId,
+        'content_id' => $contentId,
+        'content_type' => (string) ($item['content_type'] ?? ''),
+        'content_title' => (string) ($item['title'] ?? ''),
+        'source_sha256' => $sourceHash,
+        'findings' => $validated,
+        'finding_count' => count($validated),
+        'created_at' => gmdate(DATE_ATOM),
+    ]);
+    return $reportId;
+}
+
+/** Return the newest bounded set of structured SEO audit reports. */
+function cms_seo_review_recent_reports(int $limit = 30): array
+{
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/reports';
+    if (is_link($directory) || !is_dir($directory)) return [];
+    $files = glob($directory . '/seo-report-*.json') ?: [];
+    usort($files, static fn(string $left, string $right): int => (filemtime($right) ?: 0) <=> (filemtime($left) ?: 0));
+    $reports = [];
+    foreach ($files as $path) {
+        if (count($reports) >= max(1, min(100, $limit))) break;
+        if (is_link($path) || !is_file($path)) continue;
+        try { $reports[] = cms_order_chatgpt_json_read($path); } catch (Throwable) {}
+    }
+    return $reports;
+}
+
 /** Store AI-proposed body/link/alt edits for explicit human approval. */
 function cms_seo_review_queue_content_operations(string $orderId, array $item): ?string
 {
