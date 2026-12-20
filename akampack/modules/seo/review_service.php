@@ -173,8 +173,8 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             $job['chunk_count'] = $totalChunks;
             $job['failed_chunks'] = $allFailed;
             if ($allFailed === []) {
-                $job['status'] = 'completed';
-                $job['completed_at'] = gmdate(DATE_ATOM);
+                $job['status'] = 'awaiting_deliveries';
+                $job['orders_created_at'] = gmdate(DATE_ATOM);
                 $processed++;
             } else {
                 $job['attempts'] = min(255, (int) ($job['attempts'] ?? 0) + 1);
@@ -432,10 +432,34 @@ function cms_seo_review_dashboard(): array
     if (is_file($storage['state']) && !is_link($storage['state'])) {
         try { $state = cms_order_chatgpt_json_read($storage['state']); } catch (Throwable) {}
     }
+    $localOrders = function_exists('cms_order_chatgpt_local_orders') ? cms_order_chatgpt_local_orders('seo') : [];
+    $ordersById = [];
+    foreach ($localOrders as $order) {
+        $orderId = (string) ($order['order_id'] ?? '');
+        if ($orderId !== '') $ordersById[$orderId] = (string) ($order['status'] ?? 'unknown');
+    }
     $jobs = [];
     foreach (array_slice(glob($storage['queue'] . '/*.json') ?: [], -20) as $path) {
         if (is_link($path) || !is_file($path)) continue;
-        try { $jobs[] = cms_order_chatgpt_json_read($path); } catch (Throwable) {}
+        try {
+            $job = cms_order_chatgpt_json_read($path);
+            $statuses = [];
+            foreach (($job['order_ids'] ?? []) as $orderId) {
+                if (is_string($orderId)) $statuses[$orderId] = $ordersById[$orderId] ?? 'not-found';
+            }
+            $job['order_statuses'] = $statuses;
+            if (($job['status'] ?? '') === 'awaiting_deliveries' && $statuses !== []) {
+                $values = array_values($statuses);
+                if (count(array_filter($values, static fn(string $status): bool => $status === 'completed')) === count($values)) {
+                    $job['status'] = 'completed';
+                    $job['completed_at'] = gmdate(DATE_ATOM);
+                    cms_order_chatgpt_json_write($path, $job);
+                } elseif (count(array_filter($values, static fn(string $status): bool => in_array($status, ['failed', 'needs_revision', 'send_failed'], true))) > 0) {
+                    $job['status'] = 'needs_attention';
+                }
+            }
+            $jobs[] = $job;
+        } catch (Throwable) {}
     }
     return [
         'published_count' => count($state['published'] ?? []),
