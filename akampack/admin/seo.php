@@ -228,15 +228,16 @@ try {
 <?php if (!empty($reviewDashboard['jobs'])): ?>
 <h3>آخرین اجراها</h3>
 <div class="seo-table-wrap"><table class="seo-table">
-<thead><tr><th>شناسه اجرا</th><th>نوع</th><th>دامنه</th><th>وضعیت</th><th>زمان ثبت</th><th>سفارش‌ها</th></tr></thead><tbody>
+<thead><tr><th>شناسه اجرا</th><th>نوع</th><th>دامنه</th><th>وضعیت</th><th>زمان ثبت</th><th>تعداد سفارش‌ها</th><th>وضعیت سفارش‌ها</th></tr></thead><tbody>
 <?php foreach ($reviewDashboard['jobs'] as $job): ?>
 <tr>
 <td dir="ltr"><?= cms_escape((string) ($job['run_id'] ?? '')) ?></td>
 <td><?= ($job['type'] ?? '') === 'automatic_batch' ? 'خودکار' : 'دستی' ?></td>
 <td><?= ($job['scope'] ?? '') === 'all' ? 'کل سایت' : (($job['scope'] ?? '') === 'recent_20' ? '۲۰ مورد اخیر' : '۱۰ مورد اخیر') ?></td>
-<td><?= cms_escape((string) ($job['status'] ?? 'نامشخص')) ?></td>
+<td><?php $jobStatus = (string) ($job['status'] ?? ''); echo cms_escape(match ($jobStatus) { 'pending' => 'در صف', 'processing' => 'در حال ساخت سفارش', 'retry' => 'تلاش مجدد', 'awaiting_deliveries' => 'منتظر پاسخ ChatGPT', 'completed' => 'تکمیل‌شده', 'needs_attention' => 'نیازمند بررسی', 'failed' => 'ناموفق', default => 'نامشخص' }); ?></td>
 <td dir="ltr"><?= cms_escape((string) ($job['created_at'] ?? '')) ?></td>
 <td><?= number_format(count($job['order_ids'] ?? [])) ?></td>
+<td><?= cms_escape(implode('، ', array_unique(array_map(static function (string $status): string { return match ($status) { 'queued', 'pending' => 'در صف', 'processing' => 'در حال پردازش', 'completed' => 'تکمیل', 'failed', 'send_failed' => 'ناموفق', 'needs_revision' => 'نیازمند اصلاح', default => $status }; }, array_values($job['order_statuses'] ?? []))))) ?></td>
 </tr>
 <?php endforeach; ?>
 </tbody></table></div>
