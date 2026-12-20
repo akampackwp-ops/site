@@ -34,6 +34,7 @@ $htaccess = (string)file_get_contents($root . '/.htaccess');
 $script = (string)file_get_contents($root . '/script.js');
 $assert(str_contains($lib,'KEY idx_chatbot_rate_window (window_started_at)')&&str_contains($lib,"SHOW INDEX FROM mod_chatbot_rate_limits WHERE Key_name = 'idx_chatbot_rate_window'")&&str_contains($lib,'ALTER TABLE mod_chatbot_rate_limits ADD KEY idx_chatbot_rate_window (window_started_at)'),'chatbot rate-limit expiry cleanup has an idempotent index definition and upgrade path for existing installations');
 $assert(str_contains($script,"getStore = name =>")&&str_contains($script,"getStore('localStorage')")&&str_contains($script,"getStore('sessionStorage')")&&str_contains($script,'writeStore(localStore, storage')&&str_contains($script,'writeStore(sessionStore,')&&!preg_match('/(?:localStorage|sessionStorage)\\./',$script),'chatbot widget tolerates blocked browser storage without aborting initialization or message handling');
+$assert(str_contains($script,"removeStore(sessionStore, 'kaveh_chat_session')")&&str_contains($script,"sessionId = ''")&&str_contains($script,"if (previous !== current)"),'chatbot frontend version changes clear the previous session identifier as well as local visitor history');
 
 
 $assert(str_contains($lib, 'cms_openai_http(') && str_contains($lib, 'cms_openai_config_read()'), 'chatbot uses the shared CMS OpenAI gateway and configuration');
