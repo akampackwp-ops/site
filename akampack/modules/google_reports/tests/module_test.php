@@ -317,6 +317,9 @@ try {
     $scheduleSaveEnd=is_string($libSource)?strpos($libSource,'function google_reports_remote_order_directory',max(0,(int)$scheduleSaveStart)):false;
     $scheduleSaveSource=is_int($scheduleSaveStart)&&is_int($scheduleSaveEnd)?substr($libSource,$scheduleSaveStart,$scheduleSaveEnd-$scheduleSaveStart):'';
     $assert(is_int($scheduleUpdateStart)&&str_contains($scheduleSaveSource,'google_reports_schedule_update('),'Google Reports schedule settings are saved under a shared schedule lock');
+    $scheduleUpdateEnd=is_string($libSource)?strpos($libSource,'function google_reports_schedule_save',max(0,(int)$scheduleUpdateStart)):false;
+    $scheduleUpdateSource=is_int($scheduleUpdateStart)&&is_int($scheduleUpdateEnd)?substr($libSource,$scheduleUpdateStart,$scheduleUpdateEnd-$scheduleUpdateStart):'';
+    $assert(str_contains($libSource,'function google_reports_schedule_validate_candidate(array $schedule): array {')&&str_contains($scheduleUpdateSource,'google_reports_schedule_validate_candidate($updated)'),'all schedule mutations are validated before the JSON state is persisted');
     $assert(is_string($workerSource)&&str_contains($workerSource,'google_reports_schedule_update(static function')&&substr_count($workerSource,'google_reports_json_write(google_reports_schedule_path()')===0,'Worker schedule completion and retry updates use the same locked read-modify-write path');
     $finalizeStart=is_string($workerSource)?strpos($workerSource,'function google_reports_worker_finalize_schedule('):false;
     $finalizeEnd=is_string($workerSource)?strpos($workerSource,'function google_reports_worker_process',max(0,(int)$finalizeStart)):false;
