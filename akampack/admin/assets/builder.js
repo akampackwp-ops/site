@@ -665,28 +665,45 @@ window.addEventListener('beforeunload',event=>{
 const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n\n');
 const setMode=mode=>{
  const code=mode==='code';
- canvas.hidden=code;if(outline)outline.hidden=code;if(structure)structure.hidden=code;
- const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=code;
- htmlEditor.closest('.builder-html-label').hidden=!code;htmlEditor.hidden=false;
- visualMode?.setAttribute('aria-pressed',String(!code));codeMode?.setAttribute('aria-pressed',String(code));
+ const htmlLabel=htmlEditor?.closest('.builder-html-label');
+ if(!htmlEditor||!htmlLabel){status.textContent='ویرایشگر HTML در دسترس نیست.';return;}
  if(code){
-  htmlEditor.value=htmlFromSections();htmlEditor.focus();
+  htmlEditor.value=htmlFromSections();
+  canvas.hidden=true;if(outline)outline.hidden=true;if(structure)structure.hidden=true;
+  const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=true;
+  htmlLabel.hidden=false;htmlEditor.hidden=false;
+  visualMode?.setAttribute('aria-pressed','false');codeMode?.setAttribute('aria-pressed','true');
+  status.classList.remove('is-error');
   status.textContent='فقط کد سکشن‌ها را وارد کنید؛ برای برگشت، «دیداری» را بزنید.';
+  htmlEditor.focus();
   return;
  }
+ let parsedSections;
  try{
-  data.sections=parsePageSections(htmlEditor.value);
-  sourceInvalid=false;selected=0;sync();render();
-  status.classList.remove('is-error');
-  status.textContent='کد به '+data.sections.length+' سکشن مستقل تبدیل شد.';
+  parsedSections=parsePageSections(htmlEditor.value);
  }catch(error){
-  canvas.hidden=true;if(outline)outline.hidden=true;htmlEditor.closest('.builder-html-label').hidden=false;
-  visualMode?.setAttribute('aria-pressed','false');codeMode?.setAttribute('aria-pressed','true');
   status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'HTML معتبر نیست؛ کد را اصلاح کنید و دوباره «دیداری» را بزنید.';
+  htmlEditor.focus();
+  return;
  }
+ data.sections=parsedSections;
+ sourceInvalid=false;selected=parsedSections.length?0:-1;
+ try{sync();render();}
+ catch(error){
+  status.classList.add('is-error');
+  status.textContent=error instanceof Error?error.message:'نمایش دیداری بارگذاری نشد.';
+  return;
+ }
+ htmlLabel.hidden=true;htmlEditor.hidden=false;
+ canvas.hidden=false;if(outline)outline.hidden=false;if(structure)structure.hidden=false;
+ const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=false;
+ visualMode?.setAttribute('aria-pressed','true');codeMode?.setAttribute('aria-pressed','false');
+ status.classList.remove('is-error');
+ status.textContent='کد HTML با موفقیت به '+parsedSections.length+' سکشن تبدیل شد.';
 };
-visualMode?.addEventListener('click',()=>setMode('visual'));codeMode?.addEventListener('click',()=>setMode('code'));
+visualMode?.addEventListener('click',event=>{event.preventDefault();setMode('visual');});
+codeMode?.addEventListener('click',event=>{event.preventDefault();setMode('code');});
 const importHomeButton=root.querySelector('[data-import-home]');
 importHomeButton?.addEventListener('click',async()=>{
  if(sourceInvalid){status.textContent='ابتدا ساختار فعلی محتوا را اصلاح کنید.';return;}
