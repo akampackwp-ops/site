@@ -338,6 +338,7 @@ function cms_media_repository_publicize_item(PDO $pdo, array $item): array
         throw new RuntimeException('قفل نام‌گذاری رسانه در دسترس نیست.');
     }
     $destination = '';
+    $commitAttempted = false;
     $staging = $directories['temporary'] . DIRECTORY_SEPARATOR . bin2hex(random_bytes(24)) . '.migrate';
     try {
         $candidate = $base . '.' . $extension;
@@ -364,13 +365,14 @@ function cms_media_repository_publicize_item(PDO $pdo, array $item): array
             $pdo->rollBack();
             throw new RuntimeException('به‌روزرسانی مسیر رسانه قدیمی انجام نشد.');
         }
+        $commitAttempted = true;
         $pdo->commit();
         @unlink($source);
         $item['stored_name'] = $candidate;
         return $item;
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
-        if ($destination !== '' && is_file($destination) && !is_link($destination)) @unlink($destination);
+        if (!$commitAttempted && $destination !== '' && is_file($destination) && !is_link($destination)) @unlink($destination);
         throw $exception;
     } finally {
         if (is_file($staging) && !is_link($staging)) @unlink($staging);
