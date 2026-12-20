@@ -59,31 +59,61 @@ function google_reports_json_read(string $path, array $default = []): array {
     return $value;
 }
 function google_reports_json_write(string $path, array $value): void {
-    $dir = dirname($path);
-    if (is_link($dir) || !is_dir($dir) || is_link($path) || (file_exists($path) && !is_file($path))) throw new RuntimeException('مسیر ذخیره JSON معتبر نیست.');
-    $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n";
-    $length = strlen($json);
-    if ($length > GOOGLE_REPORTS_MAX_JSON_BYTES) throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
-    $tmp = $path.'.tmp.'.bin2hex(random_bytes(8));
-    $handle = @fopen($tmp, 'x+b');
-    if (!is_resource($handle)) throw new RuntimeException('فایل موقت ساخته نشد.');
-    try {
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل موقت خصوصی تنظیم نشد.');
-        $offset = 0;
-        while ($offset < $length) {
-            $written = fwrite($handle, substr($json, $offset));
-            if (!is_int($written) || $written < 1) throw new RuntimeException('ذخیره فایل کامل نشد.');
-            $offset += $written;
+    $dir=dirname($path);
+    clearstatcache(true,$dir);
+    $dirStat=@lstat($dir);
+    if(!is_array($dirStat)||(($dirStat['mode']&0170000)!==0040000)||is_link($dir))throw new RuntimeException('مسیر پوشه JSON معتبر نیست.');
+    clearstatcache(true,$path);
+    $targetBefore=@lstat($path);
+    if($targetBefore!==false&&((($targetBefore['mode']&0170000)!==0100000)||is_link($path)))throw new RuntimeException('فایل مقصد JSON معتبر نیست.');
+    if($targetBefore===false&&(file_exists($path)||is_link($path)))throw new RuntimeException('وضعیت فایل مقصد JSON قابل بررسی نیست.');
+    $json=json_encode($value,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";
+    $length=strlen($json);
+    if($length>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
+    $tmp=$dir.DIRECTORY_SEPARATOR.'.'.basename($path).'.tmp.'.bin2hex(random_bytes(12));
+    $handle=@fopen($tmp,'x+b');
+    if(!is_resource($handle))throw new RuntimeException('فایل موقت ساخته نشد.');
+    $tempStat=null;
+    try{
+        $tempStat=fstat($handle);
+        if(!is_array($tempStat)||(($tempStat['mode']&0170000)!==0100000))throw new RuntimeException('هویت فایل موقت معتبر نیست.');
+        if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($tmp,0600)||((@fileperms($tmp)&0777)!==0600)))throw new RuntimeException('مجوز فایل موقت خصوصی تنظیم نشد.');
+        $offset=0;
+        while($offset<$length){
+            $written=fwrite($handle,substr($json,$offset));
+            if(!is_int($written)||$written<1)throw new RuntimeException('ذخیره فایل کامل نشد.');
+            $offset+=$written;
         }
-        if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) throw new RuntimeException('همگام‌سازی فایل JSON ناموفق بود.');
-        $writtenStat = @fstat($handle);
-        if (!is_array($writtenStat) || (int)$writtenStat['size'] !== $length) throw new RuntimeException('تأیید کامل‌بودن فایل JSON ناموفق بود.');
-    } catch (Throwable $e) {
-        fclose($handle); @unlink($tmp); throw $e;
+        if(!fflush($handle)||(function_exists('fsync')&&!@fsync($handle)))throw new RuntimeException('همگام‌سازی فایل JSON ناموفق بود.');
+        $afterWrite=fstat($handle);
+        clearstatcache(true,$tmp);
+        $tempPath=@lstat($tmp);
+        if(!is_array($afterWrite)||!is_array($tempPath)||(($afterWrite['mode']&0170000)!==0100000)||(($tempPath['mode']&0170000)!==0100000)||($afterWrite['dev']??null)!==($tempStat['dev']??null)||($afterWrite['ino']??null)!==($tempStat['ino']??null)||($tempPath['dev']??null)!==($tempStat['dev']??null)||($tempPath['ino']??null)!==($tempStat['ino']??null)||($afterWrite['size']??null)!==$length||($tempPath['size']??null)!==$length)throw new RuntimeException('تأیید هویت یا کامل‌بودن فایل JSON ناموفق بود.');
+        if(PHP_OS_FAMILY!=='Windows'&&((@fileperms($tmp)&0777)!==0600))throw new RuntimeException('مجوز فایل موقت خصوصی معتبر نیست.');
+    }catch(Throwable $e){
+        fclose($handle);
+        clearstatcache(true,$tmp);
+        $current=@lstat($tmp);
+        if(is_array($current)&&is_array($tempStat)&&($current['dev']??null)===($tempStat['dev']??null)&&($current['ino']??null)===($tempStat['ino']??null))@unlink($tmp);
+        throw $e;
     }
     fclose($handle);
-    if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ذخیره اتمیک فایل ناموفق بود.'); }
-    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path,0600)) throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
+    clearstatcache(true,$path);
+    $targetNow=@lstat($path);
+    if(($targetBefore===false&&$targetNow!==false)||($targetBefore!==false&&(!is_array($targetNow)||is_link($path)||($targetNow['dev']??null)!==($targetBefore['dev']??null)||($targetNow['ino']??null)!==($targetBefore['ino']??null)))) {
+        clearstatcache(true,$tmp);$current=@lstat($tmp);
+        if(is_array($current)&&is_array($tempStat)&&($current['dev']??null)===($tempStat['dev']??null)&&($current['ino']??null)===($tempStat['ino']??null))@unlink($tmp);
+        throw new RuntimeException('فایل مقصد هنگام ذخیره تغییر کرده است.');
+    }
+    if(!@rename($tmp,$path)){
+        clearstatcache(true,$tmp);$current=@lstat($tmp);
+        if(is_array($current)&&is_array($tempStat)&&($current['dev']??null)===($tempStat['dev']??null)&&($current['ino']??null)===($tempStat['ino']??null))@unlink($tmp);
+        throw new RuntimeException('ذخیره اتمیک فایل ناموفق بود.');
+    }
+    clearstatcache(true,$path);
+    $final=@lstat($path);
+    if(!is_array($final)||is_link($path)||(($final['mode']&0170000)!==0100000)||($final['dev']??null)!==($tempStat['dev']??null)||($final['ino']??null)!==($tempStat['ino']??null)||($final['size']??null)!==$length)throw new RuntimeException('تأیید نهایی فایل JSON ناموفق بود.');
+    if(PHP_OS_FAMILY!=='Windows'&&(!@chmod($path,0600)||((@fileperms($path)&0777)!==0600)))throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
 }
 function google_reports_key(): string {
     $path=google_reports_root().'/secret.key';
