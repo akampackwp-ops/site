@@ -137,6 +137,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">عنوان صفحه<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
 <label class="field">آدرس صفحه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
 </div>
+<section class="featured-image-field" data-featured-image aria-label="تصویر شاخص">
+<div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویری برای معرفی محتوا و نمایش در نتایج جست‌وجو و اشتراک‌گذاری.</span></div>
+<div class="featured-image-preview" data-featured-image-preview><span>هنوز تصویری انتخاب نشده است.</span></div>
+<div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div>
+</section>
 <?php if ($type === 'article'): ?>
 <section class="category-fields" aria-label="دسته‌بندی مقاله">
 <h2>دسته‌بندی‌ها</h2>
