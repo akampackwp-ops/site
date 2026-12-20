@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+if (!class_exists('CmsGitHubNotFoundException', false)) {
+    class CmsGitHubNotFoundException extends RuntimeException {}
+}
+
 /**
  * Core-owned GitHub connection shared by all installed modules.
  * Credentials are encrypted in private storage; modules only provide a
@@ -369,7 +373,7 @@ function cms_github_http_request(string $method, string $url, string $token, arr
             cms_github_api_backoff_failure($status === 429 ? 'rate_limited' : 'server_error', $status);
         }
         if ($status === 404) {
-            throw new RuntimeException('منبع در GitHub پیدا نشد.');
+            throw new CmsGitHubNotFoundException('منبع در GitHub پیدا نشد.');
         }
         if ($status >= 200 && $status < 300) {
             cms_github_api_backoff_failure('invalid_response');
@@ -576,7 +580,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
     try {
         return cms_github_http_request($method, $url, $token, $payload);
     } catch (RuntimeException $exception) {
-        if ($method === 'GET' && str_contains($exception->getMessage(), 'منبع در GitHub پیدا نشد')) {
+        if ($method === 'GET' && $exception instanceof CmsGitHubNotFoundException) {
             return [];
         }
         throw $exception;
