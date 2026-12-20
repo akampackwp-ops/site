@@ -238,9 +238,16 @@ function chatbot_telegram(string $question, string $name, string $phone): void {
     curl_exec($ch); curl_close($ch);
 }
 function chatbot_handle_question(array $data): array {
-    $config = chatbot_config(); if (empty($config['enabled'])) throw new RuntimeException('چت‌بات موقتاً غیرفعال است.');
-    $question = trim((string)($data['question'] ?? '')); $name = trim(strip_tags((string)($data['name'] ?? ''))); $phone = trim((string)($data['phone'] ?? '')); $sessionId = (string)($data['session_id'] ?? '');
+    if (!isset($data['question']) || !is_string($data['question'])) throw new InvalidArgumentException('متن پیام باید رشته متنی معتبر باشد.');
+    foreach (['name', 'phone', 'session_id'] as $field) {
+        if (array_key_exists($field, $data) && !is_string($data[$field])) throw new InvalidArgumentException('ساختار اطلاعات ارسالی معتبر نیست.');
+    }
+    $question = trim($data['question']);
+    $name = trim(strip_tags($data['name'] ?? ''));
+    $phone = trim($data['phone'] ?? '');
+    $sessionId = $data['session_id'] ?? '';
     if ($question === '' || mb_strlen($question) > 3000 || mb_strlen($name) > 100 || mb_strlen($phone) > 30) throw new InvalidArgumentException('متن پیام یا اطلاعات تماس معتبر نیست.');
+    $config = chatbot_config(); if (empty($config['enabled'])) throw new RuntimeException('چت‌بات موقتاً غیرفعال است.');
     if (!preg_match('/\A[a-zA-Z0-9_-]{12,96}\z/D', $sessionId)) $sessionId = bin2hex(random_bytes(20));
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
     $access = chatbot_detect_access_code($question);
