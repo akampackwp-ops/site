@@ -160,6 +160,11 @@ try {
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'Tue, 32 Jan 2027 00:00:00 GMT'],$retryNow)===null,'invalid calendar dates in Retry-After are rejected');
 
         $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
+    $statusStart=strpos($githubSource,'function cms_github_connection_status(');
+    $statusEnd=strpos($githubSource,'function cms_github_api_backoff_timestamp_valid(',max(0,(int)$statusStart));
+    $statusSource=is_int($statusStart)&&is_int($statusEnd)?substr($githubSource,$statusStart,$statusEnd-$statusStart):'';
+    $assert(str_contains($statusSource,'cms_github_api_backoff_update(static fn(array $state): array => $state, false)')&&str_contains($statusSource,"$"."backoff['retry_after']")&&str_contains($statusSource,"$"."backoff['last_failure_at']")&&str_contains($statusSource,"$"."backoff['last_failure_reason']"),'GitHub connection status reads cooldown details from the dedicated backoff store');
+
     $backoffStart=strpos($githubSource,'function cms_github_api_backoff_update(');
     $backoffEnd=strpos($githubSource,'function cms_github_http_request(',max(0,(int)$backoffStart));
     $backoffSource=is_int($backoffStart)&&is_int($backoffEnd)?substr($githubSource,$backoffStart,$backoffEnd-$backoffStart):'';
