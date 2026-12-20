@@ -304,24 +304,27 @@ function cms_media_resolve_stored_file(string $storedName): string
 {
     $directories = cms_media_storage_directories();
     if (preg_match('/\\A[a-f0-9]{64}\\z/D', $storedName) === 1) {
-        $root = $directories['files'];
+        // Older installations used both private/media and private/media/files.
+        // Check both exact, allow-listed locations before declaring a legacy file missing.
+        $roots = [$directories['files'], $directories['root']];
     } elseif (preg_match('/\\A[A-Za-z0-9_\\p{L}\\p{N}][A-Za-z0-9._ \\p{L}\\p{N}-]{0,254}\\.(?:jpg|jpeg|png|webp|mp4|webm)\\z/uD', $storedName) === 1
         && !str_contains($storedName, '..')) {
-        $root = $directories['public_files'];
+        $roots = [$directories['public_files']];
     } else {
         throw new InvalidArgumentException('نام فایل رسانه معتبر نیست.');
     }
-    $path = $root . DIRECTORY_SEPARATOR . $storedName;
-    clearstatcache(true, $path);
-    $info = @lstat($path);
-    $resolved = realpath($path);
-    if (!is_array($info) || (($info['mode'] & 0170000) !== 0100000)
-        || is_link($path) || $resolved === false
-        || dirname($resolved) !== realpath($root)
-        || !is_readable($resolved)) {
-        throw new RuntimeException('فایل رسانه پیدا نشد یا امن نیست.');
+    foreach ($roots as $root) {
+        $path = $root . DIRECTORY_SEPARATOR . $storedName;
+        clearstatcache(true, $path);
+        $info = @lstat($path);
+        $resolved = realpath($path);
+        if (is_array($info) && (($info['mode'] & 0170000) === 0100000)
+            && !is_link($path) && $resolved !== false
+            && dirname($resolved) === realpath($root) && is_readable($resolved)) {
+            return $resolved;
+        }
     }
-    return $resolved;
+    throw new RuntimeException('فایل رسانه در مسیرهای ذخیره‌سازی قدیمی و جدید پیدا نشد.');
 }
 
 /** Delete only a verified regular file whose name belongs to the storage namespace. */
