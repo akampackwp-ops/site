@@ -711,3 +711,45 @@ body.page-editor .page-workbar-main>.page-tool>.page-tool-popover.is-toolbar-pos
   right:auto!important;
   transform:translateX(-50%) rotate(45deg)!important;
 }
+
+
+/* Page featured image: dashed add tile, clickable preview and overlay delete control. */
+body.page-editor .featured-image-control{position:relative;width:100%}
+body.page-editor .featured-image-preview{
+  display:grid;
+  position:relative;
+  width:100%;
+  min-height:150px;
+  max-height:190px;
+  padding:0;
+  place-items:center;
+  overflow:hidden;
+  border:1px dashed #b9cbd0;
+  border-radius:9px;
+  background:#f7fafb;
+  color:#54747c;
+  cursor:pointer;
+}
+body.page-editor .featured-image-preview:hover{border-color:#438b80;background:#f0f7f5}
+body.page-editor .featured-image-preview .featured-image-add{font-size:34px;font-weight:300;line-height:1}
+body.page-editor .featured-image-preview.has-image{border-style:solid;border-color:#dce5e8;background:#f5f7f8}
+body.page-editor .featured-image-preview img{display:block;width:100%;height:190px;max-height:190px;object-fit:cover}
+body.page-editor .featured-image-remove{
+  position:absolute;
+  z-index:2;
+  top:8px;
+  left:8px;
+  display:grid;
+  width:30px;
+  height:30px;
+  padding:0;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:7px;
+  background:rgba(255,255,255,.94);
+  color:#b44848;
+  box-shadow:0 2px 8px rgba(20,40,50,.14);
+  cursor:pointer;
+}
+body.page-editor .featured-image-remove:hover{background:#fff0f0;border-color:#e7c2c2}
+body.page-editor .featured-image-remove[hidden]{display:none!important}
