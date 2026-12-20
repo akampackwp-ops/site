@@ -273,16 +273,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <div class="page-workbar-actions"><button class="primary" type="submit"><?= $isNew ? 'ذخیره برگه' : 'ذخیره تغییرات' ?></button></div>
 </div>
-<div class="page-title-area">
-<label class="page-title-label" for="page-title-input">عنوان برگه</label>
-<div class="form-grid page-fields"><label class="field"><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="عنوان برگه را وارد کنید"></label></div>
-<div class="page-slug-area" data-page-slug>
-<span class="page-slug-label">نشانی</span>
-<code class="page-slug-value" data-page-slug-value dir="ltr"><?= cms_escape($values['slug'] !== '' ? $values['slug'] : 'آدرس پس از واردکردن عنوان ساخته می‌شود') ?></code>
-<button type="button" class="page-slug-edit" data-page-slug-edit aria-expanded="false">ویرایش آدرس</button>
-<input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" dir="ltr" value="<?= cms_escape($values['slug']) ?>" hidden>
-</div>
-</div>
+
 <?php else: ?>
 <div class="editor-meta">
 <div class="editor-sticky-actions"><label class="editor-status">وضعیت مقاله<select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><button class="primary" type="submit"><?= $isNew ? 'ذخیره' : 'ذخیره تغییرات' ?></button><?php if ($viewUrl !== null): ?><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a><?php endif; ?></div>
@@ -293,6 +284,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <?php endif; ?>
 <section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز">
+<div class="page-builder-top">
+<div class="page-title-area">
+<label class="page-title-label" for="page-title-input">نام برگه</label>
+<div class="form-grid page-fields"><label class="field"><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="نام برگه را وارد کنید"></label></div>
+<div class="page-slug-area" data-page-slug>
+<span class="page-slug-label">نشانی</span>
+<code class="page-slug-value" data-page-slug-value dir="ltr"><?= cms_escape($values['slug'] !== '' ? $values['slug'] : 'آدرس پس از واردکردن عنوان ساخته می‌شود') ?></code>
+<button type="button" class="page-slug-edit" data-page-slug-edit aria-expanded="false">ویرایش آدرس</button>
+<input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" dir="ltr" value="<?= cms_escape($values['slug']) ?>" hidden>
+</div>
+</div>
+
+</div>
 <div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>
 <div class="builder-canvas" data-builder-canvas></div>
 <details class="builder-server-preview"><summary>پیش‌نمایش با قالب واقعی سایت</summary><p class="builder-preview-status" data-builder-preview-status role="status" aria-live="polite">در حال آماده‌سازی پیش‌نمایش…</p><div class="builder-preview-content" data-builder-preview-content></div></details>
