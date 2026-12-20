@@ -390,7 +390,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 
 </section>
 <section class="media-library">
-<div class="media-library-heading"><h2>فایل‌های بارگذاری‌شده</h2><div class="media-type-counts" aria-label="تعداد فایل‌ها"><div class="media-count-images"><strong><?= number_format($imageCount) ?></strong><span>تصویر</span></div><div class="media-count-videos"><strong><?= number_format($videoCount) ?></strong><span>ویدئو</span></div></div></div>
+<div class="media-library-heading"><h2>فایل‌های بارگذاری‌شده</h2><span class="media-total-count"><?= number_format($totalItems) ?> فایل مطابق فیلتر</span><div class="media-type-counts" aria-label="تعداد فایل‌ها"><div class="media-count-images"><strong><?= number_format($imageCount) ?></strong><span>تصویر</span></div><div class="media-count-videos"><strong><?= number_format($videoCount) ?></strong><span>ویدئو</span></div></div></div>
 <form method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-filters">
 <label>جست‌وجوی نام یا متن جایگزین<input type="search" name="q" maxlength="200" value="<?= cms_escape($filters['search']) ?>" placeholder="نام فایل یا متن جایگزین…"></label>
 <label>نوع رسانه<select name="type"><option value="" <?= $filters['mime_type'] === '' ? 'selected' : '' ?>>همه فایل‌ها</option><option value="image" <?= $filters['mime_type'] === 'image' ? 'selected' : '' ?>>تصویر</option><option value="video" <?= $filters['mime_type'] === 'video' ? 'selected' : '' ?>>ویدئو</option></select></label>
