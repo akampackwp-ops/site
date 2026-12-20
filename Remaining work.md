@@ -11,7 +11,7 @@
 ## اولویت‌های فوری ممیزی ۶۰ مرحله‌ای
 
 - [ ] **P0 — ممیزی ۶۰ مرحله‌ای Content Studio:** گزارش ایستای اختصاصی در [CONTENT_STUDIO_60_STAGE_AUDIT.md](docs-cms/website-development/php-managed-website/modules/content_studio/CONTENT_STUDIO_60_STAGE_AUDIT.md) ثبت شد. مسیر بانک برند، Schema سفارش‌ها، پنج سفارش موجود، قوانین نگارش، ضدتکرار، Registry، seed بازخورد و دکمه «به‌روزرسانی مراجع و فهرست‌های محتوا» اصلاح/بررسی شدند. در آخرین snapshot مخزن فقط `content-registry.json` موجود بود و سه index دیگر هنوز از CMS واقعی منتشر نشده‌اند؛ تا اجرای دکمه همگام‌سازی و تطبیق شمارها، سفارش‌های موجود نباید با ادعای بررسی کامل ضدتکرار وارد نگارش نهایی شوند. تست PHP/XAMPP اجرا نشده و GitHub Actions نیز با `runner_id=0` و بدون step خاتمه یافته است.
-- [ ] **P0 — ادامه ممیزی Unicode در Content Studio:** محدودیت طول کپشن شبکه‌ها و عنوان/عنوان تاریخچه بازخورد با `content_studio_text_length()` اصلاح شد تا شمارش فارسی و توکن‌سازی موضوع مستقل از وجود mbstring باشد؛ سه assertion رگرسیون افزوده شد. تعداد فعلی تست‌ها ۲۶۶ assertion و ۸۷ مسیر throw است. اجرای PHP 8.5/XAMPP و تست رفتاری هنوز باز است.
+- [ ] **P0 — ادامه ممیزی Unicode در Content Studio:** محدودیت طول کپشن شبکه‌ها و عنوان/عنوان تاریخچه بازخورد با `content_studio_text_length()` اصلاح شد تا شمارش فارسی و توکن‌سازی موضوع مستقل از وجود mbstring باشد؛ چهار assertion رگرسیون افزوده شد. تعداد فعلی تست‌ها 267 assertion و 87 مسیر throw است. اجرای PHP 8.5/XAMPP و تست رفتاری هنوز باز است.
 
 گزارش تفصیلی در [CMS_60_STAGE_AUDIT.md](docs-cms/website-development/php-managed-website/CMS_60_STAGE_AUDIT.md) است. موارد زیر تا زمان آزمون موفق باز می‌مانند:
 
