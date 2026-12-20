@@ -3,7 +3,7 @@
 // Background controls use a single media element and report the active section background explicitly.
 const root=document.querySelector('[data-content-builder]'),source=document.querySelector('[name="source_json"]'),titleInput=document.querySelector('[name="title"]');
 if(!root||!source||!source.form)return;
-const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),structure=root.querySelector('.builder-structure'),status=root.querySelector('[data-builder-status]'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=root.querySelector('[data-mode-visual]'),codeMode=root.querySelector('[data-mode-code]');
+const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),structure=root.querySelector('.builder-structure'),status=root.querySelector('[data-builder-status]'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=document.querySelector('[data-mode-visual]'),codeMode=document.querySelector('[data-mode-code]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
