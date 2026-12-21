@@ -639,7 +639,7 @@ const unifiedPaletteButtons=Array.from(root.querySelectorAll('[data-unified-pale
 const unifiedBackgroundMediaButton=root.querySelector('[data-unified-background-media]');
 const unifiedPosterButton=root.querySelector('[data-unified-poster]');
 const unifiedMoveUpButton=root.querySelector('[data-unified-move-up]'),unifiedMoveDownButton=root.querySelector('[data-unified-move-down]'),unifiedDuplicateButton=root.querySelector('[data-unified-duplicate]'),unifiedRemoveButton=root.querySelector('[data-unified-remove]'),unifiedAddButtons=Array.from(root.querySelectorAll('[data-unified-add]'));
-const unifiedOwner=()=>{const section=data.sections[selected]||data.sections[0];return section?sectionRegistry.get(sectionKey(section)):null;};
+const unifiedOwner=()=>{const section=data.sections[selected]||data.sections[0];return section?sectionRegistry.get(sectionKey(section),data.sections):null;};
 const unifiedRoots=(activeDoc,owner)=>Array.from(activeDoc.querySelectorAll('[data-section-key]')).filter(node=>node.getAttribute('data-section-key')===owner?.key);
 const unifiedBackgroundTarget=(activeDoc,owner)=>{
  const roots=unifiedRoots(activeDoc,owner);
@@ -737,7 +737,7 @@ unifiedAddButtons.forEach(button=>button.addEventListener('click',()=>{
 }));
 
 const registerUnifiedSections=()=>{sectionRegistry.clear();data.sections.forEach((section,index)=>sectionRegistry.register(sectionKey(section),section,index));};
-const resolveUnifiedOwner=(activeDoc,target)=>{let element=target;if(element?.nodeType===3)element=element.parentElement;if(!element||element.ownerDocument!==activeDoc)return null;const region=element.closest?.('[data-section-key]');if(!region)return null;const key=region.getAttribute('data-section-key');if(!key)return null;let owner=sectionRegistry.get(key);if(!owner){const index=data.sections.findIndex(section=>sectionKey(section)===key);if(index>=0){sectionRegistry.register(key,data.sections[index],index);owner=sectionRegistry.get(key);}}return owner;};
+const resolveUnifiedOwner=(activeDoc,target)=>{let element=target;if(element?.nodeType===3)element=element.parentElement;if(!element||element.ownerDocument!==activeDoc)return null;const region=element.closest?.('[data-section-key]');if(!region)return null;const key=region.getAttribute('data-section-key');if(!key)return null;let owner=sectionRegistry.get(key,data.sections);if(!owner){const index=data.sections.findIndex(section=>sectionKey(section)===key);if(index>=0){sectionRegistry.register(key,data.sections[index],index);owner=sectionRegistry.get(key,data.sections);}}return owner;};
 const updateUnifiedPreview=()=>{
  if(!unifiedPreviewFrame)return;
  registerUnifiedSections();
@@ -767,12 +767,12 @@ const installUnifiedSectionTools=doc=>{
   const drag=makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن'),background=makeButton('background','◐','تنظیم پس‌زمینه سکشن'),duplicate=makeButton('duplicate','▣','تکثیر سکشن'),remove=makeButton('remove','×','حذف سکشن');
   const popover=doc.createElement('div');popover.setAttribute('data-builder-ui','');popover.setAttribute('data-builder-popover','');popover.hidden=true;
   const palette=[['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']];
-  palette.forEach(([variant,label])=>{const button=doc.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current)return;selected=current.index;applyUnifiedPalette(variant);popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(button);});
-  const media=doc.createElement('button');media.type='button';media.textContent='تصویر/ویدئوی پس‌زمینه';media.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current)return;selected=current.index;openUnifiedBackgroundMedia();popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(media);
+  palette.forEach(([variant,label])=>{const button=doc.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;applyUnifiedPalette(variant);popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(button);});
+  const media=doc.createElement('button');media.type='button';media.textContent='تصویر/ویدئوی پس‌زمینه';media.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;openUnifiedBackgroundMedia();popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(media);
   toolbar.append(drag,background,duplicate,remove,popover);region.append(toolbar);
   background.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const open=popover.hidden;popover.hidden=!open;background.setAttribute('aria-expanded',String(open));toolbar.classList.toggle('is-open',open);});
-  duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
-  remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});
+  duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
+  remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});
   let dragging=false,dragIndex=-1,dragPointerId=null,dragGhost=null,dragOffsetX=0,dragOffsetY=0,dropIndex=-1;
   const clearDropTarget=()=>doc.querySelectorAll('[data-builder-tools-root][data-builder-drop-position]').forEach(node=>node.removeAttribute('data-builder-drop-position'));
   const findDropTarget=(x,y)=>{const stack=typeof doc.elementsFromPoint==='function'?doc.elementsFromPoint(x,y):[doc.elementFromPoint?.(x,y)];for(const element of stack){const candidate=element?.closest?.('[data-section-key]');if(!candidate||candidate.getAttribute('data-section-key')===key)continue;const owner=resolveUnifiedOwner(doc,candidate);if(owner){const rect=candidate.getBoundingClientRect();return {element:candidate,owner,after:y>rect.top+rect.height/2};}}let nearest=null,nearestDistance=Infinity;Array.from(doc.querySelectorAll('[data-builder-tools-root]')).forEach(candidate=>{if(candidate.getAttribute('data-section-key')===key)return;const owner=resolveUnifiedOwner(doc,candidate);if(!owner)return;const rect=candidate.getBoundingClientRect();const after=y>rect.bottom;const distance=after?Math.abs(y-rect.bottom):Math.abs(rect.top-y);if(distance<nearestDistance){nearestDistance=distance;nearest={element:candidate,owner,after};}});return nearest;};
@@ -785,7 +785,7 @@ const installUnifiedSectionTools=doc=>{
   drag.addEventListener('keydown',event=>{
    if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
    event.preventDefault();event.stopPropagation();
-   const current=sectionRegistry.get(key);if(!current)return;
+   const current=sectionRegistry.get(key,data.sections);if(!current)return;
    const destination=Math.max(0,Math.min(data.sections.length-1,current.index+(event.key==='ArrowUp'?-1:1)));
    if(destination===current.index)return;
    pendingUnifiedFocusKey=sectionKey(data.sections[destination]);
@@ -794,7 +794,7 @@ const installUnifiedSectionTools=doc=>{
   });
   drag.addEventListener('pointerdown',event=>{
    if(event.button!==0||dragging)return;event.preventDefault();event.stopPropagation();
-   const current=sectionRegistry.get(key);if(!current)return;const rect=region.getBoundingClientRect();
+   const current=sectionRegistry.get(key,data.sections);if(!current)return;const rect=region.getBoundingClientRect();
    dragging=true;dragIndex=current.index;dragPointerId=event.pointerId;dropIndex=-1;
    dragOffsetX=Math.max(0,Math.min(rect.width,event.clientX-rect.left));dragOffsetY=Math.max(0,Math.min(rect.height,event.clientY-rect.top));
    dragGhost=region.cloneNode(true);dragGhost.querySelectorAll('[data-builder-ui]').forEach(node=>node.remove());dragGhost.querySelectorAll('[id],[data-section-key]').forEach(node=>{node.removeAttribute('id');node.removeAttribute('data-section-key');});dragGhost.removeAttribute('id');dragGhost.removeAttribute('data-section-key');dragGhost.removeAttribute('data-builder-tools-root');dragGhost.setAttribute('aria-hidden','true');
@@ -802,7 +802,7 @@ const installUnifiedSectionTools=doc=>{
    doc.body.append(dragGhost);region.classList.add('is-builder-drag-source');try{drag.setPointerCapture(event.pointerId);}catch(_){}
    doc.addEventListener('pointermove',moveDrag,true);doc.addEventListener('pointerup',finishDrag,true);doc.addEventListener('pointercancel',cancelDrag,true);doc.addEventListener('wheel',scrollWhileDragging,{capture:true,passive:false});
   });
-  toolbar.addEventListener('click',event=>{event.stopPropagation();const current=sectionRegistry.get(key);if(current){selected=current.index;renderOutline();refreshUnifiedTools();}});
+  toolbar.addEventListener('click',event=>{event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(current){selected=current.index;renderOutline();refreshUnifiedTools();}});
  });
  const insert=doc.createElement('button');insert.type='button';insert.textContent='+';
  insert.setAttribute('data-builder-ui','');insert.setAttribute('data-builder-insert','');
