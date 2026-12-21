@@ -365,23 +365,127 @@ try {
                 }
             } elseif ($migration['version'] === $contentCategoriesMigration) {
                 $tableCheck = $pdo->prepare(
-                    "SELECT COUNT(*) FROM information_schema.TABLES
-                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('content_categories', 'content_item_categories')"
+                    "SELECT TABLE_NAME, ENGINE, TABLE_COLLATION
+                     FROM information_schema.TABLES
+                     WHERE TABLE_SCHEMA = DATABASE()
+                       AND TABLE_NAME IN ('content_categories', 'content_item_categories')"
                 );
                 $tableCheck->execute();
-                $existingTables = (int) $tableCheck->fetchColumn();
-                if ($existingTables === 0) {
+                $tableRows = $tableCheck->fetchAll(PDO::FETCH_ASSOC);
+                if (count($tableRows) === 0) {
                     $pdo->exec($migration['sql']);
-                } elseif ($existingTables !== 2) {
+                    $tableCheck->execute();
+                    $tableRows = $tableCheck->fetchAll(PDO::FETCH_ASSOC);
+                }
+                if (count($tableRows) !== 2) {
                     throw new RuntimeException('Migration 018 found a partial category schema; inspect it before retrying.');
                 }
+                foreach ($tableRows as $tableRow) {
+                    if (($tableRow['ENGINE'] ?? null) !== 'InnoDB'
+                        || ($tableRow['TABLE_COLLATION'] ?? null) !== 'utf8mb4_unicode_ci') {
+                        throw new RuntimeException('Migration 018 category table storage settings failed exact verification.');
+                    }
+                }
+
                 $requiredColumns = [
                     'content_categories' => ['id', 'name', 'slug', 'description', 'created_at', 'updated_at'],
                     'content_item_categories' => ['content_item_id', 'category_id', 'created_at'],
                 ];
                 foreach ($requiredColumns as $tableName => $columns) {
-                    $columnParameters = [];
-                    $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+                    foreach ($columns as $column) {
+                        $columnCheck = $pdo->prepare(
+                            'SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA, ORDINAL_POSITION
+                             FROM information_schema.COLUMNS
+                             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
+                               AND COLUMN_NAME = :column_name'
+                        );
+                        $columnCheck->execute(['table_name' => $tableName, 'column_name' => $column]);
+                        $columnRows = $columnCheck->fetchAll(PDO::FETCH_ASSOC);
+                        if (count($columnRows) !== 1
+                            || cms_migration_category_column_state($columnRows[0], $tableName, $column) !== 'present') {
+                            throw new RuntimeException('Migration 018 column ' . $tableName . '.' . $column . ' failed exact verification.');
+                        }
+                    }
+                }
+
+                $requiredIndexes = [
+                    ['content_categories', 'PRIMARY', ['id'], true],
+                    ['content_categories', 'content_categories_slug_unique', ['slug'], true],
+                    ['content_categories', 'content_categories_name_index', ['name'], false],
+                    ['content_item_categories', 'PRIMARY', ['content_item_id', 'category_id'], true],
+                    ['content_item_categories', 'content_item_categories_category_index', ['category_id', 'content_item_id'], false],
+                ];
+                foreach ($requiredIndexes as [$tableName, $indexName, $indexColumns, $unique]) {
+                    $indexCheck = $pdo->prepare(
+                        'SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+                         FROM information_schema.STATISTICS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
+                           AND INDEX_NAME = :index_name'
+                    );
+                    $indexCheck->execute(['table_name' => $tableName, 'index_name' => $indexName]);
+                    if (cms_migration_category_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $indexColumns, $unique) !== 'present') {
+                        throw new RuntimeException('Migration 018 index ' . $tableName . '.' . $indexName . ' failed exact verification.');
+                    }
+                }
+
+                $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+                $requiredForeignKeys = [
+                    ['content_item_categories_content_fk', 'content_item_id', 'content_items'],
+                    ['content_item_categories_category_fk', 'category_id', 'content_categories'],
+                ];
+                foreach ($requiredForeignKeys as [$constraintName, $column, $targetTable]) {
+                    $foreignCheck = $pdo->prepare(
+                        "SELECT k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME,
+                                k.COLUMN_NAME, k.REFERENCED_TABLE_SCHEMA, k.REFERENCED_TABLE_NAME,
+                                k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
+                         FROM information_schema.KEY_COLUMN_USAGE k
+                         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+                           ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+                          AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+                         WHERE k.CONSTRAINT_SCHEMA = DATABASE()
+                           AND k.TABLE_NAME = 'content_item_categories'
+                           AND k.CONSTRAINT_NAME = :constraint_name"
+                    );
+                    $foreignCheck->execute(['constraint_name' => $constraintName]);
+                    if (cms_migration_category_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $constraintName, $column, $targetTable) !== 'present') {
+                        throw new RuntimeException('Migration 018 relationship ' . $constraintName . ' failed exact verification.');
+                    }
+                }
+            } elseif ($migration['version'] === $navigationAppearanceMigration) {
+                if ($navigationAppearanceState === 'missing') {
+                    $statements = preg_split('/;\s*(?:\r?\n|$)/', trim($migration['sql']));
+                    $statements = is_array($statements)
+                        ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                        : [];
+                    if (count($statements) !== 2) {
+                        throw new RuntimeException('Migration 019 does not contain its two reviewed ALTER statements.');
+                    }
+                    foreach ($statements as $statement) {
+                        $pdo->exec(trim($statement));
+                    }
+                }
+                $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
+                if ($navigationAppearanceState !== 'present') {
+                    throw new RuntimeException('Migration 019 ran but its exact menu/footer appearance schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $mediaOriginalFilenameMigration) {
+                if ($mediaOriginalFilenameState !== 'present') {
+                    $pdo->exec($migration['sql']);
+                }
+                $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
+                if ($mediaOriginalFilenameState !== 'present') {
+                    throw new RuntimeException('Migration 020 ran but its exact stored_name schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $homepagePagesMigration) {
+                $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
+                $statements = is_array($statements)
+                    ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                    : [];
+                $columns = ['homepage_page_id', 'blog_homepage_page_id'];
+                if (count($statements) !== 2) {
+                    throw new RuntimeException('Migration 017 does not contain its two reviewed ALTER statements.');
+                }
+                $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
                 foreach ($columns as $index => $column) {
                     $columnCheck = $pdo->prepare(
                         "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
@@ -432,71 +536,6 @@ try {
                     $foreignCheck->execute(['constraint_name' => $foreignName]);
                     if (cms_migration_homepage_page_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $foreignName, $column) !== 'present') {
                         throw new RuntimeException('Migration 017 relationship for ' . $column . ' failed exact verification.');
-                    }
-                }
-            } elseif ($migration['version'] === $navigationAppearanceMigration) {
-                if ($navigationAppearanceState === 'missing') {
-                    $statements = preg_split('/;\s*(?:\r?\n|$)/', trim($migration['sql']));
-                    $statements = is_array($statements)
-                        ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
-                        : [];
-                    if (count($statements) !== 2) {
-                        throw new RuntimeException('Migration 019 does not contain its two reviewed ALTER statements.');
-                    }
-                    foreach ($statements as $statement) {
-                        $pdo->exec(trim($statement));
-                    }
-                }
-                $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
-                if ($navigationAppearanceState !== 'present') {
-                    throw new RuntimeException('Migration 019 ran but its exact menu/footer appearance schema postcondition could not be verified; history was not recorded.');
-                }
-            } elseif ($migration['version'] === $mediaOriginalFilenameMigration) {
-                if ($mediaOriginalFilenameState !== 'present') {
-                    $pdo->exec($migration['sql']);
-                }
-                $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
-                if ($mediaOriginalFilenameState !== 'present') {
-                    throw new RuntimeException('Migration 020 ran but its exact stored_name schema postcondition could not be verified; history was not recorded.');
-                }
-            } elseif ($migration['version'] === $homepagePagesMigration) {
-                $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
-                $statements = is_array($statements)
-                    ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
-                    : [];
-                $columns = ['homepage_page_id', 'blog_homepage_page_id'];
-                if (count($statements) !== 2) {
-                    throw new RuntimeException('Migration 017 does not contain its two reviewed ALTER statements.');
-                }
-                foreach ($columns as $index => $column) {
-                    $check = $pdo->prepare(
-                        "SELECT COUNT(*) FROM information_schema.COLUMNS
-                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
-                           AND COLUMN_NAME = :column_name"
-                    );
-                    $check->execute(['column_name' => $column]);
-                    $exists = (int) $check->fetchColumn();
-                    if ($exists === 0) {
-                        $pdo->exec(trim($statements[$index]));
-                    } elseif ($exists !== 1) {
-                        throw new RuntimeException('Migration 017 found an ambiguous settings column.');
-                    }
-                    $check->execute(['column_name' => $column]);
-                    if ((int) $check->fetchColumn() !== 1) {
-                        throw new RuntimeException('Migration 017 column ' . $column . ' failed verification.');
-                    }
-                    $foreignName = $column === 'homepage_page_id'
-                        ? 'site_settings_homepage_page_fk'
-                        : 'site_settings_blog_homepage_page_fk';
-                    $foreign = $pdo->prepare(
-                        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
-                         WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
-                           AND CONSTRAINT_NAME = :constraint_name AND COLUMN_NAME = :column_name
-                           AND REFERENCED_TABLE_NAME = 'content_items' AND REFERENCED_COLUMN_NAME = 'id'"
-                    );
-                    $foreign->execute(['constraint_name' => $foreignName, 'column_name' => $column]);
-                    if ((int) $foreign->fetchColumn() !== 1) {
-                        throw new RuntimeException('Migration 017 relationship for ' . $column . ' failed verification.');
                     }
                 }
             }
