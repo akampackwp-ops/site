@@ -88,7 +88,7 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
         'source_sha256' => $sourceHash,
         'score' => $score,
         'readability' => $readability,
-        'keyword' => is_string($report['keyword'] ?? null) ? substr((string) $report['keyword'], 0, 255) : '',
+        'keyword' => is_string($report['keyword'] ?? null) ? (function_exists('mb_substr') ? mb_substr((string) $report['keyword'], 0, 255, 'UTF-8') : substr((string) $report['keyword'], 0, 255)) : '',
         'metrics' => $metrics + ['keyword_density' => $density],
         'findings' => $findings,
         'finding_count' => count($findings),
