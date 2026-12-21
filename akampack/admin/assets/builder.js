@@ -528,7 +528,7 @@ const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
 const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
 const unifiedPreviewContainer=root.querySelector('[data-unified-preview-container]');
 const unifiedPreviewFrame=root.querySelector('[data-unified-preview-frame]');
-let unifiedPreviewOpen=true,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedClicks=null;
+let unifiedPreviewOpen=true,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedClicks=null,pendingUnifiedFocusKey='';
 const syncUnifiedSection=(activeDoc,owner)=>{
  if(!activeDoc||!owner?.section)return false;
  const section=owner.section,region=window.CMSVisualPreview.sectionRoot(activeDoc,owner.key);
@@ -759,11 +759,9 @@ const installUnifiedSectionTools=doc=>{
    const current=sectionRegistry.get(key);if(!current)return;
    const destination=Math.max(0,Math.min(data.sections.length-1,current.index+(event.key==='ArrowUp'?-1:1)));
    if(destination===current.index)return;
+   pendingUnifiedFocusKey=sectionKey(data.sections[destination]);
    reorder(current.index,destination);
    status.textContent='جایگاه سکشن تغییر کرد.';
-   const nextKey=sectionKey(data.sections[destination]);
-   const nextToolbar=Array.from(doc.querySelectorAll('[data-builder-tools-root]')).find(node=>node.getAttribute('data-section-key')===nextKey);
-   nextToolbar?.querySelector('[data-action="drag"]')?.focus();
   });
   drag.addEventListener('pointerdown',event=>{
    if(event.button!==0||dragging)return;
@@ -799,6 +797,7 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
  const doc=unifiedPreviewFrame.contentDocument;
  if(!doc)return;
  installUnifiedSectionTools(doc);
+ if(pendingUnifiedFocusKey){const focusKey=pendingUnifiedFocusKey;pendingUnifiedFocusKey='';const nextToolbar=Array.from(doc.querySelectorAll('[data-builder-tools-root]')).find(node=>node.getAttribute('data-section-key')===focusKey);nextToolbar?.querySelector('[data-action="drag"]')?.focus();}
  unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
  doc.body.contentEditable='true';doc.body.spellcheck=true;
  stopUnifiedClicks=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>handleUnifiedPreviewClick(activeDoc,event),true);
