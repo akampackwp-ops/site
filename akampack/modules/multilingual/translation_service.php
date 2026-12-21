@@ -922,6 +922,16 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
     if ($pdo->inTransaction()) throw new RuntimeException('ورود ترجمه مشترک به اتصال بدون تراکنش نیاز دارد.');
     $pdo->beginTransaction();
     try {
+        // Recheck and lock the locale row inside the write transaction. A concurrent
+        // language-disable operation must not race this import into an inactive locale.
+        $lockEnabledLocale = $pdo->prepare(
+            'SELECT 1 FROM mod_multilingual_languages
+             WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 FOR UPDATE'
+        );
+        $lockEnabledLocale->execute(['locale' => $locale]);
+        if ($lockEnabledLocale->fetchColumn() === false) {
+            throw new InvalidArgumentException('زبان مقصد هنگام ورود ترجمه غیرفعال شده است.');
+        }
         $upsert = $pdo->prepare(
             "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
              VALUES (:component_key, :locale, :source_hash, :translation, 'approved')
