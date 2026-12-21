@@ -118,7 +118,7 @@ try {
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 020; a pending migration beyond the reviewed 019 path requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 020; a pending migration beyond the reviewed 020 path requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -225,7 +225,7 @@ try {
                 throw new RuntimeException('Recorded migration 019 repair failed its exact schema postcondition.');
             }
         } else {
-            fwrite(STDOUT, "Migration 019 is recorded but its schema is missing; --apply will repair it after confirmation.\n");
+            fwrite(STDOUT, "Migration 019 is recorded but its schema is missing; --apply will repair it when --apply is used.\n");
         }
     } elseif ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present') {
         throw new RuntimeException('The menu and footer appearance schema does not match the recorded migration 019.');
