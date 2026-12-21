@@ -1235,3 +1235,11 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] fixture تست که `article_hash` را نداشت با هش واقعی مقاله اصلاح شد؛ assertion رد هش ناهماهنگ نیز اضافه شد.
 - [ ] **P0 — اجرای PHP:** اجرای `module_test.php` و `module_contract_smoke.php` با PHP واقعی و دریافت log قابل بررسی.
 - [ ] **P0 — آزمون تراکنش واقعی:** ایجاد پیش‌نویس در DB، شبیه‌سازی شکست پس از commit و پیش از ذخیره مرجع JSON، سپس retry و اثبات اتصال به همان `public_id` بدون رکورد تکراری؛ همچنین آزمون برخورد با همان slug متعلق به محتوای دیگر.
+
+## یکتایی نامک مقاله و برگه — ۱۴۰۵/۱۰/۰۱
+
+- [x] تأیید migration `007`: قید یکتایی `(content_type, slug)` است؛ نامک تکراری در همان نوع محتوا ممنوع و بین page/article مجاز است.
+- [x] تست repository افزوده شد: مقاله دوم با نامک مقاله موجود رد می‌شود، تعداد رکورد مقاله ثابت می‌ماند و فایل JSON تراکنش ناموفق جبران/پاک می‌شود.
+- [x] تست repository افزوده شد: برگه و مقاله می‌توانند نامک یکسان داشته باشند.
+- [ ] **P0 — اجرای PHP/SQLite:** `akampack/tests/content_repository_test.php` و `akampack/modules/content_studio/tests/module_test.php` را واقعاً با PHP و PDO SQLite اجرا کنید.
+- [ ] **P0 — آزمون MySQL/XAMPP:** برخورد دو درخواست هم‌زمان برای ایجاد مقاله با نامک یکسان و بازیابی retry پس از commit/شکست ذخیره JSON را روی MySQL واقعی بررسی کنید.
