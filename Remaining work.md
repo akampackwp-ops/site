@@ -1105,3 +1105,8 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] **P1 — کنترل تحلیل Google:** نمونه سفارش GA4-only، GSC-only و ترکیبی، خطا/skip/truncation داده‌ها و artifact نمودار بررسی شود؛ اسناد برند فقط زمینه تجاری باشند و هیچ‌گاه جای داده واقعی Analytics/Search Console را نگیرند.
 
 یادداشت: تغییرات کد/مستندات این ممیزی در main ثبت شده‌اند؛ آزمون PHP و XAMPP یا چرخه واقعی ChatGPT در این مرحله اجرا نشده و موارد بالا باز هستند.
+
+
+تکمیل ممیزی سفارش‌های موجود: پنج سفارش pending مقاله و چهار سفارش pending Google Reports نیز با حفظ `order_id`/`request_id`، payload اصلی، مسیرها و وضعیت `pending` به‌روزرسانی شدند. در هر ۹ سفارش، مرجع برند هم در ریشه و هم در `task.brand_reference` قرار گرفت و فهرست اسناد اختصاصی ماژول به `task.instructions` اضافه شد. مسیرهای مستندات Content Studio، SEO، Multilingual، Google Reports و schemaهای مرتبط از main مجدداً fetch شدند و وجود همه مسیرهای معرفی‌شده تأیید شد.
+
+یادداشت CI ممیزی سفارش‌ها: commit تست `d41556f8bfd13eb6747e550fd7628afb2a118deb` به دو workflow رسید: `PHP module checks` با run `50885085049` و job `157066481260`، و `AkamPack PHP syntax and tests` با run `50885085350` و job `157066481557`. هر دو conclusion برابر `failure` دارند، اما آرایه `steps` خالی است؛ بنابراین معلوم نیست تست‌ها شروع شده‌اند یا علت شکست چه بوده و هیچ نتیجه PASS قابل ادعا نیست. commit مرکزی `202f7a57d8ae59bbb1d896d6f0dd16df3dc089ea` نیز run `50885213472` با failure دارد. اجرای PHP محلی و بررسی XAMPP همچنان باز است.
