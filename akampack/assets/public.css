@@ -96,3 +96,6 @@
 .public-header.menu-overlay .public-brand,.public-header.menu-overlay .public-nav a{color:#fff}
 .public-header.menu-overlay .public-menu-toggle{border-color:#ffffff66;background:#ffffff1a;color:#fff}
 .public-header.menu-sticky{position:sticky;inset-block-start:0;z-index:30}
+
+.public-footer.footer-template-columns .public-footer-nav ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 18px;justify-items:start}
+.public-footer.footer-template-split .public-footer-nav ul{justify-content:flex-end}
