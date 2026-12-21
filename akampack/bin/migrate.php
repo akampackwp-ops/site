@@ -367,91 +367,36 @@ try {
                     throw new RuntimeException('Migration 016 did not reach its complete verified schema; history was not recorded.');
                 }
             } elseif ($migration['version'] === $contentCategoriesMigration) {
-                $tableCheck = $pdo->prepare(
-                    "SELECT TABLE_NAME, ENGINE, TABLE_COLLATION
-                     FROM information_schema.TABLES
-                     WHERE TABLE_SCHEMA = DATABASE()
-                       AND TABLE_NAME IN ('content_categories', 'content_item_categories')"
-                );
-                $tableCheck->execute();
-                $tableRows = $tableCheck->fetchAll(PDO::FETCH_ASSOC);
-                if (count($tableRows) === 0) {
-                    $pdo->exec($migration['sql']);
-                    $tableCheck->execute();
-                    $tableRows = $tableCheck->fetchAll(PDO::FETCH_ASSOC);
+                $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
+                $statements = is_array($statements)
+                    ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                    : [];
+                if (count($statements) !== 2) {
+                    throw new RuntimeException('Migration 018 does not contain its two reviewed CREATE TABLE statements.');
                 }
-                if (count($tableRows) !== 2) {
-                    throw new RuntimeException('Migration 018 found a partial category schema; inspect it before retrying.');
-                }
-                foreach ($tableRows as $tableRow) {
-                    if (($tableRow['ENGINE'] ?? null) !== 'InnoDB'
-                        || ($tableRow['TABLE_COLLATION'] ?? null) !== 'utf8mb4_unicode_ci') {
-                        throw new RuntimeException('Migration 018 category table storage settings failed exact verification.');
+                $statementByTable = [];
+                foreach ($statements as $statement) {
+                    if (preg_match('/\\ACREATE TABLE IF NOT EXISTS (content_categories|content_item_categories)\\s*\\(/i', trim($statement), $matches) !== 1
+                        || isset($statementByTable[$matches[1]])) {
+                        throw new RuntimeException('Migration 018 contains an unexpected or duplicate table definition.');
                     }
+                    $statementByTable[$matches[1]] = $statement;
                 }
-
-                $requiredColumns = [
-                    'content_categories' => ['id', 'name', 'slug', 'description', 'created_at', 'updated_at'],
-                    'content_item_categories' => ['content_item_id', 'category_id', 'created_at'],
-                ];
-                foreach ($requiredColumns as $tableName => $columns) {
-                    foreach ($columns as $column) {
-                        $columnCheck = $pdo->prepare(
-                            'SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA, ORDINAL_POSITION
-                             FROM information_schema.COLUMNS
-                             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
-                               AND COLUMN_NAME = :column_name'
-                        );
-                        $columnCheck->execute(['table_name' => $tableName, 'column_name' => $column]);
-                        $columnRows = $columnCheck->fetchAll(PDO::FETCH_ASSOC);
-                        if (count($columnRows) !== 1
-                            || cms_migration_category_column_state($columnRows[0], $tableName, $column) !== 'present') {
-                            throw new RuntimeException('Migration 018 column ' . $tableName . '.' . $column . ' failed exact verification.');
-                        }
-                    }
+                if (count($statementByTable) !== 2) {
+                    throw new RuntimeException('Migration 018 must define both category tables exactly once.');
                 }
-
-                $requiredIndexes = [
-                    ['content_categories', 'PRIMARY', ['id'], true],
-                    ['content_categories', 'content_categories_slug_unique', ['slug'], true],
-                    ['content_categories', 'content_categories_name_index', ['name'], false],
-                    ['content_item_categories', 'PRIMARY', ['content_item_id', 'category_id'], true],
-                    ['content_item_categories', 'content_item_categories_category_index', ['category_id', 'content_item_id'], false],
-                ];
-                foreach ($requiredIndexes as [$tableName, $indexName, $indexColumns, $unique]) {
-                    $indexCheck = $pdo->prepare(
-                        'SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
-                         FROM information_schema.STATISTICS
-                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
-                           AND INDEX_NAME = :index_name'
-                    );
-                    $indexCheck->execute(['table_name' => $tableName, 'index_name' => $indexName]);
-                    if (cms_migration_category_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $indexColumns, $unique) !== 'present') {
-                        throw new RuntimeException('Migration 018 index ' . $tableName . '.' . $indexName . ' failed exact verification.');
-                    }
-                }
-
                 $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
-                $requiredForeignKeys = [
-                    ['content_item_categories_content_fk', 'content_item_id', 'content_items'],
-                    ['content_item_categories_category_fk', 'category_id', 'content_categories'],
-                ];
-                foreach ($requiredForeignKeys as [$constraintName, $column, $targetTable]) {
-                    $foreignCheck = $pdo->prepare(
-                        "SELECT k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME,
-                                k.COLUMN_NAME, k.REFERENCED_TABLE_SCHEMA, k.REFERENCED_TABLE_NAME,
-                                k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
-                         FROM information_schema.KEY_COLUMN_USAGE k
-                         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
-                           ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
-                          AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
-                         WHERE k.CONSTRAINT_SCHEMA = DATABASE()
-                           AND k.TABLE_NAME = 'content_item_categories'
-                           AND k.CONSTRAINT_NAME = :constraint_name"
-                    );
-                    $foreignCheck->execute(['constraint_name' => $constraintName]);
-                    if (cms_migration_category_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $constraintName, $column, $targetTable) !== 'present') {
-                        throw new RuntimeException('Migration 018 relationship ' . $constraintName . ' failed exact verification.');
+                foreach (['content_categories', 'content_item_categories'] as $table) {
+                    $tableState = cms_migration_category_table_state($pdo, $table, $schema);
+                    if ($tableState === 'inconsistent') {
+                        throw new RuntimeException('Migration 018 table ' . $table . ' exists but does not match its exact reviewed schema.');
+                    }
+                    if ($tableState === 'missing') {
+                        $pdo->exec(trim($statementByTable[$table]));
+                        $tableState = cms_migration_category_table_state($pdo, $table, $schema);
+                    }
+                    if ($tableState !== 'present') {
+                        throw new RuntimeException('Migration 018 table ' . $table . ' failed its exact schema postcondition; history was not recorded.');
                     }
                 }
             } elseif ($migration['version'] === $navigationAppearanceMigration) {
