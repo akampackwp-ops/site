@@ -170,7 +170,7 @@ $assert(cms_media_repository_normalize_reference_value('/media.php?id=' . $testM
     === '/media.php?id=' . $testMediaId . '&download=1', 'HTML-encoded query separators normalize before media ID extraction');
 $assert(cms_media_repository_normalize_reference_value('%252Fmedia.php%253Fid%253D' . $testMediaId)
     === '/media.php?id=' . $testMediaId, 'double-encoded media.php routes and query parameters normalize');
-$assert(cms_media_repository_normalize_reference_value('%2525252Fmedia%2525252Fphoto.webp')
+$assert(cms_media_repository_normalize_reference_value('%25252Fmedia%25252Fphoto.webp')
     === '/media/photo.webp', 'deeply encoded public media paths normalize within the three-pass decoding limit');
 $assert(str_contains($repository, 'function cms_media_repository_lock_item') && str_contains($repository, 'function cms_media_repository_lock_content_references') && str_contains($repository, 'FOR UPDATE') && str_contains($repository, 'UPDATE media_items SET alt_text = alt_text'), 'content writes and media deletion must serialize through the same MySQL or SQLite media-row lock');
 $assert(str_contains($repository, "\$_SERVER['HTTP_HOST']") && str_contains($repository, 'preg_quote($requestHost'), 'same-origin absolute media.php URLs must be included in row locking while unrelated external media.php URLs remain external');
