@@ -24,7 +24,9 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 
 $orderService = (string) file_get_contents($root . '/app/order_chatgpt.php');
 $assert(str_contains($orderService, 'function cms_order_chatgpt_module_reference_documents(string $module): array'), 'central order service exposes module-specific ChatGPT documentation');
-$assert(str_contains($orderService, "cms_order_chatgpt_remote_order_path(\$module,'orders',\$orderId,\$local)") && !str_contains($orderService, "cms_order_chatgpt_remote_order_path(\$module,'orders',\$orderId,\$package)"), 'completed orders resolve their remote filename from the updated local order before publishing the completion marker');
+$completionStart = strpos($orderService, 'function cms_order_chatgpt_mark_completed');
+$completionSource = $completionStart === false ? '' : substr($orderService, $completionStart, 1200);
+$assert(str_contains($completionSource, "cms_order_chatgpt_remote_order_path(\$module,'orders',\$orderId,\$local)") && !str_contains($completionSource, "cms_order_chatgpt_remote_order_path(\$module,'orders',\$orderId,\$package)"), 'completed orders resolve their remote filename from the updated local order before publishing the completion marker');
 foreach ([
     'content_studio' => 'content_studio/order.schema.json',
     'seo' => 'seo/order.schema.json',
