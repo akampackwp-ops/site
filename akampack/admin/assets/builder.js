@@ -758,9 +758,11 @@ const installUnifiedSectionTools=doc=>{
   });
   toolbar.addEventListener('click',event=>{event.stopPropagation();const current=sectionRegistry.get(key);if(current){selected=current.index;renderOutline();refreshUnifiedTools();}});
  });
- const insertedKeys=new Set();
+ const insertionPoints=new Map();
  roots.forEach(region=>{
-  const owner=resolveUnifiedOwner(doc,region);if(!owner||insertedKeys.has(owner.key))return;insertedKeys.add(owner.key);
+  const owner=resolveUnifiedOwner(doc,region);if(owner)insertionPoints.set(owner.key,{region,owner});
+ });
+ insertionPoints.forEach(({region,owner})=>{
   const insert=doc.createElement('button');insert.type='button';insert.textContent='+';
   insert.setAttribute('data-builder-ui','');insert.setAttribute('data-builder-insert','');
   insert.setAttribute('contenteditable','false');insert.setAttribute('aria-label','افزودن سکشن بعد از سکشن '+(owner.index+1));
