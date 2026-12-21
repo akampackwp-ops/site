@@ -8,7 +8,7 @@ const documentMarkup=options=>{
  const head=typeof settings.head==='string'?settings.head:'';
  const body=typeof settings.body==='string'?settings.body:'';
  const lang=escapeAttribute(settings.lang||'fa'),dir=settings.dir==='ltr'?'ltr':'rtl';
- return '<!doctype html><html lang="'+lang+'" dir="'+dir+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+base+styles+head+'</head><body>'+body+'</body></html>';
+ return '<!doctype html><html lang="'+lang+'" dir="'+dir+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+base+styles+head+'<style>html,body{margin:0;overflow:hidden}body{min-width:0}</style></head><body>'+body+'</body></html>';
 };
 const bindEditable=(frame,selector,onInput)=>{
  if(!frame||typeof selector!=='string'||typeof onInput!=='function')return ()=>{};
