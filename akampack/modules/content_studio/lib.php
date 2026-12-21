@@ -478,11 +478,12 @@ function content_studio_publish_shared_indexes(?PDO $pdo = null): array {
     content_studio_topic_index_publish($topicIndex);
     $contentIndex = content_studio_site_content_index_seed($pdo);
     content_studio_site_content_index_publish($contentIndex);
-    $registry = content_studio_registry_build($topicIndex, $contentIndex);
-    content_studio_registry_publish($registry);
     $feedbackLock=content_studio_feedback_index_lock();
     try{$feedbackIndex=content_studio_feedback_index_seed_unlocked();content_studio_feedback_index_publish($feedbackIndex);}
     finally{content_studio_feedback_index_unlock($feedbackLock);}
+    // The registry is the readiness marker; publish it only after every dependency is available.
+    $registry = content_studio_registry_build($topicIndex, $contentIndex);
+    content_studio_registry_publish($registry);
     return ['topics' => count($topicIndex['items'] ?? []), 'content' => count($contentIndex['items'] ?? []), 'categories' => count($contentIndex['categories'] ?? []), 'categories_available' => !empty($contentIndex['categories_available']), 'content_truncated' => !empty($contentIndex['truncated']), 'registry_articles' => count($registry['articles']), 'registry_social_posts' => count($registry['social_posts']), 'registry_truncated' => !empty($registry['truncated']), 'registry_initialized' => !empty($registry['initialized']), 'social_posts_truncated' => !empty($registry['social_posts_truncated']), 'content_inventory_truncated' => !empty($registry['content_inventory_truncated']), 'feedback_items' => count($feedbackIndex['items'] ?? [])];
 }
 function content_studio_translation_targets_validate(array $targets):array {
