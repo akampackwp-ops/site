@@ -101,5 +101,21 @@ const readEditable=(frame,selector)=>{
  const region=frame.contentDocument?.querySelector(selector);
  return region?region.innerHTML:null;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,bindDocumentEvent,readEditable,observeHeight});
+const serializeEditable=(frame,selector,options={})=>{
+ if(!frame||typeof selector!=='string')return null;
+ const region=frame.contentDocument?.querySelector(selector);
+ if(!region)return null;
+ const clone=region.cloneNode(true);
+ const settings=options&&typeof options==='object'?options:{};
+ if(Array.isArray(settings.removeSelectors)){
+  settings.removeSelectors.filter(item=>typeof item==='string'&&item.length>0).forEach(selector=>clone.querySelectorAll(selector).forEach(node=>node.remove()));
+ }
+ if(Array.isArray(settings.removeAttributes)){
+  const attributes=settings.removeAttributes.filter(item=>typeof item==='string'&&/^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/.test(item));
+  const nodes=[clone,...clone.querySelectorAll('*')];
+  nodes.forEach(node=>attributes.forEach(name=>node.removeAttribute(name)));
+ }
+ return clone.innerHTML;
+};
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,bindDocumentEvent,readEditable,serializeEditable,observeHeight});
 })();
