@@ -351,7 +351,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
             if (($job['status'] ?? '') === 'awaiting_deliveries' && ($job['type'] ?? '') === 'editor_audit_batch') {
-                cms_seo_review_mark_editor_audits_submitted($targetIds, (string) ($job['run_id'] ?? ''));
+                try { cms_seo_review_mark_editor_audits_submitted($targetIds, (string) ($job['run_id'] ?? '')); } catch (Throwable $statusException) { error_log('SEO editor audit submission status update failed: ' . get_class($statusException)); }
             }
         } catch (Throwable $exception) {
             $job['attempts'] = min(255, (int) ($job['attempts'] ?? 0) + 1);
