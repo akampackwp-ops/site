@@ -107,6 +107,9 @@ if (class_exists(DOMDocument::class)) {
     $assert(str_contains($safeHtml, 'class="hero"') && str_contains($safeHtml, '<h2>عنوان</h2>'), 'HTML section preserves safe structure and classes');
     $sectionMarkerHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section data-page-section-id="home-hero" data-custom="keep"><h2>عنوان</h2></section>']]]);
     $assert(!str_contains($sectionMarkerHtml, 'data-page-section-id') && str_contains($sectionMarkerHtml, 'data-custom="keep"'), 'public HTML renderer strips editor-only page section identifiers while preserving other data attributes');
+    $spoofedBuilderMarker = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<div data-cms-builder="1" data-custom="keep"><p>مقاله</p></div>']]]);
+    $assert(!str_contains($spoofedBuilderMarker, 'data-cms-builder') && str_contains($spoofedBuilderMarker, 'data-custom="keep"'), 'user HTML cannot forge the trusted page builder asset marker');
+    $assert(!cms_content_render_html_has_builder_marker($spoofedBuilderMarker), 'sanitized article HTML cannot activate page builder assets');
     $assert(!str_contains($safeHtml, '<script>') && !str_contains($safeHtml, 'onerror') && !str_contains($safeHtml, 'javascript:'), 'HTML section removes scripts, event handlers and unsafe URLs');
     $coloredText = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<p><span style="color:#1a2b3c;font-weight:bold">متن رنگی</span></p>']]]);
     $assert(str_contains($coloredText, 'style="color:#1a2b3c"') && !str_contains($coloredText, 'font-weight'), 'article HTML keeps only a safe text color declaration');
