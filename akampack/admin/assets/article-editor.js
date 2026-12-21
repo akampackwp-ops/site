@@ -58,6 +58,7 @@ form.querySelectorAll('[data-rich-command]').forEach(button=>{
 });
 const isAllowedLinkUrl=value=>{
  if(typeof value!=='string'||!value||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return false;
+ if(value.startsWith('#'))return /^#[A-Za-z0-9_.:-]+$/.test(value);
  if(value.startsWith('/')){
   if(value.startsWith('//'))return false;
   try{return new URL(value,location.origin).origin===location.origin;}catch(_){return false;}
@@ -89,10 +90,14 @@ editor.addEventListener('paste',event=>{
  const plain=clipboard.getData('text/plain');
  if(html){
   const parsed=new DOMParser().parseFromString(html,'text/html');
-  parsed.querySelectorAll('script,style,iframe,object,embed,form,meta,link').forEach(node=>node.remove());
+  parsed.querySelectorAll('script,style,iframe,object,embed,form,input,textarea,select,option,meta,link,svg,video,audio,source,img').forEach(node=>node.remove());
   parsed.querySelectorAll('*').forEach(node=>Array.from(node.attributes).forEach(attribute=>{
    const name=attribute.name.toLowerCase(),value=attribute.value.trim();
-   if(name.startsWith('on')||name==='class'||name==='id'||name==='srcdoc'||/^javascript:/i.test(value))node.removeAttribute(attribute.name);
+   if(name.startsWith('on')||name==='class'||name==='id'||name==='srcdoc'||name==='style'||name==='src'||name==='srcset'||name==='target'||name==='download'||name==='contenteditable'||name.startsWith('data-')||name==='action'||name==='formaction'||(name==='href'&&!isAllowedLinkUrl(value))){
+    node.removeAttribute(attribute.name);
+   }else if(!['href','title','alt','colspan','rowspan','scope'].includes(name)){
+    node.removeAttribute(attribute.name);
+   }
   }));
   document.execCommand('insertHTML',false,parsed.body.innerHTML);
  }else document.execCommand('insertText',false,plain);
