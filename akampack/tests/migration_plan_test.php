@@ -316,7 +316,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
-    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '018_create_content_categories') {
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '020_media_original_filenames') {
     throw new RuntimeException('Media migration 008 or primary menu migration 012 is missing from the explicit registry.');
 }
 
@@ -357,6 +357,7 @@ $mediaSchemaCases = [
     ['wrong visibility default', $mediaTableInfo, array_merge($validMediaColumns, [array_merge($visibilityColumn, ['COLUMN_DEFAULT' => 'public'])]), 1, 1, 1, 'inconsistent'],
 
     ['valid media schema', $mediaTableInfo, $validMediaColumns, 1, 1, 1, 'present'],
+    ['media schema after filename widening', $mediaTableInfo, array_replace($validMediaColumns, [2 => array_merge($validMediaColumns[2], ['COLUMN_TYPE' => 'varchar(255)'])]), 1, 1, 1, 'present'],
     ['MariaDB integer display widths', $mediaTableInfo, array_replace(
         $validMediaColumns,
         [0 => array_merge($validMediaColumns[0], ['COLUMN_TYPE' => 'bigint(20) unsigned']),
@@ -395,4 +396,4 @@ if (!cms_migration_default_matches('NULL', null)
     throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";
