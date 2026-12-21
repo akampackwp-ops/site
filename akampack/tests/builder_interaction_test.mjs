@@ -43,6 +43,7 @@ for (const marker of [
 
 assert.ok(page.includes("visual-preview.js?v=shared-preview-13"), 'page editor must load the current shared preview engine');
 assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && page.includes('data-unified-preview'), 'page editor must expose one dedicated full-page preview frame');
+assert.ok(page.includes('builder.css?v=unified-preview-20261221'), 'page editor must load the unified preview controls stylesheet version');
 assert.ok(pageStyles.includes('.builder-unified-preview iframe{') && pageStyles.includes('.builder-preview-controls button'), 'full-page preview surface and toggle must have dedicated responsive editor styling');
 assert.ok(page.includes("builder.js?v=shared-preview-12-20261221"), 'page editor must load the current builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
