@@ -27,7 +27,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: curl, mbstring, pdo_mysql, pdo_sqlite, fileinfo, zip
+          extensions: curl, mbstring, pdo_mysql, pdo_sqlite, fileinfo, zip, dom
           coverage: none
 
       - name: Record PHP environment
@@ -35,6 +35,7 @@ jobs:
         run: |
           php -v
           php -m
+          php -r 'if (!class_exists("DOMDocument")) { fwrite(STDERR, "DOM extension is required for HTML sanitization and builder marker parsing.\\n"); exit(1); }'
           mkdir -p "$RUNNER_TEMP/akampack-test-results"
 
       - name: Lint every PHP file
