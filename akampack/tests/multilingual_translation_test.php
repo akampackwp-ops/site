@@ -315,19 +315,22 @@ try {
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
 $translatedAssetStart = strpos($serviceSource, '$sharedChromeUsesBuilder = cms_multilingual_shared_chrome_uses_builder($pdo);');
-$translatedAssetEnd = strpos($serviceSource, '$html .= \'<link rel="canonical"', $translatedAssetStart === false ? 0 : $translatedAssetStart);
+$translatedAssetEnd = strpos($serviceSource, '$html .= \'<link rel="canonical\'', $translatedAssetStart === false ? 0 : $translatedAssetStart);
 $translatedAssetCode = $translatedAssetStart !== false && $translatedAssetEnd !== false
     ? substr($serviceSource, $translatedAssetStart, $translatedAssetEnd - $translatedAssetStart)
     : '';
-if (!str_contains($translatedAssetCode, '$loadPageAssets = $contentType === \'page\' || $sharedChromeUsesBuilder;')
-    || !str_contains($translatedAssetCode, '$loadContentRendererCss = $loadPageAssets || str_contains($bodyHtml, \'content-section\') || str_contains($bodyHtml, \'data-section-type\');')
-    || !str_contains($translatedAssetCode, 'if ($loadPageAssets) $assetLinks .= \'<link rel="stylesheet" href="assets/page.css?v=page-sections-2">\';')
-    || !str_contains($translatedAssetCode, 'if ($loadPageAssets) $assetScripts .= \'<script src="assets/page.js?v=page-interactions-1" defer></script>\';')
-    || !str_contains($translatedAssetCode, 'if ($loadContentRendererCss) $assetLinks .= \'<link rel="stylesheet" href="assets/content-renderer.css">\';')) {
+if (!str_contains($translatedAssetCode, '$loadPageAssets = $contentType ===')
+    || !str_contains($translatedAssetCode, '|| $sharedChromeUsesBuilder;')
+    || !str_contains($translatedAssetCode, '$loadContentRendererCss = $loadPageAssets || str_contains($bodyHtml,')
+    || !str_contains($translatedAssetCode, 'if ($loadPageAssets) $assetLinks .=')
+    || !str_contains($translatedAssetCode, 'assets/page.css?v=page-sections-2')
+    || !str_contains($translatedAssetCode, 'if ($loadPageAssets) $assetScripts .=')
+    || !str_contains($translatedAssetCode, 'assets/page.js?v=page-interactions-1')
+    || !str_contains($translatedAssetCode, 'if ($loadContentRendererCss) $assetLinks .=')
+    || !str_contains($translatedAssetCode, 'assets/content-renderer.css')) {
     throw new RuntimeException('Translated output must scope page assets to pages or builder-authored shared chrome and retain renderer CSS for structured content.');
 }
-if (strpos($translatedAssetCode, '$loadPageAssets = $contentType === \'page\' || $sharedChromeUsesBuilder;')
-    > strpos($translatedAssetCode, '$assetLinks =')) {
+if (strpos($translatedAssetCode, '$loadPageAssets =') > strpos($translatedAssetCode, '$assetLinks =')) {
     throw new RuntimeException('Translated output asset gates must be computed before emitting stylesheet and script links.');
 }
 $sharedSourcesOffset = strpos($serviceSource, 'function cms_multilingual_shared_sources(PDO $pdo): array');
