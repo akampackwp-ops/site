@@ -69,7 +69,10 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
     || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
     || !str_contains($runnerSource, 'Migration 020 ran but its exact stored_name schema postcondition could not be verified')
-    || !str_contains($runnerSource, 'Migration 018 category relationships failed verification')) {
+    || !str_contains($runnerSource, 'Migration 018 category relationships failed verification')
+    || !str_contains($runnerSource, 'cms_migration_homepage_page_column_state($columnRows[0])')
+    || !str_contains($runnerSource, 'cms_migration_homepage_page_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $column)')
+    || !str_contains($runnerSource, 'cms_migration_homepage_page_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $foreignName, $column)')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
@@ -443,6 +446,70 @@ $menuFooterBuilderForeignKeyCases = [
 foreach ($menuFooterBuilderForeignKeyCases as [$label, $rows, $schema, $expected]) {
     if (cms_migration_menu_footer_builder_foreign_key_state($rows, $schema) !== $expected) {
         throw new RuntimeException('Migration 016 foreign-key test failed: ' . $label);
+    }
+}
+
+$homepagePageColumn = [
+    'COLUMN_TYPE' => 'bigint unsigned',
+    'IS_NULLABLE' => 'YES',
+    'COLUMN_DEFAULT' => null,
+    'EXTRA' => '',
+];
+$homepagePageColumnCases = [
+    ['exact nullable unsigned bigint', $homepagePageColumn, 'present'],
+    ['missing column', null, 'missing'],
+    ['signed bigint', array_merge($homepagePageColumn, ['COLUMN_TYPE' => 'bigint']), 'inconsistent'],
+    ['not nullable', array_merge($homepagePageColumn, ['IS_NULLABLE' => 'NO']), 'inconsistent'],
+    ['non-null default', array_merge($homepagePageColumn, ['COLUMN_DEFAULT' => '0']), 'inconsistent'],
+    ['unexpected auto increment', array_merge($homepagePageColumn, ['EXTRA' => 'auto_increment']), 'inconsistent'],
+];
+foreach ($homepagePageColumnCases as [$label, $row, $expected]) {
+    if (cms_migration_homepage_page_column_state($row) !== $expected) {
+        throw new RuntimeException('Migration 017 column test failed: ' . $label);
+    }
+}
+$homepagePageIndex = [
+    'INDEX_NAME' => 'site_settings_homepage_page_index',
+    'NON_UNIQUE' => '1',
+    'SEQ_IN_INDEX' => '1',
+    'COLUMN_NAME' => 'homepage_page_id',
+    'INDEX_TYPE' => 'BTREE',
+];
+$homepagePageIndexCases = [
+    ['exact index', [$homepagePageIndex], 'present'],
+    ['missing index', [], 'inconsistent'],
+    ['duplicate metadata', [$homepagePageIndex, $homepagePageIndex], 'inconsistent'],
+    ['unique index', [array_merge($homepagePageIndex, ['NON_UNIQUE' => '0'])], 'inconsistent'],
+    ['wrong indexed column', [array_merge($homepagePageIndex, ['COLUMN_NAME' => 'blog_homepage_page_id'])], 'inconsistent'],
+    ['wrong index type', [array_merge($homepagePageIndex, ['INDEX_TYPE' => 'HASH'])], 'inconsistent'],
+];
+foreach ($homepagePageIndexCases as [$label, $rows, $expected]) {
+    if (cms_migration_homepage_page_index_state($rows, 'site_settings_homepage_page_index', 'homepage_page_id') !== $expected) {
+        throw new RuntimeException('Migration 017 index test failed: ' . $label);
+    }
+}
+$homepagePageForeignKey = [
+    'CONSTRAINT_SCHEMA' => 'cms_test',
+    'TABLE_NAME' => 'site_settings',
+    'CONSTRAINT_NAME' => 'site_settings_homepage_page_fk',
+    'COLUMN_NAME' => 'homepage_page_id',
+    'REFERENCED_TABLE_SCHEMA' => 'cms_test',
+    'REFERENCED_TABLE_NAME' => 'content_items',
+    'REFERENCED_COLUMN_NAME' => 'id',
+    'UPDATE_RULE' => 'RESTRICT',
+    'DELETE_RULE' => 'SET NULL',
+];
+$homepagePageForeignKeyCases = [
+    ['exact foreign key', [$homepagePageForeignKey], 'cms_test', 'present'],
+    ['missing foreign key', [], 'cms_test', 'inconsistent'],
+    ['duplicate metadata', [$homepagePageForeignKey, $homepagePageForeignKey], 'cms_test', 'inconsistent'],
+    ['cross-schema reference', [array_merge($homepagePageForeignKey, ['REFERENCED_TABLE_SCHEMA' => 'other_db'])], 'cms_test', 'inconsistent'],
+    ['wrong delete action', [array_merge($homepagePageForeignKey, ['DELETE_RULE' => 'CASCADE'])], 'cms_test', 'inconsistent'],
+    ['wrong update action', [array_merge($homepagePageForeignKey, ['UPDATE_RULE' => 'CASCADE'])], 'cms_test', 'inconsistent'],
+];
+foreach ($homepagePageForeignKeyCases as [$label, $rows, $schema, $expected]) {
+    if (cms_migration_homepage_page_foreign_key_state($rows, $schema, 'site_settings_homepage_page_fk', 'homepage_page_id') !== $expected) {
+        throw new RuntimeException('Migration 017 foreign-key test failed: ' . $label);
     }
 }
 
