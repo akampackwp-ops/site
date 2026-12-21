@@ -48,5 +48,6 @@ jobs:
           node --check akampack/admin/assets/visual-preview.js
           node --check akampack/admin/assets/menus.js
           node --check akampack/admin/assets/footer-builder.js
+          node --check akampack/admin/assets/builder.js
       - name: Check shared preview lifecycle and security
         run: node akampack/tests/visual_preview_test.mjs
