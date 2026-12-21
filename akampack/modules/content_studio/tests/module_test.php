@@ -443,10 +443,12 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
      $assert(is_string($adminSource)&&str_contains($adminSource,"$"."action==='start_batch'")&&str_contains($adminSource,"$"."action==='finalize_batch'")&&!str_contains($adminSource,'content_studio_ensure_open_slots()')&&!str_contains($adminSource,'name="action" value="complete_article"'),'admin page starts empty without generating orders on GET and exposes only explicit start/finalize batch actions');
      $assert(str_contains($adminSource,'شروع ساخت ۵ مقاله')&&str_contains($adminSource,'ثبت نهایی پنج مقاله و ساخت پنج سفارش جدید')&&str_contains($adminSource,'تلاش مجدد ارسال سفارش‌ها به GitHub'),'admin UI presents the explicit five-order cycle and a retry path for GitHub outbox failures');
          $assert(str_contains($adminSource,'$batchSocialReady=content_studio_social_enabled_channels()!==[]')&&str_contains($adminSource,"(!\$batchReady||!\$batchSocialReady)?'disabled':''"),'batch finalization remains disabled until all article images and at least one social destination are ready');
-    $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
     $draftArticle=['order_id'=>'20261220-120011-abcdef11'];
-    $assert(content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker matches its originating article and order');
+    $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11','article_hash'=>content_studio_article_source_hash($draftArticle)]];
+    $assert(content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker matches its originating article, order and verified 64-character source hash');
     $assert(!content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120012-abcdef12-001.json'),'draft marker cannot be reused by a different article file');
+    $tamperedDraftMarker=$draftMarker;$tamperedDraftMarker['content_studio_source']['article_hash']=str_repeat('0',64);
+    $assert(!content_studio_draft_source_matches($tamperedDraftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker with a stale or mismatched article source hash is rejected');
     $assert(content_studio_order_accepts_delivery(['status'=>'pending']),'pending article orders may receive a delivery');
     $assert(content_studio_order_accepts_delivery(['status'=>'delivery_received']),'received article orders remain eligible for idempotent import');
     foreach(['completed','cancelled','rejected','superseded'] as $terminalStatus){
