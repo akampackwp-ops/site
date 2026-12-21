@@ -1550,6 +1550,27 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     return $written;
 }
 
+/** Detect whether the shared header/footer contains content built with the page section builder. */
+function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool
+{
+    $settings = cms_settings_repository_get($pdo);
+    $htmlCandidates = [
+        is_string($settings['footer_html'] ?? null) ? $settings['footer_html'] : '',
+    ];
+    foreach (['primary_menu_slug', 'footer_menu_slug'] as $settingKey) {
+        $slug = $settings[$settingKey] ?? null;
+        if (!is_string($slug) || $slug === '') continue;
+        $menu = cms_menu_repository_find_published_by_slug($pdo, $slug);
+        if (is_array($menu) && is_string($menu['custom_html'] ?? null)) {
+            $htmlCandidates[] = $menu['custom_html'];
+        }
+    }
+    foreach ($htmlCandidates as $candidate) {
+        if (str_contains($candidate, 'data-cms-builder')) return true;
+    }
+    return false;
+}
+
 function cms_multilingual_build_document(
     PDO $pdo,
     string $locale,
@@ -1689,11 +1710,23 @@ function cms_multilingual_build_document(
         ? '<nav class="public-language-switcher" aria-label="Language">' . implode('', $languageLinks) . '</nav>'
         : '';
     cms_multilingual_build_shared_chrome($pdo, $locale);
+    $sharedChromeUsesBuilder = cms_multilingual_shared_chrome_uses_builder($pdo);
+    $loadPageAssets = $contentType === 'page' || $sharedChromeUsesBuilder;
+    $loadContentRendererCss = $loadPageAssets || str_contains($bodyHtml, 'content-section') || str_contains($bodyHtml, 'data-section-type');
+    $assetLinks = '<link rel="stylesheet" href="assets/typography.css">'
+        . '<link rel="stylesheet" href="assets/style.css?v=global-page-split-2">'
+        . '<link rel="stylesheet" href="assets/rtl.css">';
+    if ($loadPageAssets) $assetLinks .= '<link rel="stylesheet" href="assets/page.css?v=page-sections-2">';
+    if ($loadContentRendererCss) $assetLinks .= '<link rel="stylesheet" href="assets/content-renderer.css">';
+    $assetLinks .= '<link rel="stylesheet" href="assets/public.css">';
+    $assetScripts = '<script src="assets/script.js?v=global-page-split-2" defer></script>';
+    if ($loadPageAssets) $assetScripts .= '<script src="assets/page.js?v=page-interactions-1" defer></script>';
+    $assetScripts .= '<script src="assets/public.js" defer></script>';
     $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">' . $alternateLinks
-        . '<link rel="stylesheet" href="assets/typography.css"><link rel="stylesheet" href="assets/content-renderer.css"><link rel="stylesheet" href="assets/public.css">'
+        . $assetLinks
         . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER-->' . $languageSwitcher . '</header>'
         . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
-        . '<script src="assets/public.js" defer></script></body></html>';
+        . $assetScripts . '</body></html>';
     return cms_asset_version_html($html);
 }
 
