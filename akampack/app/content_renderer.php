@@ -126,7 +126,7 @@ function cms_content_render_sanitize_html(string $source): string
                             $name = strtolower($attribute->name);
                             $value = trim($attribute->value);
                             $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled'], true)
-                                || str_starts_with($name, 'aria-') || str_starts_with($name, 'data-');
+                                || str_starts_with($name, 'aria-') || (str_starts_with($name, 'data-') && $name !== 'data-page-section-id');
                             if (in_array($name, ['href','src','poster'], true)) {
                                 $safePath = $value !== '' && !str_contains($value, '\\')
                                     && !preg_match('/[\x00-\x20\x7f]/', $value)
