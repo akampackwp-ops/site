@@ -382,10 +382,13 @@ function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
 function cms_migration_media_original_filename_column_state(?array $column): string
 {
     if ($column === null) return 'missing';
-    $type = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
-    $nullable = ($column['IS_NULLABLE'] ?? null) === 'NO';
-    $noDefault = cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null);
-    $noExtra = strtolower((string) ($column['EXTRA'] ?? '')) === '';
+    foreach (['COLUMN_TYPE', 'IS_NULLABLE', 'COLUMN_DEFAULT', 'EXTRA'] as $field) {
+        if (!array_key_exists($field, $column)) return 'inconsistent';
+    }
+    $type = strtolower((string) $column['COLUMN_TYPE']);
+    $nullable = $column['IS_NULLABLE'] === 'NO';
+    $noDefault = cms_migration_default_matches($column['COLUMN_DEFAULT'], null);
+    $noExtra = is_string($column['EXTRA']) && strtolower($column['EXTRA']) === '';
     if (!$nullable || !$noDefault || !$noExtra) return 'inconsistent';
     if ($type === 'char(64)') return 'legacy';
     return $type === 'varchar(255)' ? 'present' : 'inconsistent';
