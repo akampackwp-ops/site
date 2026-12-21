@@ -477,7 +477,7 @@ const libraryPicker=(()=>{
    return true;
   }catch(_){templates=[];statusText.textContent='کتابخانه سکشن‌ها بارگذاری نشد. مسیر فایل library.html را بررسی کنید.';return false;}};const select=(item,button)=>{active=item;list.querySelectorAll('.is-active').forEach(node=>{node.classList.remove('is-active');node.setAttribute('aria-pressed','false');});button.classList.add('is-active');button.setAttribute('aria-pressed','true');add.disabled=false;statusText.textContent='انتخاب شد: '+item.title;};
  const open=async(index)=>{insertAt=index;active=null;dialog.showModal();list.replaceChildren();add.disabled=true;statusText.textContent='در حال دریافت کتابخانه…';if(!await load())return;statusText.textContent=templates.length+' سکشن آماده انتخاب است.';const fragment=document.createDocumentFragment();templates.forEach(item=>{const button=el('button','builder-library-item');button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','انتخاب سکشن: '+item.title);const graphic=document.createElementNS('http://www.w3.org/2000/svg','svg');graphic.setAttribute('viewBox','0 0 240 144');graphic.setAttribute('role','img');graphic.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',previewUrl(item.id));graphic.append(use);button.append(graphic,el('strong','',item.title));button.addEventListener('click',()=>select(item,button));fragment.append(button);});list.append(fragment);};
- add.addEventListener('click',()=>{if(!active||data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر صفحه مجاز است.';return;}data.sections.splice(insertAt,0,{type:'html',html:active.html});selected=insertAt;sync();render();dialog.close();canvas.querySelector('[data-section-index="'+selected+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});});
+ add.addEventListener('click',()=>{if(!active||data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر صفحه مجاز است.';return;}const result=window.CMSVisualPreview.sectionOperation(data.sections,'insert',Math.min(insertAt,data.sections.length),{type:'html',html:active.html});if(!result.changed)return;selected=result.index;pendingUnifiedFocusKey=sectionKey(data.sections[selected]);sync();render();dialog.close();status.textContent='سکشن از کتابخانه اضافه شد.';});
  return open;
 })();
 const makeInsertButton=index=>{const button=el('button','builder-insert','+');button.type='button';button.setAttribute('aria-label','افزودن سکشن در این قسمت');button.title='افزودن سکشن از کتابخانه';button.addEventListener('click',()=>libraryPicker(index));return button;};
@@ -790,6 +790,9 @@ const installUnifiedSectionTools=doc=>{
   });
   addBar.append(button);
  });
+ const libraryButton=doc.createElement('button');libraryButton.type='button';libraryButton.textContent='کتابخانه سکشن‌ها';libraryButton.setAttribute('aria-label','افزودن سکشن آماده از کتابخانه');
+ libraryButton.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();libraryPicker(data.sections.length);});
+ addBar.append(libraryButton);
  doc.body.append(addBar);
 };
 unifiedPreviewFrame?.addEventListener('load',()=>{
