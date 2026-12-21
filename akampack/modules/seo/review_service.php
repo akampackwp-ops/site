@@ -106,6 +106,53 @@ function cms_seo_review_enqueue(int $actorId, string $scope = 'all'): array
 }
 
 /**
+ * Queue a site-wide review every fourteen days so older content is reconsidered
+ * when new related pages have appeared, even if the ten-publication threshold is not met.
+ */
+function cms_seo_review_schedule_periodic(int $intervalDays = 14): array
+{
+    if ($intervalDays < 7 || $intervalDays > 90) throw new InvalidArgumentException('فاصله بازبینی دوره‌ای سئو معتبر نیست.');
+    $storage = cms_seo_review_storage();
+    $lock = @fopen($storage['lock'], 'c+b');
+    if (!is_resource($lock)) throw new RuntimeException('قفل زمان‌بندی بازبینی دوره‌ای سئو باز نشد.');
+    try {
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل زمان‌بندی بازبینی دوره‌ای سئو دریافت نشد.');
+        $state = ['schema_version' => 1, 'published' => [], 'periods' => []];
+        if (is_file($storage['state']) && !is_link($storage['state'])) {
+            $saved = cms_order_chatgpt_json_read($storage['state']);
+            if (($saved['schema_version'] ?? null) !== 1 || !is_array($saved['published'] ?? null) || !is_array($saved['periods'] ?? null)) {
+                throw new RuntimeException('ساختار شمارنده انتشار سئو برای زمان‌بندی دوره‌ای معتبر نیست.');
+            }
+            $state = $saved;
+        }
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $lastValue = $state['periodic_last_queued_at'] ?? null;
+        if ($lastValue === null) {
+            $state['periodic_last_queued_at'] = $now->format(DATE_ATOM);
+            $state['periodic_interval_days'] = $intervalDays;
+            cms_order_chatgpt_json_write($storage['state'], $state);
+            return ['status' => 'initialized', 'due' => false];
+        }
+        if (!is_string($lastValue)) throw new RuntimeException('زمان آخرین بازبینی دوره‌ای سئو معتبر نیست.');
+        try { $last = new DateTimeImmutable($lastValue); }
+        catch (Throwable $exception) { throw new RuntimeException('زمان آخرین بازبینی دوره‌ای سئو قابل‌خواندن نیست.', 0, $exception); }
+        if ($last > $now) throw new RuntimeException('زمان آخرین بازبینی دوره‌ای سئو در آینده ثبت شده است.');
+        if ($last->modify('+' . $intervalDays . ' days') > $now) {
+            return ['status' => 'not-due', 'due' => false, 'next_at' => $last->modify('+' . $intervalDays . ' days')->format(DATE_ATOM)];
+        }
+        $queued = cms_seo_review_enqueue(1, 'all');
+        $state['periodic_last_queued_at'] = $now->format(DATE_ATOM);
+        $state['periodic_interval_days'] = $intervalDays;
+        $state['periodic_run_id'] = (string) ($queued['run_id'] ?? '');
+        cms_order_chatgpt_json_write($storage['state'], $state);
+        return ['status' => (string) ($queued['status'] ?? 'queued'), 'due' => true, 'run_id' => (string) ($queued['run_id'] ?? '')];
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+/**
  * Count only distinct first-publication events. Every tenth successful publication
  * queues a deep review of the ten most recently published pages/articles.
  */
