@@ -185,6 +185,7 @@ const mediaPicker=(()=>{
    if(result.items.length>36)throw new Error('invalid media picker response: تعداد فایل‌های صفحه بیشتر از ۳۶ است');
    const invalidItemIndex=result.items.findIndex(item=>!validMediaItem(item,activeMimeType));
    if(invalidItemIndex!==-1)throw new Error('invalid media picker response: فایل شماره '+(invalidItemIndex+1)+'؛ '+mediaItemError(result.items[invalidItemIndex],activeMimeType));
+   const itemIds=new Set();for(const item of result.items){if(itemIds.has(item.id))throw new Error('invalid media picker response: شناسه تکراری در فهرست فایل‌ها');itemIds.add(item.id);}
    if(!Number.isSafeInteger(result.total)||result.total<0)throw new Error('invalid media picker response: تعداد کل فایل‌ها معتبر نیست');
    if(!Number.isSafeInteger(result.page)||result.page<1)throw new Error('invalid media picker response: شماره صفحه معتبر نیست');
    if(!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36)))throw new Error('invalid media picker response: تعداد صفحات با تعداد کل فایل‌ها سازگار نیست');
