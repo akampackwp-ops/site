@@ -233,5 +233,23 @@ const serializeEditable=(frame,selector,options={})=>{
  }
  return clone.innerHTML;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,renderStructuredSection,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,createSectionRegistry,readEditable,serializeEditable,serializeSection,observeHeight});
+const sectionOperation=(sections,operation,index,value,max=50)=>{
+ if(!Array.isArray(sections)||!Number.isInteger(index)||index<0||index>=sections.length||!Number.isInteger(max)||max<1)return {changed:false,index:-1};
+ if(operation==='move'){
+  if(!Number.isInteger(value)||value<0||value>=sections.length||value===index)return {changed:false,index};
+  const item=sections.splice(index,1)[0];sections.splice(value,0,item);return {changed:true,index:value};
+ }
+ if(operation==='remove'){
+  sections.splice(index,1);return {changed:true,index:sections.length?Math.min(index,sections.length-1):-1};
+ }
+ if(operation==='duplicate'||operation==='insert'){
+  if(sections.length>=max)return {changed:false,index};
+  let copy;
+  try{copy=JSON.parse(JSON.stringify(operation==='duplicate'?sections[index]:value));}catch(_){return {changed:false,index};}
+  if(!copy||typeof copy!=='object'||Array.isArray(copy))return {changed:false,index};
+  const next=index+(operation==='duplicate'?1:0);sections.splice(next,0,copy);return {changed:true,index:next};
+ }
+ return {changed:false,index};
+};
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,renderStructuredSection,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,createSectionRegistry,readEditable,serializeEditable,serializeSection,observeHeight,sectionOperation});
 })();
