@@ -99,14 +99,15 @@ try {
     $menuFooterBuilderMigration = '016_menu_footer_builder';
     $homepagePagesMigration = '017_site_homepage_pages';
     $contentCategoriesMigration = '018_create_content_categories';
+    $navigationAppearanceMigration = '019_navigation_appearance';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 018; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 019; a pending migration beyond the reviewed 019 path requires a separately reviewed upgrade path.'
             );
         }
     }
