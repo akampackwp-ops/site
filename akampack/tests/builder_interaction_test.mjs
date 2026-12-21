@@ -99,6 +99,9 @@ for (const marker of [
 
 for (const marker of [
   'const createSectionRegistry=()=>',
+  'const resolveEntry=(key,sections)=>',
+  'const index=sections.indexOf(entry.section)',
+  'resolve:(doc,target,sections)=>',
   'const composeSections=sections=>',
   'const renderStructuredSection=',
   'safeMediaUrl',
