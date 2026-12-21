@@ -2,8 +2,6 @@
 declare(strict_types=1);
 
 if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
-require_once __DIR__ . '/app/bootstrap.php';
-require_once __DIR__ . '/app/assets.php';
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -13,14 +11,19 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:
 header('Cache-Control: public, max-age=0, must-revalidate');
 header('Content-Type: text/html; charset=utf-8');
 
-if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
-    http_response_code(503);
-    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>راه‌اندازی سایت</title><body><main><h1>راه‌اندازی سایت کامل نشده است</h1><p>برای ادامه، راهنمای نصب سامانه را دنبال کنید.</p></main></body></html>';
-    exit;
-}
-
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 try {
+    // Bootstrap and asset helpers must be inside the diagnostic boundary too:
+    // failures while loading them otherwise bypass the public 503 error log.
+    require_once __DIR__ . '/app/bootstrap.php';
+    require_once __DIR__ . '/app/assets.php';
+
+    if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
+        http_response_code(503);
+        echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>راه‌اندازی سایت</title><body><main><h1>راه‌اندازی سایت کامل نشده است</h1><p>برای ادامه، راهنمای نصب سامانه را دنبال کنید.</p></main></body></html>';
+        exit;
+    }
+
     require_once __DIR__ . '/app/module_manager.php';
     cms_modules_public_boot();
 
