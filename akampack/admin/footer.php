@@ -149,12 +149,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <title>ویرایش فوتر</title>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-builder-1-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-builder-2-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=footer-layout-2-20261221')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=editor-builder-1-20261221')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-builder-1-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=editor-builder-2-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-builder-2-20261221')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-1-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-1-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-2-20261221')) ?>">
 </head>
 <body class="footer-builder-page">
 <header class="page-workbar editor-workbar">
@@ -162,7 +162,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1><span>ساختار HTML مشترک در تمام صفحات سایت</span></div></div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions"><button type="submit" form="footer-form" class="primary save-footer">ذخیره تغییرات</button></div>
-<div class="page-mode footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-mode="code" aria-pressed="false">کد HTML</button></div>
+<div class="page-mode footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode="code" data-mode-code aria-pressed="false">کد HTML</button></div>
 </div>
 </header>
 <main class="footer-workspace">
@@ -171,7 +171,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<?php if ($footerAppearanceReady): ?><div class="footer-template-tools"><label>انتخاب منوی HTML برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
+<?php if ($footerAppearanceReady): ?><div class="footer-menu-tools"><label>انتخاب منوی HTML برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
 <?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
 </select></label></div><?php else: ?><p class="hint">انتخاب منوی فوتر پس از اجرای مهاجرت دیتابیس ۰۱۹ فعال می‌شود.</p><?php endif; ?>
 <textarea name="footer_html" data-footer-html hidden><?= cms_escape($footerSourceHtml) ?></textarea>
