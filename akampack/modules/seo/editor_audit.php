@@ -110,7 +110,7 @@ function cms_seo_editor_audit_list(int $limit = 200): array
     usort($files, static fn(string $a, string $b): int => (filemtime($b) ?: 0) <=> (filemtime($a) ?: 0));
     $reports = [];
     foreach ($files as $path) {
-        if (count($reports) >= max(1, min(1000, $limit))) break;
+        if (count($reports) >= max(1, min(10000, $limit))) break;
         if (is_link($path) || !is_file($path)) continue;
         try {
             $report = cms_order_chatgpt_json_read($path);
@@ -125,7 +125,7 @@ function cms_seo_editor_audit_list(int $limit = 200): array
 function cms_seo_editor_audit_enqueue_all(int $actorId): array
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر ثبت‌کننده سفارش معتبر نیست.');
-    $reports = cms_seo_editor_audit_list(1000);
+    $reports = cms_seo_editor_audit_list(10000);
     $targetIds = [];
     foreach ($reports as $report) {
         if (($report['status'] ?? '') !== 'pending' || empty($report['findings'])) continue;
