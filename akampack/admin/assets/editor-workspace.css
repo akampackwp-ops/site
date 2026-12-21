@@ -22,3 +22,41 @@ body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page)>ma
 .footer-builder-page #footer-form{max-width:1180px;margin-inline:auto}
 @media(max-width:760px){.page-workbar{gap:8px;padding-inline:12px}.page-workbar-tools{gap:6px}.page-workbar-actions{gap:5px}.page-workbar-actions button{padding-inline:10px}.page-mode button{padding-inline:10px}.menu-workspace,.footer-workspace{padding:18px 12px 42px}}
 @media(max-width:520px){.page-workbar{flex-wrap:wrap}.page-workbar>.page-intro{order:1;flex:1}.page-workbar>.page-tool-icon{order:0}.page-workbar-tools{order:2;width:100%;justify-content:space-between}.page-workbar-actions{flex:1}.page-workbar-actions button{flex:1}.page-mode{flex:0 0 auto}}
+
+/* One consistent workbar frame across page, article, menu and footer editors. */
+body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .page-workbar{
+  position:relative;
+  top:auto;
+  width:calc(100% - 40px);
+  max-width:1490px;
+  min-height:82px;
+  margin:18px auto 0;
+  padding:12px 20px;
+  border:1px solid #dce5e8;
+  border-radius:12px;
+  background:#fff;
+  color:#34505b;
+  box-shadow:0 3px 14px rgba(34,58,68,.045);
+  backdrop-filter:none;
+}
+@media(max-width:900px){
+  body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .page-workbar{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:12px;
+  }
+  body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .page-workbar-tools{
+    width:100%;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+}
+@media(max-width:700px){
+  body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .page-workbar{
+    width:calc(100% - 20px);
+    min-height:0;
+    margin-top:10px;
+    padding:12px 9px;
+    border-radius:10px;
+  }
+}
