@@ -1144,7 +1144,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] **P1 — SEO:** یک مقاله و یک برگه واقعی بررسی شوند تا `content_context`، headings، images، links، `site_inventory`، external link checks و hashها در payload حاضر و قابل‌استفاده باشند.
 - [ ] **P1 — ترجمه:** انتشار اولیه، delta متن، SEO metadata و رشته‌های مشترک منو/فوتر جداگانه تست شوند؛ فقط تغییرات واقعی ارسال و بسته قدیمی با hash نامعتبر رد شود.
 - [ ] **P1 — Google:** سفارش‌های GA4-only، GSC-only و ترکیبی، خطا/skip/truncation و artifact نمودار بررسی شوند؛ اسناد برند نباید جای داده واقعی Analytics/Search Console را بگیرند.
-- [ ] **CI — نتیجه نهایی نامعلوم:** run `50886357406` برای commit تست Multilingual در attempt اول failure با `steps=[]` و `runner_id=0` داد؛ لاگ job با 404/BlobNotFound در دسترس نبود. rerun job با موفقیت درخواست شد و attempt دوم هنگام ثبت این یادداشت `queued` بود؛ پس از تکمیل باید نتیجه و logs/steps بررسی و همین بخش به‌روزرسانی شود.
+- [ ] **CI — نتیجه نهایی نامعلوم:** run `50886357406` برای commit تست Multilingual در attempt اول failure با `steps=[]` و `runner_id=0` داد؛ لاگ job با 404/BlobNotFound در دسترس نبود. rerun job با موفقیت درخواست شد، اما attempt دوم نیز با conclusion برابر `failure`، `steps=[]` و `runner_id=0` تکمیل شد؛ علت شکست از metadata مشخص نیست و لاگ همچنان قابل دریافت نبود. تست PHP اجراشده یا موفق تلقی نمی‌شود.
 - [ ] **محیط اجرا:** تست PHP محلی و XAMPP اجرا نشده‌اند؛ هیچ PASS محلی یا end-to-end اعلام نشده است.
 
 
