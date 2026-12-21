@@ -559,7 +559,7 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
  const save=()=>syncUnifiedSection(activeDoc,owner);
  const video=target.closest('video');
  if(video){event.preventDefault();event.stopPropagation();imagePickerForDocument(video.closest('.cms-video-background')||video,activeDoc,save);return;}
- const vector=target.closest('svg');
+ const vector=target.closest('svg,i[class*="icon"],[class*="icon-"],[data-icon]');
  if(vector){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,save);return;}
  const image=target.closest('img');
  if(image){event.preventDefault();event.stopPropagation();imagePickerForDocument(image,activeDoc,save,true);return;}
