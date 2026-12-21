@@ -799,12 +799,20 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
   scheduleSync();
  });
 });
+const deactivateLegacyPreviewEditors=()=>{
+ htmlPreviewCleanups.forEach(cleanup=>cleanup());
+ htmlPreviewCleanups.clear();
+};
 const setUnifiedPreview=enabled=>{
  unifiedPreviewOpen=!!enabled;
  if(unifiedPreviewButton){unifiedPreviewButton.setAttribute('aria-pressed',String(unifiedPreviewOpen));unifiedPreviewButton.textContent=unifiedPreviewOpen?'بازگشت به ویرایش دیداری':'پیش‌نمایش یکپارچه صفحه';}
  if(unifiedPreviewContainer)unifiedPreviewContainer.hidden=!unifiedPreviewOpen;
  canvas.hidden=unifiedPreviewOpen;
- if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}
+ if(unifiedPreviewOpen){
+  // The legacy per-section iframes and the unified iframe must never act as two live editors.
+  deactivateLegacyPreviewEditors();
+  updateUnifiedPreview();refreshUnifiedTools();
+ }
  else{refreshUnifiedTools();stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
 };
 unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
