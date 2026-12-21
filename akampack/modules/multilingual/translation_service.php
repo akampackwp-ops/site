@@ -1573,7 +1573,25 @@ function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool
         }
     }
     foreach ($htmlCandidates as $candidate) {
-        if (preg_match("~(?:^|\\s)data-cms-builder\\s*=\\s*(?:\"1\"|'1')(?=\\s|/?>)~i", $candidate) === 1) return true;
+        if (!class_exists(DOMDocument::class)) continue;
+        $document = new DOMDocument('1.0', 'UTF-8');
+        $previousErrorMode = libxml_use_internal_errors(true);
+        try {
+            $loaded = $document->loadHTML(
+                '<?xml encoding="UTF-8"><div>' . $candidate . '</div>',
+                LIBXML_NONET | LIBXML_HTML_NODEFDTD
+            );
+            if (!$loaded) continue;
+            foreach ($document->getElementsByTagName('*') as $element) {
+                if ($element->hasAttribute('data-cms-builder')
+                    && $element->getAttribute('data-cms-builder') === '1') {
+                    return true;
+                }
+            }
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousErrorMode);
+        }
     }
     return false;
 }
