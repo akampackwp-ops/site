@@ -559,11 +559,17 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
  const save=()=>syncUnifiedSection(activeDoc,owner);
  const video=target.closest('video');
  if(video){event.preventDefault();event.stopPropagation();imagePickerForDocument(video.closest('.cms-video-background')||video,activeDoc,save);return;}
- const vector=target.closest('svg,i[class],span[class*="icon"],[class*="icon-"],[class*="fa-"],[class*="bi-"],[class*="ri-"],[class*="material-icons"],[data-icon]');
+ const vector=target.closest('svg,i[class],span.material-icons,span.material-symbols-outlined,[class~="icon"],[class^="icon-"],[class*=" icon-"],[class~="fa"],[class^="fa-"],[class*=" fa-"],[class~="bi"],[class^="bi-"],[class*=" bi-"],[class^="ri-"],[class*=" ri-"],[class~="material-icons"],[data-icon]');
  if(vector){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,save);return;}
  const image=target.closest('img');
  if(image){event.preventDefault();event.stopPropagation();imagePickerForDocument(image,activeDoc,save,true);return;}
  const anchor=target.closest('a');
+ if(anchor&&target.closest('svg')){
+  event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{
+   if(textValue!==undefined){const walker=activeDoc.createTreeWalker(anchor,activeDoc.defaultView.NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else anchor.appendChild(activeDoc.createTextNode(textValue));}
+   if(value)anchor.setAttribute('href',value);else anchor.removeAttribute('href');save();
+  });return;
+ }
  if(anchor&&!target.closest('svg,img')){
   event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{
    if(textValue!==undefined){const walker=activeDoc.createTreeWalker(anchor,activeDoc.defaultView.NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else anchor.appendChild(activeDoc.createTextNode(textValue));}
@@ -702,7 +708,7 @@ const updateUnifiedPreview=()=>{
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
 const installUnifiedSectionTools=doc=>{
- const roots=Array.from(doc.querySelectorAll('[data-section-key]')),seen=new Set();
+ const roots=Array.from(doc.querySelectorAll('[data-section-key]')).filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName)),seen=new Set();
  roots.forEach(region=>{
   const key=region.getAttribute('data-section-key');if(!key||seen.has(key))return;seen.add(key);
   region.setAttribute('data-builder-tools-root','');
