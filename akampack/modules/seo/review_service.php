@@ -178,8 +178,8 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
 /** Load only the current bounded batch of saved editor findings for its ChatGPT package. */
 function cms_seo_review_editor_findings_for_ids(array $contentIds, PDO $pdo): array
 {
-    cms_order_chatgpt_storage_bootstrap();
-    $directory = cms_order_chatgpt_private_root() . '/seo/editor-audits';
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/editor-audits';
     if (is_link($directory) || !is_dir($directory)) return [];
     $result = [];
     foreach (array_slice(array_values(array_unique($contentIds)), 0, 10) as $contentId) {
