@@ -47,7 +47,7 @@ const sanitizeVisualHtml=html=>{
     if(!safe)node.removeAttribute(attribute.name);
     return;
    }
-   if(!allowedAttributes.has(name)&&!name.startsWith('aria-')&&!name.startsWith('data-')){
+   if(!allowedAttributes.has(name)&&!name.startsWith('aria-')&&!(name.startsWith('data-')&&!['data-page-section-id','data-cms-builder'].includes(name))){
     node.removeAttribute(attribute.name);
    }
   });
