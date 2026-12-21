@@ -1501,7 +1501,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     if ($customFooterHtml !== '') {
         $footer .= $customFooterHtml;
     } else {
-        $footer = '<footer class="public-footer"><span>' . cms_content_render_escape($siteName) . '</span>';
+        $footer .= '<span>' . cms_content_render_escape($siteName) . '</span>';
         if ($email !== '') $footer .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
         if ($phoneLink !== '') $footer .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
         $footer .= '';
