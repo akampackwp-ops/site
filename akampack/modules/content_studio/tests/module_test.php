@@ -378,6 +378,9 @@ $assert(is_string($workerSource)&&str_contains($workerSource,"if(!is_int(\$retry
     $feedbackRecoverSource=$feedbackRecoverOffset!==false?substr($libSource,$feedbackRecoverOffset,2200):'';
     $workerFeedbackRecoveryOffset=is_string($workerSource)?strpos($workerSource,'content_studio_feedback_index_recover_pending()'):false;
     $assert($feedbackRecoverOffset!==false&&str_contains($feedbackRecoverSource,'feedback-index-sync.json')&&str_contains($feedbackRecoverSource,'hash_equals($marker[\'items_hash\'],$localHash)')&&str_contains($feedbackRecoverSource,'content_studio_feedback_index_publish($index)')&&$workerFeedbackRecoveryOffset!==false&&str_contains($workerSource,'Pending feedback index recovery deferred'),'worker retries pending feedback index publication from the latest validated local snapshot and retains the marker when remote recovery fails');
+    $workerRecoveryPosition=strpos($workerSource,'content_studio_feedback_index_recover_pending()');
+    $workerQueueStart=strpos($workerSource,'$settings=content_studio_social_schedule_read()');
+    $assert($workerRecoveryPosition!==false&&$workerQueueStart!==false&&$workerRecoveryPosition<$workerQueueStart&&str_contains($workerSource,'catch(Throwable $feedbackSyncError)'),'worker attempts pending feedback-index recovery before starting normal queue processing and defers safely when remote recovery is unavailable');
     $deleteOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_delete('):false;
     $deleteEnd=$deleteOffset!==false?strpos($libSource,"\nfunction ",$deleteOffset+10):false;
     $deleteSource=$deleteOffset!==false&&$deleteEnd!==false?substr($libSource,$deleteOffset,$deleteEnd-$deleteOffset):'';
