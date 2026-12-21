@@ -35,7 +35,7 @@ for (const marker of [
   "const url=validImage(item.url);if(!url)return;",
   'const syncUnifiedSection=',
   'const handleUnifiedPreviewClick=',
-  'const installUnifiedSectionTools=doc=>', 'filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName))',
+  "const installUnifiedSectionTools=doc=>", "filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName))",
   "const vector=target.closest('svg,i[class],span.material-icons,span.material-symbols-outlined,[class~=\"icon\"],[class^=\"icon-\"],[class*=\" icon-\"],[class~=\"fa\"],[class^=\"fa-\"],[class*=\" fa-\"],[class~=\"bi\"],[class^=\"bi-\"],[class*=\" bi-\"],[class^=\"ri-\"],[class*=\" ri-\"],[class~=\"material-icons\"],[data-icon]')", "iconPicker(vector,activeDoc,save)",
   "const anchor=target.closest('a')", "if(anchor&&target.closest('svg'))", 'linkPicker(anchor,',
   'const registerUnifiedSections=()=>', 'const resolveUnifiedOwner=(activeDoc,target)=>', 'event.composedPath?.()[0]', 'drag.setPointerCapture(event.pointerId)',
