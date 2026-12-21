@@ -47,6 +47,23 @@ foreach ([
     $assert(is_file($root . '/../docs-cms/website-development/php-managed-website/' . $reference), "ChatGPT order reference exists: {$reference}");
 }
 
+$brandReferences = [
+    'akampack/docs-brand/README.md',
+    'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
+    'akampack/docs-brand/company-info/knowledge/README.md',
+    'akampack/docs-brand/company-info/knowledge/INDEX.md',
+    'akampack/docs-brand/company-info/knowledge/company-core/README.md',
+    'akampack/docs-brand/company-info/knowledge/products/README.md',
+    'akampack/docs-brand/website-development/MULTILINGUAL.md',
+];
+foreach ($brandReferences as $reference) {
+    $assert(is_file(dirname($root) . '/' . $reference), "ChatGPT brand reference exists: {$reference}");
+    $assert(str_contains($orderService, $reference), "central order service attaches brand reference: {$reference}");
+}
+foreach (['content_studio', 'seo', 'multilingual', 'google_reports'] as $module) {
+    $assert(str_contains($orderService, "'" . $module . "' => ["), "{$module}: central order service has a dedicated reference list");
+}
+
 $allModuleManifests = [
     'chatbot' => ['admin.php', 'frontend.php', 'lib.php', 'module.php', 'public.php'],
     'content_studio' => ['admin.php', 'lib.php', 'module.php', 'publisher.php', 'worker.php'],
