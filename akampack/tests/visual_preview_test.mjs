@@ -42,6 +42,8 @@ assert.ok(engine.includes('const sectionContext=') && engine.includes("target.cl
 assert.ok(engine.includes('const createSectionRegistry=') && engine.includes('register:(key,section,index)') && engine.includes('resolve:(doc,target)') && engine.includes('size:()=>entries.size'), 'shared engine must provide a keyed model registry for unified preview event routing');
 assert.ok(builder.includes('const sectionRegistry=window.CMSVisualPreview.createSectionRegistry()') && builder.includes('sectionRegistry.clear()') && builder.includes('sectionRegistry.register(sectionKey(section),section,index)'), 'builder must keep its live section models registered by stable preview key');
 assert.ok(engine.includes('const composeSections=') && engine.includes("node.setAttribute('data-section-key',item.key)") && engine.includes("output.join('')"), 'shared engine must compose consecutive HTML fragments with stable section ownership');
+assert.ok(engine.includes('const renderStructuredSection=') && engine.includes('content-section--'+type) && engine.includes('safeMediaUrl') && engine.includes('section.items.slice(0,6)'), 'shared composer must render structured hero, text, image-text and bounded card sections using the public content markup contract');
+assert.ok(engine.includes('escapeText(section.heading)') && engine.includes("replace(/\\r\\n|\\r|\\n/g,'<br>')") && engine.includes("renderStructuredSection(item.section,item.primaryHeading===true)"), 'structured preview markup must escape user text, preserve line breaks and enter the same ordered section composer');
 assert.ok(engine.includes("url.origin!==window.location.origin||url.username||url.password||url.hash") && engine.includes("url.pathname+url.search"), 'composed preview must reject external, credentialed, or fragment stylesheet URLs while preserving trusted cache queries');
 assert.ok(builder.includes("url.origin!==window.location.origin||url.username||url.password||url.hash") && builder.includes("url.pathname+url.search"), 'individual HTML section previews must preserve trusted cache queries on same-origin stylesheets');
 assert.ok(engine.includes("parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base')") && engine.includes("name.startsWith('on')") && engine.includes("/^javascript:/i.test(value)"), 'shared section composer must sanitize executable elements and unsafe attributes');
@@ -68,9 +70,9 @@ for (const [name, source, selector] of [
   assert.ok(source.includes('CMSVisualPreview.readEditable('), name + ' must read the live preview before submit');
 }
 
-assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-12') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
-assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-12') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
-assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-12'), 'page editor must load the current shared preview engine');
+assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-13') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
+assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-13') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
+assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-13'), 'page editor must load the current shared preview engine');
 assert.ok(contentEdit.includes('builder.js?v=shared-preview-10-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
