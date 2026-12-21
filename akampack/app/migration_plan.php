@@ -467,7 +467,8 @@ function cms_migration_category_foreign_key_state(array $rows, string $schema, s
     return 'present';
 }
 
-function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
+/** Classify one table's migration 019 columns and, for settings, its index and FK. */
+function cms_migration_navigation_appearance_table_state(PDO $pdo, string $table): string
 {
     $expected = [
         'site_menus' => [
@@ -480,57 +481,71 @@ function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
             'footer_menu_slug' => ['varchar(64)', 'YES', null],
         ],
     ];
-    $statement = $pdo->query(
-        "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT
+    if (!isset($expected[$table])) return 'inconsistent';
+    $statement = $pdo->prepare(
+        'SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT
          FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE()
-           AND ((TABLE_NAME = 'site_menus' AND COLUMN_NAME IN ('template_key','overlay_enabled','sticky_enabled'))
-             OR (TABLE_NAME = 'site_settings' AND COLUMN_NAME IN ('footer_template_key','footer_menu_slug')))"
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name'
     );
+    $statement->execute(['table_name' => $table]);
     $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
     if (!is_array($rows)) return 'inconsistent';
     $actual = [];
     foreach ($rows as $row) {
-        $table = (string) ($row['TABLE_NAME'] ?? '');
         $column = (string) ($row['COLUMN_NAME'] ?? '');
-        if (!isset($expected[$table][$column]) || isset($actual[$table][$column])) return 'inconsistent';
+        if (!isset($expected[$table][$column]) || isset($actual[$column])) return 'inconsistent';
         [$type, $nullable, $default] = $expected[$table][$column];
         if (strtolower((string) ($row['COLUMN_TYPE'] ?? '')) !== $type
             || ($row['IS_NULLABLE'] ?? null) !== $nullable
             || ($default === null ? ($row['COLUMN_DEFAULT'] ?? null) !== null
-                : !cms_migration_default_matches($row['COLUMN_DEFAULT'] ?? null, $default))) {
-            return 'inconsistent';
-        }
-        $actual[$table][$column] = true;
+                : !cms_migration_default_matches($row['COLUMN_DEFAULT'] ?? null, $default))) return 'inconsistent';
+        $actual[$column] = true;
     }
-    $count = array_sum(array_map('count', $actual));
-    if ($count === 0) return 'missing';
-    if ($count !== 5) return 'inconsistent';
-    $indexRows = $pdo->query(
-        "SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
-         FROM information_schema.STATISTICS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
-           AND INDEX_NAME = 'site_settings_footer_menu_slug_index'"
-    )->fetchAll(PDO::FETCH_ASSOC);
-    if (cms_migration_navigation_appearance_index_state($indexRows) !== 'present') {
-        return 'inconsistent';
+    if (count($actual) === 0) return 'missing';
+    if (count($actual) !== count($expected[$table])) return 'inconsistent';
+    if ($table === 'site_settings') {
+        $indexRows = $pdo->query(
+            "SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+             FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+               AND INDEX_NAME = 'site_settings_footer_menu_slug_index'"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        if (cms_migration_navigation_appearance_index_state($indexRows) !== 'present') return 'inconsistent';
+        $foreignRows = $pdo->query(
+            "SELECT kcu.CONSTRAINT_SCHEMA, kcu.TABLE_NAME, kcu.CONSTRAINT_NAME,
+                    kcu.COLUMN_NAME, kcu.REFERENCED_TABLE_SCHEMA, kcu.REFERENCED_TABLE_NAME,
+                    kcu.REFERENCED_COLUMN_NAME, rc.UPDATE_RULE, rc.DELETE_RULE
+             FROM information_schema.KEY_COLUMN_USAGE AS kcu
+             INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS AS rc
+               ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA
+              AND rc.TABLE_NAME = kcu.TABLE_NAME AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+             WHERE kcu.CONSTRAINT_SCHEMA = DATABASE()
+               AND kcu.TABLE_NAME = 'site_settings'
+               AND kcu.CONSTRAINT_NAME = 'site_settings_footer_menu_fk'"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        if (cms_migration_navigation_appearance_foreign_key_state($foreignRows) !== 'present') return 'inconsistent';
     }
-    $foreignRows = $pdo->query(
-        "SELECT kcu.CONSTRAINT_SCHEMA, kcu.TABLE_NAME, kcu.CONSTRAINT_NAME,
-                kcu.COLUMN_NAME, kcu.REFERENCED_TABLE_SCHEMA, kcu.REFERENCED_TABLE_NAME,
-                kcu.REFERENCED_COLUMN_NAME, rc.UPDATE_RULE, rc.DELETE_RULE
-         FROM information_schema.KEY_COLUMN_USAGE AS kcu
-         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS AS rc
-           ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA
-          AND rc.TABLE_NAME = kcu.TABLE_NAME
-          AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
-         WHERE kcu.CONSTRAINT_SCHEMA = DATABASE()
-           AND kcu.TABLE_NAME = 'site_settings'
-           AND kcu.CONSTRAINT_NAME = 'site_settings_footer_menu_fk'"
-    )->fetchAll(PDO::FETCH_ASSOC);
-    return cms_migration_navigation_appearance_foreign_key_state($foreignRows) === 'present'
-        ? 'present' : 'inconsistent';
+    return 'present';
 }
+
+/** Distinguish a recoverable interruption between migration 019's two ALTER statements. */
+function cms_migration_navigation_appearance_overall_state(string $menusState, string $settingsState): string
+{
+    if (!in_array($menusState, ['missing', 'present'], true)
+        || !in_array($settingsState, ['missing', 'present'], true)) return 'inconsistent';
+    if ($menusState === 'missing' && $settingsState === 'missing') return 'missing';
+    if ($menusState === 'present' && $settingsState === 'present') return 'present';
+    return 'partial';
+}
+
+function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
+{
+    return cms_migration_navigation_appearance_overall_state(
+        cms_migration_navigation_appearance_table_state($pdo, 'site_menus'),
+        cms_migration_navigation_appearance_table_state($pdo, 'site_settings')
+    );
+}
+
 
 /** Validate the named non-unique BTREE index on the footer menu selector. */
 function cms_migration_navigation_appearance_index_state(array $rows): string
