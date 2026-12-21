@@ -12,13 +12,49 @@ const documentMarkup=options=>{
 };
 const bindEditable=(frame,selector,onInput)=>{
  if(!frame||typeof selector!=='string'||typeof onInput!=='function')return ()=>{};
+ let activeRegion=null,inputHandler=null,disposed=false;
+ const detach=()=>{
+  if(activeRegion&&inputHandler)activeRegion.removeEventListener('input',inputHandler);
+  activeRegion=null;inputHandler=null;
+ };
  const handleLoad=()=>{
+  detach();
+  if(disposed)return;
   const region=frame.contentDocument?.querySelector(selector);
   if(!region)return;
-  region.addEventListener('input',()=>onInput(region.innerHTML,region));
+  activeRegion=region;
+  inputHandler=()=>onInput(region.innerHTML,region);
+  region.addEventListener('input',inputHandler);
  };
  frame.addEventListener('load',handleLoad);
- return ()=>frame.removeEventListener('load',handleLoad);
+ return ()=>{
+  if(disposed)return;
+  disposed=true;frame.removeEventListener('load',handleLoad);detach();
+ };
+};
+const bindDocumentEvent=(frame,type,createListener,options=true)=>{
+ if(!frame||typeof type!=='string'||typeof createListener!=='function')return ()=>{};
+ let activeDocument=null,activeListener=null,disposed=false;
+ const detach=()=>{
+  if(activeDocument&&activeListener)activeDocument.removeEventListener(type,activeListener,options);
+  activeDocument=null;activeListener=null;
+ };
+ const attach=()=>{
+  detach();
+  if(disposed)return;
+  const doc=frame.contentDocument;
+  if(!doc)return;
+  const listener=createListener(doc);
+  if(typeof listener!=='function')return;
+  activeDocument=doc;activeListener=listener;
+  doc.addEventListener(type,listener,options);
+ };
+ frame.addEventListener('load',attach);
+ attach();
+ return ()=>{
+  if(disposed)return;
+  disposed=true;frame.removeEventListener('load',attach);detach();
+ };
 };
 const observeHeight=(frame,doc)=>{
  if(!frame||!doc?.body)return {resize:()=>{},dispose:()=>{}};
@@ -65,5 +101,5 @@ const readEditable=(frame,selector)=>{
  const region=frame.contentDocument?.querySelector(selector);
  return region?region.innerHTML:null;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,readEditable,observeHeight});
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,bindDocumentEvent,readEditable,observeHeight});
 })();
