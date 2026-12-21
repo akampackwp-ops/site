@@ -42,6 +42,10 @@ foreach ($tokens as $token) {
     $assert(str_contains($adminCommon, $token . ':'), 'shared token is defined: ' . $token);
 }
 $assert(str_contains($contentCss, 'color:var(--admin-accent-link)') && str_contains($contentCss, 'background:var(--admin-accent-soft)'), 'content navigation uses shared accent tokens');
+$assert(str_contains($adminCommon, 'body{margin:0;background:var(--admin-canvas);color:var(--admin-ink)'), 'admin shell canvas and text use shared tokens');
+$assert(str_contains($adminCommon, '.back{color:var(--admin-accent-link)'), 'admin back links use the shared link token');
+$assert(str_contains($adminCommon, '.panel{padding:22px;background:var(--admin-surface);border:1px solid var(--admin-border)'), 'base admin panels use shared surface and border tokens');
+$assert(str_contains($adminCommon, 'outline:2px solid var(--admin-accent-link)'), 'base keyboard focus uses the shared accent token');
 $assert(str_contains($contentCss, 'border:1px solid var(--admin-line)') && str_contains($contentCss, 'color:var(--admin-muted)'), 'content surfaces and metadata use shared line and muted tokens');
 $assert(substr_count($contentCss, '.content-actions{') === 1, 'content action base styles are declared once without losing responsive modifiers');
 $commonPosition = strpos($contentRoute, '/admin/assets/admin-common.css');
