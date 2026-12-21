@@ -302,7 +302,7 @@ try {
 <td><?= ($audit['content_type'] ?? '') === 'article' ? 'مقاله' : 'برگه' ?></td>
 <td><?= number_format((int) ($audit['score'] ?? 0)) ?> / ۱۰۰</td>
 <td><?= number_format((int) ($audit['finding_count'] ?? 0)) ?></td>
-<td><span class="seo-state<?= ($audit['status'] ?? '') === 'pending' ? ' missing' : '' ?>"><?= cms_escape(match ($audit['status'] ?? '') { 'pending' => 'آماده ارسال', 'queued' => 'در صف ChatGPT', 'submitted' => 'سفارش به GitHub ارسال شد', 'clear' => 'بدون ایراد', default => 'نامشخص' }) ?></span></td>
+<td><span class="seo-state<?= ($audit['status'] ?? '') === 'pending' ? ' missing' : '' ?>"><?= cms_escape(match ($audit['status'] ?? '') { 'pending' => 'آماده ارسال', 'queued' => 'در صف ChatGPT', 'submitted' => 'سفارش به GitHub ارسال شد', 'clear' => 'بدون ایراد', default => 'نامشخص' }) ?></span><?php if (!empty($audit['queue_run_id'])): ?><small><?= cms_escape((string) $audit['queue_run_id']) ?></small><?php endif; ?></td>
 <td>
 <?php if (empty($audit['findings'])): ?>موردی ثبت نشده است.
 <?php else: ?><ul class="seo-proposal-list">
