@@ -101,14 +101,14 @@ assert.ok(builder.includes('const sectionKeys=new WeakMap()') && builder.include
 assert.ok(builder.includes('window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key') && builder.includes("removeAttributes:['data-builder-image-target','data-builder-tools-root']") && builder.includes("removeSelectors:['[data-builder-ui]']"), 'page builder must use the shared clean HTML serializer for the active unified section');
 assert.ok(engine.includes("frame.removeEventListener('load',handleLoad)") && engine.includes('detach();'), 'shared editable event binding must be disposable');
 assert.ok(engine.includes('const observeHeight=') && engine.includes('dispose:()=>'), 'shared engine must expose a disposable preview height observer');
-assert.ok(builder.includes('CMSVisualPreview.observeHeight(frame,doc)'), 'page builder must use the shared height observer');
+assert.ok(builder.includes('CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc)'), 'page builder must use the shared height observer');
 assert.ok(!builder.includes('new ResizeObserver(resize)') && !builder.includes('new MutationObserver(resize)'), 'page builder must not maintain duplicate local resize observers');
 assert.ok(!builder.includes('resizeObserver') && !builder.includes('mutationObserver') && !builder.includes('resizeFrame'), 'page builder must not retain removed local observer state');
-assert.ok(builder.includes("CMSVisualPreview.bindEditable(frame,'body'") && builder.includes('cleanupEditable();'), 'page builder must use and dispose the shared editable preview lifecycle');
-assert.ok(builder.includes("CMSVisualPreview.bindDocumentEvent(frame,'click',activeDoc=>event=>") && builder.includes('stopDelegatedClicks?.();'), 'page builder interactions must use and dispose the shared document event lifecycle');
-assert.ok(builder.includes('const owner=sectionRegistry.resolve(activeDoc,target);if(!owner||owner.section!==section)return;'), 'preview click handling must resolve and verify the owning section through the shared registry');
+assert.ok(builder.includes("CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'input'") && builder.includes('stopUnifiedInput?.();'), 'page builder must use and dispose the shared editable preview lifecycle');
+assert.ok(builder.includes("CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>") && builder.includes('stopUnifiedClicks?.();'), 'page builder interactions must use and dispose the shared document event lifecycle');
+assert.ok(builder.includes('const resolveUnifiedOwner=(activeDoc,target)=>') && builder.includes('const owner=resolveUnifiedOwner(activeDoc,target);if(!owner)return;'), 'preview click handling must resolve and verify the owning section through the shared registry');
 assert.ok(!builder.includes("doc.addEventListener('click',event=>"), 'page builder must not register a private document click handler');
-assert.ok(builder.includes('const imagePickerForElement=(element,activeDoc=doc)=>') && builder.includes('imagePickerForElement(image,activeDoc)'), 'image replacement must use the active preview document');
+assert.ok(builder.includes('const imagePickerForDocument=') && builder.includes("imagePickerForDocument(video.closest('.cms-video-background')||video,activeDoc,save)") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)'), 'image replacement must use the active preview document');
 assert.ok(!builder.includes('doc.body.addEventListener(\'input\',saveVisualEdit)'), 'page builder must not keep a duplicate local input listener');
 
 for (const [name, source, selector] of [
