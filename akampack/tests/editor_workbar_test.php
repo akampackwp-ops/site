@@ -35,8 +35,16 @@ $assert(str_contains($contentEditor, 'editor-workspace.css?v=workspace-2-2026122
 $pageBuilderCssConditional = (bool) preg_match('/if \(\$item\[\'content_type\'\] === \'page\'\):\s*\?>\s*<link rel="stylesheet" href="<\?= cms_escape\(cms_asset_url\('\/admin\/assets\/page-builder-workspace\.css\?v=page-builder-workspace-1-20261221'\)\) \?>">\s*<\?php endif; \?>/s', $contentEditor);
 $assert($pageBuilderCssConditional && str_contains($pageBuilderStyles, '.builder') && str_contains($pageBuilderStyles, '.builder-section'), 'section builder styling is isolated in a page-only stylesheet');
 $assert(str_contains($pageBuilderStyles, 'body.page-editor .builder') && !str_contains($pageBuilderStyles, '.article-editor'), 'page-only builder workspace rules do not target the independent article editor');
-$pageBuilderAssetBranch = (bool) preg_match('/<\?php if \(\$item\[\'content_type\'\] === \'page\'\): \?>[\s\S]*?builder\.css\?v=unified-only-20261221-4[\s\S]*?page-builder-workspace\.css\?v=page-builder-workspace-1-20261221[\s\S]*?<\?php endif; \?>/s', $contentEditor);
-$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\s\S]*?builder\.js\?v=unified-only-63-20261221[\s\S]*?<\?php else: \?>/', $contentEditor);
+$pageBuilderAssetStart = strpos($contentEditor, "<?php if (\$item['content_type'] === 'page'): ?>", strpos($contentEditor, 'page-editor.css?v=shared-workbar-3-20261221'));
+$pageBuilderAssetMarker = $pageBuilderAssetStart === false ? false : strpos($contentEditor, 'builder.css?v=unified-only-20261221-4', $pageBuilderAssetStart);
+$pageBuilderAssetEnd = $pageBuilderAssetMarker === false ? false : strpos($contentEditor, '<?php endif; ?>', $pageBuilderAssetMarker);
+$pageBuilderAssetCode = $pageBuilderAssetMarker !== false && $pageBuilderAssetEnd !== false
+    ? substr($contentEditor, $pageBuilderAssetStart, $pageBuilderAssetEnd - $pageBuilderAssetStart)
+    : '';
+$pageBuilderAssetBranch = str_contains($pageBuilderAssetCode, 'builder.css?v=unified-only-20261221-4')
+    && str_contains($pageBuilderAssetCode, 'page-builder-workspace.css?v=page-builder-workspace-1-20261221')
+    && str_contains($pageBuilderAssetCode, 'content-renderer.css');
+$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=unified-only-63-20261221[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
 $assert($pageBuilderAssetBranch && $pageBuilderScriptBranch, 'all page builder CSS and JavaScript assets stay inside the page-only branch');
 $assert(str_contains($contentEditor, 'page-editor.css?v=shared-workbar-3-20261221') && str_contains($contentEditor, 'article-editor.css?v=article-rich-5-20261221'), 'page and article editor stylesheets are both explicitly loaded');
 $articleCssBranchStart = strpos($contentEditor, '<?php if ($item[\'content_type\'] === \'article\'): ?>');
