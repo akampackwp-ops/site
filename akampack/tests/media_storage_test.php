@@ -257,6 +257,15 @@ $assert(str_contains($dropMigration, 'DROP COLUMN visibility'), 'database migrat
 
 
 $assert(str_contains($storage, "\$import = \$privateMedia . DIRECTORY_SEPARATOR . 'import'") && str_contains($storage, "'import' => \$import") && str_contains($storage, "'public_files' => \$publicReal"), 'private import and public media directories are kept separate');
+$resolveStart = strpos($storage, 'function cms_media_resolve_stored_file');
+$resolveEnd = strpos($storage, '/** Delete only a verified regular file', $resolveStart === false ? 0 : $resolveStart);
+$resolveSource = $resolveStart !== false && $resolveEnd !== false ? substr($storage, $resolveStart, $resolveEnd - $resolveStart) : '';
+$assert($resolveSource !== '' && str_contains($resolveSource, "lstat(\$path)") && str_contains($resolveSource, "=== 0100000") && str_contains($resolveSource, '!is_link($path)') && str_contains($resolveSource, 'dirname($resolved) === realpath($root)'), 'stored media resolution rejects symlinks, non-regular files and paths escaping their exact storage root');
+$assert(str_contains($storage, "is_link(\$privateMedia)") && str_contains($storage, "is_link(\$files)") && str_contains($storage, "is_link(\$temporary)") && str_contains($storage, "is_link(\$import)"), 'private media directory setup refuses symlinked storage directories');
+$assert(str_contains($storage, "is_link(\$public)") && str_contains($storage, "dirname(\$publicReal) !== \$appRoot") && str_contains($storage, "is_link(\$protection)"), 'public media directory and its protection file must remain inside the application root and cannot be symlinks');
+$assert(str_contains($storage, 'Options -Indexes') && str_contains($storage, 'RemoveHandler .php .phtml') && str_contains($storage, 'Require all denied') && str_contains($storage, 'AddType video/mp4 .mp4'), 'public media directory disables listing, blocks executable handlers and defines safe image/video MIME types');
+$assert(str_contains($storage, "if (\$existingRules !== \$rules)") && str_contains($storage, "str_replace([\"\\r\\n\", \"\\r\"], \"\\n\", \$existingRules)"), 'existing public media protection rules are strictly verified with normalized line endings');
+
 $assert(str_contains($repository, 'function cms_media_repository_import_public_directory') && str_contains($repository, '$limit > 20'), 'public directory scan is bounded to batches of at most twenty');
 $assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm']") && str_contains($repository, "video/webm"), 'public directory scan accepts only the supported image and video formats');
 $assert(str_contains($repository, "hash_file('sha256', \$source)") && str_contains($repository, "'stored_name' => \$entry"), 'public directory scan verifies file integrity and retains the actual public filename');
