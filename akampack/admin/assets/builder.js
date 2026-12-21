@@ -641,7 +641,7 @@ const openUnifiedBackgroundMedia=()=>{
 };
 const openUnifiedPosterPicker=()=>{
  const owner=unifiedOwner(),section=owner?.section,doc=unifiedPreviewFrame?.contentDocument;if(!owner||!section)return;
- const htmlVideo=section.type==='html'?unifiedRoots(doc,owner).map(node=>node.querySelector('video')).find(Boolean):null;
+ const htmlVideo=section.type==='html'?unifiedRoots(doc,owner).map(node=>node.matches('video')?node:node.querySelector('video')).find(Boolean):null;
  if(section.type==='html'&&!htmlVideo||section.type!=='html'&&!section.video_url)return;
  mediaPicker(selection=>{
   const item=Array.isArray(selection)?selection[0]:selection;if(!item?.mime_type?.startsWith('image/')){status.textContent='برای کاور ویدئو فقط تصویر انتخاب کنید.';return;}
