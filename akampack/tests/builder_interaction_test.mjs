@@ -56,8 +56,8 @@ assert.ok(page.includes('data-unified-preview-container') && page.includes('data
 assert.ok(page.includes('builder.css?v=unified-preview-20261221'), 'page editor must load the unified preview controls stylesheet version');
 assert.ok(pageStyles.includes('.builder-unified-preview iframe{') && pageStyles.includes('.builder-preview-controls button'), 'full-page preview surface and toggle must have dedicated responsive editor styling');
 assert.ok(builder.includes("assetBase+'typography.css'") && builder.includes("assetBase+'content-renderer.css?v=video-3'"), 'unified preview must load the same typography and structured content renderer styles as the private public-page preview');
-assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isInlineImage||isSlider)?'image':''") && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
-assert.ok(page.includes("builder.js?v=shared-preview-16-20261221"), 'page editor must load the current builder asset');
+assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
+assert.ok(page.includes("builder.js?v=shared-preview-17-20261221"), 'page editor must load the current builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
