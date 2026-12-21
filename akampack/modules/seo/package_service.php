@@ -62,13 +62,23 @@ function cms_seo_store_inventory_snapshot(array $inventory): array
 function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetIds = null): array
 {
     $buildStartedAt = hrtime(true);
-    $rows = $pdo->query(
-        "SELECT id, public_id, content_type, slug, title, excerpt, status,
-                source_hash, seo_title, seo_description, seo_keyword
-         FROM content_items
-         WHERE status = 'published'
-         ORDER BY content_type, id"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    $selectSql = "SELECT id, public_id, content_type, slug, title, excerpt, status,
+                         source_hash, seo_title, seo_description, seo_keyword
+                  FROM content_items WHERE status = 'published'";
+    $selectParams = [];
+    if ($targetIds !== null) {
+        $targetPlaceholders = [];
+        foreach (array_values($targetIds) as $targetIndex => $targetId) {
+            $placeholder = ':target_' . $targetIndex;
+            $targetPlaceholders[] = $placeholder;
+            $selectParams[$placeholder] = $targetId;
+        }
+        $selectSql .= ' OR public_id IN (' . implode(', ', $targetPlaceholders) . ')';
+    }
+    $selectSql .= ' ORDER BY content_type, id';
+    $select = $pdo->prepare($selectSql);
+    $select->execute($selectParams);
+    $rows = $select->fetchAll(PDO::FETCH_ASSOC);
 
     $categoryMap = [];
     if (function_exists('cms_content_category_schema_ready') && cms_content_category_schema_ready($pdo)) {
@@ -113,17 +123,19 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
         $canonicalUrl = cms_seo_canonical_url($siteSettings, $type, (string) $row['slug']);
         $excerpt = trim((string) ($row['excerpt'] ?? ''));
         $excerpt = function_exists('mb_substr') ? mb_substr($excerpt, 0, 180, 'UTF-8') : substr($excerpt, 0, 540);
-        $siteInventory[] = [
-            'content_id' => $id,
-            'content_type' => $type,
-            'title' => (string) $row['title'],
-            'url' => $canonicalUrl,
-            'focus_keyword' => (string) ($row['seo_keyword'] ?? ''),
-            'seo_title' => (string) ($row['seo_title'] ?? ''),
-            'seo_description' => (string) ($row['seo_description'] ?? ''),
-            'excerpt' => $excerpt,
-            'categories' => $categoryMap[(int) $row['id']] ?? [],
-        ];
+        if (($row['status'] ?? '') === 'published') {
+            $siteInventory[] = [
+                'content_id' => $id,
+                'content_type' => $type,
+                'title' => (string) $row['title'],
+                'url' => $canonicalUrl,
+                'focus_keyword' => (string) ($row['seo_keyword'] ?? ''),
+                'seo_title' => (string) ($row['seo_title'] ?? ''),
+                'seo_description' => (string) ($row['seo_description'] ?? ''),
+                'excerpt' => $excerpt,
+                'categories' => $categoryMap[(int) $row['id']] ?? [],
+            ];
+        }
         if ($targetSet !== null && !isset($targetSet[$id])) continue;
         $entry = [
             'content_id' => $id,
