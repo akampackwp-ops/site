@@ -98,7 +98,7 @@ const observeHeight=(frame,doc)=>{
 };
 const escapeText=value=>escapeAttribute(value).replace(/'/g,'&#39;');
 const safeMediaUrl=value=>{
- if(typeof value!=='string'||value===''||value.includes('\\')||/[\\x00-\\x20\\x7f]/.test(value)||value.startsWith('//'))return '';
+ if(typeof value!=='string'||value===''||value.includes('\\')||/[\x00-\x20\x7f]/.test(value)||value.startsWith('//'))return '';
  try{
   const url=new URL(value,window.location.href);
   if(url.username||url.password||url.hash||!(url.protocol==='https:'||url.origin===window.location.origin))return '';
@@ -123,10 +123,10 @@ const renderStructuredSection=(section,primaryHeading=false)=>{
  html+='<div class="content-section__body">';
  if(section.eyebrow)html+='<p class="content-section__eyebrow">'+escapeText(section.eyebrow)+'</p>';
  if(section.heading)html+='<'+(primaryHeading?'h1':'h2')+' class="content-section__heading">'+escapeText(section.heading)+'</'+(primaryHeading?'h1':'h2')+'>';
- if(section.body)html+='<div class="content-section__copy">'+escapeText(section.body).replace(/\\r\\n|\\r|\\n/g,'<br>')+'</div>';
+ if(section.body)html+='<div class="content-section__copy">'+escapeText(section.body).replace(/\r\n|\r|\n/g,'<br>')+'</div>';
  if(type==='cards'&&Array.isArray(section.items)){
   html+='<div class="content-section__cards">';
-  section.items.slice(0,6).forEach(item=>{if(!item||typeof item!=='object')return;html+='<article class="content-section__card"><h3>'+escapeText(item.title||'')+'</h3>'+(item.body?'<p>'+escapeText(item.body).replace(/\\r\\n|\\r|\\n/g,'<br>')+'</p>':'')+'</article>';});
+  section.items.slice(0,6).forEach(item=>{if(!item||typeof item!=='object')return;html+='<article class="content-section__card"><h3>'+escapeText(item.title||'')+'</h3>'+(item.body?'<p>'+escapeText(item.body).replace(/\r\n|\r|\n/g,'<br>')+'</p>':'')+'</article>';});
   html+='</div>';
  }
  return html+'</div></div></section>';
