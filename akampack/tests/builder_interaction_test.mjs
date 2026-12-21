@@ -35,8 +35,8 @@ for (const marker of [
   'const syncUnifiedSection=',
   'const handleUnifiedPreviewClick=',
   'const installUnifiedSectionTools=doc=>',
-  "const vector=target.closest('svg,i[class*=\"icon\"],[class*=\"icon-\"],[data-icon]')", "iconPicker(vector,activeDoc,save)"
-  'const findDropTarget=(x,y)=>', 'const removeDragListeners=()=>', 'const anchor=target.closest(\'a\')', 'linkPicker(anchor,',
+  "const vector=target.closest('svg,i[class*=\"icon\"],[class*=\"icon-\"],[data-icon]')", "iconPicker(vector,activeDoc,save)",
+  'const findDropTarget=(x,y)=>', 'const removeDragListeners=()=>', "const anchor=target.closest('a')", 'linkPicker(anchor,',
   'doc.elementsFromPoint(x,y)',
   "view?.addEventListener('pointermove',moveDrag,true)",
   "view?.addEventListener('pointerup',finishDrag,true)",
