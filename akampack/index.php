@@ -182,8 +182,8 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <meta name="twitter:card" content="summary">
 <base href="<?= $escape($themeBase) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=global-page-split-1')) ?>">
-<?php if ($isPageContent): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=page-sections-1')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
+<?php if ($isPageContent): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=page-sections-1')) ?>"><?php endif; ?>
 <?php if ($loadContentRendererCss): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css')) ?>">
 
