@@ -779,17 +779,24 @@ function cms_multilingual_shared_sources(PDO $pdo): array
             if ($value !== '') $sources[] = ['key' => $key, 'source' => $value];
         }
     }
-    $menuSlug = is_string($settings['primary_menu_slug'] ?? null)
-        ? trim($settings['primary_menu_slug']) : '';
+    $menuSlugs = [];
+    foreach (['primary_menu_slug', 'footer_menu_slug'] as $settingKey) {
+        $slug = is_string($settings[$settingKey] ?? null) ? trim($settings[$settingKey]) : '';
+        if ($slug !== '' && !in_array($slug, $menuSlugs, true)) $menuSlugs[] = $slug;
+    }
     $menuRows = [];
-    if ($menuSlug !== '') {
+    if ($menuSlugs !== []) {
         $menuQuery = $pdo->prepare(
             "SELECT m.slug, i.id, i.title
              FROM site_menus m INNER JOIN site_menu_items i ON i.menu_id = m.id
-             WHERE m.slug = :slug AND m.status = 'published' AND i.status = 'active'
-             ORDER BY i.sort_order, i.id"
+             WHERE m.slug IN (:primary_slug, :footer_slug)
+               AND m.status = 'published' AND i.status = 'active'
+             ORDER BY m.slug, i.sort_order, i.id"
         );
-        $menuQuery->execute(['slug' => $menuSlug]);
+        $menuQuery->execute([
+            'primary_slug' => $menuSlugs[0] ?? '',
+            'footer_slug' => $menuSlugs[1] ?? ($menuSlugs[0] ?? ''),
+        ]);
         $menuRows = $menuQuery->fetchAll(PDO::FETCH_ASSOC);
     }
     foreach ($menuRows as $row) {
