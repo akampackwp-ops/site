@@ -416,6 +416,7 @@ function cms_migration_category_column_state(?array $row, string $table, string 
     $default = $row['COLUMN_DEFAULT'];
     $default = $default === null ? null : strtolower(preg_replace('/\\(\\)$/', '', (string) $default));
     $extra = strtolower(trim((string) $row['EXTRA']));
+    $extra = preg_replace('/\\(\\)/', '', $extra);
     $expectedDefault = $expected[2];
     $expectedExtra = $expected[3];
     if ($type !== $expected[0] || $nullable !== $expected[1]
