@@ -829,7 +829,6 @@ function cms_multilingual_shared_sources(PDO $pdo): array
         'blog:next_page' => 'بعدی',
         'blog:previous_page' => 'قبلی',
     ] as $key => $value) {
-        if ($key === 'nav:menu_toggle' && $menuRows === []) continue;
         $sources[] = ['key' => $key, 'source' => $value];
     }
     return array_values(array_filter($sources, static fn (array $item): bool =>
