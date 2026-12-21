@@ -18,6 +18,8 @@ const cases = [
   ['https://user:secret@outside.example/path', false, 'credential-bearing HTTPS URL'],
   ['https://', false, 'HTTPS URL without a host'],
   ['javascript:alert(1)', false, 'script URL'],
+  ['#section-2', true, 'same-document fragment URL'],
+  ['#bad fragment', false, 'malformed fragment URL'],
   ['mailto:editor@example.com', true, 'email URL'],
   ['mailto:not-an-address', false, 'malformed email URL'],
   ['/\\\\outside.example', false, 'backslash path'],
@@ -28,4 +30,6 @@ for (const [value, expected, label] of cases) {
   assert.equal(validate(value), expected, label);
 }
 
-console.log(`Article editor link validation passed: ${cases.length} cases`);
+assert.ok(source.includes("name==='style'") && source.includes("name==='srcset'") && source.includes("name==='href'&&!isAllowedLinkUrl(value)"), 'pasted HTML must drop inline styles, srcset and invalid links');
+assert.ok(source.includes("svg,video,audio,source,img"), 'pasted HTML must not import active or remote media elements');
+console.log(`Article editor link and paste validation passed: ${cases.length} URL cases plus paste policy checks`);
