@@ -68,6 +68,9 @@ if ($footerMenuSlug !== '') {
     }
 }
 
+$footerSourceHtml = trim($footerHtml) !== '' ? $footerHtml : '<div></div>';
+$footerSourceText = json_encode(['sections' => [['type' => 'html', 'html' => $footerSourceHtml]]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('footer_builder_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -146,10 +149,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <title>ویرایش فوتر</title>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-authored-1-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-builder-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=footer-layout-2-20261221')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-authored-2-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=editor-builder-1-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-builder-1-20261221')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-1-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-1-20261221')) ?>">
 </head>
 <body class="footer-builder-page">
 <header class="page-workbar editor-workbar">
@@ -166,13 +171,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<div class="footer-template-tools">
-<?php if ($footerAppearanceReady): ?><label>انتخاب منوی HTML برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
+<?php if ($footerAppearanceReady): ?><div class="footer-template-tools"><label>انتخاب منوی HTML برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
 <?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
-</select></label><?php else: ?><p class="hint">انتخاب منوی فوتر پس از اجرای مهاجرت دیتابیس ۰۱۹ فعال می‌شود.</p><?php endif; ?>
+</select></label></div><?php else: ?><p class="hint">انتخاب منوی فوتر پس از اجرای مهاجرت دیتابیس ۰۱۹ فعال می‌شود.</p><?php endif; ?>
+<textarea name="footer_html" data-footer-html hidden><?= cms_escape($footerSourceHtml) ?></textarea>
+<input type="hidden" name="source_json" value="<?= cms_escape($footerSourceText) ?>" disabled>
+<div class="builder" data-content-builder data-builder-raw-html data-preview-tail="<?= cms_escape($footerMenuPreviewHtml !== '' ? '<div class="public-footer-nav">' . $footerMenuPreviewHtml . '</div>' : '') ?>" data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز فوتر">
+<label class="builder-html-label" hidden><textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" aria-label="ویرایش کد HTML فوتر"><?= cms_escape($footerSourceHtml) ?></textarea></label>
+<div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه فوتر" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
 </div>
-<textarea name="footer_html" id="footer-html" maxlength="524288" spellcheck="false" dir="ltr"><?= cms_escape($footerHtml) ?></textarea>
-<section class="footer-visual"><iframe title="پیش‌نمایش دیداری فوتر" referrerpolicy="no-referrer" sandbox="allow-same-origin" data-footer-preview data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>" data-footer-menu-html="<?= cms_escape($footerMenuPreviewHtml) ?>"></iframe></section>
 </form>
 </main>
 </body>
