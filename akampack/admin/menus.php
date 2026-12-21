@@ -179,6 +179,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js')) ?>" defer></script>
 </head>
 <body class="menu-builder-page">
