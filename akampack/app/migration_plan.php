@@ -367,14 +367,49 @@ function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
     $count = array_sum(array_map('count', $actual));
     if ($count === 0) return 'missing';
     if ($count !== 5) return 'inconsistent';
-    $foreign = (int) $pdo->query(
-        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
-         WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
-           AND CONSTRAINT_NAME = 'site_settings_footer_menu_fk'
-           AND COLUMN_NAME = 'footer_menu_slug' AND REFERENCED_TABLE_NAME = 'site_menus'
-           AND REFERENCED_COLUMN_NAME = 'slug'"
-    )->fetchColumn();
-    return $foreign === 1 ? 'present' : 'inconsistent';
+    $foreignRows = $pdo->query(
+        "SELECT kcu.CONSTRAINT_SCHEMA, kcu.TABLE_NAME, kcu.CONSTRAINT_NAME,
+                kcu.COLUMN_NAME, kcu.REFERENCED_TABLE_SCHEMA, kcu.REFERENCED_TABLE_NAME,
+                kcu.REFERENCED_COLUMN_NAME, rc.UPDATE_RULE, rc.DELETE_RULE
+         FROM information_schema.KEY_COLUMN_USAGE AS kcu
+         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS AS rc
+           ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA
+          AND rc.TABLE_NAME = kcu.TABLE_NAME
+          AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+         WHERE kcu.CONSTRAINT_SCHEMA = DATABASE()
+           AND kcu.TABLE_NAME = 'site_settings'
+           AND kcu.CONSTRAINT_NAME = 'site_settings_footer_menu_fk'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    return cms_migration_navigation_appearance_foreign_key_state($foreignRows) === 'present'
+        ? 'present' : 'inconsistent';
+}
+
+/** Validate the exact footer-menu relation and its referential actions. */
+function cms_migration_navigation_appearance_foreign_key_state(array $rows): string
+{
+    if (count($rows) !== 1) return 'inconsistent';
+    $row = $rows[0];
+    $expected = [
+        'TABLE_NAME' => 'site_settings',
+        'CONSTRAINT_NAME' => 'site_settings_footer_menu_fk',
+        'COLUMN_NAME' => 'footer_menu_slug',
+        'REFERENCED_TABLE_NAME' => 'site_menus',
+        'REFERENCED_COLUMN_NAME' => 'slug',
+        'UPDATE_RULE' => 'CASCADE',
+        'DELETE_RULE' => 'SET NULL',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!isset($row[$field]) || !is_string($row[$field])
+            || strtoupper($row[$field]) !== $value) return 'inconsistent';
+    }
+    if (!isset($row['CONSTRAINT_SCHEMA'], $row['REFERENCED_TABLE_SCHEMA'])
+        || !is_string($row['CONSTRAINT_SCHEMA'])
+        || !is_string($row['REFERENCED_TABLE_SCHEMA'])
+        || $row['CONSTRAINT_SCHEMA'] === ''
+        || $row['CONSTRAINT_SCHEMA'] !== $row['REFERENCED_TABLE_SCHEMA']) {
+        return 'inconsistent';
+    }
+    return 'present';
 }
 
 
