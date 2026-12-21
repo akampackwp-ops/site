@@ -534,7 +534,7 @@ const syncUnifiedSection=(activeDoc,owner)=>{
  const section=owner.section,region=window.CMSVisualPreview.sectionRoot(activeDoc,owner.key);
  if(!region)return false;
  if(section.type==='html'){
-  const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target'],removeSelectors:['[data-builder-ui]']});
+  const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target','data-builder-tools-root'],removeSelectors:['[data-builder-ui]']});
   if(typeof updated!=='string'||utf8Bytes(updated)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return false;}
   section.html=updated;scheduleSync();return true;
  }
@@ -617,7 +617,7 @@ const applyUnifiedPalette=variant=>{
   const target=unifiedBackgroundTarget(doc,owner);if(!target)return;
   clearUnifiedBackground(target);
   target.classList.add(variant==='dark'?'background-dark':variant==='muted'?'background-dark2':'background-light');
-  const html=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeSelectors:['[data-builder-ui]']});
+  const html=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-tools-root'],removeSelectors:['[data-builder-ui]']});
   if(typeof html!=='string'||utf8Bytes(html)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
   section.html=html;
  }
@@ -735,7 +735,7 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
   if(!owner)return;
   const section=owner.section;
   if(section.type==='html'){
-   const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target'],removeSelectors:['[data-builder-ui]']});
+   const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target','data-builder-tools-root'],removeSelectors:['[data-builder-ui]']});
    if(typeof updated!=='string'||utf8Bytes(updated)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
    section.html=updated;scheduleSync();return;
   }
