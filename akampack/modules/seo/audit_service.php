@@ -281,6 +281,13 @@ function cms_seo_external_link_cache_entry_is_valid(array $cached, string $url, 
     return true;
 }
 
+/** Return the exact URL representation stored by the link checker for cache matching. */
+function cms_seo_external_link_cache_identity(string $url, string $siteUrl): string
+{
+    $parsed = cms_seo_audit_url($url, $siteUrl);
+    return $parsed !== null && empty($parsed['internal']) ? (string) $parsed['url'] : $url;
+}
+
 /** Check a bounded set of unique external links with a seven-day private cache. */
 function cms_seo_external_link_check_batch(array $urls, string $siteUrl, int $limit = 12): array
 {
