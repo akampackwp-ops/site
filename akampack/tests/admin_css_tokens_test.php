@@ -57,6 +57,21 @@ $assert($commonDashboardPosition !== false && $dashboardPosition !== false && $c
 $assert(str_contains($adminCommon, '.back{color:var(--admin-accent-link)'), 'admin back links use the shared link token');
 $assert(str_contains($adminCommon, '.panel{padding:22px;background:var(--admin-surface);border:1px solid var(--admin-border)'), 'base admin panels use shared surface and border tokens');
 $assert(str_contains($adminCommon, 'outline:2px solid var(--admin-accent-link)'), 'base keyboard focus uses the shared accent token');
+$formTokens = [
+    '--admin-control-border', '--admin-control-text', '--admin-placeholder',
+    '--admin-control-hover', '--admin-focus', '--admin-focus-soft',
+    '--admin-disabled-surface', '--admin-disabled-text', '--admin-label',
+    '--admin-check', '--admin-button', '--admin-button-hover',
+    '--admin-danger', '--admin-danger-hover',
+];
+foreach ($formTokens as $token) {
+    $assert(str_contains($adminCommon, $token . ':'), 'shared form token is defined: ' . $token);
+}
+$assert(str_contains($adminCommon, 'border:1px solid var(--admin-control-border)'), 'form controls use the shared control border token');
+$assert(str_contains($adminCommon, 'box-shadow:0 0 0 3px var(--admin-focus-soft)'), 'form focus uses the shared focus surface token');
+$assert(str_contains($adminCommon, 'accent-color:var(--admin-check)'), 'checkboxes and radios use the shared accent token');
+$assert(str_contains($adminCommon, 'background:var(--admin-button)') && str_contains($adminCommon, 'background:var(--admin-danger)'), 'form actions use shared action color tokens');
+
 $assert(str_contains($contentCss, 'border:1px solid var(--admin-line)') && str_contains($contentCss, 'color:var(--admin-muted)'), 'content surfaces and metadata use shared line and muted tokens');
 $assert(substr_count($contentCss, '.content-actions{') === 1, 'content action base styles are declared once without losing responsive modifiers');
 $commonPosition = strpos($contentRoute, '/admin/assets/admin-common.css');
