@@ -158,10 +158,11 @@ function cms_seo_editor_audit_enqueue_all(int $actorId): array
             'created_at' => gmdate(DATE_ATOM),
             'updated_at' => gmdate(DATE_ATOM),
         ];
+        $auditDirectory = cms_seo_editor_audit_directory();
         $markedPaths = [];
         try {
             foreach ($targetIds as $id) {
-                $path = cms_seo_editor_audit_directory() . '/' . $id . '.json';
+                $path = $auditDirectory . '/' . $id . '.json';
                 if (is_link($path) || !is_file($path)) continue;
                 $report = cms_order_chatgpt_json_read($path);
                 if (($report['status'] ?? '') !== 'pending') continue;
