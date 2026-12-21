@@ -30,3 +30,9 @@
 .footer-template-tools{display:flex;flex-wrap:wrap;gap:12px;padding:14px 16px;border:1px solid #dfe7ea;border-radius:10px;background:#fff}
 .footer-template-tools label{display:grid;gap:6px;min-width:min(100%,220px);color:#526873;font-size:11px}
 .footer-template-tools select{min-height:38px;padding:7px 10px;border:1px solid #d5e0e5;border-radius:7px;background:#fff;color:#294657;font:inherit}
+
+.footer-topbar.editor-workbar{min-height:58px}
+.footer-workbar-title{display:grid;gap:3px;text-align:center}
+.footer-workbar-title strong{color:#294653;font-size:13px}
+.footer-workbar-title span{color:#8a989e;font-size:10px}
+@media(max-width:650px){.footer-topbar.editor-workbar{flex-wrap:wrap;padding:10px 14px}.footer-workbar-title{flex:1;text-align:right}.footer-topbar.editor-workbar .footer-mode{order:4;flex:1}.footer-topbar.editor-workbar .footer-mode button{flex:1}}
