@@ -207,12 +207,13 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=shared-preview-3')) ?>" defer></script>
 </head>
 <body class="menu-builder-page">
-<header class="footer-topbar">
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">نمای کلی</a>
-
+<header class="footer-topbar menu-topbar">
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">←</a>
+<div class="footer-workbar-title"><strong>مدیریت منو</strong><span><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'انتخاب یا ویرایش فهرست‌های سایت' ?></span></div>
+<?php if (is_array($selected)): ?><div class="menu-html-tabs" role="group" aria-label="حالت ویرایش"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div><?php endif; ?>
 </header>
 <main class="menu-workspace">
-<header class="menu-page-heading"><div><h1>مدیریت منو</h1><span>ویرایش ساختار و پیوندهای منوی سایت</span></div></header>
+
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
 <div class="menu-layout">
@@ -300,7 +301,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 </dialog>
 </div>
 <section class="menu-html-editor">
-<div class="items-heading"><div><h3>ساختار HTML منو</h3><p class="hint">می‌توانید ساختار اختصاصی منو را وارد کنید و پیش‌نمایش آن را ببینید.</p></div><div class="menu-html-tabs"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div></div>
+<div class="items-heading"><div><h3>ساختار HTML منو</h3><p class="hint">می‌توانید ساختار اختصاصی منو را وارد کنید و پیش‌نمایش آن را ببینید.</p></div></div>
 <form method="post" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <textarea name="custom_html" data-menu-html dir="ltr" spellcheck="false" maxlength="524288"><?= cms_escape((string) ($selected['custom_html'] ?? '')) ?></textarea>
