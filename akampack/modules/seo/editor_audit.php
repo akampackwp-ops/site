@@ -156,16 +156,33 @@ function cms_seo_editor_audit_enqueue_all(int $actorId): array
             'created_at' => gmdate(DATE_ATOM),
             'updated_at' => gmdate(DATE_ATOM),
         ];
-        cms_order_chatgpt_json_write($storage['queue'] . '/' . $runId . '.json', $job);
-        foreach ($targetIds as $id) {
-            $path = cms_seo_editor_audit_directory() . '/' . $id . '.json';
-            if (is_link($path) || !is_file($path)) continue;
-            $report = cms_order_chatgpt_json_read($path);
-            if (($report['status'] ?? '') !== 'pending') continue;
-            $report['status'] = 'queued';
-            $report['queue_run_id'] = $runId;
-            $report['updated_at'] = gmdate(DATE_ATOM);
-            cms_order_chatgpt_json_write($path, $report);
+        $markedPaths = [];
+        try {
+            foreach ($targetIds as $id) {
+                $path = cms_seo_editor_audit_directory() . '/' . $id . '.json';
+                if (is_link($path) || !is_file($path)) continue;
+                $report = cms_order_chatgpt_json_read($path);
+                if (($report['status'] ?? '') !== 'pending') continue;
+                $report['status'] = 'queued';
+                $report['queue_run_id'] = $runId;
+                $report['updated_at'] = gmdate(DATE_ATOM);
+                cms_order_chatgpt_json_write($path, $report);
+                $markedPaths[] = $path;
+            }
+            cms_order_chatgpt_json_write($storage['queue'] . '/' . $runId . '.json', $job);
+        } catch (Throwable $exception) {
+            foreach ($markedPaths as $markedPath) {
+                try {
+                    if (is_link($markedPath) || !is_file($markedPath)) continue;
+                    $report = cms_order_chatgpt_json_read($markedPath);
+                    if (($report['queue_run_id'] ?? '') !== $runId) continue;
+                    $report['status'] = 'pending';
+                    unset($report['queue_run_id']);
+                    $report['updated_at'] = gmdate(DATE_ATOM);
+                    cms_order_chatgpt_json_write($markedPath, $report);
+                } catch (Throwable) {}
+            }
+            throw $exception;
         }
         return ['run_id' => $runId, 'content_count' => count($targetIds), 'status' => 'queued'];
     } finally {
