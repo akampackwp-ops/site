@@ -59,6 +59,8 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, 'Recorded migration 019 repair failed its exact schema postcondition')
     || !str_contains($runnerSource, 'Migration 019 is recorded but its schema is missing')
     || !str_contains($runnerSource, 'cms_migration_navigation_appearance_schema_state($pdo)')
+    || !str_contains($runnerSource, 'information_schema.REFERENTIAL_CONSTRAINTS')
+    || !str_contains($runnerSource, 'cms_migration_navigation_appearance_foreign_key_state($foreignRows)')
     || !str_contains($runnerSource, 'through 020;')
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
     || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
@@ -389,6 +391,35 @@ foreach ($mediaSchemaCases as [$label, $tableInfo, $columns, $primary, $publicUn
 }
 
 
+
+$navigationForeignKey = [
+    'CONSTRAINT_SCHEMA' => 'cms_test',
+    'TABLE_NAME' => 'site_settings',
+    'CONSTRAINT_NAME' => 'site_settings_footer_menu_fk',
+    'COLUMN_NAME' => 'footer_menu_slug',
+    'REFERENCED_TABLE_SCHEMA' => 'cms_test',
+    'REFERENCED_TABLE_NAME' => 'site_menus',
+    'REFERENCED_COLUMN_NAME' => 'slug',
+    'UPDATE_RULE' => 'CASCADE',
+    'DELETE_RULE' => 'SET NULL',
+];
+$navigationForeignKeyCases = [
+    ['exact footer menu foreign key', [$navigationForeignKey], 'present'],
+    ['missing foreign key', [], 'inconsistent'],
+    ['duplicate foreign key metadata', [$navigationForeignKey, $navigationForeignKey], 'inconsistent'],
+    ['wrong update action', [array_merge($navigationForeignKey, ['UPDATE_RULE' => 'RESTRICT'])], 'inconsistent'],
+    ['wrong delete action', [array_merge($navigationForeignKey, ['DELETE_RULE' => 'CASCADE'])], 'inconsistent'],
+    ['wrong referenced column', [array_merge($navigationForeignKey, ['REFERENCED_COLUMN_NAME' => 'id'])], 'inconsistent'],
+    ['cross-schema reference', [array_merge($navigationForeignKey, ['REFERENCED_TABLE_SCHEMA' => 'other_schema'])], 'inconsistent'],
+];
+foreach ($navigationForeignKeyCases as [$label, $rows, $expected]) {
+    $actual = cms_migration_navigation_appearance_foreign_key_state($rows);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Navigation appearance foreign key test failed: ' . $label);
+    }
+}
+
+
 $mediaConstraintCases = [
     ['complete media constraints', 1, 1, 'present'],
     ['missing creation-time index', 0, 1, 'inconsistent'],
@@ -409,4 +440,4 @@ if (!cms_migration_default_matches('NULL', null)
     throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($navigationForeignKeyCases) + 7) . " cases).\n";
