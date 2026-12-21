@@ -39,7 +39,7 @@ if ($footerMenuSlug !== '') {
         $footerMenuPreviewHtml = '<nav class="public-footer-nav" aria-label="پیوندهای فوتر"><ul>';
         foreach ($previewMenu['items'] as $previewItem) {
             $url = (string) $previewItem['url'];
-            if (str_starts_with($url, '/') && !str_starts_with($url, '//')) $url = rtrim(dirname(CMS_BASE_PATH), '/') . $url;
+            if (str_starts_with($url, '/') && !str_starts_with($url, '//')) $url = rtrim(CMS_BASE_PATH, '/') . $url;
             $target = $previewItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
             $footerMenuPreviewHtml .= '<li><a href="' . cms_escape($url) . '"' . $target . '>' . cms_escape((string) $previewItem['title']) . '</a></li>';
         }
