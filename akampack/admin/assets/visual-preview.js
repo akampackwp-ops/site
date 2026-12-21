@@ -96,6 +96,26 @@ const observeHeight=(frame,doc)=>{
   }
  };
 };
+const composeSections=sections=>{
+ if(!Array.isArray(sections))return '';
+ const output=[];
+ sections.forEach(item=>{
+  if(!item||typeof item.key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(item.key)||typeof item.html!=='string')return;
+  const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+item.html+'</body></html>','text/html');
+  Array.from(parsed.body.childNodes).forEach(node=>{
+   if(node.nodeType===1){
+    const tag=node.tagName.toLowerCase();
+    if(['script','noscript','iframe','frame','frameset','object','embed','portal','form','meta','base'].includes(tag))return;
+    if(tag==='link'&&node.getAttribute('rel')?.toLowerCase()!=='stylesheet')return;
+    if(!['style','link'].includes(tag))node.setAttribute('data-section-key',item.key);
+    output.push(node.outerHTML);
+   }else if(node.nodeType===3&&node.textContent.trim()){
+    output.push('<div data-section-key="'+escapeAttribute(item.key)+'">'+escapeAttribute(node.textContent)+'</div>');
+   }
+  });
+ });
+ return output.join('');
+};
 const sectionContext=(doc,target)=>{
  if(!doc||!target||target.ownerDocument!==doc)return null;
  const root=target.closest?.('[data-section-key]');
@@ -128,5 +148,5 @@ const serializeEditable=(frame,selector,options={})=>{
  }
  return clone.innerHTML;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,readEditable,serializeEditable,observeHeight});
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,readEditable,serializeEditable,observeHeight});
 })();
