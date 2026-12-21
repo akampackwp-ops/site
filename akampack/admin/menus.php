@@ -223,7 +223,10 @@ if (is_array($selected)) {
 <header class="footer-topbar menu-topbar">
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">←</a>
 <div class="footer-workbar-title"><strong>مدیریت منو</strong><span><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'انتخاب یا ویرایش فهرست‌های سایت' ?></span></div>
-<?php if (is_array($selected)): ?><div class="menu-html-tabs" role="group" aria-label="حالت ویرایش"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div><?php endif; ?>
+<?php if (is_array($selected)): ?><div class="menu-html-tabs" role="group" aria-label="حالت ویرایش"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div><div class="menu-topbar-actions">
+<form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="status"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="status" value="<?= $selected['status'] === 'published' ? 'draft' : 'published' ?>"><button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'پیش‌نویس' : 'انتشار' ?></button></form>
+<button type="submit" form="menu-appearance-form" class="primary">ذخیره ظاهر</button>
+</div><?php endif; ?>
 </header>
 <main class="menu-workspace">
 
@@ -248,16 +251,7 @@ if (is_array($selected)) {
 </div>
 <?php if (is_array($selected)): ?>
 <section class="panel menu-editor">
-<div class="menu-heading"><div><p class="eyebrow">ویرایش منو</p><h2><?= cms_escape((string) $selected['name']) ?></h2><p class="hint" dir="ltr"><?= cms_escape((string) $selected['slug']) ?></p></div>
-<form method="post">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="status">
-<input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
-<input type="hidden" name="status" value="<?= $selected['status'] === 'published' ? 'draft' : 'published' ?>">
-<button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'بازگرداندن به پیش‌نویس' : 'انتشار منو' ?></button>
-</form>
-</div>
-<form method="post" class="menu-appearance-form">
+<form method="post" id="menu-appearance-form" class="menu-appearance-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_appearance">
 <input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
@@ -270,7 +264,7 @@ if (is_array($selected)) {
 </select></label>
 <label class="menu-appearance-check"><input type="hidden" name="overlay_enabled" value="0"><input type="checkbox" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?>> منوی پوششی؛ شفاف روی سکشن ابتدایی</label>
 <label class="menu-appearance-check"><input type="hidden" name="sticky_enabled" value="0"><input type="checkbox" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?>> منوی چسبان هنگام پیمایش</label>
-<button type="submit" class="primary">ذخیره ظاهر منو</button>
+
 </form>
 <div class="menu-items">
 <div class="items-heading"><h3>نوشته‌های منو</h3><button type="button" class="primary" data-open-dialog="add-menu-item">افزودن نوشته</button></div>
