@@ -299,7 +299,12 @@ foreach (['imported' => 'importedCount', 'duplicates' => 'duplicateCount', 'impo
 }
 $hasImportMore = false;
 $importCursor = '';
-if (isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['import_failed']) || isset($_GET['more'])) {
+$hasImportStatus = isset($_GET['imported']) || isset($_GET['duplicates']) || isset($_GET['import_failed']) || isset($_GET['more']);
+if (isset($_GET['cursor']) && !$hasImportStatus) {
+    http_response_code(400);
+    exit('نشانگر اسکن بدون وضعیت ادامه معتبر نیست.');
+}
+if ($hasImportStatus) {
     if (isset($_GET['more']) && !in_array($_GET['more'], ['0', '1'], true)) {
         http_response_code(400);
         exit('وضعیت ادامه اسکن معتبر نیست.');
