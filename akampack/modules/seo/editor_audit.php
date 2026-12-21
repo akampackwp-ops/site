@@ -80,6 +80,15 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
     }
     $density = filter_var($report['keyword_density'] ?? 0, FILTER_VALIDATE_FLOAT);
     if ($density === false || $density < 0 || $density > 100) throw new InvalidArgumentException('تراکم کلیدواژه معتبر نیست.');
+    $keyword = $report['keyword'] ?? '';
+    if (!is_string($keyword) || preg_match('//u', $keyword) !== 1) {
+        throw new InvalidArgumentException('کلمه کلیدی گزارش سئو باید متن UTF-8 معتبر باشد.');
+    }
+    $keywordCharacters = preg_split('//u', $keyword, -1, PREG_SPLIT_NO_EMPTY);
+    if (!is_array($keywordCharacters)) {
+        throw new InvalidArgumentException('کلمه کلیدی گزارش سئو قابل پردازش نیست.');
+    }
+    $keyword = implode('', array_slice($keywordCharacters, 0, 255));
     $record = [
         'schema_version' => 1,
         'content_id' => $contentId,
@@ -90,7 +99,7 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
         'source_metadata_sha256' => cms_seo_source_metadata_hash($content),
         'score' => $score,
         'readability' => $readability,
-        'keyword' => is_string($report['keyword'] ?? null) ? (function_exists('mb_substr') ? mb_substr((string) $report['keyword'], 0, 255, 'UTF-8') : substr((string) $report['keyword'], 0, 255)) : '',
+        'keyword' => $keyword,
         'metrics' => $metrics + ['keyword_density' => $density],
         'findings' => $findings,
         'finding_count' => count($findings),
