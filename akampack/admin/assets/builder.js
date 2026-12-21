@@ -880,7 +880,16 @@ window.addEventListener('beforeunload',event=>{
  if(formSubmitting)return;
  if(formDirty||syncTimer||sourceInvalid||source.value!==initialSavedValue){event.preventDefault();event.returnValue='';}
 });
-const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n\n');
+const htmlFromSections=()=>{
+ let hasPrimaryHeading=false;
+ return data.sections.map(section=>{
+  if(section.type==='html')return section.html;
+  const hasHeading=typeof section.heading==='string'&&section.heading.trim()!=='';
+  const markup=window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!hasPrimaryHeading);
+  if(hasHeading)hasPrimaryHeading=true;
+  return markup;
+ }).filter(Boolean).join('\\n\\n');
+};
 const setMode=mode=>{
  const code=mode==='code';
  const htmlLabel=htmlEditor?.closest('.builder-html-label');
