@@ -35,6 +35,7 @@ foreach ($tokens as $token) {
 }
 $assert(str_contains($contentCss, 'color:var(--admin-accent-link)') && str_contains($contentCss, 'background:var(--admin-accent-soft)'), 'content navigation uses shared accent tokens');
 $assert(str_contains($contentCss, 'border:1px solid var(--admin-line)') && str_contains($contentCss, 'color:var(--admin-muted)'), 'content surfaces and metadata use shared line and muted tokens');
+$assert(substr_count($contentCss, '.content-actions{') === 1, 'content action base styles are declared once without losing responsive modifiers');
 $commonPosition = strpos($contentRoute, '/admin/assets/admin-common.css');
 $contentPosition = strpos($contentRoute, '/admin/assets/content.css');
 $assert($commonPosition !== false && $contentPosition !== false && $commonPosition < $contentPosition, 'shared admin tokens load before content component styles');
