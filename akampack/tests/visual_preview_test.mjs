@@ -39,6 +39,8 @@ assert.ok(engine.includes('activeDocument.removeEventListener(type,activeListene
 assert.ok(engine.includes('const readEditable=') && engine.includes('return region?region.innerHTML:null'), 'shared engine must expose safe current-document readback');
 assert.ok(engine.includes('const serializeEditable=') && engine.includes('clone.querySelectorAll(selector)'), 'shared engine must serialize editable HTML from a clean clone');
 assert.ok(engine.includes('const sectionContext=') && engine.includes("target.closest?.('[data-section-key]')") && engine.includes('const sectionRoot='), 'shared engine must resolve a stable section context from any preview target');
+assert.ok(engine.includes('const createSectionRegistry=') && engine.includes('register:(key,section,index)') && engine.includes('resolve:(doc,target)') && engine.includes('size:()=>entries.size'), 'shared engine must provide a keyed model registry for unified preview event routing');
+assert.ok(builder.includes('const sectionRegistry=window.CMSVisualPreview.createSectionRegistry()') && builder.includes('sectionRegistry.clear()') && builder.includes('sectionRegistry.register(sectionKey(section),section,index)'), 'builder must keep its live section models registered by stable preview key');
 assert.ok(engine.includes('const composeSections=') && engine.includes("node.setAttribute('data-section-key',item.key)") && engine.includes("output.join('')"), 'shared engine must compose consecutive HTML fragments with stable section ownership');
 assert.ok(engine.includes("parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base')") && engine.includes("name.startsWith('on')") && engine.includes("/^javascript:/i.test(value)"), 'shared section composer must sanitize executable elements and unsafe attributes');
 assert.ok(builder.includes('const sectionKeys=new WeakMap()') && builder.includes('card.dataset.sectionKey=sectionKey(section)') && builder.includes('doc.body.dataset.sectionKey=sectionKey(section)'), 'builder must assign stable in-memory section keys without changing persisted content schema');
@@ -64,8 +66,8 @@ for (const [name, source, selector] of [
 }
 
 assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-9') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
-assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-5') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
-assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-3'), 'page editor must load the current shared preview engine');
+assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-9') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
+assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-9'), 'page editor must load the current shared preview engine');
 assert.ok(contentEdit.includes('builder.js?v=shared-preview-7-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
