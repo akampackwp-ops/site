@@ -4,10 +4,11 @@
 
 ## نقطه شروع
 1. [معماری و وضعیت CMS](./website-development/php-managed-website/README.md)
-2. [تصمیم‌های جاری](./website-development/php-managed-website/DECISIONS.md)
-3. [کارهای واقعاً باقی‌مانده](../Remaining%20work.md)
-4. [نقشه راه سطح‌بالا](./website-development/php-managed-website/ROADMAP.md)
-5. [نمایه مستندات](./DOCUMENT_INDEX.md)
+2. [چرخه عملیاتی محتوا، سئو و ترجمه](./website-development/php-managed-website/CONTENT_OPERATIONS_LIFECYCLE.md)
+3. [تصمیم‌های جاری](./website-development/php-managed-website/DECISIONS.md)
+4. [کارهای واقعاً باقی‌مانده](../Remaining%20work.md)
+5. [نقشه راه سطح‌بالا](./website-development/php-managed-website/ROADMAP.md)
+6. [نمایه مستندات](./DOCUMENT_INDEX.md)
 
 ## اصول غیرقابل‌چشم‌پوشی
 - پنل خلوت و قابل فهم باشد؛ هر قابلیت یک مسیر اصلی و هر تنظیم یک محل مرجع داشته باشد.
