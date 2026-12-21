@@ -572,7 +572,7 @@ const render=()=>{
     frame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css?v=1'],head,body:previewMarkup(section.html)});
    onPreviewLoad=()=>{
     if(previewDisposed||!frame.isConnected)return;
-    resizeObserver?.disconnect();mutationObserver?.disconnect();if(resizeFrame)cancelAnimationFrame(resizeFrame);resizeFrame=0;
+    stopResize?.();stopResize=null;resizePreview=null;
     try{
      const doc=frame.contentDocument;if(!doc)return;previewDoc=doc;
      const backgroundCandidates=Array.from(doc.querySelectorAll('section,[data-page-section-id],.hero')).filter((node,index,list)=>list.indexOf(node)===index).slice(0,50);
@@ -582,7 +582,7 @@ const render=()=>{
      const initialBackgroundIndex=preferredBackgroundIndex>=0?preferredBackgroundIndex:0;
      selectedBackgroundTarget=backgroundCandidates[initialBackgroundIndex]||null;backgroundTargetSelect.value=String(initialBackgroundIndex);backgroundTargetSelect.disabled=backgroundCandidates.length<2;
      backgroundTargetSelect.onchange=()=>{selectedBackgroundTarget=backgroundCandidates[Number(backgroundTargetSelect.value)]||null;syncBackgroundSelection();status.textContent='سکشن هدف پس‌زمینه تغییر کرد.';};
-      stopResize?.();const heightObserver=window.CMSVisualPreview.observeHeight(frame,doc);resizePreview=heightObserver.resize;stopResize=heightObserver.dispose;
+      const heightObserver=window.CMSVisualPreview.observeHeight(frame,doc);resizePreview=heightObserver.resize;stopResize=heightObserver.dispose;
      saveVisualEdit=()=>{const snapshot=doc.body.cloneNode(true);snapshot.querySelectorAll('[data-builder-control]').forEach(node=>node.remove());snapshot.querySelectorAll('[data-builder-image-target]').forEach(node=>node.removeAttribute('data-builder-image-target'));const updated=snapshot.innerHTML;if(utf8Bytes(updated)<=maxSourceBytes){section.html=updated;scheduleSync();resizePreview?.();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      saveHtmlVisualEdit=saveVisualEdit;
