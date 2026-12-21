@@ -121,8 +121,8 @@ for (const [name, source, selector] of [
   assert.ok(source.includes('CMSVisualPreview.readEditable('), name + ' must read the live preview before submit');
 }
 
-assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-20') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
-assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-19') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
+assert.ok(menuPage.includes('visual-preview.js?v=menu-appearance-2-20261221') && menuPage.includes('menus.js?v=menu-authored-2-20261221'), 'menu page must load the current shared preview assets');
+assert.ok(footerPage.includes('visual-preview.js?v=footer-layout-2-20261221') && footerPage.includes('footer-builder.js?v=footer-authored-2-20261221'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-19'), 'page editor must load the current shared preview engine');
 assert.ok(contentEdit.includes('builder.js?v=unified-only-51-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
