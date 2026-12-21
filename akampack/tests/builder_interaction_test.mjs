@@ -43,7 +43,7 @@ for (const marker of [
   'unifiedDuplicateButton?.addEventListener',
   'const clone=JSON.parse(JSON.stringify(owner.section))',
   "!confirm('سکشن انتخاب‌شده حذف شود؟')",
-  'if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}return;'
+  'if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}return;',
   'unifiedRemoveButton?.addEventListener',
   'unifiedAddButtons.forEach',
   'data.sections.splice(insertAt,0,makeUnifiedSection(type))',
