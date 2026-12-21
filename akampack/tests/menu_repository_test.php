@@ -55,6 +55,17 @@ $footer = file_get_contents($root . '/admin/footer.php');
 $menuEditorJs = file_get_contents($root . '/admin/assets/menus.js');
 $footerEditorJs = file_get_contents($root . '/admin/assets/footer-builder.js');
 $previewEngineJs = file_get_contents($root . '/admin/assets/visual-preview.js');
+$public = file_get_contents($root . '/index.php');
+$renderer = file_get_contents($root . '/app/content_renderer.php');
+$assert(str_contains($repository, 'cms_content_render_sanitize_html($html, true)'), 'menu save preserves the trusted top-level builder wrapper after sanitization');
+$assert(substr_count($public, 'cms_content_render_sanitize_html($primaryMenu[\'custom_html\'], true)') === 1
+    && substr_count($public, 'cms_content_render_sanitize_html($settings[\'footer_html\'], true)') === 1
+    && substr_count($public, 'cms_content_render_sanitize_html($footerMenu[\'custom_html\'], true)') === 1,
+    'public primary menu, custom footer and selected footer menu preserve the builder wrapper for asset detection');
+$assert(str_contains($footer, 'cms_content_render_sanitize_html($custom, true)')
+    && str_contains($footer, 'cms_content_render_sanitize_html($posted, true)'), 'footer preview and save preserve the trusted builder wrapper');
+$assert(str_contains($renderer, '$preserveBuilderMarker && $name === \'data-cms-builder\' && $tag === \'div\'')
+    && str_contains($renderer, '$node->parentNode === $root && $value === \'1\''), 'sanitizer preserves only the exact marker on a top-level div when explicitly enabled');
 $assert(str_contains($previewEngineJs, 'bindEditable') && str_contains($previewEngineJs, 'readEditable'), 'shared preview engine exposes editable input and readback helpers');
 $assert(str_contains($menuEditorJs, 'CMSVisualPreview.bindEditable') && str_contains($menuEditorJs, 'CMSVisualPreview.readEditable'), 'menu visual edits sync continuously and before form submission');
 $assert(str_contains($footerEditorJs, 'CMSVisualPreview.bindEditable') && str_contains($footerEditorJs, 'CMSVisualPreview.readEditable'), 'footer visual edits sync continuously and before form submission');
