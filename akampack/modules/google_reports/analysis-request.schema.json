@@ -22,7 +22,8 @@
     "order_path",
     "status_path",
     "expected_delivery_path",
-    "internal_order_id"
+    "internal_order_id",
+    "brand_reference"
   ],
   "properties": {
     "schema_version": {
