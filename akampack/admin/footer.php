@@ -167,9 +167,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <div class="footer-template-tools">
-<label>انتخاب منو برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
+<?php if ($footerAppearanceReady): ?><label>انتخاب منوی HTML برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
 <?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
-</select></label>
+</select></label><?php else: ?><p class="hint">انتخاب منوی فوتر پس از اجرای مهاجرت دیتابیس ۰۱۹ فعال می‌شود.</p><?php endif; ?>
 </div>
 <textarea name="footer_html" id="footer-html" maxlength="524288" spellcheck="false" dir="ltr"><?= cms_escape($footerHtml) ?></textarea>
 <section class="footer-visual"><iframe title="پیش‌نمایش دیداری فوتر" referrerpolicy="no-referrer" sandbox="allow-same-origin" data-footer-preview data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>" data-footer-menu-html="<?= cms_escape($footerMenuPreviewHtml) ?>"></iframe></section>
