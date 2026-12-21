@@ -572,7 +572,7 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
     if ($packageModule !== $module || $packageId !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
-    $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$local);
+    $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
     $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
     if (is_file($localPath) || is_link($localPath)) {
         $existingLocal = cms_order_chatgpt_json_read($localPath);
@@ -1567,7 +1567,7 @@ function cms_order_chatgpt_mark_completed(string $module, string $orderId, array
     if ($metadata !== []) $changes['completion'] = $metadata;
     $local = cms_order_chatgpt_update_local_order($module, $orderId, $changes);
     try {
-        $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
+        $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$local);
         $remoteOrder = cms_order_chatgpt_github_read($remotePath);
         $remoteOrder['queue_status'] = 'completed';
         $remoteOrder['completed_at'] = $completedAt;
