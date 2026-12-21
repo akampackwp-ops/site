@@ -55,7 +55,8 @@ try {
     $customMenuHtml = is_array($primaryMenu) && is_string($primaryMenu['custom_html'] ?? null)
         && trim($primaryMenu['custom_html']) !== ''
         ? cms_content_render_sanitize_html($primaryMenu['custom_html']) : '';
-    $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
+    $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html']) : '';
+$customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
         ? cms_content_render_sanitize_html($settings['footer_html']) : '';
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
@@ -232,7 +233,7 @@ try {
 <?php if ($customFooterHtml !== ''): ?><?= $customFooterHtml ?><?php else: ?><span><?= $escape($siteName) ?></span>
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?><?php endif; ?>
-<?php if (is_array($footerMenu) && $footerMenu['items'] !== []): ?>
+<?php if ($footerMenuCustomHtml !== ''): ?><div class="public-footer-nav"><?= $footerMenuCustomHtml ?></div><?php elseif (is_array($footerMenu) && $footerMenu['items'] !== []): ?>
 <?php
 $footerItemsByParent = [];
 foreach ($footerMenu['items'] as $footerItem) {
