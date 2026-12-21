@@ -1495,6 +1495,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         ? cms_content_render_sanitize_html($settings['footer_html']) : '';
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
+    $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html']) : '';
     $footer = '<footer class="public-footer">';
     if ($customFooterHtml !== '') {
         $footer .= $customFooterHtml;
@@ -1504,7 +1505,9 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         if ($phoneLink !== '') $footer .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
         $footer .= '';
     }
-    if (is_array($footerMenu) && $footerMenu['items'] !== []) {
+    if ($footerMenuCustomHtml !== '') {
+        $footer .= '<div class="public-footer-nav">' . $footerMenuCustomHtml . '</div>';
+    } elseif (is_array($footerMenu) && $footerMenu['items'] !== []) {
         $footerItemsByParent = [];
         foreach ($footerMenu['items'] as $footerItem) {
             $parentKey = $footerItem['parent_id'] === null ? 'root' : (string) $footerItem['parent_id'];
