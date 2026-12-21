@@ -123,6 +123,9 @@ $assert(!cms_seo_external_link_cache_entry_is_valid($validCache, 'https://other.
 $assert(!cms_seo_external_link_cache_entry_is_valid(array_replace($validCache, ['status' => 'admin_override']), 'https://cdn.example.test/image.webp', $cacheNow), 'SEO link cache rejects unknown result statuses');
 $assert(!cms_seo_external_link_cache_entry_is_valid(['url' => $validCache['url'], 'status' => 'reachable', 'checked_at' => gmdate(DATE_ATOM, $cacheNow + 600)], $validCache['url'], $cacheNow), 'SEO link cache rejects timestamps too far in the future');
 $assert(!cms_seo_external_link_cache_entry_is_valid(['url' => $validCache['url'], 'status' => 'reachable', 'http_code' => 700, 'checked_at' => $validCache['checked_at']], $validCache['url'], $cacheNow), 'SEO link cache rejects impossible HTTP status codes');
+$assert(!cms_seo_external_link_cache_entry_is_valid(['url' => $validCache['url'], 'status' => 'broken', 'http_code' => 200, 'checked_at' => $validCache['checked_at']], $validCache['url'], $cacheNow), 'SEO link cache rejects statuses inconsistent with the HTTP response code');
+$assert(!cms_seo_external_link_cache_entry_is_valid(['url' => $validCache['url'], 'status' => 'reachable', 'checked_at' => $validCache['checked_at']], $validCache['url'], $cacheNow), 'SEO link cache requires an HTTP code for response-derived statuses');
+$assert(!cms_seo_external_link_cache_entry_is_valid(['url' => $validCache['url'], 'status' => 'request_failed', 'error_code' => 0, 'checked_at' => $validCache['checked_at']], $validCache['url'], $cacheNow), 'SEO link cache rejects failed requests without a positive cURL error code');
 $url = cms_seo_audit_url('/article/guide', 'https://example.test');
 $assert(is_array($url) && $url['internal'] === true && $url['path'] === '/article/guide', 'SEO URL audit resolves verified relative internal links');
 $subdirectorySiteUrl = cms_seo_audit_url('/article/guide', 'https://example.test/cms/subdirectory');
