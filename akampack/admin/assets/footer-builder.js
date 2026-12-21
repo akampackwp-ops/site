@@ -22,7 +22,7 @@ const serialize=event=>{
    const html=window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!primaryHeading);
    if(hasHeading)primaryHeading=true;
    return html;
-  }).filter(Boolean).join('\\n')+'</div>';
+  }) .filter(Boolean).join('\n')+'</div>';
  }catch(error){event?.preventDefault?.();window.alert(error instanceof Error?error.message:'ذخیره HTML فوتر انجام نشد.');}
 };
 menuSelect?.addEventListener('change',updateMenuPreview);
