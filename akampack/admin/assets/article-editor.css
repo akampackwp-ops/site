@@ -19,3 +19,5 @@
 .article-rich-canvas img{max-width:100%;height:auto}
 .article-editor-help{margin:10px 2px 0;color:#82919a;font-size:10px;line-height:1.8}
 @media(max-width:700px){.article-rich-editor{padding:14px 12px 40px}.article-rich-canvas{min-height:420px;padding:18px 14px;font-size:14px}.article-editor-toolbar{top:0}.article-editor-style{width:100%}}
+
+.article-html-source{display:block;width:100%;min-height:520px;padding:22px;border:1px solid #dce5e9;border-radius:10px;background:#172b36;color:#dcebf0;font:12px/1.9 Consolas,monospace;direction:ltr;text-align:left;resize:vertical;tab-size:2}.article-html-source[hidden]{display:none!important}.article-rich-canvas[hidden]{display:none!important}
