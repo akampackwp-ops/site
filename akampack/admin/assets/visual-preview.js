@@ -20,10 +20,50 @@ const bindEditable=(frame,selector,onInput)=>{
  frame.addEventListener('load',handleLoad);
  return ()=>frame.removeEventListener('load',handleLoad);
 };
+const observeHeight=(frame,doc)=>{
+ if(!frame||!doc?.body)return {resize:()=>{},dispose:()=>{}};
+ const view=frame.ownerDocument?.defaultView||window;
+ let disposed=false,animation=0;
+ const resize=()=>{
+  if(disposed)return;
+  if(animation)view.cancelAnimationFrame(animation);
+  animation=view.requestAnimationFrame(()=>{
+   animation=0;
+   if(disposed||!frame.isConnected||!doc.body)return;
+   let contentTop=0,contentBottom=0,hasContent=false;
+   for(const node of doc.body.children){
+    if(!node.getClientRects().length)continue;
+    const rect=node.getBoundingClientRect(),style=doc.defaultView.getComputedStyle(node);
+    const marginTop=parseFloat(style.marginTop)||0,marginBottom=parseFloat(style.marginBottom)||0;
+    contentTop=Math.min(contentTop,rect.top-marginTop);
+    contentBottom=Math.max(contentBottom,rect.bottom+marginBottom);
+    hasContent=true;
+   }
+   const bodyStyle=doc.defaultView.getComputedStyle(doc.body),paddingBottom=parseFloat(bodyStyle.paddingBottom)||0;
+   frame.style.height=Math.ceil(Math.max(1,(hasContent?contentBottom-Math.min(0,contentTop):0)+paddingBottom))+'px';
+  });
+ };
+ const observer=typeof view.ResizeObserver==='function'?new view.ResizeObserver(resize):null;
+ observer?.observe(doc.documentElement);observer?.observe(doc.body);
+ const mutations=typeof view.MutationObserver==='function'?new view.MutationObserver(resize):null;
+ mutations?.observe(doc.body,{subtree:true,childList:true,attributes:true,characterData:true});
+ doc.addEventListener('load',resize,true);
+ doc.fonts?.ready.then(resize).catch(()=>{});
+ resize();
+ return {
+  resize,
+  dispose:()=>{
+   if(disposed)return;
+   disposed=true;observer?.disconnect();mutations?.disconnect();doc.removeEventListener('load',resize,true);
+   if(animation)view.cancelAnimationFrame(animation);
+   animation=0;
+  }
+ };
+};
 const readEditable=(frame,selector)=>{
  if(!frame||typeof selector!=='string')return null;
  const region=frame.contentDocument?.querySelector(selector);
  return region?region.innerHTML:null;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,readEditable});
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,readEditable,observeHeight});
 })();
