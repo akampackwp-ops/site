@@ -396,6 +396,23 @@ try {
                 if ((int) $indexCheck->fetchColumn() !== 5) {
                     throw new RuntimeException('Migration 018 category indexes failed verification.');
                 }
+            } elseif ($migration['version'] === $navigationAppearanceMigration) {
+                if ($navigationAppearanceState === 'missing') {
+                    $statements = preg_split('/;\s*(?:\r?\n|$)/', trim($migration['sql']));
+                    $statements = is_array($statements)
+                        ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                        : [];
+                    if (count($statements) !== 2) {
+                        throw new RuntimeException('Migration 019 does not contain its two reviewed ALTER statements.');
+                    }
+                    foreach ($statements as $statement) {
+                        $pdo->exec(trim($statement));
+                    }
+                }
+                $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
+                if ($navigationAppearanceState !== 'present') {
+                    throw new RuntimeException('Migration 019 ran but its exact menu/footer appearance schema postcondition could not be verified; history was not recorded.');
+                }
             } elseif ($migration['version'] === $mediaOriginalFilenameMigration) {
                 if ($mediaOriginalFilenameState !== 'present') {
                     $pdo->exec($migration['sql']);
