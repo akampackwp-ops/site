@@ -46,6 +46,11 @@ $assert(str_contains($reviewSource, 'pending_approval') && str_contains($reviewS
 $assert(str_contains($reviewSource, 'pending_auto_apply') && str_contains($reviewSource, "['confidence'] >= 0.98"), 'only high-confidence internal-link proposals enter the automatic fix queue');
 $assert(str_contains($reviewSource, 'cms_seo_process_auto_content_changes'), 'the worker has a bounded automatic SEO content-fix processor');
 $assert(str_contains($reviewSource, 'cms_seo_external_link_check') && str_contains($auditSource, 'FILTER_FLAG_NO_PRIV_RANGE'), 'external link replacement requires a reachable public destination and private-network SSRF checks');
+$externalProbeStart = strpos($auditSource, 'function cms_seo_external_link_check(');
+$externalProbeEnd = strpos($auditSource, 'function cms_seo_external_link_check_batch(', (int)$externalProbeStart);
+$externalProbeSource = $externalProbeStart !== false && $externalProbeEnd !== false ? substr($auditSource, $externalProbeStart, $externalProbeEnd - $externalProbeStart) : '';
+$assert(str_contains($externalProbeSource, '$rawHost !== $host') && strpos($externalProbeSource, '$rawHost !== $host') < strpos($externalProbeSource, 'dns_get_record'), 'external SEO link probes reject trailing-dot hostnames before DNS resolution so the pinned cURL hostname cannot diverge');
+$assert(strpos($externalProbeSource, '$rawHost !== $host') < strpos($externalProbeSource, "!function_exists('curl_init')"), 'external SEO host validation runs even when the network checker is unavailable');
 $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminSource, 'approve_content_changes'), 'higher-risk SEO text and external-link changes remain subject to human approval');
 
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
