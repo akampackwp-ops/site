@@ -778,14 +778,23 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
             return;
         }
         if (!is_string($value)) return;
-        $isLocalMediaRoute = preg_match('~(?:^|[\\s\\x22\\x27(=])/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~', $value) === 1;
+        // Match the same decoded representation that deletion scans. HTML
+        // attributes commonly encode query separators as &amp; and URLs may
+        // contain percent-encoded route or parameter characters.
+        $normalized = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        for ($pass = 0; $pass < 3; $pass++) {
+            $decoded = rawurldecode($normalized);
+            if ($decoded === $normalized) break;
+            $normalized = $decoded;
+        }
+        $isLocalMediaRoute = preg_match('~(?:^|[\\s\\x22\\x27(=])/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~', $normalized) === 1;
         $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
         if (!$isLocalMediaRoute && $requestHost !== '') {
             $hostPattern = preg_quote($requestHost, '~');
-            $isLocalMediaRoute = preg_match('~(?:https?:)?//'.$hostPattern.'/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~i', $value) === 1;
+            $isLocalMediaRoute = preg_match('~(?:https?:)?//'.$hostPattern.'/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~i', $normalized) === 1;
         }
         if ($isLocalMediaRoute) {
-            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\x22\\x27\\s<>]|$)~', $value, $matches);
+            preg_match_all('~[?&]id=([0-9A-HJKMNP-TV-Z]{26})(?:[&#\\x22\\x27\\s<>]|$)~', $normalized, $matches);
             foreach ($matches[1] ?? [] as $id) {
                 $requiredIds[] = $id;
                 $idPaths[$id][] = $path;
