@@ -21,6 +21,11 @@ $assert(str_contains($index, '$customMenuHtml !== \'\' ? $customMenuHtml') && st
 $assert(str_contains($multilingual, '$customMenuHtml !== \'\' ? $customMenuHtml') && str_contains($multilingual, '$customFooterHtml !== \'\''), 'multilingual shared output renders custom menu and footer markup');
 $assert(str_contains($multilingual, "'link_type' ?? 'static'") && str_contains($multilingual, '$urlPrefix'), 'dynamic menu destinations follow translated page routes');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
+$assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'nav-template-'), 'public header applies the selected overlay, sticky and layout preset');
+$assert(str_contains($index, 'footer-template-') && str_contains($index, 'public-footer-nav'), 'public footer applies its template and selected menu');
+$assert(str_contains($multilingual, 'menu-overlay') && str_contains($multilingual, 'menu-sticky') && str_contains($multilingual, 'nav-template-'), 'translated shared headers preserve menu appearance settings');
+$assert(str_contains($multilingual, 'footer-template-') && str_contains($multilingual, 'public-footer-nav'), 'translated shared footers preserve template and selected menu');
+$assert(str_contains($css, '.public-site.menu-overlay .public-header{position:absolute') && str_contains($css, '.public-site.menu-sticky .public-header{position:sticky'), 'overlay navigation sits over content while sticky navigation follows scrolling');
 $assert(str_contains($index, 'target="_blank" rel="noopener noreferrer"'), 'external new-tab links retain safe relationship attributes');
 $assert(is_string($css) && str_contains($css, '.js .public-nav{display:none'), 'mobile navigation collapses only after JavaScript enhancement is active');
 $assert(str_contains($css, '.public-header.menu-open .public-nav'), 'mobile navigation visibility is controlled by header state');
