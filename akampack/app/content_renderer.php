@@ -26,8 +26,10 @@ function cms_content_render_html_has_builder_marker(string $source): bool
             LIBXML_NONET | LIBXML_HTML_NODEFDTD
         );
         if (!$loaded) return false;
+        $root = $document->getElementById('cms-builder-detection-root');
+        if (!$root instanceof DOMElement) return false;
         foreach ($document->getElementsByTagName('div') as $element) {
-            if ($element->getAttribute('id') === 'cms-builder-detection-root') continue;
+            if ($element->parentNode !== $root) continue;
             if ($element->hasAttribute('data-cms-builder')
                 && $element->getAttribute('data-cms-builder') === '1') {
                 return true;
