@@ -18,7 +18,7 @@ if(code&&preview){
  };
  render();
  code.addEventListener('input',()=>{if(!code.hidden)render();});
- preview.addEventListener('load',()=>{const region=preview.contentDocument?.querySelector('[data-menu-content]');if(region)region.addEventListener('input',()=>{code.value=region.innerHTML;});});
+  window.CMSVisualPreview.bindEditable(preview,'[data-menu-content]',html=>{code.value=html;});
  tabs.forEach(tab=>tab.addEventListener('click',()=>{const visual=tab.dataset.menuHtmlMode==='visual';code.hidden=visual;preview.hidden=!visual;tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===tab)));if(visual)render();}));
 }
 })();
