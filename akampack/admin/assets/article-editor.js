@@ -25,20 +25,30 @@ const readDocument=()=>{
 const currentHtml=()=>code.hidden?editor.innerHTML:code.value;
 const sanitizeVisualHtml=html=>{
  const parsed=new DOMParser().parseFromString(String(html||''),'text/html');
- parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript').forEach(node=>node.remove());
+ parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript,audio').forEach(node=>node.remove());
+ const allowedTags=new Set(['section','div','header','footer','main','article','aside','nav','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td']);
+ const allowedAttributes=new Set(['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','controls','autoplay','muted','loop','playsinline','preload','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled']);
  parsed.querySelectorAll('*').forEach(node=>{
+  if(!allowedTags.has(node.tagName.toLowerCase())){
+   node.replaceWith(...node.childNodes);return;
+  }
   Array.from(node.attributes).forEach(attribute=>{
    const name=attribute.name.toLowerCase(),value=attribute.value.trim();
-   if(name.startsWith('on')||['style','srcdoc','srcset','action','formaction','autofocus','contenteditable','target','download'].includes(name)){
-    node.removeAttribute(attribute.name);return;
+   if(name.startsWith('on')){node.removeAttribute(attribute.name);return;}
+   if(name==='href'){
+    if(!isAllowedLinkUrl(value))node.removeAttribute(attribute.name);
+    return;
    }
-   if(name==='href'&&!isAllowedLinkUrl(value))node.removeAttribute(attribute.name);
    if(['src','poster'].includes(name)){
     let safe=false;
     if(isAllowedLinkUrl(value)&&!/^mailto:/i.test(value)&&!value.startsWith('#')){
      try{const url=new URL(value,location.origin);safe=url.protocol==='https:'&&!url.username&&!url.password;}catch(_){}
     }
     if(!safe)node.removeAttribute(attribute.name);
+    return;
+   }
+   if(!allowedAttributes.has(name)&&!name.startsWith('aria-')&&!name.startsWith('data-')){
+    node.removeAttribute(attribute.name);
    }
   });
  });
