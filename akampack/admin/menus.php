@@ -215,8 +215,8 @@ if (is_array($selected)) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css')) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-18')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=shared-preview-3')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=menu-appearance-2-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-appearance-2-20261221')) ?>" defer></script>
 </head>
 <body class="menu-builder-page">
 <header class="footer-topbar menu-topbar">
