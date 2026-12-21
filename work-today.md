@@ -154,3 +154,6 @@
 
 
 تکمیل ممیزی سفارش‌ها: علاوه بر مسیر سفارش‌های آینده، پنج سفارش pending مقاله (`content-studio-1` تا `content-studio-5`) و چهار سفارش pending گوگل (`google-reports-1` تا `google-reports-4`) با حفظ شناسه‌ها و payload اصلی به‌روزرسانی شدند؛ اکنون هر ۹ سفارش هم `brand_reference` در ریشه و task دارند و هم مسیر مستندات اختصاصی خود را در `task.instructions` معرفی می‌کنند. مسیرهای معرفی‌شده از GitHub دوباره fetch شدند و وجودشان تأیید شد. تست ساختاری Google Reports برای schema ریشه/task نیز تقویت شد. اجرای workflow مربوط به commit تست قبلی با failure و `steps=[]` برگشت؛ علت از داده‌های job مشخص نیست و هیچ تستی PASS اعلام نمی‌شود.
+
+
+اصلاح قرارداد schema و ورودی‌های محلی سفارش: در schema مقاله و Google Reports، الگوی `order_id` با شناسه خوانای جایگاه و الگوی `internal_order_id` با شناسه یکتای چرخه همسان شد؛ قبلاً این دو با خروجی واقعی سرویس مرکزی تعارض داشتند. schema مقاله اکنون `task.brand_reference` را مجاز می‌داند و تست‌های هر دو ماژول برای این قرارداد و شناسه‌ها گسترش یافت. برای SEO، Multilingual و Google Reports سه README مستقل در `akampack/order-chatgpt/<module>/README.md` ایجاد شد؛ README مقاله از قبل موجود بود. سرویس مرکزی این نقطه‌های ورود محلی را نیز به فهرست مراجع سفارش اضافه می‌کند و چهار سفارش گوگل موجود هم به README محلی ارجاع می‌دهند.
