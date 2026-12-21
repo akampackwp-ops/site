@@ -29,7 +29,10 @@ if (count($registeredMigrations) !== 18
     || !str_contains($registeredMigrations[16]['sql'], 'ADD COLUMN blog_homepage_page_id')
     || ($registeredMigrations[17]['version'] ?? null) !== '018_create_content_categories'
     || !str_contains($registeredMigrations[17]['sql'], 'CREATE TABLE IF NOT EXISTS content_categories')
-    || !str_contains($registeredMigrations[17]['sql'], 'content_item_categories_category_fk')) {
+    || !str_contains($registeredMigrations[17]['sql'], 'content_item_categories_category_fk')
+    || ($registeredMigrations[18]['version'] ?? null) !== '019_navigation_appearance'
+    || !str_contains($registeredMigrations[18]['sql'], 'ADD COLUMN overlay_enabled')
+    || !str_contains($registeredMigrations[18]['sql'], 'ADD COLUMN footer_menu_slug')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
