@@ -185,6 +185,13 @@ try {
         throw new RuntimeException('The site_settings table does not match the recorded migration 011 schema.');
     }
 
+    $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
+    $navigationAppearanceIsRecorded = in_array($navigationAppearanceMigration, $plan['applied'], true);
+    if ($navigationAppearanceState === 'inconsistent'
+        || ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present')) {
+        throw new RuntimeException('The menu and footer appearance schema does not match the recorded migration 019.');
+    }
+
     $primaryMenuSettingState = cms_migration_primary_menu_setting_schema_state($pdo);
     $primaryMenuSettingIsRecorded = in_array($primaryMenuSettingMigration, $plan['applied'], true);
     if ($primaryMenuSettingState === 'inconsistent'
