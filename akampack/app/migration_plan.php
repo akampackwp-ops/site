@@ -326,6 +326,56 @@ function cms_migration_settings_schema_state(PDO $pdo): string
     return $primary === 1 && $foreign === 1 ? 'present' : 'inconsistent';
 }
 
+/** Verify the menu and footer appearance columns introduced by migration 019. */
+function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
+{
+    $expected = [
+        'site_menus' => [
+            'template_key' => ['varchar(24)', 'NO', 'classic'],
+            'overlay_enabled' => ['tinyint(1)', 'NO', '0'],
+            'sticky_enabled' => ['tinyint(1)', 'NO', '0'],
+        ],
+        'site_settings' => [
+            'footer_template_key' => ['varchar(24)', 'NO', 'minimal'],
+            'footer_menu_slug' => ['varchar(64)', 'YES', null],
+        ],
+    ];
+    $statement = $pdo->query(
+        "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND ((TABLE_NAME = 'site_menus' AND COLUMN_NAME IN ('template_key','overlay_enabled','sticky_enabled'))
+             OR (TABLE_NAME = 'site_settings' AND COLUMN_NAME IN ('footer_template_key','footer_menu_slug')))"
+    );
+    $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($rows)) return 'inconsistent';
+    $actual = [];
+    foreach ($rows as $row) {
+        $table = (string) ($row['TABLE_NAME'] ?? '');
+        $column = (string) ($row['COLUMN_NAME'] ?? '');
+        if (!isset($expected[$table][$column]) || isset($actual[$table][$column])) return 'inconsistent';
+        [$type, $nullable, $default] = $expected[$table][$column];
+        if (strtolower((string) ($row['COLUMN_TYPE'] ?? '')) !== $type
+            || ($row['IS_NULLABLE'] ?? null) !== $nullable
+            || ($default === null ? ($row['COLUMN_DEFAULT'] ?? null) !== null
+                : !cms_migration_default_matches($row['COLUMN_DEFAULT'] ?? null, $default))) {
+            return 'inconsistent';
+        }
+        $actual[$table][$column] = true;
+    }
+    $count = array_sum(array_map('count', $actual));
+    if ($count === 0) return 'missing';
+    if ($count !== 5) return 'inconsistent';
+    $foreign = (int) $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+         WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND CONSTRAINT_NAME = 'site_settings_footer_menu_fk'
+           AND COLUMN_NAME = 'footer_menu_slug' AND REFERENCED_TABLE_NAME = 'site_menus'
+           AND REFERENCED_COLUMN_NAME = 'slug'"
+    )->fetchColumn();
+    return $foreign === 1 ? 'present' : 'inconsistent';
+}
+
 /** Verify the optional primary-menu selector and its foreign-key relation. */
 function cms_migration_primary_menu_setting_schema_state(PDO $pdo): string
 {
