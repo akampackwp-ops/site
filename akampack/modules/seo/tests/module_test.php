@@ -50,7 +50,7 @@ $externalProbeStart = strpos($auditSource, 'function cms_seo_external_link_check
 $externalProbeEnd = strpos($auditSource, 'function cms_seo_external_link_check_batch(', (int)$externalProbeStart);
 $externalProbeSource = $externalProbeStart !== false && $externalProbeEnd !== false ? substr($auditSource, $externalProbeStart, $externalProbeEnd - $externalProbeStart) : '';
 $assert(str_contains($externalProbeSource, '$rawHost !== $host') && strpos($externalProbeSource, '$rawHost !== $host') < strpos($externalProbeSource, 'dns_get_record'), 'external SEO link probes reject trailing-dot hostnames before DNS resolution so the pinned cURL hostname cannot diverge');
-$assert(strpos($externalProbeSource, "$url = (string) $parsed['url']") < strpos($externalProbeSource, '$parts = parse_url($url)') && strpos($externalProbeSource, '$parts = parse_url($url)') < strpos($externalProbeSource, '$handle = curl_init($url)'), 'external SEO probes parse and request the normalized URL returned by the URL validator');
+$assert(strpos($externalProbeSource, '$url = (string) $parsed[\\'url\\']') < strpos($externalProbeSource, '$parts = parse_url($url)') && strpos($externalProbeSource, '$parts = parse_url($url)') < strpos($externalProbeSource, '$handle = curl_init($url)'), 'external SEO probes parse and request the normalized URL returned by the URL validator');
 $assert(strpos($externalProbeSource, '$rawHost !== $host') < strpos($externalProbeSource, "!function_exists('curl_init')"), 'external SEO host validation runs even when the network checker is unavailable');
 $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminSource, 'approve_content_changes'), 'higher-risk SEO text and external-link changes remain subject to human approval');
 
