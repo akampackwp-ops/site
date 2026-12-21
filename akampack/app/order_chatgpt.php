@@ -474,11 +474,13 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             'akampack/docs-brand/company-info/knowledge/INDEX.md',
         ],
         'seo' => [
+            'akampack/order-chatgpt/seo/README.md',
             $docs . 'order-chatgpt/seo/README.md',
             'akampack/modules/seo/order.schema.json',
             'akampack/modules/seo/delivery.schema.json',
         ],
         'multilingual' => [
+            'akampack/order-chatgpt/multilingual/README.md',
             $docs . 'order-chatgpt/multilingual/README.md',
             $docs . 'modules/multilingual/README.md',
             'akampack/modules/multilingual/order.schema.json',
@@ -486,6 +488,7 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             'akampack/docs-brand/website-development/MULTILINGUAL.md',
         ],
         'google_reports' => [
+            'akampack/order-chatgpt/google_reports/README.md',
             $docs . 'order-chatgpt/google_reports/README.md',
             $docs . 'modules/google_reports/CHATGPT_WORKFLOW.md',
             $docs . 'modules/google_reports/AI-ANALYSIS-GUIDE.md',
