@@ -1039,6 +1039,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
             $existingArticle=content_studio_json_read($path);$existingSignature=content_studio_topic_signature($existingArticle);$expectedSignature=content_studio_topic_signature($a);
             foreach(['title','slug','focus_keyword','content_hash']as$field)if(($existingSignature[$field]??null)!==($expectedSignature[$field]??null))throw new RuntimeException('فایل مقاله موجود با محتوای تحویل فعلی یکسان نیست؛ ورود مجدد به بررسی نیاز دارد.');
         }else content_studio_json_write($path,$a);
+        content_studio_feedback_sync_article($a,$articleFile);
     }
     $updatedTopicIndex=content_studio_topic_index_upsert_unlocked($incoming);
     $latestContentIndex=content_studio_json_read(content_studio_site_content_index_path(),['schema'=>1,'site_url'=>'','items'=>[]]);
