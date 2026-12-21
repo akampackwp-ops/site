@@ -549,6 +549,7 @@ const syncUnifiedSection=(activeDoc,owner)=>{
 const handleUnifiedPreviewClick=(activeDoc,event)=>{
  const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
  const owner=sectionRegistry.resolve(activeDoc,target);if(!owner)return;
+ selected=owner.index;renderOutline();refreshUnifiedTools();
  const save=()=>syncUnifiedSection(activeDoc,owner);
  const video=target.closest('video');
  if(video){event.preventDefault();event.stopPropagation();imagePickerForDocument(video.closest('.cms-video-background')||video,activeDoc,save);return;}
@@ -572,6 +573,71 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
   if(textValue!==undefined){const walker=activeDoc.createTreeWalker(button,activeDoc.defaultView.NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else button.appendChild(activeDoc.createTextNode(textValue));}save();
  });}
 };
+const unifiedPaletteButtons=Array.from(root.querySelectorAll('[data-unified-palette]'));
+const unifiedBackgroundMediaButton=root.querySelector('[data-unified-background-media]');
+const unifiedPosterButton=root.querySelector('[data-unified-poster]');
+const unifiedOwner=()=>{const section=data.sections[selected]||data.sections[0];return section?sectionRegistry.get(sectionKey(section)):null;};
+const unifiedRoots=(activeDoc,owner)=>Array.from(activeDoc.querySelectorAll('[data-section-key]')).filter(node=>node.getAttribute('data-section-key')===owner?.key);
+const unifiedBackgroundTarget=(activeDoc,owner)=>{
+ const roots=unifiedRoots(activeDoc,owner);
+ for(const rootNode of roots){if(rootNode.matches('.hero,section.hero'))return rootNode;const nested=rootNode.querySelector('.hero,section.hero');if(nested)return nested;}
+ for(const rootNode of roots){if(rootNode.matches('section'))return rootNode;const nested=rootNode.querySelector('section');if(nested)return nested;}
+ return roots[0]||null;
+};
+const refreshUnifiedTools=()=>{
+ const owner=unifiedOwner(),section=owner?.section,active=unifiedPreviewOpen&&!!section;
+ unifiedPaletteButtons.forEach(button=>button.disabled=!active);
+ if(unifiedBackgroundMediaButton)unifiedBackgroundMediaButton.disabled=!active||section.type==='text'||section.type==='cards';
+ if(unifiedPosterButton)unifiedPosterButton.disabled=!active||!section.video_url;
+};
+const clearUnifiedBackground=target=>{
+ if(!target)return;
+ target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media').forEach(media=>{if(media.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.querySelectorAll('source').forEach(source=>source.remove());media.load();}media.remove();});
+ target.classList.remove('cms-section-media-background','cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
+ target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
+};
+const applyUnifiedPalette=variant=>{
+ const owner=unifiedOwner(),section=owner?.section,doc=unifiedPreviewFrame?.contentDocument;if(!owner||!section||!doc)return;
+ if(section.type!=='html'){
+  section.palette=variant;
+  const region=window.CMSVisualPreview.sectionRoot(doc,owner.key);if(region){region.classList.remove('content-section--light','content-section--muted','content-section--dark');region.classList.add('content-section--'+variant);}
+ }else{
+  const target=unifiedBackgroundTarget(doc,owner);if(!target)return;
+  clearUnifiedBackground(target);
+  target.classList.add(variant==='dark'?'background-dark':variant==='muted'?'background-dark2':'background-light');
+  const html=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key);
+  if(typeof html!=='string'||utf8Bytes(html)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
+  section.html=html;
+ }
+ scheduleSync();status.textContent='زمینه سکشن انتخاب‌شده تغییر کرد.';
+};
+const openUnifiedBackgroundMedia=()=>{
+ const owner=unifiedOwner(),section=owner?.section,doc=unifiedPreviewFrame?.contentDocument;if(!owner||!section||!doc)return;
+ if(section.type==='html'){
+  const target=unifiedBackgroundTarget(doc,owner);if(!target)return;
+  imagePickerForDocument(target,doc,()=>syncUnifiedSection(doc,owner));return;
+ }
+ if(!['hero','image_text'].includes(section.type))return;
+ mediaPicker(selection=>{
+  const item=Array.isArray(selection)?selection[0]:selection;if(!item||typeof item.url!=='string')return;
+  const url=validImage(item.url);if(!url){status.textContent='نشانی رسانه معتبر نیست.';return;}
+  if(item.mime_type?.startsWith('video/')){section.video_url=url;section.video_poster='';section.image_url='';section.image_alt='';}
+  else if(item.mime_type?.startsWith('image/')){section.image_url=url;section.image_alt=(item.alt_text||'').slice(0,500);section.video_url='';section.video_poster='';}
+  else return;
+  scheduleSync();updateUnifiedPreview();refreshUnifiedTools();
+ },{multiple:false,allowMultiple:false});
+};
+const openUnifiedPosterPicker=()=>{
+ const owner=unifiedOwner(),section=owner?.section;if(!section?.video_url)return;
+ mediaPicker(selection=>{
+  const item=Array.isArray(selection)?selection[0]:selection;if(!item?.mime_type?.startsWith('image/')){status.textContent='برای کاور ویدئو فقط تصویر انتخاب کنید.';return;}
+  const url=validImage(item.url);if(!url){status.textContent='نشانی کاور معتبر نیست.';return;}
+  section.video_poster=url;scheduleSync();updateUnifiedPreview();refreshUnifiedTools();
+ },{mimeType:'image',multiple:false,allowMultiple:false});
+};
+unifiedPaletteButtons.forEach(button=>button.addEventListener('click',()=>applyUnifiedPalette(button.dataset.unifiedPalette)));
+unifiedBackgroundMediaButton?.addEventListener('click',openUnifiedBackgroundMedia);
+unifiedPosterButton?.addEventListener('click',openUnifiedPosterPicker);
 const updateUnifiedPreview=()=>{
  if(!unifiedPreviewFrame)return;
  const sections=[];let hasPrimaryHeading=false;
@@ -626,8 +692,8 @@ const setUnifiedPreview=enabled=>{
  if(unifiedPreviewButton){unifiedPreviewButton.setAttribute('aria-pressed',String(unifiedPreviewOpen));unifiedPreviewButton.textContent=unifiedPreviewOpen?'بازگشت به ویرایش دیداری':'پیش‌نمایش یکپارچه صفحه';}
  if(unifiedPreviewContainer)unifiedPreviewContainer.hidden=!unifiedPreviewOpen;
  canvas.hidden=unifiedPreviewOpen;
- if(unifiedPreviewOpen)updateUnifiedPreview();
- else{stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
+ if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}
+ else{refreshUnifiedTools();stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
 };
 unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
 const render=()=>{
@@ -803,7 +869,7 @@ const render=()=>{
  });
  canvas.append(makeInsertButton(data.sections.length));
  renderOutline();
- if(unifiedPreviewOpen)updateUnifiedPreview();
+ if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}
 };
 canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarget))render();});
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
