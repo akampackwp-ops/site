@@ -31,5 +31,6 @@ for (const [value, expected, label] of cases) {
 }
 
 assert.ok(source.includes("name==='style'") && source.includes("name==='srcset'") && source.includes("name==='href'&&!isAllowedLinkUrl(value)"), 'pasted HTML must drop inline styles, srcset and invalid links');
-assert.ok(source.includes("svg,video,audio,source,img"), 'pasted HTML must not import active or remote media elements');
+assert.ok(source.includes("svg,video,audio,source,img,base,template,noscript"), 'pasted HTML must not import active, remote media or document-control elements');
+assert.ok(source.includes("const allowedTags=new Set(['p','div','span'") && source.includes("node.replaceWith(...node.childNodes)"), 'pasted HTML must unwrap unsupported elements and retain only semantic formatting tags');
 console.log(`Article editor link and paste validation passed: ${cases.length} URL cases plus paste policy checks`);
