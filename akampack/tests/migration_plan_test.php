@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 18
+if (count($registeredMigrations) !== 20
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
@@ -32,7 +32,9 @@ if (count($registeredMigrations) !== 18
     || !str_contains($registeredMigrations[17]['sql'], 'content_item_categories_category_fk')
     || ($registeredMigrations[18]['version'] ?? null) !== '019_navigation_appearance'
     || !str_contains($registeredMigrations[18]['sql'], 'ADD COLUMN overlay_enabled')
-    || !str_contains($registeredMigrations[18]['sql'], 'ADD COLUMN footer_menu_slug')) {
+    || !str_contains($registeredMigrations[18]['sql'], 'ADD COLUMN footer_menu_slug')
+    || ($registeredMigrations[19]['version'] ?? null) !== '020_media_original_filenames'
+    || !str_contains($registeredMigrations[19]['sql'], 'MODIFY stored_name VARCHAR(255) NOT NULL')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
@@ -53,6 +55,9 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, '$navigationAppearanceMigration')
     || !str_contains($runnerSource, 'cms_migration_navigation_appearance_schema_state($pdo)')
     || !str_contains($runnerSource, 'through 019;')
+    || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
+    || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
+    || !str_contains($runnerSource, 'Migration 020 ran but its exact stored_name schema postcondition could not be verified')
     || !str_contains($runnerSource, 'Migration 018 category relationships failed verification')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
@@ -191,6 +196,31 @@ $profileNameCases = [
 foreach ($profileNameCases as [$label, $firstName, $lastName, $expected]) {
     if (cms_migration_user_profile_names_state($firstName, $lastName) !== $expected) {
         throw new RuntimeException('Profile-name migration state test failed: ' . $label);
+    }
+}
+
+$mediaFilenameColumnCases = [
+    ['missing column', null, 'missing'],
+    ['exact varchar 255 required column', [
+        'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'present'],
+    ['short varchar', [
+        'COLUMN_TYPE' => 'varchar(190)', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+    ['nullable varchar', [
+        'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+    ['unexpected default', [
+        'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '', 'EXTRA' => '',
+    ], 'inconsistent'],
+];
+foreach ($mediaFilenameColumnCases as [$label, $column, $expected]) {
+    if (cms_migration_media_original_filename_column_state($column) !== $expected) {
+        throw new RuntimeException('Media filename migration state test failed: ' . $label);
     }
 }
 
