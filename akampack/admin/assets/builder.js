@@ -484,7 +484,7 @@ const htmlPreviewCleanups=new Set();
 const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
 const unifiedPreviewContainer=root.querySelector('[data-unified-preview-container]');
 const unifiedPreviewFrame=root.querySelector('[data-unified-preview-frame]');
-let unifiedPreviewOpen=false,unifiedHeightObserver=null;
+let unifiedPreviewOpen=false,unifiedHeightObserver=null,stopUnifiedInput=null;
 const updateUnifiedPreview=()=>{
  if(!unifiedPreviewFrame)return;
  const sections=[];let hasPrimaryHeading=false;
@@ -502,9 +502,36 @@ const updateUnifiedPreview=()=>{
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
 unifiedPreviewFrame?.addEventListener('load',()=>{
- unifiedHeightObserver?.dispose();unifiedHeightObserver=null;
+ unifiedHeightObserver?.dispose();unifiedHeightObserver=null;stopUnifiedInput?.();stopUnifiedInput=null;
  const doc=unifiedPreviewFrame.contentDocument;
- if(doc)unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
+ if(!doc)return;
+ unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
+ doc.body.contentEditable='true';doc.body.spellcheck=true;
+ stopUnifiedInput=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'input',activeDoc=>event=>{
+  const target=event.target&&event.target.nodeType===1?event.target:null;
+  if(!target)return;
+  const owner=sectionRegistry.resolve(activeDoc,target);
+  if(!owner)return;
+  const section=owner.section;
+  if(section.type==='html'){
+   const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target']});
+   if(typeof updated!=='string'||utf8Bytes(updated)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
+   section.html=updated;scheduleSync();return;
+  }
+  const region=window.CMSVisualPreview.sectionRoot(activeDoc,owner.key);
+  if(!region)return;
+  const readText=node=>node?(typeof node.innerText==='string'?node.innerText.replace(/\\r\\n|\\r/g,'\\n'):node.textContent||''):'';
+  const heading=region.querySelector('.content-section__heading');
+  const eyebrow=region.querySelector('.content-section__eyebrow');
+  const copy=region.querySelector('.content-section__copy');
+  if(heading)section.heading=readText(heading);
+  if(eyebrow)section.eyebrow=readText(eyebrow);
+  if(copy)section.body=readText(copy);
+  if(section.type==='cards'){
+   section.items=Array.from(region.querySelectorAll('.content-section__card')).slice(0,6).map(card=>({title:readText(card.querySelector('h3')),body:readText(card.querySelector('p'))}));
+  }
+  scheduleSync();
+ });
 });
 const setUnifiedPreview=enabled=>{
  unifiedPreviewOpen=!!enabled;
