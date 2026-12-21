@@ -31,6 +31,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '017_site_homepage_pages',
         '018_create_content_categories',
         '019_navigation_appearance',
+        '020_media_original_filenames',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
