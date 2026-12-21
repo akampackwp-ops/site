@@ -15,5 +15,5 @@ const setMode=mode=>{
 modes.forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
 source.addEventListener('input',()=>{if(!page.classList.contains('is-code'))render();});
 render();
-form.addEventListener('submit',()=>{if(!page.classList.contains('is-code')){const region=frame.contentDocument?.querySelector('[data-footer-content]');if(region)source.value=region.innerHTML;}});
+form.addEventListener('submit',()=>{if(!page.classList.contains('is-code')){const html=window.CMSVisualPreview.readEditable(frame,'[data-footer-content]');if(html!==null)source.value=html;}});
 })();
