@@ -208,7 +208,7 @@ if (is_array($selected)) {
     $menuPreviewHtml .= '</ul>';
 }
 $menuSourceHtml = is_array($selected) && is_string($selected['custom_html'] ?? null) && trim($selected['custom_html']) !== ''
-    ? (string) $selected['custom_html'] : $menuPreviewHtml;
+    ? (string) $selected['custom_html'] : ($menuPreviewHtml !== '' ? $menuPreviewHtml : '<ul></ul>');
 $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' => 'html', 'html' => $menuSourceHtml]] : []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 ?><!doctype html>
 <html lang="fa" dir="rtl">
