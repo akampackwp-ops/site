@@ -1222,3 +1222,9 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] تست ماژول assertion ترتیب sync بازخورد پیش از Registry را اضافه کرد.
 - [ ] **P0 — اجرای PHP:** اجرای واقعی `akampack/modules/content_studio/tests/module_test.php` و `akampack/tests/module_contract_smoke.php` با PHP پشتیبانی‌شده؛ تا اینجا فقط بازبینی استاتیک انجام شده.
 - [ ] **P0 — آزمون retry و GitHub واقعی:** در محیط آزمایشی، تحویل یک مقاله/چند مقاله را وارد و سپس همان تحویل را retry کنید؛ وجود دقیقاً یک رکورد برای هر `article_file` در feedback-index و حفظ rating/history قبلی را بررسی کنید.
+
+## ممیزی بازیابی feedback-index — ۱۴۰۵/۱۰/۰۱
+
+- [x] تأیید شد `content_studio_feedback_index_recover_pending()` در ابتدای worker اجرا می‌شود؛ خطای بازیابی با پیام deferred ثبت می‌شود و مانع شروع پردازش عادی صف نمی‌شود. فرض قبلیِ نبودن فراخوانی اصلاح شد؛ هیچ تغییر رفتاری زائدی در `lib.php` باقی نمانده است.
+- [x] تست ماژول تقویت شد تا بازیابی pending قبل از خواندن تنظیمات/شروع پردازش صف و وجود مسیر defer را کنترل کند.
+- [ ] **P0 — اجرای واقعی:** تست PHP و workflow باید با log/steps قابل ارزیابی اجرا شوند؛ آخرین نتیجه‌های قبلی CI failure بدون steps بوده‌اند و PASS محسوب نمی‌شوند.
