@@ -108,3 +108,9 @@ td[dir=ltr]{max-width:330px;overflow-wrap:anywhere}
 .menu-appearance-form .menu-appearance-check{display:flex;align-items:center;gap:7px;min-width:0;min-height:38px}
 .menu-appearance-form .menu-appearance-check input{width:16px;height:16px;accent-color:#236d70}
 .menu-appearance-form>button{min-height:38px;padding:8px 14px;border:0;border-radius:7px;background:#236d70;color:#fff;font:inherit;font-size:11px}
+
+.menu-topbar .footer-workbar-title,.footer-workbar-title{display:grid;gap:3px;min-width:0;text-align:center}
+.menu-topbar .footer-workbar-title strong,.footer-workbar-title strong{color:#294653;font-size:13px}
+.menu-topbar .footer-workbar-title span,.footer-workbar-title span{color:#8a989e;font-size:10px}
+.menu-topbar .menu-html-tabs{flex:0 0 auto}
+@media(max-width:650px){.menu-topbar{flex-wrap:wrap;padding:10px 14px}.menu-topbar .footer-workbar-title{flex:1;text-align:right}.menu-topbar .menu-html-tabs{order:4;flex:1}.menu-topbar .menu-html-tabs button{flex:1}}
