@@ -467,6 +467,98 @@ function cms_migration_category_foreign_key_state(array $rows, string $schema, s
     return 'present';
 }
 
+/** Verify one category table independently so an interrupted two-table migration can resume safely. */
+function cms_migration_category_table_state(PDO $pdo, string $table, string $schema): string
+{
+    $definitions = [
+        'content_categories' => [
+            'columns' => ['id', 'name', 'slug', 'description', 'created_at', 'updated_at'],
+            'indexes' => [
+                ['PRIMARY', ['id'], true],
+                ['content_categories_slug_unique', ['slug'], true],
+                ['content_categories_name_index', ['name'], false],
+            ],
+            'foreign_keys' => [],
+        ],
+        'content_item_categories' => [
+            'columns' => ['content_item_id', 'category_id', 'created_at'],
+            'indexes' => [
+                ['PRIMARY', ['content_item_id', 'category_id'], true],
+                ['content_item_categories_category_index', ['category_id', 'content_item_id'], false],
+            ],
+            'foreign_keys' => [
+                ['content_item_categories_content_fk', 'content_item_id', 'content_items'],
+                ['content_item_categories_category_fk', 'category_id', 'content_categories'],
+            ],
+        ],
+    ];
+    if ($schema === '' || !isset($definitions[$table])) return 'inconsistent';
+
+    $tableCheck = $pdo->prepare(
+        'SELECT ENGINE, TABLE_COLLATION FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name'
+    );
+    $tableCheck->execute(['table_name' => $table]);
+    $tableRows = $tableCheck->fetchAll(PDO::FETCH_ASSOC);
+    if ($tableRows === []) return 'missing';
+    if (count($tableRows) !== 1 || ($tableRows[0]['ENGINE'] ?? null) !== 'InnoDB'
+        || ($tableRows[0]['TABLE_COLLATION'] ?? null) !== 'utf8mb4_unicode_ci') return 'inconsistent';
+
+    $columnCheck = $pdo->prepare(
+        'SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA, ORDINAL_POSITION
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name'
+    );
+    $columnCheck->execute(['table_name' => $table]);
+    $columnRows = $columnCheck->fetchAll(PDO::FETCH_ASSOC);
+    if (count($columnRows) !== count($definitions[$table]['columns'])) return 'inconsistent';
+    $actualColumns = [];
+    foreach ($columnRows as $row) {
+        $column = (string) ($row['COLUMN_NAME'] ?? '');
+        if (!in_array($column, $definitions[$table]['columns'], true) || isset($actualColumns[$column])
+            || cms_migration_category_column_state($row, $table, $column) !== 'present') return 'inconsistent';
+        $actualColumns[$column] = true;
+    }
+    foreach ($definitions[$table]['columns'] as $column) {
+        if (!isset($actualColumns[$column])) return 'inconsistent';
+    }
+
+    foreach ($definitions[$table]['indexes'] as [$indexName, $indexColumns, $unique]) {
+        $indexCheck = $pdo->prepare(
+            'SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+             FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
+               AND INDEX_NAME = :index_name'
+        );
+        $indexCheck->execute(['table_name' => $table, 'index_name' => $indexName]);
+        if (cms_migration_category_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $indexColumns, $unique) !== 'present') return 'inconsistent';
+    }
+
+    foreach ($definitions[$table]['foreign_keys'] as [$constraintName, $column, $targetTable]) {
+        $foreignCheck = $pdo->prepare(
+            "SELECT k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME,
+                    k.COLUMN_NAME, k.REFERENCED_TABLE_SCHEMA, k.REFERENCED_TABLE_NAME,
+                    k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
+             FROM information_schema.KEY_COLUMN_USAGE k
+             INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+               ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+              AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+             WHERE k.CONSTRAINT_SCHEMA = DATABASE()
+               AND k.TABLE_NAME = :table_name AND k.CONSTRAINT_NAME = :constraint_name"
+        );
+        $foreignCheck->execute(['table_name' => $table, 'constraint_name' => $constraintName]);
+        if (cms_migration_category_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $constraintName, $column, $targetTable) !== 'present') return 'inconsistent';
+    }
+    return 'present';
+}
+
+/** Return the reviewed category table component names accepted by recovery. */
+function cms_migration_category_table_definition_state(string $table): string
+{
+    return in_array($table, ['content_categories', 'content_item_categories'], true)
+        ? 'present' : 'inconsistent';
+}
+
 /** Classify one table's migration 019 columns and, for settings, its index and FK. */
 function cms_migration_navigation_appearance_table_state(PDO $pdo, string $table): string
 {
