@@ -78,6 +78,21 @@ function cms_menu_repository_appearance_ready(PDO $pdo): bool
     }
 }
 
+/** Normalize legacy or externally modified appearance flags before admin/public use. */
+function cms_menu_repository_normalize_appearance(array $menu): array
+{
+    $overlay = (int) ($menu['overlay_enabled'] ?? 0) === 1;
+    $sticky = (int) ($menu['sticky_enabled'] ?? 0) === 1;
+    if ($overlay && $sticky) {
+        error_log('Menu appearance conflict detected; disabling both overlay and sticky modes.');
+        $overlay = false;
+        $sticky = false;
+    }
+    $menu['overlay_enabled'] = $overlay ? 1 : 0;
+    $menu['sticky_enabled'] = $sticky ? 1 : 0;
+    return $menu;
+}
+
 /** Return menus with item counts for the admin library. */
 function cms_menu_repository_list(PDO $pdo): array
 {
@@ -104,6 +119,7 @@ function cms_menu_repository_find(PDO $pdo, int $menuId): ?array
     if (!is_array($menu)) {
         return null;
     }
+    $menu = cms_menu_repository_normalize_appearance($menu);
     $items = $pdo->prepare(
         'SELECT id, parent_id, title, link_type, content_id, url, target, status, sort_order
          FROM site_menu_items WHERE menu_id = :menu_id
@@ -363,6 +379,7 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
     if (!is_array($menu)) {
         return null;
     }
+    $menu = cms_menu_repository_normalize_appearance($menu);
     $items = $pdo->prepare(
         "SELECT i.id, i.parent_id, i.title, i.link_type,
                 CASE WHEN i.link_type = 'dynamic' THEN CONCAT('/page/', p.slug, '/') ELSE i.url END AS url,
