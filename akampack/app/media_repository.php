@@ -340,35 +340,45 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
         || !is_dir($publicRoot) || !is_readable($publicRoot)) {
         throw new RuntimeException('پوشه عمومی رسانه در دسترس نیست.');
     }
-    $entries = @scandir($publicRoot);
-    if (!is_array($entries)) {
+    // Keep only the first $limit + 1 eligible names after the cursor. This
+    // preserves deterministic pagination without loading an unbounded directory
+    // listing into memory (scandir() scales with every entry in the folder).
+    $directory = @opendir($publicRoot);
+    if ($directory === false) {
         throw new RuntimeException('خواندن پوشه عمومی رسانه ممکن نیست.');
     }
-    usort($entries, 'strcmp');
+    $entries = [];
+    try {
+        while (($entry = readdir($directory)) !== false) {
+            if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.')
+                || ($after !== null && strcmp($entry, $after) <= 0)) {
+                continue;
+            }
+            $source = $publicRoot . DIRECTORY_SEPARATOR . $entry;
+            clearstatcache(true, $source);
+            $sourceInfo = @lstat($source);
+            if (!is_array($sourceInfo) || (($sourceInfo['mode'] & 0170000) !== 0100000)
+                || is_link($source) || realpath(dirname($source)) !== $publicRoot) {
+                continue;
+            }
+            $entries[] = $entry;
+            usort($entries, 'strcmp');
+            if (count($entries) > $limit + 1) {
+                array_pop($entries);
+            }
+        }
+    } finally {
+        closedir($directory);
+    }
 
-    $result = ['scanned' => 0, 'imported' => 0, 'duplicates' => 0, 'failed' => 0, 'remaining' => 0];
-    $processed = 0;
+    $hasMore = count($entries) > $limit;
+    if ($hasMore) {
+        array_pop($entries);
+    }
+    $result = ['scanned' => 0, 'imported' => 0, 'duplicates' => 0, 'failed' => 0, 'remaining' => $hasMore ? 1 : 0];
     $lookup = $pdo->prepare('SELECT public_id FROM media_items WHERE stored_name = :stored_name LIMIT 1');
 
     foreach ($entries as $entry) {
-        if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.')) {
-            continue;
-        }
-        $source = $publicRoot . DIRECTORY_SEPARATOR . $entry;
-        clearstatcache(true, $source);
-        $sourceInfo = @lstat($source);
-        if (!is_array($sourceInfo) || (($sourceInfo['mode'] & 0170000) !== 0100000)
-            || is_link($source) || realpath(dirname($source)) !== $publicRoot) {
-            continue;
-        }
-        if ($after !== null && strcmp($entry, $after) <= 0) {
-            continue;
-        }
-        if ($processed >= $limit) {
-            $result['remaining']++;
-            continue;
-        }
-        $processed++;
         $result['scanned']++;
         $result['next_cursor'] = rtrim(strtr(base64_encode($entry), '+/', '-_'), '=');
 
