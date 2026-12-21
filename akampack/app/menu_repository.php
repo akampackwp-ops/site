@@ -80,7 +80,7 @@ function cms_menu_repository_find(PDO $pdo, int $menuId): ?array
         return null;
     }
     $menuQuery = $pdo->prepare(
-        'SELECT id, name, slug, status, custom_html, created_at, updated_at FROM site_menus WHERE id = :id'
+        'SELECT id, name, slug, status, custom_html, template_key, overlay_enabled, sticky_enabled, created_at, updated_at FROM site_menus WHERE id = :id'
     );
     $menuQuery->execute(['id' => $menuId]);
     $menu = $menuQuery->fetch(PDO::FETCH_ASSOC);
@@ -336,7 +336,7 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
         throw new InvalidArgumentException('شناسه فهرست عمومی معتبر نیست.');
     }
     $statement = $pdo->prepare(
-        "SELECT id, name, slug, custom_html FROM site_menus WHERE slug = :slug AND status = 'published' LIMIT 1"
+        "SELECT id, name, slug, custom_html, template_key, overlay_enabled, sticky_enabled FROM site_menus WHERE slug = :slug AND status = 'published' LIMIT 1"
     );
     $statement->execute(['slug' => $slug]);
     $menu = $statement->fetch(PDO::FETCH_ASSOC);
@@ -363,7 +363,7 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
 function cms_menu_repository_list_published(PDO $pdo): array
 {
     return $pdo->query(
-        "SELECT id, name, slug FROM site_menus
+        "SELECT id, name, slug, template_key FROM site_menus
          WHERE status = 'published' ORDER BY name ASC, id ASC"
     )->fetchAll(PDO::FETCH_ASSOC);
 }
