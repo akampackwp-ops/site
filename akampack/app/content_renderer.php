@@ -96,11 +96,12 @@ function cms_content_render_sanitize_html(string $source): string
                         }
                         $parent->removeChild($node);
                     } elseif ($tag === 'style') {
-                        $css = $node->textContent;
-                        if (strlen($css) > 65536 || str_contains($css, '/*') || str_contains($css, chr(92))
+                        $css = preg_replace('~/\*.*?\*/~s', '', $node->textContent);
+                        if (!is_string($css) || strlen($node->textContent) > 65536 || str_contains($css, '/*') || str_contains($css, chr(92))
                             || preg_match('~@import|url\\s*\\(|expression\\s*\\(|behavior\\s*:|-moz-binding|javascript\\s*:|data\\s*:~i', $css) === 1) {
                             throw new InvalidArgumentException('HTML section contains unsupported or unsafe CSS.');
                         }
+                        $node->textContent = $css;
                         // A style element needs no HTML attributes; discard them
                         // rather than letting event-like attributes bypass the normal filter.
                         while ($node->attributes->length > 0) {
