@@ -247,7 +247,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
     ];
     if ($aiReady) {
         $package['instructions'] = [
-            'Review every published page and article in the package. The site_inventory is the verified global index of published internal destinations.',
+            'Review every selected page and article in the package, including drafts when explicitly selected. The site_inventory contains only published internal destinations.',
             'Use site_inventory to identify cross-page relationships, existing internal links, orphan pages and suitable internal-link opportunities.',
             'Review topic_candidates as lexical-overlap signals only; verify search intent and actual subject before calling pages competing or cannibalizing. Do not treat lexical similarity as search-volume or ranking evidence.',
             'Use external_link_checks as worker-verified HTTP reachability evidence. A not_checked, restricted or request_failed result is not proof that a URL is broken; do not replace external URLs without a trustworthy replacement source.',
