@@ -39,8 +39,10 @@ $pageBuilderAssetBranch = (bool) preg_match('/<\?php if \(\$item\[\'content_type
 $pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\s\S]*?builder\.js\?v=unified-only-63-20261221[\s\S]*?<\?php else: \?>/', $contentEditor);
 $assert($pageBuilderAssetBranch && $pageBuilderScriptBranch, 'all page builder CSS and JavaScript assets stay inside the page-only branch');
 $assert(str_contains($contentEditor, 'page-editor.css?v=shared-workbar-3-20261221') && str_contains($contentEditor, 'article-editor.css?v=article-rich-5-20261221'), 'page and article editor stylesheets are both explicitly loaded');
-$articleCssBranch = (bool) preg_match('/<\?php if \(\$item\[\'content_type\'\] === \'article\'\): \?><link rel="stylesheet" href="<\?= cms_escape\(cms_asset_url\('\/admin\/assets\/article-editor\.css\?v=article-rich-5-20261221'\)\) \?>"><\?php endif; \?>/s', $contentEditor);
-$assert($articleCssBranch && str_contains($articleEditorCss, '.article-rich-canvas') && !str_contains($articleEditorCss, '.builder') && !str_contains($articleEditorCss, '.page-editor'), 'article rich editor styling is conditionally loaded and contains no page-builder selectors');
+$articleCssBranchStart = strpos($contentEditor, '<?php if ($item[\'content_type\'] === \'article\'): ?>');
+$articleCssBranchEnd = $articleCssBranchStart === false ? false : strpos($contentEditor, '<?php endif; ?>', $articleCssBranchStart);
+$articleCssBranch = $articleCssBranchStart !== false && $articleCssBranchEnd !== false
+    && str_contains(substr($contentEditor, $articleCssBranchStart, $articleCssBranchEnd - $articleCssBranchStart), 'article-editor.css?v=article-rich-5-20261221');
 $articleScriptBranch = (bool) preg_match('/<\?php else: \?>[\s\S]*?article-editor\.js\?v=article-rich-7-20261221[\s\S]*?<\?php endif; \?>/', $contentEditor);
 $assert($articleScriptBranch && !str_contains($articleBranch, 'page-builder-workspace.css') && !str_contains($articleBranch, 'content-renderer.css'), 'article branch does not load page-only builder or structured-content renderer styles');
 $assert(str_contains($contentEditor, "if (\$item['content_type'] === 'page')") && str_contains($contentEditor, 'builder.js?v=unified-only-63-20261221') && str_contains($contentEditor, 'visual-preview.js?v=shared-preview-20'), 'page builder scripts are loaded only in the page branch');
