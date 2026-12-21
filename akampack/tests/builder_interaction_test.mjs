@@ -22,7 +22,7 @@ for (const marker of [
   "frame.setAttribute('sandbox','allow-same-origin')",
   'htmlPreviewCleanups.forEach(cleanup=>cleanup())',
   'const updateUnifiedPreview=()=>',
-  'const deactivateLegacyPreviewEditors=()=>', 'htmlPreviewCleanups.forEach(cleanup=>cleanup())', 'htmlPreviewCleanups.clear()', '// The legacy per-section iframes and the unified iframe must never act as two live editors.',
+  'let unifiedPreviewOpen=true', 'const render=()=>{\n registerUnifiedSections();\n updateUnifiedPreview();\n refreshUnifiedTools();\n};',
   'CMSVisualPreview.composeSections(sections)',
   'serializeSection(unifiedPreviewFrame,owner.key',
   'sectionRegistry.resolve(activeDoc,target)',
@@ -89,13 +89,15 @@ for (const marker of [
 ]) assert.ok(engine.includes(marker), 'Missing shared preview engine contract: ' + marker);
 
 assert.ok(page.includes("visual-preview.js?v=shared-preview-18"), 'page editor must load the current shared preview engine');
-assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && page.includes('data-unified-preview'), 'page editor must expose one dedicated full-page preview frame');
-assert.ok(page.includes('data-unified-palette=') && page.includes('data-unified-background-media') && page.includes('data-unified-poster'), 'unified preview must expose palette, background media and video poster controls');
-assert.ok(page.includes('data-unified-move-up') && page.includes('data-unified-move-down') && page.includes('data-unified-remove') && page.includes('data-unified-add='), 'unified preview must expose section reorder, delete and insert controls');
-assert.ok(page.includes('data-unified-duplicate'), 'unified preview must expose section duplication');
-assert.ok(page.includes('builder.css?v=unified-preview-20261221'), 'page editor must load the unified preview controls stylesheet version');
-assert.ok(pageStyles.includes('.builder-unified-preview iframe{') && pageStyles.includes('.builder-preview-controls button'), 'full-page preview surface and toggle must have dedicated responsive editor styling');
+assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && !page.includes('data-unified-preview'), 'page editor must expose only the always-visible full-page preview frame');
+assert.ok(!page.includes('builder-preview-controls') && !page.includes('data-builder-canvas'), 'legacy canvas and top preview controls must be removed from page editor markup');
+assert.ok(builder.includes("const palette=[['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']]"), 'unified preview section tools must retain background palette options');
+assert.ok(builder.includes("makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن')") && builder.includes("makeButton('remove','×','حذف سکشن')"), 'unified preview must expose in-preview drag and delete tools');
+assert.ok(builder.includes("makeButton('duplicate','▣','تکثیر سکشن')"), 'unified preview must expose in-preview duplication');
+assert.ok(page.includes('builder.css?v=unified-only-20261221'), 'page editor must load the unified-only editor stylesheet version');
+assert.ok(pageStyles.includes('.builder-unified-preview iframe{'), 'full-page preview surface must have dedicated responsive editor styling');
 assert.ok(builder.includes("assetBase+'typography.css'") && builder.includes("assetBase+'content-renderer.css?v=video-3'"), 'unified preview must load the same typography and structured content renderer styles as the private public-page preview');
+assert.ok(!builder.includes("el('iframe','builder-html-preview')"), 'legacy per-section iframe renderer must be removed');
 assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
 assert.ok(page.includes("builder.js?v=unified-owner-31-20261221"), 'page editor must load the current builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
