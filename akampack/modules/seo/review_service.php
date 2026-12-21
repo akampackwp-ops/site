@@ -175,6 +175,30 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
     }
 }
 
+/** Load only the current bounded batch of saved editor findings for its ChatGPT package. */
+function cms_seo_review_editor_findings_for_ids(array $contentIds): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    $directory = cms_order_chatgpt_private_root() . '/seo/editor-audits';
+    if (is_link($directory) || !is_dir($directory)) return [];
+    $result = [];
+    foreach (array_slice(array_values(array_unique($contentIds)), 0, 10) as $contentId) {
+        if (!is_string($contentId) || !cms_content_json_id_is_valid($contentId)) continue;
+        $path = $directory . '/' . $contentId . '.json';
+        if (is_link($path) || !is_file($path)) continue;
+        try {
+            $report = cms_order_chatgpt_json_read($path);
+            if (($report['schema_version'] ?? null) === 1
+                && ($report['content_id'] ?? '') === $contentId
+                && ($report['status'] ?? '') === 'queued'
+                && is_array($report['findings'] ?? null)) {
+                $result[$contentId] = array_slice($report['findings'], 0, 100);
+            }
+        } catch (Throwable) {}
+    }
+    return $result;
+}
+
 /** Process a bounded number of queued SEO reviews from the central CLI worker. */
 function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
 {
@@ -259,7 +283,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                     'title' => ($job['type'] ?? '') === 'automatic_batch'
                         ? 'بازنگری دوره‌ای سئو · ۱۰ محتوای اخیر'
                         : (($job['type'] ?? '') === 'editor_audit_batch' ? 'اصلاح ایرادهای ثبت‌شده سئو' : 'بازنگری دستی سئوی سایت'),
-                    'editor_audit_findings' => is_array($job['editor_audit_findings'] ?? null) ? $job['editor_audit_findings'] : [],
+                    'editor_audit_findings' => ($job['type'] ?? '') === 'editor_audit_batch' ? cms_seo_review_editor_findings_for_ids($targetBatch) : [],
                 ]);
                 $job['order_ids'] = array_values(array_unique(array_merge($job['order_ids'], $result['created'])));
                 $job['chunk_count'] += (int) $result['chunk_count'];
