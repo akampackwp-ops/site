@@ -43,7 +43,7 @@ assert.ok(source.includes("if(['src','poster'].includes(name))")
 assert.ok(source.includes('const allowedTags=new Set([')
   && source.includes('const allowedAttributes=new Set([')
   && source.includes('if(!allowedTags.has(node.tagName.toLowerCase()))')
-  && source.includes('if(!allowedAttributes.has(name)&&!name.startsWith(\'aria-\')&&!name.startsWith(\'data-\'))')
+  && source.includes("!['data-page-section-id','data-cms-builder'].includes(name)"))
   && source.includes("parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript,audio')"),
   'visual preview must unwrap unknown elements and enforce a tag and attribute allowlist');
 assert.ok(source.includes("svg,video,audio,source,img,base,template,noscript"), 'pasted HTML must not import active, remote media or document-control elements');
