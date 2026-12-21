@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/app/ui.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 require_once dirname(__DIR__) . '/app/menu_repository.php';
+require_once dirname(__DIR__) . '/app/settings_repository.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -26,11 +27,12 @@ $footerHtml = '';
 $footerTemplate = 'minimal';
 $footerMenuSlug = '';
 $footerMenus = cms_menu_repository_list_published($pdo);
-$settingsLoad = $pdo->query('SELECT footer_html, footer_template_key, footer_menu_slug FROM site_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
+$footerAppearanceReady = cms_settings_repository_navigation_appearance_ready($pdo);
+$settingsColumns = $footerAppearanceReady ? 'footer_html, footer_menu_slug' : 'footer_html';
+$settingsLoad = $pdo->query('SELECT ' . $settingsColumns . ' FROM site_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
 if (is_array($settingsLoad)) {
     $footerHtml = is_string($settingsLoad['footer_html'] ?? null) ? $settingsLoad['footer_html'] : '';
-    $footerTemplate = is_string($settingsLoad['footer_template_key'] ?? null) ? $settingsLoad['footer_template_key'] : 'minimal';
-    $footerMenuSlug = is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '';
+    $footerMenuSlug = $footerAppearanceReady && is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '';
 }
 $footerMenuPreviewHtml = '';
 $footerMenuPreviewBySlug = [];
@@ -82,7 +84,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $footerHtml = $posted;
         $footerTemplate = $postedTemplate;
         $footerMenuSlug = $postedMenu;
-        if ($footerMenuSlug !== '' && !in_array($footerMenuSlug, array_column($footerMenus, 'slug'), true)) {
+        if ($footerMenuSlug !== '' && !$footerAppearanceReady) {
+            $error = 'برای انتخاب منوی فوتر، ابتدا مهاجرت دیتابیس ۰۱۹ را اجرا کنید.';
+        } elseif ($footerMenuSlug !== '' && !in_array($footerMenuSlug, array_column($footerMenus, 'slug'), true)) {
             $error = 'فهرست انتخاب‌شده برای فوتر منتشرشده یا معتبر نیست.';
         }
         try {
@@ -97,12 +101,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'menus.manage')) {
                         throw new RuntimeException('Footer permission was revoked.');
                     }
-                    $save = $pdo->prepare(
-                        "INSERT INTO site_settings (id, site_name, site_tagline, language, timezone, footer_html, footer_template_key, footer_menu_slug, updated_by)
-                         VALUES (1, :site_name, '', 'fa', 'UTC', :footer_html, :footer_template_key, :footer_menu_slug, :updated_by)
-                         ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), footer_template_key = VALUES(footer_template_key), footer_menu_slug = VALUES(footer_menu_slug), updated_by = VALUES(updated_by)"
-                    );
-                    $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'footer_template_key' => $footerTemplate, 'footer_menu_slug' => $footerMenuSlug !== '' ? $footerMenuSlug : null, 'updated_by' => (int) $actor['id']]);
+                    if ($footerAppearanceReady) {
+                        $save = $pdo->prepare(
+                            "INSERT INTO site_settings (id, site_name, site_tagline, language, timezone, footer_html, footer_template_key, footer_menu_slug, updated_by)
+                             VALUES (1, :site_name, '', 'fa', 'UTC', :footer_html, 'minimal', :footer_menu_slug, :updated_by)
+                             ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), footer_menu_slug = VALUES(footer_menu_slug), updated_by = VALUES(updated_by)"
+                        );
+                        $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'footer_menu_slug' => $footerMenuSlug !== '' ? $footerMenuSlug : null, 'updated_by' => (int) $actor['id']]);
+                    } else {
+                        $save = $pdo->prepare(
+                            "INSERT INTO site_settings (id, site_name, site_tagline, language, timezone, footer_html, updated_by)
+                             VALUES (1, :site_name, '', 'fa', 'UTC', :footer_html, :updated_by)
+                             ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), updated_by = VALUES(updated_by)"
+                        );
+                        $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'updated_by' => (int) $actor['id']]);
+                    }
                     if (function_exists('cms_multilingual_queue_shared_refresh')) {
                         try {
                             cms_multilingual_queue_shared_refresh($pdo);
