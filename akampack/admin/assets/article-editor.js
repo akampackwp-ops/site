@@ -86,4 +86,58 @@ editor.addEventListener('paste',event=>{
  }else document.execCommand('insertText',false,plain);
  rememberSelection();sync();
 });
+
+const imageButton=form.querySelector('[data-rich-image]');
+if(imageButton){
+ const dialog=document.createElement('dialog');dialog.className='article-inline-media-dialog';
+ const heading=document.createElement('h2');heading.textContent='افزودن تصویر به مقاله';
+ const search=document.createElement('input');search.type='search';search.maxLength=200;search.placeholder='جست‌وجوی تصویر…';search.setAttribute('aria-label','جست‌وجوی تصویر');
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const list=document.createElement('div');list.className='article-inline-media-list';
+ const actions=document.createElement('div');actions.className='article-inline-media-actions';
+ const more=document.createElement('button');more.type='button';more.textContent='تصاویر بیشتر';more.hidden=true;
+ const close=document.createElement('button');close.type='button';close.textContent='بستن';close.addEventListener('click',()=>dialog.close());
+ actions.append(more,close);dialog.append(heading,search,status,list,actions);document.body.append(dialog);
+ let page=1,totalPages=1,term='',loading=false;
+ const safeUrl=value=>{
+  if(typeof value!=='string'||value.length>2048||/[\\u0000-\\u0020\\u007f\\\\]/.test(value)||!value.startsWith('/')||value.startsWith('//'))return '';
+  try{const url=new URL(value,location.href);return url.origin===location.origin?url.href:'';}catch(_){return '';}
+ };
+ const load=async(reset=false)=>{
+  if(loading)return;loading=true;if(reset){page=1;list.replaceChildren();}
+  status.textContent='در حال دریافت تصاویر…';
+  try{
+   const url=new URL('media-picker.php',location.href);url.searchParams.set('mime_type','image');url.searchParams.set('page',String(page));if(term)url.searchParams.set('search',term);
+   const response=await fetch(url.href,{credentials:'same-origin',headers:{Accept:'application/json'}});
+   if(!response.ok)throw new Error('دریافت تصاویر انجام نشد.');
+   const result=await response.json();if(!Array.isArray(result.items))throw new Error('پاسخ کتابخانه رسانه معتبر نیست.');
+   totalPages=Number(result.total_pages)||1;
+   result.items.forEach(item=>{
+    const src=safeUrl(item.media_url);if(!src||!String(item.mime_type||'').startsWith('image/'))return;
+    const button=document.createElement('button');button.type='button';button.className='article-inline-media-item';
+    const image=document.createElement('img');image.src=src;image.alt='';image.loading='lazy';
+    const label=document.createElement('span');label.textContent=String(item.name||'تصویر');
+    button.append(image,label);
+    button.addEventListener('click',()=>{
+     restoreSelection();
+     const inserted=document.createElement('img');inserted.src=src;inserted.alt=String(item.alt_text||'').slice(0,500);inserted.loading='lazy';
+     const selection=window.getSelection();
+     if(selection&&selection.rangeCount&&editor.contains(selection.anchorNode)){
+      const range=selection.getRangeAt(0);range.deleteContents();range.insertNode(inserted);range.setStartAfter(inserted);range.collapse(true);selection.removeAllRanges();selection.addRange(range);
+     }else editor.append(inserted);
+     rememberSelection();sync();dialog.close();
+    });
+    list.append(button);
+   });
+   status.textContent=result.total?String(result.total)+' تصویر در کتابخانه موجود است.':'تصویری پیدا نشد.';
+   more.hidden=page>=totalPages;
+  }catch(error){status.textContent=error instanceof Error?error.message:'خطا در دریافت تصاویر.';more.hidden=true;}
+  finally{loading=false;}
+ };
+ imageButton.addEventListener('mousedown',event=>event.preventDefault());
+ imageButton.addEventListener('click',()=>{rememberSelection();if(!dialog.open){dialog.showModal();load(true);search.focus();}});
+ search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();term=search.value.trim();load(true);}});
+ more.addEventListener('click',()=>{if(page<totalPages){page++;load(false);}});
+ dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+}
 })();
