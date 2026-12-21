@@ -480,6 +480,12 @@ const libraryPicker=(()=>{
  return open;
 })();
 const makeInsertButton=index=>{const button=el('button','builder-insert','+');button.type='button';button.setAttribute('aria-label','افزودن سکشن در این قسمت');button.title='افزودن سکشن از کتابخانه';button.addEventListener('click',()=>libraryPicker(index));return button;};
+const clearBackgroundMediaForDocument=target=>{
+ if(!target)return;
+ target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media').forEach(media=>{if(media.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.querySelectorAll('source').forEach(source=>source.remove());media.load();}media.remove();});
+ target.classList.remove('cms-section-media-background','cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
+ target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
+};
 const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
       const backgroundVideo=element.matches?.('.cms-video-background')?element.querySelector('video.cms-video-background__media'):element.querySelector?.(':scope > video.cms-video-background__media');
       const isBackgroundVideo=!!backgroundVideo;
@@ -490,14 +496,14 @@ const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
       const isInlineImage=element.matches('img,svg');
       const isVideoElement=element.matches('video');
       const applyImage=(target,item)=>{if(!target||!item||typeof item.alt_text!=='string'||typeof item.url!=='string')return false;if(item.mime_type?.startsWith('video/')){if(!target.matches('img'))return false;const video=activeDoc.createElement('video');video.src=item.url;video.controls=true;video.preload='metadata';video.playsInline=true;video.className=target.getAttribute('class')||'';if(target.hasAttribute('style'))video.setAttribute('style',target.getAttribute('style'));for(const name of ['width','height'])if(target.hasAttribute(name))video.setAttribute(name,target.getAttribute(name));target.replaceWith(video);return true;}const url=validImage(item.url);if(!url)return false;const alt=item.alt_text.slice(0,500);if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.removeAttribute('title');target.src=url;target.setAttribute('alt',alt);picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else if(target.matches('svg')){const image=activeDoc.createElement('img');image.src=url;image.setAttribute('alt',alt);image.className=target.getAttribute('class')||'';target.replaceWith(image);}else return applyBackgroundImage(target,{url,alt_text:alt});return true;};
-       const applyBackgroundImage=(target,item)=>{const url=validImage(item?.url);if(!target||!url||typeof item?.alt_text!=='string')return false;clearBackgroundMedia(target);target.classList.add('cms-section-media-background');const image=activeDoc.createElement('img');image.className='cms-section-background__media';image.src=url;image.alt=item.alt_text.slice(0,500);target.prepend(image);return true;};
+       const applyBackgroundImage=(target,item)=>{const url=validImage(item?.url);if(!target||!url||typeof item?.alt_text!=='string')return false;clearBackgroundMediaForDocument(target);target.classList.add('cms-section-media-background');const image=activeDoc.createElement('img');image.className='cms-section-background__media';image.src=url;image.alt=item.alt_text.slice(0,500);target.prepend(image);return true;};
       const convertBackgroundToVideo=(target,item)=>{
        if(!target||target.matches('img')||!item?.mime_type?.startsWith('video/'))return false;
        const videoUrl=validImage(item.url);if(!videoUrl)return false;
        const background=target.style.backgroundImage||activeDoc.defaultView.getComputedStyle(target).backgroundImage;
        const match=background.match(/url\\((?:"|')?(.*?)(?:"|')?\\)/);let poster=match?validImage(match[1]):'';
        if(!poster&&match){try{const parsed=new URL(match[1],activeDoc.baseURI);if(parsed.origin===activeDoc.location.origin)poster=validImage(parsed.pathname+parsed.search);}catch(_){}}
-       clearBackgroundMedia(target);
+       clearBackgroundMediaForDocument(target);
        const video=activeDoc.createElement('video');video.src=videoUrl;if(poster)video.poster=poster;video.className='cms-video-background__media';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-hidden','true');target.classList.add('cms-video-background');target.prepend(video);return true;
       };
       mediaPicker(selection=>{
