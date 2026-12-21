@@ -499,4 +499,19 @@ foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?
     }
 }
 
+$sharedImportStart = strpos($serviceSource, 'function cms_multilingual_import_shared(');
+$sharedImportBegin = $sharedImportStart === false ? false : strpos($serviceSource, '$pdo->beginTransaction();', $sharedImportStart);
+$sharedImportLock = $sharedImportBegin === false ? false : strpos(
+    $serviceSource,
+    "SELECT 1 FROM mod_multilingual_languages\\n             WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 FOR UPDATE",
+    $sharedImportBegin
+);
+$sharedImportWrite = $sharedImportBegin === false ? false : strpos($serviceSource, '$upsert = $pdo->prepare(', $sharedImportBegin);
+if ($sharedImportStart === false || $sharedImportBegin === false
+    || $sharedImportLock === false || $sharedImportWrite === false
+    || $sharedImportBegin > $sharedImportLock || $sharedImportLock > $sharedImportWrite
+    || !str_contains(substr($serviceSource, $sharedImportLock, $sharedImportWrite - $sharedImportLock), '$lockEnabledLocale->fetchColumn() === false')) {
+    throw new RuntimeException('Shared translation import must lock and recheck the active target locale inside its write transaction before persisting translations.');
+}
+
 echo "Multilingual translation tests passed.\n";
