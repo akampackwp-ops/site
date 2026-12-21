@@ -1172,3 +1172,6 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] **P0 — آزمون مرورگری و شبکه:** پس از تغییرات، برگه، مقاله، منو و فوتر در مرورگر desktop/mobile تست شوند؛ DOM، Network، console، خطاهای JS، بارگذاری CSS/JS، ذخیره و انتشار، انتخاب رسانه، انتخاب چندتایی و بازگشت از خطا بررسی شوند.
 - [ ] **P1 — آزمون عدم پسرفت:** پس از جداسازی assetها، ظاهر و رفتار صفحه‌ساز برگه، ادیتور مقاله، پیش‌نمایش منو و فوتر، حالت چسبان/پوششی و انتخاب تصویر/آیکون به‌صورت جداگانه regression-test شوند.
 
+
+
+یادداشت CI آخرین گسترش assertionهای Content Studio: commit `20534cc857ce8b002b505f1dcb3af851a882fd7e` به run `50886686131` و job `157072053241` رسید؛ نتیجه `failure` با `steps=[]` و `runner_id=0` است. اجرای تست‌ها قابل اثبات نیست. commit بعدی Google Reports test (`af29ab5a89e315ed24f40cfb285e2de2c8a80e0e`) در خروجی فهرست runها اجرای جدیدی نشان نداد. هیچ‌یک از این وضعیت‌ها PASS محسوب نمی‌شود.
