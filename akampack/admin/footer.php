@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/ui.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
+require_once dirname(__DIR__) . '/app/menu_repository.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -22,8 +23,15 @@ $initialSiteName = is_array($initialConfig) && is_string($initialConfig['site_na
 $error = '';
 $success = '';
 $footerHtml = '';
-$load = $pdo->query('SELECT footer_html FROM site_settings WHERE id = 1')->fetchColumn();
-if (is_string($load)) $footerHtml = $load;
+$footerTemplate = 'minimal';
+$footerMenuSlug = '';
+$footerMenus = cms_menu_repository_list_published($pdo);
+$settingsLoad = $pdo->query('SELECT footer_html, footer_template_key, footer_menu_slug FROM site_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
+if (is_array($settingsLoad)) {
+    $footerHtml = is_string($settingsLoad['footer_html'] ?? null) ? $settingsLoad['footer_html'] : '';
+    $footerTemplate = is_string($settingsLoad['footer_template_key'] ?? null) ? $settingsLoad['footer_template_key'] : 'minimal';
+    $footerMenuSlug = is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '';
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
@@ -32,13 +40,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $posted = $_POST['footer_html'] ?? null;
-    if (!is_string($posted) || strlen($posted) > 524288) {
+    $postedTemplate = $_POST['footer_template_key'] ?? 'minimal';
+    $postedMenu = $_POST['footer_menu_slug'] ?? '';
+    if (!is_string($posted) || strlen($posted) > 524288
+        || !is_string($postedTemplate) || !in_array($postedTemplate, ['minimal', 'columns', 'centered', 'split'], true)
+        || !is_string($postedMenu) || ($postedMenu !== '' && !preg_match('/\\A[a-z][a-z0-9_-]{2,63}\\z/D', $postedMenu))) {
         $error = 'کد فوتر باید متن HTML معتبر و حداکثر ۵۱۲ کیلوبایت باشد.';
     } else {
         $footerHtml = $posted;
+        $footerTemplate = $postedTemplate;
+        $footerMenuSlug = $postedMenu;
+        if ($footerMenuSlug !== '' && !in_array($footerMenuSlug, array_column($footerMenus, 'slug'), true)) {
+            $error = 'فهرست انتخاب‌شده برای فوتر منتشرشده یا معتبر نیست.';
+        }
         try {
             $clean = cms_content_render_sanitize_html($posted);
-            if (strlen($clean) > 524288) {
+            if ($error !== '') {
+                // Submitted values remain visible; persisted settings are unchanged.
+            } elseif (strlen($clean) > 524288) {
                 $error = 'حجم HTML فوتر از حد مجاز بیشتر است.';
             } else {
                 try {
@@ -47,11 +66,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         throw new RuntimeException('Footer permission was revoked.');
                     }
                     $save = $pdo->prepare(
-                        "INSERT INTO site_settings (id, site_name, site_tagline, language, timezone, footer_html, updated_by)
-                         VALUES (1, :site_name, '', 'fa', 'UTC', :footer_html, :updated_by)
-                         ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), updated_by = VALUES(updated_by)"
+                        "INSERT INTO site_settings (id, site_name, site_tagline, language, timezone, footer_html, footer_template_key, footer_menu_slug, updated_by)
+                         VALUES (1, :site_name, '', 'fa', 'UTC', :footer_html, :footer_template_key, :footer_menu_slug, :updated_by)
+                         ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), footer_template_key = VALUES(footer_template_key), footer_menu_slug = VALUES(footer_menu_slug), updated_by = VALUES(updated_by)"
                     );
-                    $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'updated_by' => (int) $actor['id']]);
+                    $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'footer_template_key' => $footerTemplate, 'footer_menu_slug' => $footerMenuSlug !== '' ? $footerMenuSlug : null, 'updated_by' => (int) $actor['id']]);
                     if (function_exists('cms_multilingual_queue_shared_refresh')) {
                         try {
                             cms_multilingual_queue_shared_refresh($pdo);
@@ -93,11 +112,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <button type="submit" form="footer-form" class="save-footer">ذخیره فوتر</button>
 </header>
 <main class="footer-workspace">
-<div class="footer-intro"><div><p>بخش مشترک سایت</p><h1>سازنده فوتر</h1><span>ساختار فوتر را در حالت دیداری ویرایش کنید یا HTML دلخواه را مستقیماً وارد کنید.</span></div><div class="footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-mode="code" aria-pressed="false">کد HTML</button></div></div>
+<div class="footer-intro"><div><p>بخش مشترک سایت</p><h1>فوتر</h1><span>قالب آماده و فهرست پیوندهای فوتر را انتخاب کنید یا ساختار اختصاصی بسازید.</span></div><div class="footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-mode="code" aria-pressed="false">کد HTML</button></div></div>
 <?php if ($error !== ''): ?><p class="footer-message error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<div class="footer-template-tools">
+<label>قالب آماده فوتر<select name="footer_template_key">
+<option value="minimal"<?= $footerTemplate === 'minimal' ? ' selected' : '' ?>>ساده</option>
+<option value="columns"<?= $footerTemplate === 'columns' ? ' selected' : '' ?>>چندستونه</option>
+<option value="centered"<?= $footerTemplate === 'centered' ? ' selected' : '' ?>>وسط‌چین</option>
+<option value="split"<?= $footerTemplate === 'split' ? ' selected' : '' ?>>دو بخشی</option>
+</select></label>
+<label>انتخاب منو برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
+<?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
+</select></label>
+</div>
 <textarea name="footer_html" id="footer-html" maxlength="524288" spellcheck="false" dir="ltr"><?= cms_escape($footerHtml) ?></textarea>
 <section class="footer-visual"><iframe title="پیش‌نمایش دیداری فوتر" referrerpolicy="no-referrer" sandbox="allow-same-origin" data-footer-preview data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>"></iframe></section>
 </form>
