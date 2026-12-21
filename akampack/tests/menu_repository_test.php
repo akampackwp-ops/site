@@ -57,6 +57,7 @@ $assert(str_contains($admin, 'cms_menu_repository_add_item') && str_contains($ad
 $assert(str_contains($admin, 'data-open-dialog') && str_contains($admin, 'data-link-type'), 'menu entries are edited in dialogs with static or dynamic link types');
 $assert(str_contains($admin, 'cms_content_repository_list($pdo, \'page\', 100, 0, \'\', \'published\')'), 'dynamic menu links offer only published pages');
 $assert(str_contains($repository, 'cms_menu_repository_update_html') && str_contains($repository, 'site_menus SET custom_html'), 'menu HTML source can be saved safely');
+$assert(str_contains($admin, 'data-menu-template') && str_contains($menuEditorJs, 'nav-template-'), 'menu appearance preview reflects the chosen layout preset');
 $assert(str_contains($admin, "'save_appearance'") && str_contains($admin, 'overlay_enabled') && str_contains($admin, 'sticky_enabled') && str_contains($admin, 'template_key'), 'menu editor persists template, overlay and sticky settings');
 $assert(str_contains($repository, 'template_key, overlay_enabled, sticky_enabled'), 'public menu repository returns its selected appearance settings');
 $assert(str_contains($footer, 'footer_template_key') && str_contains($footer, 'footer_menu_slug'), 'footer editor persists a template and a selected published menu');
