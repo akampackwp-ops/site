@@ -16,6 +16,8 @@ for (const marker of [
   'sectionRegistry.clear()',
   'sectionRegistry.register(sectionKey(section),section,index)',
   'const updateUnifiedPreview=()=>',
+  "status.setAttribute('aria-live','polite')",
+  "if(!status.isConnected)root.prepend(status)",
   'const htmlFromSections=()=>{',
   "libraryPicker(data.sections.length)",
   "const libraryButton=doc.createElement('button')",
