@@ -911,7 +911,7 @@ function cms_media_repository_lock_references(PDO $pdo, array $item): array
         }
         foreach ($menuHtmlRows as $menuHtml) {
             if ($containsReference($menuHtml)) {
-                return ['referenced' => true, 'locks' => $locks];
+                throw new InvalidArgumentException('این رسانه در HTML سفارشی یکی از منوها استفاده شده است؛ ابتدا تصویر یا ویدئو را از منوی مربوط حذف یا جایگزین کنید.');
             }
         }
         $footerHtmlRows = $pdo->query(
@@ -922,7 +922,7 @@ function cms_media_repository_lock_references(PDO $pdo, array $item): array
         }
         foreach ($footerHtmlRows as $footerHtml) {
             if ($containsReference($footerHtml)) {
-                return ['referenced' => true, 'locks' => $locks];
+                throw new InvalidArgumentException('این رسانه در HTML سفارشی فوتر استفاده شده است؛ ابتدا تصویر یا ویدئو را از فوتر حذف یا جایگزین کنید.');
             }
         }
 
