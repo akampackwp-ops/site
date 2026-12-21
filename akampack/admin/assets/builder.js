@@ -594,7 +594,7 @@ const unifiedBackgroundTarget=(activeDoc,owner)=>{
 const refreshUnifiedTools=()=>{
  const owner=unifiedOwner(),section=owner?.section,active=unifiedPreviewOpen&&!!section;
  unifiedPaletteButtons.forEach(button=>button.disabled=!active);
- if(unifiedBackgroundMediaButton)unifiedBackgroundMediaButton.disabled=!active||section.type==='text'||section.type==='cards';
+ if(unifiedBackgroundMediaButton){unifiedBackgroundMediaButton.disabled=!active||section.type==='text'||section.type==='cards';unifiedBackgroundMediaButton.textContent=section?.type==='html'?'تصویر/ویدئوی پس‌زمینه':'تصویر/ویدئوی محتوای سکشن';}
  if(unifiedPosterButton){const region=owner?window.CMSVisualPreview.sectionRoot(unifiedPreviewFrame?.contentDocument,owner.key):null;unifiedPosterButton.disabled=!active||(section.type==='html'?!region?.querySelector('video'):!section.video_url);}
  if(unifiedMoveUpButton)unifiedMoveUpButton.disabled=!active||owner.index<=0;
  if(unifiedMoveDownButton)unifiedMoveDownButton.disabled=!active||owner.index>=data.sections.length-1;
