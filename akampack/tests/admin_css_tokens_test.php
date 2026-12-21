@@ -57,6 +57,26 @@ $assert($commonDashboardPosition !== false && $dashboardPosition !== false && $c
 $assert(str_contains($adminCommon, '.back{color:var(--admin-accent-link)'), 'admin back links use the shared link token');
 $assert(str_contains($adminCommon, '.panel{padding:22px;background:var(--admin-surface);border:1px solid var(--admin-border)'), 'base admin panels use shared surface and border tokens');
 $assert(str_contains($adminCommon, 'outline:2px solid var(--admin-accent-link)'), 'base keyboard focus uses the shared accent token');
+$shellTokens = [
+    '--admin-shell-canvas', '--admin-shell-scroll-track', '--admin-shell-scroll-thumb',
+    '--admin-shell-scroll-hover', '--admin-sidebar-start', '--admin-sidebar-end',
+    '--admin-sidebar-text', '--admin-sidebar-muted', '--admin-sidebar-link',
+    '--admin-sidebar-active', '--admin-sidebar-active-text', '--admin-sidebar-account',
+    '--admin-sidebar-account-link', '--admin-sidebar-foot', '--admin-sidebar-foot-link',
+    '--admin-sidebar-highlight', '--admin-sidebar-panel', '--admin-sidebar-border',
+    '--admin-sidebar-border-soft', '--admin-sidebar-panel-border', '--admin-sidebar-subtle',
+    '--admin-sidebar-parent-active', '--admin-sidebar-parent-border', '--admin-sidebar-child-border',
+    '--admin-sidebar-child-active', '--admin-sidebar-dot', '--admin-sidebar-dot-active',
+    '--admin-sidebar-dot-ring', '--admin-back-link',
+];
+foreach ($shellTokens as $token) {
+    $assert(str_contains($adminCommon, $token . ':'), 'shared shell token is defined: ' . $token);
+}
+$assert(str_contains($adminCommon, 'background:linear-gradient(165deg,var(--admin-sidebar-start),var(--admin-sidebar-end))'), 'sidebar gradient uses shared shell tokens');
+$assert(str_contains($adminCommon, 'scrollbar-color:var(--admin-shell-scroll-thumb) var(--admin-shell-scroll-track)'), 'admin scrollbar uses shared shell tokens');
+$assert(str_contains($adminCommon, '.admin-nav a.active{background:var(--admin-sidebar-active)'), 'active navigation uses shared shell tokens');
+$assert(str_contains($adminCommon, '.admin-layout .back{color:var(--admin-back-link)}'), 'admin layout back link uses shared shell token');
+
 $formTokens = [
     '--admin-control-border', '--admin-control-text', '--admin-placeholder',
     '--admin-control-hover', '--admin-focus', '--admin-focus-soft',
