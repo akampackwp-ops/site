@@ -52,15 +52,16 @@ const renderStructuredSection = previewWindow.CMSVisualPreview.renderStructuredS
 
 const sectionOperation = previewWindow.CMSVisualPreview.sectionOperation;
 const operationList = [{ heading: 'first', nested: { value: 1 } }, { heading: 'second' }];
-assert.equal(sectionOperation(operationList, 'move', 0, 1).changed, true);
-assert.equal(sectionOperation(operationList, 'move', 0, 1).index, 0);
+const moveResult = sectionOperation(operationList, 'move', 0, 1);
+assert.equal(moveResult.changed, true);
+assert.equal(moveResult.index, 1);
 assert.deepEqual(operationList.map(item => item.heading), ['second', 'first'], 'move must preserve the order requested by the caller');
 const duplicateResult = sectionOperation(operationList, 'duplicate', 0);
 assert.equal(duplicateResult.changed, true);
 assert.equal(duplicateResult.index, 1);
 assert.equal(operationList.length, 3, 'duplicate must insert exactly one section');
 operationList[1].nested = { value: 9 };
-assert.equal(operationList[2].nested.value, 1, 'duplicate must not share nested model references');
+assert.equal(operationList[0].nested.value, 1, 'duplicate must not share nested model references');
 const emptyInsertResult = sectionOperation([], 'insert', 0, { type: 'text', heading: 'first' });
 assert.equal(emptyInsertResult.changed, true);
 assert.equal(emptyInsertResult.index, 0);
