@@ -27,7 +27,7 @@ function cms_content_render_html_has_builder_marker(string $source): bool
         );
         if (!$loaded) return false;
         $root = $document->getElementById('cms-builder-detection-root');
-        if (!$root instanceof DOMElement) return false;
+        if (!($root instanceof DOMElement)) return false;
         foreach ($document->getElementsByTagName('div') as $element) {
             if ($element->parentNode !== $root) continue;
             if ($element->hasAttribute('data-cms-builder')
