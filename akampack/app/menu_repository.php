@@ -65,12 +65,17 @@ function cms_menu_url_validate(mixed $value): string
 /** Detect the optional menu appearance columns without breaking older installations. */
 function cms_menu_repository_appearance_ready(PDO $pdo): bool
 {
-    $statement = $pdo->query(
-        "SELECT COUNT(*) FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menus'
-           AND COLUMN_NAME IN ('template_key', 'overlay_enabled', 'sticky_enabled')"
-    );
-    return (int) $statement->fetchColumn() === 3;
+    try {
+        $statement = $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menus'
+               AND COLUMN_NAME IN ('template_key', 'overlay_enabled', 'sticky_enabled')"
+        );
+        return (int) $statement->fetchColumn() === 3;
+    } catch (Throwable $exception) {
+        error_log('Optional menu appearance schema check failed: ' . get_class($exception));
+        return false;
+    }
 }
 
 /** Return menus with item counts for the admin library. */
