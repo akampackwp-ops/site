@@ -2,19 +2,28 @@
 const form=document.getElementById('footer-form');
 const htmlField=form?.querySelector('[data-footer-html]');
 const builder=form?.querySelector('[data-content-builder]');
-const frame=builder?.querySelector('[data-unified-preview-frame]');
+const source=form?.querySelector('[name="source_json"]');
 const menuSelect=form?.querySelector('[name="footer_menu_slug"]');
-if(!form||!htmlField||!builder||!frame)return;
+if(!form||!htmlField||!builder||!source)return;
 const updateMenuPreview=()=>{
  const menuHtml=menuSelect?.selectedOptions?.[0]?.dataset.previewHtml||'';
  builder.dataset.previewTail=menuHtml?'<div class="public-footer-nav">'+menuHtml+'</div>':'';
  builder.dispatchEvent(new Event('builder:preview-tail-change'));
 };
-const serialize=()=>{
- if(!frame.contentDocument||!window.CMSVisualPreview?.serializeSection)return;
- const doc=frame.contentDocument;
- const keys=[...new Set(Array.from(doc.querySelectorAll('[data-section-key]')).map(node=>node.getAttribute('data-section-key')).filter(Boolean))];
- htmlField.value=keys.map(key=>window.CMSVisualPreview.serializeSection(frame,key,{removeAttributes:['data-builder-tools-root'],removeSelectors:['[data-builder-ui]']})).filter(value=>typeof value==='string').join('');
+const serialize=event=>{
+ if(!window.CMSVisualPreview?.renderStructuredSection)return;
+ try{
+  const data=JSON.parse(source.value||'{}');
+  if(!Array.isArray(data.sections))throw new Error('ساختار سکشن‌های فوتر معتبر نیست.');
+  let primaryHeading=false;
+  htmlField.value=data.sections.map(section=>{
+   if(section?.type==='html')return typeof section.html==='string'?section.html:'';
+   const hasHeading=typeof section?.heading==='string'&&section.heading.trim()!=='';
+   const html=window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!primaryHeading);
+   if(hasHeading)primaryHeading=true;
+   return html;
+  }).filter(Boolean).join('\\n');
+ }catch(error){event?.preventDefault?.();window.alert(error instanceof Error?error.message:'ذخیره HTML فوتر انجام نشد.');}
 };
 menuSelect?.addEventListener('change',updateMenuPreview);
 form.addEventListener('submit',serialize);
