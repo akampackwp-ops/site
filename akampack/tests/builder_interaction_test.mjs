@@ -16,7 +16,7 @@ for (const marker of [
   'sectionRegistry.clear()',
   'sectionRegistry.register(sectionKey(section),section,index)',
   'const updateUnifiedPreview=()=>',
-  'let unifiedPreviewOpen=true', 'const render=()=>{\n registerUnifiedSections();\n updateUnifiedPreview();\n refreshUnifiedTools();\n};',
+  'let unifiedPreviewOpen=true', 'const renderOutline=()=>{\n if(!outline)return;', 'const render=()=>{\n registerUnifiedSections();\n updateUnifiedPreview();\n refreshUnifiedTools();\n};',
   'CMSVisualPreview.composeSections(sections)',
   'serializeSection(unifiedPreviewFrame,owner.key',
   'sectionRegistry.resolve(activeDoc,target)',
@@ -92,7 +92,7 @@ assert.ok(pageStyles.includes('.builder-unified-preview iframe{'), 'full-page pr
 assert.ok(builder.includes("assetBase+'typography.css'") && builder.includes("assetBase+'content-renderer.css?v=video-3'"), 'unified preview must load the same typography and structured content renderer styles as the private public-page preview');
 assert.ok(!builder.includes("el('iframe','builder-html-preview')"), 'legacy per-section iframe renderer must be removed');
 assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
-assert.ok(page.includes("builder.js?v=unified-only-36-20261221"), 'page editor must load the unified-only builder asset');
+assert.ok(page.includes("builder.js?v=unified-only-37-20261221"), 'page editor must load the unified-only builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
