@@ -75,7 +75,9 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, 'cms_migration_category_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $constraintName, $column, $targetTable)')
     || !str_contains($runnerSource, 'cms_migration_homepage_page_column_state($columnRows[0])')
     || !str_contains($runnerSource, 'cms_migration_homepage_page_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $column)')
-    || !str_contains($runnerSource, 'cms_migration_homepage_page_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $foreignName, $column)')) {
+    || !str_contains($runnerSource, 'cms_migration_homepage_page_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $foreignName, $column)')
+    || !str_contains($runnerSource, 'cms_migration_homepage_pages_schema_state($pdo)')
+    || !str_contains($runnerSource, 'cms_migration_category_schema_state($pdo)')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
@@ -545,6 +547,33 @@ if (!str_contains($runnerSource, 'cms_migration_category_table_state($pdo, $tabl
     || !str_contains($runnerSource, 'Migration 018 does not contain its two reviewed CREATE TABLE statements.')
     || !str_contains($runnerSource, 'Migration 018 table ')) {
     throw new RuntimeException('Migration 018 runner must validate existing category tables and create only a missing table.');
+}
+
+$homepageOverallCases = [
+    ['both homepage ALTERs missing', 'missing', 'missing', 'missing'],
+    ['both homepage ALTERs complete', 'present', 'present', 'present'],
+    ['first homepage ALTER only', 'present', 'missing', 'partial'],
+    ['second homepage ALTER only', 'missing', 'present', 'partial'],
+    ['malformed homepage component', 'inconsistent', 'missing', 'inconsistent'],
+    ['unknown homepage component', 'unknown', 'present', 'inconsistent'],
+];
+foreach ($homepageOverallCases as [$label, $homepage, $blog, $expected]) {
+    if (cms_migration_homepage_pages_overall_state($homepage, $blog) !== $expected) {
+        throw new RuntimeException('Migration 017 recorded-schema state test failed: ' . $label);
+    }
+}
+$categoryOverallCases = [
+    ['both category tables missing', 'missing', 'missing', 'missing'],
+    ['both category tables complete', 'present', 'present', 'present'],
+    ['mapping table not yet created', 'present', 'missing', 'partial'],
+    ['category table not yet created', 'missing', 'present', 'partial'],
+    ['inconsistent category table', 'inconsistent', 'missing', 'inconsistent'],
+    ['unknown category table state', 'unknown', 'present', 'inconsistent'],
+];
+foreach ($categoryOverallCases as [$label, $categories, $mapping, $expected]) {
+    if (cms_migration_category_schema_overall_state($categories, $mapping) !== $expected) {
+        throw new RuntimeException('Migration 018 recorded-schema state test failed: ' . $label);
+    }
 }
 
 $categoryColumnCases = [
