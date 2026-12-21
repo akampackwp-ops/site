@@ -188,12 +188,20 @@ function cms_seo_review_editor_findings_for_ids(array $contentIds): array
         if (is_link($path) || !is_file($path)) continue;
         try {
             $report = cms_order_chatgpt_json_read($path);
-            if (($report['schema_version'] ?? null) === 1
-                && ($report['content_id'] ?? '') === $contentId
-                && ($report['status'] ?? '') === 'queued'
-                && is_array($report['findings'] ?? null)) {
-                $result[$contentId] = array_slice($report['findings'], 0, 100);
+            if (($report['schema_version'] ?? null) !== 1
+                || ($report['content_id'] ?? '') !== $contentId
+                || ($report['status'] ?? '') !== 'queued'
+                || !is_array($report['findings'] ?? null)) continue;
+            $current = $pdo = null;
+            if (function_exists('cms_auth_db')) {
+                $pdo = cms_auth_db();
+                $statement = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id LIMIT 1');
+                $statement->execute(['id' => $contentId]);
+                $current = $statement->fetchColumn();
             }
+            if (!is_string($current) || !is_string($report['source_sha256'] ?? null)
+                || !hash_equals($current, (string) $report['source_sha256'])) continue;
+            $result[$contentId] = array_slice($report['findings'], 0, 100);
         } catch (Throwable) {}
     }
     return $result;
