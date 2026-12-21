@@ -225,8 +225,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=professional-seo-panel-20261220')) ?>">
+<?php if ($item['content_type'] === 'page'): ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=html-editor-no-hover-20261220')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
+<?php endif; ?>
 
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
@@ -309,16 +311,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <section class="featured-image-field" data-featured-image aria-label="تصویر شاخص"><div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویری که برای معرفی محتوا و اشتراک‌گذاری آن استفاده می‌شود.</span></div><div class="featured-image-preview" data-featured-image-preview><span>هنوز تصویری انتخاب نشده است.</span></div><div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div></section>
 </div>
 <?php endif; ?>
+<?php if ($item['content_type'] === 'page'): ?>
 <section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز">
 <label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>
 <div class="builder-canvas" data-builder-canvas></div>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
-
-
 </section>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=professional-seo-panel-20261220')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=visual-mode-return-reliable-20261220')) ?>" defer></script>
+<?php else: ?>
+<input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
+<?php endif; ?>
 
 </form>
 </section>
