@@ -213,7 +213,7 @@ const mediaPicker=(()=>{
        const cards=Array.from(list.querySelectorAll('.builder-media-item')),from=Math.min(lastFocusedIndex,current),to=Math.max(lastFocusedIndex,current);
        cards.slice(from,to+1).forEach(entry=>{
         const id=entry.dataset.mediaId,match=result.items.find(candidate=>candidate.id===id);
-        if(id&&match&&!selectedItems.has(id)){selectedItems.set(id,match);entry.classList.add('is-selected');}
+        if(id&&match&&!selectedItems.has(id)){selectedItems.set(id,match);entry.classList.add('is-selected');entry.setAttribute('aria-pressed','true');}
        });
        confirm.textContent=selectedItems.size?'تأیید '+selectedItems.size+' تصویر':'حذف همه تصاویر';confirm.disabled=false;
       }else toggleItem();
