@@ -103,6 +103,10 @@ if (class_exists(DOMDocument::class)) {
     $sectionMarkerHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section data-page-section-id="home-hero" data-custom="keep"><h2>عنوان</h2></section>']]]);
     $assert(!str_contains($sectionMarkerHtml, 'data-page-section-id') && str_contains($sectionMarkerHtml, 'data-custom="keep"'), 'public HTML renderer strips editor-only page section identifiers while preserving other data attributes');
     $assert(!str_contains($safeHtml, '<script>') && !str_contains($safeHtml, 'onerror') && !str_contains($safeHtml, 'javascript:'), 'HTML section removes scripts, event handlers and unsafe URLs');
+    $coloredText = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<p><span style="color:#1a2b3c;font-weight:bold">متن رنگی</span></p>']]]);
+    $assert(str_contains($coloredText, 'style="color:#1a2b3c"') && !str_contains($coloredText, 'font-weight'), 'article HTML keeps only a safe text color declaration');
+    $unsafeInlineStyle = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<p><span style="color:#fff;background:url(https://evil.test/a)">متن</span></p>']]]);
+    $assert(!str_contains($unsafeInlineStyle, 'style=') && str_contains($unsafeInlineStyle, 'متن'), 'article HTML removes unsafe inline CSS while preserving text');
     $styledHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><style>.hero{color:#123}</style><h2>عنوان</h2></section>']]]);
     $assert(str_contains($styledHtml, '<style>.hero{color:#123}</style>'), 'HTML section preserves safe embedded CSS');
     $commentedCss = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{color:red;/* safe note */background:white}</style></section>']]]);
