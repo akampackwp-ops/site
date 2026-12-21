@@ -6,6 +6,7 @@ $contentEditor = file_get_contents($root . '/admin/content-edit.php');
 $menuEditor = file_get_contents($root . '/admin/menus.php');
 $footerEditor = file_get_contents($root . '/admin/footer.php');
 $sharedStyles = file_get_contents($root . '/admin/assets/editor-workspace.css');
+$pageBuilderStyles = file_get_contents($root . '/admin/assets/page-builder-workspace.css');
 $featuredPicker = file_get_contents($root . '/admin/assets/featured-image.js');
 $articleEditorScript = file_get_contents($root . '/admin/assets/article-editor.js');
 $articleEditorCss = file_get_contents($root . '/admin/assets/article-editor.css');
@@ -29,6 +30,8 @@ $assert(str_contains($contentEditor, 'featured-image.js') && str_contains($featu
 $assert(str_contains($menuEditor, 'class="page-workbar menu-topbar"') && str_contains($menuEditor, 'data-content-builder') && str_contains($menuEditor, 'data-builder-raw-html') && str_contains($menuEditor, 'builder.js'), 'menu editor uses the shared section builder and common top workbar');
 $assert(str_contains($footerEditor, 'class="page-workbar editor-workbar"') && str_contains($footerEditor, 'data-content-builder') && str_contains($footerEditor, 'data-preview-tail') && str_contains($footerEditor, 'builder.js'), 'footer editor uses the shared section builder and common top workbar');
 $assert(str_contains($contentEditor, 'editor-workspace.css') && str_contains($menuEditor, 'editor-workspace.css') && str_contains($footerEditor, 'editor-workspace.css') && str_contains($sharedStyles, '.page-workbar') && str_contains($sharedStyles, '.page-workbar-tools'), 'all editor workbars share the same responsive styling');
+$pageBuilderCssConditional = (bool) preg_match('/if \(\$item\[\'content_type\'\] === \'page\'\):\s*\?>\s*<link rel="stylesheet" href="<\?= cms_escape\(cms_asset_url\('\/admin\/assets\/page-builder-workspace\.css\?v=page-builder-workspace-1-20261221'\)\) \?>">\s*<\?php endif; \?>/s', $contentEditor);
+$assert($pageBuilderCssConditional && str_contains($pageBuilderStyles, '.builder') && str_contains($pageBuilderStyles, '.builder-section'), 'section builder styling is isolated in a page-only stylesheet');
 $assert(str_contains($contentEditor, 'page-editor.css?v=shared-workbar-3-20261221') && str_contains($contentEditor, 'article-editor.css?v=article-rich-5-20261221'), 'page and article editor stylesheets are both explicitly loaded');
 $assert(str_contains($contentEditor, "if (\$item['content_type'] === 'page')") && str_contains($contentEditor, 'builder.js?v=unified-only-59-20261221') && str_contains($contentEditor, 'visual-preview.js?v=shared-preview-20'), 'page builder scripts are loaded only in the page branch');
 echo 'Editor workbar tests passed: ' . $assertions . " assertions\n";
