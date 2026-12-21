@@ -10,25 +10,11 @@ const updateType=select=>{
 };
 document.querySelectorAll('[data-link-type]').forEach(select=>{updateType(select);select.addEventListener('change',()=>updateType(select));});
 document.querySelectorAll('.menu-appearance-form input[type=checkbox]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;const other=input.name==='overlay_enabled'?'sticky_enabled':'overlay_enabled';const peer=input.form?.querySelector('input[type=checkbox][name="'+other+'"]');if(peer)peer.checked=false;}));
-const code=document.querySelector('[data-menu-html]'),preview=document.querySelector('[data-menu-html-preview]'),tabs=document.querySelectorAll('[data-menu-html-mode]');
-if(code&&preview){
- code.hidden=true;preview.hidden=false;
- const render=()=>{
-  const base=preview.dataset.themeBase||'/theme/',style=preview.dataset.themeStyle||'',rtl=preview.dataset.themeRtl||'',publicCss=preview.dataset.themePublic||'';
-  const overlay=preview.dataset.menuOverlay==='1',sticky=preview.dataset.menuSticky==='1';
-  const fallback=preview.dataset.menuDefaultHtml||'';
-  const html=code.value.trim()?code.value:fallback;
-  const headerClass=overlay?' menu-overlay':(sticky?' menu-sticky':'');
-  const body='<header class="public-header'+headerClass+'"><a class="public-brand" href="#">نام سایت</a><nav class="public-nav" data-menu-content contenteditable="true">'+html+'</nav></header><main><section class="public-intro"><span>پیش‌نمایش</span><h1>سکشن بعدی</h1><p>محتوای صفحه زیر منو</p></section></main>';
-  preview.srcdoc=window.CMSVisualPreview.document({base,styles:[style,rtl,publicCss],head:'<style>html,body{width:100%;min-height:100%;margin:0;padding:0}body{overflow-x:hidden}.public-header.menu-overlay{position:absolute;inset:0 0 auto;z-index:10;background:transparent;color:#fff}.public-header.menu-overlay .public-brand,.public-header.menu-overlay .public-nav a{color:#fff}.public-header.menu-sticky{position:sticky;top:0;z-index:10}[data-menu-content]{display:block;width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box}[data-menu-content][contenteditable=true]:focus{outline:2px solid #76aaa5;outline-offset:-2px}</style>',body});
- };
- const form=code.closest('form');
- form?.addEventListener('submit',()=>{const html=window.CMSVisualPreview.readEditable(preview,'[data-menu-content]');if(html!==null)code.value=html;});
- render();
- const appearance=document.querySelector('.menu-appearance-form');
- appearance?.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener('change',()=>{preview.dataset.menuOverlay=appearance.querySelector('[name="overlay_enabled"][type="checkbox"]').checked?'1':'0';preview.dataset.menuSticky=appearance.querySelector('[name="sticky_enabled"][type="checkbox"]').checked?'1':'0';render();}));
- code.addEventListener('input',()=>{if(!code.hidden)render();});
-  window.CMSVisualPreview.bindEditable(preview,'[data-menu-content]',html=>{code.value=html;});
- tabs.forEach(tab=>tab.addEventListener('click',()=>{const visual=tab.dataset.menuHtmlMode==='visual';code.hidden=visual;preview.hidden=!visual;tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===tab)));if(visual)render();}));
-}
+const form=document.getElementById('menu-html-form'),htmlField=form?.querySelector('[name="custom_html"]'),frame=form?.querySelector('[data-unified-preview-frame]');
+const serialize=()=>{
+ if(!form||!htmlField||!frame?.contentDocument||!window.CMSVisualPreview?.serializeSection)return;
+ const doc=frame.contentDocument,keys=[...new Set(Array.from(doc.querySelectorAll('[data-section-key]')).map(node=>node.getAttribute('data-section-key')).filter(Boolean))];
+ htmlField.value=keys.map(key=>window.CMSVisualPreview.serializeSection(frame,key,{removeAttributes:['data-builder-tools-root'],removeSelectors:['[data-builder-ui]']})).filter(value=>typeof value==='string').join('');
+};
+form?.addEventListener('submit',serialize);
 })();
