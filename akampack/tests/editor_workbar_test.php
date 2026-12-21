@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$contentEditor = file_get_contents($root . '/admin/content-edit.php');
+$menuEditor = file_get_contents($root . '/admin/menus.php');
+$footerEditor = file_get_contents($root . '/admin/footer.php');
+$sharedStyles = file_get_contents($root . '/admin/assets/page-editor.css');
+$featuredPicker = file_get_contents($root . '/admin/assets/featured-image.js');
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        throw new RuntimeException('Editor workbar test failed: ' . $message);
+    }
+};
+$assert(str_contains($contentEditor, 'class="page-workbar"') && str_contains($contentEditor, 'class="page-workbar article-workbar"'), 'page and article editors share the same top workbar structure');
+$assert(str_contains($contentEditor, 'id="page-title-input"') && str_contains($contentEditor, 'data-page-slug') && str_contains($contentEditor, 'page-seo-popover'), 'article workbar includes title, editable address and SEO tools');
+$assert(str_contains($contentEditor, 'article-publish-actions') && str_contains($contentEditor, 'name="target_status" value="draft"') && str_contains($contentEditor, 'name="target_status" value="published"'), 'article workbar exposes draft and publish actions');
+$assert(str_contains($contentEditor, 'featured-image.js') && str_contains($featuredPicker, 'media-picker.php') && str_contains($featuredPicker, 'featured_image'), 'article featured image control has a working media-library integration');
+$assert(str_contains($menuEditor, 'class="footer-topbar menu-topbar"') && str_contains($menuEditor, 'data-menu-html-mode'), 'menu editor has its mode controls in the top workbar');
+$assert(str_contains($footerEditor, 'class="footer-topbar editor-workbar"') && str_contains($footerEditor, 'form="footer-form"') && str_contains($footerEditor, 'data-mode="visual"'), 'footer editor has top-level save and mode controls');
+$assert(str_contains($sharedStyles, 'body:is(.page-editor,.article-editor) .page-workbar'), 'article and page workbars share the same responsive styling');
+echo 'Editor workbar tests passed: ' . $assertions . " assertions\\n";
