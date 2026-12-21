@@ -8,6 +8,7 @@ const page = read('akampack/admin/content-edit.php');
 const article = read('akampack/admin/article-edit.php');
 const menus = read('akampack/admin/menus.php');
 const footer = read('akampack/admin/footer.php');
+const pageStyles = read('akampack/admin/assets/builder.css');
 
 for (const marker of [
   'const sectionKeys=new WeakMap()',
@@ -19,7 +20,11 @@ for (const marker of [
   'window.CMSVisualPreview.observeHeight(frame,doc)',
   "serializeEditable(frame,'body'",
   "frame.setAttribute('sandbox','allow-same-origin')",
-  'htmlPreviewCleanups.forEach(cleanup=>cleanup())'
+  'htmlPreviewCleanups.forEach(cleanup=>cleanup())',
+  'const updateUnifiedPreview=()=>',
+  'CMSVisualPreview.composeSections(sections)',
+  'unifiedPreviewFrame.srcdoc=',
+  'setUnifiedPreview(!unifiedPreviewOpen)'
 ]) assert.ok(builder.includes(marker), 'Missing current builder lifecycle contract: ' + marker);
 
 for (const marker of [
@@ -37,7 +42,9 @@ for (const marker of [
 ]) assert.ok(engine.includes(marker), 'Missing shared preview engine contract: ' + marker);
 
 assert.ok(page.includes("visual-preview.js?v=shared-preview-13"), 'page editor must load the current shared preview engine');
-assert.ok(page.includes("builder.js?v=shared-preview-11-20261221"), 'page editor must load the current builder asset');
+assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && page.includes('data-unified-preview'), 'page editor must expose one dedicated full-page preview frame');
+assert.ok(pageStyles.includes('.builder-unified-preview iframe{') && pageStyles.includes('.builder-preview-controls button'), 'full-page preview surface and toggle must have dedicated responsive editor styling');
+assert.ok(page.includes("builder.js?v=shared-preview-12-20261221"), 'page editor must load the current builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
