@@ -1110,3 +1110,16 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 تکمیل ممیزی سفارش‌های موجود: پنج سفارش pending مقاله و چهار سفارش pending Google Reports نیز با حفظ `order_id`/`request_id`، payload اصلی، مسیرها و وضعیت `pending` به‌روزرسانی شدند. در هر ۹ سفارش، مرجع برند هم در ریشه و هم در `task.brand_reference` قرار گرفت و فهرست اسناد اختصاصی ماژول به `task.instructions` اضافه شد. مسیرهای مستندات Content Studio، SEO، Multilingual، Google Reports و schemaهای مرتبط از main مجدداً fetch شدند و وجود همه مسیرهای معرفی‌شده تأیید شد.
 
 یادداشت CI ممیزی سفارش‌ها: commit تست `d41556f8bfd13eb6747e550fd7628afb2a118deb` به دو workflow رسید: `PHP module checks` با run `50885085049` و job `157066481260`، و `AkamPack PHP syntax and tests` با run `50885085350` و job `157066481557`. هر دو conclusion برابر `failure` دارند، اما آرایه `steps` خالی است؛ بنابراین معلوم نیست تست‌ها شروع شده‌اند یا علت شکست چه بوده و هیچ نتیجه PASS قابل ادعا نیست. commit مرکزی `202f7a57d8ae59bbb1d896d6f0dd16df3dc089ea` نیز run `50885213472` با failure دارد. اجرای PHP محلی و بررسی XAMPP همچنان باز است.
+
+
+## تکمیل نقطه‌های ورود محلی و تطبیق schema سفارش‌ها — ۱۴۰۵/۱۰/۰۱
+
+- [x] برای `seo`، `multilingual` و `google_reports` فایل راهنمای مستقل `akampack/order-chatgpt/<module>/README.md` ایجاد شد؛ Content Studio از README موجود خود استفاده می‌کند. هر README مسیر راهنمای مرکزی، راهنمای تخصصی ماژول، schemaهای ورودی/خروجی و مرزهای داده را مشخص می‌کند.
+- [x] مسیر README محلی هر چهار ماژول به فهرست خودکار مستندات `task.instructions` در سرویس مرکزی افزوده شد؛ چهار سفارش Google Reports موجود نیز مسیر README محلی را دریافت کردند.
+- [x] ناهماهنگی شناسه در schema سفارش Content Studio و Google Reports رفع شد: `order_id` با شناسه خوانای جایگاه (`content-studio-N`/`google-reports-N`) یا شناسه legacy مجاز است؛ `internal_order_id` با قالب شناسه یکتای واقعی (`YYYYMMDD-HHMMSS-hex` برای مقاله و `gr-...` برای گوگل) اعتبارسنجی می‌شود. این با رفتار بازنویسی شناسه در سرویس مرکزی مطابقت دارد.
+- [x] schema مقاله اکنون `task.brand_reference` را نیز مجاز می‌داند؛ پیش‌تر `additionalProperties=false` در task باعث ردشدن فیلدی می‌شد که سرویس مرکزی برای دسترسی استاندارد به زمینه برند اضافه می‌کند.
+- [x] تست‌های `content_studio/tests/module_test.php` و `google_reports/tests/module_test.php` برای task brand reference، مسیرهای اسناد و شناسه‌های خوانا/داخلی گسترش یافتند.
+- [ ] **P0 — اجرای واقعی validator JSON Schema 2020-12** روی ۹ سفارش موجود و نمونه سفارش‌های تازه هر چهار ماژول؛ بررسی دستی ساختار و regex انجام شده، اما validator کامل اجرا نشده است.
+- [ ] **P0 — آزمون PHP دو تست ماژول و تست مرکزی سفارش** در محیط PHP پشتیبانی‌شده؛ کد تست‌ها به‌روزرسانی شده ولی اجرای محلی هنوز انجام نشده است.
+
+یادداشت CI تکمیلی: commit `3211c715c05c13617ac0d5124e8095511dd717da` دو run ایجاد کرد: `50885818837` / job `157069029627` و `50885818809` / job `157069029334`؛ هر دو `failure` با `steps=[]` و `runner_id=0` هستند. بنابراین اجرای تست قابل اثبات نیست و علت شکست مشخص نشده است.
