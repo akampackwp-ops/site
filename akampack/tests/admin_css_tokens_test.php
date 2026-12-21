@@ -10,12 +10,13 @@ $contentRoute = file_get_contents($root . '/admin/content.php');
 $editorWorkspace = file_get_contents($root . '/admin/assets/editor-workspace.css');
 $menuCss = file_get_contents($root . '/admin/assets/menus.css');
 $footerCss = file_get_contents($root . '/admin/assets/footer-builder.css');
+$visualEditorBaseCss = file_get_contents($root . '/admin/assets/visual-editor-base.css');
 $menuRoute = file_get_contents($root . '/admin/menus.php');
 $footerRoute = file_get_contents($root . '/admin/footer.php');
 $contentEditorRoute = file_get_contents($root . '/admin/content-edit.php');
 if (!is_string($adminCommon) || !is_string($dashboardCss) || !is_string($dashboardRoute) || !is_string($contentCss) || !is_string($contentRoute)
     || !is_string($editorWorkspace) || !is_string($menuCss) || !is_string($footerCss)
-    || !is_string($menuRoute) || !is_string($footerRoute) || !is_string($contentEditorRoute)) {
+    || !is_string($visualEditorBaseCss) || !is_string($menuRoute) || !is_string($footerRoute) || !is_string($contentEditorRoute)) {
     throw new RuntimeException('Admin CSS token test could not read its source files.');
 }
 
