@@ -753,6 +753,18 @@ const installUnifiedSectionTools=doc=>{
    if(!dragging||event.pointerId!==dragPointerId)return;
    dragging=false;dragPointerId=null;removeDragListeners();clearDropTarget();
   };
+  drag.addEventListener('keydown',event=>{
+   if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
+   event.preventDefault();event.stopPropagation();
+   const current=sectionRegistry.get(key);if(!current)return;
+   const destination=Math.max(0,Math.min(data.sections.length-1,current.index+(event.key==='ArrowUp'?-1:1)));
+   if(destination===current.index)return;
+   reorder(current.index,destination);
+   status.textContent='جایگاه سکشن تغییر کرد.';
+   const nextKey=sectionKey(data.sections[destination]);
+   const nextToolbar=Array.from(doc.querySelectorAll('[data-builder-tools-root]')).find(node=>node.getAttribute('data-section-key')===nextKey);
+   nextToolbar?.querySelector('[data-action="drag"]')?.focus();
+  });
   drag.addEventListener('pointerdown',event=>{
    if(event.button!==0||dragging)return;
    event.preventDefault();event.stopPropagation();
