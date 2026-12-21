@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $adminCommon = file_get_contents($root . '/admin/assets/admin-common.css');
+$dashboardCss = file_get_contents($root . '/admin/assets/admin.css');
+$dashboardRoute = file_get_contents($root . '/admin/index.php');
 $contentCss = file_get_contents($root . '/admin/assets/content.css');
 $contentRoute = file_get_contents($root . '/admin/content.php');
 $editorWorkspace = file_get_contents($root . '/admin/assets/editor-workspace.css');
@@ -11,7 +13,7 @@ $footerCss = file_get_contents($root . '/admin/assets/footer-builder.css');
 $menuRoute = file_get_contents($root . '/admin/menus.php');
 $footerRoute = file_get_contents($root . '/admin/footer.php');
 $contentEditorRoute = file_get_contents($root . '/admin/content-edit.php');
-if (!is_string($adminCommon) || !is_string($contentCss) || !is_string($contentRoute)
+if (!is_string($adminCommon) || !is_string($dashboardCss) || !is_string($dashboardRoute) || !is_string($contentCss) || !is_string($contentRoute)
     || !is_string($editorWorkspace) || !is_string($menuCss) || !is_string($footerCss)
     || !is_string($menuRoute) || !is_string($footerRoute) || !is_string($contentEditorRoute)) {
     throw new RuntimeException('Admin CSS token test could not read its source files.');
@@ -43,6 +45,12 @@ foreach ($tokens as $token) {
 }
 $assert(str_contains($contentCss, 'color:var(--admin-accent-link)') && str_contains($contentCss, 'background:var(--admin-accent-soft)'), 'content navigation uses shared accent tokens');
 $assert(str_contains($adminCommon, 'body{margin:0;background:var(--admin-canvas);color:var(--admin-ink)'), 'admin shell canvas and text use shared tokens');
+$assert(!str_contains($dashboardCss, '--ink:') && !str_contains($dashboardCss, '--muted:') && !str_contains($dashboardCss, '--line:'), 'dashboard does not redeclare legacy color tokens');
+$assert(str_contains($dashboardCss, 'border-left:1px solid var(--admin-line)') && str_contains($dashboardCss, 'color:var(--admin-muted)'), 'dashboard shell uses shared line and muted tokens');
+$assert(str_contains($dashboardCss, 'background:var(--admin-surface)') && str_contains($dashboardCss, 'color:var(--admin-ink)'), 'dashboard surfaces and account controls use shared surface and ink tokens');
+$commonDashboardPosition = strpos($dashboardRoute, '/admin/assets/admin-common.css');
+$dashboardPosition = strpos($dashboardRoute, '/admin/assets/admin.css');
+$assert($commonDashboardPosition !== false && $dashboardPosition !== false && $commonDashboardPosition < $dashboardPosition, 'dashboard loads shared tokens before dashboard styles');
 $assert(str_contains($adminCommon, '.back{color:var(--admin-accent-link)'), 'admin back links use the shared link token');
 $assert(str_contains($adminCommon, '.panel{padding:22px;background:var(--admin-surface);border:1px solid var(--admin-border)'), 'base admin panels use shared surface and border tokens');
 $assert(str_contains($adminCommon, 'outline:2px solid var(--admin-accent-link)'), 'base keyboard focus uses the shared accent token');
