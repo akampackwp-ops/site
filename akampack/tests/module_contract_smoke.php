@@ -126,10 +126,10 @@ foreach ($moduleReferenceSets as $module => $references) {
     }
 }
 $attachStart = strpos($orderService, 'function cms_order_chatgpt_attach_brand_reference(');
-$attachEnd = $attachStart !== false ? strpos($orderService, "\\nfunction ", $attachStart + 10) : false;
+$attachEnd = $attachStart !== false ? strpos($orderService, "\nfunction ", $attachStart + 10) : false;
 $attachSource = $attachStart !== false && $attachEnd !== false ? substr($orderService, $attachStart, $attachEnd - $attachStart) : '';
 $queueStart = strpos($orderService, 'function cms_order_chatgpt_queue_local_unlocked(');
-$queueEnd = $queueStart !== false ? strpos($orderService, "\\nfunction ", $queueStart + 10) : false;
+$queueEnd = $queueStart !== false ? strpos($orderService, "\nfunction ", $queueStart + 10) : false;
 $queueSource = $queueStart !== false && $queueEnd !== false ? substr($orderService, $queueStart, $queueEnd - $queueStart) : '';
 $assert(str_contains($attachSource, 'cms_order_chatgpt_module_reference_documents($module)') && str_contains($attachSource, 'implode("\\n- ", $documents)'), 'module references are appended to task instructions at order submission');
 $assert(str_contains($queueSource, 'cms_order_chatgpt_attach_brand_reference($package, $task)') && str_contains($queueSource, "'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : ''"), 'queued order persists the fully assembled module and brand instructions into task.instructions');
