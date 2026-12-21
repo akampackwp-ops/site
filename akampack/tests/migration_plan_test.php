@@ -217,6 +217,10 @@ $mediaFilenameColumnCases = [
         'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'YES',
         'COLUMN_DEFAULT' => null, 'EXTRA' => '',
     ], 'inconsistent'],
+    ['missing schema metadata', [
+        'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'NO',
+        'EXTRA' => '',
+    ], 'inconsistent'],
     ['unexpected default', [
         'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'NO',
         'COLUMN_DEFAULT' => '', 'EXTRA' => '',
