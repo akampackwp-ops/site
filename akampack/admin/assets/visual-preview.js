@@ -181,7 +181,7 @@ const createSectionRegistry=()=>{
   clear:()=>entries.clear(),
   register:(key,section,index)=>{
    if(typeof key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(key)||!section||typeof section!=='object'||!Number.isInteger(index)||index<0)return false;
-   entries.set(key,{section,index});return true;
+   entries.set(key,{key,section,index});return true;
   },
   get:key=>entries.get(key)||null,
   resolve:(doc,target)=>{
