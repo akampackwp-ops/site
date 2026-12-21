@@ -1,4 +1,5 @@
 name: AkamPack SEO editor checks
+# Validate the live editor analyzer and the SEO worker package pipeline.
 
 on:
   push:
