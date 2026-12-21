@@ -37,7 +37,7 @@ assert.ok(engine.includes('inputHandler=()=>onInput(region.innerHTML,region)') &
 assert.ok(engine.includes('const bindDocumentEvent=') && engine.includes('frame.addEventListener(\'load\',attach)') && engine.includes('doc.addEventListener(type,listener,options)'), 'shared engine must delegate document events across preview loads');
 assert.ok(engine.includes('activeDocument.removeEventListener(type,activeListener,options)'), 'shared delegated events must remove the previous document listener');
 assert.ok(engine.includes('const readEditable=') && engine.includes('return region?region.innerHTML:null'), 'shared engine must expose safe current-document readback');
-assert.ok(engine.includes('return ()=>frame.removeEventListener'), 'shared event binding must be disposable');
+assert.ok(engine.includes("frame.removeEventListener('load',handleLoad)") && engine.includes('detach();'), 'shared editable event binding must be disposable');
 assert.ok(engine.includes('const observeHeight=') && engine.includes('dispose:()=>'), 'shared engine must expose a disposable preview height observer');
 assert.ok(builder.includes('CMSVisualPreview.observeHeight(frame,doc)'), 'page builder must use the shared height observer');
 assert.ok(!builder.includes('new ResizeObserver(resize)') && !builder.includes('new MutationObserver(resize)'), 'page builder must not maintain duplicate local resize observers');
