@@ -552,13 +552,6 @@ function cms_migration_category_table_state(PDO $pdo, string $table, string $sch
     return 'present';
 }
 
-/** Return the reviewed category table component names accepted by recovery. */
-function cms_migration_category_table_definition_state(string $table): string
-{
-    return in_array($table, ['content_categories', 'content_item_categories'], true)
-        ? 'present' : 'inconsistent';
-}
-
 /** Classify one table's migration 019 columns and, for settings, its index and FK. */
 function cms_migration_navigation_appearance_table_state(PDO $pdo, string $table): string
 {
