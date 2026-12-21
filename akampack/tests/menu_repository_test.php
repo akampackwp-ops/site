@@ -27,6 +27,13 @@ $assert($throws(static fn () => cms_menu_slug_validate('Main Menu')), 'spaces an
 $assert(cms_menu_url_validate('/about-us/') === '/about-us/', 'local absolute paths are accepted');
 $assert(cms_menu_url_validate('#contact') === '#contact', 'safe in-page fragments are accepted');
 $assert(cms_menu_url_validate('https://example.com/path') === 'https://example.com/path', 'HTTPS links are accepted');
+$normalizedAppearance = cms_menu_repository_normalize_appearance(['overlay_enabled' => 1, 'sticky_enabled' => 1]);
+$assert($normalizedAppearance['overlay_enabled'] === 0 && $normalizedAppearance['sticky_enabled'] === 0, 'conflicting persisted appearance flags fail closed');
+$overlayAppearance = cms_menu_repository_normalize_appearance(['overlay_enabled' => 1, 'sticky_enabled' => 0]);
+$assert($overlayAppearance['overlay_enabled'] === 1 && $overlayAppearance['sticky_enabled'] === 0, 'valid overlay appearance remains enabled');
+$stickyAppearance = cms_menu_repository_normalize_appearance(['overlay_enabled' => 0, 'sticky_enabled' => 1]);
+$assert($stickyAppearance['overlay_enabled'] === 0 && $stickyAppearance['sticky_enabled'] === 1, 'valid sticky appearance remains enabled');
+
 $assert($throws(static fn () => cms_menu_url_validate('//example.com/path')), 'protocol-relative links are rejected');
 $assert($throws(static fn () => cms_menu_url_validate('http://example.com')), 'unencrypted external links are rejected');
 $assert($throws(static fn () => cms_menu_url_validate('https://user:pass@example.com')), 'credential-bearing links are rejected');
