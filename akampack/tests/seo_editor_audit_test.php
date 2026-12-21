@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 $source = file_get_contents(__DIR__ . '/../modules/seo/editor_audit.php');
+$editorJs = file_get_contents(__DIR__ . '/../admin/assets/seo-audit.js');
+if (!is_string($editorJs)) throw new RuntimeException('SEO editor JavaScript could not be read.');
 if (!is_string($source)) {
     throw new RuntimeException('SEO editor audit source could not be read.');
 }
@@ -11,6 +13,7 @@ $checks = [
     'character-safe truncation' => "array_slice(\$keywordCharacters, 0, 255)",
     'normalized keyword persistence' => "'keyword' => \$keyword,",
     'legacy byte truncation removed' => !str_contains($source, "substr((string) \$report['keyword'], 0, 255)"),
+    'editor internal links compare normalized origin including scheme and effective port' => str_contains($editorJs, 'return linkUrl.origin===baseUrl.origin;') && !str_contains($editorJs, 'linkHost===siteHost'),
 ];
 foreach ($checks as $label => $needle) {
     $passed = is_bool($needle) ? $needle : str_contains($source, $needle);
