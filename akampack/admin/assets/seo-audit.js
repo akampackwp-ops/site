@@ -8,6 +8,8 @@ const seoTitle=form.querySelector('[name="seo_title"]');
 const description=form.querySelector('[name="seo_description"]');
 const titleInput=form.querySelector('[name="title"]');
 const contentType=form.querySelector('[name="content_type"]')?.value||'page';
+const htmlSource=form.querySelector('[data-html-source]');
+const codeModeActive=()=>!!(htmlSource&&!htmlSource.closest('[hidden]'));
 const publicId=form.querySelector('[name="public_id"]')?.value||'';
 const csrf=form.querySelector('[name="csrf"]')?.value||'';
 const initialState={source:source?.value||'',title:titleInput?.value||'',keyword:keyword?.value||'',seoTitle:seoTitle?.value||'',description:description?.value||''};
@@ -152,7 +154,8 @@ let saving=false,lastSavedFingerprint='';
 const save=async()=>{
  if(saving)return;
  if(!publicId){saveStatus.textContent='ابتدا محتوا را ذخیره کنید تا شناسه آن ایجاد شود.';return;}
- const changed=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description;
+ const changed=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description||codeModeActive();
+ if(codeModeActive()){saveStatus.textContent='برای ثبت تحلیل HTML، ابتدا به حالت دیداری برگردید و تغییرات را ذخیره کنید.';return;}
  if(changed){saveStatus.textContent='تغییرات ذخیره‌نشده وجود دارد؛ پس از ذخیره، گزارش به‌طور خودکار ثبت می‌شود.';return;}
  if(!latestReport){saveStatus.textContent='ابتدا تحلیل را اجرا کنید.';return;}
  if(lastFingerprint===lastSavedFingerprint){saveStatus.textContent='گزارش سئو به‌روز است.';return;}
@@ -172,7 +175,7 @@ const save=async()=>{
  }catch(error){saveStatus.textContent=error instanceof Error?error.message:'ثبت گزارش سئو ناموفق بود.';}
  finally{
   saving=false;saveButton.disabled=false;
-  const stillChanged=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description;
+  const stillChanged=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description||codeModeActive();
   if(saved&&!stillChanged&&lastFingerprint!==lastSavedFingerprint)save();
  }
 };
@@ -180,7 +183,7 @@ saveButton.addEventListener('click',save);
 findingsHost.append(saveButton,saveStatus);
 const run=()=>{try{
  const report=evaluate();latestReport=report;lastFingerprint=JSON.stringify(report);
- const changed=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description;
+ const changed=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description||codeModeActive();
  if(!saving)saveButton.disabled=false;
  if(lastFingerprint!==lastSavedFingerprint&&!changed&&publicId&&!saving)save();
  else if(!saving){saveButton.textContent='ثبت ایرادها در مدیریت سئو';saveStatus.textContent=changed?'پس از ذخیره تغییرات، گزارش به‌طور خودکار ثبت می‌شود.':'';}
