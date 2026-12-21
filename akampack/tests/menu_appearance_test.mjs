@@ -47,4 +47,4 @@ listeners.get('overlay_enabled:change')();
 assert.equal(overlay.checked, false);
 assert.equal(sticky.checked, true);
 
-process.stdout.write('Menu appearance tests passed: 3 interaction cases\\n');
+process.stdout.write('Menu appearance tests passed: 3 interaction cases\n');
