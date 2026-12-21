@@ -102,6 +102,14 @@ const composeSections=sections=>{
  sections.forEach(item=>{
   if(!item||typeof item.key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(item.key)||typeof item.html!=='string')return;
   const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+item.html+'</body></html>','text/html');
+  parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove());
+  parsed.querySelectorAll('link').forEach(node=>{if(node.getAttribute('rel')?.toLowerCase()!=='stylesheet')node.remove();});
+  parsed.querySelectorAll('*').forEach(element=>{
+   Array.from(element.attributes).forEach(attribute=>{
+    const name=attribute.name.toLowerCase(),value=attribute.value.trim();
+    if(name.startsWith('on')||['srcdoc','action','formaction','target','ping','autofocus'].includes(name)||/^javascript:/i.test(value)||/^data:/i.test(value)&&name!=='src')element.removeAttribute(attribute.name);
+   });
+  });
   Array.from(parsed.body.childNodes).forEach(node=>{
    if(node.nodeType===1){
     const tag=node.tagName.toLowerCase();
