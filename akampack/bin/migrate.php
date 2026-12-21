@@ -100,6 +100,16 @@ try {
     $homepagePagesMigration = '017_site_homepage_pages';
     $contentCategoriesMigration = '018_create_content_categories';
     $navigationAppearanceMigration = '019_navigation_appearance';
+    $navigationAppearanceMigrationSql = null;
+    foreach ($manifest as $registeredMigration) {
+        if ($registeredMigration['version'] === $navigationAppearanceMigration) {
+            $navigationAppearanceMigrationSql = $registeredMigration['sql'];
+            break;
+        }
+    }
+    if (!is_string($navigationAppearanceMigrationSql)) {
+        throw new RuntimeException('Registered migration 019 SQL is unavailable.');
+    }
     $mediaOriginalFilenameMigration = '020_media_original_filenames';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
@@ -200,12 +210,7 @@ try {
     }
     if ($navigationAppearanceIsRecorded && $navigationAppearanceState === 'missing') {
         if ($apply) {
-            $navigationSql = file_get_contents(
-                dirname(__DIR__) . '/database/migrations/' . $navigationAppearanceMigration . '.sql'
-            );
-            $statements = is_string($navigationSql)
-                ? preg_split('/;\s*(?:\r?\n|$)/', trim($navigationSql))
-                : false;
+            $statements = preg_split('/;\s*(?:\r?\n|$)/', trim($navigationAppearanceMigrationSql));
             $statements = is_array($statements)
                 ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
                 : [];
@@ -220,7 +225,7 @@ try {
                 throw new RuntimeException('Recorded migration 019 repair failed its exact schema postcondition.');
             }
         } else {
-            fwrite(STDOUT, "Migration 019 is recorded but its schema is missing; --apply will repair it after confirmation.\\n");
+            fwrite(STDOUT, "Migration 019 is recorded but its schema is missing; --apply will repair it after confirmation.\n");
         }
     } elseif ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present') {
         throw new RuntimeException('The menu and footer appearance schema does not match the recorded migration 019.');
