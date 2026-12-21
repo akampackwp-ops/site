@@ -202,6 +202,7 @@ function cms_seo_external_link_check(string $url, string $siteUrl): array
 {
     $parsed = cms_seo_audit_url($url, $siteUrl);
     if ($parsed === null || !empty($parsed['internal'])) return ['url' => $url, 'status' => 'invalid_or_internal'];
+    $url = (string) $parsed['url'];
     $parts = parse_url($url);
     $rawHost = strtolower((string) ($parts['host'] ?? ''));
     $host = strtolower(rtrim($rawHost, '.'));
