@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/content_renderer.php';
+require_once __DIR__ . '/media_repository.php';
 
 function cms_menu_repository_notify_multilingual(PDO $pdo): void
 {
@@ -351,6 +352,10 @@ function cms_menu_repository_update_html(PDO $pdo, int $menuId, mixed $html): bo
     }
     $html = cms_content_render_sanitize_html($html, true);
     if (strlen($html) > 524288) throw new InvalidArgumentException('HTML منو پس از پاک‌سازی از حد مجاز بزرگ‌تر است.');
+    if (!$pdo->inTransaction()) {
+        throw new InvalidArgumentException('ذخیره HTML منو باید در تراکنش انجام شود.');
+    }
+    cms_media_repository_lock_content_references($pdo, ['next_source' => ['custom_html' => $html]]);
     $statement = $pdo->prepare('UPDATE site_menus SET custom_html = :html WHERE id = :id');
     $statement->execute(['html' => $html, 'id' => $menuId]);
     if ($statement->rowCount() > 0) {
