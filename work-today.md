@@ -1,0 +1,146 @@
+سعی کن استایل های ادمین رو اضافاتشو پاک کنی و یواش یواش عمومی سازی کنی تمام قسمت های پنل شبیه هم بشن
+
+
+صفحه ساز فقط در برگه و منو و فوتر باید هیجا نیاد و صفحه مقاله و برگه ام جدا کن که اونجا نره
+
+
+تو صفحه اصلی هم که کاربر میبینه دیدم data-page-section-id رو به همه اضافه کردی این چیه؟ قار شد الکی کلاس و id اضافه نکنی
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ابزار سئو بالا بتونه متن و تصویر html رو هم بخونه و تحیل کنه و لینک هارو. و ابزار سئو بخش مقالات هم متن و تصویر و لینک و و مثل رنک مث و یواست چرخش کلمه کلیدی تو متن و همچیو عالی بررسی کنه
+و اگه ایرادی داشت اون صفحه تو صفحه [http://localhost/akampack/admin/seo.php](http://localhost/akampack/admin/seo.php) به عنوان یه سفارش و ناقصی ارسال شه به گیتاب برای درست کردن چت جی پی تی.
+حالا میتونه فقط تو صفحه [http://localhost/akampack/admin/seo.php](http://localhost/akampack/admin/seo.php) ثبت بشه و ایراداتشم مشخص باشه و صفحه سئو یه دکمه داشته باشه که وقتی زدم همه ایرادات یجا بره برای درست شدن
+
+
+پس چرخه کار تا حدود زیادی داره مشخص میشه تو داکیومنت اصلی یعنی docs-cms هم بیار 
+اول [http://localhost/akampack/admin/modules.php?module=content_studio](http://localhost/akampack/admin/modules.php?module=content_studio) با زدن دکمه شروع در ابتدا و بعد اون با زدن دکمه ثبت نهایی اولین مرحله سفارش مقاله به گیتاب هست 
+که [http://localhost/akampack/admin/github.php](http://localhost/akampack/admin/github.php) میشه پیگیری کرد اگرم سفارش نرفته رو دکمه تلاش مجدد برای ارسال نا موفق ها زد
+بعد اینکه چت جی پی تی مقاله هارو نوشت میاد تو /akampack/admin/modules.php?module=content_studio&tab=orders و من بعد اینکه عکس هارو گذاشتم و روی تکمل زدم نسخه مخصوص سایت میره تو پیشنویس در /akampack/admin/articles.php و بر اساس زمانبندی سایت روزی یدونه سر ساعت میره 
+و نسخه سوشال /akampack/admin/modules.php?module=content_studio&tab=social میره تو صف و همزمان با مقاله سایت و زمانبندی سایت اینم ارسال میشه برای سوشال
+
+حالا وقتی مقاله منتشر شد اگه سئو صفحه بررسی کرد و دید سئو نواقص داره و لینک های داخلی درست نیست یا میتونه بهتر باشه مثلا بعد 3 هفته مقاله مرتبطی ساخته میشه یا تو مقاله در مورد شریگ صحبت کرده که فعلا مقاله نداره و بعد 2 هفته که مقاله نوشته شد سئو اینو تشخیص بده و بگه میتونه تبدیل به لینک داخلی بشه و این تبدیل به یک سفارش بشه ولی فعلا داخل سایت هست
+تو /akampack/admin/seo.php سفارشات داخلی سئو مشخص هستن و اگه روی دکمه ارسال همه سفارشات سئو من زدم همش بره برای گیتاب و درست کردن چت جی پی تی.
+در مورد ترجمه همزمان با انتشار مقاله یا انتشار برگه این سفارشش باید ثبت بشه و بره برای گیتاب. اگه متنی تغییر کرد یا سئو صفحه تغییر کرد دوباره باید بره برای ترجمه - حالا اگه بشه فقط بخش های جدید بازترجمه مشن و جایگزاری بشن چه بهتر.
+
+این کل چرخه ما شد که میتونی دقیق تو داکیومنت بیاری و خودتم بررسی کنی آیا این چرخه الان درسته اگه نیست درست کنی.
+
+
+
+
+تو منو و فوتر بشه انتخاب کرد منو های آماده رو و گزینه منو پوششی داشته باشه که اگه تیک فعال بود مثل منو فعلی ما ترنسپرنت روی سکشن های پایین بیوفته
+یا منو چسبان که پایین میاد
+
+و اینکه در نظر داشته باش ظاهر همه صفحات و حتی نوشته مثل برگه ها بشه یعنی اون نوار بیاد بالا<div class="page-workbar">
+<div class="page-intro">
+<div class="page-intro-copy">
+<h1><input id="page-title-input" name="title" maxlength="360" required="" value="آکامپک" placeholder="نام برگه را وارد کنید" aria-label="نام برگه"></h1>
+</div>
+<div class="page-slug-area" data-page-slug="">
+<div class="page-slug-line">
+<code class="page-slug-value" data-page-slug-value="" dir="ltr" hidden="">aaaaaa</code>
+<div class="page-slug-tool">
+<button type="button" class="page-slug-edit" data-page-slug-edit="" aria-expanded="false">ویرایش آدرس</button>
+<div class="page-slug-popover" data-page-slug-popover="" hidden="">
+<input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" dir="ltr" value="aaaaaa">
+</div>
+</div>
+<a class="page-tool-icon page-slug-view" href="/akampack/page/aaaaaa/" target="_blank" rel="noopener" aria-label="مشاهده برگه" title="مشاهده برگه"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></a></div>
+</div>
+</div>
+<div class="page-workbar-tools">
+<div class="page-workbar-actions"><button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button><button class="primary page-publish" type="submit" name="target_status" value="published">بروزرسانی</button></div>
+<div class="page-workbar-main">
+<span class="page-workbar-divider" aria-hidden="true"></span>
+
+<details class="page-tool">
+<summary class="page-tool-icon page-seo-trigger" aria-label="تنظیمات سئو" title="سئو"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg></summary>
+<div class="page-tool-popover page-seo-popover">
+<div class="seo-panel-heading"><strong>تنظیمات سئو</strong><span class="seo-status is-medium" data-seo-status="">متوسط</span></div>
+<div class="seo-score-grid"><div class="seo-score-card"><span>امتیاز سئو</span><strong data-seo-score="">۶۳</strong><small>از ۱۰۰</small></div><div class="seo-score-card readability"><span>خوانایی محتوا</span><strong data-readability-score="">۸۸</strong><small>از ۱۰۰</small></div></div>
+<div class="seo-progress"><span data-seo-progress="" style="width: 63%;"></span></div>
+<p class="seo-hint" data-seo-hint="">10 مورد نیازمند بررسی است؛ امتیاز بر اساس معیارهای قابل‌اندازه‌گیری همین محتوا محاسبه شده است.</p>
+<div class="seo-findings" data-seo-findings="" aria-live="polite"><p class="seo-findings-summary">متن: ۶۳۸ واژه · تصویر: ۴۲ · لینک: ۱۵ · لینک داخلی: ۱۵ · تکرار عبارت کلیدی: ۰ (0.00٪)</p><article class="seo-finding is-high"><strong>کلمه کلیدی اصلی تعیین نشده است.</strong><p>یک عبارت مشخص و مرتبط با هدف جست‌وجوی این محتوا انتخاب کنید.</p></article><article class="seo-finding is-high"><strong>عنوان سئو خالی است.</strong><p>عنوان یکتا و توصیفی برای نتایج جست‌وجو بنویسید.</p></article><article class="seo-finding is-medium"><strong>طول عنوان سئو خارج از محدوده پیشنهادی است.</strong><p>طول مناسب معمولاً حدود ۳۰ تا ۶۰ نویسه است.</p></article><article class="seo-finding is-high"><strong>توضیح متا نوشته نشده است.</strong><p>توضیحی روشن و ترغیب‌کننده درباره محتوای همین صفحه بنویسید.</p></article><article class="seo-finding is-medium"><strong>طول توضیح متا مناسب نیست.</strong><p>توضیح متا را معمولاً در محدوده ۱۲۰ تا ۱۶۰ نویسه نگه دارید.</p></article><article class="seo-finding is-low"><strong>عنوان سئو با عنوان محتوا هم‌راستا نیست.</strong><p>موضوع و عبارت اصلی عنوان محتوا را در عنوان سئو حفظ کنید.</p></article><article class="seo-finding is-medium"><strong>ساختار H1 باید دقیقاً یک عنوان اصلی داشته باشد.</strong><p>یک H1 روشن و مرتبط با موضوع صفحه در نظر بگیرید.</p></article><article class="seo-finding is-medium"><strong>لینک بدون مقصد یا متن قابل‌فهم وجود دارد.</strong><p>برای هر لینک مقصد معتبر و متن پیوند توصیفی تعیین کنید.</p></article><article class="seo-finding is-low"><strong>تعداد جمله‌های طولانی زیاد است.</strong><p>جمله‌های بسیار طولانی را به چند جمله کوتاه‌تر و روشن‌تر تقسیم کنید.</p></article><article class="seo-finding is-low"><strong>ارتباط بین جمله‌ها می‌تواند روان‌تر باشد.</strong><p>در صورت نیاز از واژه‌های پیونددهنده طبیعی مانند «همچنین»، «بنابراین» و «با این حال» استفاده کنید.</p></article><button type="button" class="seo-audit-save">ثبت ایرادها در مدیریت سئو</button><p class="seo-findings-summary" role="status"></p></div>
+<label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value=""></label>
+<label class="field">عنوان سئو<input name="seo_title" maxlength="360" value=""></label>
+<label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"></textarea></label>
+</div>
+</details>
+<details class="page-tool">
+<summary class="page-tool-icon" aria-label="تصویر شاخص" title="تصویر شاخص">▧</summary>
+<div class="page-tool-popover page-image-popover">
+<section class="featured-image-field" data-featured-image="" aria-label="تصویر شاخص">
+<div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویر معرفی برگه و اشتراک‌گذاری آن</span></div>
+<div class="featured-image-control">
+<button type="button" class="featured-image-preview" data-featured-image-preview="" aria-label="انتخاب تصویر شاخص"><span class="featured-image-add">+</span></button>
+<button type="button" class="featured-image-remove" data-featured-image-remove="" aria-label="حذف تصویر شاخص" title="حذف تصویر" hidden=""><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"></path></svg></button>
+</div>
+</section>
+</div>
+</details>
+<a class="page-tool-icon" href="/akampack/admin/pages.php" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
+</div>
+<div class="page-mode" role="group" aria-label="حالت ویرایش">
+<button type="button" data-mode-visual="" aria-pressed="true">دیداری</button>
+<button type="button" data-mode-code="" aria-pressed="false">کد HTML</button>
+</div>
+</div>
+</div>
+
+حالا تو منو و فوتر خیلیاشو نداریم مثلا سئو نداریم آدرس نداریم تصویر شاخص نداریم ولی اونا گزینه های دیگه ای دارن مثل منو پوششی انتخاب فوتر یا انتخاب منو . منو چسبان - منو پوششی
+
+
+
+صفحه مقاله هم دقیقا مثل برگه هست فقط دیگه صفحه ساز نداره حتی html و دیداری هم داره ولی فرقش اینه بخش دیداری مثل دیداری وردپرس هست که انتخاب تگ h1 و.. یا رنگ متن و لینک و یه ادیتور مثل وردپرس 
+
+ولی ظاهر و کادر صفحه تو برگه و نوشته و فوتر و منو همه مثل هم هست.
+
+در ضمن فوتر و منو هم مثل برگه صفحه ساز دارن
+
+
+
+وقتی رو گالری میزنیم یا رو ایکون میزنیم تصویر یا ایکون فعلی اگه از گالری انتخاب شده یا از کتابخانه ایکون تو بین آیکون ها یا تصاویر مشخص باشه و دورش یه بردر باشه معلوم باشه
+
+تو انتخاب چنتایی هم مثلا اگه 5 تا هست اگه رو تصویری که انتخاب هست دوباره زدیم از گالری حذف شه نه اینکه حتما اون گالری باید یه تعداد مشخصی داشته باشه میتونه تغییر کنه
+
+
+
+یه کار مهم مستقل کردن بخش هاست یعنی الکی کد جاهای دیگه اجرا نشه . مثلا غیر منو و فوتر تمام سکشن ها استایلشون یا جاوااسکریپتشون فقط تو برگانه ها کاربرد داره چرا تو مقالات الکی این استایل ها بیان .
+
+برای همین بنظرم style.css و اسکریپت js کد های سرتاسری توشون باشه و کد سکشن های برگه ها تو page.css بیاد فقط
+
+
+
+
+صفحه این ارور میاد
+در حال حاضر نمایش سایت ممکن نیست. لطفاً بعداً دوباره تلاش کنید.
+
+
+
+و کارهایی که نیاز داره به تست رو بریز تو Remaining work و کارهای باقیمونده رو هم بریز توش تا بعد تموم کنیم
+
+
+
