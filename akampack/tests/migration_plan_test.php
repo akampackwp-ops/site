@@ -585,6 +585,25 @@ foreach ($categoryForeignKeyCases as [$label, $rows, $schema, $expected]) {
     }
 }
 
+$navigationAppearanceStateCases = [
+    ['both tables missing', 'missing', 'missing', 'missing'],
+    ['both tables complete', 'present', 'present', 'present'],
+    ['menu ALTER committed first', 'present', 'missing', 'partial'],
+    ['settings ALTER committed first', 'missing', 'present', 'partial'],
+    ['partially altered table', 'inconsistent', 'missing', 'inconsistent'],
+    ['invalid component state', 'unknown', 'present', 'inconsistent'],
+];
+foreach ($navigationAppearanceStateCases as [$label, $menusState, $settingsState, $expected]) {
+    if (cms_migration_navigation_appearance_overall_state($menusState, $settingsState) !== $expected) {
+        throw new RuntimeException('Migration 019 partial recovery test failed: ' . $label);
+    }
+}
+if (!str_contains($runnerSource, '$applyNavigationAppearanceMigration')
+    || !str_contains($runnerSource, "['missing', 'partial']")
+    || !str_contains($runnerSource, 'cms_migration_navigation_appearance_table_state($pdo, $table)')) {
+    throw new RuntimeException('Migration 019 runner must resume only the missing table ALTER.');
+}
+
 $navigationIndex = [
     'INDEX_NAME' => 'site_settings_footer_menu_slug_index',
     'NON_UNIQUE' => '1',
