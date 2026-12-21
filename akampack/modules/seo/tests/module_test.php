@@ -113,6 +113,10 @@ foreach ($remainingReports as $remainingReport) @unlink($remainingReport);
 
 require_once $root . '/audit_service.php';
 $cacheNow = 1800000000;
+$protocolRelativeCacheIdentity = cms_seo_external_link_cache_identity('//cdn.example.test/image.webp', 'https://example.test/cms');
+$assert($protocolRelativeCacheIdentity === 'https://cdn.example.test/image.webp', 'SEO link cache identity uses the normalized URL returned by the external link checker');
+$assert(cms_seo_external_link_cache_identity('https://cdn.example.test/image.webp', 'https://example.test') === 'https://cdn.example.test/image.webp', 'SEO link cache identity is stable for already normalized absolute URLs');
+$assert(cms_seo_external_link_cache_identity('/article/guide', 'https://example.test/cms') === '/article/guide', 'SEO link cache identity preserves original values for internal URLs rejected by the external checker');
 $validCache = ['url' => 'https://cdn.example.test/image.webp', 'status' => 'reachable', 'http_code' => 200, 'checked_at' => gmdate(DATE_ATOM, $cacheNow - 60)];
 $assert(cms_seo_external_link_cache_entry_is_valid($validCache, 'https://cdn.example.test/image.webp', $cacheNow), 'SEO link cache accepts a fresh result for the exact requested URL');
 $assert(!cms_seo_external_link_cache_entry_is_valid($validCache, 'https://other.example.test/image.webp', $cacheNow), 'SEO link cache rejects a fresh result stored for a different URL');
