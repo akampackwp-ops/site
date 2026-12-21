@@ -494,7 +494,7 @@ const render=()=>{
   tools.append(dragHandle,remove);card.append(tools);
   if(section.type==='html'){
    let saveHtmlVisualEdit=null,saveVisualEdit=null,previewDisposed=false,previewDoc=null,resizeObserver=null,mutationObserver=null,resizeFrame=0,onPreviewLoad=null;
-   const frame=el('iframe','builder-html-preview');frame.loading='lazy';frame.style.height='1px';frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('allow','autoplay; fullscreen');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
+   const frame=el('iframe','builder-html-preview');frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.style.height='1px';frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('allow','autoplay; fullscreen');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
    const cleanupPreview=()=>{if(previewDisposed)return;previewDisposed=true;resizeObserver?.disconnect();mutationObserver?.disconnect();if(resizeFrame)cancelAnimationFrame(resizeFrame);if(previewDoc){if(saveVisualEdit)previewDoc.body?.removeEventListener('input',saveVisualEdit);previewDoc.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(source=>source.remove());video.load();});}if(onPreviewLoad)frame.removeEventListener('load',onPreviewLoad);};
    htmlPreviewCleanups.add(cleanupPreview);
    let selectedBackgroundTarget=null;
