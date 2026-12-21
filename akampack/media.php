@@ -95,7 +95,7 @@ if ($notModified) {
 }
 
 $start = 0;
-$end = $size > 0 ? $size - 1 : 0;
+$end = $size - 1;
 $range = $_SERVER['HTTP_RANGE'] ?? '';
 $ifRangeHeader = $_SERVER['HTTP_IF_RANGE'] ?? '';
 $ifRange = is_string($ifRangeHeader) ? trim($ifRangeHeader) : '';
@@ -132,7 +132,7 @@ if (is_string($range) && $range !== ''
     http_response_code(206);
     header('Content-Range: bytes ' . $start . '-' . $end . '/' . $size);
 }
-$length = $end - $start + 1;
+$length = $size > 0 ? $end - $start + 1 : 0;
 header('Content-Length: ' . $length);
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {
     exit;
