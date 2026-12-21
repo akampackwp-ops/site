@@ -1,4 +1,6 @@
 body.menu-builder-page{background:#f1f5f6;color:#233b47}
+.footer-topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 26px;background:#fff;border-bottom:1px solid #e1e8eb}
+.footer-topbar>a{color:#607985;text-decoration:none;font-size:12px}
 .menu-workspace{width:100%;max-width:none;margin:0;padding:30px clamp(16px,3vw,48px) 64px}
 
 .menu-page-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid #dfe7ea}
