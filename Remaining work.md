@@ -1189,3 +1189,11 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] P0 — آزمون JSON Schema و چرخه سفارش: سفارش‌های pending و سفارش تازه هر چهار ماژول با validator JSON Schema 2020-12 و از مسیر XAMPP آزمایش شوند؛ root/task brand reference، مسیرها، طول instructions، IDها و hashها کنترل شوند.
 - [ ] P0 — آزمون انتهابه‌انتها: هر چهار مسیر از دریافت سفارش تا تحویل، اعتبارسنجی و import CMS بررسی شوند.
 - [ ] CI: پس از commit تست مرکزی 44e720883141bdedfa98e279ac731d803928fe30 و آخرین سفارش 2c64f8482fcf79334f9ef0f43fb1b520a3add4c0، جست‌وجوی run جدید نتیجه‌ای برنگرداند. آخرین runهای قبلی همچنان failure با runner_id=0 و steps=[] بودند؛ اجرای تست قابل اثبات نیست.
+
+
+## اصلاح ترتیب انتشار داده‌های مشترک Content Studio — ۱۴۰۵/۱۰/۰۱
+
+- [x] ترتیب انتشار shared indexes اصلاح شد: ابتدا topic-index، content-index و feedback-index؛ سپس content-registry. Registry که initialized=true دارد اکنون آخرین فایل منتشرشده است و فقط پس از موفقیت انتشار وابستگی‌هایش به‌روزرسانی می‌شود.
+- [x] تست ماژول Content Studio برای تضمین تقدم feedback-index بر content-registry گسترش یافت.
+- [ ] **P0 — اجرای تست واقعی:** تست Content Studio و تست مرکزی سفارش با PHP نسخه پشتیبانی‌شده اجرا شود. برای commit تست جدید run قابل مشاهده‌ای از CI برنگشت؛ PASS اعلام نشده است.
+- [ ] **P0 — sync واقعی indexها:** هنوز به XAMPP و DB واقعی نیاز است. در main، content-registry همچنان initialized=false و سه فایل topic-index.json، content-index.json و feedback-index.json غایب‌اند. هیچ داده مصنوعی نسازید.
