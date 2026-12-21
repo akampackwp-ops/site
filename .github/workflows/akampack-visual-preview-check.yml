@@ -21,6 +21,12 @@ on:
       - "akampack/admin/assets/menus.js"
       - "akampack/admin/assets/footer-builder.js"
       - "akampack/tests/visual_preview_test.mjs"
+      - "akampack/admin/menus.php"
+      - "akampack/admin/footer.php"
+      - "akampack/admin/content-edit.php"
+      - "akampack/admin/article-edit.php"
+      - "akampack/app/menu_repository.php"
+      - "akampack/app/content_renderer.php"
       - ".github/workflows/akampack-visual-preview-check.yml"
   workflow_dispatch:
 
