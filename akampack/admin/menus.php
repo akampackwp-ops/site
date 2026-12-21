@@ -218,12 +218,15 @@ if (is_array($selected)) {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-appearance-2-20261221')) ?>" defer></script>
 </head>
 <body class="menu-builder-page">
-<header class="footer-topbar menu-topbar">
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">←</a>
-<div class="footer-workbar-title"><strong>مدیریت منو</strong><span><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'انتخاب یا ویرایش فهرست‌های سایت' ?></span></div>
-<?php if (is_array($selected)): ?><div class="menu-html-tabs" role="group" aria-label="حالت ویرایش"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div><div class="menu-topbar-actions">
+<header class="page-workbar menu-topbar">
+<a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت به مدیریت" title="بازگشت">←</a>
+<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1><span><?= is_array($selected) ? 'ویرایش ساختار و تنظیمات نمایش منو' : 'انتخاب یا ویرایش فهرست‌های سایت' ?></span></div></div>
+<?php if (is_array($selected)): ?><div class="page-workbar-tools">
+<div class="page-workbar-actions menu-topbar-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="status"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="status" value="<?= $selected['status'] === 'published' ? 'draft' : 'published' ?>"><button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'پیش‌نویس' : 'انتشار' ?></button></form>
-<button type="submit" form="menu-appearance-form" class="primary">ذخیره ظاهر</button><button type="submit" form="menu-html-form">ذخیره ساختار</button>
+<button type="submit" form="menu-appearance-form" class="primary">ذخیره تنظیمات</button><button type="submit" form="menu-html-form">ذخیره HTML</button>
+</div>
+<div class="page-mode menu-html-tabs" role="group" aria-label="حالت ویرایش"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div>
 </div><?php endif; ?>
 </header>
 <main class="menu-workspace">
