@@ -225,7 +225,7 @@ if (is_array($selected)) {
 <div class="footer-workbar-title"><strong>مدیریت منو</strong><span><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'انتخاب یا ویرایش فهرست‌های سایت' ?></span></div>
 <?php if (is_array($selected)): ?><div class="menu-html-tabs" role="group" aria-label="حالت ویرایش"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div><div class="menu-topbar-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="status"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="status" value="<?= $selected['status'] === 'published' ? 'draft' : 'published' ?>"><button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'پیش‌نویس' : 'انتشار' ?></button></form>
-<button type="submit" form="menu-appearance-form" class="primary">ذخیره ظاهر</button>
+<button type="submit" form="menu-appearance-form" class="primary">ذخیره ظاهر</button><button type="submit" form="menu-html-form">ذخیره ساختار</button>
 </div><?php endif; ?>
 </header>
 <main class="menu-workspace">
@@ -309,11 +309,11 @@ if (is_array($selected)) {
 </div>
 <section class="menu-html-editor">
 <div class="items-heading"><div><h3>ساختار HTML منو</h3><p class="hint">می‌توانید ساختار اختصاصی منو را وارد کنید و پیش‌نمایش آن را ببینید.</p></div></div>
-<form method="post" class="menu-html-form">
+<form method="post" id="menu-html-form" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <textarea name="custom_html" data-menu-html dir="ltr" spellcheck="false" maxlength="524288"><?= cms_escape((string) ($selected['custom_html'] ?? '')) ?></textarea>
 <iframe title="پیش‌نمایش HTML منو" data-menu-html-preview referrerpolicy="no-referrer" sandbox="allow-same-origin" data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>" data-menu-default-html="<?= cms_escape($menuPreviewHtml) ?>" data-menu-template="<?= cms_escape((string) ($selected['template_key'] ?? 'classic')) ?>" data-menu-overlay="<?= !empty($selected['overlay_enabled']) ? '1' : '0' ?>" data-menu-sticky="<?= !empty($selected['sticky_enabled']) ? '1' : '0' ?>"></iframe>
-<div class="dialog-actions"><button type="submit" class="primary">ذخیره HTML منو</button></div>
+
 </form>
 </section>
 
