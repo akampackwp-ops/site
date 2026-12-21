@@ -587,24 +587,24 @@ const render=()=>{
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      saveHtmlVisualEdit=saveVisualEdit;
      syncBackgroundSelection();
-     const imagePickerForElement=element=>{
+     const imagePickerForElement=(element,activeDoc=doc)=>{
       const backgroundVideo=element.matches?.('.cms-video-background')?element.querySelector('video.cms-video-background__media'):element.querySelector?.(':scope > video.cms-video-background__media');
       const isBackgroundVideo=!!backgroundVideo;
       const sliderSelector='[data-slider],[data-carousel],.swiper,.swiper-wrapper,.slick-slider,.slick-track,.splide,.splide__list,[class*="carousel"],[class~="slider"],[class*="-slider"],[class*="slider-"]';
-      let candidate=element.parentElement;while(candidate&&candidate!==doc.body){if(candidate.matches(sliderSelector)&&candidate.querySelectorAll('img').length>1)break;candidate=candidate.parentElement;}if(!candidate||candidate===doc.body)candidate=null;
+      let candidate=element.parentElement;while(candidate&&candidate!==activeDoc.body){if(candidate.matches(sliderSelector)&&candidate.querySelectorAll('img').length>1)break;candidate=candidate.parentElement;}if(!candidate||candidate===activeDoc.body)candidate=null;
       const sliderImages=candidate?Array.from(candidate.querySelectorAll('img')):[];
       const isSlider=element.matches('img')&&sliderImages.length>1;
       const isInlineImage=element.matches('img,svg');
-      const applyImage=(target,item)=>{if(!target||!item||typeof item.alt_text!=='string'||typeof item.url!=='string')return false;if(item.mime_type?.startsWith('video/')){if(!target.matches('img'))return false;const video=doc.createElement('video');video.src=item.url;video.controls=true;video.preload='metadata';video.playsInline=true;video.className=target.getAttribute('class')||'';if(target.hasAttribute('style'))video.setAttribute('style',target.getAttribute('style'));for(const name of ['width','height'])if(target.hasAttribute(name))video.setAttribute(name,target.getAttribute(name));target.replaceWith(video);return true;}const url=validImage(item.url);if(!url)return false;const alt=item.alt_text.slice(0,500);if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.removeAttribute('title');target.src=url;target.setAttribute('alt',alt);picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else if(target.matches('svg')){const image=doc.createElement('img');image.src=url;image.setAttribute('alt',alt);image.className=target.getAttribute('class')||'';target.replaceWith(image);}else return applyBackgroundImage(target,{url,alt_text:alt});return true;};
-       const applyBackgroundImage=(target,item)=>{const url=validImage(item?.url);if(!target||!url||typeof item?.alt_text!=='string')return false;clearBackgroundMedia(target);target.classList.add('cms-section-media-background');const image=doc.createElement('img');image.className='cms-section-background__media';image.src=url;image.alt=item.alt_text.slice(0,500);target.prepend(image);return true;};
+      const applyImage=(target,item)=>{if(!target||!item||typeof item.alt_text!=='string'||typeof item.url!=='string')return false;if(item.mime_type?.startsWith('video/')){if(!target.matches('img'))return false;const video=activeDoc.createElement('video');video.src=item.url;video.controls=true;video.preload='metadata';video.playsInline=true;video.className=target.getAttribute('class')||'';if(target.hasAttribute('style'))video.setAttribute('style',target.getAttribute('style'));for(const name of ['width','height'])if(target.hasAttribute(name))video.setAttribute(name,target.getAttribute(name));target.replaceWith(video);return true;}const url=validImage(item.url);if(!url)return false;const alt=item.alt_text.slice(0,500);if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.removeAttribute('title');target.src=url;target.setAttribute('alt',alt);picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else if(target.matches('svg')){const image=activeDoc.createElement('img');image.src=url;image.setAttribute('alt',alt);image.className=target.getAttribute('class')||'';target.replaceWith(image);}else return applyBackgroundImage(target,{url,alt_text:alt});return true;};
+       const applyBackgroundImage=(target,item)=>{const url=validImage(item?.url);if(!target||!url||typeof item?.alt_text!=='string')return false;clearBackgroundMedia(target);target.classList.add('cms-section-media-background');const image=activeDoc.createElement('img');image.className='cms-section-background__media';image.src=url;image.alt=item.alt_text.slice(0,500);target.prepend(image);return true;};
       const convertBackgroundToVideo=(target,item)=>{
        if(!target||target.matches('img')||!item?.mime_type?.startsWith('video/'))return false;
        const videoUrl=validImage(item.url);if(!videoUrl)return false;
-       const background=target.style.backgroundImage||doc.defaultView.getComputedStyle(target).backgroundImage;
+       const background=target.style.backgroundImage||activeDoc.defaultView.getComputedStyle(target).backgroundImage;
        const match=background.match(/url\\((?:"|')?(.*?)(?:"|')?\\)/);let poster=match?validImage(match[1]):'';
-       if(!poster&&match){try{const parsed=new URL(match[1],doc.baseURI);if(parsed.origin===doc.location.origin)poster=validImage(parsed.pathname+parsed.search);}catch(_){}}
+       if(!poster&&match){try{const parsed=new URL(match[1],activeDoc.baseURI);if(parsed.origin===activeDoc.location.origin)poster=validImage(parsed.pathname+parsed.search);}catch(_){}}
        clearBackgroundMedia(target);
-       const video=doc.createElement('video');video.src=videoUrl;if(poster)video.poster=poster;video.className='cms-video-background__media';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-hidden','true');target.classList.add('cms-video-background');target.prepend(video);return true;
+       const video=activeDoc.createElement('video');video.src=videoUrl;if(poster)video.poster=poster;video.className='cms-video-background__media';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-hidden','true');target.classList.add('cms-video-background');target.prepend(video);return true;
       };
       mediaPicker(selection=>{
        const items=Array.isArray(selection)?selection:[selection],item=items[0];
@@ -630,13 +630,13 @@ const render=()=>{
       const vector=target.closest('svg');
       if(vector&&vector.getAttribute('viewBox')==='0 0 24 24'){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,saveVisualEdit);return;}
       const image=target.closest('img');
-      if(image){event.preventDefault();event.stopPropagation();imagePickerForElement(image);return;}
+      if(image){event.preventDefault();event.stopPropagation();imagePickerForElement(image,activeDoc);return;}
       let background=target;
       while(background&&background!==activeDoc.body){
        if(background.classList?.contains('cms-video-background')||activeDoc.defaultView.getComputedStyle(background).backgroundImage!=='none')break;
        background=background.parentElement;
       }
-      if(background&&background!==activeDoc.body){event.preventDefault();event.stopPropagation();imagePickerForElement(background);return;}
+      if(background&&background!==activeDoc.body){event.preventDefault();event.stopPropagation();imagePickerForElement(background,activeDoc);return;}
       const anchor=target.closest('a');
       if(anchor){event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{if(textValue!==undefined){const walker=activeDoc.createTreeWalker(anchor,NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else anchor.appendChild(activeDoc.createTextNode(textValue));}if(value)anchor.setAttribute('href',value);else anchor.removeAttribute('href');saveVisualEdit();});return;}
       const button=target.closest('button,[role="button"]');
