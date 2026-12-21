@@ -5,9 +5,6 @@ require_once dirname(__DIR__) . '/app/content_renderer.php';
 
 $rendererSource = file_get_contents(dirname(__DIR__) . '/app/content_renderer.php');
 if (!is_string($rendererSource)) throw new RuntimeException('Content renderer source could not be read.');
-$assert(str_contains($rendererSource, 'LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD'),
-    'HTML sanitizer disables network access while parsing untrusted markup');
-
 $checks = 0;
 $assert = static function (bool $ok, string $message) use (&$checks): void {
     $checks++;
@@ -15,6 +12,18 @@ $assert = static function (bool $ok, string $message) use (&$checks): void {
         throw new RuntimeException('Content renderer test failed: ' . $message);
     }
 };
+$assert(str_contains($rendererSource, 'LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD'),
+    'HTML sanitizer disables network access while parsing untrusted markup');
+$assert(str_contains($rendererSource, 'bool $preserveBuilderMarker = false')
+    && str_contains($rendererSource, '$node->parentNode === $root && $value === \'1\''),
+    'only an explicitly preserved top-level builder wrapper may retain its reserved marker');
+if (class_exists(DOMDocument::class)) {
+    $builderHtml = '<div data-cms-builder="1"><section><p>Menu</p></section></div>';
+    $defaultClean = cms_content_render_sanitize_html($builderHtml);
+    $sharedClean = cms_content_render_sanitize_html($builderHtml, true);
+    $assert(!str_contains($defaultClean, 'data-cms-builder'), 'default HTML sanitization strips reserved builder markers');
+    $assert(str_contains($sharedClean, '<div data-cms-builder="1">'), 'shared chrome sanitization preserves the trusted top-level builder wrapper');
+}
 $throws = static function (callable $call, string $message) use ($assert): void {
     try { $call(); } catch (InvalidArgumentException) { $assert(true, $message); return; }
     $assert(false, $message);
