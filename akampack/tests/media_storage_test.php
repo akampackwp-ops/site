@@ -203,6 +203,10 @@ $assert(str_contains($pickerRoute, '$searchInput = trim($searchInput)') && str_c
 $assert(str_contains($pickerRoute, "preg_match('/\\\\A[1-9][0-9]{0,5}\\\\z/D', (string) \$pageInput)") && str_contains($pickerRoute, '$page = min((int) $pageInput, 100000)'), 'media picker validates positive bounded page numbers before querying');
 
 $assert(str_contains($pickerRoute, "header('Allow: GET')") && str_contains($pickerRoute, "!== 'GET'"), 'media picker is read-only');
+$assert(strpos($pickerRoute, 'cms_admin_security_headers();') < strpos($pickerRoute, "header('Content-Type: application/json; charset=utf-8')") && strpos($pickerRoute, "header('Content-Type: application/json; charset=utf-8')") < strpos($pickerRoute, "if (\$_SERVER['REQUEST_METHOD']"), 'picker security and JSON response headers are set before method and input validation');
+$assert(str_contains($pickerRoute, "\$page = min(\$page, \$totalPages)") && str_contains($pickerRoute, "'page' => \$page") && str_contains($pickerRoute, "'total_pages' => \$totalPages"), 'picker clamps requested pages to the current filtered result set and reports consistent pagination metadata');
+$assert(str_contains($pickerRoute, "http_response_code(500)") && str_contains($pickerRoute, "دریافت کتابخانه رسانه انجام نشد.") && str_contains($pickerRoute, 'JSON_THROW_ON_ERROR') && !str_contains($pickerRoute, "\$exception->getMessage()"), 'picker returns a generic JSON server error without exposing exception details');
+
 $assert(str_contains($pickerRoute, "header('Cache-Control: no-store, private')") && str_contains($pickerRoute, "header('Vary: Cookie')"), 'authenticated picker responses are not shared or cached');
 $assert(str_contains($pickerRoute, "'url' => cms_media_public_url(\$item)") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns direct public URLs for image and video media');
 $assert(str_contains($pickerRoute, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)") && str_contains($pickerRoute, "trim((string) \$item['alt_text']) !== ''"), 'picker uses the registered filename as default image ALT while preserving a custom ALT');
