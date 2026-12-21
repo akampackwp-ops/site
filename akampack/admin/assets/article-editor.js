@@ -42,7 +42,7 @@ const sanitizeVisualHtml=html=>{
    if(['src','poster'].includes(name)){
     let safe=false;
     if(isAllowedLinkUrl(value)&&!/^mailto:/i.test(value)&&!value.startsWith('#')){
-     try{const url=new URL(value,location.origin);safe=url.protocol==='https:'&&!url.username&&!url.password;}catch(_){}
+     try{const url=new URL(value,location.origin);safe=(url.origin===location.origin||url.protocol==='https:')&&!url.username&&!url.password;}catch(_){}
     }
     if(!safe)node.removeAttribute(attribute.name);
     return;
