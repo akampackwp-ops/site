@@ -190,7 +190,7 @@ $assert(str_contains($page, 'number_format($totalItems)'), 'media library displa
 
 $assert(str_contains($publicRoute, 'cms_media_repository_find') && str_contains($publicRoute, "'Content-Type: ' . \$item['mime_type']") && str_contains($publicRoute, "'video/mp4'") && str_contains($publicRoute, "'video/webm'"), 'public media route serves validated database images and videos');
 $assert(str_contains($publicRoute, 'Accept-Ranges: bytes') && str_contains($publicRoute, 'HTTP_RANGE') && str_contains($publicRoute, 'Content-Range:'), 'video streaming supports bounded HTTP byte ranges');
-$assert(str_contains($publicRoute, "$end = $size - 1") && str_contains($publicRoute, "$length = $size > 0 ? $end - $start + 1 : 0"), 'empty media files advertise a zero-byte response for GET and HEAD instead of an incorrect one-byte content length');
+$assert(str_contains($publicRoute, '$end = $size - 1') && str_contains($publicRoute, '$length = $size > 0 ? $end - $start + 1 : 0'), 'empty media files advertise a zero-byte response for GET and HEAD instead of an incorrect one-byte content length');
 $assert(str_contains($publicRoute, "['GET', 'HEAD']") && strpos($publicRoute, "=== 'HEAD'") < strpos($publicRoute, "fopen(\$path, 'rb')"), 'public media route supports HEAD without opening or streaming the file body');
 $assert(str_contains($publicRoute, 'HTTP_IF_NONE_MATCH') && str_contains($publicRoute, "http_response_code(304)") && str_contains($publicRoute, "'ETag: ' . \$etag"), 'public media route supports conditional requests with entity tags and 304 responses');
 $assert(str_contains($publicRoute, 'HTTP_IF_RANGE') && str_contains($publicRoute, 'hash_equals($etag, $ifRange)'), 'byte ranges are honored only when If-Range matches the current entity tag');
