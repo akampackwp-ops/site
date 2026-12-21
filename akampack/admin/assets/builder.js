@@ -481,12 +481,45 @@ const libraryPicker=(()=>{
 })();
 const makeInsertButton=index=>{const button=el('button','builder-insert','+');button.type='button';button.setAttribute('aria-label','افزودن سکشن در این قسمت');button.title='افزودن سکشن از کتابخانه';button.addEventListener('click',()=>libraryPicker(index));return button;};
 const htmlPreviewCleanups=new Set();
+const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
+const unifiedPreviewContainer=root.querySelector('[data-unified-preview-container]');
+const unifiedPreviewFrame=root.querySelector('[data-unified-preview-frame]');
+let unifiedPreviewOpen=false,unifiedHeightObserver=null;
+const updateUnifiedPreview=()=>{
+ if(!unifiedPreviewFrame)return;
+ const sections=[];let hasPrimaryHeading=false;
+ data.sections.forEach(section=>{
+  const key=sectionKey(section);
+  if(section.type==='html'){sections.push({key,html:section.html});return;}
+  const hasHeading=typeof section.heading==='string'&&section.heading.trim()!=='';
+  sections.push({key,section,primaryHeading:hasHeading&&!hasPrimaryHeading});
+  if(hasHeading)hasPrimaryHeading=true;
+ });
+ const body=window.CMSVisualPreview.composeSections(sections)||'<p>هنوز سکشنی برای نمایش وجود ندارد.</p>';
+ const base=(root.dataset.themeBase||'/theme/').replace(/\\/?$/,'/');
+ const assetBase=(root.dataset.cmsBase||'').replace(/\\/$/,'')+'/assets/';
+ const head='<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}</style>'+importedStyles;
+ unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css?v=1'],head,body});
+};
+unifiedPreviewFrame?.addEventListener('load',()=>{
+ unifiedHeightObserver?.dispose();unifiedHeightObserver=null;
+ const doc=unifiedPreviewFrame.contentDocument;
+ if(doc)unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
+});
+const setUnifiedPreview=enabled=>{
+ unifiedPreviewOpen=!!enabled;
+ if(unifiedPreviewButton){unifiedPreviewButton.setAttribute('aria-pressed',String(unifiedPreviewOpen));unifiedPreviewButton.textContent=unifiedPreviewOpen?'بازگشت به ویرایش دیداری':'پیش‌نمایش یکپارچه صفحه';}
+ if(unifiedPreviewContainer)unifiedPreviewContainer.hidden=!unifiedPreviewOpen;
+ canvas.hidden=unifiedPreviewOpen;
+ if(unifiedPreviewOpen)updateUnifiedPreview();
+};
+unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
 const render=()=>{
  sectionRegistry.clear();
  htmlPreviewCleanups.forEach(cleanup=>cleanup());htmlPreviewCleanups.clear();
  canvas.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(source=>source.remove());video.load();});
  canvas.replaceChildren();
- if(!data.sections.length){canvas.append(makeInsertButton(0));renderOutline();return;}
+ if(!data.sections.length){canvas.append(makeInsertButton(0));renderOutline();if(unifiedPreviewOpen)updateUnifiedPreview();return;}
  let hasPrimaryHeading=false;
  data.sections.forEach((section,index)=>{
   sectionRegistry.register(sectionKey(section),section,index);
@@ -685,6 +718,7 @@ const render=()=>{
  });
  canvas.append(makeInsertButton(data.sections.length));
  renderOutline();
+ if(unifiedPreviewOpen)updateUnifiedPreview();
 };
 canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarget))render();});
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
@@ -728,6 +762,7 @@ const setMode=mode=>{
  const htmlLabel=htmlEditor?.closest('.builder-html-label');
  if(!htmlEditor||!htmlLabel){status.textContent='ویرایشگر HTML در دسترس نیست.';return;}
  if(code){
+  setUnifiedPreview(false);if(unifiedPreviewButton)unifiedPreviewButton.hidden=true;
   htmlEditor.value=htmlFromSections();
   canvas.hidden=true;if(outline)outline.hidden=true;if(structure)structure.hidden=true;
   const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=true;
@@ -749,6 +784,7 @@ const setMode=mode=>{
  }
  data.sections=parsedSections;
  sourceInvalid=false;selected=parsedSections.length?0:-1;
+ if(unifiedPreviewButton)unifiedPreviewButton.hidden=false;
  /* Switch the interface back first so a rendering issue cannot trap the user in code mode. */
  htmlLabel.hidden=true;htmlEditor.hidden=false;
  canvas.hidden=false;if(outline)outline.hidden=false;if(structure)structure.hidden=false;
