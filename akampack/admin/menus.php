@@ -201,6 +201,7 @@ if (is_array($selected)) {
     foreach ($selected['items'] as $previewItem) {
         if (($previewItem['parent_id'] ?? null) !== null) continue;
         $previewUrl = (string) $previewItem['url'];
+        if (str_starts_with($previewUrl, '/') && !str_starts_with($previewUrl, '//')) $previewUrl = rtrim(CMS_BASE_PATH, '/') . $previewUrl;
         $target = ($previewItem['target'] ?? '_self') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
         $menuPreviewHtml .= '<li><a href="' . cms_escape($previewUrl) . '"' . $target . '>' . cms_escape((string) $previewItem['title']) . '</a></li>';
     }
