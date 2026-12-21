@@ -59,6 +59,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csr
 }
 
 $pdo = cms_auth_db();
+$navigationAppearanceReady = cms_menu_repository_appearance_ready($pdo);
 $error = '';
 $success = '';
 $selectedId = filter_var($_GET['id'] ?? 0, FILTER_VALIDATE_INT);
@@ -128,6 +129,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             exit;
         }
         if ($action === 'save_appearance') {
+            if (!$navigationAppearanceReady) throw new RuntimeException('برای فعال‌کردن تنظیمات پوششی و چسبان، ابتدا مهاجرت دیتابیس ۰۱۹ را اجرا کنید.');
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
             $overlay = $_POST['overlay_enabled'] ?? '0';
             $sticky = $_POST['sticky_enabled'] ?? '0';
@@ -257,8 +259,10 @@ if (is_array($selected)) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_appearance">
 <input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
+<?php if ($navigationAppearanceReady): ?>
 <label class="menu-appearance-check"><input type="hidden" name="overlay_enabled" value="0"><input type="checkbox" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?>> منوی پوششی؛ شفاف روی سکشن ابتدایی</label>
 <label class="menu-appearance-check"><input type="hidden" name="sticky_enabled" value="0"><input type="checkbox" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?>> منوی چسبان هنگام پیمایش</label>
+<?php else: ?><p class="hint">برای فعال‌کردن منوی پوششی و چسبان، مهاجرت دیتابیس ۰۱۹ باید اجرا شود.</p><?php endif; ?>
 
 </form>
 <div class="menu-items">
