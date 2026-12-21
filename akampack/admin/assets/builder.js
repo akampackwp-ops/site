@@ -3,7 +3,7 @@
 // Background controls use a single media element and report the active section background explicitly.
 const root=document.querySelector('[data-content-builder]'),source=document.querySelector('[name="source_json"]'),titleInput=document.querySelector('[name="title"]');
 if(!root||!source||!source.form)return;
-const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),structure=root.querySelector('.builder-structure'),status=root.querySelector('[data-builder-status]')||document.createElement('p'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=document.querySelector('[data-mode-visual]'),codeMode=document.querySelector('[data-mode-code]');
+const canvas=root.querySelector('[data-builder-canvas]')||document.createElement('div'),outline=root.querySelector('[data-builder-outline]'),structure=root.querySelector('.builder-structure'),status=root.querySelector('[data-builder-status]')||document.createElement('p'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=document.querySelector('[data-mode-visual]'),codeMode=document.querySelector('[data-mode-code]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
@@ -524,11 +524,10 @@ const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
        onSave?.();
       },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''});
      };
-const htmlPreviewCleanups=new Set();
 const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
 const unifiedPreviewContainer=root.querySelector('[data-unified-preview-container]');
 const unifiedPreviewFrame=root.querySelector('[data-unified-preview-frame]');
-let unifiedPreviewOpen=false,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedClicks=null;
+let unifiedPreviewOpen=true,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedClicks=null;
 const syncUnifiedSection=(activeDoc,owner)=>{
  if(!activeDoc||!owner?.section)return false;
  const section=owner.section,region=window.CMSVisualPreview.sectionRoot(activeDoc,owner.key);
@@ -798,199 +797,22 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
   scheduleSync();
  });
 });
-const deactivateLegacyPreviewEditors=()=>{
- htmlPreviewCleanups.forEach(cleanup=>cleanup());
- htmlPreviewCleanups.clear();
-};
 const setUnifiedPreview=enabled=>{
  unifiedPreviewOpen=!!enabled;
  if(unifiedPreviewButton){unifiedPreviewButton.setAttribute('aria-pressed',String(unifiedPreviewOpen));unifiedPreviewButton.textContent=unifiedPreviewOpen?'بازگشت به ویرایش دیداری':'پیش‌نمایش یکپارچه صفحه';}
  if(unifiedPreviewContainer)unifiedPreviewContainer.hidden=!unifiedPreviewOpen;
  canvas.hidden=unifiedPreviewOpen;
  if(unifiedPreviewOpen){
-  // The legacy per-section iframes and the unified iframe must never act as two live editors.
-  deactivateLegacyPreviewEditors();
   updateUnifiedPreview();refreshUnifiedTools();
  }
  else{refreshUnifiedTools();stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
 };
 unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
 const render=()=>{
- sectionRegistry.clear();
- htmlPreviewCleanups.forEach(cleanup=>cleanup());htmlPreviewCleanups.clear();
- canvas.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(source=>source.remove());video.load();});
- canvas.replaceChildren();
- if(!data.sections.length){canvas.append(makeInsertButton(0));renderOutline();if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}return;}
- let hasPrimaryHeading=false;
- data.sections.forEach((section,index)=>{
-  sectionRegistry.register(sectionKey(section),section,index);
-  const card=el('section','builder-section');card.dataset.sectionIndex=String(index);card.dataset.sectionKey=sectionKey(section);card.setAttribute('aria-label','سکشن '+(index+1));card.tabIndex=-1;
-  const tools=el('div','builder-section-tools');
-  const dragHandle=el('button','builder-tool-button builder-drag-handle','⠿');dragHandle.type='button';dragHandle.draggable=false;dragHandle.title='برای جابه‌جایی بگیرید و بکشید؛ هنگام نگه‌داشتن با چرخ موس صفحه را بالا و پایین ببرید';dragHandle.setAttribute('aria-label','دسته جابه‌جایی سکشن '+(index+1));
-  dragHandle.addEventListener('pointerdown',event=>startSectionDrag(event,index,card));
-  const remove=el('button','builder-tool-button is-danger','×');remove.type='button';remove.title='حذف سکشن';remove.setAttribute('aria-label','حذف سکشن '+(index+1));remove.addEventListener('click',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();}});
-  tools.append(dragHandle,remove);card.append(tools);
-  if(section.type==='html'){
-   let saveHtmlVisualEdit=null,saveVisualEdit=null,previewDisposed=false,previewDoc=null,stopResize=null,resizePreview=null,stopDelegatedClicks=null,onPreviewLoad=null;
-   const frame=el('iframe','builder-html-preview');frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.style.height='1px';frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('allow','autoplay; fullscreen');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
-   const cleanupEditable=window.CMSVisualPreview.bindEditable(frame,'body',()=>saveVisualEdit?.());
-   const cleanupPreview=()=>{if(previewDisposed)return;previewDisposed=true;cleanupEditable();stopDelegatedClicks?.();stopDelegatedClicks=null;stopResize?.();stopResize=null;resizePreview=null;if(previewDoc){previewDoc.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(source=>source.remove());video.load();});}if(onPreviewLoad)frame.removeEventListener('load',onPreviewLoad);};
-   htmlPreviewCleanups.add(cleanupPreview);
-   let selectedBackgroundTarget=null;
-   const backgroundTarget=doc=>(selectedBackgroundTarget?.ownerDocument===doc&&selectedBackgroundTarget.isConnected?selectedBackgroundTarget:null)||doc?.querySelector('section.hero')||doc?.querySelector('section')||Array.from(doc?.body?.children||[]).find(node=>!['STYLE','LINK','META','SCRIPT'].includes(node.tagName))||doc?.body||null;
-   const backgroundOptions=[],backgroundMenu=el('div','builder-background-menu'),backgroundTargetSelect=el('select','builder-background-target');
-   backgroundTargetSelect.setAttribute('aria-label','انتخاب سکشن برای تنظیم پس‌زمینه');backgroundTargetSelect.title='انتخاب سکشن هدف';backgroundMenu.append(backgroundTargetSelect);
-   const backgroundControl=el('details','builder-background-control'),backgroundToggle=el('summary','builder-background-toggle','');backgroundToggle.title='تنظیم پس‌زمینه سکشن';backgroundToggle.setAttribute('aria-label','تنظیم پس‌زمینه سکشن');
-   const clearBackgroundMedia=target=>{
-    if(!target)return;
-    target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media').forEach(media=>{if(media.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.querySelectorAll('source').forEach(source=>source.remove());media.load();}media.remove();});
-    target.classList.remove('cms-section-media-background','cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
-    target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
-   };
-   const syncBackgroundSelection=()=>{
-    const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target)return;
-    const hasMedia=!!target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media')||target.classList.contains('cms-video-background')||target.classList.contains('cms-image-background');
-    const activeVariant=hasMedia?null:['background-dark','background-dark2','background-light'].find(name=>target.classList.contains(name));
-    backgroundOptions.forEach(({button,kind,value})=>{
-     const active=kind==='palette'?activeVariant===value:!activeVariant&&hasMedia;
-     button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
-    });
-   };
-   const closeBackgroundControl=()=>{
-    const pageX=window.scrollX,pageY=window.scrollY;
-    backgroundToggle.focus({preventScroll:true});
-    backgroundControl.open=false;
-    const restore=()=>window.scrollTo({left:pageX,top:pageY,behavior:'instant'});
-    restore();requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});
-   };
-   const applyBackgroundPreset=variant=>{
-    const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
-    clearBackgroundMedia(target);target.classList.add(variant);syncBackgroundSelection();saveHtmlVisualEdit?.();status.textContent='پس‌زمینه سکشن تغییر کرد.';
-   };
-   const applyBackgroundMedia=item=>{
-    const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
-    const url=validImage(item?.url),isVideo=typeof item?.mime_type==='string'&&item.mime_type.startsWith('video/'),isImage=typeof item?.mime_type==='string'&&item.mime_type.startsWith('image/');
-    if(!url||(!isImage&&!isVideo)){status.textContent='فقط تصویر یا ویدئوی معتبر از کتابخانه رسانه قابل انتخاب است.';return;}
-    const previous=target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media');
-    let poster='';
-    if(previous){if(previous.tagName==='VIDEO')poster=previous.poster||'';if(previous.tagName==='VIDEO'){previous.pause();previous.removeAttribute('src');previous.querySelectorAll('source').forEach(source=>source.remove());previous.load();}previous.remove();}
-    target.classList.remove('cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
-    target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
-    target.classList.add('cms-section-media-background');
-    const media=doc.createElement(isVideo?'video':'img');
-    media.className='cms-section-background__media'+(target.classList.contains('hero')?' hero-media':'');
-    if(isVideo){
-     media.muted=true;media.defaultMuted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload='auto';media.setAttribute('muted','');media.setAttribute('autoplay','');media.setAttribute('loop','');media.setAttribute('playsinline','');media.setAttribute('aria-hidden','true');
-     if(poster)media.poster=poster;
-     media.addEventListener('error',()=>{status.textContent='ویدئو انتخاب شد اما مرورگر نتوانست فایل را پخش کند؛ نوع فایل و دسترسی نشانی رسانه را بررسی کنید.';});
-     media.addEventListener('loadeddata',()=>{status.textContent='ویدئوی پس‌زمینه بارگذاری شد.';});
-     media.src=url;target.prepend(media);media.load();
-     const playback=media.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{status.textContent='ویدئو بارگذاری شد اما پخش خودکار مسدود شد؛ مجوز autoplay مرورگر را بررسی کنید.';});
-     status.textContent='در حال بارگذاری ویدئوی پس‌زمینه…';
-    }else{
-     media.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';
-     media.addEventListener('error',()=>{status.textContent='تصویر انتخاب شد اما مرورگر نتوانست فایل را بارگذاری کند؛ نشانی رسانه را بررسی کنید.';});
-     media.addEventListener('load',()=>{status.textContent='تصویر پس‌زمینه بارگذاری شد.';});
-     media.src=url;target.prepend(media);status.textContent='در حال بارگذاری تصویر پس‌زمینه…';
-    }
-    syncBackgroundSelection();saveHtmlVisualEdit?.();
-   };
-   [['background-dark','بک تیره'],['background-dark2','بک تیره ۲'],['background-light','بک روشن']].forEach(([variant,label])=>{
-    const option=el('button','builder-background-option',label);option.type='button';option.setAttribute('aria-pressed','false');
-    option.addEventListener('click',()=>{applyBackgroundPreset(variant);closeBackgroundControl();});
-    backgroundOptions.push({button:option,kind:'palette',value:variant});backgroundMenu.append(option);
-   });
-   const mediaOption=el('button','builder-background-option is-media','+ انتخاب عکس یا ویدئو');mediaOption.type='button';mediaOption.setAttribute('aria-pressed','false');
-   mediaOption.addEventListener('click',()=>{closeBackgroundControl();mediaPicker(item=>applyBackgroundMedia(item),{multiple:false,allowMultiple:false});});
-   backgroundOptions.push({button:mediaOption,kind:'media'});backgroundMenu.append(mediaOption);
-   backgroundControl.append(backgroundToggle,backgroundMenu);tools.append(backgroundControl);card.append(tools);
-
-   const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
-   const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
-    const head='<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important}body{min-height:0!important;cursor:text!important}h1,h2,h3,h4,h5,h6,p,li,span,strong,em,small,blockquote,figcaption,label{cursor:text!important}a,button,[role="button"],img,svg[viewBox="0 0 24 24"],[data-builder-image-target]{cursor:pointer!important}video.cms-video-media{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}.cms-video-background,.cms-section-media-background{position:relative;isolation:isolate}.cms-video-background__media,.cms-section-media-background>.cms-section-background__media{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;pointer-events:none!important}.cms-section-media-background>.hero-media{z-index:-2!important}.cms-section-media-background>:not(.cms-section-background__media){position:relative;z-index:1}</style>'+importedStyles;
-    frame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css?v=1'],head,body:previewMarkup(section.html)});
-   onPreviewLoad=()=>{
-    if(previewDisposed||!frame.isConnected)return;
-    stopResize?.();stopResize=null;resizePreview=null;
-    try{
-     const doc=frame.contentDocument;if(!doc)return;previewDoc=doc;doc.body.dataset.sectionKey=sectionKey(section);
-     const backgroundCandidates=Array.from(doc.querySelectorAll('section,[data-page-section-id],.hero')).filter((node,index,list)=>list.indexOf(node)===index).slice(0,50);
-     backgroundTargetSelect.replaceChildren();
-     backgroundCandidates.forEach((node,index)=>{const option=document.createElement('option');option.value=String(index);const label=node.querySelector('h1,h2,h3')?.textContent?.trim()||node.getAttribute('data-page-section-id')||Array.from(node.classList).slice(0,2).join(' ')||'سکشن '+(index+1);option.textContent=(index+1)+'. '+label.replace(/\s+/g,' ').slice(0,80);backgroundTargetSelect.append(option);});
-     const preferredBackgroundIndex=backgroundCandidates.findIndex(node=>node.matches('section.hero,.hero'));
-     const initialBackgroundIndex=preferredBackgroundIndex>=0?preferredBackgroundIndex:0;
-     selectedBackgroundTarget=backgroundCandidates[initialBackgroundIndex]||null;backgroundTargetSelect.value=String(initialBackgroundIndex);backgroundTargetSelect.disabled=backgroundCandidates.length<2;
-     backgroundTargetSelect.onchange=()=>{selectedBackgroundTarget=backgroundCandidates[Number(backgroundTargetSelect.value)]||null;syncBackgroundSelection();status.textContent='سکشن هدف پس‌زمینه تغییر کرد.';};
-      const heightObserver=window.CMSVisualPreview.observeHeight(frame,doc);resizePreview=heightObserver.resize;stopResize=heightObserver.dispose;
-     saveVisualEdit=()=>{const updated=window.CMSVisualPreview.serializeEditable(frame,'body',{removeSelectors:['[data-builder-control]'],removeAttributes:['data-builder-image-target']});if(typeof updated!=='string')return false;if(utf8Bytes(updated)<=maxSourceBytes){section.html=updated;scheduleSync();resizePreview?.();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
-     doc.body.contentEditable='true';doc.body.spellcheck=true;
-     saveHtmlVisualEdit=saveVisualEdit;
-     syncBackgroundSelection();
-     const imagePickerForElement=(element,activeDoc=doc)=>imagePickerForDocument(element,activeDoc,saveVisualEdit);
-     let removedImageTitles=false;
-     doc.querySelectorAll('img').forEach(image=>{image.style.removeProperty('cursor');if(image.hasAttribute('title')){image.removeAttribute('title');removedImageTitles=true;}});
-     doc.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(icon=>{icon.style.removeProperty('cursor');icon.title=icon.getAttribute('aria-label')||'برای تغییر آیکون کلیک کنید';});
-     doc.querySelectorAll('[style*="background" i],[class*="hero" i],[class*="background" i],[class*="image" i],[class*="banner" i]').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.setAttribute('data-builder-image-target','');element.style.removeProperty('cursor');if(element.hasAttribute('title')){element.removeAttribute('title');removedImageTitles=true;}}});
-     if(removedImageTitles)saveVisualEdit();
-     stopDelegatedClicks=window.CMSVisualPreview.bindDocumentEvent(frame,'click',activeDoc=>event=>{
-      const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
-      const owner=sectionRegistry.resolve(activeDoc,target);if(!owner||owner.section!==section)return;
-      if(target.closest('video')){event.stopPropagation();return;}
-      const vector=target.closest('svg');
-      if(vector&&vector.getAttribute('viewBox')==='0 0 24 24'){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,saveVisualEdit);return;}
-      const image=target.closest('img');
-      if(image){event.preventDefault();event.stopPropagation();imagePickerForElement(image,activeDoc);return;}
-      let background=target;
-      while(background&&background!==activeDoc.body){
-       if(background.classList?.contains('cms-video-background')||activeDoc.defaultView.getComputedStyle(background).backgroundImage!=='none')break;
-       background=background.parentElement;
-      }
-      if(background&&background!==activeDoc.body){event.preventDefault();event.stopPropagation();imagePickerForElement(background,activeDoc);return;}
-      const anchor=target.closest('a');
-      if(anchor){event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{if(textValue!==undefined){const walker=activeDoc.createTreeWalker(anchor,NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else anchor.appendChild(activeDoc.createTextNode(textValue));}if(value)anchor.setAttribute('href',value);else anchor.removeAttribute('href');saveVisualEdit();});return;}
-      const button=target.closest('button,[role="button"]');
-      if(button){event.preventDefault();event.stopPropagation();linkPicker(button,(_value,textValue)=>{if(textValue!==undefined){const walker=activeDoc.createTreeWalker(button,NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else button.appendChild(activeDoc.createTextNode(textValue));}saveVisualEdit();});}
-     },true);
-    }catch(_){if(!previewDisposed)status.textContent='ویرایش دیداری این سکشن در دسترس نیست؛ از حالت کد استفاده کن.';}
-   };
-   frame.addEventListener('load',onPreviewLoad);
-   card.append(frame);
-  }else{
-   const body=el('div','builder-section-body'),heading=el(section.heading&&!hasPrimaryHeading?'h1':'h2','builder-heading',section.heading||'');if(section.heading)hasPrimaryHeading=true;heading.contentEditable='true';heading.style.cursor='text';heading.addEventListener('input',()=>{section.heading=heading.textContent||'';scheduleSync();});
-   const copy=el('p','builder-copy',section.body||'');copy.contentEditable='true';copy.style.cursor='text';copy.addEventListener('input',()=>{section.body=copy.textContent||'';scheduleSync();});body.append(heading,copy);
-   if(['hero','image_text'].includes(section.type)||section.image_url||section.video_url){
-    const imageWrap=el('div','builder-image-wrap');
-    if(section.video_url){
-     const video=el('video','builder-video-preview');video.src=validImage(section.video_url)||'';video.poster=validImage(section.video_poster)||'';video.controls=true;video.preload='metadata';video.playsInline=true;
-     video.addEventListener('error',()=>{if(!imageWrap.querySelector('.builder-media-missing'))imageWrap.prepend(el('p','builder-media-missing','فایل ویدئو در دسترس نیست؛ آن را تعویض کن.'));});
-     imageWrap.append(video);
-    }else if(section.image_url){
-     const choose=el('button','builder-image-choose');choose.type='button';choose.style.cursor='pointer';choose.title='انتخاب یا جایگزینی تصویر از کتابخانه رسانه';choose.setAttribute('aria-label','انتخاب تصویر از کتابخانه رسانه');choose.addEventListener('click',()=>chooseMediaForSection(index));
-     const image=el('img','builder-image');image.loading='lazy';image.decoding='async';image.src=validImage(section.image_url)||'';image.alt=section.image_alt||'';image.addEventListener('error',()=>{if(!choose.querySelector('.builder-media-missing'))choose.prepend(el('span','builder-media-missing','فایل تصویر در دسترس نیست؛ برای جایگزینی کلیک کن.'));});choose.append(image,el('span','','تغییر تصویر'));imageWrap.append(choose);
-    }else if(section.type==='hero'||section.type==='image_text'){
-     const choose=el('button','builder-image-placeholder','＋ انتخاب تصویر از کتابخانه رسانه');choose.type='button';choose.style.cursor='pointer';choose.title='انتخاب تصویر از کتابخانه رسانه';choose.setAttribute('aria-label','انتخاب تصویر از کتابخانه رسانه');choose.addEventListener('click',()=>chooseMediaForSection(index));imageWrap.append(choose);
-    }
-    if(['hero','image_text'].includes(section.type)){
-     const mediaActions=el('div','builder-media-actions');
-     const videoButton=el('button','builder-media-action',section.video_url?'تعویض ویدئو':'انتخاب ویدئو');videoButton.type='button';videoButton.addEventListener('click',()=>chooseVideoForSection(index));mediaActions.append(videoButton);
-     if(section.video_url){
-      const posterButton=el('button','builder-media-action',section.video_poster?'تعویض کاور':'انتخاب کاور');posterButton.type='button';posterButton.addEventListener('click',()=>chooseVideoPosterForSection(index));if(section.video_poster){const removePoster=el('button','builder-media-action is-danger','حذف کاور');removePoster.type='button';removePoster.addEventListener('click',()=>removeVideoPosterForSection(index));mediaActions.append(removePoster);}
-      const imageButton=el('button','builder-media-action','تبدیل به تصویر');imageButton.type='button';imageButton.addEventListener('click',()=>chooseMediaForSection(index));
-      const removeVideo=el('button','builder-media-action is-danger','حذف ویدئو');removeVideo.type='button';removeVideo.addEventListener('click',()=>removeVideoForSection(index));mediaActions.append(posterButton,imageButton,removeVideo);
-     }
-     imageWrap.append(mediaActions);
-    }
-    card.classList.add('image-'+(section.image_position==='left'?'left':'right'));card.append(imageWrap);
-   }
-   card.append(body);
-  }
-  canvas.append(card);
- });
- canvas.append(makeInsertButton(data.sections.length));
- renderOutline();
- if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}
+ registerUnifiedSections();
+ updateUnifiedPreview();
+ refreshUnifiedTools();
 };
-canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarget))render();});
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
 const featuredField=source.form.querySelector('[data-featured-image]'),featuredPreview=featuredField?.querySelector('[data-featured-image-preview]'),featuredRemove=featuredField?.querySelector('[data-featured-image-remove]');
 const renderFeaturedImage=()=>{if(!featuredField)return;featuredPreview.replaceChildren();const item=data.featured_image;if(item){const image=el('img');image.src=item.url;image.alt=item.alt_text;image.loading='lazy';image.decoding='async';image.addEventListener('error',()=>{image.hidden=true;if(!featuredPreview.querySelector('.builder-media-missing'))featuredPreview.append(el('span','builder-media-missing','تصویر شاخص در دسترس نیست؛ برای تعویض کلیک کنید.'));});featuredPreview.append(image);featuredPreview.setAttribute('aria-label','تغییر تصویر شاخص');featuredPreview.classList.add('has-image');featuredRemove.hidden=false;}else{featuredPreview.append(el('span','featured-image-add','+'));featuredPreview.setAttribute('aria-label','انتخاب تصویر شاخص');featuredPreview.classList.remove('has-image');featuredRemove.hidden=true;}};
@@ -1054,8 +876,7 @@ const setMode=mode=>{
  }
  data.sections=parsedSections;
  sourceInvalid=false;selected=parsedSections.length?0:-1;
- if(unifiedPreviewButton)unifiedPreviewButton.hidden=false;
- /* Switch the interface back first so a rendering issue cannot trap the user in code mode. */
+ setUnifiedPreview(true);
  htmlLabel.hidden=true;htmlEditor.hidden=false;
  canvas.hidden=false;if(outline)outline.hidden=false;if(structure)structure.hidden=false;
  const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=false;
