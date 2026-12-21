@@ -110,7 +110,7 @@ assert.ok(pageStyles.includes('.builder-unified-preview iframe{'), 'full-page pr
 assert.ok(builder.includes("assetBase+'typography.css'") && builder.includes("assetBase+'content-renderer.css?v=video-3'"), 'unified preview must load the same typography and structured content renderer styles as the private public-page preview');
 assert.ok(!builder.includes("el('iframe','builder-html-preview')"), 'legacy per-section iframe renderer must be removed');
 assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
-assert.ok(page.includes("builder.js?v=unified-only-42-20261221"), 'page editor must load the unified-only builder asset');
+assert.ok(page.includes("builder.js?v=unified-only-43-20261221"), 'page editor must load the unified-only builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
