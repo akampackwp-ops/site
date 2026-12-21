@@ -129,3 +129,15 @@ body:is(.page-editor,.article-editor){background:#fff}
 .category-options input{width:15px;height:15px;margin:0;accent-color:#315c70}
 @media(max-width:760px){.category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Shared live SEO audit details for page and article editors. */
+.seo-analysis-box{margin-top:14px;padding-top:12px;border-top:1px solid #e8edef}
+.seo-findings{display:grid;gap:7px;margin-top:10px}
+.seo-finding{display:grid;gap:3px;padding:8px 10px;border:1px solid #e6ecef;border-radius:7px;background:#fff;font-size:11px;line-height:1.8}
+.seo-finding strong{color:#334d5b;font-weight:650}
+.seo-finding p{margin:0;color:#6b7c85}
+.seo-finding.is-high,.seo-finding.is-critical{border-color:#f0d4d0;background:#fff9f8}
+.seo-finding.is-medium{border-color:#eadfc7;background:#fffdf8}
+.seo-finding.is-info{background:#f7fafb}
+.seo-findings-summary{margin:8px 0 0;color:#657780;font-size:11px;line-height:1.8}
+.seo-analysis-box .seo-score-grid{margin-top:0}
