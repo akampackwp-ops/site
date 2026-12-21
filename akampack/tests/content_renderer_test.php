@@ -100,6 +100,8 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 if (class_exists(DOMDocument::class)) {
     $safeHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><h2>عنوان</h2><script>alert(1)</script><img src="javascript:alert(1)" onerror="alert(1)"></section>']]]);
     $assert(str_contains($safeHtml, 'class="hero"') && str_contains($safeHtml, '<h2>عنوان</h2>'), 'HTML section preserves safe structure and classes');
+    $sectionMarkerHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section data-page-section-id="home-hero" data-custom="keep"><h2>عنوان</h2></section>']]]);
+    $assert(!str_contains($sectionMarkerHtml, 'data-page-section-id') && str_contains($sectionMarkerHtml, 'data-custom="keep"'), 'public HTML renderer strips editor-only page section identifiers while preserving other data attributes');
     $assert(!str_contains($safeHtml, '<script>') && !str_contains($safeHtml, 'onerror') && !str_contains($safeHtml, 'javascript:'), 'HTML section removes scripts, event handlers and unsafe URLs');
     $styledHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><style>.hero{color:#123}</style><h2>عنوان</h2></section>']]]);
     $assert(str_contains($styledHtml, '<style>.hero{color:#123}</style>'), 'HTML section preserves safe embedded CSS');
