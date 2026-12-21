@@ -103,6 +103,8 @@ if (class_exists(DOMDocument::class)) {
     $assert(!str_contains($safeHtml, '<script>') && !str_contains($safeHtml, 'onerror') && !str_contains($safeHtml, 'javascript:'), 'HTML section removes scripts, event handlers and unsafe URLs');
     $styledHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><style>.hero{color:#123}</style><h2>عنوان</h2></section>']]]);
     $assert(str_contains($styledHtml, '<style>.hero{color:#123}</style>'), 'HTML section preserves safe embedded CSS');
+    $commentedCss = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{color:red;/* safe note */background:white}</style></section>']]]);
+    $assert(str_contains($commentedCss, '<style>.x{color:red;background:white}</style>'), 'HTML section strips harmless CSS comments while preserving safe styles');
     $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{background:url(https://evil.test/a)}</style></section>']]]), 'HTML section rejects CSS external resource loading');
     $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{background:u/**/rl(https://evil.test/a)}</style></section>']]]), 'HTML section rejects comment-obfuscated CSS resource functions');
     $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{background:u\\72l(https://evil.test/a)}</style></section>']]]), 'HTML section rejects escaped CSS resource functions');
