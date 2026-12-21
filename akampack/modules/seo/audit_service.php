@@ -206,7 +206,8 @@ function cms_seo_external_link_check(string $url, string $siteUrl): array
     $parts = parse_url($url);
     $rawHost = strtolower((string) ($parts['host'] ?? ''));
     $host = strtolower(rtrim($rawHost, '.'));
-    if ($host === '' || $rawHost !== $host || $host === 'localhost' || str_ends_with($host, '.local') || !str_contains($host, '.')) {
+    if ($host === '' || $rawHost !== $host || $host === 'localhost' || str_ends_with($host, '.local') || !str_contains($host, '.')
+        || filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
         return ['url' => $url, 'status' => 'blocked_host'];
     }
     if (!function_exists('curl_init') || !function_exists('dns_get_record')) {
