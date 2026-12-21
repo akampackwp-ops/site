@@ -84,33 +84,10 @@ h1{font-size:26px;max-width:38ch;line-height:1.38}
 }
 p{font-size:14px;line-height:1.8;color:#64778b}
 a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:0}
-.certificate-lightbox>button{padding:0;border:0;transition:color .2s,transform .2s;color:#eef2f8;place-items:center}
-.lightbox-close:hover{color:#fff;transform:scale(1.08)}
-.lightbox-close svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 section{min-width:0}
-.lightbox-open{overflow:hidden}
-.lightbox-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;height:100%;margin:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.lightbox-body img{display:block;width:auto;height:auto;max-inline-size:100%;max-height:100%;object-fit:contain;box-shadow:0 12px 45px rgba(0,0,0,.32);-webkit-user-drag:none;user-select:none}
-.certificate-lightbox>button{display:grid;border-radius:0;background:0 0;cursor:pointer}
-.certificate-lightbox>button:not(.lightbox-close){position:absolute;top:50%;width:60px;height:90px;transform:translateY(-50%)}
-.lightbox-prev{inset-inline-end:14px}
-.lightbox-next{inset-inline-start:14px}
-.certificate-lightbox>button:not(.lightbox-close):hover{color:#fff;transform:translateY(-50%) scale(1.12)}
-.certificate-lightbox>button:not(.lightbox-close) svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
-.lightbox-close{position:absolute;top:18px;inset-inline-end:22px;width:44px;height:44px}
-.lightbox-count{position:absolute;bottom:18px;inset-inline-start:50%;color:#a4b2c3;font-size:11px;direction:ltr;transform:translateX(-50%)}
 @media (max-width:640px){
 .wrap{width:calc(100% - 32px)}
-.certificate-lightbox{padding:60px 16px}
-.lightbox-close{top:10px;inset-inline-end:10px}
-.certificate-lightbox>button:not(.lightbox-close){width:36px;height:80px}
-.lightbox-prev{inset-inline-end:0}
-.lightbox-next{inset-inline-start:0}
-.certificate-lightbox>button:not(.lightbox-close) svg{width:26px;height:26px}
 }
-.lightbox-body.is-dragging{cursor:grabbing}
-.lightbox-body img.slide-next{animation:.32s cubic-bezier(.22,1,.36,1) certificate-slide-next}
-.lightbox-body img.slide-prev{animation:.32s cubic-bezier(.22,1,.36,1) certificate-slide-prev}
 @keyframes certificate-slide-next {
 from{opacity:.35;transform:translateX(var(--certificate-slide-next-x,-70px))}
 to{opacity:1;transform:translateX(0)}
@@ -230,7 +207,6 @@ main .button:not(:disabled):hover{transform:translateY(-2px)}
 }
 @media (prefers-reduced-motion:reduce){
 main *,main ::after,main ::before{scroll-behavior:auto!important;animation-duration:NaNs!important;animation-iteration-count:1!important;transition-duration:NaNs!important}
-main .lightbox-body img.slide-next,main .lightbox-body img.slide-prev{animation:none}
 }
 main :where(input,select,textarea):invalid{border:2px solid #b42318;outline-color:#b42318}
 main :where(input,select,textarea):invalid:focus-visible{outline:#b42318 solid 3px;outline-offset:3px}
@@ -299,18 +275,3 @@ header .primary-nav{width:min(340px,calc(100vw - 28px));padding:76px 16px 24px}
 }
 p:not(:first-child){margin-block-start:12px}
 :is(h1,h2,h3,h4,h5,h6):not(:last-child){margin-block-end:11px}
-.profile-hero-meta span:last-child{direction:ltr}
-.gap80{gap:80px!important}
-@media(max-width:560px){
-.mosaic-grid{gap:10px}
-}
-
-/* Page builder section background presets and replaceable media. */
-.background-dark{background-color:#17364f!important;color:#fff!important}
-.background-dark2{background-color:#0b2d4b!important;color:#fff!important}
-.background-light{background-color:#f0f5f8!important;color:#233b49!important}
-.background-dark :where(h1,h2,h3,h4,p,li,a,strong,span),.background-dark2 :where(h1,h2,h3,h4,p,li,a,strong,span){color:inherit!important}
-.background-light :where(h1,h2,h3,h4,p,li,a,strong,span){color:inherit!important}
-.cms-image-background{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
-.cms-video-background{position:relative;isolation:isolate}
-.cms-video-background__media{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
