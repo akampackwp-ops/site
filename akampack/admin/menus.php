@@ -227,7 +227,7 @@ if (is_array($selected)) {
 <?php if (is_array($selected)): ?><div class="page-workbar-tools">
 <div class="page-workbar-actions menu-topbar-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="status"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="status" value="<?= $selected['status'] === 'published' ? 'draft' : 'published' ?>"><button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'پیش‌نویس' : 'انتشار' ?></button></form>
-<button type="submit" form="menu-appearance-form" class="primary">ذخیره تنظیمات</button><button type="submit" form="menu-html-form">ذخیره HTML</button>
+<?php if ($navigationAppearanceReady): ?><button type="submit" form="menu-appearance-form" class="primary">ذخیره تنظیمات</button><?php endif; ?><button type="submit" form="menu-html-form">ذخیره HTML</button>
 </div>
 <div class="page-mode menu-html-tabs" role="group" aria-label="حالت ویرایش"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div>
 </div><?php endif; ?>
