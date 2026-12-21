@@ -190,6 +190,14 @@ $assert(str_contains($page, 'number_format($totalItems)'), 'media library displa
 
 $assert(str_contains($publicRoute, 'cms_media_repository_find') && str_contains($publicRoute, "'Content-Type: ' . \$item['mime_type']") && str_contains($publicRoute, "'video/mp4'") && str_contains($publicRoute, "'video/webm'"), 'public media route serves validated database images and videos');
 $assert(str_contains($publicRoute, 'Accept-Ranges: bytes') && str_contains($publicRoute, 'HTTP_RANGE') && str_contains($publicRoute, 'Content-Range:'), 'video streaming supports bounded HTTP byte ranges');
+$assert(str_contains($publicRoute, "['GET', 'HEAD']") && strpos($publicRoute, "=== 'HEAD'") < strpos($publicRoute, "fopen(\$path, 'rb')"), 'public media route supports HEAD without opening or streaming the file body');
+$assert(str_contains($publicRoute, 'HTTP_IF_NONE_MATCH') && str_contains($publicRoute, "http_response_code(304)") && str_contains($publicRoute, "'ETag: ' . \$etag"), 'public media route supports conditional requests with entity tags and 304 responses');
+$assert(str_contains($publicRoute, 'HTTP_IF_RANGE') && str_contains($publicRoute, 'hash_equals($etag, $ifRange)'), 'byte ranges are honored only when If-Range matches the current entity tag');
+$assert(str_contains($publicRoute, "str_contains(\$range, ',')") && str_contains($publicRoute, "http_response_code(416)") && str_contains($publicRoute, "'Content-Range: bytes */' . \$size"), 'malformed, multiple, empty and unsatisfiable byte ranges return 416 with the resource size');
+$assert(str_contains($publicRoute, "\$matches[1] === ''") && str_contains($publicRoute, "\$matches[2] === ''") && str_contains($publicRoute, "\$start >= \$size"), 'suffix and open-ended ranges are bounded and checked against the actual file size');
+$assert(str_contains($publicRoute, 'while ($remaining > 0 && !feof($handle))') && str_contains($publicRoute, 'min(1024 * 1024, $remaining)') && str_contains($publicRoute, 'connection_aborted()'), 'public media streaming uses bounded chunks and stops after client disconnect');
+$assert(str_contains($publicRoute, "if (!is_array(\$info)") && str_contains($publicRoute, "!== 0100000") && str_contains($publicRoute, "http_response_code(404)"), 'missing, non-regular or size-mismatched media files fail closed with 404');
+
 $assert(!str_contains($publicRoute, 'visibility'), 'public media route does not check visibility state');
 $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public image response disables MIME sniffing');
 $assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
