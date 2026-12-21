@@ -1507,18 +1507,29 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         $footer .= '';
     }
     if (is_array($footerMenu) && $footerMenu['items'] !== []) {
-        $footer .= '<nav class="public-footer-nav" aria-label="پیوندهای فوتر"><ul>';
+        $footerItemsByParent = [];
         foreach ($footerMenu['items'] as $footerItem) {
-            $key = 'menu:' . (string) $footerMenu['slug'] . ':item:' . (int) $footerItem['id'] . ':title';
-            $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $footerItem['title']);
-            $url = (string) $footerItem['url'];
-            if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
-                $url = rtrim($basePath, '/') . '/' . ($urlPrefix !== '' ? $urlPrefix . '/' : '') . ltrim($url, '/');
-            }
-            $target = $footerItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
-            $footer .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>' . cms_content_render_escape($label) . '</a></li>';
+            $parentKey = $footerItem['parent_id'] === null ? 'root' : (string) $footerItem['parent_id'];
+            $footerItemsByParent[$parentKey][] = $footerItem;
         }
-        $footer .= '</ul></nav>';
+        $renderFooterItems = static function (array $items) use (&$renderFooterItems, $footerItemsByParent, $pdo, $locale, $basePath, $urlPrefix, $footerMenu): string {
+            $html = '<ul>';
+            foreach ($items as $footerItem) {
+                $key = 'menu:' . (string) $footerMenu['slug'] . ':item:' . (int) $footerItem['id'] . ':title';
+                $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $footerItem['title']);
+                $url = (string) $footerItem['url'];
+                if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+                    $url = rtrim($basePath, '/') . '/' . ($urlPrefix !== '' ? $urlPrefix . '/' : '') . ltrim($url, '/');
+                }
+                $target = $footerItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+                $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>' . cms_content_render_escape($label) . '</a>';
+                $children = $footerItemsByParent[(string) $footerItem['id']] ?? [];
+                if ($children !== []) $html .= $renderFooterItems($children);
+                $html .= '</li>';
+            }
+            return $html . '</ul>';
+        };
+        $footer .= '<nav class="public-footer-nav" aria-label="پیوندهای فوتر">' . $renderFooterItems($footerItemsByParent['root'] ?? []) . '</nav>';
     }
     $footer .= '</footer>';
 
