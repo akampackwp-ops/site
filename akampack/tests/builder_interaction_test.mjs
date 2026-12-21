@@ -16,6 +16,8 @@ for (const marker of [
   'sectionRegistry.clear()',
   'sectionRegistry.register(sectionKey(section),section,index)',
   'const updateUnifiedPreview=()=>',
+  'const htmlFromSections=()=>{',
+  'window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!hasPrimaryHeading)',
   'let formSubmitting=false,formDirty=false',
   "source.form.addEventListener('input',event=>{if(event.target!==source)formDirty=true;})",
   "if(formDirty||syncTimer||sourceInvalid||source.value!==initialSavedValue)",
