@@ -201,6 +201,10 @@ foreach ($profileNameCases as [$label, $firstName, $lastName, $expected]) {
 
 $mediaFilenameColumnCases = [
     ['missing column', null, 'missing'],
+    ['legacy char 64 column', [
+        'COLUMN_TYPE' => 'char(64)', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'legacy'],
     ['exact varchar 255 required column', [
         'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'NO',
         'COLUMN_DEFAULT' => null, 'EXTRA' => '',
