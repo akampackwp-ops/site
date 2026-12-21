@@ -106,15 +106,13 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 
     $isPageContent = is_array($item) && ($item['content_type'] ?? '') === 'page';
     $hasStructuredSections = false;
-    if (is_array($item)) {
-        $sections = $item['source_document']['content']['sections'] ?? [];
-        if (is_array($sections)) {
-            foreach ($sections as $section) {
-                if (is_array($section) && ($section['type'] ?? '') !== 'html') {
-                    $hasStructuredSections = true;
-                    break;
-                }
-            }
+    $sourceDocument = is_array($item['source_document'] ?? null) ? $item['source_document'] : [];
+    $documentContent = is_array($sourceDocument['content'] ?? null) ? $sourceDocument['content'] : [];
+    $sections = is_array($documentContent['sections'] ?? null) ? $documentContent['sections'] : [];
+    foreach ($sections as $section) {
+        if (is_array($section) && ($section['type'] ?? '') !== 'html') {
+            $hasStructuredSections = true;
+            break;
         }
     }
     $loadContentRendererCss = $isPageContent || $hasStructuredSections;
