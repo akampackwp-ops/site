@@ -25,6 +25,35 @@
   --admin-button-hover:#1b454f;
   --admin-danger:#b64b45;
   --admin-danger-hover:#963b36;
+  --admin-shell-canvas:#f2f6f7;
+  --admin-shell-scroll-track:#193c4b;
+  --admin-shell-scroll-thumb:#607b83;
+  --admin-shell-scroll-hover:#78939b;
+  --admin-sidebar-start:#193c4b;
+  --admin-sidebar-end:#142f3d;
+  --admin-sidebar-text:#f5fbfc;
+  --admin-sidebar-muted:#b4c9cf;
+  --admin-sidebar-link:#c5d5da;
+  --admin-sidebar-active:#e8f4f1;
+  --admin-sidebar-active-text:#174e50;
+  --admin-sidebar-account:#eaf3f5;
+  --admin-sidebar-account-link:#c3d9dc;
+  --admin-sidebar-foot:#b6cbd0;
+  --admin-sidebar-foot-link:#e1f2ef;
+  --admin-sidebar-highlight:rgba(255,255,255,.09);
+  --admin-sidebar-panel:rgba(255,255,255,.06);
+  --admin-sidebar-border:rgba(255,255,255,.13);
+  --admin-sidebar-border-soft:rgba(255,255,255,.12);
+  --admin-sidebar-panel-border:rgba(255,255,255,.2);
+  --admin-sidebar-subtle:rgba(255,255,255,.08);
+  --admin-sidebar-parent-active:rgba(255,255,255,.11);
+  --admin-sidebar-parent-border:rgba(255,255,255,.08);
+  --admin-sidebar-child-border:rgba(219,237,240,.28);
+  --admin-sidebar-child-active:rgba(232,244,241,.15);
+  --admin-sidebar-dot:#78949d;
+  --admin-sidebar-dot-active:#9be0c6;
+  --admin-sidebar-dot-ring:rgba(155,224,198,.13);
+  --admin-back-link:#31566a;
 }
 body{margin:0;background:var(--admin-canvas);color:var(--admin-ink);font-family:Dana,Tahoma,Arial,sans-serif}
 header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
@@ -36,27 +65,27 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 
 
 /* Shared admin application shell — used by all management screens. */
-.admin-layout{direction:ltr;height:100vh;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 264px;overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#607b83 #193c4b;background:#f2f6f7}
+.admin-layout{direction:ltr;height:100vh;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 264px;overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--admin-shell-scroll-thumb) var(--admin-shell-scroll-track);background:var(--admin-shell-canvas)}
 .admin-main,.admin-sidebar{direction:rtl}
-.admin-sidebar{grid-column:2;grid-row:1;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;height:100vh;min-height:100vh;padding:28px 19px;overflow:hidden;background:linear-gradient(165deg,#193c4b,#142f3d);color:#f5fbfc}
-.admin-brand{display:block;padding:7px 12px 22px;border-bottom:1px solid rgba(255,255,255,.13);color:#fff;font-size:18px;font-weight:700;text-decoration:none}
-.admin-brand small{display:block;margin-top:8px;color:#b4c9cf;font-size:11px;font-weight:400}
+.admin-sidebar{grid-column:2;grid-row:1;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;height:100vh;min-height:100vh;padding:28px 19px;overflow:hidden;background:linear-gradient(165deg,var(--admin-sidebar-start),var(--admin-sidebar-end));color:var(--admin-sidebar-text)}
+.admin-brand{display:block;padding:7px 12px 22px;border-bottom:1px solid var(--admin-sidebar-border);color:var(--admin-sidebar-text);font-size:18px;font-weight:700;text-decoration:none}
+.admin-brand small{display:block;margin-top:8px;color:var(--admin-sidebar-muted);font-size:11px;font-weight:400}
 .admin-nav{display:grid;gap:7px}
-.admin-nav a{display:flex;align-items:center;gap:10px;min-height:45px;padding:0 13px;border:1px solid transparent;border-radius:10px;color:#c5d5da;font-size:13px;text-decoration:none;transition:background .16s ease,color .16s ease}
-.admin-nav a:hover{background:rgba(255,255,255,.09);color:#fff}
-.admin-nav a.active{background:#e8f4f1;border-color:#e8f4f1;color:#174e50;font-weight:700}
+.admin-nav a{display:flex;align-items:center;gap:10px;min-height:45px;padding:0 13px;border:1px solid transparent;border-radius:10px;color:var(--admin-sidebar-link);font-size:13px;text-decoration:none;transition:background .16s ease,color .16s ease}
+.admin-nav a:hover{background:var(--admin-sidebar-highlight);color:var(--admin-sidebar-text)}
+.admin-nav a.active{background:var(--admin-sidebar-active);border-color:var(--admin-sidebar-active);color:var(--admin-sidebar-active-text);font-weight:700}
 .admin-nav .icon{width:17px;height:17px;flex:0 0 17px}
-.admin-sidebar-account{display:grid;gap:8px;margin-top:auto;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.06);color:#eaf3f5;font-size:11px}
-.admin-sidebar-account>span{padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.12);font-weight:700}
-.admin-sidebar-account a{color:#c3d9dc;text-decoration:none}
+.admin-sidebar-account{display:grid;gap:8px;margin-top:auto;padding:13px;border:1px solid var(--admin-sidebar-border);border-radius:11px;background:var(--admin-sidebar-panel);color:var(--admin-sidebar-account);font-size:11px}
+.admin-sidebar-account>span{padding-bottom:7px;border-bottom:1px solid var(--admin-sidebar-border-soft);font-weight:700}
+.admin-sidebar-account a{color:var(--admin-sidebar-account-link);text-decoration:none}
 .admin-sidebar-account a:hover{color:#fff}
 .admin-sidebar-account form{margin:0}
-.admin-sidebar-account button{width:100%;min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
-.admin-sidebar-account button:hover{background:rgba(255,255,255,.15)}
-.admin-sidebar-foot{margin-top:auto;padding:13px 8px 4px;border:0;border-top:1px solid rgba(255,255,255,.13);border-radius:0;background:transparent;color:#b6cbd0;font-size:10px;line-height:1.9;text-align:center}.admin-sidebar-foot a{color:#e1f2ef;text-decoration:none;font-weight:700}.admin-sidebar-foot a:hover{text-decoration:underline}
+.admin-sidebar-account button{width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--admin-sidebar-panel-border);border-radius:7px;background:var(--admin-sidebar-subtle);color:var(--admin-sidebar-text);font:inherit;cursor:pointer}
+.admin-sidebar-account button:hover{background:var(--admin-sidebar-parent-active)}
+.admin-sidebar-foot{margin-top:auto;padding:13px 8px 4px;border:0;border-top:1px solid var(--admin-sidebar-border);border-radius:0;background:transparent;color:var(--admin-sidebar-foot);font-size:10px;line-height:1.9;text-align:center}.admin-sidebar-foot a{color:var(--admin-sidebar-foot-link);text-decoration:none;font-weight:700}.admin-sidebar-foot a:hover{text-decoration:underline}
 .admin-main{grid-column:1;grid-row:1;min-width:0}
 .admin-layout> .admin-main > main{width:min(1240px,100%);margin:0 auto;padding:18px 30px 60px}
-.admin-layout .back{color:#31566a}
+.admin-layout .back{color:var(--admin-back-link)}
 @media(max-width:1050px){.admin-layout{grid-template-columns:minmax(0,1fr) 226px}.admin-layout> .admin-main > main{padding:30px 24px 50px}}
 @media(max-width:650px){.admin-layout{direction:rtl;display:block;height:auto;min-height:100vh;overflow:visible;scrollbar-gutter:auto}.admin-sidebar{position:static;height:auto;min-height:0;overflow:visible;gap:14px;padding:17px 15px}.admin-brand{padding:4px 8px 14px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-sidebar-foot{display:none}.admin-sidebar-account{grid-template-columns:1fr 1fr;align-items:center}.admin-sidebar-account>span{grid-column:1/-1}.admin-sidebar-account form{grid-column:1/-1}.admin-layout> .admin-main > main{padding:22px 16px 38px}}
 @media(prefers-reduced-motion:reduce){.admin-nav a{transition:none}}
@@ -64,20 +93,20 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 /* Expandable navigation groups */
 .admin-nav-group{display:grid;gap:4px;min-width:0}
 .admin-nav-parent{position:relative}
-.admin-nav-parent.active{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.08);color:#fff}
+.admin-nav-parent.active{background:var(--admin-sidebar-parent-active);border-color:var(--admin-sidebar-parent-border);color:var(--admin-sidebar-text)}
 .admin-nav-chevron{margin-right:auto;opacity:.75;font-size:17px;line-height:1}
-.admin-nav-children{display:grid;gap:3px;margin:0 12px 5px 0;padding:5px 13px 5px 0;border-right:1px solid rgba(219,237,240,.28)}
-.admin-nav-children a{display:flex;align-items:center;gap:9px;min-height:34px;padding:5px 10px;border-radius:7px;color:#b8cbd0;font-size:11px;text-decoration:none}
-.admin-nav-children a:hover{background:rgba(255,255,255,.08);color:#fff}
-.admin-nav-children a.active{background:rgba(232,244,241,.15);color:#fff;font-weight:700}
-.admin-nav-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#78949d}
-.admin-nav-children a.active .admin-nav-dot{background:#9be0c6;box-shadow:0 0 0 3px rgba(155,224,198,.13)}
+.admin-nav-children{display:grid;gap:3px;margin:0 12px 5px 0;padding:5px 13px 5px 0;border-right:1px solid var(--admin-sidebar-child-border)}
+.admin-nav-children a{display:flex;align-items:center;gap:9px;min-height:34px;padding:5px 10px;border-radius:7px;color:var(--admin-sidebar-link);font-size:11px;text-decoration:none}
+.admin-nav-children a:hover{background:var(--admin-sidebar-subtle);color:var(--admin-sidebar-text)}
+.admin-nav-children a.active{background:var(--admin-sidebar-child-active);color:var(--admin-sidebar-text);font-weight:700}
+.admin-nav-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--admin-sidebar-dot)}
+.admin-nav-children a.active .admin-nav-dot{background:var(--admin-sidebar-dot-active);box-shadow:0 0 0 3px var(--admin-sidebar-dot-ring)}
 @media(max-width:650px){.admin-nav-group{min-width:0}.admin-nav-children{grid-column:1/-1;margin-right:8px}.admin-nav-parent{min-width:0}}
 
 /* Shared form system: one control language across every admin screen. */
 :where(form) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]),select,textarea){
   width:100%;min-width:0;min-height:44px;padding:10px 13px;border:1px solid var(--admin-control-border);border-radius:9px;
-  background:#fff;color:var(--admin-control-text);font:inherit;font-size:13px;line-height:1.7;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+  background:var(--admin-surface);color:var(--admin-control-text);font:inherit;font-size:13px;line-height:1.7;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
 }
 :where(form) :where(input,select,textarea)::placeholder{color:var(--admin-placeholder);opacity:1}
 :where(form) :where(input,select,textarea):hover{border-color:var(--admin-control-hover)}
@@ -87,7 +116,7 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 :where(form) label{color:var(--admin-label);font-size:12px;line-height:1.8}
 :where(form) input[type="checkbox"],:where(form) input[type="radio"]{width:16px;height:16px;accent-color:var(--admin-check);vertical-align:middle}
 :where(form) button[type="submit"],:where(form) button:not([type]){
-  min-height:42px;padding:9px 17px;border:1px solid var(--admin-button);border-radius:9px;background:var(--admin-button);color:#fff;
+  min-height:42px;padding:9px 17px;border:1px solid var(--admin-button);border-radius:9px;background:var(--admin-button);color:var(--admin-sidebar-text);
   font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease;
 }
 :where(form) button[type="submit"]:hover,:where(form) button:not([type]):hover{border-color:var(--admin-button-hover);background:var(--admin-button-hover)}
@@ -105,6 +134,6 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 
 /* The admin page scrolls as one viewport; its fixed scrollbar sits beside the sidebar. */
 .admin-layout::-webkit-scrollbar{width:7px}
-.admin-layout::-webkit-scrollbar-track{background:#193c4b}
-.admin-layout::-webkit-scrollbar-thumb{background:#607b83;border:1px solid #193c4b;border-radius:8px}
-.admin-layout::-webkit-scrollbar-thumb:hover{background:#78939b}
+.admin-layout::-webkit-scrollbar-track{background:var(--admin-shell-scroll-track)}
+.admin-layout::-webkit-scrollbar-thumb{background:var(--admin-shell-scroll-thumb);border:1px solid var(--admin-shell-scroll-track);border-radius:8px}
+.admin-layout::-webkit-scrollbar-thumb:hover{background:var(--admin-shell-scroll-hover)}
