@@ -1,6 +1,6 @@
 # سفارش‌های گزارش گوگل
 
-این ماژول از قرارداد عمومی `../README.md` پیروی می‌کند.
+این ماژول از قرارداد عمومی `../README.md` پیروی می‌کند. نقطه شروع محلی سفارش‌ها `akampack/order-chatgpt/google_reports/README.md` است؛ سپس راهنمای تحلیل GA4/Search Console و راهنمای لحن گزارش را بخوان.
 
 - سفارش: `orders/<request_id>.json`
 - وضعیت: `status/<request_id>.json`
