@@ -22,6 +22,31 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 
+$orderService = (string) file_get_contents($root . '/app/order_chatgpt.php');
+$assert(str_contains($orderService, 'function cms_order_chatgpt_module_reference_documents(string $module): array'), 'central order service exposes module-specific ChatGPT documentation');
+foreach ([
+    'content_studio' => 'content_studio/order.schema.json',
+    'seo' => 'seo/order.schema.json',
+    'multilingual' => 'multilingual/order.schema.json',
+    'google_reports' => 'google_reports/analysis-request.schema.json',
+] as $module => $schemaFile) {
+    $schema = json_decode((string) file_get_contents($root . '/modules/' . $schemaFile), true, 64, JSON_THROW_ON_ERROR);
+    $assert(in_array('brand_reference', $schema['required'] ?? [], true), "{$module}: order schema requires the central brand reference");
+    $assert(in_array('brand_reference', $schema['properties']['task']['required'] ?? [], true), "{$module}: task schema requires the central brand reference");
+    $assert(($schema['properties']['brand_reference']['properties']['entrypoint']['const'] ?? null) === 'akampack/docs-brand/README.md', "{$module}: root brand entrypoint is exact");
+    $assert(($schema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']['const'] ?? null) === 'akampack/docs-brand/README.md', "{$module}: task brand entrypoint is exact");
+}
+foreach ([
+    'order-chatgpt/content_studio/README.md',
+    'order-chatgpt/seo/README.md',
+    'order-chatgpt/multilingual/README.md',
+    'order-chatgpt/google_reports/README.md',
+    'modules/google_reports/CHATGPT_WORKFLOW.md',
+    'modules/google_reports/AI-ANALYSIS-GUIDE.md',
+] as $reference) {
+    $assert(is_file($root . '/../docs-cms/website-development/php-managed-website/' . $reference), "ChatGPT order reference exists: {$reference}");
+}
+
 $allModuleManifests = [
     'chatbot' => ['admin.php', 'frontend.php', 'lib.php', 'module.php', 'public.php'],
     'content_studio' => ['admin.php', 'lib.php', 'module.php', 'publisher.php', 'worker.php'],
