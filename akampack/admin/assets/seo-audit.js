@@ -66,7 +66,7 @@ const extract=()=>{
    });
   }
  };
- if(!activeCodeEditor)visit(data);
+ if(!activeCodeEditor)visit(data,typeof data==='string'?'content':'');
  const frame=activeCodeEditor?null:document.querySelector('[data-unified-preview-frame]');
  try{
   const doc=frame?.contentDocument;
