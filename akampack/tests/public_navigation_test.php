@@ -6,6 +6,7 @@ $index = file_get_contents($root . '/index.php');
 $css = file_get_contents($root . '/assets/public.css');
 $js = file_get_contents($root . '/assets/public.js');
 $multilingual = file_get_contents($root . '/modules/multilingual/translation_service.php');
+$contentRenderer = file_get_contents($root . '/app/content_renderer.php');
 $menuRepository = file_get_contents($root . '/app/menu_repository.php');
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
@@ -43,13 +44,19 @@ $sharedBuilderEnd = strpos($multilingual, 'function cms_multilingual_build_docum
 $sharedBuilderCode = $sharedBuilderStart !== false && $sharedBuilderEnd !== false
     ? substr($multilingual, $sharedBuilderStart, $sharedBuilderEnd - $sharedBuilderStart)
     : '';
-$assert(str_contains($sharedBuilderCode, 'new DOMDocument(')
-    && str_contains($sharedBuilderCode, "hasAttribute('data-cms-builder')")
-    && str_contains($sharedBuilderCode, "getAttribute('data-cms-builder') === '1'")
-    && str_contains($sharedBuilderCode, 'LIBXML_NONET')
-    && !str_contains($sharedBuilderCode, 'preg_match(')
-    && !str_contains($sharedBuilderCode, "str_contains($candidate, 'data-cms-builder')"),
-    'shared chrome asset detection parses a real HTML attribute and ignores marker-like text');
+$assert(str_contains($sharedBuilderCode, 'cms_content_render_html_has_builder_marker($candidate)')
+    && !str_contains($sharedBuilderCode, 'new DOMDocument(')
+    && str_contains($contentRenderer, 'function cms_content_render_html_has_builder_marker(string $source): bool')
+    && str_contains($contentRenderer, "getElementsByTagName('div')")
+    && str_contains($contentRenderer, "getAttribute('data-cms-builder') === '1'")
+    && str_contains($contentRenderer, 'LIBXML_NONET')
+    && !str_contains($contentRenderer, "str_contains($source, 'data-cms-builder')"),
+    'shared chrome uses the common DOM parser and recognizes only a real builder wrapper attribute');
+$assert(str_contains($index, 'cms_content_render_html_has_builder_marker($customMenuHtml)')
+    && str_contains($index, 'cms_content_render_html_has_builder_marker($customFooterHtml)')
+    && str_contains($index, 'cms_content_render_html_has_builder_marker($footerMenuCustomHtml)')
+    && !str_contains($index, "str_contains($customMenuHtml, 'data-cms-builder')"),
+    'public asset gate parses all custom chrome HTML instead of searching marker substrings');
 $footerRenderStart = strpos($multilingual, '$renderFooterItems = static function');
 $footerRenderEnd = strpos($multilingual, '$footer .= \'</footer>\';', $footerRenderStart === false ? 0 : $footerRenderStart);
 $footerRenderCode = $footerRenderStart !== false && $footerRenderEnd !== false
