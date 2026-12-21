@@ -1573,7 +1573,7 @@ function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool
         }
     }
     foreach ($htmlCandidates as $candidate) {
-        if (str_contains($candidate, 'data-cms-builder')) return true;
+        if (preg_match('/(?:^|\\s)data-cms-builder\\s*=\\s*(["\\'])1\\1(?=\\s|\\/?>)/i', $candidate) === 1) return true;
     }
     return false;
 }
