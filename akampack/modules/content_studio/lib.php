@@ -575,11 +575,21 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
 function content_studio_slot_settings_path():string{return content_studio_storage_root().'/slot-settings.json';}
 function content_studio_slot_settings():array {
     $settings=content_studio_json_read(content_studio_slot_settings_path(),['schema'=>1,'capacity'=>5,'publish_time'=>'11:00','timezone'=>'Asia/Tehran']);
-    $capacity=5;
-    $settings['capacity']=$capacity;
-    $settings['publish_time']='11:00';
-    $settings['timezone']='Asia/Tehran';
-    return $settings;
+    $publishTime=is_string($settings['publish_time']??null)&&preg_match('/\\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\\z/D',$settings['publish_time'])===1
+        ? $settings['publish_time'] : '11:00';
+    return ['schema'=>1,'capacity'=>5,'publish_time'=>$publishTime,'timezone'=>'Asia/Tehran'];
+}
+function content_studio_slot_settings_save(array $input):array {
+    $publishTime=$input['publish_time']??null;
+    if(!is_string($publishTime)||preg_match('/\\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\\z/D',$publishTime)!==1) {
+        throw new InvalidArgumentException('ساعت انتشار باید در قالب ۲۴ساعته HH:MM وارد شود.');
+    }
+    $lock=content_studio_batch_lock();
+    try {
+        $settings=['schema'=>1,'capacity'=>5,'publish_time'=>$publishTime,'timezone'=>'Asia/Tehran','updated_at'=>gmdate(DATE_ATOM)];
+        content_studio_json_write(content_studio_slot_settings_path(),$settings);
+        return $settings;
+    } finally { content_studio_batch_unlock($lock); }
 }
 /**
  * Keep exactly five independent one-article production slots available.
@@ -1506,15 +1516,16 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
             content_studio_daily_schedule_local_datetime($originalSchedule);
             $schedule=$originalSchedule;
         }
-        $zone=new DateTimeZone('Asia/Tehran');
+        $slotSettings=content_studio_slot_settings();$timeParts=array_map('intval',explode(':',(string)$slotSettings['publish_time']));
+        $zone=new DateTimeZone((string)$slotSettings['timezone']);
         if($schedule===''){
-            $now=new DateTimeImmutable('now',$zone);$candidate=$now->setTime(11,0);
+            $now=new DateTimeImmutable('now',$zone);$candidate=$now->setTime($timeParts[0],$timeParts[1]);
             if($candidate<=$now)$candidate=$candidate->modify('+1 day');
             foreach(content_studio_queue_items() as $queued){
                 if(!in_array(($queued['queue_type']??''),['website','social'],true)||!in_array(($queued['status']??''),['queued','processing','needs_review','failed','partial_failed'],true))continue;
                 if(($queued['retry_count']??0)>0)continue;
                 try{$at=content_studio_daily_schedule_local_datetime((string)$queued['schedule_at']);}catch(Throwable $e){throw new RuntimeException('زمان یکی از صف‌های روزانه برای محاسبه نوبت بعدی معتبر نیست.',0,$e);}
-                if($at>=$candidate)$candidate=$at->modify('+1 day')->setTime(11,0);
+                if($at>=$candidate)$candidate=$at->modify('+1 day')->setTime($timeParts[0],$timeParts[1]);
             }
             $schedule=$candidate->format(DATE_ATOM);
         }
