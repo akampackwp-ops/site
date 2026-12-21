@@ -98,8 +98,12 @@ $referenceLockEnd = strpos($repository, '\nfunction ', $referenceLockBegin === f
 $referenceLockSource = $referenceLockBegin !== false && $referenceLockEnd !== false
     ? substr($repository, $referenceLockBegin, $referenceLockEnd - $referenceLockBegin) : '';
 $assert($referenceLockSource !== ''
-    && str_contains($referenceLockSource, 'SELECT custom_html FROM site_menus ORDER BY id ASC FOR UPDATE')
-    && str_contains($referenceLockSource, 'SELECT footer_html FROM site_settings WHERE id = 1 FOR UPDATE')
+    && str_contains($referenceLockSource, "if (\$driver === 'mysql')")
+    && str_contains($referenceLockSource, "\$menuSql .= ' FOR UPDATE'")
+    && str_contains($referenceLockSource, "\$footerSql .= ' FOR UPDATE'")
+    && str_contains($referenceLockSource, "in_array(\$driver, ['mysql', 'sqlite'], true)")
+    && str_contains($referenceLockSource, 'SELECT custom_html FROM site_menus ORDER BY id ASC')
+    && str_contains($referenceLockSource, 'SELECT footer_html FROM site_settings WHERE id = 1')
     && str_contains($referenceLockSource, '$containsReference($menuHtml)')
     && str_contains($referenceLockSource, '$containsReference($footerHtml)')
     && str_contains($referenceLockSource, 'این رسانه در HTML سفارشی یکی از منوها استفاده شده است')
