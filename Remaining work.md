@@ -1215,3 +1215,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] **P0 — اجرای تست PHP:** اجرای واقعی `akampack/tests/module_contract_smoke.php` و تست‌های چهار ماژول با PHP نسخه پشتیبانی‌شده؛ این مرحله فقط بازبینی سورس/قرارداد بوده و تست اجرایی انجام نشده است.
 - [ ] **P0 — آزمون زنده نشانگر تکمیل:** یک سفارش آزمایشی در محیط امن بسازید، آن را تکمیل کنید و بررسی کنید هم فایل سفارش محلی `completed` و هم فایل remote دارای `queue_status=completed` و `completed_at` باشند؛ سپس خطاهای شبکه و retry نیز بررسی شوند.
 - [ ] **P0 — چرخه واقعی Content Studio:** به‌دلیل نبود اتصال به DB نصب واقعی، indexهای shared هنوز از CMS sync نشده‌اند؛ registry در main هنوز `initialized=false` است و پوشه deliveries فقط `.gitkeep` دارد. داده تحویل ساختگی نسازید.
+
+## پیشرفت همگام‌سازی تحویل مقاله — ۱۴۰۵/۱۰/۰۱
+
+- [x] واردکننده تحویل Content Studio پس از ذخیره/تأیید هویت هر مقاله، رکورد feedback همان مقاله را با تابع قفل‌دار `content_studio_feedback_sync_article()` به `feedback-index.json` اضافه/به‌روزرسانی و منتشر می‌کند؛ این کار پیش از انتشار Registry تازه انجام می‌شود و در retry نیز upsert است.
+- [x] تست ماژول assertion ترتیب sync بازخورد پیش از Registry را اضافه کرد.
+- [ ] **P0 — اجرای PHP:** اجرای واقعی `akampack/modules/content_studio/tests/module_test.php` و `akampack/tests/module_contract_smoke.php` با PHP پشتیبانی‌شده؛ تا اینجا فقط بازبینی استاتیک انجام شده.
+- [ ] **P0 — آزمون retry و GitHub واقعی:** در محیط آزمایشی، تحویل یک مقاله/چند مقاله را وارد و سپس همان تحویل را retry کنید؛ وجود دقیقاً یک رکورد برای هر `article_file` در feedback-index و حفظ rating/history قبلی را بررسی کنید.
