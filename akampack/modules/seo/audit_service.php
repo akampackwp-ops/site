@@ -276,8 +276,23 @@ function cms_seo_external_link_cache_entry_is_valid(array $cached, string $url, 
     $checkedAt = strtotime((string) ($cached['checked_at'] ?? ''));
     $now ??= time();
     if ($checkedAt === false || $checkedAt > $now + 300 || $checkedAt <= $now - 604800) return false;
-    if (isset($cached['http_code']) && (!is_int($cached['http_code']) || $cached['http_code'] < 0 || $cached['http_code'] > 599)) return false;
-    if (isset($cached['error_code']) && (!is_int($cached['error_code']) || $cached['error_code'] < 0)) return false;
+    $httpCode = $cached['http_code'] ?? null;
+    if ($httpCode !== null && (!is_int($httpCode) || $httpCode < 100 || $httpCode > 599)) return false;
+    $errorCode = $cached['error_code'] ?? null;
+    if ($errorCode !== null && (!is_int($errorCode) || $errorCode < 1)) return false;
+    $httpStatuses = ['reachable', 'broken', 'restricted', 'server_error', 'http_error'];
+    if (in_array($cached['status'], $httpStatuses, true) !== ($httpCode !== null)) return false;
+    if ($httpCode !== null) {
+        $expectedStatus = match (true) {
+            $httpCode >= 200 && $httpCode < 400 => 'reachable',
+            in_array($httpCode, [404, 410], true) => 'broken',
+            in_array($httpCode, [401, 403, 429], true) => 'restricted',
+            $httpCode >= 500 => 'server_error',
+            default => 'http_error',
+        };
+        if ($cached['status'] !== $expectedStatus) return false;
+    }
+    if (($cached['status'] === 'request_failed') !== ($errorCode !== null)) return false;
     return true;
 }
 
