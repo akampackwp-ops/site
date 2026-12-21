@@ -145,3 +145,11 @@ body:is(.page-editor,.article-editor){background:#fff}
 .seo-audit-save{justify-self:start;min-height:34px;padding:7px 12px;border:0;border-radius:7px;background:#24566d;color:#fff;font:inherit;font-size:11px;cursor:pointer}
 .seo-audit-save:disabled{opacity:.55;cursor:wait}
 .seo-audit-save:focus-visible{outline:2px solid #438b8a;outline-offset:3px}
+
+.article-editor .seo-analysis-box .seo-score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.article-editor .seo-analysis-box .seo-score-card{display:grid;gap:4px;padding:10px;border:1px solid #e3eaee;border-radius:8px;background:#f8fafb}
+.article-editor .seo-analysis-box .seo-score-card span,.article-editor .seo-analysis-box .seo-score-card small{color:#71808a;font-size:10px}
+.article-editor .seo-analysis-box .seo-score-card strong{color:#24566d;font-size:21px}
+.article-editor .seo-analysis-box .seo-progress{height:5px;overflow:hidden;border-radius:8px;background:#e8eef1}
+.article-editor .seo-analysis-box .seo-progress span{display:block;width:0;height:100%;background:#4b8792;transition:width .2s ease}
+@media(max-width:500px){.article-editor .seo-analysis-box .seo-score-grid{grid-template-columns:1fr 1fr}}
