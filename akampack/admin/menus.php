@@ -194,6 +194,17 @@ if ($selectedId > 0 && $selected === null) {
 }
 $parentOptions = $selected['items'] ?? [];
 $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'published');
+$menuPreviewHtml = '';
+if (is_array($selected)) {
+    $menuPreviewHtml = '<ul>';
+    foreach ($selected['items'] as $previewItem) {
+        if (($previewItem['parent_id'] ?? null) !== null) continue;
+        $previewUrl = (string) $previewItem['url'];
+        $target = ($previewItem['target'] ?? '_self') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+        $menuPreviewHtml .= '<li><a href="' . cms_escape($previewUrl) . '"' . $target . '>' . cms_escape((string) $previewItem['title']) . '</a></li>';
+    }
+    $menuPreviewHtml .= '</ul>';
+}
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -305,7 +316,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <form method="post" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <textarea name="custom_html" data-menu-html dir="ltr" spellcheck="false" maxlength="524288"><?= cms_escape((string) ($selected['custom_html'] ?? '')) ?></textarea>
-<iframe title="پیش‌نمایش HTML منو" data-menu-html-preview referrerpolicy="no-referrer" sandbox="allow-same-origin" data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>"></iframe>
+<iframe title="پیش‌نمایش HTML منو" data-menu-html-preview referrerpolicy="no-referrer" sandbox="allow-same-origin" data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>" data-menu-default-html="<?= cms_escape($menuPreviewHtml) ?>" data-menu-template="<?= cms_escape((string) ($selected['template_key'] ?? 'classic')) ?>" data-menu-overlay="<?= !empty($selected['overlay_enabled']) ? '1' : '0' ?>" data-menu-sticky="<?= !empty($selected['sticky_enabled']) ? '1' : '0' ?>"></iframe>
 <div class="dialog-actions"><button type="submit" class="primary">ذخیره HTML منو</button></div>
 </form>
 </section>
