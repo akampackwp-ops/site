@@ -25,6 +25,8 @@ for (const marker of [
 for (const marker of [
   'const createSectionRegistry=()=>',
   'const composeSections=sections=>',
+  'const renderStructuredSection=',
+  'safeMediaUrl',
   'const sectionContext=(doc,target)=>',
   'const sectionRoot=(doc,key)=>',
   'const bindDocumentEvent=',
@@ -34,8 +36,8 @@ for (const marker of [
   'url.pathname+url.search'
 ]) assert.ok(engine.includes(marker), 'Missing shared preview engine contract: ' + marker);
 
-assert.ok(page.includes("visual-preview.js?v=shared-preview-12"), 'page editor must load the current shared preview engine');
-assert.ok(page.includes("builder.js?v=shared-preview-9-20261221"), 'page editor must load the current builder asset');
+assert.ok(page.includes("visual-preview.js?v=shared-preview-13"), 'page editor must load the current shared preview engine');
+assert.ok(page.includes("builder.js?v=shared-preview-11-20261221"), 'page editor must load the current builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
