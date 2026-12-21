@@ -1,3 +1,29 @@
+/* Shared top-level editor frame used by pages, articles, menus and footer. */
+body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page){min-height:100vh;background:#fff;color:#203744}
+body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page)>main{width:100%;max-width:none;margin:0;padding:0}
+.page-workbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;padding:7px clamp(14px,3vw,42px);border-bottom:1px solid #e5ecee;background:rgba(255,255,255,.97);backdrop-filter:blur(12px)}
+.page-workbar>.page-tool-icon{display:inline-grid;flex:0 0 36px;place-items:center;width:36px;height:36px;padding:0;border:1px solid #e0e8eb;border-radius:9px;background:#fff;color:#45616c;text-decoration:none;font-size:19px;line-height:1}
+.page-workbar>.page-tool-icon:hover{border-color:#c6dcda;background:#edf6f4;color:#245f5b}
+.page-workbar>.page-intro{display:flex;align-items:center;justify-content:flex-start;gap:22px;flex:1;min-width:0;margin:0;padding:0}
+.page-workbar .page-intro-copy{display:grid;gap:2px;min-width:0}
+.page-workbar .page-intro-copy>h1{margin:0;color:#203b49;font-size:18px;line-height:1.5;font-weight:700}
+.page-workbar .page-intro-copy>span{display:block;margin:0;color:#7a8a91;font-size:10px;line-height:1.8}
+.page-workbar-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.page-workbar-actions{display:flex;align-items:center;gap:7px;min-width:0}
+.page-workbar-actions button{min-height:36px;padding:8px 14px;border:1px solid #dce5e9;border-radius:8px;background:#fff;color:#35586a;font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
+.page-workbar-actions button.primary{border-color:#245568;background:#245568;color:#fff;font-weight:700}
+.page-workbar-actions button.primary:hover{border-color:#1b454f;background:#1b454f}
+.page-mode{display:flex;flex:0 0 auto;gap:4px;padding:4px;border:1px solid #dfe7ea;border-radius:10px;background:#fff}
+.page-mode button{min-height:34px;padding:8px 14px;border:0;border-radius:7px;background:transparent;color:#60737d;font:inherit;font-size:11px;cursor:pointer}
+.page-mode button[aria-pressed=true]{background:#e5f0ee;color:#236d70;font-weight:700}
+.menu-workspace,.footer-workspace{width:100%;max-width:none;margin:0;padding:24px clamp(16px,3vw,48px) 64px}
+.menu-workspace>.notice,.footer-workspace>.footer-message{max-width:1180px;margin:0 auto 14px}
+.menu-builder-page .menu-editor,.menu-builder-page .menu-layout{max-width:1180px;margin-inline:auto}
+.footer-builder-page #footer-form{max-width:1180px;margin-inline:auto}
+@media(max-width:760px){.page-workbar{gap:8px;padding-inline:12px}.page-workbar-tools{gap:6px}.page-workbar-actions{gap:5px}.page-workbar-actions button{padding-inline:10px}.page-mode button{padding-inline:10px}.menu-workspace,.footer-workspace{padding:18px 12px 42px}}
+@media(max-width:520px){.page-workbar{flex-wrap:wrap}.page-workbar>.page-intro{order:1;flex:1}.page-workbar>.page-tool-icon{order:0}.page-workbar-tools{order:2;width:100%;justify-content:space-between}.page-workbar-actions{flex:1}.page-workbar-actions button{flex:1}.page-mode{flex:0 0 auto}}
+
+/* Shared page/article workspace rules extracted from page-editor.css. */
 
 /* Shared page/article workspace rules extracted from page-editor.css. */
 with tools kept out of the canvas. */
