@@ -9,6 +9,7 @@ const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=524
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
 let data={},selected=-1,importedStyles='';
 const sectionKeys=new WeakMap();let sectionKeySequence=0;
+const sectionRegistry=window.CMSVisualPreview.createSectionRegistry();
 const sectionKey=section=>{if(!section||typeof section!=='object')return '';let key=sectionKeys.get(section);if(!key){key='section-'+(++sectionKeySequence);sectionKeys.set(section,key);}return key;};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const collectHeadStyles=doc=>Array.from(doc.head.querySelectorAll('link[rel="stylesheet"][href],style')).map(node=>node.outerHTML).join('\n');
@@ -481,12 +482,14 @@ const libraryPicker=(()=>{
 const makeInsertButton=index=>{const button=el('button','builder-insert','+');button.type='button';button.setAttribute('aria-label','افزودن سکشن در این قسمت');button.title='افزودن سکشن از کتابخانه';button.addEventListener('click',()=>libraryPicker(index));return button;};
 const htmlPreviewCleanups=new Set();
 const render=()=>{
+ sectionRegistry.clear();
  htmlPreviewCleanups.forEach(cleanup=>cleanup());htmlPreviewCleanups.clear();
  canvas.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(source=>source.remove());video.load();});
  canvas.replaceChildren();
  if(!data.sections.length){canvas.append(makeInsertButton(0));renderOutline();return;}
  let hasPrimaryHeading=false;
  data.sections.forEach((section,index)=>{
+  sectionRegistry.register(sectionKey(section),section,index);
   const card=el('section','builder-section');card.dataset.sectionIndex=String(index);card.dataset.sectionKey=sectionKey(section);card.setAttribute('aria-label','سکشن '+(index+1));card.tabIndex=-1;
   const tools=el('div','builder-section-tools');
   const dragHandle=el('button','builder-tool-button builder-drag-handle','⠿');dragHandle.type='button';dragHandle.draggable=false;dragHandle.title='برای جابه‌جایی بگیرید و بکشید؛ هنگام نگه‌داشتن با چرخ موس صفحه را بالا و پایین ببرید';dragHandle.setAttribute('aria-label','دسته جابه‌جایی سکشن '+(index+1));
