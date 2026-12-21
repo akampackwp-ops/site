@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
         'delete_item' => ['csrf', 'action', 'menu_id', 'item_id'],
         'save_html' => ['csrf', 'action', 'menu_id', 'custom_html'],
-        'save_appearance' => ['csrf', 'action', 'menu_id', 'template_key', 'overlay_enabled', 'sticky_enabled'],
+        'save_appearance' => ['csrf', 'action', 'menu_id', 'overlay_enabled', 'sticky_enabled'],
     ];
     $submittedAction = $_POST['action'] ?? null;
     if (!is_string($submittedAction) || !isset($actionFields[$submittedAction])
@@ -129,18 +129,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         if ($action === 'save_appearance') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
-            $template = $_POST['template_key'] ?? null;
             $overlay = $_POST['overlay_enabled'] ?? '0';
             $sticky = $_POST['sticky_enabled'] ?? '0';
-            if (!$id || !in_array($template, ['classic', 'centered', 'compact', 'pills'], true)
-                || !in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
+            if (!$id || !in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
                 || ($overlay === '1' && $sticky === '1')) {
                 throw new InvalidArgumentException('تنظیمات نمایش منو معتبر نیست؛ حالت پوششی و چسبان را هم‌زمان فعال نکنید.');
             }
             $saveAppearance = $pdo->prepare(
-                'UPDATE site_menus SET template_key = :template_key, overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
+                'UPDATE site_menus SET overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
             );
-            $saveAppearance->execute(['template_key' => $template, 'overlay_enabled' => (int) $overlay, 'sticky_enabled' => (int) $sticky, 'id' => $id]);
+            $saveAppearance->execute(['overlay_enabled' => (int) $overlay, 'sticky_enabled' => (int) $sticky, 'id' => $id]);
             cms_menu_repository_notify_multilingual($pdo);
             if ($saveAppearance->rowCount() < 1 && cms_menu_repository_find($pdo, $id) === null) {
                 throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
@@ -186,7 +184,7 @@ elseif (isset($_GET['item_added'])) { $success = 'پیوند به منو اضا�
 elseif (isset($_GET['item_deleted'])) { $success = 'پیوند حذف شد.'; }
 elseif (isset($_GET['item_updated'])) { $success = 'تنظیمات پیوند ذخیره شد.'; }
 elseif (isset($_GET['html_saved'])) { $success = 'HTML منو ذخیره شد.'; }
-elseif (isset($_GET['appearance_saved'])) { $success = 'قالب و نحوه نمایش منو ذخیره شد.'; }
+elseif (isset($_GET['appearance_saved'])) { $success = 'نحوه نمایش منو ذخیره شد.'; }
 
 $menus = cms_menu_repository_list($pdo);
 $selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : null;
@@ -255,13 +253,6 @@ if (is_array($selected)) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_appearance">
 <input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
-<label>قالب آماده منو
-<select name="template_key">
-<option value="classic"<?= ($selected['template_key'] ?? 'classic') === 'classic' ? ' selected' : '' ?>>افقی کلاسیک</option>
-<option value="centered"<?= ($selected['template_key'] ?? '') === 'centered' ? ' selected' : '' ?>>وسط‌چین</option>
-<option value="compact"<?= ($selected['template_key'] ?? '') === 'compact' ? ' selected' : '' ?>>فشرده</option>
-<option value="pills"<?= ($selected['template_key'] ?? '') === 'pills' ? ' selected' : '' ?>>دکمه‌ای</option>
-</select></label>
 <label class="menu-appearance-check"><input type="hidden" name="overlay_enabled" value="0"><input type="checkbox" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?>> منوی پوششی؛ شفاف روی سکشن ابتدایی</label>
 <label class="menu-appearance-check"><input type="hidden" name="sticky_enabled" value="0"><input type="checkbox" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?>> منوی چسبان هنگام پیمایش</label>
 
@@ -312,7 +303,7 @@ if (is_array($selected)) {
 <form method="post" id="menu-html-form" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <textarea name="custom_html" data-menu-html dir="ltr" spellcheck="false" maxlength="524288"><?= cms_escape((string) ($selected['custom_html'] ?? '')) ?></textarea>
-<iframe title="پیش‌نمایش HTML منو" data-menu-html-preview referrerpolicy="no-referrer" sandbox="allow-same-origin" data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>" data-menu-default-html="<?= cms_escape($menuPreviewHtml) ?>" data-menu-template="<?= cms_escape((string) ($selected['template_key'] ?? 'classic')) ?>" data-menu-overlay="<?= !empty($selected['overlay_enabled']) ? '1' : '0' ?>" data-menu-sticky="<?= !empty($selected['sticky_enabled']) ? '1' : '0' ?>"></iframe>
+<iframe title="پیش‌نمایش HTML منو" data-menu-html-preview referrerpolicy="no-referrer" sandbox="allow-same-origin" data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>" data-menu-default-html="<?= cms_escape($menuPreviewHtml) ?>" data-menu-overlay="<?= !empty($selected['overlay_enabled']) ? '1' : '0' ?>" data-menu-sticky="<?= !empty($selected['sticky_enabled']) ? '1' : '0' ?>"></iframe>
 
 </form>
 </section>
