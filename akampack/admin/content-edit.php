@@ -379,6 +379,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-workbar-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=1-20261221')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-9-20261221')) ?>" defer></script>
 
