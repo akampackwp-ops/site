@@ -584,4 +584,4 @@ if (!cms_migration_default_matches('NULL', null)
     throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($navigationForeignKeyCases) + count($navigationIndexCases) + 7) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($navigationForeignKeyCases) + count($navigationIndexCases) + count($menuFooterBuilderIndexCases) + count($menuFooterBuilderForeignKeyCases) + count($homepagePageColumnCases) + count($homepagePageIndexCases) + count($homepagePageForeignKeyCases)) . " cases).\n";
