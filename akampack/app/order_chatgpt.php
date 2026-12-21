@@ -454,16 +454,73 @@ function cms_order_chatgpt_brand_reference(): array
     ];
 }
 
+function cms_order_chatgpt_module_reference_documents(string $module): array
+{
+    $docs = 'docs-cms/website-development/php-managed-website/';
+    return match ($module) {
+        'content_studio' => [
+            $docs . 'order-chatgpt/content_studio/README.md',
+            $docs . 'modules/content_studio/README.md',
+            $docs . 'modules/content_studio/BATCH_WORKFLOW.md',
+            'akampack/order-chatgpt/content_studio/README.md',
+            'akampack/order-chatgpt/content_studio/WRITING_RULES.md',
+            'akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md',
+            'akampack/order-chatgpt/content_studio/writing-standards/README.md',
+            'akampack/order-chatgpt/content_studio/writing-standards/EDITORIAL_RULES.md',
+            'akampack/order-chatgpt/content_studio/writing-standards/TOPICS_AND_TITLES.md',
+            'akampack/order-chatgpt/content_studio/writing-standards/RESEARCH_SEO_AND_TAXONOMY.md',
+            'akampack/order-chatgpt/content_studio/writing-standards/SOCIAL_AND_IMAGES.md',
+            'akampack/order-chatgpt/content_studio/writing-standards/SOURCE_REGISTER.md',
+            'akampack/docs-brand/company-info/knowledge/INDEX.md',
+        ],
+        'seo' => [
+            $docs . 'order-chatgpt/seo/README.md',
+            'akampack/modules/seo/order.schema.json',
+            'akampack/modules/seo/delivery.schema.json',
+            'akampack/order-chatgpt/seo/SEO_70_STAGE_IMPLEMENTATION.md',
+            'akampack/order-chatgpt/seo/SEO_NEXT_30_STAGES.md',
+        ],
+        'multilingual' => [
+            $docs . 'order-chatgpt/multilingual/README.md',
+            $docs . 'modules/multilingual/README.md',
+            'akampack/modules/multilingual/order.schema.json',
+            'akampack/modules/multilingual/delivery.schema.json',
+            'akampack/docs-brand/website-development/MULTILINGUAL.md',
+        ],
+        'google_reports' => [
+            $docs . 'order-chatgpt/google_reports/README.md',
+            $docs . 'modules/google_reports/CHATGPT_WORKFLOW.md',
+            $docs . 'modules/google_reports/AI-ANALYSIS-GUIDE.md',
+            'akampack/modules/google_reports/analysis-request.schema.json',
+            'akampack/modules/google_reports/delivery.schema.json',
+        ],
+        default => [],
+    };
+}
+
+/**
+ * Attach the site-specific brand context and exact module manuals to each order.
+ * References are paths in the connected private repository, not copied secrets.
+ */
 function cms_order_chatgpt_attach_brand_reference(array &$package, array &$task): void
 {
     $reference = cms_order_chatgpt_brand_reference();
     $package['brand_reference'] = $reference;
+    $task['brand_reference'] = $reference;
     $task['instructions'] = rtrim((string) ($task['instructions'] ?? ''))
         . "\n\nBrand context is mandatory: read "
         . $reference['entrypoint']
         . " and the relevant files under "
         . $reference['folder']
         . " before completing this order. The folder contains the active site's brand identity and authoritative evidence; never substitute assumptions about another brand.";
+
+    $module = (string) ($package['module'] ?? '');
+    $documents = cms_order_chatgpt_module_reference_documents($module);
+    if ($documents !== []) {
+        $task['instructions'] = rtrim($task['instructions'])
+            . "\n\nMandatory module reference documents (read before processing; follow only the documents relevant to this order):\n- "
+            . implode("\n- ", $documents);
+    }
 }
 
 function cms_order_chatgpt_submit(string $module, string $orderId, array $package, array $task = []): array
@@ -542,6 +599,7 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
     $package['task'] = [
         'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
         'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
+        'brand_reference' => $task['brand_reference'],
     ];
     $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
     $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
@@ -623,6 +681,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $package['task'] = [
         'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
         'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
+        'brand_reference' => $task['brand_reference'],
     ];
     $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
     $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
