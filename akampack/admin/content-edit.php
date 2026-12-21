@@ -90,7 +90,10 @@ $publishedAtLocal = $item['content_type'] === 'article' ? cms_content_admin_tehr
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-$articleEditorHtml = $item['content_type'] === 'article' ? cms_content_render_document($item['source_document']['content']) : '';
+$articleDocument = $item['source_document']['content'];
+$articleHasBody = is_array($articleDocument['sections'] ?? null) && $articleDocument['sections'] !== [];
+$articleHasBody = $articleHasBody || (is_string($articleDocument['body'] ?? null) && trim($articleDocument['body']) !== '');
+$articleEditorHtml = $item['content_type'] === 'article' && $articleHasBody ? cms_content_render_document($articleDocument) : '';
 $editorSiteUrl = '';
 try { $editorSiteUrl = (string) (cms_seo_settings_get()['site_url'] ?? ''); } catch (Throwable) {}
 $viewUrl = $isNew ? null : ($item['status'] === 'published'
