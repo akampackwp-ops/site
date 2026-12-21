@@ -144,6 +144,33 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         $canonicalSlug = '';
     }
     $canonicalUrl = cms_seo_canonical_url($seoSettings, $canonicalType, $canonicalSlug);
+    $ogImageUrl = '';
+    $featuredImage = $sourceDocument['featured_image'] ?? null;
+    if (is_array($item) && is_array($featuredImage) && is_string($featuredImage['id'] ?? null)
+        && $featuredImage['id'] !== '' && $canonicalUrl !== '') {
+        try {
+            $mediaItem = cms_media_repository_find($pdo, $featuredImage['id']);
+            if (is_array($mediaItem)
+                && in_array((string) ($mediaItem['mime_type'] ?? ''), ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                $mediaPath = cms_media_public_url($mediaItem);
+                $canonicalParts = parse_url($canonicalUrl);
+                $mediaPathOnly = parse_url($mediaPath, PHP_URL_PATH);
+                if (is_array($canonicalParts)
+                    && in_array(strtolower((string) ($canonicalParts['scheme'] ?? '')), ['http', 'https'], true)
+                    && is_string($canonicalParts['host'] ?? null)
+                    && is_string($mediaPathOnly) && str_starts_with($mediaPathOnly, '/')
+                    && !str_starts_with($mediaPathOnly, '//')
+                    && cms_content_render_image_url_is_valid($mediaPathOnly)) {
+                    $origin = strtolower((string) $canonicalParts['scheme']) . '://' . $canonicalParts['host']
+                        . (isset($canonicalParts['port']) ? ':' . (int) $canonicalParts['port'] : '');
+                    $ogImageUrl = $origin . $mediaPathOnly;
+                }
+            }
+        } catch (Throwable $imageException) {
+            error_log('Public social image unavailable: ' . get_class($imageException));
+        }
+    }
+    $twitterCard = $ogImageUrl !== '' ? 'summary_large_image' : 'summary';
     $robotsDirective = (string) ($seoSettings['robots'] ?? 'index,follow');
     if (!is_array($item) && ($pageSlug !== null || $articleSlug !== null)) {
         $robotsDirective = 'noindex,nofollow';
@@ -192,7 +219,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <?php if ($canonicalUrl !== ''): ?><meta property="og:url" content="<?= $escape($canonicalUrl) ?>"><?php endif; ?>
 <meta property="og:type" content="<?= $socialType ?>">
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
-<meta name="twitter:card" content="summary">
+<?php if ($ogImageUrl !== ''): ?><meta property="og:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
+<meta name="twitter:card" content="<?= $escape($twitterCard) ?>">
+<?php if ($ogImageUrl !== ''): ?><meta name="twitter:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
 <base href="<?= $escape($themeBase) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=global-page-split-2')) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
