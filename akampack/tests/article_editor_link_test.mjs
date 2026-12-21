@@ -40,6 +40,12 @@ assert.ok(source.includes('const sanitizeVisualHtml=html=>')
 assert.ok(source.includes("if(['src','poster'].includes(name))")
   && source.includes("url.protocol==='https:'&&!url.username&&!url.password"),
   'visual preview must reject unsafe resource URLs and credential-bearing HTTPS URLs');
+assert.ok(source.includes('const allowedTags=new Set([')
+  && source.includes('const allowedAttributes=new Set([')
+  && source.includes('if(!allowedTags.has(node.tagName.toLowerCase()))')
+  && source.includes('if(!allowedAttributes.has(name)&&!name.startsWith(\'aria-\')&&!name.startsWith(\'data-\'))')
+  && source.includes("parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript,audio')"),
+  'visual preview must unwrap unknown elements and enforce a tag and attribute allowlist');
 assert.ok(source.includes("svg,video,audio,source,img,base,template,noscript"), 'pasted HTML must not import active, remote media or document-control elements');
 assert.ok(source.includes("const allowedTags=new Set(['p','div','span'") && source.includes("node.replaceWith(...node.childNodes)"), 'pasted HTML must unwrap unsupported elements and retain only semantic formatting tags');
 console.log(`Article editor link and paste validation passed: ${cases.length} URL cases plus paste policy checks`);
