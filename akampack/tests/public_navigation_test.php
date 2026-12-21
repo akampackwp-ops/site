@@ -43,7 +43,7 @@ $sharedBuilderEnd = strpos($multilingual, 'function cms_multilingual_build_docum
 $sharedBuilderCode = $sharedBuilderStart !== false && $sharedBuilderEnd !== false
     ? substr($multilingual, $sharedBuilderStart, $sharedBuilderEnd - $sharedBuilderStart)
     : '';
-$assert(str_contains($sharedBuilderCode, "preg_match('/(?:^|\\\\s)data-cms-builder")
+$assert(str_contains($sharedBuilderCode, 'preg_match("~(?:^|\\\\s)data-cms-builder')
     && !str_contains($sharedBuilderCode, "str_contains($candidate, 'data-cms-builder')"),
     'shared chrome asset detection requires the exact serialized builder attribute instead of a loose substring');
 $footerRenderStart = strpos($multilingual, '$renderFooterItems = static function');
