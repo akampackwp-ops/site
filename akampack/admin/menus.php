@@ -223,7 +223,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=menu-appearance-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=menu-builder-7-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-builder-7-20261221')) ?>" defer></script>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-2-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-3-20261221')) ?>">
 </head>
 <body class="menu-builder-page">
 <header class="page-workbar menu-topbar">
