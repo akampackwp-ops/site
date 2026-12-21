@@ -328,6 +328,14 @@ try {
     ], ['title' => 'محتوای مقاله']);
     $assert(cms_content_category_ids_for_item($pdo, (int) $articleSearchFixture['id']) === [$categoryId],
         'article creation stores its many-to-many category relation');
+    $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'article', 'title' => 'مقاله با نامک تکراری', 'slug' => 'private-slug-token',
+        'category_ids' => [$categoryId],
+    ], ['title' => 'نباید به بانک افزوده شود']), 'duplicate article slug is rejected by the content-type slug unique key');
+    $assert(cms_content_repository_count($pdo, 'article') === 1, 'duplicate article slug leaves exactly one SQL article record');
+    $articleFilesAfterDuplicate = glob($jsonRoot . '/articles/*.json') ?: [];
+    $assert(count($articleFilesAfterDuplicate) === 1, 'duplicate article slug compensates its uncommitted private JSON source');
+    $tests += 3;
     $assert(cms_content_repository_count($pdo, 'article', '', 'all', $categoryId) === 1,
         'article count filters by central category');
     $assert(count(cms_content_repository_list($pdo, 'article', 10, 0, '', 'all', $categoryId)) === 1,
@@ -348,6 +356,14 @@ try {
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
     ], ['title' => 'درباره ما']);
+    $sameSlugDifferentType = cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'article', 'title' => 'مقاله با نامک برگه', 'slug' => 'about',
+        'category_ids' => [$categoryId],
+    ], ['title' => 'مقاله مستقل']);
+    $assert($sameSlugDifferentType['content_type'] === 'article'
+        && cms_content_repository_find($pdo, $second['public_id'])['content_type'] === 'page',
+        'the same slug is permitted once per content type, keeping page and article namespaces distinct');
+    $tests++;
     $contentPermissionAllowed = false;
     $throws(static fn () => cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'),
         'archive transition rejects revoked content permission');
