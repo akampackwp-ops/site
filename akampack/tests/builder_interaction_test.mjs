@@ -31,7 +31,7 @@ for (const marker of [
   "bindDocumentEvent(unifiedPreviewFrame,'click'",
   'const imagePickerForDocument=',
   'const mediaUrl=validImage(item.url);if(!mediaUrl)return false;',
-  "const url=validImage(item.url);if(!url)return;"
+  "const url=validImage(item.url);if(!url)return;",
   'const syncUnifiedSection=',
   'const handleUnifiedPreviewClick=',
   'const applyUnifiedPalette=',
