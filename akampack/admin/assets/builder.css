@@ -462,3 +462,18 @@ body.page-editor .builder-html-source::-webkit-scrollbar-thumb:hover{background:
 .builder-media-list,.builder-icon-list{flex:1 1 auto;min-height:0;max-height:none;overscroll-behavior:contain;scrollbar-gutter:stable}
 .builder-media-pages{margin:0}
 .builder-icon-close{flex:0 0 auto}
+
+/* Persian source editing: RTL text flow with no hover/focus decoration. */
+body.page-editor .builder-html-source{
+ direction:rtl;
+ text-align:right;
+ unicode-bidi:plaintext;
+}
+body.page-editor .builder-html-source:hover,
+body.page-editor .builder-html-source:focus,
+body.page-editor .builder-html-source:focus-visible{
+ outline:none;
+ box-shadow:none;
+ border-color:#d9e3e8;
+ background:#f8fafb;
+}
