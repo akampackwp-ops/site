@@ -365,8 +365,9 @@ $sharedSourcesCode = $sharedSourcesOffset !== false && $sharedSourcesEnd !== fal
     : '';
 if (!str_contains($sharedSourcesCode, "'primary_menu_slug', 'footer_menu_slug'")
     || !str_contains($sharedSourcesCode, 'WHERE m.slug IN (:primary_slug, :footer_slug)')
-    || !str_contains($sharedSourcesCode, "'footer_slug' =>")) {
-    throw new RuntimeException('Shared translation export must include labels from both primary and footer menus.');
+    || !str_contains($sharedSourcesCode, "'footer_slug' =>")
+    || !str_contains($sharedSourcesCode, "TRIM(COALESCE(m.custom_html, '')) = ''")) {
+    throw new RuntimeException('Shared translation export must include generated labels from both menus only when custom HTML does not replace them.');
 }
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
