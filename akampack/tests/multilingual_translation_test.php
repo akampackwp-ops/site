@@ -314,6 +314,21 @@ try {
 }
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+$sharedChromeGateStart = strpos($serviceSource, 'function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool');
+$sharedChromeGateEnd = strpos($serviceSource, 'function cms_multilingual_build_document(', $sharedChromeGateStart === false ? 0 : $sharedChromeGateStart);
+$sharedChromeGateCode = $sharedChromeGateStart !== false && $sharedChromeGateEnd !== false
+    ? substr($serviceSource, $sharedChromeGateStart, $sharedChromeGateEnd - $sharedChromeGateStart)
+    : '';
+if (!str_contains($sharedChromeGateCode, "['footer_html']")
+    || !str_contains($sharedChromeGateCode, "['primary_menu_slug', 'footer_menu_slug']")
+    || !str_contains($sharedChromeGateCode, "['custom_html']")
+    || !str_contains($sharedChromeGateCode, "str_contains($candidate, 'data-cms-builder')")) {
+    throw new RuntimeException('Translated shared chrome asset detection must inspect the selected menu HTML and footer HTML builder marker.');
+}
+if (strpos($serviceSource, 'function cms_multilingual_build_shared_chrome(')
+    > strpos($serviceSource, 'function cms_multilingual_shared_chrome_uses_builder(')) {
+    throw new RuntimeException('Shared chrome rendering must be defined before its builder asset-detection helper.');
+}
 $translatedAssetStart = strpos($serviceSource, '$sharedChromeUsesBuilder = cms_multilingual_shared_chrome_uses_builder($pdo);');
 $translatedAssetEnd = strpos($serviceSource, '$html .= \'<link rel="canonical\'', $translatedAssetStart === false ? 0 : $translatedAssetStart);
 $translatedAssetCode = $translatedAssetStart !== false && $translatedAssetEnd !== false
