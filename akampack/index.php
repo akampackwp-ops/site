@@ -115,7 +115,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
             break;
         }
     }
-    $loadContentRendererCss = $isPageContent || $hasStructuredSections;
+    $hasBuilderMenuOrFooter = str_contains($customMenuHtml, 'data-cms-builder') || str_contains($customFooterHtml, 'data-cms-builder') || str_contains($footerMenuCustomHtml, 'data-cms-builder');
+    $loadPageAssets = $isPageContent || $hasBuilderMenuOrFooter;
+    $loadContentRendererCss = $loadPageAssets || $hasStructuredSections;
 
     $pageTitle = is_array($item)
         ? ((string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : cms_seo_title((string) $item['title'], $siteName, $seoSettings)))
@@ -181,7 +183,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <base href="<?= $escape($themeBase) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=global-page-split-1')) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
-<?php if ($isPageContent): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=page-sections-2')) ?>"><?php endif; ?>
+<?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=page-sections-2')) ?>"><?php endif; ?>
 <?php if ($loadContentRendererCss): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css')) ?>">
 
@@ -272,7 +274,7 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <?php endif; ?>
 </footer>
 <script src="<?= $escape(cms_asset_url('/assets/script.js?v=global-page-split-1')) ?>" defer></script>
-<?php if ($isPageContent): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=page-interactions-1')) ?>" defer></script><?php endif; ?>
+<?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=page-interactions-1')) ?>" defer></script><?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/public.js')) ?>" defer></script>
 </body>
 </html>
