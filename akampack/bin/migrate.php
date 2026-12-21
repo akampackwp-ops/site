@@ -195,8 +195,34 @@ try {
 
     $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
     $navigationAppearanceIsRecorded = in_array($navigationAppearanceMigration, $plan['applied'], true);
-    if ($navigationAppearanceState === 'inconsistent'
-        || ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present')) {
+    if ($navigationAppearanceState === 'inconsistent') {
+        throw new RuntimeException('The menu and footer appearance schema is partially present or inconsistent with migration 019.');
+    }
+    if ($navigationAppearanceIsRecorded && $navigationAppearanceState === 'missing') {
+        if ($apply) {
+            $navigationSql = file_get_contents(
+                dirname(__DIR__) . '/database/migrations/' . $navigationAppearanceMigration . '.sql'
+            );
+            $statements = is_string($navigationSql)
+                ? preg_split('/;\s*(?:\r?\n|$)/', trim($navigationSql))
+                : false;
+            $statements = is_array($statements)
+                ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                : [];
+            if (count($statements) !== 2) {
+                throw new RuntimeException('Recorded migration 019 cannot be safely repaired from its registered SQL file.');
+            }
+            foreach ($statements as $statement) {
+                $pdo->exec(trim($statement));
+            }
+            $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
+            if ($navigationAppearanceState !== 'present') {
+                throw new RuntimeException('Recorded migration 019 repair failed its exact schema postcondition.');
+            }
+        } else {
+            fwrite(STDOUT, "Migration 019 is recorded but its schema is missing; --apply will repair it after confirmation.\\n");
+        }
+    } elseif ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present') {
         throw new RuntimeException('The menu and footer appearance schema does not match the recorded migration 019.');
     }
 
