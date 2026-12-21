@@ -208,24 +208,27 @@ try {
     if ($navigationAppearanceState === 'inconsistent') {
         throw new RuntimeException('The menu and footer appearance schema is partially present or inconsistent with migration 019.');
     }
-    if ($navigationAppearanceIsRecorded && $navigationAppearanceState === 'missing') {
+    $applyNavigationAppearanceMigration = static function () use ($pdo, $navigationAppearanceMigrationSql): void {
+        $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($navigationAppearanceMigrationSql));
+        $statements = is_array($statements)
+            ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+            : [];
+        if (count($statements) !== 2) throw new RuntimeException('Migration 019 does not contain its two reviewed ALTER statements.');
+        foreach (['site_menus', 'site_settings'] as $index => $table) {
+            $state = cms_migration_navigation_appearance_table_state($pdo, $table);
+            if ($state === 'inconsistent') throw new RuntimeException('Migration 019 table ' . $table . ' is partially present or inconsistent.');
+            if ($state === 'missing') $pdo->exec(trim($statements[$index]));
+        }
+        if (cms_migration_navigation_appearance_schema_state($pdo) !== 'present') {
+            throw new RuntimeException('Migration 019 repair failed its exact schema postcondition.');
+        }
+    };
+    if ($navigationAppearanceIsRecorded && in_array($navigationAppearanceState, ['missing', 'partial'], true)) {
         if ($apply) {
-            $statements = preg_split('/;\s*(?:\r?\n|$)/', trim($navigationAppearanceMigrationSql));
-            $statements = is_array($statements)
-                ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
-                : [];
-            if (count($statements) !== 2) {
-                throw new RuntimeException('Recorded migration 019 cannot be safely repaired from its registered SQL file.');
-            }
-            foreach ($statements as $statement) {
-                $pdo->exec(trim($statement));
-            }
-            $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
-            if ($navigationAppearanceState !== 'present') {
-                throw new RuntimeException('Recorded migration 019 repair failed its exact schema postcondition.');
-            }
+            $applyNavigationAppearanceMigration();
+            $navigationAppearanceState = 'present';
         } else {
-            fwrite(STDOUT, "Migration 019 is recorded but its schema is missing; use --apply to repair it.\n");
+            fwrite(STDOUT, "Migration 019 is recorded but its schema is missing or partial; use --apply to repair it.\\n");
         }
     } elseif ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present') {
         throw new RuntimeException('The menu and footer appearance schema does not match the recorded migration 019.');
@@ -452,18 +455,7 @@ try {
                     }
                 }
             } elseif ($migration['version'] === $navigationAppearanceMigration) {
-                if ($navigationAppearanceState === 'missing') {
-                    $statements = preg_split('/;\s*(?:\r?\n|$)/', trim($migration['sql']));
-                    $statements = is_array($statements)
-                        ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
-                        : [];
-                    if (count($statements) !== 2) {
-                        throw new RuntimeException('Migration 019 does not contain its two reviewed ALTER statements.');
-                    }
-                    foreach ($statements as $statement) {
-                        $pdo->exec(trim($statement));
-                    }
-                }
+                if (in_array($navigationAppearanceState, ['missing', 'partial'], true)) $applyNavigationAppearanceMigration();
                 $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
                 if ($navigationAppearanceState !== 'present') {
                     throw new RuntimeException('Migration 019 ran but its exact menu/footer appearance schema postcondition could not be verified; history was not recorded.');
