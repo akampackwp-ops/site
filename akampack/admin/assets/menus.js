@@ -23,7 +23,7 @@ const serialize=event=>{
    const html=window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!primaryHeading);
    if(hasHeading)primaryHeading=true;
    return html;
-  }).filter(Boolean).join('\n');
+  }).filter(Boolean).join('\n')+'</div>';
  }catch(error){event?.preventDefault?.();window.alert(error instanceof Error?error.message:'ذخیره HTML منو انجام نشد.');}
 };
 form?.addEventListener('submit',event=>{serialize(event);});
