@@ -34,6 +34,17 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر ثبت‌کننده سفارش معتبر نیست.');
     $package = cms_seo_build_package($pdo, true, $targetIds);
+    $editorFindings = is_array($reviewMeta['editor_audit_findings'] ?? null) ? $reviewMeta['editor_audit_findings'] : [];
+    if ($editorFindings !== []) {
+        foreach ($package['items'] as &$packageItem) {
+            $contentId = (string) ($packageItem['content_id'] ?? '');
+            if (isset($editorFindings[$contentId]) && is_array($editorFindings[$contentId])) {
+                $packageItem['editor_audit_findings'] = array_slice($editorFindings[$contentId], 0, 100);
+            }
+        }
+        unset($packageItem);
+        $package['instructions'][] = 'Prioritize the supplied editor_audit_findings for each item. Address every finding with evidence from content_context and audit_context, and explain any finding that cannot be safely resolved. Never claim that a purely editorial or subjective recommendation is a verified technical defect.';
+    }
     $chunks = cms_seo_order_split_package($package);
     $created = [];
     $failed = [];
