@@ -1,10 +1,13 @@
 (()=>{'use strict';
 const form=document.querySelector('body.article-editor form');
 const editor=form?.querySelector('[data-rich-editor]');
+const code=form?.querySelector('[data-html-source]');
 const source=form?.querySelector('[name="source_json"]');
 const format=form?.querySelector('[data-rich-format]');
 const color=form?.querySelector('[data-rich-color]');
-if(!form||!editor||!source)return;
+const visualButton=form?.querySelector('[data-mode-visual]');
+const codeButton=form?.querySelector('[data-mode-code]');
+if(!form||!editor||!code||!source)return;
 let savedRange=null;
 const rememberSelection=()=>{
  const selection=window.getSelection();
@@ -19,9 +22,10 @@ const readDocument=()=>{
  try{const parsed=JSON.parse(source.value||'{}');return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};}
  catch(_){return {};}
 };
+const currentHtml=()=>code.hidden?editor.innerHTML:code.value;
 const sync=()=>{
  const documentData=readDocument();
- documentData.sections=[{type:'html',html:editor.innerHTML}];
+ documentData.sections=[{type:'html',html:currentHtml()}];
  delete documentData.body;
  source.value=JSON.stringify(documentData);
  source.dispatchEvent(new Event('input',{bubbles:true}));
@@ -29,13 +33,22 @@ const sync=()=>{
 const command=(name,value=null)=>{
  restoreSelection();
  try{document.execCommand(name,false,value);}catch(_){}
- rememberSelection();
- sync();
+ rememberSelection();sync();
 };
+const setMode=mode=>{
+ const visual=mode==='visual';
+ if(visual){editor.innerHTML=code.value;editor.hidden=false;code.hidden=true;sync();}
+ else{code.value=editor.innerHTML;editor.hidden=true;code.hidden=false;code.focus();}
+ visualButton?.setAttribute('aria-pressed',String(visual));
+ codeButton?.setAttribute('aria-pressed',String(!visual));
+};
+visualButton?.addEventListener('click',()=>setMode('visual'));
+codeButton?.addEventListener('click',()=>setMode('code'));
 editor.addEventListener('keyup',rememberSelection);
 editor.addEventListener('mouseup',rememberSelection);
 editor.addEventListener('input',()=>{rememberSelection();sync();});
 editor.addEventListener('blur',sync);
+code.addEventListener('input',sync);
 form.addEventListener('submit',sync);
 format?.addEventListener('change',()=>command('formatBlock','<'+format.value+'>'));
 color?.addEventListener('input',()=>command('foreColor',color.value));
@@ -67,7 +80,7 @@ editor.addEventListener('paste',event=>{
   parsed.querySelectorAll('script,style,iframe,object,embed,form,meta,link').forEach(node=>node.remove());
   parsed.querySelectorAll('*').forEach(node=>Array.from(node.attributes).forEach(attribute=>{
    const name=attribute.name.toLowerCase(),value=attribute.value.trim();
-   if(name.startsWith('on')||name==='style'||name==='class'||name==='id'||name==='srcdoc'||/^javascript:/i.test(value))node.removeAttribute(attribute.name);
+   if(name.startsWith('on')||name==='class'||name==='id'||name==='srcdoc'||/^javascript:/i.test(value))node.removeAttribute(attribute.name);
   }));
   document.execCommand('insertHTML',false,parsed.body.innerHTML);
  }else document.execCommand('insertText',false,plain);
