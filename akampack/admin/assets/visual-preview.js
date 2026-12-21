@@ -103,7 +103,10 @@ const composeSections=sections=>{
   if(!item||typeof item.key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(item.key)||typeof item.html!=='string')return;
   const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+item.html+'</body></html>','text/html');
   parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove());
-  parsed.querySelectorAll('link').forEach(node=>{\n   const href=node.getAttribute('href')||'';\n   try{const url=new URL(href,window.location.href);if(node.getAttribute('rel')?.toLowerCase()!=='stylesheet'||url.origin!==window.location.origin||url.username||url.password||url.search||url.hash)node.remove();else node.setAttribute('href',url.pathname);}catch(_){node.remove();}\n  });
+  parsed.querySelectorAll('link').forEach(node=>{
+   const href=node.getAttribute('href')||'';
+   try{const url=new URL(href,window.location.href);if(node.getAttribute('rel')?.toLowerCase()!=='stylesheet'||url.origin!==window.location.origin||url.username||url.password||url.search||url.hash)node.remove();else node.setAttribute('href',url.pathname);}catch(_){node.remove();}
+  });
   parsed.querySelectorAll('*').forEach(element=>{
    Array.from(element.attributes).forEach(attribute=>{
     const name=attribute.name.toLowerCase(),value=attribute.value.trim();
