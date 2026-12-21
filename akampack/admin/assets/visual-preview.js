@@ -20,5 +20,10 @@ const bindEditable=(frame,selector,onInput)=>{
  frame.addEventListener('load',handleLoad);
  return ()=>frame.removeEventListener('load',handleLoad);
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable});
+const readEditable=(frame,selector)=>{
+ if(!frame||typeof selector!=='string')return null;
+ const region=frame.contentDocument?.querySelector(selector);
+ return region?region.innerHTML:null;
+};
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,readEditable});
 })();
