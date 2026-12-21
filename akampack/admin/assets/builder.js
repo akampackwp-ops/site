@@ -534,7 +534,7 @@ const syncUnifiedSection=(activeDoc,owner)=>{
  const section=owner.section,region=window.CMSVisualPreview.sectionRoot(activeDoc,owner.key);
  if(!region)return false;
  if(section.type==='html'){
-  const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target']});
+  const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target'],removeSelectors:['[data-builder-ui]']});
   if(typeof updated!=='string'||utf8Bytes(updated)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return false;}
   section.html=updated;scheduleSync();return true;
  }
@@ -553,7 +553,7 @@ const syncUnifiedSection=(activeDoc,owner)=>{
  scheduleSync();return true;
 };
 const handleUnifiedPreviewClick=(activeDoc,event)=>{
- const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
+ const target=event.target&&event.target.nodeType===1?event.target:null;if(!target||target.closest('[data-builder-ui]'))return;
  const owner=sectionRegistry.resolve(activeDoc,target);if(!owner)return;
  selected=owner.index;renderOutline();refreshUnifiedTools();
  const save=()=>syncUnifiedSection(activeDoc,owner);
@@ -617,7 +617,7 @@ const applyUnifiedPalette=variant=>{
   const target=unifiedBackgroundTarget(doc,owner);if(!target)return;
   clearUnifiedBackground(target);
   target.classList.add(variant==='dark'?'background-dark':variant==='muted'?'background-dark2':'background-light');
-  const html=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key);
+  const html=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeSelectors:['[data-builder-ui]']});
   if(typeof html!=='string'||utf8Bytes(html)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
   section.html=html;
  }
@@ -693,24 +693,49 @@ const updateUnifiedPreview=()=>{
  const body=window.CMSVisualPreview.composeSections(sections)||'<p>هنوز سکشنی برای نمایش وجود ندارد.</p>';
  const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
  const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
- const head=importedStyles+'<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}</style>';
+ const head=importedStyles+'<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:150px;padding:8px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:32px;padding:6px 9px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:right;cursor:pointer}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-builder-tools-root].is-builder-drop-target{outline:2px dashed #438b80!important;outline-offset:-3px!important}</style>';
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css',assetBase+'content-renderer.css?v=video-3'],head,body});
+};
+const installUnifiedSectionTools=doc=>{
+ const roots=Array.from(doc.querySelectorAll('[data-section-key]')),seen=new Set();
+ roots.forEach(region=>{
+  const key=region.getAttribute('data-section-key');if(!key||seen.has(key))return;seen.add(key);
+  region.setAttribute('data-builder-tools-root','');
+  const owner=sectionRegistry.get(key);if(!owner)return;
+  const toolbar=doc.createElement('div');toolbar.setAttribute('data-builder-ui','');toolbar.setAttribute('data-builder-tools','');toolbar.setAttribute('contenteditable','false');toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','ابزارهای سکشن '+(owner.index+1));
+  const makeButton=(action,glyph,label)=>{const button=doc.createElement('button');button.type='button';button.textContent=glyph;button.setAttribute('data-builder-tool','');button.setAttribute('data-action',action);button.setAttribute('aria-label',label);button.title=label;button.tabIndex=0;return button;};
+  const drag=makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن'),background=makeButton('background','◐','تنظیم پس‌زمینه سکشن'),remove=makeButton('remove','×','حذف سکشن');
+  const popover=doc.createElement('div');popover.setAttribute('data-builder-ui','');popover.setAttribute('data-builder-popover','');popover.hidden=true;
+  const palette=[['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']];
+  palette.forEach(([variant,label])=>{const button=doc.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current)return;selected=current.index;applyUnifiedPalette(variant);popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(button);});
+  const media=doc.createElement('button');media.type='button';media.textContent='تصویر/ویدئوی پس‌زمینه';media.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current)return;selected=current.index;openUnifiedBackgroundMedia();popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(media);
+  toolbar.append(drag,background,remove,popover);region.append(toolbar);
+  background.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const open=popover.hidden;popover.hidden=!open;background.setAttribute('aria-expanded',String(open));toolbar.classList.toggle('is-open',open);});
+  remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});
+  let dragging=false,dragIndex=-1;
+  drag.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current)return;dragging=true;dragIndex=current.index;drag.setPointerCapture?.(event.pointerId);region.classList.add('is-builder-drop-target');});
+  drag.addEventListener('pointermove',event=>{if(!dragging)return;const target=doc.elementFromPoint(event.clientX,event.clientY)?.closest?.('[data-section-key]');doc.querySelectorAll('[data-builder-tools-root].is-builder-drop-target').forEach(node=>node.classList.remove('is-builder-drop-target'));if(target)target.classList.add('is-builder-drop-target');});
+  const finishDrag=event=>{if(!dragging)return;dragging=false;const target=doc.elementFromPoint(event.clientX,event.clientY)?.closest?.('[data-section-key]');doc.querySelectorAll('[data-builder-tools-root].is-builder-drop-target').forEach(node=>node.classList.remove('is-builder-drop-target'));const destination=target?sectionRegistry.resolve(doc,target):null;if(destination&&destination.index!==dragIndex)reorder(dragIndex,destination.index);};
+  drag.addEventListener('pointerup',finishDrag);drag.addEventListener('pointercancel',()=>{dragging=false;doc.querySelectorAll('[data-builder-tools-root].is-builder-drop-target').forEach(node=>node.classList.remove('is-builder-drop-target'));});
+  toolbar.addEventListener('click',event=>{event.stopPropagation();const current=sectionRegistry.get(key);if(current){selected=current.index;renderOutline();refreshUnifiedTools();}});
+ });
 };
 unifiedPreviewFrame?.addEventListener('load',()=>{
  unifiedHeightObserver?.dispose();unifiedHeightObserver=null;stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;
  const doc=unifiedPreviewFrame.contentDocument;
  if(!doc)return;
+ installUnifiedSectionTools(doc);
  unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
  doc.body.contentEditable='true';doc.body.spellcheck=true;
  stopUnifiedClicks=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>handleUnifiedPreviewClick(activeDoc,event),true);
  stopUnifiedInput=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'input',activeDoc=>event=>{
   const target=event.target&&event.target.nodeType===1?event.target:null;
-  if(!target)return;
+  if(!target||target.closest('[data-builder-ui]'))return;
   const owner=sectionRegistry.resolve(activeDoc,target);
   if(!owner)return;
   const section=owner.section;
   if(section.type==='html'){
-   const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target']});
+   const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target'],removeSelectors:['[data-builder-ui]']});
    if(typeof updated!=='string'||utf8Bytes(updated)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
    section.html=updated;scheduleSync();return;
   }
