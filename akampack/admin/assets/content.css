@@ -141,3 +141,7 @@ body:is(.page-editor,.article-editor){background:#fff}
 .seo-finding.is-info{background:#f7fafb}
 .seo-findings-summary{margin:8px 0 0;color:#657780;font-size:11px;line-height:1.8}
 .seo-analysis-box .seo-score-grid{margin-top:0}
+
+.seo-audit-save{justify-self:start;min-height:34px;padding:7px 12px;border:0;border-radius:7px;background:#24566d;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+.seo-audit-save:disabled{opacity:.55;cursor:wait}
+.seo-audit-save:focus-visible{outline:2px solid #438b8a;outline-offset:3px}
