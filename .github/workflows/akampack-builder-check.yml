@@ -7,6 +7,8 @@ on:
       - "akampack/admin/assets/builder.js"
       - "akampack/admin/assets/visual-preview.js"
       - "akampack/admin/assets/article-editor.js"
+      - "akampack/admin/assets/menus.js"
+      - "akampack/tests/menu_appearance_test.mjs"
       - "akampack/tests/article_editor_link_test.mjs"
       - "akampack/tests/builder_interaction_test.mjs"
       - "akampack/tests/visual_preview_test.mjs"
@@ -16,6 +18,8 @@ on:
       - "akampack/admin/assets/builder.js"
       - "akampack/tests/builder_interaction_test.mjs"
       - "akampack/admin/assets/article-editor.js"
+      - "akampack/admin/assets/menus.js"
+      - "akampack/tests/menu_appearance_test.mjs"
       - "akampack/tests/article_editor_link_test.mjs"
       - ".github/workflows/akampack-builder-check.yml"
   workflow_dispatch:
@@ -40,6 +44,8 @@ jobs:
         run: node --check akampack/admin/assets/article-editor.js
       - name: Check article editor link validation
         run: node akampack/tests/article_editor_link_test.mjs
+      - name: Check mutually exclusive menu appearance modes
+        run: node akampack/tests/menu_appearance_test.mjs
       - name: Check builder interaction hooks
         run: node akampack/tests/builder_interaction_test.mjs
       - name: Check shared preview lifecycle and composition
