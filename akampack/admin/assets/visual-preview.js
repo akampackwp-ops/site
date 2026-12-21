@@ -144,6 +144,7 @@ const composeSections=sections=>{
    const href=node.getAttribute('href')||'';
    try{const url=new URL(href,window.location.href);if(node.getAttribute('rel')?.toLowerCase()!=='stylesheet'||url.origin!==window.location.origin||url.username||url.password||url.hash)node.remove();else node.setAttribute('href',url.pathname+url.search);}catch(_){node.remove();}
   });
+  parsed.querySelectorAll('[data-section-key]').forEach(node=>node.removeAttribute('data-section-key'));
   parsed.querySelectorAll('*').forEach(element=>{
    Array.from(element.attributes).forEach(attribute=>{
     const name=attribute.name.toLowerCase(),value=attribute.value.trim();
