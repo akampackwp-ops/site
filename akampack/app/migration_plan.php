@@ -387,6 +387,81 @@ function cms_migration_homepage_page_foreign_key_state(array $rows, string $sche
     return 'present';
 }
 
+/** Validate one category migration column against its complete reviewed definition. */
+function cms_migration_category_column_state(?array $row, string $table, string $column): string
+{
+    if ($row === null) return 'missing';
+    $definitions = [
+        'content_categories' => [
+            'id' => ['bigint unsigned', 'NO', null, 'auto_increment', 1],
+            'name' => ['varchar(190)', 'NO', null, '', 2],
+            'slug' => ['varchar(190)', 'NO', null, '', 3],
+            'description' => ['text', 'YES', null, '', 4],
+            'created_at' => ['timestamp', 'NO', 'current_timestamp', '', 5],
+            'updated_at' => ['timestamp', 'NO', 'current_timestamp', 'on update current_timestamp', 6],
+        ],
+        'content_item_categories' => [
+            'content_item_id' => ['bigint unsigned', 'NO', null, '', 1],
+            'category_id' => ['bigint unsigned', 'NO', null, '', 2],
+            'created_at' => ['timestamp', 'NO', 'current_timestamp', '', 3],
+        ],
+    ];
+    $expected = $definitions[$table][$column] ?? null;
+    if ($expected === null) return 'inconsistent';
+    foreach (['COLUMN_TYPE', 'IS_NULLABLE', 'COLUMN_DEFAULT', 'EXTRA', 'ORDINAL_POSITION'] as $field) {
+        if (!array_key_exists($field, $row)) return 'inconsistent';
+    }
+    $type = strtolower((string) $row['COLUMN_TYPE']);
+    $nullable = strtoupper((string) $row['IS_NULLABLE']);
+    $default = $row['COLUMN_DEFAULT'];
+    $default = $default === null ? null : strtolower(preg_replace('/\\(\\)$/', '', (string) $default));
+    $extra = strtolower(trim((string) $row['EXTRA']));
+    $expectedDefault = $expected[2];
+    $expectedExtra = $expected[3];
+    if ($type !== $expected[0] || $nullable !== $expected[1]
+        || $default !== $expectedDefault || $extra !== $expectedExtra
+        || (int) $row['ORDINAL_POSITION'] !== $expected[4]) return 'inconsistent';
+    return 'present';
+}
+
+/** Validate exact index columns, order, uniqueness, and BTREE type. */
+function cms_migration_category_index_state(array $rows, string $indexName, array $columns, bool $unique): string
+{
+    if (count($rows) !== count($columns)) return 'inconsistent';
+    usort($rows, static fn (array $a, array $b): int => (int) ($a['SEQ_IN_INDEX'] ?? 0) <=> (int) ($b['SEQ_IN_INDEX'] ?? 0));
+    foreach ($columns as $index => $column) {
+        $row = $rows[$index];
+        if (($row['INDEX_NAME'] ?? null) !== $indexName
+            || (string) ($row['NON_UNIQUE'] ?? '') !== ($unique ? '0' : '1')
+            || (int) ($row['SEQ_IN_INDEX'] ?? 0) !== $index + 1
+            || ($row['COLUMN_NAME'] ?? null) !== $column
+            || strtoupper((string) ($row['INDEX_TYPE'] ?? '')) !== 'BTREE') return 'inconsistent';
+    }
+    return 'present';
+}
+
+/** Validate a category mapping foreign key including same-schema target and delete/update rules. */
+function cms_migration_category_foreign_key_state(array $rows, string $schema, string $constraintName, string $column, string $targetTable): string
+{
+    if ($schema === '' || count($rows) !== 1) return 'inconsistent';
+    $expected = [
+        'CONSTRAINT_SCHEMA' => $schema,
+        'TABLE_NAME' => 'content_item_categories',
+        'CONSTRAINT_NAME' => $constraintName,
+        'COLUMN_NAME' => $column,
+        'REFERENCED_TABLE_SCHEMA' => $schema,
+        'REFERENCED_TABLE_NAME' => $targetTable,
+        'REFERENCED_COLUMN_NAME' => 'id',
+        'UPDATE_RULE' => 'RESTRICT',
+        'DELETE_RULE' => 'CASCADE',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!isset($rows[0][$field]) || !is_string($rows[0][$field])
+            || strtoupper($rows[0][$field]) !== strtoupper($value)) return 'inconsistent';
+    }
+    return 'present';
+}
+
 function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
 {
     $expected = [
