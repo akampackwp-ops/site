@@ -56,6 +56,18 @@ form.querySelectorAll('[data-rich-command]').forEach(button=>{
  button.addEventListener('mousedown',event=>event.preventDefault());
  button.addEventListener('click',()=>command(button.dataset.richCommand));
 });
+const isAllowedLinkUrl=value=>{
+ if(typeof value!=='string'||!value||value.length>2048||/[\\u0000-\\u0020\\u007f\\\\]/.test(value))return false;
+ if(value.startsWith('/')){
+  if(value.startsWith('//'))return false;
+  try{return new URL(value,location.origin).origin===location.origin;}catch(_){return false;}
+ }
+ try{
+  const parsed=new URL(value);
+  if(parsed.protocol==='https:')return Boolean(parsed.hostname)&&!parsed.username&&!parsed.password;
+  return parsed.protocol==='mailto:'&&/^[^@\\s]+@[^@\\s]+$/.test(parsed.pathname);
+ }catch(_){return false;}
+};
 form.querySelector('[data-rich-link]')?.addEventListener('mousedown',event=>event.preventDefault());
 form.querySelector('[data-rich-link]')?.addEventListener('click',()=>{
  restoreSelection();
@@ -63,7 +75,7 @@ form.querySelector('[data-rich-link]')?.addEventListener('click',()=>{
  const address=window.prompt('نشانی پیوند را وارد کن:','https://');
  if(address===null)return;
  const url=address.trim();
- if(!url||url.length>2048||/[\u0000-\u0020\u007f\\]/.test(url)||(!url.startsWith('/')&&!/^https:\/\//i.test(url)&&!/^mailto:/i.test(url))){
+ if(!isAllowedLinkUrl(url){
   window.alert('فقط نشانی داخلی، HTTPS یا ایمیل معتبر مجاز است.');return;
  }
  if(!current){window.alert('ابتدا بخشی از متن را انتخاب کن.');return;}
