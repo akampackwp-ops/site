@@ -284,7 +284,7 @@ function cms_migration_settings_schema_state(PDO $pdo): string
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'"
     )->fetchAll(PDO::FETCH_ASSOC);
     if (!is_array($columns) || count($columns) < count($expected)
-        || count($columns) > count($expected) + 4) {
+        || count($columns) > count($expected) + 6) {
         return 'inconsistent';
     }
     // Reviewed later migrations 012, 016 and 017 extend this table.
@@ -293,6 +293,7 @@ function cms_migration_settings_schema_state(PDO $pdo): string
         'footer_html' => 'mediumtext',
         'homepage_page_id' => 'bigint unsigned',
         'blog_homepage_page_id' => 'bigint unsigned',
+        'footer_template_key' => 'varchar(24)', 'footer_menu_slug' => 'varchar(64)',
     ];
     foreach ($columns as $column) {
         $name = $column['COLUMN_NAME'] ?? '';
@@ -803,7 +804,10 @@ function cms_migration_menus_schema_state(PDO $pdo): string
     // Migration 016 legitimately extends these tables. Migration 010 must
     // validate its original columns while allowing only those reviewed additions.
     $allowedLaterColumns = [
-        'site_menus' => ['custom_html' => 'mediumtext'],
+        'site_menus' => [
+            'custom_html' => 'mediumtext', 'template_key' => 'varchar(24)',
+            'overlay_enabled' => 'tinyint(1)', 'sticky_enabled' => 'tinyint(1)',
+        ],
         'site_menu_items' => [
             'link_type' => "enum('static','dynamic')",
             'content_id' => 'bigint unsigned',
