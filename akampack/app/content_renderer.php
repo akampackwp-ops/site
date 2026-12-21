@@ -57,6 +57,23 @@ function cms_content_render_image_url_is_valid(string $url): bool
         && !str_contains((string) $parts['host'], '\\');
 }
 
+/** Keep only a tightly allowlisted inline text color declaration. */
+function cms_content_render_safe_inline_style(mixed $value): string
+{
+    if (!is_string($value) || strlen($value) > 256 || preg_match('//u', $value) !== 1
+        || str_contains($value, chr(92)) || preg_match('/[<>]|url\s*\(|expression\s*\(|javascript\s*:/i', $value) === 1) {
+        return '';
+    }
+    $color = '';
+    foreach (explode(';', $value) as $declaration) {
+        if (trim($declaration) === '') continue;
+        if (preg_match('/\A\s*color\s*:\s*(#[a-f0-9]{3,4}(?:[a-f0-9]{2})?|[a-z]{1,20}|(?:rgb|rgba|hsl|hsla)\([0-9.% ,+\/-]+\))\s*\z/i', $declaration, $matches) === 1) {
+            $color = strtolower(trim($matches[1]));
+        }
+    }
+    return $color === '' ? '' : 'color:' . $color;
+}
+
 function cms_content_render_sanitize_html(string $source): string
 {
     if ($source === '' || strlen($source) > 1048576 || preg_match('//u', $source) !== 1
@@ -153,7 +170,16 @@ function cms_content_render_sanitize_html(string $source): string
                             if ($name === 'xmlns') {
                                 $keep = $keep && $value === 'http://www.w3.org/2000/svg';
                             }
-                            if (!$keep || str_starts_with($name, 'on') || $name === 'style' || $name === 'srcset') {
+                            if ($name === 'style') {
+                                $safeStyle = cms_content_render_safe_inline_style($value);
+                                if ($safeStyle === '') {
+                                    $keep = false;
+                                } else {
+                                    $node->setAttribute('style', $safeStyle);
+                                    $keep = true;
+                                }
+                            }
+                            if (!$keep || str_starts_with($name, 'on') || $name === 'srcset') {
                                 $remove[] = $attribute->name;
                             }
                         }
