@@ -484,7 +484,7 @@ const htmlPreviewCleanups=new Set();
 const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
 const unifiedPreviewContainer=root.querySelector('[data-unified-preview-container]');
 const unifiedPreviewFrame=root.querySelector('[data-unified-preview-frame]');
-let unifiedPreviewOpen=false,unifiedHeightObserver=null,stopUnifiedInput=null;
+let unifiedPreviewOpen=false,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedClicks=null;
 const updateUnifiedPreview=()=>{
  if(!unifiedPreviewFrame)return;
  const sections=[];let hasPrimaryHeading=false;
@@ -502,11 +502,12 @@ const updateUnifiedPreview=()=>{
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
 unifiedPreviewFrame?.addEventListener('load',()=>{
- unifiedHeightObserver?.dispose();unifiedHeightObserver=null;stopUnifiedInput?.();stopUnifiedInput=null;
+ unifiedHeightObserver?.dispose();unifiedHeightObserver=null;stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;
  const doc=unifiedPreviewFrame.contentDocument;
  if(!doc)return;
  unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
  doc.body.contentEditable='true';doc.body.spellcheck=true;
+ stopUnifiedClicks=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>{const target=event.target&&event.target.nodeType===1?event.target:null;if(target?.closest('a,button,[role="button"]')){event.preventDefault();event.stopPropagation();}});
  stopUnifiedInput=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'input',activeDoc=>event=>{
   const target=event.target&&event.target.nodeType===1?event.target:null;
   if(!target)return;
@@ -539,7 +540,7 @@ const setUnifiedPreview=enabled=>{
  if(unifiedPreviewContainer)unifiedPreviewContainer.hidden=!unifiedPreviewOpen;
  canvas.hidden=unifiedPreviewOpen;
  if(unifiedPreviewOpen)updateUnifiedPreview();
- else{stopUnifiedInput?.();stopUnifiedInput=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
+ else{stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
 };
 unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
 const render=()=>{
