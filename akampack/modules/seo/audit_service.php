@@ -66,9 +66,16 @@ function cms_seo_audit_url(string $value, string $siteUrl): ?array
     if (str_starts_with($value, '#') || preg_match('/\A(?:mailto|tel|javascript|data):/i', $value)) return null;
     $base = parse_url($siteUrl);
     if (!is_array($base) || empty($base['host'])) return null;
-    if (str_starts_with($value, '//')) $value = (string)($base['scheme'] ?? 'https') . ':' . $value;
-    elseif (str_starts_with($value, '/')) $value = rtrim($siteUrl, '/') . $value;
-    elseif (!preg_match('/\Ahttps?:\/\//i', $value)) return null;
+    $baseScheme = strtolower((string) ($base['scheme'] ?? 'https'));
+    $baseHostForOrigin = (string) $base['host'];
+    $originHost = str_contains($baseHostForOrigin, ':') && !str_starts_with($baseHostForOrigin, '[')
+        ? '[' . $baseHostForOrigin . ']'
+        : $baseHostForOrigin;
+    $origin = $baseScheme . '://' . $originHost
+        . (isset($base['port']) ? ':' . (int) $base['port'] : '');
+    if (str_starts_with($value, '//')) $value = $baseScheme . ':' . $value;
+    elseif (str_starts_with($value, '/')) $value = $origin . $value;
+    elseif (!preg_match('/\\Ahttps?:\\/\\//i', $value)) return null;
     $parts = parse_url($value);
     if (!is_array($parts) || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
         || !in_array(strtolower((string)($parts['scheme'] ?? '')), ['http', 'https'], true)) return null;
