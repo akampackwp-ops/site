@@ -539,6 +539,7 @@ const setUnifiedPreview=enabled=>{
  if(unifiedPreviewContainer)unifiedPreviewContainer.hidden=!unifiedPreviewOpen;
  canvas.hidden=unifiedPreviewOpen;
  if(unifiedPreviewOpen)updateUnifiedPreview();
+ else{stopUnifiedInput?.();stopUnifiedInput=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
 };
 unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
 const render=()=>{
