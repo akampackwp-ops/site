@@ -106,7 +106,7 @@ const evaluate=()=>{
  add(!needle||bodyWords.length<300||paragraphsWithKeyword>=2,'low','keyword_distribution','توزیع کلمه کلیدی در متن یکنواخت نیست.','عبارت کلیدی را فقط در یک بخش انباشته نکنید؛ در بخش‌های مرتبط و طبیعی پخش کنید.');
  const tokenCount=bodyWords.length;
  const keywordCount=needle?((normalizedBody.match(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))||[]).length):0;
- const density=tokenCount?keywordCount/Math.max(1,tokenCount)*100:0;
+ const density=tokenCount?keywordCount*Math.max(1,words(needle).length)/Math.max(1,tokenCount)*100:0;
  add(!needle||(density>=0.5&&density<=2.5),'medium','keyword_density','تراکم کلمه کلیدی از محدوده پیشنهادی خارج است.','از تکرار مصنوعی پرهیز کنید؛ عبارت و هم‌معنی‌های طبیعی را به‌کار ببرید. تراکم فعلی: '+density.toFixed(2)+'٪.');
  add(!needle||bag.headings.some(h=>normalize(h.text).includes(needle)),'low','keyword_subheading','کلمه کلیدی در تیترهای فرعی دیده نمی‌شود.','در صورت تناسب، یکی از H2ها را با موضوع کلیدی هماهنگ کنید.');
  add(bag.images.length>0,'low','image_missing','تصویری در محتوای اصلی پیدا نشد.','در صورت کمک به درک مطلب، تصویر مرتبط و بهینه اضافه کنید.');
