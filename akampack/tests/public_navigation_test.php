@@ -44,7 +44,7 @@ $footerRenderCode = $footerRenderStart !== false && $footerRenderEnd !== false
     ? substr($multilingual, $footerRenderStart, $footerRenderEnd - $footerRenderStart)
     : '';
 $assert(str_contains($footerRenderCode, 'cms_multilingual_shared_value($pdo, $locale, $key')
-    && str_contains($footerRenderCode, "'menu:' . (string) $footerMenu['slug'] . ':item:'"),
+    && str_contains($footerRenderCode, "'menu:' . (string) \$footerMenu['slug'] . ':item:'"),
     'fallback footer menu item labels resolve translations using the selected footer menu stable key');
 $assert(str_contains($multilingual, '$footerMenuCustomHtml !== \'\' ? cms_content_render_sanitize_html($footerMenu[\'custom_html\'])')
     && str_contains($multilingual, '$customFooterHtml !== \'\''),
