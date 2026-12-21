@@ -69,7 +69,10 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
     || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
     || !str_contains($runnerSource, 'Migration 020 ran but its exact stored_name schema postcondition could not be verified')
-    || !str_contains($runnerSource, 'Migration 018 category relationships failed verification')
+    || !str_contains($runnerSource, 'Migration 018 relationship ')
+    || !str_contains($runnerSource, 'cms_migration_category_column_state($columnRows[0], $tableName, $column)')
+    || !str_contains($runnerSource, 'cms_migration_category_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $indexColumns, $unique)')
+    || !str_contains($runnerSource, 'cms_migration_category_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $constraintName, $column, $targetTable)')
     || !str_contains($runnerSource, 'cms_migration_homepage_page_column_state($columnRows[0])')
     || !str_contains($runnerSource, 'cms_migration_homepage_page_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $column)')
     || !str_contains($runnerSource, 'cms_migration_homepage_page_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $foreignName, $column)')) {
@@ -513,6 +516,73 @@ foreach ($homepagePageForeignKeyCases as [$label, $rows, $schema, $expected]) {
     }
 }
 
+$categoryColumnCases = [
+    ['category id', ['COLUMN_TYPE' => 'bigint unsigned', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => 'auto_increment', 'ORDINAL_POSITION' => 1], 'content_categories', 'id', 'present'],
+    ['category name', ['COLUMN_TYPE' => 'varchar(190)', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 2], 'content_categories', 'name', 'present'],
+    ['category description nullable', ['COLUMN_TYPE' => 'text', 'IS_NULLABLE' => 'YES', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 4], 'content_categories', 'description', 'present'],
+    ['category creation timestamp', ['COLUMN_TYPE' => 'timestamp', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => 'CURRENT_TIMESTAMP()', 'EXTRA' => '', 'ORDINAL_POSITION' => 5], 'content_categories', 'created_at', 'present'],
+    ['category update timestamp', ['COLUMN_TYPE' => 'timestamp', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => 'current_timestamp', 'EXTRA' => 'on update current_timestamp()', 'ORDINAL_POSITION' => 6], 'content_categories', 'updated_at', 'present'],
+    ['mapping content id', ['COLUMN_TYPE' => 'bigint unsigned', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 1], 'content_item_categories', 'content_item_id', 'present'],
+    ['missing category column', null, 'content_categories', 'name', 'missing'],
+    ['wrong category type', ['COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 2], 'content_categories', 'name', 'inconsistent'],
+    ['wrong nullability', ['COLUMN_TYPE' => 'text', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 4], 'content_categories', 'description', 'inconsistent'],
+    ['wrong ordinal', ['COLUMN_TYPE' => 'varchar(190)', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 3], 'content_categories', 'name', 'inconsistent'],
+    ['unexpected default', ['COLUMN_TYPE' => 'varchar(190)', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => 'x', 'EXTRA' => '', 'ORDINAL_POSITION' => 2], 'content_categories', 'name', 'inconsistent'],
+];
+foreach ($categoryColumnCases as [$label, $row, $table, $column, $expected]) {
+    if (cms_migration_category_column_state($row, $table, $column) !== $expected) {
+        throw new RuntimeException('Migration 018 column test failed: ' . $label);
+    }
+}
+$categoryIndex = [
+    'INDEX_NAME' => 'content_item_categories_category_index',
+    'NON_UNIQUE' => '1',
+    'SEQ_IN_INDEX' => '1',
+    'COLUMN_NAME' => 'category_id',
+    'INDEX_TYPE' => 'BTREE',
+];
+$categoryIndexSecond = array_merge($categoryIndex, ['SEQ_IN_INDEX' => '2', 'COLUMN_NAME' => 'content_item_id']);
+$categoryIndexCases = [
+    ['ordered composite index', [$categoryIndex, $categoryIndexSecond], ['category_id', 'content_item_id'], false, 'present'],
+    ['missing index', [], ['category_id', 'content_item_id'], false, 'inconsistent'],
+    ['wrong order', [$categoryIndexSecond, $categoryIndex], ['category_id', 'content_item_id'], false, 'inconsistent'],
+    ['wrong uniqueness', [array_merge($categoryIndex, ['NON_UNIQUE' => '0']), $categoryIndexSecond], ['category_id', 'content_item_id'], false, 'inconsistent'],
+    ['wrong type', [array_merge($categoryIndex, ['INDEX_TYPE' => 'HASH']), $categoryIndexSecond], ['category_id', 'content_item_id'], false, 'inconsistent'],
+    ['unexpected extra column', [$categoryIndex, $categoryIndexSecond, array_merge($categoryIndex, ['SEQ_IN_INDEX' => '3', 'COLUMN_NAME' => 'extra'])], ['category_id', 'content_item_id'], false, 'inconsistent'],
+];
+foreach ($categoryIndexCases as [$label, $rows, $columns, $unique, $expected]) {
+    if (cms_migration_category_index_state($rows, 'content_item_categories_category_index', $columns, $unique) !== $expected) {
+        throw new RuntimeException('Migration 018 index test failed: ' . $label);
+    }
+}
+$categoryForeignKey = [
+    'CONSTRAINT_SCHEMA' => 'cms_test',
+    'TABLE_NAME' => 'content_item_categories',
+    'CONSTRAINT_NAME' => 'content_item_categories_category_fk',
+    'COLUMN_NAME' => 'category_id',
+    'REFERENCED_TABLE_SCHEMA' => 'cms_test',
+    'REFERENCED_TABLE_NAME' => 'content_categories',
+    'REFERENCED_COLUMN_NAME' => 'id',
+    'UPDATE_RULE' => 'RESTRICT',
+    'DELETE_RULE' => 'CASCADE',
+];
+$categoryForeignKeyCases = [
+    ['exact relationship', [$categoryForeignKey], 'cms_test', 'present'],
+    ['missing relationship', [], 'cms_test', 'inconsistent'],
+    ['duplicate metadata', [$categoryForeignKey, $categoryForeignKey], 'cms_test', 'inconsistent'],
+    ['cross-schema target', [array_merge($categoryForeignKey, ['REFERENCED_TABLE_SCHEMA' => 'other_db'])], 'cms_test', 'inconsistent'],
+    ['wrong target table', [array_merge($categoryForeignKey, ['REFERENCED_TABLE_NAME' => 'content_items'])], 'cms_test', 'inconsistent'],
+    ['wrong source column', [array_merge($categoryForeignKey, ['COLUMN_NAME' => 'content_item_id'])], 'cms_test', 'inconsistent'],
+    ['wrong delete action', [array_merge($categoryForeignKey, ['DELETE_RULE' => 'SET NULL'])], 'cms_test', 'inconsistent'],
+    ['wrong update action', [array_merge($categoryForeignKey, ['UPDATE_RULE' => 'CASCADE'])], 'cms_test', 'inconsistent'],
+    ['empty schema', [$categoryForeignKey], '', 'inconsistent'],
+];
+foreach ($categoryForeignKeyCases as [$label, $rows, $schema, $expected]) {
+    if (cms_migration_category_foreign_key_state($rows, $schema, 'content_item_categories_category_fk', 'category_id', 'content_categories') !== $expected) {
+        throw new RuntimeException('Migration 018 foreign-key test failed: ' . $label);
+    }
+}
+
 $navigationIndex = [
     'INDEX_NAME' => 'site_settings_footer_menu_slug_index',
     'NON_UNIQUE' => '1',
@@ -584,4 +654,4 @@ if (!cms_migration_default_matches('NULL', null)
     throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($navigationForeignKeyCases) + count($navigationIndexCases) + count($menuFooterBuilderIndexCases) + count($menuFooterBuilderForeignKeyCases) + count($homepagePageColumnCases) + count($homepagePageIndexCases) + count($homepagePageForeignKeyCases)) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($navigationForeignKeyCases) + count($navigationIndexCases) + count($menuFooterBuilderIndexCases) + count($menuFooterBuilderForeignKeyCases) + count($homepagePageColumnCases) + count($homepagePageIndexCases) + count($homepagePageForeignKeyCases) + count($categoryColumnCases) + count($categoryIndexCases) + count($categoryForeignKeyCases)) . " cases).\n";
