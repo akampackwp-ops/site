@@ -496,8 +496,8 @@ const updateUnifiedPreview=()=>{
   if(hasHeading)hasPrimaryHeading=true;
  });
  const body=window.CMSVisualPreview.composeSections(sections)||'<p>هنوز سکشنی برای نمایش وجود ندارد.</p>';
- const base=(root.dataset.themeBase||'/theme/').replace(/\\/?$/,'/');
- const assetBase=(root.dataset.cmsBase||'').replace(/\\/$/,'')+'/assets/';
+ const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
+ const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
  const head='<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}</style>'+importedStyles;
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css?v=1'],head,body});
 };
