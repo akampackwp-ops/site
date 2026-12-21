@@ -36,3 +36,5 @@
 .footer-workbar-title strong{color:#294653;font-size:13px}
 .footer-workbar-title span{color:#8a989e;font-size:10px}
 @media(max-width:650px){.footer-topbar.editor-workbar{flex-wrap:wrap;padding:10px 14px}.footer-workbar-title{flex:1;text-align:right}.footer-topbar.editor-workbar .footer-mode{order:4;flex:1}.footer-topbar.editor-workbar .footer-mode button{flex:1}}
+
+.footer-topbar.editor-workbar>.footer-mode{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #dfe7ea;border-radius:10px;background:#fff;text-align:initial}
