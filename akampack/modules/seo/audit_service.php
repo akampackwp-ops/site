@@ -79,6 +79,8 @@ function cms_seo_audit_url(string $value, string $siteUrl): ?array
     $parts = parse_url($value);
     if (!is_array($parts) || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
         || !in_array(strtolower((string)($parts['scheme'] ?? '')), ['http', 'https'], true)) return null;
+    if ((isset($parts['port']) && ((int) $parts['port'] < 1 || (int) $parts['port'] > 65535))
+        || (isset($base['port']) && ((int) $base['port'] < 1 || (int) $base['port'] > 65535))) return null;
     $host = strtolower(rtrim((string)$parts['host'], '.'));
     $baseHost = strtolower(rtrim((string)$base['host'], '.'));
     $scheme = strtolower((string) $parts['scheme']);
