@@ -160,7 +160,16 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         $published = $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 } catch (Throwable $exception) {
-    error_log('Public site request failed: ' . $exception->getMessage());
+    // Keep diagnostics server-side: the public response stays generic, while the
+    // PHP error log records enough context to identify the failing subsystem.
+    error_log(sprintf(
+        'Public site request failed: %s: %s at %s:%d; trace=%s',
+        get_class($exception),
+        $exception->getMessage(),
+        $exception->getFile(),
+        $exception->getLine(),
+        $exception->getTraceAsString()
+    ));
     http_response_code(503);
     exit('در حال حاضر نمایش سایت ممکن نیست. لطفاً بعداً دوباره تلاش کنید.');
 }
