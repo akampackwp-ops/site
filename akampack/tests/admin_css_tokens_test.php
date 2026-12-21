@@ -5,7 +5,15 @@ $root = dirname(__DIR__);
 $adminCommon = file_get_contents($root . '/admin/assets/admin-common.css');
 $contentCss = file_get_contents($root . '/admin/assets/content.css');
 $contentRoute = file_get_contents($root . '/admin/content.php');
-if (!is_string($adminCommon) || !is_string($contentCss) || !is_string($contentRoute)) {
+$editorWorkspace = file_get_contents($root . '/admin/assets/editor-workspace.css');
+$menuCss = file_get_contents($root . '/admin/assets/menus.css');
+$footerCss = file_get_contents($root . '/admin/assets/footer-builder.css');
+$menuRoute = file_get_contents($root . '/admin/menus.php');
+$footerRoute = file_get_contents($root . '/admin/footer.php');
+$contentEditorRoute = file_get_contents($root . '/admin/content-edit.php');
+if (!is_string($adminCommon) || !is_string($contentCss) || !is_string($contentRoute)
+    || !is_string($editorWorkspace) || !is_string($menuCss) || !is_string($footerCss)
+    || !is_string($menuRoute) || !is_string($footerRoute) || !is_string($contentEditorRoute)) {
     throw new RuntimeException('Admin CSS token test could not read its source files.');
 }
 
@@ -39,5 +47,13 @@ $assert(substr_count($contentCss, '.content-actions{') === 1, 'content action ba
 $commonPosition = strpos($contentRoute, '/admin/assets/admin-common.css');
 $contentPosition = strpos($contentRoute, '/admin/assets/content.css');
 $assert($commonPosition !== false && $contentPosition !== false && $commonPosition < $contentPosition, 'shared admin tokens load before content component styles');
+$sharedTokens = ['--admin-ink:', '--admin-text:', '--admin-muted:', '--admin-line:', '--admin-line-soft:', '--admin-border:', '--admin-surface:', '--admin-canvas:', '--admin-accent:', '--admin-accent-link:', '--admin-accent-soft:', '--admin-success:', '--admin-success-soft:'];
+foreach ($sharedTokens as $token) {
+    $assert(str_contains($editorWorkspace, $token), 'shared editor workspace defines token: ' . $token);
+}
+$assert(str_contains($menuCss, 'color:var(--admin-muted)') && str_contains($menuCss, 'border:1px solid var(--admin-line)'), 'menu workspace uses shared text and border tokens');
+$assert(str_contains($footerCss, 'color:var(--admin-muted)') && str_contains($footerCss, 'background:var(--admin-success)'), 'footer workspace uses shared muted and action tokens');
+$assert(str_contains($menuRoute, 'editor-workspace.css?v=workspace-3-20261221') && str_contains($footerRoute, 'editor-workspace.css?v=workspace-3-20261221') && str_contains($contentEditorRoute, 'editor-workspace.css?v=workspace-3-20261221'), 'all editor routes request the shared token stylesheet version');
+
 
 echo 'Admin CSS token tests passed (' . $assertions . " assertions).\\n";
