@@ -753,6 +753,20 @@ function cms_media_repository_lock_item(PDO $pdo, string $publicId): ?array
  * Lock every registered media row referenced by a new/current source before
  * writing its JSON. This shares the same media-row lock order as deletion.
  */
+/** Normalize HTML-embedded references before matching local media routes or filenames. */
+function cms_media_repository_normalize_reference_value(string $value): string
+{
+    $normalized = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    for ($pass = 0; $pass < 3; $pass++) {
+        $decoded = rawurldecode($normalized);
+        if ($decoded === $normalized) {
+            break;
+        }
+        $normalized = $decoded;
+    }
+    return $normalized;
+}
+
 function cms_media_repository_lock_content_references(PDO $pdo, array $content): void
 {
     if (!$pdo->inTransaction()) {
@@ -778,15 +792,8 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
             return;
         }
         if (!is_string($value)) return;
-        // Match the same decoded representation that deletion scans. HTML
-        // attributes commonly encode query separators as &amp; and URLs may
-        // contain percent-encoded route or parameter characters.
-        $normalized = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        for ($pass = 0; $pass < 3; $pass++) {
-            $decoded = rawurldecode($normalized);
-            if ($decoded === $normalized) break;
-            $normalized = $decoded;
-        }
+        // Match the same decoded representation that deletion scans.
+        $normalized = cms_media_repository_normalize_reference_value($value);
         $isLocalMediaRoute = preg_match('~(?:^|[\\s\\x22\\x27(=])/(?:[^/?#\\x22\\x27\\s<>]+/)*media\\.php\\?~', $normalized) === 1;
         $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
         if (!$isLocalMediaRoute && $requestHost !== '') {
