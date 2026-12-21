@@ -38,6 +38,8 @@ assert.ok(engine.includes('const bindDocumentEvent=') && engine.includes('frame.
 assert.ok(engine.includes('activeDocument.removeEventListener(type,activeListener,options)'), 'shared delegated events must remove the previous document listener');
 assert.ok(engine.includes('const readEditable=') && engine.includes('return region?region.innerHTML:null'), 'shared engine must expose safe current-document readback');
 assert.ok(engine.includes('const serializeEditable=') && engine.includes('clone.querySelectorAll(selector)'), 'shared engine must serialize editable HTML from a clean clone');
+assert.ok(engine.includes('const sectionContext=') && engine.includes("target.closest?.('[data-section-key]')") && engine.includes('const sectionRoot='), 'shared engine must resolve a stable section context from any preview target');
+assert.ok(builder.includes('const sectionKeys=new WeakMap()') && builder.includes('card.dataset.sectionKey=sectionKey(section)') && builder.includes('doc.body.dataset.sectionKey=sectionKey(section)'), 'builder must assign stable in-memory section keys without changing persisted content schema');
 assert.ok(builder.includes("CMSVisualPreview.serializeEditable(frame,'body'") && builder.includes("removeAttributes:['data-builder-image-target']"), 'page builder must use the shared clean HTML serializer');
 assert.ok(engine.includes("frame.removeEventListener('load',handleLoad)") && engine.includes('detach();'), 'shared editable event binding must be disposable');
 assert.ok(engine.includes('const observeHeight=') && engine.includes('dispose:()=>'), 'shared engine must expose a disposable preview height observer');
@@ -59,10 +61,10 @@ for (const [name, source, selector] of [
   assert.ok(source.includes('CMSVisualPreview.readEditable('), name + ' must read the live preview before submit');
 }
 
-assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-6') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
+assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-7') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
 assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-5') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-3'), 'page editor must load the current shared preview engine');
-assert.ok(contentEdit.includes('builder.js?v=shared-preview-6-20261221'), 'page editor must load the builder with shared edit lifecycle');
+assert.ok(contentEdit.includes('builder.js?v=shared-preview-7-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
 assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted)'), 'footer HTML must pass through the server-side sanitizer');
