@@ -800,8 +800,8 @@ function cms_media_repository_lock_content_references(PDO $pdo, array $content):
                 $idPaths[$id][] = $path;
             }
         }
-        if (str_contains($value, '/media/')) {
-            preg_match_all('~/(?:[^/?#\\x22\\x27\\s<>]+/)*media/([^/?#\\x22\\x27\\s<>]+)~u', $value, $matches);
+        if (str_contains($normalized, '/media/')) {
+            preg_match_all('~/(?:[^/?#\\x22\\x27\\s<>]+/)*media/([^/?#\\x22\\x27\\s<>]+)~u', $normalized, $matches);
             foreach ($matches[1] ?? [] as $encodedName) {
                 $name = rawurldecode($encodedName);
                 if ($name !== '' && !str_contains($name, '/') && !str_contains($name, '\\')) {
