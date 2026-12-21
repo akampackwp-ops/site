@@ -202,13 +202,14 @@ function cms_seo_external_link_check(string $url, string $siteUrl): array
 {
     $parsed = cms_seo_audit_url($url, $siteUrl);
     if ($parsed === null || !empty($parsed['internal'])) return ['url' => $url, 'status' => 'invalid_or_internal'];
+    $parts = parse_url($url);
+    $rawHost = strtolower((string) ($parts['host'] ?? ''));
+    $host = strtolower(rtrim($rawHost, '.'));
+    if ($host === '' || $rawHost !== $host || $host === 'localhost' || str_ends_with($host, '.local') || !str_contains($host, '.')) {
+        return ['url' => $url, 'status' => 'blocked_host'];
+    }
     if (!function_exists('curl_init') || !function_exists('dns_get_record')) {
         return ['url' => $url, 'status' => 'not_checked', 'reason' => 'network_checker_unavailable'];
-    }
-    $parts = parse_url($url);
-    $host = strtolower(rtrim((string) ($parts['host'] ?? ''), '.'));
-    if ($host === '' || $host === 'localhost' || str_ends_with($host, '.local') || !str_contains($host, '.')) {
-        return ['url' => $url, 'status' => 'blocked_host'];
     }
     if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
         return ['url' => $url, 'status' => 'blocked_ip_literal'];
