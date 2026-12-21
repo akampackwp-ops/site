@@ -135,6 +135,22 @@ const sectionRoot=(doc,key)=>{
  if(!doc||typeof key!=='string'||!key)return null;
  return Array.from(doc.querySelectorAll('[data-section-key]')).find(node=>node.getAttribute('data-section-key')===key)||null;
 };
+const createSectionRegistry=()=>{
+ const entries=new Map();
+ return Object.freeze({
+  clear:()=>entries.clear(),
+  register:(key,section,index)=>{
+   if(typeof key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(key)||!section||typeof section!=='object'||!Number.isInteger(index)||index<0)return false;
+   entries.set(key,{section,index});return true;
+  },
+  get:key=>entries.get(key)||null,
+  resolve:(doc,target)=>{
+   const context=sectionContext(doc,target);
+   return context?entries.get(context.key)||null:null;
+  },
+  size:()=>entries.size
+ });
+};
 const readEditable=(frame,selector)=>{
  if(!frame||typeof selector!=='string')return null;
  const region=frame.contentDocument?.querySelector(selector);
@@ -156,5 +172,5 @@ const serializeEditable=(frame,selector,options={})=>{
  }
  return clone.innerHTML;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,readEditable,serializeEditable,observeHeight});
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,createSectionRegistry,readEditable,serializeEditable,observeHeight});
 })();
