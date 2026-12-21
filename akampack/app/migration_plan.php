@@ -383,13 +383,12 @@ function cms_migration_media_original_filename_column_state(?array $column): str
 {
     if ($column === null) return 'missing';
     $type = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
-    if (!in_array($type, ['varchar(255)'], true)
-        || ($column['IS_NULLABLE'] ?? null) !== 'NO'
-        || !cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
-        || strtolower((string) ($column['EXTRA'] ?? '')) !== '') {
-        return 'inconsistent';
-    }
-    return 'present';
+    $nullable = ($column['IS_NULLABLE'] ?? null) === 'NO';
+    $noDefault = cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null);
+    $noExtra = strtolower((string) ($column['EXTRA'] ?? '')) === '';
+    if (!$nullable || !$noDefault || !$noExtra) return 'inconsistent';
+    if ($type === 'char(64)') return 'legacy';
+    return $type === 'varchar(255)' ? 'present' : 'inconsistent';
 }
 
 /** Read the exact stored_name postcondition without modifying the schema. */
