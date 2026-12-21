@@ -41,7 +41,7 @@ for (const marker of [
   'const handleUnifiedPreviewClick=',
   "activeDoc.querySelectorAll('[data-builder-tools-root].is-builder-selected')",
   "?.classList.add('is-builder-selected')",
-  '[data-builder-tools-root].is-builder-selected>[data-builder-tools]'
+  '[data-builder-tools-root].is-builder-selected>[data-builder-tools]',
   "const installUnifiedSectionTools=doc=>", "filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName))",
   "const vector=target.closest('svg,i[class],span.material-icons,span.material-symbols-outlined,[class~=\"icon\"],[class^=\"icon-\"],[class*=\" icon-\"],[class~=\"fa\"],[class^=\"fa-\"],[class*=\" fa-\"],[class~=\"bi\"],[class^=\"bi-\"],[class*=\" bi-\"],[class^=\"ri-\"],[class*=\" ri-\"],[class~=\"material-icons\"],[data-icon]')", "iconPicker(vector,activeDoc,save)",
   "const anchor=target.closest('a')", "if(anchor&&target.closest('svg'))", 'linkPicker(anchor,',
