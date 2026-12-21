@@ -6,6 +6,7 @@ $index = file_get_contents($root . '/index.php');
 $css = file_get_contents($root . '/assets/public.css');
 $js = file_get_contents($root . '/assets/public.js');
 $multilingual = file_get_contents($root . '/modules/multilingual/translation_service.php');
+$menuRepository = file_get_contents($root . '/app/menu_repository.php');
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
     $assertions++;
@@ -24,6 +25,12 @@ $assert(str_contains($index, 'assets/public.js'), 'public navigation script is l
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
 $assert(str_contains($index, 'class="public-footer"') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
 $assert(str_contains($multilingual, 'menu-overlay') && str_contains($multilingual, 'menu-sticky') && str_contains($multilingual, 'class="public-nav"') && !str_contains($multilingual, 'nav-template-'), 'translated shared headers preserve authored menu HTML and positioning settings');
+$menuLookupStart = strpos($menuRepository, 'function cms_menu_repository_find_published_by_slug');
+$menuLookupEnd = strpos($menuRepository, 'function cms_menu_repository_list_published');
+$menuLookup = is_int($menuLookupStart) && is_int($menuLookupEnd) ? substr($menuRepository, $menuLookupStart, $menuLookupEnd - $menuLookupStart) : '';
+$assert(str_contains($menuLookup, '$menu = cms_menu_repository_normalize_appearance($menu);'), 'published menu lookup normalizes conflicting persisted appearance flags before public rendering');
+$assert(str_contains($menuRepository, 'function cms_menu_repository_normalize_appearance(array $menu): array'), 'appearance normalization is centralized in the menu repository for standard and multilingual output');
+
 $assert(str_contains($multilingual, 'class="public-footer"') && str_contains($multilingual, 'public-footer-nav') && str_contains($multilingual, '$footerMenuCustomHtml') && !str_contains($multilingual, 'footer-template-'), 'translated shared footers preserve authored footer and menu HTML');
 $assert(str_contains($css, '.public-site.menu-overlay .public-header{position:absolute') && str_contains($css, '.public-site.menu-sticky .public-header{position:sticky'), 'overlay navigation sits over content while sticky navigation follows scrolling');
 $assert(str_contains($index, 'target="_blank" rel="noopener noreferrer"'), 'external new-tab links retain safe relationship attributes');
