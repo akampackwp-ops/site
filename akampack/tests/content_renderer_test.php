@@ -25,6 +25,8 @@ if (class_exists(DOMDocument::class)) {
     $assert(str_contains($sharedClean, '<div data-cms-builder="1">'), 'shared chrome sanitization preserves the trusted top-level builder wrapper');
     $nestedMarkerClean = cms_content_render_sanitize_html('<div><section data-cms-builder="1">Nested</section></div>', true);
     $assert(!str_contains($nestedMarkerClean, 'data-cms-builder'), 'shared chrome sanitization still strips nested or non-wrapper builder markers');
+    $nestedDivMarkerClean = cms_content_render_sanitize_html('<div><div data-cms-builder="1">Nested</div></div>', true);
+    $assert(!str_contains($nestedDivMarkerClean, 'data-cms-builder'), 'shared chrome sanitization strips a builder marker from a nested div');
     $assert(cms_content_render_html_has_builder_marker('<div data-cms-builder="1"><section>Chrome</section></div>'), 'builder asset detection accepts an exact top-level builder wrapper');
     $assert(!cms_content_render_html_has_builder_marker('<div><div data-cms-builder="1">Nested</div></div>'), 'builder asset detection rejects nested marker attributes');
 }
