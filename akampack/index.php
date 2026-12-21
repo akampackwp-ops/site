@@ -19,18 +19,18 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     exit;
 }
 
-require_once __DIR__ . '/app/module_manager.php';
-cms_modules_public_boot();
-
-require_once __DIR__ . '/app/content_json.php';
-require_once __DIR__ . '/app/content_repository.php';
-require_once __DIR__ . '/app/content_renderer.php';
-require_once __DIR__ . '/app/settings_repository.php';
-require_once __DIR__ . '/app/seo.php';
-require_once __DIR__ . '/app/menu_repository.php';
-
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 try {
+    require_once __DIR__ . '/app/module_manager.php';
+    cms_modules_public_boot();
+
+    require_once __DIR__ . '/app/content_json.php';
+    require_once __DIR__ . '/app/content_repository.php';
+    require_once __DIR__ . '/app/content_renderer.php';
+    require_once __DIR__ . '/app/settings_repository.php';
+    require_once __DIR__ . '/app/seo.php';
+    require_once __DIR__ . '/app/menu_repository.php';
+
     $pdo = cms_db($config);
     $settings = cms_settings_repository_get($pdo);
     try {
