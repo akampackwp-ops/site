@@ -104,6 +104,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'menus.manage')) {
                         throw new RuntimeException('Footer permission was revoked.');
                     }
+                    cms_media_repository_lock_content_references($pdo, ['next_source' => ['footer_html' => $clean]]);
                     if ($footerAppearanceReady) {
                         $save = $pdo->prepare(
                             "INSERT INTO site_settings (id, site_name, site_tagline, language, timezone, footer_html, footer_template_key, footer_menu_slug, updated_by)
