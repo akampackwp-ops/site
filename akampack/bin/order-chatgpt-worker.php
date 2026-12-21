@@ -44,7 +44,12 @@ function cms_order_chatgpt_worker_run(): string
         $workerPdo = cms_auth_db();
         $autoQueue = cms_order_chatgpt_process_auto_events($workerPdo, 50);
         require_once dirname(__DIR__) . '/modules/seo/review_service.php';
-        $seoPeriodicReview = cms_seo_review_schedule_periodic(14);
+        try {
+            $seoPeriodicReview = cms_seo_review_schedule_periodic(14);
+        } catch (Throwable $periodicReviewError) {
+            error_log('Periodic SEO review scheduling failed: ' . get_class($periodicReviewError));
+            $seoPeriodicReview = ['status' => 'failed', 'due' => false];
+        }
         $seoReviewQueue = cms_seo_process_review_queue($workerPdo, 3);
         $localQueue = ['published' => [], 'failed' => []];
         $queuedOrders = cms_order_chatgpt_local_orders();
