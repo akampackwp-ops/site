@@ -2,7 +2,7 @@
 
 این فهرست فقط اسناد جاری و موجود در `docs-cms/` را نشان می‌دهد. اطلاعات اختصاصی آکام‌پک در `akampack/docs-brand/` نگهداری می‌شود.
 
-**تعداد فایل‌های مستنداتی جاری: 38**
+**تعداد فایل‌های مستنداتی جاری: 39**
 
 ## راهنمای اصلی
 
@@ -37,6 +37,7 @@
 - [website-development/php-managed-website/CI_DIAGNOSTICS.md](./website-development/php-managed-website/CI_DIAGNOSTICS.md)
 - [website-development/php-managed-website/DECISIONS.md](./website-development/php-managed-website/DECISIONS.md)
 - [website-development/php-managed-website/README.md](./website-development/php-managed-website/README.md)
+- [website-development/php-managed-website/CONTENT_OPERATIONS_LIFECYCLE.md](./website-development/php-managed-website/CONTENT_OPERATIONS_LIFECYCLE.md)
 - [Remaining work.md](../Remaining%20work.md)
 - [website-development/php-managed-website/ROADMAP.md](./website-development/php-managed-website/ROADMAP.md)
 - [website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md](./website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md)
