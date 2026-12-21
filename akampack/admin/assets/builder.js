@@ -485,7 +485,7 @@ const makeInsertButton=index=>{const button=el('button','builder-insert','+');bu
 const clearBackgroundMediaForDocument=target=>{
  if(!target)return;
  target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media').forEach(media=>{if(media.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.querySelectorAll('source').forEach(source=>source.remove());media.load();}media.remove();});
- target.classList.remove('cms-section-media-background','cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
+ target.classList.remove('cms-section-media-background','cms-video-background','cms-image-background','background-dark','background-dark2','background-light','back-light','back-dark','back-dark2');
  target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
 };
 const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
@@ -627,7 +627,7 @@ const applyUnifiedPalette=variant=>{
  }else{
   const target=unifiedBackgroundTarget(doc,owner);if(!target)return;
   clearUnifiedBackground(target);
-  target.classList.add(variant==='dark'?'background-dark':variant==='muted'?'background-dark2':'background-light');
+  target.classList.remove('back-light','back-dark','back-dark2','background-light','background-dark','background-dark2');target.classList.add(variant==='dark'?'back-dark':variant==='muted'?'back-dark2':'back-light');
   const html=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-tools-root'],removeSelectors:['[data-builder-ui]']});
   if(typeof html!=='string'||utf8Bytes(html)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
   section.html=html;
@@ -951,7 +951,7 @@ importHomeButton?.addEventListener('click',async()=>{
   const selectedSections=entries.map(entry=>{
    const matches=sourceDoc.querySelectorAll(entry.source_selector);
    if(matches.length!==1||matches[0].tagName.toLowerCase()!=='section')throw new Error('یکی از سکشن‌های اصلی پیدا نشد یا یکتا نیست: '+entry.id);
-   return matches[0].cloneNode(true);
+   const section=matches[0].cloneNode(true);section.removeAttribute('data-page-section-id');return section;
   });
   const lightbox=sourceDoc.querySelectorAll('.certificate-lightbox');
   if(lightbox.length!==1)throw new Error('ساختار پنجره بزرگ‌نمایی گواهی‌نامه‌ها کامل نیست.');
