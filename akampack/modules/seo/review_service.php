@@ -192,11 +192,14 @@ function cms_seo_review_editor_findings_for_ids(array $contentIds, PDO $pdo): ar
                 || ($report['content_id'] ?? '') !== $contentId
                 || ($report['status'] ?? '') !== 'queued'
                 || !is_array($report['findings'] ?? null)) continue;
-            $statement = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id LIMIT 1');
+            $statement = $pdo->prepare('SELECT title, slug, excerpt, source_hash, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id LIMIT 1');
             $statement->execute(['id' => $contentId]);
-            $current = $statement->fetchColumn();
-            if (!is_string($current) || !is_string($report['source_sha256'] ?? null)
-                || !hash_equals($current, (string) $report['source_sha256'])) continue;
+            $current = $statement->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($current) || !is_string($current['source_hash'] ?? null)
+                || !is_string($report['source_sha256'] ?? null)
+                || !hash_equals((string) $current['source_hash'], (string) $report['source_sha256'])
+                || !is_string($report['source_metadata_sha256'] ?? null)
+                || !hash_equals(cms_seo_source_metadata_hash($current), (string) $report['source_metadata_sha256'])) continue;
             $result[$contentId] = array_slice($report['findings'], 0, 100);
         } catch (Throwable) {}
     }
