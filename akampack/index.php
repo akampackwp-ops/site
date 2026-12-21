@@ -118,7 +118,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
             break;
         }
     }
-    $hasBuilderMenuOrFooter = str_contains($customMenuHtml, 'data-cms-builder') || str_contains($customFooterHtml, 'data-cms-builder') || str_contains($footerMenuCustomHtml, 'data-cms-builder');
+    $hasBuilderMenuOrFooter = cms_content_render_html_has_builder_marker($customMenuHtml)
+        || cms_content_render_html_has_builder_marker($customFooterHtml)
+        || cms_content_render_html_has_builder_marker($footerMenuCustomHtml);
     $loadPageAssets = $isPageContent || $hasBuilderMenuOrFooter;
     $loadContentRendererCss = $loadPageAssets || $hasStructuredSections;
 
