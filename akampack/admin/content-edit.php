@@ -90,6 +90,7 @@ $publishedAtLocal = $item['content_type'] === 'article' ? cms_content_admin_tehr
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+$articleEditorHtml = $item['content_type'] === 'article' ? cms_content_render_document($item['source_document']['content']) : '';
 $editorSiteUrl = '';
 try { $editorSiteUrl = (string) (cms_seo_settings_get()['site_url'] ?? ''); } catch (Throwable) {}
 $viewUrl = $isNew ? null : ($item['status'] === 'published'
@@ -229,6 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=seo-audit-3-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=shared-workbar-2-20261221')) ?>">
+<?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?v=article-rich-1-20261221')) ?>"><?php endif; ?>
 <?php if ($item['content_type'] === 'page'): ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=unified-only-20261221-2')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
@@ -376,10 +378,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-20')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-50-20261221')) ?>" defer></script>
 <?php else: ?>
+<section class="article-rich-editor" aria-label="متن مقاله">
+<div class="article-editor-toolbar" role="toolbar" aria-label="ابزارهای ویرایش متن">
+<label class="article-editor-style">نوع متن<select data-rich-format aria-label="نوع پاراگراف یا تیتر"><option value="p">پاراگراف</option><option value="h1">عنوان ۱</option><option value="h2">عنوان ۲</option><option value="h3">عنوان ۳</option><option value="h4">عنوان ۴</option><option value="h5">عنوان ۵</option><option value="h6">عنوان ۶</option><option value="blockquote">نقل‌قول</option></select></label>
+<button type="button" data-rich-command="bold" title="توپر" aria-label="توپر"><strong>B</strong></button>
+<button type="button" data-rich-command="italic" title="مورب" aria-label="مورب"><em>I</em></button>
+<button type="button" data-rich-command="underline" title="زیرخط" aria-label="زیرخط"><u>U</u></button>
+<span class="article-editor-divider" aria-hidden="true"></span>
+<button type="button" data-rich-command="insertUnorderedList" title="فهرست نشانه‌دار" aria-label="فهرست نشانه‌دار">• فهرست</button>
+<button type="button" data-rich-command="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار">۱. فهرست</button>
+<button type="button" data-rich-link title="افزودن پیوند">پیوند</button>
+<button type="button" data-rich-command="unlink" title="حذف پیوند">حذف پیوند</button>
+<label class="article-editor-color" title="رنگ متن">رنگ<input type="color" data-rich-color value="#294653" aria-label="رنگ متن"></label>
+</div>
+<div class="article-rich-canvas" data-rich-editor contenteditable="true" role="textbox" aria-multiline="true" aria-label="متن مقاله"><?= $articleEditorHtml ?></div>
+<p class="article-editor-help">برای ویرایش، روی متن کلیک کن. عنوان‌ها، پاراگراف‌ها، پیوندها و فهرست‌ها در خروجی مقاله حفظ می‌شوند.</p>
+</section>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-workbar-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=1-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.js?v=article-rich-1-20261221')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-9-20261221')) ?>" defer></script>
 
