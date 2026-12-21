@@ -179,16 +179,17 @@ const sectionRoot=(doc,key)=>{
 };
 const createSectionRegistry=()=>{
  const entries=new Map();
+ const resolveEntry=(key,sections)=>{const entry=entries.get(key);if(!entry)return null;if(!Array.isArray(sections))return entry;const index=sections.indexOf(entry.section);return index<0?null:{...entry,index};};
  return Object.freeze({
   clear:()=>entries.clear(),
   register:(key,section,index)=>{
    if(typeof key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(key)||!section||typeof section!=='object'||!Number.isInteger(index)||index<0)return false;
    entries.set(key,{key,section,index});return true;
   },
-  get:key=>entries.get(key)||null,
-  resolve:(doc,target)=>{
+  get:(key,sections)=>resolveEntry(key,sections),
+  resolve:(doc,target,sections)=>{
    const context=sectionContext(doc,target);
-   return context?entries.get(context.key)||null:null;
+   return context?resolveEntry(context.key,sections):null;
   },
   size:()=>entries.size
  });
