@@ -36,6 +36,8 @@ const parseHtml=(html,bag)=>{
 };
 const extract=()=>{
  const bag={text:[],headings:[],paragraphs:[],images:[],links:[]};
+ const codeEditor=form.querySelector('[data-html-source]');
+ if(codeEditor&&!codeEditor.closest('[hidden]')&&codeEditor.value.trim())parseHtml(codeEditor.value,bag);
  let data={};
  try{data=JSON.parse(source.value||'{}');}catch(_){}
  const visit=(value,key='')=>{
@@ -114,6 +116,7 @@ const evaluate=()=>{
  findingsHost.replaceChildren();
  const summary=document.createElement('p');summary.className='seo-findings-summary';summary.textContent='متن: '+digits(bodyWords.length)+' واژه · تصویر: '+digits(bag.images.length)+' · لینک: '+digits(bag.links.length)+' · لینک داخلی: '+digits(internal.length)+' · تکرار عبارت کلیدی: '+digits(keywordCount)+' ('+density.toFixed(2)+'٪)';findingsHost.append(summary);
  failed.forEach(item=>{const row=document.createElement('article');row.className='seo-finding is-'+item.severity;const strong=document.createElement('strong');strong.textContent=item.issue;const detail=document.createElement('p');detail.textContent=item.details;row.append(strong,detail);findingsHost.append(row);});
+ findingsHost.append(saveButton,saveStatus);
  return {score,readability,keyword:kw,word_count:bodyWords.length,keyword_count:keywordCount,keyword_density:Number(density.toFixed(3)),image_count:bag.images.length,link_count:bag.links.length,findings:failed.map(({ok,...item})=>item)};
 };
 let lastFingerprint='';
@@ -140,7 +143,7 @@ const save=async()=>{
 saveButton.addEventListener('click',save);
 findingsHost.append(saveButton,saveStatus);
 const run=()=>{try{const report=evaluate();latestReport=report;lastFingerprint=JSON.stringify(report);saveButton.disabled=false;saveButton.textContent='ثبت ایرادها در مدیریت سئو';saveStatus.textContent='';}catch(error){if(hint)hint.textContent='تحلیل محتوا انجام نشد؛ ساختار منبع را بررسی کنید.';}};
-[ keyword,seoTitle,description,titleInput,source].filter(Boolean).forEach(el=>el.addEventListener('input',run));
+[ keyword,seoTitle,description,titleInput,source,form.querySelector('[data-html-source]')].filter(Boolean).forEach(el=>el.addEventListener('input',run));
 const frame=document.querySelector('[data-unified-preview-frame]');
 if(frame){frame.addEventListener('load',run);try{const observer=new MutationObserver(run);observer.observe(frame,{attributes:true,childList:true,subtree:true});}catch(_){}}
 run();
