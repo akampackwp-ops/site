@@ -38,6 +38,14 @@ $assert(str_contains($menuLookup, '$menu = cms_menu_repository_normalize_appeara
 $assert(str_contains($menuRepository, 'function cms_menu_repository_normalize_appearance(array $menu): array'), 'appearance normalization is centralized in the menu repository for standard and multilingual output');
 
 $assert(str_contains($multilingual, 'class="public-footer"') && str_contains($multilingual, 'public-footer-nav') && str_contains($multilingual, '$footerMenuCustomHtml') && !str_contains($multilingual, 'footer-template-'), 'translated shared footers preserve authored footer and menu HTML');
+$sharedBuilderStart = strpos($multilingual, 'function cms_multilingual_shared_chrome_uses_builder');
+$sharedBuilderEnd = strpos($multilingual, 'function cms_multilingual_build_document', $sharedBuilderStart === false ? 0 : $sharedBuilderStart);
+$sharedBuilderCode = $sharedBuilderStart !== false && $sharedBuilderEnd !== false
+    ? substr($multilingual, $sharedBuilderStart, $sharedBuilderEnd - $sharedBuilderStart)
+    : '';
+$assert(str_contains($sharedBuilderCode, "preg_match('/(?:^|\\\\s)data-cms-builder")
+    && !str_contains($sharedBuilderCode, "str_contains($candidate, 'data-cms-builder')"),
+    'shared chrome asset detection requires the exact serialized builder attribute instead of a loose substring');
 $footerRenderStart = strpos($multilingual, '$renderFooterItems = static function');
 $footerRenderEnd = strpos($multilingual, '$footer .= \'</footer>\';', $footerRenderStart === false ? 0 : $footerRenderStart);
 $footerRenderCode = $footerRenderStart !== false && $footerRenderEnd !== false
