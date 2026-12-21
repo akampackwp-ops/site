@@ -352,7 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-tool-popover page-image-popover">
 <section class="featured-image-field" data-featured-image aria-label="تصویر شاخص">
 <div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویر معرفی مقاله و اشتراک‌گذاری آن</span></div>
-<div class="featured-image-preview" data-featured-image-preview><span>هنوز تصویری انتخاب نشده است.</span></div>
+<button type="button" class="featured-image-preview" data-featured-image-preview aria-label="انتخاب یا تغییر تصویر شاخص"><span>+</span></button>
 <div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div>
 </section>
 </div>
