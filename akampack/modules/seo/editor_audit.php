@@ -6,6 +6,7 @@ require_once __DIR__ . '/review_service.php';
 /** Keep editor audit findings outside the public document root. */
 function cms_seo_editor_audit_directory(): string
 {
+    cms_order_chatgpt_storage_bootstrap();
     $root = cms_order_chatgpt_private_root() . '/seo/editor-audits';
     if (is_link($root)) throw new RuntimeException('مسیر گزارش‌های سئوی ویرایشگر معتبر نیست.');
     if (!is_dir($root) && !@mkdir($root, 0700, true) && !is_dir($root)) {
@@ -126,13 +127,11 @@ function cms_seo_editor_audit_enqueue_all(int $actorId): array
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر ثبت‌کننده سفارش معتبر نیست.');
     $reports = cms_seo_editor_audit_list(1000);
     $targetIds = [];
-    $findingsById = [];
     foreach ($reports as $report) {
         if (($report['status'] ?? '') !== 'pending' || empty($report['findings'])) continue;
         $id = (string) ($report['content_id'] ?? '');
         if (!cms_content_json_id_is_valid($id)) continue;
         $targetIds[] = $id;
-        $findingsById[$id] = $report['findings'];
     }
     $targetIds = array_values(array_unique($targetIds));
     if ($targetIds === []) throw new RuntimeException('هیچ گزارش دارای ایرادِ ارسال‌نشده‌ای وجود ندارد.');
@@ -150,7 +149,6 @@ function cms_seo_editor_audit_enqueue_all(int $actorId): array
             'type' => 'editor_audit_batch',
             'scope' => 'all',
             'target_ids' => $targetIds,
-            'editor_audit_findings' => $findingsById,
             'actor_id' => $actorId,
             'status' => 'pending',
             'attempts' => 0,
