@@ -179,3 +179,12 @@ CI آخرین تست PHP برای commit تست Multilingual با run `508863574
 
 
 یادداشت CI آخرین گسترش assertionهای Content Studio: commit `20534cc857ce8b002b505f1dcb3af851a882fd7e` به run `50886686131` و job `157072053241` رسید؛ نتیجه `failure` با `steps=[]` و `runner_id=0` است. اجرای تست‌ها قابل اثبات نیست. commit بعدی Google Reports test (`af29ab5a89e315ed24f40cfb285e2de2c8a80e0e`) در خروجی فهرست runها اجرای جدیدی نشان نداد. هیچ‌یک از این وضعیت‌ها PASS محسوب نمی‌شود.
+
+
+## تکمیل راهبری دانش برند در سفارش‌های ChatGPT — ۱۴۰۵/۱۰/۰۱
+
+ممیزی مجدد نشان داد معرفی akampack/docs-brand/README.md و فقط knowledge/INDEX.md برای جهت‌دهی کامل کافی نیست؛ عامل باید علاوه بر نقطه شروع برند، نقشه و راهنمای بانک دانش و نقشه پرونده‌های شرکت و محصولات را نیز صریحاً در task دریافت کند تا بتواند به سند مرتبط هر مقاله برسد. در تابع مرکزی cms_order_chatgpt_module_reference_documents() این مسیرها به فهرست راهنمای هر چهار ماژول اضافه شد: COMPANY_KNOWLEDGE.md، knowledge/README.md، knowledge/company-core/README.md و knowledge/products/README.md. راهنمای زبان برند برای ماژول چندزبانه نیز در فهرست مرکزی باقی است.
+
+تست akampack/tests/module_contract_smoke.php گسترش یافت تا وجود اسناد راهبری برند، ثبت آن‌ها در سرویس مرکزی، فهرست اختصاصی چهار ماژول و پوشش task در سفارش‌های موجود را بررسی کند. پنج سفارش مقاله و چهار سفارش Google Reports موجود مجدداً به‌روزرسانی شدند؛ هر ۹ سفارش همچنان pending هستند و در هر ۹ مورد مرجع برند در ریشه و task و پنج مسیر صریح برند در task.instructions تأیید شد. هیچ index مقاله یا داده ساختگی ایجاد نشد.
+
+فهرست ۲۴ مسیر literal داخل تابع مرکزی با درخت main تطبیق داده شد و مسیر مفقودی نداشت. تست جدید هنوز نتیجه CI قابل مشاهده ندارد؛ آخرین جست‌وجوی workflow برای commit تست و آخرین سفارش، run جدیدی برنگرداند. تست PHP محلی، validator واقعی JSON Schema، XAMPP و دسترسی end-to-end عامل ChatGPT اجرا/اثبات نشده‌اند.
