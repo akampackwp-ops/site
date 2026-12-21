@@ -82,7 +82,7 @@
 
 /* Precisely align SEO and featured-image popovers with their own toolbar icons. */
 (() => {
-  const tools = document.querySelectorAll('body.page-editor .page-workbar-main > details.page-tool');
+  const tools = document.querySelectorAll('body:is(.page-editor,.article-editor) .page-workbar-main > details.page-tool');
   const place = (tool) => {
     if (!tool.open) return;
     const trigger = tool.querySelector(':scope > summary');
@@ -103,7 +103,7 @@
     place(tool);
   }));
   document.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('body.page-editor .page-workbar-main > details.page-tool')) return;
+    if (event.target.closest('body:is(.page-editor,.article-editor) .page-workbar-main > details.page-tool')) return;
     tools.forEach((tool) => { tool.open = false; });
   });
   const reposition = () => tools.forEach(place);
