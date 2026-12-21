@@ -118,10 +118,9 @@ const evaluate=()=>{
  add(!needle||bag.images.length===0||keywordAltCount>0,'low','keyword_image_alt','عبارت کلیدی در متن جایگزین تصاویر دیده نمی‌شود.','اگر تصویر واقعاً موضوع کلیدی را نمایش می‌دهد، Alt توصیفی و طبیعی برای آن بنویسید.');
  add(bag.links.length>0,'low','links_missing','هیچ لینکی در محتوا پیدا نشد.','در صورت ارتباط واقعی، به منابع معتبر یا صفحات مرتبط داخلی لینک دهید.');
  const internal=bag.links.filter(l=>{try{
-  const base=form.dataset.siteUrl||location.href;
-  const siteHost=new URL(base,location.href).hostname.toLowerCase();
-  const linkHost=new URL(l.url,base).hostname.toLowerCase();
-  return linkHost===siteHost||linkHost===location.hostname.toLowerCase();
+  const baseUrl=new URL(form.dataset.siteUrl||location.href,location.href);
+  const linkUrl=new URL(l.url,baseUrl);
+  return linkUrl.origin===baseUrl.origin;
  }catch(_){return false;}});
  add(internal.length>0,'medium','internal_links_missing','لینک داخلی در محتوا پیدا نشد.','به یک یا چند صفحه مرتبط موجود در سایت لینک دهید.');
  const emptyLinks=bag.links.filter(l=>!l.url.trim()||!l.text.trim()).length;
