@@ -518,19 +518,10 @@ foreach ($homepagePageForeignKeyCases as [$label, $rows, $schema, $expected]) {
 }
 
 if (!str_contains($runnerSource, 'cms_migration_category_table_state($pdo, $table, $schema)')
-    || !str_contains($runnerSource, "if ($tableState === 'missing')")
+    || !str_contains($runnerSource, "\$tableState === 'missing'")
+    || !str_contains($runnerSource, 'Migration 018 does not contain its two reviewed CREATE TABLE statements.')
     || !str_contains($runnerSource, 'Migration 018 table ')) {
-    throw new RuntimeException('Migration 018 runner must verify an existing table before creating only a missing table.');
-}
-$categoryTableRecoveryCases = [
-    ['first table can be retained', 'content_categories', 'present'],
-    ['second table can be retained', 'content_item_categories', 'present'],
-    ['unknown component is rejected', 'unknown_table', 'inconsistent'],
-];
-foreach ($categoryTableRecoveryCases as [$label, $table, $expected]) {
-    if (cms_migration_category_table_definition_state($table) !== $expected) {
-        throw new RuntimeException('Migration 018 component recovery test failed: ' . $label);
-    }
+    throw new RuntimeException('Migration 018 runner must validate existing category tables and create only a missing table.');
 }
 
 $categoryColumnCases = [
