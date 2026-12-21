@@ -390,6 +390,90 @@ function cms_migration_homepage_page_foreign_key_state(array $rows, string $sche
     return 'present';
 }
 
+/** Combine the independently atomic homepage-page ALTER statements. */
+function cms_migration_homepage_pages_overall_state(string $homepageState, string $blogState): string
+{
+    $valid = ['missing', 'present', 'inconsistent'];
+    if (!in_array($homepageState, $valid, true) || !in_array($blogState, $valid, true)) return 'inconsistent';
+    if ($homepageState === 'inconsistent' || $blogState === 'inconsistent') return 'inconsistent';
+    if ($homepageState === 'present' && $blogState === 'present') return 'present';
+    if ($homepageState === 'missing' && $blogState === 'missing') return 'missing';
+    return 'partial';
+}
+
+/** Inspect both migration 017 column/index/FK bundles without modifying them. */
+function cms_migration_homepage_pages_schema_state(PDO $pdo): string
+{
+    $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+    if ($schema === '') return 'inconsistent';
+    $componentState = static function (string $column, string $indexName, string $foreignName) use ($pdo, $schema): string {
+        $columnCheck = $pdo->prepare(
+            "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+             FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+               AND COLUMN_NAME = :column_name"
+        );
+        $columnCheck->execute(['column_name' => $column]);
+        $columnRows = $columnCheck->fetchAll(PDO::FETCH_ASSOC);
+        $indexCheck = $pdo->prepare(
+            "SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+             FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+               AND INDEX_NAME = :index_name"
+        );
+        $indexCheck->execute(['index_name' => $indexName]);
+        $indexRows = $indexCheck->fetchAll(PDO::FETCH_ASSOC);
+        $foreignCheck = $pdo->prepare(
+            "SELECT k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME,
+                    k.COLUMN_NAME, k.REFERENCED_TABLE_SCHEMA, k.REFERENCED_TABLE_NAME,
+                    k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
+             FROM information_schema.KEY_COLUMN_USAGE k
+             INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+               ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+              AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+             WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_settings'
+               AND k.CONSTRAINT_NAME = :constraint_name"
+        );
+        $foreignCheck->execute(['constraint_name' => $foreignName]);
+        $foreignRows = $foreignCheck->fetchAll(PDO::FETCH_ASSOC);
+        if ($columnRows === []) {
+            return $indexRows === [] && $foreignRows === [] ? 'missing' : 'inconsistent';
+        }
+        if (count($columnRows) !== 1 || cms_migration_homepage_page_column_state($columnRows[0]) !== 'present'
+            || cms_migration_homepage_page_index_state($indexRows, $indexName, $column) !== 'present'
+            || cms_migration_homepage_page_foreign_key_state($foreignRows, $schema, $foreignName, $column) !== 'present') {
+            return 'inconsistent';
+        }
+        return 'present';
+    };
+    return cms_migration_homepage_pages_overall_state(
+        $componentState('homepage_page_id', 'site_settings_homepage_page_index', 'site_settings_homepage_page_fk'),
+        $componentState('blog_homepage_page_id', 'site_settings_blog_homepage_page_index', 'site_settings_blog_homepage_page_fk')
+    );
+}
+
+/** Combine the independently created category tables for migration 018. */
+function cms_migration_category_schema_overall_state(string $categoriesState, string $mappingState): string
+{
+    $valid = ['missing', 'present', 'inconsistent'];
+    if (!in_array($categoriesState, $valid, true) || !in_array($mappingState, $valid, true)) return 'inconsistent';
+    if ($categoriesState === 'inconsistent' || $mappingState === 'inconsistent') return 'inconsistent';
+    if ($categoriesState === 'present' && $mappingState === 'present') return 'present';
+    if ($categoriesState === 'missing' && $mappingState === 'missing') return 'missing';
+    return 'partial';
+}
+
+/** Inspect both migration 018 tables for recorded-schema drift and retry planning. */
+function cms_migration_category_schema_state(PDO $pdo): string
+{
+    $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+    if ($schema === '') return 'inconsistent';
+    return cms_migration_category_schema_overall_state(
+        cms_migration_category_table_state($pdo, 'content_categories', $schema),
+        cms_migration_category_table_state($pdo, 'content_item_categories', $schema)
+    );
+}
+
 /** Validate one category migration column against its complete reviewed definition. */
 function cms_migration_category_column_state(?array $row, string $table, string $column): string
 {
