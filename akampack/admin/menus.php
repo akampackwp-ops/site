@@ -141,6 +141,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'UPDATE site_menus SET template_key = :template_key, overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
             );
             $saveAppearance->execute(['template_key' => $template, 'overlay_enabled' => (int) $overlay, 'sticky_enabled' => (int) $sticky, 'id' => $id]);
+            cms_menu_repository_notify_multilingual($pdo);
             if ($saveAppearance->rowCount() < 1 && cms_menu_repository_find($pdo, $id) === null) {
                 throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
             }
