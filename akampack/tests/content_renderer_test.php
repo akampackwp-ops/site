@@ -120,7 +120,7 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 if (class_exists(DOMDocument::class)) {
     $safeHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><h2>عنوان</h2><script>alert(1)</script><img src="javascript:alert(1)" onerror="alert(1)"></section>']]]);
     $assert(str_contains($safeHtml, 'class="hero"') && str_contains($safeHtml, '<h2>عنوان</h2>'), 'HTML section preserves safe structure and classes');
-    $sectionMarkerHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section data-page-section-id="home-hero" data-custom="keep"><h2>عنوان</h2></section>']]]);
+    $sectionMarkerHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section data-page-section-id="home-hero" data-custom="keep"><div data-page-section-id="nested-hero"><h2>عنوان</h2></div></section>']]]);
     $assert(!str_contains($sectionMarkerHtml, 'data-page-section-id') && str_contains($sectionMarkerHtml, 'data-custom="keep"'), 'public HTML renderer strips editor-only page section identifiers while preserving other data attributes');
     $spoofedBuilderMarker = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<div data-cms-builder="1" data-custom="keep"><p>مقاله</p></div>']]]);
     $assert(!str_contains($spoofedBuilderMarker, 'data-cms-builder') && str_contains($spoofedBuilderMarker, 'data-custom="keep"'), 'user HTML cannot forge the trusted page builder asset marker');
