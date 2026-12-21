@@ -1126,3 +1126,23 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 
 
 یادداشت CI پس از افزودن READMEهای محلی و اصلاح schemaها: commit تست `6a6cce07e67b7d213a5896022c210cad6015536d` به runهای `50886155368` (job `157070220768`) و `50886155367` (job `157070220959`) رسید؛ هر دو `failure` با `steps=[]` و `runner_id=0` هستند. این نتیجه اجرای موفق تست‌ها را ثابت نمی‌کند و علت failure از metadata قابل تشخیص نیست. فایل‌های نهایی از main دوباره fetch شدند؛ ۹ سفارش موجود همچنان pending و شناسه‌ها/مسیرهایشان حفظ شده‌اند، هر ۹ سفارش هم root/task brand reference و ارجاع به README محلی و مراجع ماژول دارند.
+
+
+## تکمیل قراردادهای مستندات سفارش ChatGPT — ۱۴۰۵/۱۰/۰۱
+
+- [x] در schema هر چهار ماژول (`content_studio`, `seo`, `multilingual`, `google_reports`) وجود `brand_reference` در ریشه سفارش و داخل `task` الزامی شد؛ entrypoint در هر دو محل باید `akampack/docs-brand/README.md` باشد.
+- [x] در schema Content Studio الگوی `order_id`/`request_id` برای نام‌های slot و شناسه‌های legacy و `internal_order_id` برای شناسه یکتای داخلی تفکیک شد؛ `task.brand_reference` نیز الزامی شد.
+- [x] در schema Google Reports الگوی request/order id نمایشی از `internal_order_id` با پیشوند `gr-` تفکیک شد و مرجع برند ریشه و task هر دو الزامی شدند.
+- [x] در schemaهای SEO و Multilingual مرجع برند ریشه/task به‌صورت صریح تعریف و الزامی شد؛ تست SEO برای این قرارداد گسترش یافت و تست مستقل `multilingual/tests/module_test.php` افزوده شد.
+- [x] تست `akampack/tests/module_contract_smoke.php` برای چهار schema، مسیر دقیق entrypoint برند و وجود راهنماهای ماژولی Content Studio/SEO/Multilingual/Google Reports گسترش یافت.
+- [x] فهرست ۲۸ مسیر راهنما، بانک دانش برند و schemaهای سفارش/تحویل از main مجدداً fetch شد؛ همه مسیرهای این فهرست موجود بودند.
+- [ ] **P0 — تأیید schema با داده واقعی:** همه سفارش‌های pending موجود و سفارش‌های تازه هر چهار ماژول با JSON Schema 2020-12 validator واقعی اعتبارسنجی شوند؛ خصوصاً مطابقت همه فیلدهای required، `internal_order_id`، `remote_order_filename` و pathها بررسی شود. تست‌های ساختاری فعلی جایگزین validator کامل نیستند.
+- [ ] **P0 — آزمون ساخت سفارش واقعی در XAMPP:** برای هر چهار ماژول سفارش تازه ایجاد و JSON ارسالی بررسی شود؛ وجود مرجع برند در ریشه/task، فهرست مستندات اختصاصی در `task.instructions` و عدم عبور از سقف طول دستورها کنترل شود.
+- [ ] **P0 — اثبات دسترسی ChatGPT به اسناد:** از همان اتصال GitHub که عامل سفارش‌ها استفاده می‌کند، تک‌تک مسیرهای معرفی‌شده و فایل‌های مرتبط `docs-brand` خوانده شوند. تأیید صرف وجود فایل در مخزن یا درج path در سفارش به معنی دسترسی عامل نیست.
+- [ ] **P0 — آزمون انتهابه‌انتها:** مقاله، SEO، ترجمه و Google Reports از سفارش تا delivery، دریافت Worker، schema validation و import در CMS آزمایش شوند؛ retry، `needs_revision`، hash mismatch و فایل‌های ناقص نیز پوشش داده شوند.
+- [ ] **P1 — مقاله:** صحت/کامل‌بودن و عدم truncation چهار index یعنی `content-registry.json`، `topic-index.json`، `content-index.json` و `feedback-index.json` در سفارش واقعی بررسی شود؛ فایل‌های مرجع موضوعی برند نیز بر اساس موضوع مقاله انتخاب و خوانده شوند.
+- [ ] **P1 — SEO:** یک مقاله و یک برگه واقعی بررسی شوند تا `content_context`، headings، images، links، `site_inventory`، external link checks و hashها در payload حاضر و قابل‌استفاده باشند.
+- [ ] **P1 — ترجمه:** انتشار اولیه، delta متن، SEO metadata و رشته‌های مشترک منو/فوتر جداگانه تست شوند؛ فقط تغییرات واقعی ارسال و بسته قدیمی با hash نامعتبر رد شود.
+- [ ] **P1 — Google:** سفارش‌های GA4-only، GSC-only و ترکیبی، خطا/skip/truncation و artifact نمودار بررسی شوند؛ اسناد برند نباید جای داده واقعی Analytics/Search Console را بگیرند.
+- [ ] **CI — نتیجه نهایی نامعلوم:** run `50886357406` برای commit تست Multilingual در attempt اول failure با `steps=[]` و `runner_id=0` داد؛ لاگ job با 404/BlobNotFound در دسترس نبود. rerun job با موفقیت درخواست شد و attempt دوم هنگام ثبت این یادداشت `queued` بود؛ پس از تکمیل باید نتیجه و logs/steps بررسی و همین بخش به‌روزرسانی شود.
+- [ ] **محیط اجرا:** تست PHP محلی و XAMPP اجرا نشده‌اند؛ هیچ PASS محلی یا end-to-end اعلام نشده است.
