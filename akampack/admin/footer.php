@@ -32,6 +32,20 @@ if (is_array($settingsLoad)) {
     $footerTemplate = is_string($settingsLoad['footer_template_key'] ?? null) ? $settingsLoad['footer_template_key'] : 'minimal';
     $footerMenuSlug = is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '';
 }
+$footerMenuPreviewHtml = '';
+if ($footerMenuSlug !== '') {
+    $previewMenu = cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug);
+    if (is_array($previewMenu)) {
+        $footerMenuPreviewHtml = '<nav class="public-footer-nav" aria-label="پیوندهای فوتر"><ul>';
+        foreach ($previewMenu['items'] as $previewItem) {
+            $url = (string) $previewItem['url'];
+            if (str_starts_with($url, '/') && !str_starts_with($url, '//')) $url = rtrim(dirname(CMS_BASE_PATH), '/') . $url;
+            $target = $previewItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+            $footerMenuPreviewHtml .= '<li><a href="' . cms_escape($url) . '"' . $target . '>' . cms_escape((string) $previewItem['title']) . '</a></li>';
+        }
+        $footerMenuPreviewHtml .= '</ul></nav>';
+    }
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
@@ -130,7 +144,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 </select></label>
 </div>
 <textarea name="footer_html" id="footer-html" maxlength="524288" spellcheck="false" dir="ltr"><?= cms_escape($footerHtml) ?></textarea>
-<section class="footer-visual"><iframe title="پیش‌نمایش دیداری فوتر" referrerpolicy="no-referrer" sandbox="allow-same-origin" data-footer-preview data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>"></iframe></section>
+<section class="footer-visual"><iframe title="پیش‌نمایش دیداری فوتر" referrerpolicy="no-referrer" sandbox="allow-same-origin" data-footer-preview data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-theme-style="<?= cms_escape(cms_asset_url('/assets/style.css')) ?>" data-theme-rtl="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>" data-theme-public="<?= cms_escape(cms_asset_url('/assets/public.css')) ?>" data-footer-menu-html="<?= cms_escape($footerMenuPreviewHtml) ?>"></iframe></section>
 </form>
 </main>
 </body>
