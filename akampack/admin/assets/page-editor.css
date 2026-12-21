@@ -677,3 +677,17 @@ body.article-editor .page-seo-popover .seo-fields .field{margin:0}
 body.article-editor .page-image-popover .featured-image-field{display:grid;gap:10px;margin:0;padding:0;border:0;background:transparent}
 @media(max-width:900px){body.article-editor .page-workbar{align-items:flex-start;flex-direction:column;gap:12px}body.article-editor .page-workbar-tools{width:100%;justify-content:space-between;flex-wrap:wrap}}
 @media(max-width:700px){body.article-editor .page-workbar{width:100%;padding:12px 14px}body.article-editor .page-intro{width:100%;padding:0}body.article-editor .article-publish-actions{flex-wrap:wrap}body.article-editor .article-publication-date{width:100%;justify-content:space-between}body.article-editor .article-publication-date input{flex:1}}
+
+.article-media-dialog{width:min(760px,calc(100% - 24px));max-height:min(86vh,760px);padding:20px;border:1px solid #dce7e9;border-radius:14px;background:#fff;color:#294653}
+.article-media-dialog::backdrop{background:rgba(17,39,50,.58);backdrop-filter:blur(3px)}
+.article-media-dialog h2{margin:0 0 14px;font-size:15px}
+.article-media-dialog>input{width:100%;min-height:40px;padding:8px 11px;border:1px solid #dce5e9;border-radius:8px;background:#fff;font:inherit;font-size:12px}
+.article-media-dialog>p{color:#71838b;font-size:11px}
+.article-media-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:54vh;overflow:auto;padding:5px}
+.article-media-item{display:grid;gap:6px;min-width:0;padding:7px;border:1px solid #e1e9ec;border-radius:8px;background:#fff;color:#425b66;text-align:right;cursor:pointer}
+.article-media-item:hover{border-color:#9bbdb4;background:#f5faf8}
+.article-media-item img{width:100%;height:100px;object-fit:cover;border-radius:5px;background:#f1f5f6}
+.article-media-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.article-media-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.article-media-actions button{min-height:34px;padding:7px 13px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#45616c;font-size:11px}
+.article-media-actions button[hidden]{display:none}
