@@ -328,6 +328,65 @@ function cms_migration_settings_schema_state(PDO $pdo): string
 }
 
 /** Verify the menu and footer appearance columns introduced by migration 019. */
+/** Validate migration 017's nullable unsigned BIGINT settings columns. */
+function cms_migration_homepage_page_column_state(?array $column): string
+{
+    if ($column === null) return 'missing';
+    $expected = [
+        'COLUMN_TYPE' => 'bigint unsigned',
+        'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null,
+        'EXTRA' => '',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!array_key_exists($field, $column)) return 'inconsistent';
+        $actual = $column[$field];
+        if ($value === null ? $actual !== null : strtolower((string) $actual) !== strtolower($value)) {
+            return 'inconsistent';
+        }
+    }
+    return 'present';
+}
+
+/** Validate one exact, single-column non-unique BTREE index from migration 017. */
+function cms_migration_homepage_page_index_state(array $rows, string $indexName, string $columnName): string
+{
+    if (count($rows) !== 1) return 'inconsistent';
+    $expected = [
+        'INDEX_NAME' => $indexName,
+        'NON_UNIQUE' => '1',
+        'SEQ_IN_INDEX' => '1',
+        'COLUMN_NAME' => $columnName,
+        'INDEX_TYPE' => 'BTREE',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!isset($rows[0][$field]) || (string) $rows[0][$field] !== $value) return 'inconsistent';
+    }
+    return 'present';
+}
+
+/** Validate migration 017's same-schema content page relationship and actions. */
+function cms_migration_homepage_page_foreign_key_state(array $rows, string $schema, string $constraintName, string $columnName): string
+{
+    if ($schema === '' || count($rows) !== 1) return 'inconsistent';
+    $expected = [
+        'CONSTRAINT_SCHEMA' => $schema,
+        'TABLE_NAME' => 'site_settings',
+        'CONSTRAINT_NAME' => $constraintName,
+        'COLUMN_NAME' => $columnName,
+        'REFERENCED_TABLE_SCHEMA' => $schema,
+        'REFERENCED_TABLE_NAME' => 'content_items',
+        'REFERENCED_COLUMN_NAME' => 'id',
+        'UPDATE_RULE' => 'RESTRICT',
+        'DELETE_RULE' => 'SET NULL',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!isset($rows[0][$field]) || !is_string($rows[0][$field])
+            || strtoupper($rows[0][$field]) !== strtoupper($value)) return 'inconsistent';
+    }
+    return 'present';
+}
+
 function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
 {
     $expected = [
