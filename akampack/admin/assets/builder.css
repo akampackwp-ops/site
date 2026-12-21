@@ -477,3 +477,5 @@ body.page-editor .builder-html-source:focus-visible{
  border-color:#d9e3e8;
  background:#f8fafb;
 }
+
+.builder-icon-item.is-selected{border-color:#315f75;background:#edf4f6;box-shadow:inset 0 0 0 1px #315f75}.builder-icon-item.is-selected .builder-icon-name{color:#244f62;font-weight:700}.builder-icon-item[aria-pressed=true]::after{content:'✓';position:absolute;inset-block-start:5px;inset-inline-end:6px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#315f75;color:#fff;font-size:11px}.builder-icon-item{position:relative}
