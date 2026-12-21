@@ -22,6 +22,7 @@ for (const marker of [
   "frame.setAttribute('sandbox','allow-same-origin')",
   'htmlPreviewCleanups.forEach(cleanup=>cleanup())',
   'const updateUnifiedPreview=()=>',
+  'const deactivateLegacyPreviewEditors=()=>', 'htmlPreviewCleanups.forEach(cleanup=>cleanup())', 'htmlPreviewCleanups.clear()', '// The legacy per-section iframes and the unified iframe must never act as two live editors.',
   'CMSVisualPreview.composeSections(sections)',
   'serializeSection(unifiedPreviewFrame,owner.key',
   'sectionRegistry.resolve(activeDoc,target)',
