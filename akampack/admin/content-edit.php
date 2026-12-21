@@ -393,6 +393,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <button type="button" data-rich-command="insertUnorderedList" title="فهرست نشانه‌دار" aria-label="فهرست نشانه‌دار">• فهرست</button>
 <button type="button" data-rich-command="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار">۱. فهرست</button>
 <button type="button" data-rich-link title="افزودن پیوند">پیوند</button>
+<button type="button" data-rich-image title="افزودن تصویر از کتابخانه رسانه">تصویر</button>
 <button type="button" data-rich-command="unlink" title="حذف پیوند">حذف پیوند</button>
 <label class="article-editor-color" title="رنگ متن">رنگ<input type="color" data-rich-color value="#294653" aria-label="رنگ متن"></label>
 </div>
