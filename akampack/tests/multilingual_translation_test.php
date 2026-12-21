@@ -314,6 +314,16 @@ try {
 }
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+$sharedSourcesOffset = strpos($serviceSource, 'function cms_multilingual_shared_sources(PDO $pdo): array');
+$sharedSourcesEnd = strpos($serviceSource, 'function cms_multilingual_export_shared(', $sharedSourcesOffset === false ? 0 : $sharedSourcesOffset);
+$sharedSourcesCode = $sharedSourcesOffset !== false && $sharedSourcesEnd !== false
+    ? substr($serviceSource, $sharedSourcesOffset, $sharedSourcesEnd - $sharedSourcesOffset)
+    : '';
+if (!str_contains($sharedSourcesCode, "'primary_menu_slug', 'footer_menu_slug'")
+    || !str_contains($sharedSourcesCode, 'WHERE m.slug IN (:primary_slug, :footer_slug)')
+    || !str_contains($sharedSourcesCode, "'footer_slug' =>")) {
+    throw new RuntimeException('Shared translation export must include labels from both primary and footer menus.');
+}
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
