@@ -97,7 +97,13 @@ const evaluate=()=>{
  add(bag.headings.some(h=>h.level===2),'low','h2_missing','عنوان میانی H2 پیدا نشد.','برای بخش‌های اصلی از تیترهای H2 استفاده کنید.');
  const h1=bag.headings.find(h=>h.level===1)?.text||title;
  add(!needle||normalize(h1).includes(needle)||normalize(title).includes(needle),'medium','keyword_heading','کلمه کلیدی در عنوان اصلی دیده نمی‌شود.','در صورت طبیعی‌بودن، عبارت کلیدی را در H1 بیاورید.');
+ add(!needle||normalize(metaTitle).includes(needle),'medium','keyword_seo_title','کلمه کلیدی در عنوان سئو وجود ندارد.','در صورت طبیعی‌بودن، عبارت کلیدی اصلی را در عنوان سئو قرار دهید.');
+ add(!needle||normalize(metaDesc).includes(needle),'low','keyword_meta_description','کلمه کلیدی در توضیح متا وجود ندارد.','عبارت کلیدی را به‌شکل روان در توضیح متا استفاده کنید.');
  add(!needle||normalizedBody.includes(needle),'high','keyword_body','کلمه کلیدی در متن اصلی پیدا نشد.','عبارت کلیدی را طبیعی و متناسب با موضوع در متن استفاده کنید.');
+ const firstParagraph=normalize(bag.paragraphs[0]||'');
+ add(!needle||firstParagraph.includes(needle),'low','keyword_intro','کلمه کلیدی در پاراگراف آغازین دیده نمی‌شود.','در صورت تناسب، موضوع اصلی را در ابتدای متن روشن کنید.');
+ const paragraphsWithKeyword=needle?bag.paragraphs.filter(p=>normalize(p).includes(needle)).length:0;
+ add(!needle||bodyWords.length<300||paragraphsWithKeyword>=2,'low','keyword_distribution','توزیع کلمه کلیدی در متن یکنواخت نیست.','عبارت کلیدی را فقط در یک بخش انباشته نکنید؛ در بخش‌های مرتبط و طبیعی پخش کنید.');
  const tokenCount=bodyWords.length;
  const keywordCount=needle?((normalizedBody.match(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))||[]).length):0;
  const density=tokenCount?keywordCount/Math.max(1,tokenCount)*100:0;
@@ -106,6 +112,8 @@ const evaluate=()=>{
  add(bag.images.length>0,'low','image_missing','تصویری در محتوای اصلی پیدا نشد.','در صورت کمک به درک مطلب، تصویر مرتبط و بهینه اضافه کنید.');
  const missingAlt=bag.images.filter(img=>!img.alt.trim()&&!img.decorative).length;
  add(missingAlt===0,'medium','image_alt_missing','برای '+missingAlt+' تصویر متن جایگزین مناسب ثبت نشده است.','برای تصاویر معنادار Alt توصیفی بنویسید؛ تصویر تزئینی می‌تواند Alt خالی داشته باشد.');
+ const keywordAltCount=needle?bag.images.filter(img=>normalize(img.alt).includes(needle)).length:0;
+ add(!needle||bag.images.length===0||keywordAltCount>0,'low','keyword_image_alt','عبارت کلیدی در متن جایگزین تصاویر دیده نمی‌شود.','اگر تصویر واقعاً موضوع کلیدی را نمایش می‌دهد، Alt توصیفی و طبیعی برای آن بنویسید.');
  add(bag.links.length>0,'low','links_missing','هیچ لینکی در محتوا پیدا نشد.','در صورت ارتباط واقعی، به منابع معتبر یا صفحات مرتبط داخلی لینک دهید.');
  const internal=bag.links.filter(l=>{try{return new URL(l.url,location.href).origin===location.origin;}catch(_){return false;}});
  add(internal.length>0,'medium','internal_links_missing','لینک داخلی در محتوا پیدا نشد.','به یک یا چند صفحه مرتبط موجود در سایت لینک دهید.');
