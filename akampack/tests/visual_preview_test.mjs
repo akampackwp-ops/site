@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Script } from 'node:vm';
+
+const read = path => readFileSync(path, 'utf8');
+const engine = read('akampack/admin/assets/visual-preview.js');
+const menu = read('akampack/admin/assets/menus.js');
+const footer = read('akampack/admin/assets/footer-builder.js');
+const menuPage = read('akampack/admin/menus.php');
+const footerPage = read('akampack/admin/footer.php');
+const contentEdit = read('akampack/admin/content-edit.php');
+const articleEdit = read('akampack/admin/article-edit.php');
+const menuRepository = read('akampack/app/menu_repository.php');
+const renderer = read('akampack/app/content_renderer.php');
+
+for (const [name, source] of Object.entries({ engine, menu, footer })) {
+  assert.doesNotThrow(() => new Script(source), name + ' must parse as JavaScript');
+}
+
+for (const directive of [
+  "default-src 'none'",
+  "img-src 'self' https: data:",
+  "media-src 'self' https:",
+  "script-src 'none'",
+  "object-src 'none'",
+  "frame-src 'none'",
+  "connect-src 'none'",
+  "form-action 'none'",
+  "base-uri 'self'",
+]) {
+  assert.ok(engine.includes(directive), 'shared preview CSP must retain ' + directive);
+}
+
+assert.ok(engine.includes('const bindEditable=') && engine.includes("frame.addEventListener('load',handleLoad)"), 'shared engine must bind edit handlers after every preview document load');
+assert.ok(engine.includes("region.addEventListener('input',()=>onInput(region.innerHTML,region))"), 'shared engine must report edited HTML to its owner');
+assert.ok(engine.includes('const readEditable=') && engine.includes('return region?region.innerHTML:null'), 'shared engine must expose safe current-document readback');
+assert.ok(engine.includes('return ()=>frame.removeEventListener'), 'shared event binding must be disposable');
+
+for (const [name, source, selector] of [
+  ['menu', menu, '[data-menu-content]'],
+  ['footer', footer, '[data-footer-content]'],
+]) {
+  assert.ok(source.includes('CMSVisualPreview.document('), name + ' must use the shared document builder');
+  assert.ok(source.includes('CMSVisualPreview.bindEditable(' + (name === 'menu' ? 'preview' : 'frame') + ",'" + selector + "'"), name + ' must use shared edit synchronization');
+  assert.ok(source.includes('CMSVisualPreview.readEditable('), name + ' must read the live preview before submit');
+}
+
+assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-3') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
+assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-3') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
+assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-3'), 'page editor must load the current shared preview engine');
+assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
+assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
+assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted)'), 'footer HTML must pass through the server-side sanitizer');
+
+console.log('OK: shared visual preview lifecycle, submit synchronization, CSP and server sanitization');
