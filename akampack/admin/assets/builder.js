@@ -583,7 +583,7 @@ const render=()=>{
      selectedBackgroundTarget=backgroundCandidates[initialBackgroundIndex]||null;backgroundTargetSelect.value=String(initialBackgroundIndex);backgroundTargetSelect.disabled=backgroundCandidates.length<2;
      backgroundTargetSelect.onchange=()=>{selectedBackgroundTarget=backgroundCandidates[Number(backgroundTargetSelect.value)]||null;syncBackgroundSelection();status.textContent='سکشن هدف پس‌زمینه تغییر کرد.';};
       const heightObserver=window.CMSVisualPreview.observeHeight(frame,doc);resizePreview=heightObserver.resize;stopResize=heightObserver.dispose;
-     saveVisualEdit=()=>{const snapshot=doc.body.cloneNode(true);snapshot.querySelectorAll('[data-builder-control]').forEach(node=>node.remove());snapshot.querySelectorAll('[data-builder-image-target]').forEach(node=>node.removeAttribute('data-builder-image-target'));const updated=snapshot.innerHTML;if(utf8Bytes(updated)<=maxSourceBytes){section.html=updated;scheduleSync();resizePreview?.();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
+     saveVisualEdit=()=>{const updated=window.CMSVisualPreview.serializeEditable(frame,'body',{removeSelectors:['[data-builder-control]'],removeAttributes:['data-builder-image-target']});if(typeof updated!=='string')return false;if(utf8Bytes(updated)<=maxSourceBytes){section.html=updated;scheduleSync();resizePreview?.();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      saveHtmlVisualEdit=saveVisualEdit;
      syncBackgroundSelection();
