@@ -29,6 +29,8 @@ CMS یک کدپایه عمومی و قابل انتقال است؛ هر مشتر
 وجود فایل یا مسیر به‌تنهایی به معنی پذیرش runtime نیست؛ وضعیت آزمون‌ها در [Remaining work.md](../../../Remaining%20work.md) مشخص می‌شود.
 
 ## اسناد اصلی
+
+- [CONTENT_OPERATIONS_LIFECYCLE.md](CONTENT_OPERATIONS_LIFECYCLE.md) — چرخه اجرایی تولید مقاله، انتشار، سئو و ترجمه و شکاف‌های باقی‌مانده.
 0. [CMS_60_STAGE_AUDIT.md](CMS_60_STAGE_AUDIT.md) — ممیزی ۶۰ مرحله‌ای، یافته‌های اولیه و ترتیب پذیرش.
 1. [DECISIONS.md](DECISIONS.md) — فقط تصمیم‌های جاری.
 2. [Remaining work.md](../../../Remaining%20work.md) — فهرست واحد کارهای باز و آزمون‌نشده؛ فایل REMAINING_WORK.md این پوشه فقط پیوند سازگاری است.
