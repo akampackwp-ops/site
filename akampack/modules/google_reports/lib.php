@@ -597,7 +597,7 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         try {
             $order=cms_order_chatgpt_submit('google_reports', $id, $package, [
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
-                'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+                'instructions' => 'ابتدا docs-cms/website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md و AI-ANALYSIS-GUIDE.md و سپس docs-cms/website-development/php-managed-website/order-chatgpt/google_reports/README.md و akampack/modules/google_reports/delivery.schema.json را بخوان؛ گزارش‌های GA4 و Search Console را فقط بر اساس داده‌های همین سفارش تحلیل کن و خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
             ]);
         } catch(Throwable $error) {
             $request['status']='send_failed';$request['failed_at']=gmdate(DATE_ATOM);
@@ -648,7 +648,7 @@ function google_reports_retry_analysis_package(string $id):array {
         try {
             $order=cms_order_chatgpt_submit('google_reports', $orderId, array_merge(google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual')),['order_id'=>$orderId],$readable?['remote_order_filename'=>$id.'.json']:[]), [
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
-                'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+                'instructions' => 'ابتدا docs-cms/website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md و AI-ANALYSIS-GUIDE.md و سپس docs-cms/website-development/php-managed-website/order-chatgpt/google_reports/README.md و akampack/modules/google_reports/delivery.schema.json را بخوان؛ گزارش‌های GA4 و Search Console را فقط بر اساس داده‌های همین سفارش تحلیل کن و خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
             ]);
         } catch(Throwable $error) {
             $request['status']='send_failed';
@@ -954,7 +954,7 @@ function google_reports_migrate_legacy_orders(): array
             $package = google_reports_analysis_package_build($snapshot, $id, (string) ($request['trigger'] ?? 'manual'));
             cms_order_chatgpt_submit('google_reports', $id, $package, [
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
-                'instructions' => 'طبق CHATGPT_WORKFLOW.md و delivery.schema.json گزارش GA4 و Search Console را تحلیل کن؛ خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
+                'instructions' => 'ابتدا docs-cms/website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md و AI-ANALYSIS-GUIDE.md و سپس docs-cms/website-development/php-managed-website/order-chatgpt/google_reports/README.md و akampack/modules/google_reports/delivery.schema.json را بخوان؛ گزارش‌های GA4 و Search Console را فقط بر اساس داده‌های همین سفارش تحلیل کن و خروجی معتبر را در مسیر تحویل سفارش ثبت کن.',
             ]);
             $request['migrated_to_order_chatgpt'] = true;
             $request['github_path'] = $remoteOrderPath;
