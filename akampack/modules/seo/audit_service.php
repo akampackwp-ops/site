@@ -74,14 +74,18 @@ function cms_seo_audit_url(string $value, string $siteUrl): ?array
         || !in_array(strtolower((string)($parts['scheme'] ?? '')), ['http', 'https'], true)) return null;
     $host = strtolower(rtrim((string)$parts['host'], '.'));
     $baseHost = strtolower(rtrim((string)$base['host'], '.'));
+    $scheme = strtolower((string) $parts['scheme']);
+    $baseScheme = strtolower((string) ($base['scheme'] ?? 'https'));
+    $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+    $basePort = (int) ($base['port'] ?? ($baseScheme === 'https' ? 443 : 80));
     $path = '/' . ltrim((string)($parts['path'] ?? '/'), '/');
     $path = preg_replace('#/+#', '/', $path) ?? $path;
     return [
         'url' => $value,
         'host' => $host,
         'path' => rawurldecode($path),
-        'internal' => $host === $baseHost,
-        'secure' => strtolower((string)$parts['scheme']) === 'https',
+        'internal' => $host === $baseHost && $scheme === $baseScheme && $port === $basePort,
+        'secure' => $scheme === 'https',
     ];
 }
 
