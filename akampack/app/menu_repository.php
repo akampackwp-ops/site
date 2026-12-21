@@ -62,6 +62,17 @@ function cms_menu_url_validate(mixed $value): string
     return $value;
 }
 
+/** Detect the optional menu appearance columns without breaking older installations. */
+function cms_menu_repository_appearance_ready(PDO $pdo): bool
+{
+    $statement = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menus'
+           AND COLUMN_NAME IN ('template_key', 'overlay_enabled', 'sticky_enabled')"
+    );
+    return (int) $statement->fetchColumn() === 3;
+}
+
 /** Return menus with item counts for the admin library. */
 function cms_menu_repository_list(PDO $pdo): array
 {
@@ -79,9 +90,10 @@ function cms_menu_repository_find(PDO $pdo, int $menuId): ?array
     if ($menuId < 1) {
         return null;
     }
-    $menuQuery = $pdo->prepare(
-        'SELECT id, name, slug, status, custom_html, template_key, overlay_enabled, sticky_enabled, created_at, updated_at FROM site_menus WHERE id = :id'
-    );
+    $menuColumns = cms_menu_repository_appearance_ready($pdo)
+        ? 'id, name, slug, status, custom_html, template_key, overlay_enabled, sticky_enabled, created_at, updated_at'
+        : "id, name, slug, status, custom_html, 'classic' AS template_key, 0 AS overlay_enabled, 0 AS sticky_enabled, created_at, updated_at";
+    $menuQuery = $pdo->prepare('SELECT ' . $menuColumns . ' FROM site_menus WHERE id = :id');
     $menuQuery->execute(['id' => $menuId]);
     $menu = $menuQuery->fetch(PDO::FETCH_ASSOC);
     if (!is_array($menu)) {
@@ -335,8 +347,11 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
     if (preg_match('/\\A[a-z][a-z0-9_-]{2,63}\\z/D', $slug) !== 1) {
         throw new InvalidArgumentException('شناسه فهرست عمومی معتبر نیست.');
     }
+    $menuColumns = cms_menu_repository_appearance_ready($pdo)
+        ? 'id, name, slug, custom_html, template_key, overlay_enabled, sticky_enabled'
+        : "id, name, slug, custom_html, 'classic' AS template_key, 0 AS overlay_enabled, 0 AS sticky_enabled";
     $statement = $pdo->prepare(
-        "SELECT id, name, slug, custom_html, template_key, overlay_enabled, sticky_enabled FROM site_menus WHERE slug = :slug AND status = 'published' LIMIT 1"
+        'SELECT ' . $menuColumns . " FROM site_menus WHERE slug = :slug AND status = 'published' LIMIT 1"
     );
     $statement->execute(['slug' => $slug]);
     $menu = $statement->fetch(PDO::FETCH_ASSOC);
@@ -362,8 +377,9 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
 /** List only published menus for public-facing settings selectors. */
 function cms_menu_repository_list_published(PDO $pdo): array
 {
+    $templateColumn = cms_menu_repository_appearance_ready($pdo) ? 'template_key' : "'classic' AS template_key";
     return $pdo->query(
-        "SELECT id, name, slug, template_key FROM site_menus
+        'SELECT id, name, slug, ' . $templateColumn . " FROM site_menus
          WHERE status = 'published' ORDER BY name ASC, id ASC"
     )->fetchAll(PDO::FETCH_ASSOC);
 }
