@@ -903,9 +903,19 @@ function cms_media_repository_lock_references(PDO $pdo, array $item): array
         // Custom menu/footer HTML is stored in SQL rather than content JSON.
         // Lock these rows in the deletion transaction so a concurrent editor
         // cannot add a reference after the scan and before the media row is removed.
-        $menuHtmlRows = $pdo->query(
-            'SELECT custom_html FROM site_menus ORDER BY id ASC FOR UPDATE'
-        )->fetchAll(PDO::FETCH_COLUMN);
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if (!in_array($driver, ['mysql', 'sqlite'], true)) {
+            throw new RuntimeException('The active database driver cannot guarantee custom chrome media-reference locking.');
+        }
+        $menuSql = 'SELECT custom_html FROM site_menus ORDER BY id ASC';
+        $footerSql = 'SELECT footer_html FROM site_settings WHERE id = 1';
+        if ($driver === 'mysql') {
+            $menuSql .= ' FOR UPDATE';
+            $footerSql .= ' FOR UPDATE';
+        }
+        // SQLite already owns its database write lock because lock_item() performed
+        // a no-op UPDATE earlier in this same transaction; FOR UPDATE is unsupported.
+        $menuHtmlRows = $pdo->query($menuSql)->fetchAll(PDO::FETCH_COLUMN);
         if (!is_array($menuHtmlRows)) {
             throw new RuntimeException('Custom menu media references could not be enumerated safely.');
         }
@@ -914,9 +924,7 @@ function cms_media_repository_lock_references(PDO $pdo, array $item): array
                 throw new InvalidArgumentException('این رسانه در HTML سفارشی یکی از منوها استفاده شده است؛ ابتدا تصویر یا ویدئو را از منوی مربوط حذف یا جایگزین کنید.');
             }
         }
-        $footerHtmlRows = $pdo->query(
-            'SELECT footer_html FROM site_settings WHERE id = 1 FOR UPDATE'
-        )->fetchAll(PDO::FETCH_COLUMN);
+        $footerHtmlRows = $pdo->query($footerSql)->fetchAll(PDO::FETCH_COLUMN);
         if (!is_array($footerHtmlRows)) {
             throw new RuntimeException('Custom footer media references could not be enumerated safely.');
         }
