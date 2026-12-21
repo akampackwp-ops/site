@@ -787,11 +787,10 @@ function cms_multilingual_shared_sources(PDO $pdo): array
     $menuRows = [];
     if ($menuSlugs !== []) {
         $menuQuery = $pdo->prepare(
-            "SELECT m.slug, i.id, i.title
+            "SELECT m.slug, m.custom_html, i.id, i.title
              FROM site_menus m INNER JOIN site_menu_items i ON i.menu_id = m.id
              WHERE m.slug IN (:primary_slug, :footer_slug)
                AND m.status = 'published' AND i.status = 'active'
-               AND TRIM(COALESCE(m.custom_html, '')) = ''
              ORDER BY m.slug, i.sort_order, i.id"
         );
         $menuQuery->execute([
@@ -801,6 +800,12 @@ function cms_multilingual_shared_sources(PDO $pdo): array
         $menuRows = $menuQuery->fetchAll(PDO::FETCH_ASSOC);
     }
     foreach ($menuRows as $row) {
+        $customMenuHtml = is_string($row['custom_html'] ?? null)
+            && trim($row['custom_html']) !== ''
+            ? cms_content_render_sanitize_html($row['custom_html']) : '';
+        // Match the public renderer: generated item labels are used when custom HTML
+        // sanitizes to an empty fragment, even if the stored source was non-empty.
+        if ($customMenuHtml !== '') continue;
         $sources[] = [
             'key' => 'menu:' . $row['slug'] . ':item:' . (int) $row['id'] . ':title',
             'source' => (string) $row['title'],
