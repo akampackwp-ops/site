@@ -39,6 +39,7 @@ assert.ok(engine.includes('return ()=>frame.removeEventListener'), 'shared event
 assert.ok(engine.includes('const observeHeight=') && engine.includes('dispose:()=>'), 'shared engine must expose a disposable preview height observer');
 assert.ok(builder.includes('CMSVisualPreview.observeHeight(frame,doc)'), 'page builder must use the shared height observer');
 assert.ok(!builder.includes('new ResizeObserver(resize)') && !builder.includes('new MutationObserver(resize)'), 'page builder must not maintain duplicate local resize observers');
+assert.ok(!builder.includes('resizeObserver') && !builder.includes('mutationObserver') && !builder.includes('resizeFrame'), 'page builder must not retain removed local observer state');
 assert.ok(builder.includes("CMSVisualPreview.bindEditable(frame,'body'") && builder.includes('cleanupEditable();'), 'page builder must use and dispose the shared editable preview lifecycle');
 assert.ok(!builder.includes('doc.body.addEventListener(\'input\',saveVisualEdit)'), 'page builder must not keep a duplicate local input listener');
 
@@ -54,7 +55,7 @@ for (const [name, source, selector] of [
 assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-4') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
 assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-3') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-3'), 'page editor must load the current shared preview engine');
-assert.ok(contentEdit.includes('builder.js?v=shared-preview-3-20261221'), 'page editor must load the builder with shared edit lifecycle');
+assert.ok(contentEdit.includes('builder.js?v=shared-preview-4-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
 assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted)'), 'footer HTML must pass through the server-side sanitizer');
