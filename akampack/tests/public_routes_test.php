@@ -59,6 +59,13 @@ $assert(str_contains($index, "'Public site request failed: ' . json_encode([")
     'public 503 failures log structured exception diagnostics as one JSON-encoded line');
 $assert(str_contains($index, 'public response stays generic') && str_contains($index, 'http_response_code(503)'), 'public failure diagnostics do not expose exception details in the response');
 $assert(str_contains($index, 'og:title') && str_contains($index, 'twitter:card'), 'public content emits social sharing metadata');
+$assert(str_contains($index, "\$featuredImage = \$sourceDocument['featured_image'] ?? null")
+    && str_contains($index, "cms_media_repository_find(\$pdo, \$featuredImage['id'])")
+    && str_contains($index, "['image/jpeg', 'image/png', 'image/webp']"), 'social preview image is resolved only from the saved featured image and registered raster image media');
+$assert(str_contains($index, "cms_content_render_image_url_is_valid(\$mediaPathOnly)")
+    && str_contains($index, "\$ogImageUrl = \$origin . \$mediaPathOnly")
+    && str_contains($index, "og:image") && str_contains($index, "twitter:image"), 'Open Graph and Twitter image URLs are absolute, validated same-origin public media paths');
+$assert(str_contains($index, "summary_large_image") && str_contains($index, "\$ogImageUrl !== '' ? 'summary_large_image' : 'summary'"), 'Twitter card uses a large-image preview only when a valid featured image is available');
 $assert(str_contains($index, 'mailto:') && str_contains($index, 'tel:'), 'validated public contact settings are rendered as contact links');
 $assert(str_contains($search, "INSTR(e.title, :search_title) > 0"), 'public article search matches titles only');
 $assert(!str_contains($search, 'search_slug') && !str_contains($search, 'search_excerpt'), 'public article search does not match slugs or excerpts');
