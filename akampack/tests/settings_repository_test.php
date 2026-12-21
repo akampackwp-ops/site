@@ -36,6 +36,7 @@ $assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, 'cms_settin
 $assert(str_contains($page, 'name="homepage_page_id"') && str_contains($page, 'name="blog_homepage_page_id"'), 'settings exposes both published page selectors');
 $assert(str_contains($repository, "'footer_template_key' => 'minimal'") && str_contains($repository, "'footer_menu_slug' => null"), 'footer appearance settings have safe defaults');
 $assert(str_contains($repository, 'footer_template_key, footer_menu_slug'), 'settings repository loads the selected footer appearance');
+$assert(str_contains($repository, 'cms_settings_repository_navigation_appearance_ready') && str_contains($repository, 'if ($appearanceReady) $columns .=') && str_contains($repository, "'footer_template_key' => 'minimal'"), 'public settings remain readable before the optional navigation migration is applied');
 $assert(str_contains($repository, 'cms_settings_repository_published_pages') && str_contains($repository, 'homepage_page_id = VALUES(homepage_page_id)') && str_contains($repository, 'blog_homepage_page_id = VALUES(blog_homepage_page_id)'), 'homepage selections are validated and persisted');
 $assert(str_contains($dashboard, '/admin/settings.php'), 'dashboard links to the settings page');
 $assert(str_contains($audit, 'site_settings_updated'), 'settings updates are included in security audit allowlist');
