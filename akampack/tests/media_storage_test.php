@@ -101,8 +101,10 @@ $assert($referenceLockSource !== ''
     && str_contains($referenceLockSource, 'SELECT custom_html FROM site_menus ORDER BY id ASC FOR UPDATE')
     && str_contains($referenceLockSource, 'SELECT footer_html FROM site_settings WHERE id = 1 FOR UPDATE')
     && str_contains($referenceLockSource, '$containsReference($menuHtml)')
-    && str_contains($referenceLockSource, '$containsReference($footerHtml)'),
-    'media deletion locks and checks custom menu and footer HTML references before removing a media record');
+    && str_contains($referenceLockSource, '$containsReference($footerHtml)')
+    && str_contains($referenceLockSource, 'این رسانه در HTML سفارشی یکی از منوها استفاده شده است')
+    && str_contains($referenceLockSource, 'این رسانه در HTML سفارشی فوتر استفاده شده است'),
+    'media deletion locks and identifies custom menu and footer HTML references before removing a media record');
 $assert(str_contains($page, 'cms_media_repository_delete($pdo, (int) $actor[\'id\'], $id)'),
     'media delete route passes the authenticated actor id to the repository');
 
