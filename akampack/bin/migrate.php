@@ -397,7 +397,7 @@ try {
                     throw new RuntimeException('Migration 018 category indexes failed verification.');
                 }
             } elseif ($migration['version'] === $mediaOriginalFilenameMigration) {
-                if ($mediaOriginalFilenameState === 'missing') {
+                if ($mediaOriginalFilenameState !== 'present') {
                     $pdo->exec($migration['sql']);
                 }
                 $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
