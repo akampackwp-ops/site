@@ -273,9 +273,16 @@ function cms_seo_external_link_cache_entry_is_valid(array $cached, string $url, 
         'restricted', 'server_error', 'http_error',
     ];
     if (($cached['url'] ?? null) !== $url || !in_array($cached['status'] ?? null, $statuses, true)) return false;
-    $checkedAt = strtotime((string) ($cached['checked_at'] ?? ''));
+    $checkedAtValue = $cached['checked_at'] ?? null;
+    if (!is_string($checkedAtValue)) return false;
+    $checkedAtDate = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $checkedAtValue);
+    $dateErrors = DateTimeImmutable::getLastErrors();
+    if ($checkedAtDate === false
+        || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+        || $checkedAtDate->format('Y-m-d\\TH:i:sP') !== $checkedAtValue) return false;
+    $checkedAt = $checkedAtDate->getTimestamp();
     $now ??= time();
-    if ($checkedAt === false || $checkedAt > $now + 300 || $checkedAt <= $now - 604800) return false;
+    if ($checkedAt > $now + 300 || $checkedAt <= $now - 604800) return false;
     $httpCode = $cached['http_code'] ?? null;
     if ($httpCode !== null && (!is_int($httpCode) || $httpCode < 100 || $httpCode > 599)) return false;
     $errorCode = $cached['error_code'] ?? null;
