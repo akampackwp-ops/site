@@ -193,6 +193,11 @@ $assert(str_contains($publicRoute, 'Accept-Ranges: bytes') && str_contains($publ
 $assert(!str_contains($publicRoute, 'visibility'), 'public media route does not check visibility state');
 $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public image response disables MIME sniffing');
 $assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
+$assert(str_contains($pickerRoute, "array_diff(\$queryKeys, ['page', 'mime_type', 'search'])") && str_contains($pickerRoute, "preg_match('//u', \$searchInput) !== 1"), 'media picker rejects unknown query parameters and malformed UTF-8 search input');
+$assert(str_contains($pickerRoute, "preg_match('/[\\\\x00-\\\\x1F\\\\x7F]/', \$searchInput) === 1") && str_contains($pickerRoute, 'strlen($searchInput) > 200'), 'media picker rejects control characters and search values above the 200-byte limit');
+$assert(str_contains($pickerRoute, '$searchInput = trim($searchInput)') && str_contains($pickerRoute, "'search' => \$searchInput") && str_contains($pickerRoute, "'mime_type' => \$mimeTypeInput !== '' ? \$mimeTypeInput : 'supported'"), 'media picker trims search text and passes normalized search and MIME filters to the repository');
+$assert(str_contains($pickerRoute, "preg_match('/\\\\A[1-9][0-9]{0,5}\\\\z/D', (string) \$pageInput)") && str_contains($pickerRoute, '$page = min((int) $pageInput, 100000)'), 'media picker validates positive bounded page numbers before querying');
+
 $assert(str_contains($pickerRoute, "header('Allow: GET')") && str_contains($pickerRoute, "!== 'GET'"), 'media picker is read-only');
 $assert(str_contains($pickerRoute, "header('Cache-Control: no-store, private')") && str_contains($pickerRoute, "header('Vary: Cookie')"), 'authenticated picker responses are not shared or cached');
 $assert(str_contains($pickerRoute, "'url' => cms_media_public_url(\$item)") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns direct public URLs for image and video media');
