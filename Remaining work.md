@@ -1175,3 +1175,17 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 
 
 یادداشت CI آخرین گسترش assertionهای Content Studio: commit `20534cc857ce8b002b505f1dcb3af851a882fd7e` به run `50886686131` و job `157072053241` رسید؛ نتیجه `failure` با `steps=[]` و `runner_id=0` است. اجرای تست‌ها قابل اثبات نیست. commit بعدی Google Reports test (`af29ab5a89e315ed24f40cfb285e2de2c8a80e0e`) در خروجی فهرست runها اجرای جدیدی نشان نداد. هیچ‌یک از این وضعیت‌ها PASS محسوب نمی‌شود.
+
+
+## تکمیل راهبری دانش برند در بسته‌های سفارش ChatGPT — ۱۴۰۵/۱۰/۰۱
+
+- [x] در فهرست مراجع مرکزی هر چهار ماژول، علاوه بر entrypoint برند، راهبری بانک دانش اضافه شد: COMPANY_KNOWLEDGE.md، knowledge/README.md، knowledge/company-core/README.md و knowledge/products/README.md. عامل باید ابتدا نقشه را بخواند و سپس فقط پرونده محصول/موضوع مرتبط را باز کند؛ خواندن انبوه کل بانک دانش لازم یا مطلوب نیست.
+- [x] راهنمای akampack/docs-brand/website-development/MULTILINGUAL.md در فهرست مستندات سفارش Multilingual حفظ شد.
+- [x] تست مرکزی برای وجود اسناد برند، وجود فهرست اختصاصی چهار ماژول و پوشش اسناد در ۹ سفارش موجود گسترش یافت.
+- [x] پنج سفارش مقاله و چهار سفارش Google Reports موجود با مسیرهای برند به‌روزرسانی شدند؛ هر ۹ سفارش همچنان pending، دارای brand reference در root/task و دارای پنج مسیر صریح برند در task.instructions هستند. شناسه‌ها و payloadهای اصلی تغییر نکردند.
+- [x] ۲۴ مسیر literal معرفی‌شده در تابع مرکزی با درخت main تطبیق داده شد؛ هیچ‌کدام مفقود نبودند.
+- [ ] P0 — دسترسی واقعی عامل: باید از همان هویت/اتصال GitHub مورد استفاده عامل ChatGPT، entrypoint برند و حداقل یک پرونده واقعی مرتبط از هر نوع سفارش باز و خوانده شود. وجود path در task یا repo به‌تنهایی دسترسی را اثبات نمی‌کند.
+- [ ] P0 — محتوای مقاله: registry هنوز در نسخه repository مقدار initialized=false دارد و indexهای تولیدشده نیازمند همگام‌سازی DB نصب واقعی‌اند؛ ساخت index ساختگی ممنوع است. پنج سفارش مقاله تا تکمیل sync و اعتبارسنجی دوباره ready فرض نشوند.
+- [ ] P0 — آزمون JSON Schema و چرخه سفارش: سفارش‌های pending و سفارش تازه هر چهار ماژول با validator JSON Schema 2020-12 و از مسیر XAMPP آزمایش شوند؛ root/task brand reference، مسیرها، طول instructions، IDها و hashها کنترل شوند.
+- [ ] P0 — آزمون انتهابه‌انتها: هر چهار مسیر از دریافت سفارش تا تحویل، اعتبارسنجی و import CMS بررسی شوند.
+- [ ] CI: پس از commit تست مرکزی 44e720883141bdedfa98e279ac731d803928fe30 و آخرین سفارش 2c64f8482fcf79334f9ef0f43fb1b520a3add4c0، جست‌وجوی run جدید نتیجه‌ای برنگرداند. آخرین runهای قبلی همچنان failure با runner_id=0 و steps=[] بودند؛ اجرای تست قابل اثبات نیست.
