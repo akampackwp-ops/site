@@ -60,6 +60,8 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, 'Migration 019 is recorded but its schema is missing')
     || !str_contains($runnerSource, 'cms_migration_navigation_appearance_schema_state($pdo)')
     || !str_contains($runnerSource, 'information_schema.REFERENTIAL_CONSTRAINTS')
+    || !str_contains($runnerSource, 'information_schema.STATISTICS')
+    || !str_contains($runnerSource, 'cms_migration_navigation_appearance_index_state($indexRows)')
     || !str_contains($runnerSource, 'cms_migration_navigation_appearance_foreign_key_state($foreignRows)')
     || !str_contains($runnerSource, 'through 020;')
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
@@ -392,6 +394,29 @@ foreach ($mediaSchemaCases as [$label, $tableInfo, $columns, $primary, $publicUn
 
 
 
+$navigationIndex = [
+    'INDEX_NAME' => 'site_settings_footer_menu_slug_index',
+    'NON_UNIQUE' => '1',
+    'SEQ_IN_INDEX' => '1',
+    'COLUMN_NAME' => 'footer_menu_slug',
+    'INDEX_TYPE' => 'BTREE',
+];
+$navigationIndexCases = [
+    ['exact footer menu index', [$navigationIndex], 'present'],
+    ['missing footer menu index', [], 'inconsistent'],
+    ['duplicate index metadata', [$navigationIndex, $navigationIndex], 'inconsistent'],
+    ['wrong index column', [array_merge($navigationIndex, ['COLUMN_NAME' => 'footer_template_key'])], 'inconsistent'],
+    ['unique index instead of non-unique', [array_merge($navigationIndex, ['NON_UNIQUE' => '0'])], 'inconsistent'],
+    ['wrong index sequence', [array_merge($navigationIndex, ['SEQ_IN_INDEX' => '2'])], 'inconsistent'],
+    ['wrong index type', [array_merge($navigationIndex, ['INDEX_TYPE' => 'HASH'])], 'inconsistent'],
+];
+foreach ($navigationIndexCases as [$label, $rows, $expected]) {
+    $actual = cms_migration_navigation_appearance_index_state($rows);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Navigation appearance index test failed: ' . $label);
+    }
+}
+
 $navigationForeignKey = [
     'CONSTRAINT_SCHEMA' => 'cms_test',
     'TABLE_NAME' => 'site_settings',
@@ -440,4 +465,4 @@ if (!cms_migration_default_matches('NULL', null)
     throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($navigationForeignKeyCases) + 7) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($mediaFilenameColumnCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($navigationForeignKeyCases) + count($navigationIndexCases) + 7) . " cases).\n";
