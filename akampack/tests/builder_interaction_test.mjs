@@ -119,14 +119,14 @@ assert.ok(builder.includes("makeButton('duplicate','▣','تکثیر سکشن')"
 assert.ok(!builder.includes("data-builder-page-tools") && !builder.includes("افزودن متن") && !builder.includes("افزودن تصویر و متن"), 'unified preview must not expose direct section-type insertion buttons');
 assert.ok(builder.includes("doc.body.append(insert)") && builder.includes("region.addEventListener('pointerover'") && builder.includes("rect.bottom+(view?.scrollY||0)") && builder.includes("libraryPicker(index)"), 'one floating insertion control must appear on the hovered section boundary without entering document flow');
 assert.ok(builder.includes("opacity:0;visibility:hidden;pointer-events:none") && builder.includes("data-visible=true"), 'floating insertion control stays hidden until a section is hovered');
-assert.ok(page.includes('builder.css?v=unified-only-20261221-3'), 'page editor must load the unified-only editor stylesheet version');
+assert.ok(page.includes('builder.css?v=unified-only-20261221-4'), 'page editor must load the unified-only editor stylesheet version');
 assert.ok(pageStyles.includes('.builder-unified-preview iframe{'), 'full-page preview surface must have dedicated responsive editor styling');
 assert.ok(builder.includes("assetBase+'typography.css'") && builder.includes("assetBase+'content-renderer.css?v=video-3'"), 'unified preview must load the same typography and structured content renderer styles as the private public-page preview');
 assert.ok(!builder.includes("el('iframe','builder-html-preview')"), 'legacy per-section iframe renderer must be removed');
 assert.ok(builder.includes("selectedId:selectedMediaItems[0]?.id||''") && builder.includes("selectedIds:selectedMediaItems.map(item=>item.id)") && builder.includes("selectedIconName===item.name") && builder.includes("data-icon-name"), 'media and icon pickers must highlight the currently selected library assets');
 assert.ok(builder.includes("'حذف همه تصاویر'") && builder.includes('for(let index=sliderImages.length-1;index>=items.length;index--)') && builder.includes('parent.append(template)') && builder.includes("node?.remove()"), 'gallery selection must support removing existing images and variable item counts');
 assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
-assert.ok(page.includes("builder.js?v=unified-only-51-20261221"), 'page editor must load the unified-only builder asset');
+assert.ok(page.includes("builder.js?v=unified-only-52-20261221"), 'page editor must load the unified-only builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
