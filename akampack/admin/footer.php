@@ -33,6 +33,25 @@ if (is_array($settingsLoad)) {
     $footerMenuSlug = is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '';
 }
 $footerMenuPreviewHtml = '';
+$footerMenuPreviewBySlug = [];
+foreach ($footerMenus as $availableMenu) {
+    $available = cms_menu_repository_find_published_by_slug($pdo, (string) $availableMenu['slug']);
+    if (!is_array($available)) continue;
+    $custom = is_string($available['custom_html'] ?? null) ? trim($available['custom_html']) : '';
+    if ($custom !== '') {
+        $footerMenuPreviewBySlug[(string) $available['slug']] = cms_content_render_sanitize_html($custom);
+        continue;
+    }
+    $html = '<ul>';
+    foreach ($available['items'] as $availableItem) {
+        if (($availableItem['parent_id'] ?? null) !== null) continue;
+        $url = (string) $availableItem['url'];
+        if (str_starts_with($url, '/') && !str_starts_with($url, '//')) $url = rtrim(CMS_BASE_PATH, '/') . $url;
+        $target = ($availableItem['target'] ?? '_self') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+        $html .= '<li><a href="' . cms_escape($url) . '"' . $target . '>' . cms_escape((string) $availableItem['title']) . '</a></li>';
+    }
+    $footerMenuPreviewBySlug[(string) $available['slug']] = $html . '</ul>';
+}
 if ($footerMenuSlug !== '') {
     $previewMenu = cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug);
     if (is_array($previewMenu)) {
@@ -133,7 +152,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <div class="footer-template-tools">
 <label>انتخاب منو برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
-<?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
+<?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
 </select></label>
 </div>
 <textarea name="footer_html" id="footer-html" maxlength="524288" spellcheck="false" dir="ltr"><?= cms_escape($footerHtml) ?></textarea>
