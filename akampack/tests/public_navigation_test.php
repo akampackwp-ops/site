@@ -38,6 +38,17 @@ $assert(str_contains($menuLookup, '$menu = cms_menu_repository_normalize_appeara
 $assert(str_contains($menuRepository, 'function cms_menu_repository_normalize_appearance(array $menu): array'), 'appearance normalization is centralized in the menu repository for standard and multilingual output');
 
 $assert(str_contains($multilingual, 'class="public-footer"') && str_contains($multilingual, 'public-footer-nav') && str_contains($multilingual, '$footerMenuCustomHtml') && !str_contains($multilingual, 'footer-template-'), 'translated shared footers preserve authored footer and menu HTML');
+$footerRenderStart = strpos($multilingual, '$renderFooterItems = static function');
+$footerRenderEnd = strpos($multilingual, '$footer .= \'</footer>\';', $footerRenderStart === false ? 0 : $footerRenderStart);
+$footerRenderCode = $footerRenderStart !== false && $footerRenderEnd !== false
+    ? substr($multilingual, $footerRenderStart, $footerRenderEnd - $footerRenderStart)
+    : '';
+$assert(str_contains($footerRenderCode, 'cms_multilingual_shared_value($pdo, $locale, $key')
+    && str_contains($footerRenderCode, "'menu:' . (string) $footerMenu['slug'] . ':item:'"),
+    'fallback footer menu item labels resolve translations using the selected footer menu stable key');
+$assert(str_contains($multilingual, '$footerMenuCustomHtml !== \'\' ? cms_content_render_sanitize_html($footerMenu[\'custom_html\'])')
+    && str_contains($multilingual, '$customFooterHtml !== \'\''),
+    'custom footer HTML remains authored and sanitized rather than being replaced by generated menu markup');
 $assert(str_contains($css, '.public-site.menu-overlay .public-header{position:absolute') && str_contains($css, '.public-site.menu-sticky .public-header{position:sticky'), 'overlay navigation sits over content while sticky navigation follows scrolling');
 $assert(str_contains($index, 'target="_blank" rel="noopener noreferrer"'), 'external new-tab links retain safe relationship attributes');
 $assert(is_string($css) && str_contains($css, '.js .public-nav{display:none'), 'mobile navigation collapses only after JavaScript enhancement is active');
