@@ -235,9 +235,15 @@ const mediaPicker=(()=>{
   }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;const detail=error&&typeof error.message==='string'?error.message.slice(0,160):'خطای نامشخص';message.textContent=failureMessage+' (جزئیات: '+detail+')';}
  };
  search.addEventListener('input',()=>{
-  activeSearch=search.value.trim();
-  if(utf8Bytes(activeSearch)>200){message.textContent='عبارت جست‌وجو حداکثر ۲۰۰ بایت UTF-8 باشد.';return;}
   if(searchTimer)clearTimeout(searchTimer);
+  searchTimer=0;
+  activeSearch=search.value.trim();
+  if(utf8Bytes(activeSearch)>200){
+   requestSequence++;requestController?.abort();
+   list.replaceChildren();pages.replaceChildren();
+   message.textContent='عبارت جست‌وجو حداکثر ۲۰۰ بایت UTF-8 باشد.';
+   return;
+  }
   searchTimer=setTimeout(()=>{searchTimer=0;load(1);},250);
  });
  multiToggle.addEventListener('change',()=>{multiple=multiToggle.checked;selectedItems.clear();if(multiple)initialSelectedItems.forEach((item,id)=>selectedItems.set(id,item));deselectedIds.clear();if(multiple)confirm.textContent='تأیید انتخاب‌ها';confirm.hidden=!multiple;confirm.disabled=false;load(1);});
