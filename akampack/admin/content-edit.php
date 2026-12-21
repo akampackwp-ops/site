@@ -319,6 +319,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=professional-seo-panel-20261220')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=visual-mode-return-reliable-20261220')) ?>" defer></script>
 <?php else: ?>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
