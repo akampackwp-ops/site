@@ -82,6 +82,20 @@ $assert(str_contains($repository, "require_once __DIR__ . '/media_repository.php
 $assert(str_contains($footer, "cms_media_repository_lock_content_references(\$pdo, ['next_source' => ['footer_html' => $clean]])"),
     'custom footer HTML saves lock newly referenced media inside the settings transaction');
 
+$menuHtmlBegin = strpos($repository, 'function cms_menu_repository_update_html');
+$menuHtmlLock = strpos($repository, 'cms_media_repository_lock_content_references(', $menuHtmlBegin === false ? 0 : $menuHtmlBegin);
+$menuHtmlWrite = strpos($repository, "UPDATE site_menus SET custom_html", $menuHtmlBegin === false ? 0 : $menuHtmlBegin);
+$assert(is_int($menuHtmlBegin) && is_int($menuHtmlLock) && is_int($menuHtmlWrite)
+    && $menuHtmlBegin < $menuHtmlLock && $menuHtmlLock < $menuHtmlWrite,
+    'menu media references are locked after transaction validation and before the custom HTML update');
+$footerTransactionBegin = strpos($footer, '$pdo->beginTransaction();');
+$footerMediaLock = strpos($footer, 'cms_media_repository_lock_content_references(');
+$footerSettingsWrite = strpos($footer, 'INSERT INTO site_settings', $footerMediaLock === false ? 0 : $footerMediaLock);
+$assert(is_int($footerTransactionBegin) && is_int($footerMediaLock) && is_int($footerSettingsWrite)
+    && $footerTransactionBegin < $footerMediaLock && $footerMediaLock < $footerSettingsWrite,
+    'footer media references are locked inside the transaction before either settings upsert path');
+
+
 $assert(!str_contains($admin, 'data-menu-template') && !str_contains($menuEditorJs, 'nav-template-') && str_contains($menuEditorJs, 'data-menu-content'), 'menu preview edits the operator-authored HTML instead of a generated layout preset');
 $assert(str_contains($admin, "'save_appearance'") && str_contains($admin, 'overlay_enabled') && str_contains($admin, 'sticky_enabled') && !str_contains($admin, 'name="template_key"'), 'menu editor persists only overlay and sticky positioning settings');
 $assert(str_contains($admin, '($overlay === \'1\' && $sticky === \'1\')') && str_contains($admin, 'حالت پوششی و چسبان را هم‌زمان فعال نکنید'), 'server rejects mutually enabled overlay and sticky modes even if client-side controls are bypassed');
