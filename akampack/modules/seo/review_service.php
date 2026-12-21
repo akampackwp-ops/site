@@ -176,7 +176,7 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
 }
 
 /** Load only the current bounded batch of saved editor findings for its ChatGPT package. */
-function cms_seo_review_editor_findings_for_ids(array $contentIds): array
+function cms_seo_review_editor_findings_for_ids(array $contentIds, PDO $pdo): array
 {
     cms_order_chatgpt_storage_bootstrap();
     $directory = cms_order_chatgpt_private_root() . '/seo/editor-audits';
@@ -192,13 +192,9 @@ function cms_seo_review_editor_findings_for_ids(array $contentIds): array
                 || ($report['content_id'] ?? '') !== $contentId
                 || ($report['status'] ?? '') !== 'queued'
                 || !is_array($report['findings'] ?? null)) continue;
-            $current = $pdo = null;
-            if (function_exists('cms_auth_db')) {
-                $pdo = cms_auth_db();
-                $statement = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id LIMIT 1');
-                $statement->execute(['id' => $contentId]);
-                $current = $statement->fetchColumn();
-            }
+            $statement = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id LIMIT 1');
+            $statement->execute(['id' => $contentId]);
+            $current = $statement->fetchColumn();
             if (!is_string($current) || !is_string($report['source_sha256'] ?? null)
                 || !hash_equals($current, (string) $report['source_sha256'])) continue;
             $result[$contentId] = array_slice($report['findings'], 0, 100);
@@ -291,7 +287,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                     'title' => ($job['type'] ?? '') === 'automatic_batch'
                         ? 'بازنگری دوره‌ای سئو · ۱۰ محتوای اخیر'
                         : (($job['type'] ?? '') === 'editor_audit_batch' ? 'اصلاح ایرادهای ثبت‌شده سئو' : 'بازنگری دستی سئوی سایت'),
-                    'editor_audit_findings' => ($job['type'] ?? '') === 'editor_audit_batch' ? cms_seo_review_editor_findings_for_ids($targetBatch) : [],
+                    'editor_audit_findings' => ($job['type'] ?? '') === 'editor_audit_batch' ? cms_seo_review_editor_findings_for_ids($targetBatch, $pdo) : [],
                 ]);
                 $job['order_ids'] = array_values(array_unique(array_merge($job['order_ids'], $result['created'])));
                 $job['chunk_count'] += (int) $result['chunk_count'];
