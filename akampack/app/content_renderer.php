@@ -112,7 +112,7 @@ function cms_content_render_sanitize_html(string $source): string
     $previous = libxml_use_internal_errors(true);
     $dom = new DOMDocument('1.0', 'UTF-8');
     try {
-        $loaded = $dom->loadHTML('<?xml encoding="UTF-8"><div id="cms-html-root">' . $source . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        $loaded = $dom->loadHTML('<?xml encoding="UTF-8"><div id="cms-html-root">' . $source . '</div>', LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
         if (!$loaded) {
             throw new InvalidArgumentException('HTML source could not be parsed.');
         }
