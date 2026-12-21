@@ -450,3 +450,14 @@ body.page-editor .builder-html-source::-webkit-scrollbar-thumb:hover{background:
 .builder-drop-marker{display:block;flex:0 0 auto;min-height:12px;margin:6px 0;border:2px dashed #6b9b93;border-radius:8px;background:rgba(107,155,147,.10);pointer-events:none}
 .builder-drop-marker.is-active{border-color:#4f8d82;background:rgba(107,155,147,.14)}
 .builder-drag-handle{user-select:none;-webkit-user-select:none;touch-action:none}
+
+/* The preview is one embedded document; hide its internal scrollbar while its height is measured. */
+.builder-unified-preview{min-width:0;overflow:hidden}
+.builder-unified-preview iframe{overflow:hidden;border:0;border-radius:0;scrollbar-width:none}
+.builder-media-dialog,.builder-icon-dialog{display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
+.builder-media-dialog{gap:10px}
+.builder-media-dialog h2,.builder-icon-dialog h2{flex:0 0 auto;margin-block:0}
+.builder-media-status,.builder-icon-search,.builder-icon-status,.builder-media-pages{flex:0 0 auto}
+.builder-media-list,.builder-icon-list{flex:1 1 auto;min-height:0;max-height:none;overscroll-behavior:contain;scrollbar-gutter:stable}
+.builder-media-pages{margin:0}
+.builder-icon-close{flex:0 0 auto}
