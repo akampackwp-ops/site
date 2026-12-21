@@ -50,6 +50,8 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, 'cms_migration_menu_footer_builder_database_state($pdo)')
     || !str_contains($runnerSource, '$menuFooterBuilderMigration')
     || !str_contains($runnerSource, '$contentCategoriesMigration')
+    || !str_contains($runnerSource, '$navigationAppearanceMigration')
+    || !str_contains($runnerSource, 'through 019;')
     || !str_contains($runnerSource, 'Migration 018 category relationships failed verification')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
