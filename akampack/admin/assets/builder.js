@@ -227,6 +227,10 @@ const mediaPicker=(()=>{
     else card.setAttribute('aria-pressed','false');
     card.append(preview);list.append(card);
    });
+   if(multiple){confirm.textContent=selectedItems.size?'تأیید '+selectedItems.size+' تصویر':'حذف همه تصاویر';confirm.disabled=false;}
+   /* page controls follow the media cards */
+   if(false)result.items.forEach(item=>{
+   });
    if(result.total_pages>1){const previous=el('button','','صفحه قبل');previous.type='button';previous.disabled=result.page<=1;previous.addEventListener('click',()=>load(result.page-1));const current=el('span','',result.page+' از '+result.total_pages);const next=el('button','','صفحه بعد');next.type='button';next.disabled=result.page>=result.total_pages;next.addEventListener('click',()=>load(result.page+1));pages.append(previous,current,next);}
   }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;const detail=error&&typeof error.message==='string'?error.message.slice(0,160):'خطای نامشخص';message.textContent=failureMessage+' (جزئیات: '+detail+')';}
  };
