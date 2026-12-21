@@ -63,6 +63,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
 {
     $buildStartedAt = hrtime(true);
     if ($targetIds !== null) {
+        if ($targetIds === []) throw new InvalidArgumentException('برای بازنگری انتخاب‌شده محتوایی تعیین نشده است.');
         foreach ($targetIds as $targetId) {
             if (!is_string($targetId) || !cms_content_json_id_is_valid($targetId)) {
                 throw new InvalidArgumentException('فهرست شناسه‌های محتوای بازنگری معتبر نیست.');
