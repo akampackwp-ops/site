@@ -1197,3 +1197,13 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] تست ماژول Content Studio برای تضمین تقدم feedback-index بر content-registry گسترش یافت.
 - [ ] **P0 — اجرای تست واقعی:** تست Content Studio و تست مرکزی سفارش با PHP نسخه پشتیبانی‌شده اجرا شود. برای commit تست جدید run قابل مشاهده‌ای از CI برنگشت؛ PASS اعلام نشده است.
 - [ ] **P0 — sync واقعی indexها:** هنوز به XAMPP و DB واقعی نیاز است. در main، content-registry همچنان initialized=false و سه فایل topic-index.json، content-index.json و feedback-index.json غایب‌اند. هیچ داده مصنوعی نسازید.
+
+
+## ممیزی انتقال مراجع سفارش به task.instructions — ۱۴۰۵/۱۰/۰۱
+
+- [x] مسیر مرکزی بررسی شد: cms_order_chatgpt_attach_brand_reference() مراجع ماژولی و برند را به task.instructions اضافه می‌کند؛ cms_order_chatgpt_queue_local_unlocked() همان متن را در package.task.instructions ذخیره و به outbox منتقل می‌کند.
+- [x] تست مرکزی برای چهار ماژول گسترش یافت: تمام مسیرهای فهرست‌شده باید در سورس سرویس و به‌صورت فایل واقعی در مخزن وجود داشته باشند؛ همچنین اتصال به task instructions و ذخیره در بسته صف‌شده کنترل می‌شود.
+- [x] همه ۴۵ ارجاع چهار ماژول از main fetch شدند و وجودشان تأیید شد. شش سفارش معوق نمونه بررسی شدند؛ ارجاع‌های ماژولی و برند و وضعیت pending در بسته‌ها وجود دارند.
+- [ ] **P0 — اجرای تست مرکزی:** تست akampack/tests/module_contract_smoke.php و تست‌های PHP ماژول‌ها اجرا شوند. commit تست 027c197a9e14036f7d80369f439418aa92b4492f در آخرین بررسی دو workflow queued داشت؛ نتیجه نهایی هنوز معلوم نیست.
+- [ ] **P0 — اثبات دسترسی واقعی عامل:** از همان اتصال/هویت GitHub مورد استفاده عامل ChatGPT، مسیرهای معرفی‌شده واقعاً باز و خوانده شوند. وجود فایل‌ها و path در سفارش، دسترسی عامل را ثابت نمی‌کند.
+- [ ] **P0 — sync واقعی Content Studio:** registry و سه index وابسته باید با دیتابیس واقعی CMS تولید شوند؛ registry فعلی در main هنوز initialized=false است و ساخت داده مصنوعی ممنوع است.
