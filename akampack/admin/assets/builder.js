@@ -582,6 +582,7 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
 const unifiedPaletteButtons=Array.from(root.querySelectorAll('[data-unified-palette]'));
 const unifiedBackgroundMediaButton=root.querySelector('[data-unified-background-media]');
 const unifiedPosterButton=root.querySelector('[data-unified-poster]');
+const unifiedMoveUpButton=root.querySelector('[data-unified-move-up]'),unifiedMoveDownButton=root.querySelector('[data-unified-move-down]'),unifiedRemoveButton=root.querySelector('[data-unified-remove]'),unifiedAddButtons=Array.from(root.querySelectorAll('[data-unified-add]'));
 const unifiedOwner=()=>{const section=data.sections[selected]||data.sections[0];return section?sectionRegistry.get(sectionKey(section)):null;};
 const unifiedRoots=(activeDoc,owner)=>Array.from(activeDoc.querySelectorAll('[data-section-key]')).filter(node=>node.getAttribute('data-section-key')===owner?.key);
 const unifiedBackgroundTarget=(activeDoc,owner)=>{
@@ -595,6 +596,10 @@ const refreshUnifiedTools=()=>{
  unifiedPaletteButtons.forEach(button=>button.disabled=!active);
  if(unifiedBackgroundMediaButton)unifiedBackgroundMediaButton.disabled=!active||section.type==='text'||section.type==='cards';
  if(unifiedPosterButton){const region=owner?window.CMSVisualPreview.sectionRoot(unifiedPreviewFrame?.contentDocument,owner.key):null;unifiedPosterButton.disabled=!active||(section.type==='html'?!region?.querySelector('video'):!section.video_url);}
+ if(unifiedMoveUpButton)unifiedMoveUpButton.disabled=!active||owner.index<=0;
+ if(unifiedMoveDownButton)unifiedMoveDownButton.disabled=!active||owner.index>=data.sections.length-1;
+ if(unifiedRemoveButton)unifiedRemoveButton.disabled=!active;
+ unifiedAddButtons.forEach(button=>button.disabled=!unifiedPreviewOpen||data.sections.length>=50);
 };
 const clearUnifiedBackground=target=>{
  if(!target)return;
@@ -648,6 +653,24 @@ const openUnifiedPosterPicker=()=>{
 unifiedPaletteButtons.forEach(button=>button.addEventListener('click',()=>applyUnifiedPalette(button.dataset.unifiedPalette)));
 unifiedBackgroundMediaButton?.addEventListener('click',openUnifiedBackgroundMedia);
 unifiedPosterButton?.addEventListener('click',openUnifiedPosterPicker);
+unifiedMoveUpButton?.addEventListener('click',()=>{const owner=unifiedOwner();if(owner&&owner.index>0)reorder(owner.index,owner.index-1);});
+unifiedMoveDownButton?.addEventListener('click',()=>{const owner=unifiedOwner();if(owner&&owner.index<data.sections.length-1)reorder(owner.index,owner.index+1);});
+unifiedRemoveButton?.addEventListener('click',()=>{
+ const owner=unifiedOwner();if(!owner)return;
+ data.sections.splice(owner.index,1);selected=Math.min(owner.index,data.sections.length-1);sync();render();status.textContent='سکشن انتخاب‌شده حذف شد.';
+});
+const makeUnifiedSection=type=>{
+ const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};
+ if(type==='cards'){section.columns=3;section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'},{title:'عنوان دوم',body:'توضیح کارت دوم.'},{title:'عنوان سوم',body:'توضیح کارت سوم.'}];}
+ return section;
+};
+unifiedAddButtons.forEach(button=>button.addEventListener('click',()=>{
+ if(data.sections.length>=50)return;
+ const type=button.dataset.unifiedAdd;if(!['text','hero','image_text','cards'].includes(type))return;
+ const owner=unifiedOwner(),insertAt=owner?owner.index+1:data.sections.length;
+ data.sections.splice(insertAt,0,makeUnifiedSection(type));selected=insertAt;sync();render();status.textContent='سکشن جدید اضافه شد.';
+}));
+
 const updateUnifiedPreview=()=>{
  if(!unifiedPreviewFrame)return;
  const sections=[];let hasPrimaryHeading=false;
