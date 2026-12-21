@@ -381,51 +381,58 @@ try {
                 ];
                 foreach ($requiredColumns as $tableName => $columns) {
                     $columnParameters = [];
-                    foreach ($columns as $index => $column) {
-                        $columnParameters['column_' . $index] = $column;
-                    }
+                    $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+                foreach ($columns as $index => $column) {
                     $columnCheck = $pdo->prepare(
-                        'SELECT COUNT(*) FROM information_schema.COLUMNS
-                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
-                           AND COLUMN_NAME IN (' . implode(',', array_map(
-                               static fn (int $index): string => ':column_' . $index,
-                               array_keys($columns)
-                           )) . ')'
+                        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+                         FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+                           AND COLUMN_NAME = :column_name"
                     );
-                    $columnCheck->execute(['table_name' => $tableName] + $columnParameters);
-                    if ((int) $columnCheck->fetchColumn() !== count($columns)) {
-                        throw new RuntimeException('Migration 018 category table columns failed verification.');
+                    $columnCheck->execute(['column_name' => $column]);
+                    $columnRows = $columnCheck->fetchAll(PDO::FETCH_ASSOC);
+                    if (count($columnRows) === 0) {
+                        $pdo->exec(trim($statements[$index]));
+                        $columnCheck->execute(['column_name' => $column]);
+                        $columnRows = $columnCheck->fetchAll(PDO::FETCH_ASSOC);
                     }
-                }
-                $foreignCheck = $pdo->prepare(
-                    "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
-                     WHERE CONSTRAINT_SCHEMA = DATABASE()
-                       AND TABLE_NAME = 'content_item_categories'
-                       AND REFERENCED_TABLE_NAME IN ('content_items', 'content_categories')"
-                );
-                $foreignCheck->execute();
-                if ((int) $foreignCheck->fetchColumn() !== 2) {
-                    throw new RuntimeException('Migration 018 category relationships failed verification.');
-                }
-                $engineCheck = $pdo->prepare(
-                    "SELECT COUNT(*) FROM information_schema.TABLES
-                     WHERE TABLE_SCHEMA = DATABASE()
-                       AND TABLE_NAME IN ('content_categories', 'content_item_categories')
-                       AND ENGINE = 'InnoDB' AND TABLE_COLLATION = 'utf8mb4_unicode_ci'"
-                );
-                $engineCheck->execute();
-                if ((int) $engineCheck->fetchColumn() !== 2) {
-                    throw new RuntimeException('Migration 018 category table storage settings failed verification.');
-                }
-                $indexCheck = $pdo->prepare(
-                    "SELECT COUNT(DISTINCT CONCAT(TABLE_NAME, ':', INDEX_NAME)) FROM information_schema.STATISTICS
-                     WHERE TABLE_SCHEMA = DATABASE()
-                       AND ((TABLE_NAME = 'content_categories' AND INDEX_NAME IN ('PRIMARY', 'content_categories_slug_unique', 'content_categories_name_index'))
-                         OR (TABLE_NAME = 'content_item_categories' AND INDEX_NAME IN ('PRIMARY', 'content_item_categories_category_index')))"
-                );
-                $indexCheck->execute();
-                if ((int) $indexCheck->fetchColumn() !== 5) {
-                    throw new RuntimeException('Migration 018 category indexes failed verification.');
+                    if (count($columnRows) !== 1
+                        || cms_migration_homepage_page_column_state($columnRows[0]) !== 'present') {
+                        throw new RuntimeException('Migration 017 column ' . $column . ' failed exact type/nullability verification.');
+                    }
+
+                    $indexName = $column === 'homepage_page_id'
+                        ? 'site_settings_homepage_page_index'
+                        : 'site_settings_blog_homepage_page_index';
+                    $indexCheck = $pdo->prepare(
+                        "SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+                         FROM information_schema.STATISTICS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+                           AND INDEX_NAME = :index_name"
+                    );
+                    $indexCheck->execute(['index_name' => $indexName]);
+                    if (cms_migration_homepage_page_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $column) !== 'present') {
+                        throw new RuntimeException('Migration 017 index for ' . $column . ' failed exact verification.');
+                    }
+
+                    $foreignName = $column === 'homepage_page_id'
+                        ? 'site_settings_homepage_page_fk'
+                        : 'site_settings_blog_homepage_page_fk';
+                    $foreignCheck = $pdo->prepare(
+                        "SELECT k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME,
+                                k.COLUMN_NAME, k.REFERENCED_TABLE_SCHEMA, k.REFERENCED_TABLE_NAME,
+                                k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
+                         FROM information_schema.KEY_COLUMN_USAGE k
+                         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+                           ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+                          AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+                         WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_settings'
+                           AND k.CONSTRAINT_NAME = :constraint_name"
+                    );
+                    $foreignCheck->execute(['constraint_name' => $foreignName]);
+                    if (cms_migration_homepage_page_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $foreignName, $column) !== 'present') {
+                        throw new RuntimeException('Migration 017 relationship for ' . $column . ' failed exact verification.');
+                    }
                 }
             } elseif ($migration['version'] === $navigationAppearanceMigration) {
                 if ($navigationAppearanceState === 'missing') {
