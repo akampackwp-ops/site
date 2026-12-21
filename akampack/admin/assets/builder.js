@@ -18,7 +18,7 @@ const previewMarkup=raw=>{
  parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove());
  parsed.querySelectorAll('link').forEach(node=>{
   const href=node.getAttribute('href')||'';
-  try{const url=new URL(href,window.location.href);if(node.rel.toLowerCase()!=='stylesheet'||url.origin!==window.location.origin||url.username||url.password||url.search||url.hash)node.remove();else node.setAttribute('href',url.pathname);}catch(_){node.remove();}
+  try{const url=new URL(href,window.location.href);if(node.rel.toLowerCase()!=='stylesheet'||url.origin!==window.location.origin||url.username||url.password||url.hash)node.remove();else node.setAttribute('href',url.pathname+url.search);}catch(_){node.remove();}
  });
  parsed.querySelectorAll('*').forEach(node=>{
   Array.from(node.attributes).forEach(attribute=>{
