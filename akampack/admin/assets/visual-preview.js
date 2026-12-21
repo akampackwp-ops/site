@@ -96,6 +96,17 @@ const observeHeight=(frame,doc)=>{
   }
  };
 };
+const sectionContext=(doc,target)=>{
+ if(!doc||!target||target.ownerDocument!==doc)return null;
+ const root=target.closest?.('[data-section-key]');
+ if(!root||root.ownerDocument!==doc)return null;
+ const key=root.getAttribute('data-section-key');
+ return key?{key,root}:null;
+};
+const sectionRoot=(doc,key)=>{
+ if(!doc||typeof key!=='string'||!key)return null;
+ return Array.from(doc.querySelectorAll('[data-section-key]')).find(node=>node.getAttribute('data-section-key')===key)||null;
+};
 const readEditable=(frame,selector)=>{
  if(!frame||typeof selector!=='string')return null;
  const region=frame.contentDocument?.querySelector(selector);
@@ -117,5 +128,5 @@ const serializeEditable=(frame,selector,options={})=>{
  }
  return clone.innerHTML;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,bindDocumentEvent,readEditable,serializeEditable,observeHeight});
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,readEditable,serializeEditable,observeHeight});
 })();
