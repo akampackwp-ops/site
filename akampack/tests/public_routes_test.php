@@ -26,6 +26,8 @@ $tryPosition = strpos($index, "try {");
 $catchPosition = strpos($index, "} catch (Throwable \$exception)");
 $assert($bootstrapPosition !== false && $assetHelperPosition !== false && $tryPosition !== false && $tryPosition < $bootstrapPosition && $bootstrapPosition < $catchPosition, 'public bootstrap loading runs inside the guarded 503 diagnostic boundary');
 $assert($assetHelperPosition !== false && $assetHelperPosition < $catchPosition, 'public asset helper loading runs inside the guarded 503 diagnostic boundary');
+$installedGuardPosition = strpos($index, "CMS_INSTALLED !== true");
+$assert($installedGuardPosition !== false && $tryPosition < $installedGuardPosition && $installedGuardPosition < $catchPosition, 'public installation guard runs after bootstrap inside the diagnostic boundary');
 $assert($moduleBootPosition !== false && $tryPosition < $moduleBootPosition && $moduleBootPosition < $catchPosition, 'public module boot runs inside the guarded 503 diagnostic boundary');
 $assert(str_contains($index, 'CMS_INSTALLED !== true'), 'uninstalled site fails closed');
 $assert(str_contains($index, 'cms_content_repository_find_published_by_slug'), 'public page resolves published content by slug');
