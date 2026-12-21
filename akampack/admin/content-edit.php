@@ -319,8 +319,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=professional-seo-panel-20261220')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-3')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=shared-preview-2-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-4')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=shared-preview-3-20261221')) ?>" defer></script>
 <?php else: ?>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
