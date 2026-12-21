@@ -43,7 +43,7 @@ td[dir=ltr]{max-width:330px;overflow-wrap:anywhere}
 .quiet{background:#f2f5f6!important}
 .notice{margin:0 0 16px;padding:12px 14px;border-radius:8px;background:#fff0ef;color:#8b2924;font-size:12px;line-height:1.8}
 .notice.ok{background:#edf6f0;color:#326344}
-@media(max-width:760px){main{padding:22px 14px 40px}.menu-layout{grid-template-columns:1fr}.menu-row{grid-template-columns:minmax(0,1fr) auto}.menu-state{grid-column:1/-1}.menu-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:760px){.footer-topbar{padding:11px 14px}main{padding:22px 14px 40px}.menu-layout{grid-template-columns:1fr}.menu-row{grid-template-columns:minmax(0,1fr) auto}.menu-state{grid-column:1/-1}.menu-heading{align-items:flex-start;flex-direction:column}}
 
 .delete-confirm{display:flex;align-items:center;gap:8px;margin:0 12px 0 0;color:#6b7880;font-size:11px}
 .delete-confirm input{width:auto;margin:0;accent-color:#31566a}
