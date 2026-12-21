@@ -11,6 +11,35 @@ function cms_content_render_escape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function cms_content_render_html_has_builder_marker(string $source): bool
+{
+    if ($source === '' || strlen($source) > 1048576 || preg_match('//u', $source) !== 1
+        || !class_exists(DOMDocument::class)) {
+        return false;
+    }
+
+    $previousErrorMode = libxml_use_internal_errors(true);
+    $document = new DOMDocument('1.0', 'UTF-8');
+    try {
+        $loaded = $document->loadHTML(
+            '<?xml encoding="UTF-8"><div id="cms-builder-detection-root">' . $source . '</div>',
+            LIBXML_NONET | LIBXML_HTML_NODEFDTD
+        );
+        if (!$loaded) return false;
+        foreach ($document->getElementsByTagName('div') as $element) {
+            if ($element->getAttribute('id') === 'cms-builder-detection-root') continue;
+            if ($element->hasAttribute('data-cms-builder')
+                && $element->getAttribute('data-cms-builder') === '1') {
+                return true;
+            }
+        }
+        return false;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousErrorMode);
+    }
+}
+
 function cms_content_render_image_url_is_valid(string $url): bool
 {
     if ($url === '' || str_contains($url, '\\') || preg_match('/[\x00-\x20\x7f]/', $url) === 1) {
