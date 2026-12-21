@@ -54,10 +54,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $posted = $_POST['footer_html'] ?? null;
-    $postedTemplate = $_POST['footer_template_key'] ?? 'minimal';
+    $postedTemplate = 'minimal';
     $postedMenu = $_POST['footer_menu_slug'] ?? '';
     if (!is_string($posted) || strlen($posted) > 524288
-        || !is_string($postedTemplate) || !in_array($postedTemplate, ['minimal', 'columns', 'centered', 'split'], true)
         || !is_string($postedMenu) || ($postedMenu !== '' && !preg_match('/\\A[a-z][a-z0-9_-]{2,63}\\z/D', $postedMenu))) {
         $error = 'کد فوتر باید متن HTML معتبر و حداکثر ۵۱۲ کیلوبایت باشد.';
     } else {
@@ -133,12 +132,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <div class="footer-template-tools">
-<label>قالب آماده فوتر<select name="footer_template_key">
-<option value="minimal"<?= $footerTemplate === 'minimal' ? ' selected' : '' ?>>ساده</option>
-<option value="columns"<?= $footerTemplate === 'columns' ? ' selected' : '' ?>>چندستونه</option>
-<option value="centered"<?= $footerTemplate === 'centered' ? ' selected' : '' ?>>وسط‌چین</option>
-<option value="split"<?= $footerTemplate === 'split' ? ' selected' : '' ?>>دو بخشی</option>
-</select></label>
 <label>انتخاب منو برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
 <?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
 </select></label>
