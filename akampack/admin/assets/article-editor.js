@@ -57,7 +57,7 @@ form.querySelectorAll('[data-rich-command]').forEach(button=>{
  button.addEventListener('click',()=>command(button.dataset.richCommand));
 });
 const isAllowedLinkUrl=value=>{
- if(typeof value!=='string'||!value||value.length>2048||/[\\u0000-\\u0020\\u007f\\\\]/.test(value))return false;
+ if(typeof value!=='string'||!value||value.length>2048||/[\u0000-\u0020\u007f\\\\]/.test(value))return false;
  if(value.startsWith('/')){
   if(value.startsWith('//'))return false;
   try{return new URL(value,location.origin).origin===location.origin;}catch(_){return false;}
@@ -65,7 +65,7 @@ const isAllowedLinkUrl=value=>{
  try{
   const parsed=new URL(value);
   if(parsed.protocol==='https:')return Boolean(parsed.hostname)&&!parsed.username&&!parsed.password;
-  return parsed.protocol==='mailto:'&&/^[^@\\s]+@[^@\\s]+$/.test(parsed.pathname);
+  return parsed.protocol==='mailto:'&&/^[^@\s]+@[^@\s]+$/.test(parsed.pathname);
  }catch(_){return false;}
 };
 form.querySelector('[data-rich-link]')?.addEventListener('mousedown',event=>event.preventDefault());
@@ -75,7 +75,7 @@ form.querySelector('[data-rich-link]')?.addEventListener('click',()=>{
  const address=window.prompt('نشانی پیوند را وارد کن:','https://');
  if(address===null)return;
  const url=address.trim();
- if(!isAllowedLinkUrl(url){
+ if(!isAllowedLinkUrl(url)){
   window.alert('فقط نشانی داخلی، HTTPS یا ایمیل معتبر مجاز است.');return;
  }
  if(!current){window.alert('ابتدا بخشی از متن را انتخاب کن.');return;}
@@ -112,7 +112,7 @@ if(imageButton){
  actions.append(more,close);dialog.append(heading,search,status,list,actions);document.body.append(dialog);
  let page=1,totalPages=1,term='',loading=false;
  const safeUrl=value=>{
-  if(typeof value!=='string'||value.length>2048||/[\\u0000-\\u0020\\u007f\\\\]/.test(value)||!value.startsWith('/')||value.startsWith('//'))return '';
+  if(typeof value!=='string'||value.length>2048||/[\u0000-\u0020\u007f\\\\]/.test(value)||!value.startsWith('/')||value.startsWith('//'))return '';
   try{const url=new URL(value,location.href);return url.origin===location.origin?url.href:'';}catch(_){return '';}
  };
  const load=async(reset=false)=>{
