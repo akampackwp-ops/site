@@ -803,7 +803,7 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
  const doc=unifiedPreviewFrame.contentDocument;
  if(!doc)return;
  installUnifiedSectionTools(doc);
- if(pendingUnifiedFocusKey){const focusKey=pendingUnifiedFocusKey;pendingUnifiedFocusKey='';const nextToolbar=Array.from(doc.querySelectorAll('[data-builder-tools-root]')).find(node=>node.getAttribute('data-section-key')===focusKey);nextToolbar?.querySelector('[data-action="drag"]')?.focus();}
+ if(pendingUnifiedFocusKey){const focusKey=pendingUnifiedFocusKey;pendingUnifiedFocusKey='';const nextRoot=Array.from(doc.querySelectorAll('[data-builder-tools-root]')).find(node=>node.getAttribute('data-section-key')===focusKey);nextRoot?.classList.add('is-builder-selected');nextRoot?.querySelector('[data-action="drag"]')?.focus();}
  unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
  doc.body.contentEditable='true';doc.body.spellcheck=true;
  stopUnifiedClicks=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>handleUnifiedPreviewClick(activeDoc,event),true);
@@ -846,6 +846,7 @@ const setUnifiedPreview=enabled=>{
 unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
 const render=()=>{
  registerUnifiedSections();
+ if(unifiedPreviewOpen&&selected>=0&&data.sections[selected])pendingUnifiedFocusKey=sectionKey(data.sections[selected]);
  updateUnifiedPreview();
  refreshUnifiedTools();
 };
