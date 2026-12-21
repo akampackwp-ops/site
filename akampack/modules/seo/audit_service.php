@@ -264,6 +264,23 @@ function cms_seo_external_link_check(string $url, string $siteUrl): array
     return ['url' => $url, 'status' => $status, 'http_code' => $httpCode, 'checked_at' => gmdate(DATE_ATOM)];
 }
 
+/** Validate a cached link result before allowing it to influence SEO findings. */
+function cms_seo_external_link_cache_entry_is_valid(array $cached, string $url, ?int $now = null): bool
+{
+    $statuses = [
+        'invalid_or_internal', 'blocked_host', 'blocked_ip_literal', 'blocked_private_resolution',
+        'dns_failed', 'invalid_port', 'not_checked', 'request_failed', 'reachable', 'broken',
+        'restricted', 'server_error', 'http_error',
+    ];
+    if (($cached['url'] ?? null) !== $url || !in_array($cached['status'] ?? null, $statuses, true)) return false;
+    $checkedAt = strtotime((string) ($cached['checked_at'] ?? ''));
+    $now ??= time();
+    if ($checkedAt === false || $checkedAt > $now + 300 || $checkedAt <= $now - 604800) return false;
+    if (isset($cached['http_code']) && (!is_int($cached['http_code']) || $cached['http_code'] < 0 || $cached['http_code'] > 599)) return false;
+    if (isset($cached['error_code']) && (!is_int($cached['error_code']) || $cached['error_code'] < 0)) return false;
+    return true;
+}
+
 /** Check a bounded set of unique external links with a seven-day private cache. */
 function cms_seo_external_link_check_batch(array $urls, string $siteUrl, int $limit = 12): array
 {
