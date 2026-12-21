@@ -19,11 +19,14 @@ $assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static 
 $assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
 $assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
 $assert(str_contains($static, '$realFile'), 'static output resolves the final file before serving it');
-$assert(str_contains($index, "require_once __DIR__ . '/app/bootstrap.php'"), 'public entry loads guarded bootstrap');
+$bootstrapPosition = strpos($index, "require_once __DIR__ . '/app/bootstrap.php'");
+$assetHelperPosition = strpos($index, "require_once __DIR__ . '/app/assets.php'");
 $moduleBootPosition = strpos($index, "cms_modules_public_boot();");
 $tryPosition = strpos($index, "try {");
 $catchPosition = strpos($index, "} catch (Throwable \$exception)");
-$assert($moduleBootPosition !== false && $tryPosition !== false && $catchPosition !== false && $tryPosition < $moduleBootPosition && $moduleBootPosition < $catchPosition, 'public module boot runs inside the guarded 503 diagnostic boundary');
+$assert($bootstrapPosition !== false && $assetHelperPosition !== false && $tryPosition !== false && $tryPosition < $bootstrapPosition && $bootstrapPosition < $catchPosition, 'public bootstrap loading runs inside the guarded 503 diagnostic boundary');
+$assert($assetHelperPosition !== false && $assetHelperPosition < $catchPosition, 'public asset helper loading runs inside the guarded 503 diagnostic boundary');
+$assert($moduleBootPosition !== false && $tryPosition < $moduleBootPosition && $moduleBootPosition < $catchPosition, 'public module boot runs inside the guarded 503 diagnostic boundary');
 $assert(str_contains($index, 'CMS_INSTALLED !== true'), 'uninstalled site fails closed');
 $assert(str_contains($index, 'cms_content_repository_find_published_by_slug'), 'public page resolves published content by slug');
 $assert(str_contains($index, "'page' : 'article'"), 'pages and articles have separate public route types');
