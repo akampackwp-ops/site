@@ -90,15 +90,22 @@ editor.addEventListener('paste',event=>{
  const plain=clipboard.getData('text/plain');
  if(html){
   const parsed=new DOMParser().parseFromString(html,'text/html');
-  parsed.querySelectorAll('script,style,iframe,object,embed,form,input,textarea,select,option,meta,link,svg,video,audio,source,img').forEach(node=>node.remove());
-  parsed.querySelectorAll('*').forEach(node=>Array.from(node.attributes).forEach(attribute=>{
+  parsed.querySelectorAll('script,style,iframe,object,embed,form,input,textarea,select,option,meta,link,svg,video,audio,source,img,base,template,noscript').forEach(node=>node.remove());
+  const allowedTags=new Set(['p','div','span','br','hr','h1','h2','h3','h4','h5','h6','strong','b','em','i','u','s','sub','sup','blockquote','ul','ol','li','dl','dt','dd','a','pre','code','table','thead','tbody','tfoot','tr','th','td']);
+  parsed.querySelectorAll('*').forEach(node=>{
+   if(!allowedTags.has(node.tagName.toLowerCase())){
+    node.replaceWith(...node.childNodes);
+    return;
+   }
+   Array.from(node.attributes).forEach(attribute=>{
    const name=attribute.name.toLowerCase(),value=attribute.value.trim();
    if(name.startsWith('on')||name==='class'||name==='id'||name==='srcdoc'||name==='style'||name==='src'||name==='srcset'||name==='target'||name==='download'||name==='contenteditable'||name.startsWith('data-')||name==='action'||name==='formaction'||(name==='href'&&!isAllowedLinkUrl(value))){
     node.removeAttribute(attribute.name);
    }else if(!['href','title','alt','colspan','rowspan','scope'].includes(name)){
     node.removeAttribute(attribute.name);
    }
-  }));
+   });
+  });
   document.execCommand('insertHTML',false,parsed.body.innerHTML);
  }else document.execCommand('insertText',false,plain);
  rememberSelection();sync();
