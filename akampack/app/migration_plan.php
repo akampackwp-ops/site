@@ -376,6 +376,36 @@ function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
     return $foreign === 1 ? 'present' : 'inconsistent';
 }
 
+
+/** Classify the stored_name column introduced by migration 020. */
+function cms_migration_media_original_filename_column_state(?array $column): string
+{
+    if ($column === null) return 'missing';
+    $type = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
+    if (!in_array($type, ['varchar(255)'], true)
+        || ($column['IS_NULLABLE'] ?? null) !== 'NO'
+        || !cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+        || strtolower((string) ($column['EXTRA'] ?? '')) !== '') {
+        return 'inconsistent';
+    }
+    return 'present';
+}
+
+/** Read the exact stored_name postcondition without modifying the schema. */
+function cms_migration_media_original_filename_database_state(PDO $pdo): string
+{
+    $statement = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
+           AND COLUMN_NAME = 'stored_name'"
+    );
+    $column = $statement->fetch(PDO::FETCH_ASSOC);
+    if ($column === false) return 'missing';
+    if (!is_array($column)) return 'inconsistent';
+    return cms_migration_media_original_filename_column_state($column);
+}
+
 /** Verify the optional primary-menu selector and its foreign-key relation. */
 function cms_migration_primary_menu_setting_schema_state(PDO $pdo): string
 {
