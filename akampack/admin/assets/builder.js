@@ -480,7 +480,7 @@ const libraryPicker=(()=>{
  return open;
 })();
 const makeInsertButton=index=>{const button=el('button','builder-insert','+');button.type='button';button.setAttribute('aria-label','افزودن سکشن در این قسمت');button.title='افزودن سکشن از کتابخانه';button.addEventListener('click',()=>libraryPicker(index));return button;};
-const imagePickerForDocument=(element,activeDoc,onSave)=>{
+const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
       const backgroundVideo=element.matches?.('.cms-video-background')?element.querySelector('video.cms-video-background__media'):element.querySelector?.(':scope > video.cms-video-background__media');
       const isBackgroundVideo=!!backgroundVideo;
       const sliderSelector='[data-slider],[data-carousel],.swiper,.swiper-wrapper,.slick-slider,.slick-track,.splide,.splide__list,[class*="carousel"],[class~="slider"],[class*="-slider"],[class*="slider-"]';
@@ -516,7 +516,7 @@ const imagePickerForDocument=(element,activeDoc,onSave)=>{
        else if(item?.mime_type?.startsWith('video/')){if(!convertBackgroundToVideo(element,item)){status.textContent='ویدئو فقط برای پس‌زمینه تصویری قابل انتخاب است.';return;}status.textContent='ویدئوی پس‌زمینه انتخاب شد.';}
        else if(!applyImage(element,item)){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}
        onSave?.();
-      },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isInlineImage||isSlider)?'image':''});
+      },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''});
      };
 const htmlPreviewCleanups=new Set();
 const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
@@ -555,7 +555,7 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
  const vector=target.closest('svg');
  if(vector&&vector.getAttribute('viewBox')==='0 0 24 24'){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,save);return;}
  const image=target.closest('img');
- if(image){event.preventDefault();event.stopPropagation();imagePickerForDocument(image,activeDoc,save);return;}
+ if(image){event.preventDefault();event.stopPropagation();imagePickerForDocument(image,activeDoc,save,true);return;}
  let background=target;
  while(background&&background!==activeDoc.body){
   if(background.classList?.contains('cms-video-background')||activeDoc.defaultView.getComputedStyle(background).backgroundImage!=='none')break;
