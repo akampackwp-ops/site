@@ -300,6 +300,9 @@ $assert(str_contains($publicImportSource, "if (\$lookup->fetchColumn() !== false
 $assert(str_contains($publicImportSource, "realpath(\$directories['public_files'])") && str_contains($publicImportSource, "lstat(\$source)") && str_contains($publicImportSource, "is_link(\$source)"), 'public directory scan rejects symlinks and non-regular files');
 $assert(str_contains($publicImportSource, "strcmp(\$left['name'], \$right['name'])") && str_contains($publicImportSource, "strcmp(\$entry, \$after) <= 0") && str_contains($publicImportSource, "'next_cursor'"), 'public directory scan uses stable sorted cursor pagination');
 $assert(str_contains($publicImportSource, "\$entries[] = ['name' => \$entry, 'info' => \$sourceInfo]") && str_contains($publicImportSource, "\$sourceInfo = \$candidate['info']") && str_contains($publicImportSource, "strcmp(\$left['name'], \$right['name'])"), 'each scanned filename retains its own lstat metadata through sorted pagination and import validation');
+$assert(str_contains($publicImportSource, "\$entry = \$candidate['name']")
+    && str_contains($publicImportSource, "\$source = \$publicRoot . DIRECTORY_SEPARATOR . \$entry")
+    && strpos($publicImportSource, "\$source = \$publicRoot . DIRECTORY_SEPARATOR . \$entry") < strpos($publicImportSource, "\$sourceInfo = \$candidate['info']"), 'each selected media candidate resolves its own path before inspecting file size, MIME and content');
 $assert(str_contains($publicImportSource, 'str_starts_with($signature, "\\x1A\\x45\\xDF\\xA3")')
     && str_contains($publicImportSource, "substr(\$signature, 4, 4) === 'ftyp'"), 'directory import validates MP4 and WebM binary signatures');
 $assert(str_contains($publicImportSource, "if (!in_array(\$extension, ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm'], true))")
