@@ -1360,6 +1360,7 @@ function content_studio_feedback_index_unlock($handle):void {
     if(is_resource($handle)){flock($handle,LOCK_UN);fclose($handle);}
 }
 function content_studio_feedback_sync_article(array $article,string $file):void {
+    content_studio_feedback_index_recover_pending();
     $lock=content_studio_feedback_index_lock();
     try{
         $latest=content_studio_json_read(content_studio_article_path($file));
