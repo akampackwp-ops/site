@@ -13,7 +13,7 @@
       "source_selector": "main > section#top",
       "source_order": 1,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-hero"
     },
     {
@@ -22,7 +22,7 @@
       "source_selector": "main > section.feature-strip",
       "source_order": 2,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-features"
     },
     {
@@ -31,7 +31,7 @@
       "source_selector": "main > section#products",
       "source_order": 3,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-products"
     },
     {
@@ -40,7 +40,7 @@
       "source_selector": "main > section#process",
       "source_order": 4,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-process"
     },
     {
@@ -49,7 +49,7 @@
       "source_selector": "main > section#markets",
       "source_order": 5,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-markets"
     },
     {
@@ -58,7 +58,7 @@
       "source_selector": "main > section#industries",
       "source_order": 6,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-industries"
     },
     {
@@ -67,7 +67,7 @@
       "source_selector": "main > section#about",
       "source_order": 7,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-about"
     },
     {
@@ -76,7 +76,7 @@
       "source_selector": "main > section#events",
       "source_order": 8,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-events"
     },
     {
@@ -85,7 +85,7 @@
       "source_selector": "main > section.brands",
       "source_order": 9,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-brands"
     },
     {
@@ -94,7 +94,7 @@
       "source_selector": "main > section.certificates",
       "source_order": 10,
       "editable": "html",
-      "status": "source-marked",
+      "status": "selector-mapped",
       "preview": "previews.svg#home-certificates"
     }
   ]
