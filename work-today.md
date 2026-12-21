@@ -188,3 +188,12 @@ CI آخرین تست PHP برای commit تست Multilingual با run `508863574
 تست akampack/tests/module_contract_smoke.php گسترش یافت تا وجود اسناد راهبری برند، ثبت آن‌ها در سرویس مرکزی، فهرست اختصاصی چهار ماژول و پوشش task در سفارش‌های موجود را بررسی کند. پنج سفارش مقاله و چهار سفارش Google Reports موجود مجدداً به‌روزرسانی شدند؛ هر ۹ سفارش همچنان pending هستند و در هر ۹ مورد مرجع برند در ریشه و task و پنج مسیر صریح برند در task.instructions تأیید شد. هیچ index مقاله یا داده ساختگی ایجاد نشد.
 
 فهرست ۲۴ مسیر literal داخل تابع مرکزی با درخت main تطبیق داده شد و مسیر مفقودی نداشت. تست جدید هنوز نتیجه CI قابل مشاهده ندارد؛ آخرین جست‌وجوی workflow برای commit تست و آخرین سفارش، run جدیدی برنگرداند. تست PHP محلی، validator واقعی JSON Schema، XAMPP و دسترسی end-to-end عامل ChatGPT اجرا/اثبات نشده‌اند.
+
+
+## اصلاح ترتیب انتشار indexهای Content Studio — ۱۴۰۵/۱۰/۰۱
+
+در ممیزی تابع content_studio_publish_shared_indexes() مشخص شد content-registry با initialized=true پیش از انتشار feedback-index منتشر می‌شد. این فایل نقش نشانگر آماده‌بودن مجموعه داده‌های مشترک را دارد؛ بنابراین ترتیب قبلی می‌توانست برای مصرف‌کننده‌ای که سفارش‌های قبلی را بررسی می‌کند، وضعیت آماده را زودتر از تکمیل همه وابستگی‌ها نشان دهد.
+
+ترتیب اصلاح شد: topic-index، سپس content-index، سپس feedback-index و در پایان content-registry. اگر هرکدام از سه index اول شکست بخورد، Registry جدید منتشر نمی‌شود. تست ماژول Content Studio نیز assertion صریحی برای تقدم انتشار feedback-index بر content-registry دریافت کرد.
+
+فایل‌های lib.php و module_test.php از main دوباره fetch و SHA نهایی تأیید شد. اجرای تست PHP هنوز ممکن/قابل اثبات نشده؛ جست‌وجوی CI برای commit تست run جدیدی نشان نداد. در main همچنان فقط content-registry با initialized=false وجود دارد و سه index واقعی topic/content/feedback موجود نیستند؛ اجرای sync به DB نصب واقعی و XAMPP نیاز دارد.
