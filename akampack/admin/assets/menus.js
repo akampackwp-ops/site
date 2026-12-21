@@ -26,6 +26,9 @@ if(code&&preview){
  const form=code.closest('form');
  form?.addEventListener('submit',()=>{const html=window.CMSVisualPreview.readEditable(preview,'[data-menu-content]');if(html!==null)code.value=html;});
  render();
+ const appearance=document.querySelector('.menu-appearance-form');
+ appearance?.querySelector('[name="template_key"]')?.addEventListener('change',()=>{preview.dataset.menuTemplate=appearance.querySelector('[name="template_key"]').value;render();});
+ appearance?.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener('change',()=>{preview.dataset.menuOverlay=appearance.querySelector('[name="overlay_enabled"][type="checkbox"]').checked?'1':'0';preview.dataset.menuSticky=appearance.querySelector('[name="sticky_enabled"][type="checkbox"]').checked?'1':'0';render();}));
  code.addEventListener('input',()=>{if(!code.hidden)render();});
   window.CMSVisualPreview.bindEditable(preview,'[data-menu-content]',html=>{code.value=html;});
  tabs.forEach(tab=>tab.addEventListener('click',()=>{const visual=tab.dataset.menuHtmlMode==='visual';code.hidden=visual;preview.hidden=!visual;tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===tab)));if(visual)render();}));
