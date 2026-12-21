@@ -16,6 +16,7 @@ for (const marker of [
   'sectionRegistry.clear()',
   'sectionRegistry.register(sectionKey(section),section,index)',
   'const updateUnifiedPreview=()=>',
+  "const itemIds=new Set();for(const item of result.items){if(itemIds.has(item.id))throw new Error('invalid media picker response: شناسه تکراری در فهرست فایل‌ها');itemIds.add(item.id);}",
   "status.setAttribute('aria-live','polite')",
   "if(!status.isConnected)root.prepend(status)",
   'const htmlFromSections=()=>{',
