@@ -516,13 +516,62 @@ const imagePickerForDocument=(element,activeDoc,onSave)=>{
        else if(item?.mime_type?.startsWith('video/')){if(!convertBackgroundToVideo(element,item)){status.textContent='ویدئو فقط برای پس‌زمینه تصویری قابل انتخاب است.';return;}status.textContent='ویدئوی پس‌زمینه انتخاب شد.';}
        else if(!applyImage(element,item)){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}
        onSave?.();
-      },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isInlineImage||isSlider)?'image':isVideoElement?'':' '});
+      },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isInlineImage||isSlider)?'image':isVideoElement?'':''});
      };
 const htmlPreviewCleanups=new Set();
 const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
 const unifiedPreviewContainer=root.querySelector('[data-unified-preview-container]');
 const unifiedPreviewFrame=root.querySelector('[data-unified-preview-frame]');
 let unifiedPreviewOpen=false,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedClicks=null;
+const syncUnifiedSection=(activeDoc,owner)=>{
+ if(!activeDoc||!owner?.section)return false;
+ const section=owner.section,region=window.CMSVisualPreview.sectionRoot(activeDoc,owner.key);
+ if(!region)return false;
+ if(section.type==='html'){
+  const updated=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-image-target']});
+  if(typeof updated!=='string'||utf8Bytes(updated)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return false;}
+  section.html=updated;scheduleSync();return true;
+ }
+ const readText=node=>node?(typeof node.innerText==='string'?node.innerText.replace(/\\r\\n|\\r/g,'\\n'):node.textContent||''):'';
+ const heading=region.querySelector('.content-section__heading'),eyebrow=region.querySelector('.content-section__eyebrow'),copy=region.querySelector('.content-section__copy');
+ if(heading)section.heading=readText(heading);
+ if(eyebrow)section.eyebrow=readText(eyebrow);
+ if(copy)section.body=readText(copy);
+ const image=region.querySelector('.content-section__media img'),video=region.querySelector('.content-section__media video');
+ if(image){const url=validImage(image.getAttribute('src')||'');if(url){section.image_url=url;section.image_alt=(image.getAttribute('alt')||'').slice(0,500);section.video_url='';section.video_poster='';}}
+ if(video){const url=validImage(video.getAttribute('src')||'');if(url){section.video_url=url;section.video_poster=validImage(video.getAttribute('poster')||'');section.image_url='';section.image_alt='';}}
+ const caption=region.querySelector('.content-section__caption');if(caption)section.image_caption=readText(caption);
+ if(region.classList.contains('content-section--dark'))section.palette='dark';else if(region.classList.contains('content-section--muted'))section.palette='muted';else section.palette='light';
+ if(region.classList.contains('content-section--image-left'))section.image_position='left';else if(region.classList.contains('content-section--image-right'))section.image_position='right';
+ if(section.type==='cards')section.items=Array.from(region.querySelectorAll('.content-section__card')).slice(0,6).map(card=>({title:readText(card.querySelector('h3')),body:readText(card.querySelector('p'))}));
+ scheduleSync();return true;
+};
+const handleUnifiedPreviewClick=(activeDoc,event)=>{
+ const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
+ const owner=sectionRegistry.resolve(activeDoc,target);if(!owner)return;
+ const save=()=>syncUnifiedSection(activeDoc,owner);
+ const video=target.closest('video');
+ if(video){event.preventDefault();event.stopPropagation();imagePickerForDocument(video.closest('.cms-video-background')||video,activeDoc,save);return;}
+ const vector=target.closest('svg');
+ if(vector&&vector.getAttribute('viewBox')==='0 0 24 24'){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,save);return;}
+ const image=target.closest('img');
+ if(image){event.preventDefault();event.stopPropagation();imagePickerForDocument(image,activeDoc,save);return;}
+ let background=target;
+ while(background&&background!==activeDoc.body){
+  if(background.classList?.contains('cms-video-background')||activeDoc.defaultView.getComputedStyle(background).backgroundImage!=='none')break;
+  background=background.parentElement;
+ }
+ if(background&&background!==activeDoc.body){event.preventDefault();event.stopPropagation();imagePickerForDocument(background,activeDoc,save);return;}
+ const anchor=target.closest('a');
+ if(anchor){event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{
+  if(textValue!==undefined){const walker=activeDoc.createTreeWalker(anchor,activeDoc.defaultView.NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else anchor.appendChild(activeDoc.createTextNode(textValue));}
+  if(value)anchor.setAttribute('href',value);else anchor.removeAttribute('href');save();
+ });return;}
+ const button=target.closest('button,[role="button"]');
+ if(button){event.preventDefault();event.stopPropagation();linkPicker(button,(_value,textValue)=>{
+  if(textValue!==undefined){const walker=activeDoc.createTreeWalker(button,activeDoc.defaultView.NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else button.appendChild(activeDoc.createTextNode(textValue));}save();
+ });}
+};
 const updateUnifiedPreview=()=>{
  if(!unifiedPreviewFrame)return;
  const sections=[];let hasPrimaryHeading=false;
@@ -545,7 +594,7 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
  if(!doc)return;
  unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
  doc.body.contentEditable='true';doc.body.spellcheck=true;
- stopUnifiedClicks=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>{const target=event.target&&event.target.nodeType===1?event.target:null;if(target?.closest('a,button,[role="button"]')){event.preventDefault();event.stopPropagation();}});
+ stopUnifiedClicks=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>handleUnifiedPreviewClick(activeDoc,event),true);
  stopUnifiedInput=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'input',activeDoc=>event=>{
   const target=event.target&&event.target.nodeType===1?event.target:null;
   if(!target)return;
