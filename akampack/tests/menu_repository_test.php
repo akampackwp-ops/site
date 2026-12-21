@@ -75,6 +75,13 @@ $assert(str_contains($admin, 'cms_menu_repository_add_item') && str_contains($ad
 $assert(str_contains($admin, 'data-open-dialog') && str_contains($admin, 'data-link-type'), 'menu entries are edited in dialogs with static or dynamic link types');
 $assert(str_contains($admin, 'cms_content_repository_list($pdo, \'page\', 100, 0, \'\', \'published\')'), 'dynamic menu links offer only published pages');
 $assert(str_contains($repository, 'cms_menu_repository_update_html') && str_contains($repository, 'site_menus SET custom_html'), 'menu HTML source can be saved safely');
+$assert(str_contains($repository, "require_once __DIR__ . '/media_repository.php';")
+    && str_contains($repository, "cms_media_repository_lock_content_references($pdo, ['next_source' => ['custom_html' => $html]])")
+    && str_contains($repository, 'if (!$pdo->inTransaction())'),
+    'custom menu HTML saves lock newly referenced media inside the same transaction as the menu update');
+$assert(str_contains($footer, "cms_media_repository_lock_content_references($pdo, ['next_source' => ['footer_html' => $clean]])"),
+    'custom footer HTML saves lock newly referenced media inside the settings transaction');
+
 $assert(!str_contains($admin, 'data-menu-template') && !str_contains($menuEditorJs, 'nav-template-') && str_contains($menuEditorJs, 'data-menu-content'), 'menu preview edits the operator-authored HTML instead of a generated layout preset');
 $assert(str_contains($admin, "'save_appearance'") && str_contains($admin, 'overlay_enabled') && str_contains($admin, 'sticky_enabled') && !str_contains($admin, 'name="template_key"'), 'menu editor persists only overlay and sticky positioning settings');
 $assert(str_contains($admin, '($overlay === \'1\' && $sticky === \'1\')') && str_contains($admin, 'حالت پوششی و چسبان را هم‌زمان فعال نکنید'), 'server rejects mutually enabled overlay and sticky modes even if client-side controls are bypassed');
