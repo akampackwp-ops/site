@@ -194,6 +194,10 @@ $assert(!str_contains($publicRoute, 'visibility'), 'public media route does not 
 $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public image response disables MIME sniffing');
 $assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
 $assert(str_contains($pickerRoute, "array_diff(\$queryKeys, ['page', 'mime_type', 'search'])") && str_contains($pickerRoute, "preg_match('//u', \$searchInput) !== 1"), 'media picker rejects unknown query parameters and malformed UTF-8 search input');
+$assert(str_contains($pickerRoute, "!is_string(\$mimeTypeInput)") && str_contains($pickerRoute, "['', 'image', 'video']"), 'media picker accepts only scalar empty, image or video MIME filters');
+$assert(str_contains($pickerRoute, "!is_string(\$searchInput)") && str_contains($pickerRoute, "!is_string(\$pageInput) && !is_int(\$pageInput)"), 'media picker rejects array-shaped search and page parameters');
+$assert(str_contains($pickerRoute, "\$filters = ['search' => \$searchInput, 'mime_type' => \$mimeTypeInput !== '' ? \$mimeTypeInput : 'supported']"), 'unfiltered media picker requests are explicitly constrained to supported media types');
+
 $assert(str_contains($pickerRoute, "preg_match('/[\\\\x00-\\\\x1F\\\\x7F]/', \$searchInput) === 1") && str_contains($pickerRoute, 'strlen($searchInput) > 200'), 'media picker rejects control characters and search values above the 200-byte limit');
 $assert(str_contains($pickerRoute, '$searchInput = trim($searchInput)') && str_contains($pickerRoute, "'search' => \$searchInput") && str_contains($pickerRoute, "'mime_type' => \$mimeTypeInput !== '' ? \$mimeTypeInput : 'supported'"), 'media picker trims search text and passes normalized search and MIME filters to the repository');
 $assert(str_contains($pickerRoute, "preg_match('/\\\\A[1-9][0-9]{0,5}\\\\z/D', (string) \$pageInput)") && str_contains($pickerRoute, '$page = min((int) $pageInput, 100000)'), 'media picker validates positive bounded page numbers before querying');
