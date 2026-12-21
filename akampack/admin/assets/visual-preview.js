@@ -155,7 +155,7 @@ const composeSections=sections=>{
     const tag=node.tagName.toLowerCase();
     if(['script','noscript','iframe','frame','frameset','object','embed','portal','form','meta','base'].includes(tag))return;
     if(tag==='link'&&node.getAttribute('rel')?.toLowerCase()!=='stylesheet')return;
-    if(!['style','link'].includes(tag))node.setAttribute('data-section-key',item.key);
+    node.setAttribute('data-section-key',item.key);
     output.push(node.outerHTML);
    }else if(node.nodeType===3&&node.textContent.trim()){
     output.push('<div data-section-key="'+escapeAttribute(item.key)+'">'+escapeAttribute(node.textContent)+'</div>');
@@ -196,6 +196,26 @@ const readEditable=(frame,selector)=>{
  const region=frame.contentDocument?.querySelector(selector);
  return region?region.innerHTML:null;
 };
+const serializeSection=(frame,key,options={})=>{
+ const doc=frame?.contentDocument;
+ if(!doc||typeof key!=='string'||!key)return null;
+ const roots=Array.from(doc.querySelectorAll('[data-section-key]')).filter(node=>node.getAttribute('data-section-key')===key);
+ if(!roots.length)return null;
+ const settings=options&&typeof options==='object'?options:{};
+ return roots.map(root=>{
+  const clone=root.cloneNode(true);
+  clone.removeAttribute('data-section-key');
+  if(Array.isArray(settings.removeSelectors)){
+   settings.removeSelectors.filter(item=>typeof item==='string'&&item.length>0).forEach(selector=>clone.querySelectorAll(selector).forEach(node=>node.remove()));
+  }
+  if(Array.isArray(settings.removeAttributes)){
+   const attributes=settings.removeAttributes.filter(item=>typeof item==='string'&&/^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/.test(item));
+   const nodes=[clone,...clone.querySelectorAll('*')];
+   nodes.forEach(node=>attributes.forEach(name=>node.removeAttribute(name)));
+  }
+  return clone.outerHTML;
+ }).join('');
+};
 const serializeEditable=(frame,selector,options={})=>{
  if(!frame||typeof selector!=='string')return null;
  const region=frame.contentDocument?.querySelector(selector);
@@ -212,5 +232,5 @@ const serializeEditable=(frame,selector,options={})=>{
  }
  return clone.innerHTML;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,renderStructuredSection,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,createSectionRegistry,readEditable,serializeEditable,observeHeight});
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,renderStructuredSection,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,createSectionRegistry,readEditable,serializeEditable,serializeSection,observeHeight});
 })();
