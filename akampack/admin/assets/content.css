@@ -153,3 +153,6 @@ body:is(.page-editor,.article-editor){background:#fff}
 .article-editor .seo-analysis-box .seo-progress{height:5px;overflow:hidden;border-radius:8px;background:#e8eef1}
 .article-editor .seo-analysis-box .seo-progress span{display:block;width:0;height:100%;background:#4b8792;transition:width .2s ease}
 @media(max-width:500px){.article-editor .seo-analysis-box .seo-score-grid{grid-template-columns:1fr 1fr}}
+
+.article-editor .seo-fields .seo-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.article-editor .seo-fields .seo-panel-heading h2{display:block;margin:0;color:#425965;font-size:14px;font-weight:600}
