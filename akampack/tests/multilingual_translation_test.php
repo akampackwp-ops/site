@@ -322,7 +322,11 @@ $sharedChromeGateCode = $sharedChromeGateStart !== false && $sharedChromeGateEnd
 if (!str_contains($sharedChromeGateCode, "['footer_html']")
     || !str_contains($sharedChromeGateCode, "['primary_menu_slug', 'footer_menu_slug']")
     || !str_contains($sharedChromeGateCode, "['custom_html']")
-    || !str_contains($sharedChromeGateCode, 'preg_match("~(?:^|\\\\s)data-cms-builder')
+    || !str_contains($sharedChromeGateCode, 'new DOMDocument(')
+    || !str_contains($sharedChromeGateCode, "hasAttribute('data-cms-builder')")
+    || !str_contains($sharedChromeGateCode, "getAttribute('data-cms-builder') === '1'")
+    || !str_contains($sharedChromeGateCode, 'LIBXML_NONET')
+    || str_contains($sharedChromeGateCode, 'preg_match(')
     || str_contains($sharedChromeGateCode, "str_contains($candidate, 'data-cms-builder')")) {
     throw new RuntimeException('Translated shared chrome asset detection must inspect the selected menu HTML and footer HTML builder marker.');
 }
