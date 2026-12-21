@@ -181,7 +181,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary">
 <base href="<?= $escape($themeBase) ?>">
-<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=global-page-split-1')) ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=global-page-split-2')) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
 <?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=page-sections-2')) ?>"><?php endif; ?>
 <?php if ($loadContentRendererCss): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>"><?php endif; ?>
@@ -273,7 +273,7 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <nav class="public-footer-nav" aria-label="پیوندهای فوتر"><?= $renderFooterItems($footerItemsByParent['root'] ?? []) ?></nav>
 <?php endif; ?>
 </footer>
-<script src="<?= $escape(cms_asset_url('/assets/script.js?v=global-page-split-1')) ?>" defer></script>
+<script src="<?= $escape(cms_asset_url('/assets/script.js?v=global-page-split-2')) ?>" defer></script>
 <?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=page-interactions-1')) ?>" defer></script><?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/public.js')) ?>" defer></script>
 </body>
