@@ -1,0 +1,7 @@
+/* Minimal shared foundation for the three full-screen visual editors. */
+*{box-sizing:border-box}
+html{min-height:100%;background:#f1f5f6}
+body{min-height:100vh;margin:0;font-family:Dana,Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #438b8a;outline-offset:2px}
