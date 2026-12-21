@@ -872,11 +872,13 @@ source.form.addEventListener('submit',event=>{
  }
 });
 if(!sourceInvalid){source.value=JSON.stringify(data,null,2);lastSyncedValue=source.value;}
-let formSubmitting=false;
+let formSubmitting=false,formDirty=false;
 const initialSavedValue=source.value;
+source.form.addEventListener('input',event=>{if(event.target!==source)formDirty=true;});
+source.form.addEventListener('change',event=>{if(event.target!==source)formDirty=true;});
 window.addEventListener('beforeunload',event=>{
  if(formSubmitting)return;
- if(syncTimer||sourceInvalid||source.value!==initialSavedValue){event.preventDefault();event.returnValue='';}
+ if(formDirty||syncTimer||sourceInvalid||source.value!==initialSavedValue){event.preventDefault();event.returnValue='';}
 });
 const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n\n');
 const setMode=mode=>{
