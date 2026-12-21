@@ -1047,8 +1047,13 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     content_studio_registry_publish($updatedRegistry);
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
-    $lock=content_studio_topic_index_lock();
-    try{content_studio_import_delivery_unlocked($delivery,$orderId);}finally{content_studio_topic_index_unlock($lock);}
+    // Match the global article-mutation lock order: queue control first, then topic index.
+    $queueLock=content_studio_queue_control_lock();
+    try{
+        $topicLock=content_studio_topic_index_lock();
+        try{content_studio_import_delivery_unlocked($delivery,$orderId);}
+        finally{content_studio_topic_index_unlock($topicLock);}
+    }finally{content_studio_queue_control_unlock($queueLock);}
 }
 function content_studio_legacy_delivery_is_current(array $delivery,string $orderId):bool {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??null)!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])!==1)return false;
