@@ -116,10 +116,10 @@ assert.ok(builder.includes('CMSVisualPreview.document(') && builder.includes('CM
 assert.ok(menuPage.includes('data-content-builder') && menuPage.includes('data-builder-raw-html') && menu.includes('CMSVisualPreview.serializeSection('), 'menu HTML must be editable through the shared section builder and serialize only authored markup');
 assert.ok(footerPage.includes('data-content-builder') && footerPage.includes('data-preview-tail') && footer.includes('CMSVisualPreview.serializeSection('), 'footer HTML must use the shared section builder and keep the selected menu preview outside saved footer markup');
 
-assert.ok(menuPage.includes('visual-preview.js?v=menu-appearance-2-20261221') && menuPage.includes('menus.js?v=menu-builder-3-20261221'), 'menu page must load the current shared preview assets');
-assert.ok(footerPage.includes('visual-preview.js?v=footer-layout-2-20261221') && footerPage.includes('footer-builder.js?v=footer-builder-3-20261221'), 'footer page must load the current shared preview assets');
+assert.ok(menuPage.includes('visual-preview.js?v=menu-appearance-2-20261221') && menuPage.includes('menus.js?v=menu-builder-4-20261221'), 'menu page must load the current shared preview assets');
+assert.ok(footerPage.includes('visual-preview.js?v=footer-layout-2-20261221') && footerPage.includes('footer-builder.js?v=footer-builder-4-20261221'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-20'), 'page editor must load the current shared preview engine');
-assert.ok(contentEdit.includes('builder.js?v=unified-only-54-20261221'), 'page editor must load the builder with shared edit lifecycle');
+assert.ok(contentEdit.includes('builder.js?v=unified-only-55-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
 assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted)'), 'footer HTML must pass through the server-side sanitizer');
