@@ -196,6 +196,20 @@ try {
         throw new RuntimeException('The site_settings table does not match the recorded migration 011 schema.');
     }
 
+    $homepagePagesMigrationIsRecorded = in_array($homepagePagesMigration, $plan['applied'], true);
+    $homepagePagesState = cms_migration_homepage_pages_schema_state($pdo);
+    if ($homepagePagesState === 'inconsistent'
+        || ($homepagePagesMigrationIsRecorded && $homepagePagesState !== 'present')) {
+        throw new RuntimeException('The homepage page columns, indexes or relationships do not match migration 017.');
+    }
+
+    $categoryMigrationIsRecorded = in_array($contentCategoriesMigration, $plan['applied'], true);
+    $categorySchemaState = cms_migration_category_schema_state($pdo);
+    if ($categorySchemaState === 'inconsistent'
+        || ($categoryMigrationIsRecorded && $categorySchemaState !== 'present')) {
+        throw new RuntimeException('The content category tables do not match the recorded migration 018 schema.');
+    }
+
     $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
     $mediaOriginalFilenameIsRecorded = in_array($mediaOriginalFilenameMigration, $plan['applied'], true);
     if ($mediaOriginalFilenameState === 'inconsistent'
