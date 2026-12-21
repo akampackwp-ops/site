@@ -11,6 +11,8 @@ on:
       - "akampack/admin/assets/seo-audit.js"
       - "akampack/modules/seo/editor_audit.php"
       - "akampack/tests/seo_editor_audit_test.php"
+      - "akampack/modules/seo/audit_service.php"
+      - "akampack/modules/seo/tests/module_test.php"
       - "akampack/modules/seo/review_service.php"
       - "akampack/modules/seo/order-chatgpt.php"
       - "akampack/modules/seo/package_service.php"
@@ -50,10 +52,14 @@ jobs:
           php -l akampack/admin/seo-audit-save.php
           php -l akampack/modules/seo/editor_audit.php
           php -l akampack/tests/seo_editor_audit_test.php
+          php -l akampack/modules/seo/audit_service.php
+          php -l akampack/modules/seo/tests/module_test.php
           php -l akampack/modules/seo/review_service.php
           php -l akampack/modules/seo/order-chatgpt.php
           php -l akampack/modules/seo/package_service.php
       - name: Run SEO editor audit regression checks
         run: php akampack/tests/seo_editor_audit_test.php
+      - name: Run SEO module regression checks
+        run: php akampack/modules/seo/tests/module_test.php
       - name: Check SEO analyzer JavaScript syntax
         run: node --check akampack/admin/assets/seo-audit.js
