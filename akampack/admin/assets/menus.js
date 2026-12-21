@@ -9,6 +9,7 @@ const updateType=select=>{
  if(page){page.hidden=!dynamic;const input=page.querySelector('select');if(input){input.disabled=!dynamic;input.required=dynamic;}}
 };
 document.querySelectorAll('[data-link-type]').forEach(select=>{updateType(select);select.addEventListener('change',()=>updateType(select));});
+document.querySelectorAll('.menu-appearance-form input[type=checkbox]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;const other=input.name==='overlay_enabled'?'sticky_enabled':'overlay_enabled';const peer=input.form?.querySelector('input[type=checkbox][name="'+other+'"]');if(peer)peer.checked=false;}));
 const code=document.querySelector('[data-menu-html]'),preview=document.querySelector('[data-menu-html-preview]'),tabs=document.querySelectorAll('[data-menu-html-mode]');
 if(code&&preview){
  code.hidden=true;preview.hidden=false;
