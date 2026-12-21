@@ -50,6 +50,8 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, '$userProfileNamesMigration')
     || !str_contains($runnerSource, 'cms_migration_user_profile_names_database_state($pdo)')
     || !str_contains($runnerSource, 'cms_migration_menu_footer_builder_database_state($pdo)')
+    || !str_contains($runnerSource, 'cms_migration_menu_footer_builder_index_state($indexRows)')
+    || !str_contains($runnerSource, 'cms_migration_menu_footer_builder_foreign_key_state($foreignRows, $schema)')
     || !str_contains($runnerSource, '$menuFooterBuilderMigration')
     || !str_contains($runnerSource, '$contentCategoriesMigration')
     || !str_contains($runnerSource, '$navigationAppearanceMigration')
@@ -393,6 +395,56 @@ foreach ($mediaSchemaCases as [$label, $tableInfo, $columns, $primary, $publicUn
 }
 
 
+
+$menuFooterBuilderIndex = [
+    'INDEX_NAME' => 'site_menu_items_content_index',
+    'NON_UNIQUE' => '1',
+    'SEQ_IN_INDEX' => '1',
+    'COLUMN_NAME' => 'content_id',
+    'INDEX_TYPE' => 'BTREE',
+];
+$menuFooterBuilderIndexCases = [
+    ['exact index', [$menuFooterBuilderIndex], 'present'],
+    ['missing index', [], 'inconsistent'],
+    ['duplicate metadata', [$menuFooterBuilderIndex, $menuFooterBuilderIndex], 'inconsistent'],
+    ['wrong index column', [array_merge($menuFooterBuilderIndex, ['COLUMN_NAME' => 'menu_id'])], 'inconsistent'],
+    ['unique index', [array_merge($menuFooterBuilderIndex, ['NON_UNIQUE' => '0'])], 'inconsistent'],
+    ['wrong sequence', [array_merge($menuFooterBuilderIndex, ['SEQ_IN_INDEX' => '2'])], 'inconsistent'],
+    ['wrong index type', [array_merge($menuFooterBuilderIndex, ['INDEX_TYPE' => 'HASH'])], 'inconsistent'],
+];
+foreach ($menuFooterBuilderIndexCases as [$label, $rows, $expected]) {
+    if (cms_migration_menu_footer_builder_index_state($rows) !== $expected) {
+        throw new RuntimeException('Migration 016 index test failed: ' . $label);
+    }
+}
+
+$menuFooterBuilderForeignKey = [
+    'CONSTRAINT_SCHEMA' => 'cms_test',
+    'TABLE_NAME' => 'site_menu_items',
+    'CONSTRAINT_NAME' => 'site_menu_items_content_fk',
+    'COLUMN_NAME' => 'content_id',
+    'REFERENCED_TABLE_SCHEMA' => 'cms_test',
+    'REFERENCED_TABLE_NAME' => 'content_items',
+    'REFERENCED_COLUMN_NAME' => 'id',
+    'UPDATE_RULE' => 'RESTRICT',
+    'DELETE_RULE' => 'SET NULL',
+];
+$menuFooterBuilderForeignKeyCases = [
+    ['exact foreign key', [$menuFooterBuilderForeignKey], 'cms_test', 'present'],
+    ['missing foreign key', [], 'cms_test', 'inconsistent'],
+    ['duplicate foreign key metadata', [$menuFooterBuilderForeignKey, $menuFooterBuilderForeignKey], 'cms_test', 'inconsistent'],
+    ['cross-schema target', [array_merge($menuFooterBuilderForeignKey, ['REFERENCED_TABLE_SCHEMA' => 'other_db'])], 'cms_test', 'inconsistent'],
+    ['wrong source column', [array_merge($menuFooterBuilderForeignKey, ['COLUMN_NAME' => 'menu_id'])], 'cms_test', 'inconsistent'],
+    ['wrong target column', [array_merge($menuFooterBuilderForeignKey, ['REFERENCED_COLUMN_NAME' => 'public_id'])], 'cms_test', 'inconsistent'],
+    ['wrong update action', [array_merge($menuFooterBuilderForeignKey, ['UPDATE_RULE' => 'CASCADE'])], 'cms_test', 'inconsistent'],
+    ['wrong delete action', [array_merge($menuFooterBuilderForeignKey, ['DELETE_RULE' => 'RESTRICT'])], 'cms_test', 'inconsistent'],
+    ['empty database schema', [$menuFooterBuilderForeignKey], '', 'inconsistent'],
+];
+foreach ($menuFooterBuilderForeignKeyCases as [$label, $rows, $schema, $expected]) {
+    if (cms_migration_menu_footer_builder_foreign_key_state($rows, $schema) !== $expected) {
+        throw new RuntimeException('Migration 016 foreign-key test failed: ' . $label);
+    }
+}
 
 $navigationIndex = [
     'INDEX_NAME' => 'site_settings_footer_menu_slug_index',
