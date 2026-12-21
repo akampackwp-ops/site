@@ -6,6 +6,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/modules/seo/review_service.php';
+require_once dirname(__DIR__) . '/modules/seo/editor_audit.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -90,6 +91,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             error_log('SEO review settings update failed: ' . get_class($exception));
             $error = 'ذخیره تنظیمات بازنگری سئو انجام نشد.';
         }
+    } elseif ($action === 'enqueue_editor_audits') {
+        try {
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+                throw new RuntimeException('SEO order permission was revoked.');
+            }
+            $pdo->commit();
+            $queued = cms_seo_editor_audit_enqueue_all((int) $actor['id']);
+            cms_security_audit_log('seo_editor_audits_queued', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $notice = 'همه ایرادهای ثبت‌شده در صف ارسال به ChatGPT قرار گرفتند. شناسه اجرا: ' . $queued['run_id'] . ' · تعداد محتوا: ' . (int) $queued['content_count'];
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('SEO editor audit queue failed: ' . get_class($exception));
+            $error = $exception instanceof RuntimeException ? $exception->getMessage() : 'ارسال ایرادهای سئو انجام نشد.';
+        }
     } elseif ($action === 'start_review') {
         try {
             $pdo->beginTransaction();
@@ -151,11 +167,13 @@ try {
     $reviewDashboard = cms_seo_review_dashboard();
     $pendingChanges = cms_seo_review_pending_operations(30);
     $recentReports = cms_seo_review_recent_reports(30);
+    $editorAudits = cms_seo_editor_audit_list(200);
 } catch (Throwable $reviewError) {
     error_log('SEO review dashboard could not be loaded: ' . get_class($reviewError));
     $reviewDashboard = ['published_count' => 0, 'until_next_batch' => 10, 'jobs' => []];
     $pendingChanges = [];
     $recentReports = [];
+    $editorAudits = [];
 }
 
 ?><!doctype html>
@@ -253,6 +271,51 @@ try {
 </tbody>
 </table>
 </div>
+</section>
+
+<section class="seo-panel">
+<h2>ایرادهای ثبت‌شده از ویرایشگر</h2>
+<?php $pendingEditorAudits = array_values(array_filter($editorAudits, static fn(array $audit): bool => ($audit['status'] ?? '') === 'pending' && !empty($audit['findings']))); ?>
+<p class="seo-hint">تحلیل زنده برگه‌ها و مقالات، ایرادهای متن، کلیدواژه، تصاویر و لینک‌ها را اینجا ثبت می‌کند. موارد ثبت‌شده تا زمان ارسال در صف باقی می‌مانند.</p>
+<div class="seo-audit-stats">
+<div><strong><?= number_format(count($pendingEditorAudits)) ?></strong><span>محتوای دارای ایرادِ ارسال‌نشده</span></div>
+<div><strong><?= number_format(array_sum(array_map(static fn(array $audit): int => (int) ($audit['finding_count'] ?? 0), $pendingEditorAudits))) ?></strong><span>مجموع ایرادهای آماده ارسال</span></div>
+</div>
+<?php if ($pendingEditorAudits !== []): ?>
+<form method="post" class="seo-settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="enqueue_editor_audits">
+<button type="submit">ارسال همه ایرادها برای اصلاح با ChatGPT</button>
+</form>
+<?php else: ?>
+<p class="seo-hint">در حال حاضر ایراد ثبت‌نشده‌ای برای ارسال وجود ندارد.</p>
+<?php endif; ?>
+<?php if ($editorAudits === []): ?>
+<p class="seo-hint">پس از اجرای تحلیل در ابزار سئوی ویرایشگر و ثبت گزارش، نتایج اینجا نمایش داده می‌شوند.</p>
+<?php else: ?>
+<div class="seo-table-wrap"><table class="seo-table">
+<thead><tr><th>محتوا</th><th>نوع</th><th>امتیاز</th><th>تعداد ایراد</th><th>وضعیت</th><th>جزئیات</th><th>ویرایش</th></tr></thead><tbody>
+<?php foreach ($editorAudits as $audit): ?>
+<?php $auditEditUrl = CMS_BASE_PATH . '/admin/' . (($audit['content_type'] ?? '') === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) ($audit['content_id'] ?? '')); ?>
+<tr>
+<td><?= cms_escape((string) ($audit['content_title'] ?? '')) ?></td>
+<td><?= ($audit['content_type'] ?? '') === 'article' ? 'مقاله' : 'برگه' ?></td>
+<td><?= number_format((int) ($audit['score'] ?? 0)) ?> / ۱۰۰</td>
+<td><?= number_format((int) ($audit['finding_count'] ?? 0)) ?></td>
+<td><span class="seo-state<?= ($audit['status'] ?? '') === 'pending' ? ' missing' : '' ?>"><?= cms_escape(match ($audit['status'] ?? '') { 'pending' => 'آماده ارسال', 'queued' => 'در صف ChatGPT', 'clear' => 'بدون ایراد', default => 'نامشخص' }) ?></span></td>
+<td>
+<?php if (empty($audit['findings'])): ?>موردی ثبت نشده است.
+<?php else: ?><ul class="seo-proposal-list">
+<?php foreach (array_slice($audit['findings'], 0, 30) as $finding): ?>
+<li><strong><?= cms_escape(match ($finding['severity'] ?? '') { 'critical' => 'بحرانی', 'high' => 'زیاد', 'medium' => 'متوسط', 'low' => 'کم', default => 'اطلاعاتی' }) ?> · <?= cms_escape((string) ($finding['issue'] ?? '')) ?></strong><div><?= cms_escape((string) ($finding['details'] ?? '')) ?></div></li>
+<?php endforeach; ?>
+</ul><?php endif; ?>
+</td>
+<td class="seo-actions"><a href="<?= cms_escape($auditEditUrl) ?>">ویرایش محتوا</a></td>
+</tr>
+<?php endforeach; ?>
+</tbody></table></div>
+<?php endif; ?>
 </section>
 
 <section class="seo-panel">
