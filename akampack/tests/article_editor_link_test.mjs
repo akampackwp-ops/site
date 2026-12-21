@@ -38,8 +38,8 @@ assert.ok(source.includes('const sanitizeVisualHtml=html=>')
   && source.includes('editor.innerHTML=sanitizeVisualHtml(code.value)'),
   'switching from HTML source to visual mode must sanitize active markup and event attributes before preview');
 assert.ok(source.includes("if(['src','poster'].includes(name))")
-  && source.includes("url.protocol==='https:'&&!url.username&&!url.password"),
-  'visual preview must reject unsafe resource URLs and credential-bearing HTTPS URLs');
+  && source.includes("(url.origin===location.origin||url.protocol==='https:')&&!url.username&&!url.password"),
+  'visual preview must allow same-origin HTTP resources and HTTPS resources while rejecting credentials');
 assert.ok(source.includes('const allowedTags=new Set([')
   && source.includes('const allowedAttributes=new Set([')
   && source.includes('if(!allowedTags.has(node.tagName.toLowerCase()))')
