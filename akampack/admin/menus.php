@@ -215,7 +215,7 @@ if (is_array($selected)) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-authored-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=menu-appearance-2-20261221')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-appearance-2-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-authored-2-20261221')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-1-20261221')) ?>">
 </head>
 <body class="menu-builder-page">
