@@ -9,6 +9,8 @@
 3. **قوانین نگارش:** `akampack/order-chatgpt/content_studio/WRITING_RULES.md`.
 4. **روند تولید:** `akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md`.
 
+در دستور هر سفارش، علاوه بر این دو فایل، راهنمای ماژول و چرخه دسته‌ای، `writing-standards/README.md` و اسناد `EDITORIAL_RULES.md`، `TOPICS_AND_TITLES.md`، `RESEARCH_SEO_AND_TAXONOMY.md`، `SOCIAL_AND_IMAGES.md` و `SOURCE_REGISTER.md` نیز با مسیر دقیق معرفی می‌شوند. برای دانش موضوعی برند، `akampack/docs-brand/company-info/knowledge/INDEX.md` را به‌عنوان نقشه بخوان و فقط پرونده‌های مرتبط با موضوع هر مقاله را باز کن؛ نیازی به بارگذاری همه بانک دانش نیست.
+
 محتوای داخلی منابع انسانی، مالی، امنیتی، مشتریان/تأمین‌کنندگان و عملیات محرمانه نباید در خروجی عمومی بازگو شود. از مستندات برند فقط اطلاعات مرتبط و مجاز برای انتشار را استخراج کن.
 
 ## قرارداد سفارش و تحویل
