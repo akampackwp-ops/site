@@ -177,7 +177,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت منو</title>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js')) ?>" defer></script>
