@@ -24,6 +24,7 @@ const sync=()=>{
  documentData.sections=[{type:'html',html:editor.innerHTML}];
  delete documentData.body;
  source.value=JSON.stringify(documentData);
+ source.dispatchEvent(new Event('input',{bubbles:true}));
 };
 const command=(name,value=null)=>{
  restoreSelection();
@@ -72,5 +73,4 @@ editor.addEventListener('paste',event=>{
  }else document.execCommand('insertText',false,plain);
  rememberSelection();sync();
 });
-sync();
 })();
