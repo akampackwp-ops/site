@@ -24,14 +24,30 @@ function cms_settings_validate(array $input): array
     ];
 }
 
-/** Return the singleton site settings with safe defaults before first save. */
+/** Detect the optional navigation appearance columns without assuming an upgrade has run. */
+function cms_settings_repository_navigation_appearance_ready(PDO $pdo): bool
+{
+    $statement = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND COLUMN_NAME IN ('footer_template_key', 'footer_menu_slug')"
+    );
+    return (int) $statement->fetchColumn() === 2;
+}
+
+/** Return the singleton site settings with safe defaults before first save or schema upgrade. */
 function cms_settings_repository_get(PDO $pdo): array
 {
-    $row = $pdo->query(
-        'SELECT site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, footer_template_key, footer_menu_slug, homepage_page_id, blog_homepage_page_id, updated_at
-         FROM site_settings WHERE id = 1'
-    )->fetch(PDO::FETCH_ASSOC);
-    return is_array($row) ? $row : [
+    $appearanceReady = cms_settings_repository_navigation_appearance_ready($pdo);
+    $columns = 'site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, homepage_page_id, blog_homepage_page_id, updated_at';
+    if ($appearanceReady) $columns .= ', footer_template_key, footer_menu_slug';
+    $row = $pdo->query('SELECT ' . $columns . ' FROM site_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
+    if (is_array($row)) {
+        $row['footer_template_key'] = $appearanceReady ? (string) ($row['footer_template_key'] ?? 'minimal') : 'minimal';
+        $row['footer_menu_slug'] = $appearanceReady ? ($row['footer_menu_slug'] ?? null) : null;
+        return $row;
+    }
+    return [
         'site_name' => 'وب‌سایت شما',
         'site_tagline' => '',
         'language' => 'fa',
