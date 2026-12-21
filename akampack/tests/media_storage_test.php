@@ -157,8 +157,8 @@ $assert($lockContentSource !== ''
     && $lockNormalizePosition < $lockRoutePosition && $lockRoutePosition < $lockIdMatchPosition
     && str_contains($lockContentSource, 'rawurldecode($normalized)')
     && str_contains($lockContentSource, "preg_match_all('~[?&]id=")
-    && str_contains($lockContentSource, "str_contains($normalized, '/media/')")
-    && str_contains($lockContentSource, "', $normalized, $matches)"),
+    && str_contains($lockContentSource, "str_contains(\$normalized, '/media/')")
+    && str_contains($lockContentSource, "', \$normalized, \$matches)"),
     'content writes normalize HTML entities and percent-encoded media URLs before locking referenced media rows');
 $assert(str_contains($repository, 'function cms_media_repository_lock_item') && str_contains($repository, 'function cms_media_repository_lock_content_references') && str_contains($repository, 'FOR UPDATE') && str_contains($repository, 'UPDATE media_items SET alt_text = alt_text'), 'content writes and media deletion must serialize through the same MySQL or SQLite media-row lock');
 $assert(str_contains($repository, "\$_SERVER['HTTP_HOST']") && str_contains($repository, 'preg_quote($requestHost'), 'same-origin absolute media.php URLs must be included in row locking while unrelated external media.php URLs remain external');
