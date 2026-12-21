@@ -10,5 +10,15 @@ const documentMarkup=options=>{
  const lang=escapeAttribute(settings.lang||'fa'),dir=settings.dir==='ltr'?'ltr':'rtl';
  return '<!doctype html><html lang="'+lang+'" dir="'+dir+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+base+styles+head+'</head><body>'+body+'</body></html>';
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup});
+const bindEditable=(frame,selector,onInput)=>{
+ if(!frame||typeof selector!=='string'||typeof onInput!=='function')return ()=>{};
+ const handleLoad=()=>{
+  const region=frame.contentDocument?.querySelector(selector);
+  if(!region)return;
+  region.addEventListener('input',()=>onInput(region.innerHTML,region));
+ };
+ frame.addEventListener('load',handleLoad);
+ return ()=>frame.removeEventListener('load',handleLoad);
+};
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,bindEditable});
 })();
