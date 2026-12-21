@@ -347,7 +347,7 @@ const renderOutline=()=>{
   li.append(b);outline.append(li);
  });
 };
-const reorder=(from,to)=>{if(from<0||from>=data.sections.length||to<0||to>=data.sections.length||from===to)return;const [item]=data.sections.splice(from,1);data.sections.splice(to,0,item);selected=to;sync();render();canvas.querySelector('[data-section-index="'+to+'"]')?.focus();};
+const reorder=(from,to)=>{const result=window.CMSVisualPreview.sectionOperation(data.sections,'move',from,to);if(!result.changed)return;selected=result.index;sync();render();canvas.querySelector('[data-section-index="'+result.index+'"]')?.focus();};
 let draggedSectionIndex=-1;
 let sectionPointerDrag=null;
 const clearSectionDrag=restore=>{
@@ -657,13 +657,16 @@ unifiedPosterButton?.addEventListener('click',openUnifiedPosterPicker);
 unifiedMoveUpButton?.addEventListener('click',()=>{const owner=unifiedOwner();if(owner&&owner.index>0)reorder(owner.index,owner.index-1);});
 unifiedMoveDownButton?.addEventListener('click',()=>{const owner=unifiedOwner();if(owner&&owner.index<data.sections.length-1)reorder(owner.index,owner.index+1);});
 unifiedDuplicateButton?.addEventListener('click',()=>{
- const owner=unifiedOwner();if(!owner||data.sections.length>=50)return;
- const clone=JSON.parse(JSON.stringify(owner.section));const insertAt=owner.index+1;
- data.sections.splice(insertAt,0,clone);selected=insertAt;sync();render();status.textContent='یک نسخه از سکشن انتخاب‌شده ساخته شد.';
+ const owner=unifiedOwner();if(!owner)return;
+ const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',owner.index);
+ if(!result.changed)return;
+ selected=result.index;sync();render();status.textContent='یک نسخه از سکشن انتخاب‌شده ساخته شد.';
 });
 unifiedRemoveButton?.addEventListener('click',()=>{
  const owner=unifiedOwner();if(!owner||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;
- data.sections.splice(owner.index,1);selected=Math.min(owner.index,data.sections.length-1);sync();render();status.textContent='سکشن انتخاب‌شده حذف شد.';
+ const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',owner.index);
+ if(!result.changed)return;
+ selected=result.index;sync();render();status.textContent='سکشن انتخاب‌شده حذف شد.';
 });
 const makeUnifiedSection=type=>{
  const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};
@@ -674,7 +677,7 @@ unifiedAddButtons.forEach(button=>button.addEventListener('click',()=>{
  if(data.sections.length>=50)return;
  const type=button.dataset.unifiedAdd;if(!['text','hero','image_text','cards'].includes(type))return;
  const owner=unifiedOwner(),insertAt=owner?owner.index+1:data.sections.length;
- data.sections.splice(insertAt,0,makeUnifiedSection(type));selected=insertAt;sync();render();status.textContent='سکشن جدید اضافه شد.';
+ const result=window.CMSVisualPreview.sectionOperation(data.sections,'insert',insertAt,makeUnifiedSection(type));if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن جدید اضافه شد.';
 }));
 
 const updateUnifiedPreview=()=>{
