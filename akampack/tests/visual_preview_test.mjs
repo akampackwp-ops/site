@@ -41,6 +41,7 @@ assert.ok(engine.includes('const serializeEditable=') && engine.includes('clone.
 assert.ok(engine.includes('const sectionContext=') && engine.includes("target.closest?.('[data-section-key]')") && engine.includes('const sectionRoot='), 'shared engine must resolve a stable section context from any preview target');
 assert.ok(engine.includes("parsed.querySelectorAll('[data-section-key]').forEach(node=>node.removeAttribute('data-section-key'))"), 'composer must clear user-supplied section ownership attributes before assigning trusted keys');
 assert.ok(engine.includes('const createSectionRegistry=') && engine.includes('register:(key,section,index)') && engine.includes('resolve:(doc,target)') && engine.includes('size:()=>entries.size'), 'shared engine must provide a keyed model registry for unified preview event routing');
+assert.ok(engine.includes('const sectionOperation=') && engine.includes('operation===\'duplicate\'') && engine.includes('operation===\'insert\''), 'shared engine must expose bounded, reusable section operations');
 assert.ok(engine.includes('entries.set(key,{key,section,index})') && engine.includes('const serializeSection='), 'shared registry and serializer must expose and preserve stable section keys for inline editing');
 assert.ok(builder.includes('const sectionRegistry=window.CMSVisualPreview.createSectionRegistry()') && builder.includes('sectionRegistry.clear()') && builder.includes('sectionRegistry.register(sectionKey(section),section,index)'), 'builder must keep its live section models registered by stable preview key');
 assert.ok(engine.includes('const composeSections=') && engine.includes("node.setAttribute('data-section-key',item.key)") && engine.includes("output.join('')"), 'shared engine must compose consecutive HTML fragments with stable section ownership');
@@ -48,6 +49,26 @@ assert.ok(engine.includes('const renderStructuredSection=') && engine.includes("
 const previewWindow = { location: { href: 'https://example.test/admin/edit.php', origin: 'https://example.test' } };
 runInNewContext(engine, { window: previewWindow, URL });
 const renderStructuredSection = previewWindow.CMSVisualPreview.renderStructuredSection;
+
+const sectionOperation = previewWindow.CMSVisualPreview.sectionOperation;
+const operationList = [{ heading: 'first', nested: { value: 1 } }, { heading: 'second' }];
+assert.deepEqual(sectionOperation(operationList, 'move', 0, 1), { changed: true, index: 1 });
+assert.deepEqual(operationList.map(item => item.heading), ['second', 'first'], 'move must preserve the order requested by the caller');
+assert.deepEqual(sectionOperation(operationList, 'duplicate', 0), { changed: true, index: 1 });
+assert.equal(operationList.length, 3, 'duplicate must insert exactly one section');
+operationList[1].nested = { value: 9 };
+assert.equal(operationList[0].nested, undefined, 'duplicate must not share nested model references');
+assert.deepEqual(sectionOperation([], 'insert', 0, { type: 'text', heading: 'first' }), { changed: true, index: 0 });
+const emptyInsert = [{ type: 'text', heading: 'first' }];
+assert.equal(sectionOperation(emptyInsert, 'insert', 1, { type: 'cards', items: [] }).index, 1, 'insert must support append');
+assert.deepEqual(sectionOperation(emptyInsert, 'remove', 1), { changed: true, index: 0 });
+assert.deepEqual(sectionOperation(emptyInsert, 'remove', 0), { changed: true, index: -1 }, 'removing the final section must return the empty selection');
+assert.equal(sectionOperation([{ type: 'text' }], 'duplicate', 0, undefined, 1).changed, false, 'duplicate must respect the section limit');
+assert.equal(sectionOperation([], 'insert', 0, { type: 'text' }, 1).changed, true, 'insert at the exact limit must be allowed');
+assert.equal(sectionOperation([{ type: 'text' }], 'insert', 1, { type: 'cards' }, 1).changed, false, 'insert must reject a full list');
+assert.equal(sectionOperation([{ type: 'text' }], 'move', 0, 1).changed, false, 'move must reject an out-of-range destination');
+assert.equal(sectionOperation([{ type: 'text' }], 'unknown', 0).changed, false, 'unknown operations must be rejected');
+
 const structuredHero = renderStructuredSection({
   type: 'hero', palette: 'dark', eyebrow: '<script>alert(1)</script>',
   heading: 'A&B <test>', body: 'one\ntwo', image_url: '/media/a.webp', image_alt: '"alt"',
@@ -88,10 +109,10 @@ for (const [name, source, selector] of [
   assert.ok(source.includes('CMSVisualPreview.readEditable('), name + ' must read the live preview before submit');
 }
 
-assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-15') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
+assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-16') && menuPage.includes('menus.js?v=shared-preview-3'), 'menu page must load the current shared preview assets');
 assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-15') && footerPage.includes('footer-builder.js?v=shared-preview-3'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-15'), 'page editor must load the current shared preview engine');
-assert.ok(contentEdit.includes('builder.js?v=shared-preview-22-20261221'), 'page editor must load the builder with shared edit lifecycle');
+assert.ok(contentEdit.includes('builder.js?v=shared-preview-23-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
 assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted)'), 'footer HTML must pass through the server-side sanitizer');
