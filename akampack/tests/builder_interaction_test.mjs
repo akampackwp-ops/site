@@ -35,6 +35,8 @@ for (const marker of [
   'const registerUnifiedSections=()=>', 'const resolveUnifiedOwner=(activeDoc,target)=>', 'event.composedPath?.()[0]', 'drag.setPointerCapture(event.pointerId)',
   "drag.addEventListener('keydown',event=>",
   'reorder(current.index,destination)',
+  "pendingUnifiedFocusKey=sectionKey(data.sections[destination])",
+  "if(pendingUnifiedFocusKey){const focusKey=pendingUnifiedFocusKey;pendingUnifiedFocusKey=''",
   "nextToolbar?.querySelector('[data-action=\"drag\"]')?.focus()",
   'doc.elementsFromPoint(x,y)',
   "doc.addEventListener('pointermove',moveDrag,true)",
