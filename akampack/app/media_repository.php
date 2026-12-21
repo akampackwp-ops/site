@@ -380,6 +380,8 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
 
     foreach ($entries as $candidate) {
         $entry = $candidate['name'];
+        $source = $publicRoot . DIRECTORY_SEPARATOR . $entry;
+        clearstatcache(true, $source);
         $sourceInfo = $candidate['info'];
         $result['scanned']++;
         $result['next_cursor'] = rtrim(strtr(base64_encode($entry), '+/', '-_'), '=');
