@@ -39,8 +39,8 @@ const parseHtml=(html,bag)=>{
 const extract=()=>{
  const bag={text:[],headings:[],paragraphs:[],images:[],links:[]};
  const codeEditor=form.querySelector('[data-html-source]');
- const activeCodeEditor=!!(codeEditor&&!codeEditor.closest('[hidden]')&&codeEditor.value.trim());
- if(activeCodeEditor)parseHtml(codeEditor.value,bag);
+ const activeCodeEditor=!!(codeEditor&&!codeEditor.closest('[hidden]'));
+ if(activeCodeEditor&&codeEditor.value.trim())parseHtml(codeEditor.value,bag);
  let data={};
  try{data=JSON.parse(source.value||'{}');}catch(_){}
  const visit=(value,key='')=>{
