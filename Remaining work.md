@@ -725,7 +725,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] `cms_content_admin_validate_section_media()` به اعتبارسنجی سمت سرور اضافه شد؛ URL محلی فقط در صورت تطبیق با `stored_name` یا `public_id` رکورد کتابخانه پذیرفته می‌شود و MIME واقعی DB برای video/poster کنترل می‌شود.
 - [x] مسیرهای legacy `/media.php?id=...` نیز برای سکشن‌ها پشتیبانی و MIME آن‌ها کنترل می‌شود؛ مسیر محلی خارج از `/media/` و رکورد مفقود رد می‌شود.
 - [x] هر دو مسیر ایجاد و ویرایش محتوا helper جدید را پیش از ذخیره فراخوانی می‌کنند.
-- [x] تست‌های SQLite برای ویدئو/پوستر معتبر، MIME اشتباه، فایل ثبت‌نشده، URL legacy و URL خارجی HTTPS افزوده شدند؛ تست Builder به ۱۰۹ assertion رسید و در V8 ایزوله PASS شد.
+- [x] تست‌های SQLite برای ویدئو/پوستر معتبر، MIME اشتباه، فایل ثبت‌نشده، URL legacy و URL خارجی HTTPS افزوده شدند؛ تست Builder به ۱۰۹ assertion رسید و در V8 ایزوله PASS شد. حالت فایل صفر‌بایتی نیز اصلاح شد: پاسخ بدون Range اکنون `Content-Length: 0` دارد و برای GET/HEAD طول غیرواقعی یک بایت اعلام نمی‌کند؛ assertion ساختاری به تست رسانه افزوده شد. آزمون واقعی HTTP برای فایل خالی و اجرای PHP همچنان باز است.
 - [ ] اجرای تست PHP روی محیط سازگار با PHP 8.5+ و پذیرش پخش MP4/WebM در Chrome/Firefox/Edge و XAMPP باقی است.
 - [ ] آخرین GitHub Actions JS run `50643917976` با job `156270116011` failure گزارش شد؛ job هیچ step یا runner قابل مشاهده‌ای نداشت و log endpoint پاسخ 404 داد. علت شکست از داده‌های موجود قابل تشخیص نیست.
 
