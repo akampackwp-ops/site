@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 // Background controls use a single media element and report the active section background explicitly.
-const root=document.querySelector('[data-content-builder]'),source=document.querySelector('[name="source_json"]'),titleInput=document.querySelector('[name="title"]');
+const root=document.querySelector('[data-content-builder]'),source=document.querySelector('[name="source_json"]'),titleInput=document.getElementById('page-title-input');
 if(!root||!source||!source.form)return;
 const canvas=root.querySelector('[data-builder-canvas]')||document.createElement('div'),outline=root.querySelector('[data-builder-outline]'),structure=root.querySelector('.builder-structure'),status=root.querySelector('[data-builder-status]')||document.createElement('p'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=document.querySelector('[data-mode-visual]'),codeMode=document.querySelector('[data-mode-code]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
@@ -31,6 +31,7 @@ const previewMarkup=raw=>{
 };
 const parsePageSections=raw=>{
  if(typeof raw!=='string'||utf8Bytes(raw)>maxSourceBytes)throw new Error('حجم HTML از پنج مگابایت بیشتر است.');
+ if(root.hasAttribute('data-builder-raw-html'))return raw.trim()?[{type:'html',html:raw}]:[];
  const parsed=new DOMParser().parseFromString(raw,'text/html');
  if(parsed.querySelector('parsererror'))throw new Error('ساختار HTML قابل‌خواندن نیست.');
  const bodyStyles=Array.from(parsed.body.children).filter(node=>['style','link'].includes(node.tagName.toLowerCase())&&(node.tagName.toLowerCase()==='style'||node.getAttribute('rel')==='stylesheet')).map(node=>node.outerHTML).join('\n');
@@ -739,12 +740,13 @@ const updateUnifiedPreview=()=>{
   sections.push({key,section,primaryHeading:hasHeading&&!hasPrimaryHeading});
   if(hasHeading)hasPrimaryHeading=true;
  });
- const body=window.CMSVisualPreview.composeSections(sections)||'<p>هنوز سکشنی برای نمایش وجود ندارد.</p>';
+ const body=(window.CMSVisualPreview.composeSections(sections)||'<p>هنوز سکشنی برای نمایش وجود ندارد.</p>')+(root.dataset.previewTail?'<div data-builder-ui="" data-preview-tail="">'+previewMarkup(root.dataset.previewTail)+'</div>':'');
  const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
  const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
  const head=importedStyles+'<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}img,svg{cursor:pointer!important}[data-builder-tools-root]{touch-action:pan-y}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools-root].is-builder-selected>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:150px;padding:8px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:32px;padding:6px 9px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:right;cursor:pointer}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-action=drag]{cursor:grab!important}[data-action=drag]:active{cursor:grabbing!important}[data-builder-tools-root].is-builder-drag-source{opacity:.16!important;outline:2px dashed #438b80!important;outline-offset:-4px!important}[data-builder-tools-root][data-builder-drop-position=before]::before,[data-builder-tools-root][data-builder-drop-position=after]::after{content:"";position:absolute;inset-inline:0;height:4px;margin:0;border-radius:8px;background:#267d70;box-shadow:0 0 0 3px rgba(38,125,112,.16);pointer-events:none;z-index:2147482000}[data-builder-tools-root][data-builder-drop-position=before]::before{top:0;transform:translateY(-50%)}[data-builder-tools-root][data-builder-drop-position=after]::after{bottom:0;transform:translateY(50%)}[data-builder-insert]{position:absolute;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:0;border:1px solid #cbd9df;border-radius:50%;background:#fff;color:#31566a;font:24px/1 sans-serif;cursor:pointer;z-index:2147482500;transform:translate(-50%,-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease}[data-builder-insert][data-visible=true]{opacity:1;visibility:visible;pointer-events:auto}[data-builder-insert]:hover,[data-builder-insert]:focus-visible{background:#edf6f3;border-color:#9bbdb4;color:#245e58;outline:2px solid rgba(91,155,145,.25);outline-offset:2}</style>';
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
+root.addEventListener('builder:preview-tail-change',updateUnifiedPreview);
 const installUnifiedSectionTools=doc=>{
  const roots=Array.from(doc.querySelectorAll('[data-section-key]')).filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName)),seen=new Set();
  roots.forEach(region=>{
