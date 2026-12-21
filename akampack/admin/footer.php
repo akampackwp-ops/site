@@ -84,7 +84,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-1')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=shared-preview-1')) ?>" defer></script>
 </head>
 <body class="footer-builder-page">
 <header class="footer-topbar">
