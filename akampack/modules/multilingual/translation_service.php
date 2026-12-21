@@ -1444,13 +1444,13 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         ? cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', $taglineSource)
         : '';
     $homeHref = $urlPrefix === '' ? $basePath . '/' : $basePath . '/' . $urlPrefix . '/';
-    $menuDisplayClass = is_array($menu) && !empty($menu['overlay_enabled']) ? ' menu-overlay' : (is_array($menu) && !empty($menu['sticky_enabled']) ? ' menu-sticky' : '');
-    $header = '<header class="public-header' . $menuDisplayClass . '"><a class="public-brand" href="'
-        . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
     $menu = null;
     if (is_string($settings['primary_menu_slug'] ?? null) && $settings['primary_menu_slug'] !== '') {
         $menu = cms_menu_repository_find_published_by_slug($pdo, $settings['primary_menu_slug']);
     }
+    $menuDisplayClass = is_array($menu) && !empty($menu['overlay_enabled']) ? ' menu-overlay' : (is_array($menu) && !empty($menu['sticky_enabled']) ? ' menu-sticky' : '');
+    $header = '<header class="public-header' . $menuDisplayClass . '"><a class="public-brand" href="'
+        . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
     $customMenuHtml = is_array($menu) && is_string($menu['custom_html'] ?? null)
         && trim($menu['custom_html']) !== ''
         ? cms_content_render_sanitize_html($menu['custom_html']) : '';
