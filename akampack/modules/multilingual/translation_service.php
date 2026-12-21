@@ -802,7 +802,7 @@ function cms_multilingual_shared_sources(PDO $pdo): array
     foreach ($menuRows as $row) {
         $customMenuHtml = is_string($row['custom_html'] ?? null)
             && trim($row['custom_html']) !== ''
-            ? cms_content_render_sanitize_html($row['custom_html']) : '';
+            ? cms_content_render_sanitize_html($row['custom_html'], true) : '';
         // Match the public renderer: generated item labels are used when custom HTML
         // sanitizes to an empty fragment, even if the stored source was non-empty.
         if ($customMenuHtml !== '') continue;
@@ -1465,7 +1465,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
     $customMenuHtml = is_array($menu) && is_string($menu['custom_html'] ?? null)
         && trim($menu['custom_html']) !== ''
-        ? cms_content_render_sanitize_html($menu['custom_html']) : '';
+        ? cms_content_render_sanitize_html($menu['custom_html'], true) : '';
     if (is_array($menu) && ($menu['items'] !== [] || $customMenuHtml !== '')) {
         $grouped = [];
         foreach ($menu['items'] as $item) {
@@ -1504,10 +1504,10 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     $phone = (string) ($settings['contact_phone'] ?? '');
     $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
-        ? cms_content_render_sanitize_html($settings['footer_html']) : '';
+        ? cms_content_render_sanitize_html($settings['footer_html'], true) : '';
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
-    $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html']) : '';
+    $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html'], true) : '';
     $footer = '<footer class="public-footer">';
     if ($customFooterHtml !== '') {
         $footer .= $customFooterHtml;
