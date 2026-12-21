@@ -196,6 +196,8 @@ const run=()=>{try{
  else if(!saving){saveButton.textContent='ثبت ایرادها در مدیریت سئو';saveStatus.textContent=changed?'پس از ذخیره تغییرات، گزارش به‌طور خودکار ثبت می‌شود.':'';}
  }catch(error){if(hint)hint.textContent='تحلیل محتوا انجام نشد؛ ساختار منبع را بررسی کنید.';}};
 [ keyword,seoTitle,description,titleInput,source,form.querySelector('[data-html-source]')].filter(Boolean).forEach(el=>el.addEventListener('input',run));
+document.querySelector('[data-mode-code]')?.addEventListener('click',run);
+document.querySelector('[data-mode-visual]')?.addEventListener('click',run);
 const frame=document.querySelector('[data-unified-preview-frame]');
 if(frame){frame.addEventListener('load',run);try{const observer=new MutationObserver(run);observer.observe(frame,{attributes:true,childList:true,subtree:true});}catch(_){}}
 run();
