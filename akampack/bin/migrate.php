@@ -100,10 +100,11 @@ try {
     $homepagePagesMigration = '017_site_homepage_pages';
     $contentCategoriesMigration = '018_create_content_categories';
     $navigationAppearanceMigration = '019_navigation_appearance';
+    $mediaOriginalFilenameMigration = '020_media_original_filenames';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
@@ -185,6 +186,13 @@ try {
         throw new RuntimeException('The site_settings table does not match the recorded migration 011 schema.');
     }
 
+    $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
+    $mediaOriginalFilenameIsRecorded = in_array($mediaOriginalFilenameMigration, $plan['applied'], true);
+    if ($mediaOriginalFilenameState === 'inconsistent'
+        || ($mediaOriginalFilenameIsRecorded && $mediaOriginalFilenameState !== 'present')) {
+        throw new RuntimeException('The media_items.stored_name column does not match the recorded migration 020 schema.');
+    }
+
     $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
     $navigationAppearanceIsRecorded = in_array($navigationAppearanceMigration, $plan['applied'], true);
     if ($navigationAppearanceState === 'inconsistent'
@@ -218,6 +226,7 @@ try {
     fwrite(STDOUT, "Migration 014 media visibility column count: " . $mediaVisibilityColumnCount . "\n");
     fwrite(STDOUT, "Migration 010 menu schema state: " . $menusSchemaState . "\n");
     fwrite(STDOUT, "Migration 011 settings schema state: " . $settingsSchemaState . "\n");
+    fwrite(STDOUT, "Migration 020 stored_name schema state: " . $mediaOriginalFilenameState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -386,6 +395,14 @@ try {
                 $indexCheck->execute();
                 if ((int) $indexCheck->fetchColumn() !== 5) {
                     throw new RuntimeException('Migration 018 category indexes failed verification.');
+                }
+            } elseif ($migration['version'] === $mediaOriginalFilenameMigration) {
+                if ($mediaOriginalFilenameState === 'missing') {
+                    $pdo->exec($migration['sql']);
+                }
+                $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
+                if ($mediaOriginalFilenameState !== 'present') {
+                    throw new RuntimeException('Migration 020 ran but its exact stored_name schema postcondition could not be verified; history was not recorded.');
                 }
             } elseif ($migration['version'] === $homepagePagesMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
