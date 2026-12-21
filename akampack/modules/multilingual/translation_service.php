@@ -1482,7 +1482,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         };
         $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
         $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
-            . cms_content_render_escape($toggle) . '</button><nav class="public-nav nav-template-' '" id="public-navigation" aria-label="ناوبری اصلی">'
+            . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">'
             . ($customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? [])) . '</nav>';
     }
     if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
