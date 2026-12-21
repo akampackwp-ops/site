@@ -1,6 +1,6 @@
 # سفارش‌های ماژول چندزبانه
 
-از قرارداد عمومی `../README.md` پیروی کن.
+از قرارداد عمومی `../README.md` پیروی کن. نقطه شروع محلی سفارش‌ها نیز `akampack/order-chatgpt/multilingual/README.md` است؛ این فایل و راهنمای زبان برند را پیش از ترجمه بخوان.
 
 مراجع اختصاصی این سفارش که در `task.instructions` نیز معرفی می‌شوند: راهنمای ماژول چندزبانه در `docs-cms/website-development/php-managed-website/modules/multilingual/README.md`، schemaهای سفارش و تحویل در `akampack/modules/multilingual/` و راهنمای زبان/ترجمه برند در `akampack/docs-brand/website-development/MULTILINGUAL.md`. برای نام‌های رسمی، محصولات، واژه‌نامه و لحن، `akampack/docs-brand/README.md` را ابتدا بخوان و فقط اسناد مرتبط را باز کن. داده قابل ترجمه و ساختار منبع فقط از bundle سفارش می‌آید؛ شناسه‌ها و hashها را دست‌نخورده نگه دار.
 
