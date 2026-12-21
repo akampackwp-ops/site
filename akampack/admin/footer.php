@@ -41,7 +41,7 @@ foreach ($footerMenus as $availableMenu) {
     if (!is_array($available)) continue;
     $custom = is_string($available['custom_html'] ?? null) ? trim($available['custom_html']) : '';
     if ($custom !== '') {
-        $footerMenuPreviewBySlug[(string) $available['slug']] = cms_content_render_sanitize_html($custom);
+        $footerMenuPreviewBySlug[(string) $available['slug']] = cms_content_render_sanitize_html($custom, true);
         continue;
     }
     $html = '<ul>';
@@ -93,7 +93,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $error = 'فهرست انتخاب‌شده برای فوتر منتشرشده یا معتبر نیست.';
         }
         try {
-            $clean = cms_content_render_sanitize_html($posted);
+            $clean = cms_content_render_sanitize_html($posted, true);
             if ($error !== '') {
                 // Submitted values remain visible; persisted settings are unchanged.
             } elseif (strlen($clean) > 524288) {
