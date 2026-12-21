@@ -365,6 +365,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </details>
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>" aria-label="بازگشت به مقاله‌ها" title="بازگشت">←</a>
 </div>
+<div class="page-mode article-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
 </div>
 </div>
 <div class="editor-meta">
@@ -396,6 +397,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="article-editor-color" title="رنگ متن">رنگ<input type="color" data-rich-color value="#294653" aria-label="رنگ متن"></label>
 </div>
 <div class="article-rich-canvas" data-rich-editor contenteditable="true" role="textbox" aria-multiline="true" aria-label="متن مقاله"><?= $articleEditorHtml ?></div>
+<textarea class="article-html-source" data-html-source hidden spellcheck="false" dir="ltr" aria-label="کد HTML مقاله"></textarea>
 <p class="article-editor-help">برای ویرایش، روی متن کلیک کن. عنوان‌ها، پاراگراف‌ها، پیوندها و فهرست‌ها در خروجی مقاله حفظ می‌شوند.</p>
 </section>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
