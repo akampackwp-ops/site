@@ -28,7 +28,7 @@ function cms_settings_validate(array $input): array
 function cms_settings_repository_get(PDO $pdo): array
 {
     $row = $pdo->query(
-        'SELECT site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, homepage_page_id, blog_homepage_page_id, updated_at
+        'SELECT site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, footer_template_key, footer_menu_slug, homepage_page_id, blog_homepage_page_id, updated_at
          FROM site_settings WHERE id = 1'
     )->fetch(PDO::FETCH_ASSOC);
     return is_array($row) ? $row : [
@@ -40,6 +40,8 @@ function cms_settings_repository_get(PDO $pdo): array
         'contact_phone' => null,
         'primary_menu_slug' => null,
         'footer_html' => null,
+        'footer_template_key' => 'minimal',
+        'footer_menu_slug' => null,
         'homepage_page_id' => null,
         'blog_homepage_page_id' => null,
         'updated_at' => null,
