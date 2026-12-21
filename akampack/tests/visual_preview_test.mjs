@@ -112,18 +112,13 @@ assert.ok(!builder.includes("doc.addEventListener('click',event=>"), 'page build
 assert.ok(builder.includes('const imagePickerForDocument=') && builder.includes("imagePickerForDocument(video.closest('.cms-video-background')||video,activeDoc,save)") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)'), 'image replacement must use the active preview document');
 assert.ok(!builder.includes('doc.body.addEventListener(\'input\',saveVisualEdit)'), 'page builder must not keep a duplicate local input listener');
 
-for (const [name, source, selector] of [
-  ['menu', menu, '[data-menu-content]'],
-  ['footer', footer, '[data-footer-content]'],
-]) {
-  assert.ok(source.includes('CMSVisualPreview.document('), name + ' must use the shared document builder');
-  assert.ok(source.includes('CMSVisualPreview.bindEditable(' + (name === 'menu' ? 'preview' : 'frame') + ",'" + selector + "'"), name + ' must use shared edit synchronization');
-  assert.ok(source.includes('CMSVisualPreview.readEditable('), name + ' must read the live preview before submit');
-}
+assert.ok(builder.includes('CMSVisualPreview.document(') && builder.includes('CMSVisualPreview.composeSections('), 'shared section builder must render menu, footer and page sections through one preview engine');
+assert.ok(menuPage.includes('data-content-builder') && menuPage.includes('data-builder-raw-html') && menu.includes('CMSVisualPreview.serializeSection('), 'menu HTML must be editable through the shared section builder and serialize only authored markup');
+assert.ok(footerPage.includes('data-content-builder') && footerPage.includes('data-preview-tail') && footer.includes('CMSVisualPreview.serializeSection('), 'footer HTML must use the shared section builder and keep the selected menu preview outside saved footer markup');
 
-assert.ok(menuPage.includes('visual-preview.js?v=menu-appearance-2-20261221') && menuPage.includes('menus.js?v=menu-authored-2-20261221'), 'menu page must load the current shared preview assets');
-assert.ok(footerPage.includes('visual-preview.js?v=footer-layout-2-20261221') && footerPage.includes('footer-builder.js?v=footer-authored-2-20261221'), 'footer page must load the current shared preview assets');
-assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-19'), 'page editor must load the current shared preview engine');
+assert.ok(menuPage.includes('visual-preview.js?v=menu-appearance-2-20261221') && menuPage.includes('menus.js?v=menu-builder-2-20261221'), 'menu page must load the current shared preview assets');
+assert.ok(footerPage.includes('visual-preview.js?v=footer-layout-2-20261221') && footerPage.includes('footer-builder.js?v=footer-builder-2-20261221'), 'footer page must load the current shared preview assets');
+assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-20'), 'page editor must load the current shared preview engine');
 assert.ok(contentEdit.includes('builder.js?v=unified-only-53-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
