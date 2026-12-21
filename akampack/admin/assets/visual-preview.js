@@ -96,12 +96,49 @@ const observeHeight=(frame,doc)=>{
   }
  };
 };
+const escapeText=value=>escapeAttribute(value).replace(/'/g,'&#39;');
+const safeMediaUrl=value=>{
+ if(typeof value!=='string'||value===''||value.includes('\\')||/[\\x00-\\x20\\x7f]/.test(value)||value.startsWith('//'))return '';
+ try{
+  const url=new URL(value,window.location.href);
+  if(url.username||url.password||url.hash||!(url.protocol==='https:'||url.origin===window.location.origin))return '';
+  return escapeAttribute(url.origin===window.location.origin?url.pathname+url.search:url.href);
+ }catch(_){return '';}
+};
+const renderStructuredSection=(section,primaryHeading=false)=>{
+ if(!section||typeof section!=='object'||Array.isArray(section))return '';
+ const type=section.type;
+ if(!['hero','text','image_text','cards'].includes(type))return '';
+ const palette=['light','muted','dark'].includes(section.palette)?section.palette:'light';
+ const position=section.image_position==='left'?'left':'right';
+ const classes=['content-section','content-section--'+type,'content-section--'+palette];
+ if(type==='image_text')classes.push('content-section--image-'+position);
+ if(type==='cards')classes.push('content-section--columns-'+([2,3,4].includes(section.columns)?section.columns:3));
+ let html='<section class="'+classes.join(' ')+'" data-section-type="'+type+'"><div class="content-section__inner">';
+ if(['hero','image_text'].includes(type)){
+  const video=safeMediaUrl(section.video_url),poster=safeMediaUrl(section.video_poster),image=safeMediaUrl(section.image_url);
+  if(video)html+='<figure class="content-section__media"><video src="'+video+'"'+(poster?' poster="'+poster+'"':'')+' controls playsinline preload="metadata"></video></figure>';
+  else if(image){html+='<figure class="content-section__media"><img src="'+image+'" alt="'+escapeText(section.image_alt||section.heading||'')+'" loading="lazy" decoding="async">';if(type==='image_text'&&section.image_caption)html+='<figcaption class="content-section__caption">'+escapeText(section.image_caption)+'</figcaption>';html+='</figure>';}
+ }
+ html+='<div class="content-section__body">';
+ if(section.eyebrow)html+='<p class="content-section__eyebrow">'+escapeText(section.eyebrow)+'</p>';
+ if(section.heading)html+='<'+(primaryHeading?'h1':'h2')+' class="content-section__heading">'+escapeText(section.heading)+'</'+(primaryHeading?'h1':'h2')+'>';
+ if(section.body)html+='<div class="content-section__copy">'+escapeText(section.body).replace(/\\r\\n|\\r|\\n/g,'<br>')+'</div>';
+ if(type==='cards'&&Array.isArray(section.items)){
+  html+='<div class="content-section__cards">';
+  section.items.slice(0,6).forEach(item=>{if(!item||typeof item!=='object')return;html+='<article class="content-section__card"><h3>'+escapeText(item.title||'')+'</h3>'+(item.body?'<p>'+escapeText(item.body).replace(/\\r\\n|\\r|\\n/g,'<br>')+'</p>':'')+'</article>';});
+  html+='</div>';
+ }
+ return html+'</div></div></section>';
+};
 const composeSections=sections=>{
  if(!Array.isArray(sections))return '';
  const output=[];
  sections.forEach(item=>{
-  if(!item||typeof item.key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(item.key)||typeof item.html!=='string')return;
-  const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+item.html+'</body></html>','text/html');
+  if(!item||typeof item.key!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(item.key))return;
+  const markup=typeof item.html==='string'?item.html:renderStructuredSection(item.section,item.primaryHeading===true);
+  if(typeof markup!=='string'||markup==='')return;
+  const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+markup+'</body></html>','text/html');
   parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove());
   parsed.querySelectorAll('link').forEach(node=>{
    const href=node.getAttribute('href')||'';
@@ -175,5 +212,5 @@ const serializeEditable=(frame,selector,options={})=>{
  }
  return clone.innerHTML;
 };
-window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,createSectionRegistry,readEditable,serializeEditable,observeHeight});
+window.CMSVisualPreview=Object.freeze({document:documentMarkup,composeSections,renderStructuredSection,bindEditable,bindDocumentEvent,sectionContext,sectionRoot,createSectionRegistry,readEditable,serializeEditable,observeHeight});
 })();
