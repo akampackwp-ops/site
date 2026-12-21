@@ -1260,3 +1260,13 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] **P0 — اجرای PHP:** اجرای واقعی `module_test.php` و `module_contract_smoke.php` با log قابل بررسی.
 - [ ] **P0 — تزریق خطای پس از commit:** پس از commit موفق، ذخیره نشانگر مقاله را عمداً fail کنید؛ سپس retry را اجرا و اثبات کنید همان `public_id` بازیابی می‌شود و رکورد/فایل منبع تکراری ساخته نمی‌شود.
 - [ ] **P0 — نتیجه commit مبهم:** روی DB آزمایشی خطای اتصال/commit را شبیه‌سازی کنید و تطابق رکورد SQL و فایل JSON خصوصی را بررسی کنید؛ فایل منبع تا تعیین تکلیف نتیجه commit نباید پاک شود.
+
+
+## انتشار CMS، رویدادهای خودکار و خروجی چندزبانه — ممیزی ۱۴۰۵/۱۰/۰۱
+
+- [ ] **P0 — رفع شکاف دوام outbox رویداد انتشار:** در `content_repository.php` رویداد خودکار بعد از commit SQL با `cms_order_chatgpt_enqueue_content_event()` ثبت می‌شود و خطای آن فقط log می‌شود. یک outbox پایدار دیتابیسی طراحی/پیاده‌سازی شود که رویداد انتشار/تغییر محتوا در همان تراکنش SQL ثبت شود؛ worker باید تحویل idempotent، retry و وضعیت نهایی قابل مشاهده داشته باشد. برای create/update/publish و شکست enqueue تست اضافه شود.
+- [ ] **P0 — آزمون failure injection انتشار CMS:** پس از commit وضعیت published، ذخیره نشانگر مقاله، ذخیره فایل صف و انتشار shared indexes را جداگانه fail کنید؛ اثبات شود CMS منتشرشده به اشتباه دوباره منتشر نمی‌شود، صف در needs_review/needs_sync باقی می‌ماند و مسیر بازیابی دقیقاً همان public_id/hash را همگام می‌کند.
+- [ ] **P0 — آزمون journal انتشار ترجمه:** در XAMPP/MySQL شکست قبل از journal، بعد از journal، بعد از تغییر فایل و پیش/پس از commit را تزریق کنید؛ old HTML باید در شکست قطعی حفظ/بازگردانده شود و در commit مبهم journal/backup تا تعیین تکلیف باقی بماند. بازیابی restart و idempotency نیز آزموده شود.
+- [ ] **P0 — آزمون صف چندزبانه:** ثبت queue source change باید در همان transaction تغییر status/hash محتوا باقی بماند؛ retry job، تغییر hash منبع، غیرفعال‌سازی زبان و خطای build/rename در محیط واقعی آزمایش شوند. محدودیت پنج تلاش و وضعیت failed باید در پنل قابل پیگیری/بازیابی باشد.
+- [ ] **P1 — آزمون خروجی عمومی:** بعد از انتشار مقاله و برگه فارسی و ترجمه، پاسخ HTTP، canonical، sitemap، slug redirect، hash HTML، indexهای فارسی/زبان مقصد و عدم نمایش محتوای draft بررسی شود.
+- [ ] **وضعیت ممیزی:** ساختار کد journal/rename اتمیک و بازیابی ترجمه در بازبینی ایستا تأیید شد؛ هیچ تست اجرایی PHP/XAMPP یا مرورگر در این مرحله اجرا نشده است.
