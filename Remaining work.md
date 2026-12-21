@@ -1243,3 +1243,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] تست repository افزوده شد: برگه و مقاله می‌توانند نامک یکسان داشته باشند.
 - [ ] **P0 — اجرای PHP/SQLite:** `akampack/tests/content_repository_test.php` و `akampack/modules/content_studio/tests/module_test.php` را واقعاً با PHP و PDO SQLite اجرا کنید.
 - [ ] **P0 — آزمون MySQL/XAMPP:** برخورد دو درخواست هم‌زمان برای ایجاد مقاله با نامک یکسان و بازیابی retry پس از commit/شکست ذخیره JSON را روی MySQL واقعی بررسی کنید.
+
+## هم‌قفل‌سازی ورود تحویل و تغییرات مقاله — ۱۴۰۵/۱۰/۰۱
+
+- [x] ورود تحویل مقاله اکنون قفل مشترک تغییرات مقاله (`.queue-worker.lock`) را پیش از قفل `topic-index` می‌گیرد؛ آزادسازی در ترتیب معکوس و در `finally` انجام می‌شود.
+- [x] تست ایستا ترتیب قفل‌گیری queue → topic و آزادسازی topic → queue را بررسی می‌کند.
+- [ ] **P0 — اجرای PHP:** اجرای واقعی `akampack/modules/content_studio/tests/module_test.php` و `akampack/tests/module_contract_smoke.php` با PHP پشتیبانی‌شده.
+- [ ] **P0 — آزمون هم‌زمانی:** در محیط آزمایشی، retry ورود تحویل را هم‌زمان با حذف/ویرایش همان مقاله و اجرای Worker امتحان کنید؛ باید یکی از عملیات قفل را بگیرد و عملیات دیگر بدون تغییر ناقص فایل یا index با خطای قابل retry متوقف شود.
