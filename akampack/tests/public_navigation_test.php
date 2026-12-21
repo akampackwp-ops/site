@@ -43,9 +43,13 @@ $sharedBuilderEnd = strpos($multilingual, 'function cms_multilingual_build_docum
 $sharedBuilderCode = $sharedBuilderStart !== false && $sharedBuilderEnd !== false
     ? substr($multilingual, $sharedBuilderStart, $sharedBuilderEnd - $sharedBuilderStart)
     : '';
-$assert(str_contains($sharedBuilderCode, 'preg_match("~(?:^|\\\\s)data-cms-builder')
+$assert(str_contains($sharedBuilderCode, 'new DOMDocument(')
+    && str_contains($sharedBuilderCode, "hasAttribute('data-cms-builder')")
+    && str_contains($sharedBuilderCode, "getAttribute('data-cms-builder') === '1'")
+    && str_contains($sharedBuilderCode, 'LIBXML_NONET')
+    && !str_contains($sharedBuilderCode, 'preg_match(')
     && !str_contains($sharedBuilderCode, "str_contains($candidate, 'data-cms-builder')"),
-    'shared chrome asset detection requires the exact serialized builder attribute instead of a loose substring');
+    'shared chrome asset detection parses a real HTML attribute and ignores marker-like text');
 $footerRenderStart = strpos($multilingual, '$renderFooterItems = static function');
 $footerRenderEnd = strpos($multilingual, '$footer .= \'</footer>\';', $footerRenderStart === false ? 0 : $footerRenderStart);
 $footerRenderCode = $footerRenderStart !== false && $footerRenderEnd !== false
