@@ -3,6 +3,11 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 
+$rendererSource = file_get_contents(dirname(__DIR__) . '/app/content_renderer.php');
+if (!is_string($rendererSource)) throw new RuntimeException('Content renderer source could not be read.');
+$assert(str_contains($rendererSource, 'LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD'),
+    'HTML sanitizer disables network access while parsing untrusted markup');
+
 $checks = 0;
 $assert = static function (bool $ok, string $message) use (&$checks): void {
     $checks++;
