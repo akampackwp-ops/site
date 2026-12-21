@@ -43,11 +43,11 @@ const extract=()=>{
  try{data=JSON.parse(source.value||'{}');}catch(_){}
  const visit=(value,key='')=>{
   if(typeof value==='string'){
-   if(/<\s*(?:h[1-6]|p|img|a|div|section|ul|ol)\b/i.test(value)){parseHtml(value,bag);return;}
+   if(/<\s*(?:h[1-6]|p|img|a|div|section|figure|li|ul|ol)\b/i.test(value)){parseHtml(value,bag);return;}
    if(/^(html|markup|raw_html|custom_html)$/i.test(key)){parseHtml(value,bag);return;}
    if(/^(heading|eyebrow|body|text|paragraph|description|excerpt|title|caption|label)$/i.test(key)){if(value.trim())bag.text.push(value);if(key==='heading'||key==='title')bag.headings.push({level:2,text:value.trim()});if(key==='body'||key==='text'||key==='paragraph')bag.paragraphs.push(value.trim());return;}
-   if(/^(image_url|src|video_poster)$/i.test(key)){if(value.trim())bag.images.push({src:value,alt:'',decorative:false});return;}
-   if(/^(href|permalink|link_url)$/i.test(key)){if(value.trim())bag.links.push({url:value,text:'',target:'',rel:''});return;}
+   if(/^(image_url|src|image|file_url|video_poster)$/i.test(key)){if(value.trim())bag.images.push({src:value,alt:'',decorative:false});return;}
+   if(/^(href|link|url|permalink|link_url)$/i.test(key)){if(value.trim())bag.links.push({url:value,text:'',target:'',rel:''});return;}
    if(/^(alt|image_alt|alt_text)$/i.test(key)){return;}
    if(/<\s*(?:h[1-6]|p|img|a)\b/i.test(value)){parseHtml(value,bag);return;}
    return;
@@ -56,10 +56,10 @@ const extract=()=>{
   if(value&&typeof value==='object'){
    const imageSrc=typeof value.image_url==='string'?value.image_url:(typeof value.src==='string'?value.src:'');
    if(imageSrc){bag.images.push({src:imageSrc,alt:String(value.image_alt??value.alt_text??value.alt??''),decorative:String(value.image_alt??value.alt_text??value.alt??'')==='' });}
-   const linkUrl=typeof value.href==='string'?value.href:(typeof value.link_url==='string'?value.link_url:(typeof value.permalink==='string'?value.permalink:''));
+   const linkUrl=typeof value.href==='string'?value.href:(typeof value.link_url==='string'?value.link_url:(typeof value.permalink==='string'?value.permalink:(typeof value.url==='string'?value.url:(typeof value.link==='string'?value.link:''))));
    if(linkUrl){bag.links.push({url:linkUrl,text:String(value.link_text??value.anchor_text??value.label??value.text??''),target:String(value.target??''),rel:String(value.rel??'')});}
    Object.entries(value).forEach(([childKey,child])=>{
-    if(['image_url','src','image_alt','alt_text','alt','href','link_url','permalink','link_text','anchor_text','target','rel'].includes(childKey))return;
+    if(['image_url','src','image','file_url','image_alt','alt_text','alt','href','link','url','link_url','permalink','link_text','anchor_text','target','rel'].includes(childKey))return;
     visit(child,childKey);
    });
   }
