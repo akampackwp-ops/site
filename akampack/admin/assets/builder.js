@@ -8,6 +8,8 @@ const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
 let data={},selected=-1,importedStyles='';
+const sectionKeys=new WeakMap();let sectionKeySequence=0;
+const sectionKey=section=>{if(!section||typeof section!=='object')return '';let key=sectionKeys.get(section);if(!key){key='section-'+(++sectionKeySequence);sectionKeys.set(section,key);}return key;};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const collectHeadStyles=doc=>Array.from(doc.head.querySelectorAll('link[rel="stylesheet"][href],style')).map(node=>node.outerHTML).join('\n');
 const previewMarkup=raw=>{
@@ -485,7 +487,7 @@ const render=()=>{
  if(!data.sections.length){canvas.append(makeInsertButton(0));renderOutline();return;}
  let hasPrimaryHeading=false;
  data.sections.forEach((section,index)=>{
-  const card=el('section','builder-section');card.dataset.sectionIndex=String(index);card.setAttribute('aria-label','سکشن '+(index+1));card.tabIndex=-1;
+  const card=el('section','builder-section');card.dataset.sectionIndex=String(index);card.dataset.sectionKey=sectionKey(section);card.setAttribute('aria-label','سکشن '+(index+1));card.tabIndex=-1;
   const tools=el('div','builder-section-tools');
   const dragHandle=el('button','builder-tool-button builder-drag-handle','⠿');dragHandle.type='button';dragHandle.draggable=false;dragHandle.title='برای جابه‌جایی بگیرید و بکشید؛ هنگام نگه‌داشتن با چرخ موس صفحه را بالا و پایین ببرید';dragHandle.setAttribute('aria-label','دسته جابه‌جایی سکشن '+(index+1));
   dragHandle.addEventListener('pointerdown',event=>startSectionDrag(event,index,card));
@@ -574,7 +576,7 @@ const render=()=>{
     if(previewDisposed||!frame.isConnected)return;
     stopResize?.();stopResize=null;resizePreview=null;
     try{
-     const doc=frame.contentDocument;if(!doc)return;previewDoc=doc;
+     const doc=frame.contentDocument;if(!doc)return;previewDoc=doc;doc.body.dataset.sectionKey=sectionKey(section);
      const backgroundCandidates=Array.from(doc.querySelectorAll('section,[data-page-section-id],.hero')).filter((node,index,list)=>list.indexOf(node)===index).slice(0,50);
      backgroundTargetSelect.replaceChildren();
      backgroundCandidates.forEach((node,index)=>{const option=document.createElement('option');option.value=String(index);const label=node.querySelector('h1,h2,h3')?.textContent?.trim()||node.getAttribute('data-page-section-id')||Array.from(node.classList).slice(0,2).join(' ')||'سکشن '+(index+1);option.textContent=(index+1)+'. '+label.replace(/\s+/g,' ').slice(0,80);backgroundTargetSelect.append(option);});
