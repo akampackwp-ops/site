@@ -207,7 +207,8 @@
       "type": "object",
       "required": [
         "title",
-        "instructions"
+        "instructions",
+        "brand_reference"
       ],
       "properties": {
         "title": {
