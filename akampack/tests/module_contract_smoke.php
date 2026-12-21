@@ -64,6 +64,76 @@ foreach (['content_studio', 'seo', 'multilingual', 'google_reports'] as $module)
     $assert(str_contains($orderService, "'" . $module . "' => ["), "{$module}: central order service has a dedicated reference list");
 }
 
+$moduleReferenceSets = [
+    'content_studio' => [
+        'docs-cms/website-development/php-managed-website/order-chatgpt/content_studio/README.md',
+        'docs-cms/website-development/php-managed-website/modules/content_studio/README.md',
+        'docs-cms/website-development/php-managed-website/modules/content_studio/BATCH_WORKFLOW.md',
+        'akampack/order-chatgpt/content_studio/README.md',
+        'akampack/order-chatgpt/content_studio/WRITING_RULES.md',
+        'akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md',
+        'akampack/order-chatgpt/content_studio/writing-standards/README.md',
+        'akampack/order-chatgpt/content_studio/writing-standards/EDITORIAL_RULES.md',
+        'akampack/order-chatgpt/content_studio/writing-standards/TOPICS_AND_TITLES.md',
+        'akampack/order-chatgpt/content_studio/writing-standards/RESEARCH_SEO_AND_TAXONOMY.md',
+        'akampack/order-chatgpt/content_studio/writing-standards/SOCIAL_AND_IMAGES.md',
+        'akampack/order-chatgpt/content_studio/writing-standards/SOURCE_REGISTER.md',
+        'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
+        'akampack/docs-brand/company-info/knowledge/README.md',
+        'akampack/docs-brand/company-info/knowledge/INDEX.md',
+        'akampack/docs-brand/company-info/knowledge/company-core/README.md',
+        'akampack/docs-brand/company-info/knowledge/products/README.md',
+    ],
+    'seo' => [
+        'akampack/order-chatgpt/seo/README.md',
+        'docs-cms/website-development/php-managed-website/order-chatgpt/seo/README.md',
+        'akampack/modules/seo/order.schema.json',
+        'akampack/modules/seo/delivery.schema.json',
+        'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
+        'akampack/docs-brand/company-info/knowledge/README.md',
+        'akampack/docs-brand/company-info/knowledge/company-core/README.md',
+        'akampack/docs-brand/company-info/knowledge/products/README.md',
+    ],
+    'multilingual' => [
+        'akampack/order-chatgpt/multilingual/README.md',
+        'docs-cms/website-development/php-managed-website/order-chatgpt/multilingual/README.md',
+        'docs-cms/website-development/php-managed-website/modules/multilingual/README.md',
+        'akampack/modules/multilingual/order.schema.json',
+        'akampack/modules/multilingual/delivery.schema.json',
+        'akampack/docs-brand/website-development/MULTILINGUAL.md',
+        'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
+        'akampack/docs-brand/company-info/knowledge/README.md',
+        'akampack/docs-brand/company-info/knowledge/company-core/README.md',
+        'akampack/docs-brand/company-info/knowledge/products/README.md',
+    ],
+    'google_reports' => [
+        'akampack/order-chatgpt/google_reports/README.md',
+        'docs-cms/website-development/php-managed-website/order-chatgpt/google_reports/README.md',
+        'docs-cms/website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md',
+        'docs-cms/website-development/php-managed-website/modules/google_reports/AI-ANALYSIS-GUIDE.md',
+        'akampack/modules/google_reports/analysis-request.schema.json',
+        'akampack/modules/google_reports/delivery.schema.json',
+        'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
+        'akampack/docs-brand/company-info/knowledge/README.md',
+        'akampack/docs-brand/company-info/knowledge/company-core/README.md',
+        'akampack/docs-brand/company-info/knowledge/products/README.md',
+    ],
+];
+foreach ($moduleReferenceSets as $module => $references) {
+    foreach ($references as $reference) {
+        $assert(str_contains($orderService, $reference), "{$module}: reference list includes {$reference}");
+        $assert(is_file(dirname($root) . '/' . $reference), "{$module}: referenced file exists {$reference}");
+    }
+}
+$attachStart = strpos($orderService, 'function cms_order_chatgpt_attach_brand_reference(');
+$attachEnd = $attachStart !== false ? strpos($orderService, "\\nfunction ", $attachStart + 10) : false;
+$attachSource = $attachStart !== false && $attachEnd !== false ? substr($orderService, $attachStart, $attachEnd - $attachStart) : '';
+$queueStart = strpos($orderService, 'function cms_order_chatgpt_queue_local_unlocked(');
+$queueEnd = $queueStart !== false ? strpos($orderService, "\\nfunction ", $queueStart + 10) : false;
+$queueSource = $queueStart !== false && $queueEnd !== false ? substr($orderService, $queueStart, $queueEnd - $queueStart) : '';
+$assert(str_contains($attachSource, 'cms_order_chatgpt_module_reference_documents($module)') && str_contains($attachSource, 'implode("\\n- ", $documents)'), 'module references are appended to task instructions at order submission');
+$assert(str_contains($queueSource, 'cms_order_chatgpt_attach_brand_reference($package, $task)') && str_contains($queueSource, "'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : ''"), 'queued order persists the fully assembled module and brand instructions into task.instructions');
+
 $pendingOrderFiles = array_merge(
     glob($root . '/order-chatgpt/content_studio/orders/content-studio-*.json') ?: [],
     glob($root . '/order-chatgpt/google_reports/orders/google-reports-*.json') ?: []
