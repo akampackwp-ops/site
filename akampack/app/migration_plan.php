@@ -287,7 +287,7 @@ function cms_migration_settings_schema_state(PDO $pdo): string
         || count($columns) > count($expected) + 6) {
         return 'inconsistent';
     }
-    // Reviewed later migrations 012, 016 and 017 extend this table.
+    // Reviewed later migrations 012, 016, 017 and 019 extend this table.
     $laterColumns = [
         'primary_menu_slug' => 'varchar(64)',
         'footer_html' => 'mediumtext',
