@@ -234,7 +234,29 @@ try {
 <?php if ($customFooterHtml !== ''): ?><?= $customFooterHtml ?><?php else: ?><span><?= $escape($siteName) ?></span>
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?><?php endif; ?>
-<?php if (is_array($footerMenu) && $footerMenu['items'] !== []): ?><nav class="public-footer-nav" aria-label="پیوندهای فوتر"><ul><?php foreach ($footerMenu['items'] as $footerItem): ?><?php $footerUrl = (string) $footerItem['url']; if (str_starts_with($footerUrl, '/') && !str_starts_with($footerUrl, '//')) $footerUrl = $basePath . $footerUrl; ?><li><a href="<?= $escape($footerUrl) ?>"<?= $footerItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= $escape((string) $footerItem['title']) ?></a></li><?php endforeach; ?></ul></nav><?php endif; ?>
+<?php if (is_array($footerMenu) && $footerMenu['items'] !== []): ?>
+<?php
+$footerItemsByParent = [];
+foreach ($footerMenu['items'] as $footerItem) {
+    $parentKey = $footerItem['parent_id'] === null ? 'root' : (string) $footerItem['parent_id'];
+    $footerItemsByParent[$parentKey][] = $footerItem;
+}
+$renderFooterItems = static function (array $items) use (&$renderFooterItems, $footerItemsByParent, $escape, $basePath): string {
+    $html = '<ul>';
+    foreach ($items as $footerItem) {
+        $footerUrl = (string) $footerItem['url'];
+        if (str_starts_with($footerUrl, '/') && !str_starts_with($footerUrl, '//')) $footerUrl = $basePath . $footerUrl;
+        $target = $footerItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+        $html .= '<li><a href="' . $escape($footerUrl) . '"' . $target . '>' . $escape((string) $footerItem['title']) . '</a>';
+        $children = $footerItemsByParent[(string) $footerItem['id']] ?? [];
+        if ($children !== []) $html .= $renderFooterItems($children);
+        $html .= '</li>';
+    }
+    return $html . '</ul>';
+};
+?>
+<nav class="public-footer-nav" aria-label="پیوندهای فوتر"><?= $renderFooterItems($footerItemsByParent['root'] ?? []) ?></nav>
+<?php endif; ?>
 </footer>
 <script src="<?= $escape(cms_asset_url('/assets/script.js')) ?>" defer></script>
 <script src="<?= $escape(cms_asset_url('/assets/public.js')) ?>" defer></script>
