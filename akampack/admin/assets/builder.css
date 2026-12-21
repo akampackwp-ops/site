@@ -455,6 +455,7 @@ body.page-editor .builder-html-source::-webkit-scrollbar-thumb:hover{background:
 .builder-unified-preview{min-width:0;overflow:hidden}
 .builder-unified-preview iframe{overflow:hidden;border:0;border-radius:0;scrollbar-width:none}
 .builder-media-dialog,.builder-icon-dialog{display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
+.builder-media-dialog:not([open]),.builder-icon-dialog:not([open]){display:none}
 .builder-media-dialog{gap:10px}
 .builder-media-dialog h2,.builder-icon-dialog h2{flex:0 0 auto;margin-block:0}
 .builder-media-status,.builder-icon-search,.builder-icon-status,.builder-media-pages{flex:0 0 auto}
