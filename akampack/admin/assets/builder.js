@@ -582,7 +582,7 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
 const unifiedPaletteButtons=Array.from(root.querySelectorAll('[data-unified-palette]'));
 const unifiedBackgroundMediaButton=root.querySelector('[data-unified-background-media]');
 const unifiedPosterButton=root.querySelector('[data-unified-poster]');
-const unifiedMoveUpButton=root.querySelector('[data-unified-move-up]'),unifiedMoveDownButton=root.querySelector('[data-unified-move-down]'),unifiedRemoveButton=root.querySelector('[data-unified-remove]'),unifiedAddButtons=Array.from(root.querySelectorAll('[data-unified-add]'));
+const unifiedMoveUpButton=root.querySelector('[data-unified-move-up]'),unifiedMoveDownButton=root.querySelector('[data-unified-move-down]'),unifiedDuplicateButton=root.querySelector('[data-unified-duplicate]'),unifiedRemoveButton=root.querySelector('[data-unified-remove]'),unifiedAddButtons=Array.from(root.querySelectorAll('[data-unified-add]'));
 const unifiedOwner=()=>{const section=data.sections[selected]||data.sections[0];return section?sectionRegistry.get(sectionKey(section)):null;};
 const unifiedRoots=(activeDoc,owner)=>Array.from(activeDoc.querySelectorAll('[data-section-key]')).filter(node=>node.getAttribute('data-section-key')===owner?.key);
 const unifiedBackgroundTarget=(activeDoc,owner)=>{
@@ -598,6 +598,7 @@ const refreshUnifiedTools=()=>{
  if(unifiedPosterButton){const region=owner?window.CMSVisualPreview.sectionRoot(unifiedPreviewFrame?.contentDocument,owner.key):null;unifiedPosterButton.disabled=!active||(section.type==='html'?!region?.querySelector('video'):!section.video_url);}
  if(unifiedMoveUpButton)unifiedMoveUpButton.disabled=!active||owner.index<=0;
  if(unifiedMoveDownButton)unifiedMoveDownButton.disabled=!active||owner.index>=data.sections.length-1;
+ if(unifiedDuplicateButton)unifiedDuplicateButton.disabled=!active||data.sections.length>=50;
  if(unifiedRemoveButton)unifiedRemoveButton.disabled=!active;
  unifiedAddButtons.forEach(button=>button.disabled=!unifiedPreviewOpen||data.sections.length>=50);
 };
@@ -655,8 +656,13 @@ unifiedBackgroundMediaButton?.addEventListener('click',openUnifiedBackgroundMedi
 unifiedPosterButton?.addEventListener('click',openUnifiedPosterPicker);
 unifiedMoveUpButton?.addEventListener('click',()=>{const owner=unifiedOwner();if(owner&&owner.index>0)reorder(owner.index,owner.index-1);});
 unifiedMoveDownButton?.addEventListener('click',()=>{const owner=unifiedOwner();if(owner&&owner.index<data.sections.length-1)reorder(owner.index,owner.index+1);});
+unifiedDuplicateButton?.addEventListener('click',()=>{
+ const owner=unifiedOwner();if(!owner||data.sections.length>=50)return;
+ const clone=JSON.parse(JSON.stringify(owner.section));const insertAt=owner.index+1;
+ data.sections.splice(insertAt,0,clone);selected=insertAt;sync();render();status.textContent='یک نسخه از سکشن انتخاب‌شده ساخته شد.';
+});
 unifiedRemoveButton?.addEventListener('click',()=>{
- const owner=unifiedOwner();if(!owner)return;
+ const owner=unifiedOwner();if(!owner||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;
  data.sections.splice(owner.index,1);selected=Math.min(owner.index,data.sections.length-1);sync();render();status.textContent='سکشن انتخاب‌شده حذف شد.';
 });
 const makeUnifiedSection=type=>{
@@ -734,7 +740,7 @@ const render=()=>{
  htmlPreviewCleanups.forEach(cleanup=>cleanup());htmlPreviewCleanups.clear();
  canvas.querySelectorAll('video').forEach(video=>{video.pause();video.removeAttribute('src');video.querySelectorAll('source').forEach(source=>source.remove());video.load();});
  canvas.replaceChildren();
- if(!data.sections.length){canvas.append(makeInsertButton(0));renderOutline();if(unifiedPreviewOpen)updateUnifiedPreview();return;}
+ if(!data.sections.length){canvas.append(makeInsertButton(0));renderOutline();if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}return;}
  let hasPrimaryHeading=false;
  data.sections.forEach((section,index)=>{
   sectionRegistry.register(sectionKey(section),section,index);
