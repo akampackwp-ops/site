@@ -331,7 +331,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
 <?php endif; ?>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-4-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-5-20261221')) ?>" defer></script>
 
 </form>
 </section>
