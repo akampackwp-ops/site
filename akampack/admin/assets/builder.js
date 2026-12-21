@@ -337,6 +337,7 @@ const chooseVideoPosterForSection=i=>mediaPicker(item=>{
 const removeVideoPosterForSection=i=>{if(!data.sections[i]?.video_url)return;data.sections[i].video_poster='';sync();render();status.textContent='کاور ویدئو حذف شد.';};
 const removeVideoForSection=i=>{if(!data.sections[i])return;data.sections[i].video_url='';data.sections[i].video_poster='';sync();render();status.textContent='ویدئو و کاور آن از سکشن حذف شدند.';};
 const renderOutline=()=>{
+ if(!outline)return;
  outline.replaceChildren();
  const summary=structure?.querySelector('summary');if(summary)summary.textContent='ساختار صفحه · '+data.sections.length;
  if(!data.sections.length){outline.append(el('li','builder-outline-empty','هنوز سکشنی اضافه نشده است.'));return;}
