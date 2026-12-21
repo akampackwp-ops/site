@@ -495,6 +495,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $assert($schedule['interval_days']===14,'automatic collection interval saved');
     $assert($schedule['report_days']===60,'report period is independent and defaults to 60 days');
     $requestSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/analysis-request.schema.json'),true,64,JSON_THROW_ON_ERROR);
+    $assert(isset($requestSchema['properties']['brand_reference']['properties']['entrypoint']) && isset($requestSchema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']), 'Google Reports schema accepts central brand reference at root and inside task');
     $daysSchema=$requestSchema['properties']['period']['properties']['days']??[];
     $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
     foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
