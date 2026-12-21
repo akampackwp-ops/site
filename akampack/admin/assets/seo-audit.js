@@ -8,6 +8,10 @@ const seoTitle=form.querySelector('[name="seo_title"]');
 const description=form.querySelector('[name="seo_description"]');
 const titleInput=form.querySelector('[name="title"]');
 const contentType=form.querySelector('[name="content_type"]')?.value||'page';
+const publicId=form.querySelector('[name="public_id"]')?.value||'';
+const csrf=form.querySelector('[name="csrf"]')?.value||'';
+const initialState={source:source?.value||'',title:titleInput?.value||'',keyword:keyword?.value||'',seoTitle:seoTitle?.value||'',description:description?.value||''};
+let latestReport=null;
 const pageMode=contentType==='page';
 const panel=document.querySelector('.page-seo-popover')||document.querySelector('.seo-fields');
 if(!panel||!source||!keyword||!seoTitle||!description)return;
@@ -113,7 +117,29 @@ const evaluate=()=>{
  return {score,readability,keyword:kw,word_count:bodyWords.length,keyword_count:keywordCount,keyword_density:Number(density.toFixed(3)),image_count:bag.images.length,link_count:bag.links.length,findings:failed.map(({ok,...item})=>item)};
 };
 let lastFingerprint='';
-const run=()=>{try{const report=evaluate();lastFingerprint=JSON.stringify(report);}catch(error){if(hint)hint.textContent='تحلیل محتوا انجام نشد؛ ساختار منبع را بررسی کنید.';}};
+const saveButton=document.createElement('button');
+saveButton.type='button';saveButton.className='seo-audit-save';saveButton.textContent='ثبت ایرادها در مدیریت سئو';
+const saveStatus=document.createElement('p');saveStatus.className='seo-findings-summary';saveStatus.setAttribute('role','status');
+const save=async()=>{
+ if(!publicId){saveStatus.textContent='ابتدا محتوا را ذخیره کنید تا شناسه آن ایجاد شود.';return;}
+ const changed=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description;
+ if(changed){saveStatus.textContent='تغییرات ذخیره‌نشده وجود دارد؛ ابتدا محتوا را ذخیره و سپس تحلیل را ثبت کنید.';return;}
+ if(!latestReport){saveStatus.textContent='ابتدا تحلیل را اجرا کنید.';return;}
+ const expectedHash=form.querySelector('[name="expected_hash"]')?.value||'';
+ if(!/^[a-f0-9]{64}$/i.test(expectedHash)){saveStatus.textContent='نسخه محتوای ذخیره‌شده معتبر نیست.';return;}
+ saveButton.disabled=true;saveStatus.textContent='در حال ثبت گزارش…';
+ try{
+  const body=new URLSearchParams({csrf,content_id:publicId,source_sha256:expectedHash,report:JSON.stringify({...latestReport,source_sha256:expectedHash})});
+  const response=await fetch(new URL('seo-audit-save.php',location.href),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','Accept':'application/json'},body});
+  const result=await response.json();
+  if(!response.ok||result.status!=='saved')throw new Error(result.message||'ثبت گزارش انجام نشد.');
+  saveStatus.textContent='ایرادهای این محتوا در مدیریت سئو ثبت شد.';
+  saveButton.textContent='گزارش در مدیریت سئو ثبت شد';
+ }catch(error){saveStatus.textContent=error instanceof Error?error.message:'ثبت گزارش سئو ناموفق بود.';saveButton.disabled=false;}
+};
+saveButton.addEventListener('click',save);
+findingsHost.append(saveButton,saveStatus);
+const run=()=>{try{const report=evaluate();latestReport=report;lastFingerprint=JSON.stringify(report);saveButton.disabled=false;saveButton.textContent='ثبت ایرادها در مدیریت سئو';saveStatus.textContent='';}catch(error){if(hint)hint.textContent='تحلیل محتوا انجام نشد؛ ساختار منبع را بررسی کنید.';}};
 [ keyword,seoTitle,description,titleInput,source].filter(Boolean).forEach(el=>el.addEventListener('input',run));
 const frame=document.querySelector('[data-unified-preview-frame]');
 if(frame){frame.addEventListener('load',run);try{const observer=new MutationObserver(run);observer.observe(frame,{attributes:true,childList:true,subtree:true});}catch(_){}}
