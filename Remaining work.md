@@ -1207,3 +1207,11 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] **P0 — اجرای تست مرکزی:** تست akampack/tests/module_contract_smoke.php و تست‌های PHP ماژول‌ها اجرا شوند. commit تست 027c197a9e14036f7d80369f439418aa92b4492f در آخرین بررسی دو workflow queued داشت؛ نتیجه نهایی هنوز معلوم نیست.
 - [ ] **P0 — اثبات دسترسی واقعی عامل:** از همان اتصال/هویت GitHub مورد استفاده عامل ChatGPT، مسیرهای معرفی‌شده واقعاً باز و خوانده شوند. وجود فایل‌ها و path در سفارش، دسترسی عامل را ثابت نمی‌کند.
 - [ ] **P0 — sync واقعی Content Studio:** registry و سه index وابسته باید با دیتابیس واقعی CMS تولید شوند؛ registry فعلی در main هنوز initialized=false است و ساخت داده مصنوعی ممنوع است.
+
+## پیشرفت چرخه سفارش و تحویل — ۱۴۰۵/۱۰/۰۱
+
+- [x] **رفع نقص قطعی نشانگر تکمیل سفارش:** در `cms_order_chatgpt_mark_completed()` مسیر remote با متغیر تعریف‌نشده `$package` ساخته می‌شد؛ اکنون از سفارش به‌روزشده محلی `$local` استفاده می‌شود تا `remote_order_filename` برای slotهای خوانا و شناسه داخلی برای سفارش‌های عادی حفظ شود.
+- [x] تست smoke مرکزی assertion استاتیک برای مسیر صحیح و نبود عبارت معیوب اضافه کرد.
+- [ ] **P0 — اجرای تست PHP:** اجرای واقعی `akampack/tests/module_contract_smoke.php` و تست‌های چهار ماژول با PHP نسخه پشتیبانی‌شده؛ این مرحله فقط بازبینی سورس/قرارداد بوده و تست اجرایی انجام نشده است.
+- [ ] **P0 — آزمون زنده نشانگر تکمیل:** یک سفارش آزمایشی در محیط امن بسازید، آن را تکمیل کنید و بررسی کنید هم فایل سفارش محلی `completed` و هم فایل remote دارای `queue_status=completed` و `completed_at` باشند؛ سپس خطاهای شبکه و retry نیز بررسی شوند.
+- [ ] **P0 — چرخه واقعی Content Studio:** به‌دلیل نبود اتصال به DB نصب واقعی، indexهای shared هنوز از CMS sync نشده‌اند؛ registry در main هنوز `initialized=false` است و پوشه deliveries فقط `.gitkeep` دارد. داده تحویل ساختگی نسازید.
