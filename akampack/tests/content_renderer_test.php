@@ -23,6 +23,8 @@ if (class_exists(DOMDocument::class)) {
     $sharedClean = cms_content_render_sanitize_html($builderHtml, true);
     $assert(!str_contains($defaultClean, 'data-cms-builder'), 'default HTML sanitization strips reserved builder markers');
     $assert(str_contains($sharedClean, '<div data-cms-builder="1">'), 'shared chrome sanitization preserves the trusted top-level builder wrapper');
+    $nestedMarkerClean = cms_content_render_sanitize_html('<div><section data-cms-builder="1">Nested</section></div>', true);
+    $assert(!str_contains($nestedMarkerClean, 'data-cms-builder'), 'shared chrome sanitization still strips nested or non-wrapper builder markers');
 }
 $throws = static function (callable $call, string $message) use ($assert): void {
     try { $call(); } catch (InvalidArgumentException) { $assert(true, $message); return; }
