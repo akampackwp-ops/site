@@ -40,6 +40,10 @@ for (const marker of [
   'const makeUnifiedSection=',
   'unifiedMoveUpButton?.addEventListener',
   'unifiedMoveDownButton?.addEventListener',
+  'unifiedDuplicateButton?.addEventListener',
+  'const clone=JSON.parse(JSON.stringify(owner.section))',
+  "!confirm('سکشن انتخاب‌شده حذف شود؟')",
+  'if(unifiedPreviewOpen){updateUnifiedPreview();refreshUnifiedTools();}return;'
   'unifiedRemoveButton?.addEventListener',
   'unifiedAddButtons.forEach',
   'data.sections.splice(insertAt,0,makeUnifiedSection(type))',
@@ -69,11 +73,12 @@ assert.ok(page.includes("visual-preview.js?v=shared-preview-15"), 'page editor m
 assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && page.includes('data-unified-preview'), 'page editor must expose one dedicated full-page preview frame');
 assert.ok(page.includes('data-unified-palette=') && page.includes('data-unified-background-media') && page.includes('data-unified-poster'), 'unified preview must expose palette, background media and video poster controls');
 assert.ok(page.includes('data-unified-move-up') && page.includes('data-unified-move-down') && page.includes('data-unified-remove') && page.includes('data-unified-add='), 'unified preview must expose section reorder, delete and insert controls');
+assert.ok(page.includes('data-unified-duplicate'), 'unified preview must expose section duplication');
 assert.ok(page.includes('builder.css?v=unified-preview-20261221'), 'page editor must load the unified preview controls stylesheet version');
 assert.ok(pageStyles.includes('.builder-unified-preview iframe{') && pageStyles.includes('.builder-preview-controls button'), 'full-page preview surface and toggle must have dedicated responsive editor styling');
 assert.ok(builder.includes("assetBase+'typography.css'") && builder.includes("assetBase+'content-renderer.css?v=video-3'"), 'unified preview must load the same typography and structured content renderer styles as the private public-page preview');
 assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
-assert.ok(page.includes("builder.js?v=shared-preview-21-20261221"), 'page editor must load the current builder asset');
+assert.ok(page.includes("builder.js?v=shared-preview-22-20261221"), 'page editor must load the current builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
