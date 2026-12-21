@@ -7,6 +7,7 @@ on:
       - "akampack/admin/assets/visual-preview.js"
       - "akampack/admin/assets/menus.js"
       - "akampack/admin/assets/footer-builder.js"
+      - "akampack/admin/assets/builder.js"
       - "akampack/tests/visual_preview_test.mjs"
       - "akampack/admin/menus.php"
       - "akampack/admin/footer.php"
