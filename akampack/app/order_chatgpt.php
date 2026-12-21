@@ -477,8 +477,6 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             $docs . 'order-chatgpt/seo/README.md',
             'akampack/modules/seo/order.schema.json',
             'akampack/modules/seo/delivery.schema.json',
-            'akampack/order-chatgpt/seo/SEO_70_STAGE_IMPLEMENTATION.md',
-            'akampack/order-chatgpt/seo/SEO_NEXT_30_STAGES.md',
         ],
         'multilingual' => [
             $docs . 'order-chatgpt/multilingual/README.md',
