@@ -77,7 +77,11 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, 'cms_migration_homepage_page_index_state($indexCheck->fetchAll(PDO::FETCH_ASSOC), $indexName, $column)')
     || !str_contains($runnerSource, 'cms_migration_homepage_page_foreign_key_state($foreignCheck->fetchAll(PDO::FETCH_ASSOC), $schema, $foreignName, $column)')
     || !str_contains($runnerSource, 'cms_migration_homepage_pages_schema_state($pdo)')
-    || !str_contains($runnerSource, 'cms_migration_category_schema_state($pdo)')) {
+    || !str_contains($runnerSource, 'cms_migration_category_schema_state($pdo)')
+    || strpos($runnerSource, '$homepagePagesState = cms_migration_homepage_pages_schema_state($pdo)') === false
+    || strpos($runnerSource, '$homepagePagesState = cms_migration_homepage_pages_schema_state($pdo)') > strrpos($runnerSource, "foreach (\$plan['pending'] as \$migration) {")
+    || strpos($runnerSource, '$categorySchemaState = cms_migration_category_schema_state($pdo)') === false
+    || strpos($runnerSource, '$categorySchemaState = cms_migration_category_schema_state($pdo)') > strrpos($runnerSource, "foreach (\$plan['pending'] as \$migration) {")) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
