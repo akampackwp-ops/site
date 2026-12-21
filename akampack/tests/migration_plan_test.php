@@ -460,6 +460,7 @@ $homepagePageColumn = [
 ];
 $homepagePageColumnCases = [
     ['exact nullable unsigned bigint', $homepagePageColumn, 'present'],
+    ['MariaDB unsigned bigint display width', array_merge($homepagePageColumn, ['COLUMN_TYPE' => 'bigint(20) unsigned']), 'present'],
     ['missing column', null, 'missing'],
     ['signed bigint', array_merge($homepagePageColumn, ['COLUMN_TYPE' => 'bigint']), 'inconsistent'],
     ['not nullable', array_merge($homepagePageColumn, ['IS_NULLABLE' => 'NO']), 'inconsistent'],
@@ -518,6 +519,7 @@ foreach ($homepagePageForeignKeyCases as [$label, $rows, $schema, $expected]) {
 
 $categoryColumnCases = [
     ['category id', ['COLUMN_TYPE' => 'bigint unsigned', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => 'auto_increment', 'ORDINAL_POSITION' => 1], 'content_categories', 'id', 'present'],
+    ['MariaDB bigint display width', ['COLUMN_TYPE' => 'bigint(20) unsigned', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => 'auto_increment', 'ORDINAL_POSITION' => 1], 'content_categories', 'id', 'present'],
     ['category name', ['COLUMN_TYPE' => 'varchar(190)', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 2], 'content_categories', 'name', 'present'],
     ['category description nullable', ['COLUMN_TYPE' => 'text', 'IS_NULLABLE' => 'YES', 'COLUMN_DEFAULT' => null, 'EXTRA' => '', 'ORDINAL_POSITION' => 4], 'content_categories', 'description', 'present'],
     ['category creation timestamp', ['COLUMN_TYPE' => 'timestamp', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => 'CURRENT_TIMESTAMP()', 'EXTRA' => '', 'ORDINAL_POSITION' => 5], 'content_categories', 'created_at', 'present'],
