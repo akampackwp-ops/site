@@ -16,6 +16,8 @@ if(code&&preview){
   const base=preview.dataset.themeBase||'/theme/',style=preview.dataset.themeStyle||'',rtl=preview.dataset.themeRtl||'',publicCss=preview.dataset.themePublic||'';
    preview.srcdoc=window.CMSVisualPreview.document({base,styles:[style,rtl,publicCss],head:'<style>html,body{width:100%;min-height:100%;margin:0;padding:0}body{overflow-x:hidden}[data-menu-content]{display:block;width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box}[data-menu-content][contenteditable=true]:focus{outline:2px solid #76aaa5;outline-offset:-2px}</style>',body:'<nav class="public-nav" data-menu-content contenteditable="true">'+code.value+'</nav>'});
  };
+ const form=code.closest('form');
+ form?.addEventListener('submit',()=>{const html=window.CMSVisualPreview.readEditable(preview,'[data-menu-content]');if(html!==null)code.value=html;});
  render();
  code.addEventListener('input',()=>{if(!code.hidden)render();});
   window.CMSVisualPreview.bindEditable(preview,'[data-menu-content]',html=>{code.value=html;});
