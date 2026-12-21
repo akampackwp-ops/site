@@ -1445,7 +1445,6 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         : '';
     $homeHref = $urlPrefix === '' ? $basePath . '/' : $basePath . '/' . $urlPrefix . '/';
     $menuDisplayClass = is_array($menu) && !empty($menu['overlay_enabled']) ? ' menu-overlay' : (is_array($menu) && !empty($menu['sticky_enabled']) ? ' menu-sticky' : '');
-    $menuTemplateClass = is_array($menu) ? (string) ($menu['template_key'] ?? 'classic') : 'classic';
     $header = '<header class="public-header' . $menuDisplayClass . '"><a class="public-brand" href="'
         . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
     $menu = null;
@@ -1483,7 +1482,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         };
         $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
         $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
-            . cms_content_render_escape($toggle) . '</button><nav class="public-nav nav-template-' . cms_content_render_escape($menuTemplateClass) . '" id="public-navigation" aria-label="ناوبری اصلی">'
+            . cms_content_render_escape($toggle) . '</button><nav class="public-nav nav-template-' '" id="public-navigation" aria-label="ناوبری اصلی">'
             . ($customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? [])) . '</nav>';
     }
     if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
@@ -1494,10 +1493,9 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
         ? cms_content_render_sanitize_html($settings['footer_html']) : '';
-    $footerTemplate = is_string($settings['footer_template_key'] ?? null) ? $settings['footer_template_key'] : 'minimal';
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
-    $footer = '<footer class="public-footer footer-template-' . cms_content_render_escape($footerTemplate) . '">';
+    $footer = '<footer class="public-footer">';
     if ($customFooterHtml !== '') {
         $footer .= $customFooterHtml;
     } else {
