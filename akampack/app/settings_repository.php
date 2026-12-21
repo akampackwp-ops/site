@@ -27,12 +27,17 @@ function cms_settings_validate(array $input): array
 /** Detect the optional navigation appearance columns without assuming an upgrade has run. */
 function cms_settings_repository_navigation_appearance_ready(PDO $pdo): bool
 {
-    $statement = $pdo->query(
-        "SELECT COUNT(*) FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
-           AND COLUMN_NAME IN ('footer_template_key', 'footer_menu_slug')"
-    );
-    return (int) $statement->fetchColumn() === 2;
+    try {
+        $statement = $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+               AND COLUMN_NAME IN ('footer_template_key', 'footer_menu_slug')"
+        );
+        return (int) $statement->fetchColumn() === 2;
+    } catch (Throwable $exception) {
+        error_log('Optional footer appearance schema check failed: ' . get_class($exception));
+        return false;
+    }
 }
 
 /** Return the singleton site settings with safe defaults before first save or schema upgrade. */
