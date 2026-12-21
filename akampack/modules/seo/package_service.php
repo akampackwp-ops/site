@@ -79,7 +79,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
         foreach (array_values($targetIds) as $targetIndex => $targetId) {
             $placeholder = ':target_' . $targetIndex;
             $targetPlaceholders[] = $placeholder;
-            $selectParams[$placeholder] = $targetId;
+            $selectParams['target_' . $targetIndex] = $targetId;
         }
         $selectSql .= ' OR public_id IN (' . implode(', ', $targetPlaceholders) . ')';
     }
