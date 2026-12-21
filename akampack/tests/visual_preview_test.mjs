@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Script } from 'node:vm';
+import { Script, runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(path, 'utf8');
 const engine = read('akampack/admin/assets/visual-preview.js');
@@ -43,6 +43,22 @@ assert.ok(engine.includes('const createSectionRegistry=') && engine.includes('re
 assert.ok(builder.includes('const sectionRegistry=window.CMSVisualPreview.createSectionRegistry()') && builder.includes('sectionRegistry.clear()') && builder.includes('sectionRegistry.register(sectionKey(section),section,index)'), 'builder must keep its live section models registered by stable preview key');
 assert.ok(engine.includes('const composeSections=') && engine.includes("node.setAttribute('data-section-key',item.key)") && engine.includes("output.join('')"), 'shared engine must compose consecutive HTML fragments with stable section ownership');
 assert.ok(engine.includes('const renderStructuredSection=') && engine.includes("content-section--'+type") && engine.includes('safeMediaUrl') && engine.includes('section.items.slice(0,6)'), 'shared composer must render structured hero, text, image-text and bounded card sections using the public content markup contract');
+const previewWindow = { location: { href: 'https://example.test/admin/edit.php', origin: 'https://example.test' } };
+runInNewContext(engine, { window: previewWindow, URL });
+const renderStructuredSection = previewWindow.CMSVisualPreview.renderStructuredSection;
+const structuredHero = renderStructuredSection({
+  type: 'hero', palette: 'dark', eyebrow: '<script>alert(1)</script>',
+  heading: 'A&B <test>', body: 'one\ntwo', image_url: '/media/a.webp', image_alt: '"alt"',
+}, true);
+const structuredCards = renderStructuredSection({
+  type: 'cards', columns: 3, heading: 'Features',
+  items: [{ title: 'one', body: 'a' }, { title: 'two', body: 'b' }],
+});
+assert.ok(structuredHero.includes('&lt;script&gt;') && structuredHero.includes('A&amp;B &lt;test&gt;') && !structuredHero.includes('<script>'), 'structured preview must escape user-controlled text');
+assert.ok(structuredHero.includes('alt="&quot;alt&quot;"') && structuredHero.includes('one<br>two') && structuredHero.includes('src="/media/a.webp"'), 'structured preview must escape attributes, preserve line breaks and render local media');
+assert.ok(structuredHero.includes('<h1') && structuredCards.includes('content-section--columns-3') && structuredCards.includes('<article'), 'structured preview must preserve primary heading and card layout');
+assert.ok(!renderStructuredSection({ type: 'hero', image_url: 'javascript:alert(1)' }).includes('javascript:'), 'structured preview must reject unsafe media URLs');
+
 assert.ok(engine.includes('escapeText(section.heading)') && engine.includes("replace(/\\r\\n|\\r|\\n/g,'<br>')") && engine.includes("renderStructuredSection(item.section,item.primaryHeading===true)"), 'structured preview markup must escape user text, preserve line breaks and enter the same ordered section composer');
 assert.ok(engine.includes("url.origin!==window.location.origin||url.username||url.password||url.hash") && engine.includes("url.pathname+url.search"), 'composed preview must reject external, credentialed, or fragment stylesheet URLs while preserving trusted cache queries');
 assert.ok(builder.includes("url.origin!==window.location.origin||url.username||url.password||url.hash") && builder.includes("url.pathname+url.search"), 'individual HTML section previews must preserve trusted cache queries on same-origin stylesheets');
