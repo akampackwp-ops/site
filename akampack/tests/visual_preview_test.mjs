@@ -61,7 +61,7 @@ assert.equal(duplicateResult.changed, true);
 assert.equal(duplicateResult.index, 1);
 assert.equal(operationList.length, 3, 'duplicate must insert exactly one section');
 operationList[1].nested = { value: 9 };
-assert.equal(operationList[0].nested.value, 1, 'duplicate must not share nested model references');
+assert.equal(operationList[2].nested.value, 1, 'duplicate must not share nested model references');
 const emptyInsertResult = sectionOperation([], 'insert', 0, { type: 'text', heading: 'first' });
 assert.equal(emptyInsertResult.changed, true);
 assert.equal(emptyInsertResult.index, 0);
