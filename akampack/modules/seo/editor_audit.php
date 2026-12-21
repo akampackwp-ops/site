@@ -29,7 +29,8 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
         throw new InvalidArgumentException('شناسه محتوا یا وضعیت پایگاه داده معتبر نیست.');
     }
     $query = $pdo->prepare(
-        'SELECT public_id, content_type, title, slug, source_hash
+        'SELECT public_id, content_type, title, slug, excerpt, source_hash,
+                seo_title, seo_description, seo_keyword
          FROM content_items WHERE public_id = :id LIMIT 1'
     );
     $query->execute(['id' => $contentId]);
@@ -86,6 +87,7 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
         'content_title' => (string) $content['title'],
         'content_slug' => (string) $content['slug'],
         'source_sha256' => $sourceHash,
+        'source_metadata_sha256' => cms_seo_source_metadata_hash($content),
         'score' => $score,
         'readability' => $readability,
         'keyword' => is_string($report['keyword'] ?? null) ? (function_exists('mb_substr') ? mb_substr((string) $report['keyword'], 0, 255, 'UTF-8') : substr((string) $report['keyword'], 0, 255)) : '',
