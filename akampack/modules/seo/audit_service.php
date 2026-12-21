@@ -302,12 +302,13 @@ function cms_seo_external_link_check_batch(array $urls, string $siteUrl, int $li
     $results = [];
     $unique = array_values(array_unique(array_filter($urls, 'is_string')));
     foreach (array_slice($unique, 0, $limit) as $url) {
-        $cachePath = $root . '/' . hash('sha256', $url) . '.json';
+        $cacheUrl = cms_seo_external_link_cache_identity($url, $siteUrl);
+        $cachePath = $root . '/' . hash('sha256', $cacheUrl) . '.json';
         if (is_link($cachePath)) throw new RuntimeException('فایل حافظه لینک خارجی معتبر نیست.');
         if (is_file($cachePath)) {
             try {
                 $cached = cms_order_chatgpt_json_read($cachePath);
-                if (cms_seo_external_link_cache_entry_is_valid($cached, $url)) {
+                if (cms_seo_external_link_cache_entry_is_valid($cached, $cacheUrl)) {
                     $results[] = $cached;
                     continue;
                 }
