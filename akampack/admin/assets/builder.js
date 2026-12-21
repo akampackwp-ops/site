@@ -499,7 +499,7 @@ const updateUnifiedPreview=()=>{
  const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
  const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
  const head='<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}</style>'+importedStyles;
- unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css?v=1'],head,body});
+ unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
 unifiedPreviewFrame?.addEventListener('load',()=>{
  unifiedHeightObserver?.dispose();unifiedHeightObserver=null;
