@@ -197,3 +197,14 @@ CI آخرین تست PHP برای commit تست Multilingual با run `508863574
 ترتیب اصلاح شد: topic-index، سپس content-index، سپس feedback-index و در پایان content-registry. اگر هرکدام از سه index اول شکست بخورد، Registry جدید منتشر نمی‌شود. تست ماژول Content Studio نیز assertion صریحی برای تقدم انتشار feedback-index بر content-registry دریافت کرد.
 
 فایل‌های lib.php و module_test.php از main دوباره fetch و SHA نهایی تأیید شد. اجرای تست PHP هنوز ممکن/قابل اثبات نشده؛ جست‌وجوی CI برای commit تست run جدیدی نشان نداد. در main همچنان فقط content-registry با initialized=false وجود دارد و سه index واقعی topic/content/feedback موجود نیستند؛ اجرای sync به DB نصب واقعی و XAMPP نیاز دارد.
+
+
+## ممیزی انتقال مراجع به task سفارش — ۱۴۰۵/۱۰/۰۱
+
+در ادامه بررسی Content Studio، مسیر واقعی بسته‌بندی سفارش در سرویس مرکزی بررسی شد. تابع cms_order_chatgpt_attach_brand_reference() فهرست اسناد اختصاصی ماژول را به task.instructions اضافه می‌کند و cms_order_chatgpt_queue_local_unlocked() همان دستور کامل را داخل package.task.instructions ذخیره و به outbox می‌نویسد؛ بنابراین مراجع صرفاً در کد تعریف نشده‌اند و مسیر انتقال آن‌ها به بسته سفارش نیز وجود دارد.
+
+تست مرکزی akampack/tests/module_contract_smoke.php تقویت شد تا برای هر چهار ماژول مقاله، سئو، ترجمه و گزارش گوگل: تک‌تک مسیرهای تعریف‌شده در فهرست مرکزی را در سورس بررسی کند؛ وجود همه فایل‌های معرفی‌شده در مخزن را کنترل کند؛ اتصال فهرست مراجع به task.instructions و ذخیره آن در بسته صف‌شده را بررسی کند.
+
+تمام ۴۵ ارجاع موجود در چهار فهرست (با احتساب تکرارهای عمدی اسناد برند بین ماژول‌ها) از main fetch شدند و وجودشان تأیید شد. شش سفارش معوق نمونه نیز بررسی شدند؛ سفارش‌های مقاله و گوگل دارای مراجع ماژولی، مرجع برند در root/task و وضعیت pending هستند.
+
+تست هنوز اجرا نشده است. commit اولیه تست runهای failure با metadata ناکافی ساخت؛ پس از اصلاح delimiter بررسی مرز تابع در تست، commit 027c197a9e14036f7d80369f439418aa92b4492f دو workflow در وضعیت queued دارد. تا دریافت نتیجه نهایی، PASS اعلام نمی‌شود. دسترسی واقعی هویت ChatGPT به اتصال GitHub و خواندن فایل‌ها همچنان آزمون end-to-end جداگانه می‌خواهد.
