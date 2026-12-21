@@ -106,13 +106,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=shared-preview-3')) ?>" defer></script>
 </head>
 <body class="footer-builder-page">
-<header class="footer-topbar">
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">نمای کلی</a>
-
-<button type="submit" form="footer-form" class="save-footer">ذخیره فوتر</button>
+<header class="footer-topbar editor-workbar">
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">←</a>
+<div class="footer-workbar-title"><strong>ویرایش فوتر</strong><span>بخش مشترک سایت</span></div>
+<div class="footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-mode="code" aria-pressed="false">کد HTML</button></div>
+<button type="submit" form="footer-form" class="save-footer">ذخیره تغییرات</button>
 </header>
 <main class="footer-workspace">
-<div class="footer-intro"><div><p>بخش مشترک سایت</p><h1>فوتر</h1><span>قالب آماده و فهرست پیوندهای فوتر را انتخاب کنید یا ساختار اختصاصی بسازید.</span></div><div class="footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-mode="code" aria-pressed="false">کد HTML</button></div></div>
+
 <?php if ($error !== ''): ?><p class="footer-message error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
 <form id="footer-form" method="post">
