@@ -32,7 +32,7 @@ const sync=()=>{
 };
 const command=(name,value=null)=>{
  restoreSelection();
- try{document.execCommand(name,false,value);}catch(_){}
+ try{if(name==='foreColor')document.execCommand('styleWithCSS',false,true);document.execCommand(name,false,value);}catch(_){}
  rememberSelection();sync();
 };
 const setMode=mode=>{
