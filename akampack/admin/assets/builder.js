@@ -489,7 +489,7 @@ const clearBackgroundMediaForDocument=target=>{
 const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
       const backgroundVideo=element.matches?.('.cms-video-background')?element.querySelector('video.cms-video-background__media'):element.querySelector?.(':scope > video.cms-video-background__media');
       const isBackgroundVideo=!!backgroundVideo;
-      const sliderSelector='[data-slider],[data-carousel],.swiper,.swiper-wrapper,.slick-slider,.slick-track,.splide,.splide__list,[class*="carousel"],[class~="slider"],[class*="-slider"],[class*="slider-"]';
+      const sliderSelector='[data-slider],[data-carousel],[data-gallery],.gallery,.image-gallery,.swiper,.swiper-wrapper,.slick-slider,.slick-track,.splide,.splide__list,[class*="carousel"],[class*="gallery"],[class~="slider"],[class*="-slider"],[class*="slider-"]';
       let candidate=element.parentElement;while(candidate&&candidate!==activeDoc.body){if(candidate.matches(sliderSelector)&&candidate.querySelectorAll('img').length>1)break;candidate=candidate.parentElement;}if(!candidate||candidate===activeDoc.body)candidate=null;
       const sliderImages=candidate?Array.from(candidate.querySelectorAll('img')):[];
       const isSlider=element.matches('img')&&sliderImages.length>1;
@@ -559,10 +559,6 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
  const save=()=>syncUnifiedSection(activeDoc,owner);
  const video=target.closest('video');
  if(video){event.preventDefault();event.stopPropagation();imagePickerForDocument(video.closest('.cms-video-background')||video,activeDoc,save);return;}
- const vector=target.closest('svg,i[class],span.material-icons,span.material-symbols-outlined,[class~="icon"],[class^="icon-"],[class*=" icon-"],[class~="fa"],[class^="fa-"],[class*=" fa-"],[class~="bi"],[class^="bi-"],[class*=" bi-"],[class^="ri-"],[class*=" ri-"],[class~="material-icons"],[data-icon]');
- if(vector){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,save);return;}
- const image=target.closest('img');
- if(image){event.preventDefault();event.stopPropagation();imagePickerForDocument(image,activeDoc,save,true);return;}
  const anchor=target.closest('a');
  if(anchor&&target.closest('svg')){
   event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{
@@ -570,6 +566,10 @@ const handleUnifiedPreviewClick=(activeDoc,event)=>{
    if(value)anchor.setAttribute('href',value);else anchor.removeAttribute('href');save();
   });return;
  }
+ const vector=target.closest('svg,i[class],span.material-icons,span.material-symbols-outlined,[class~="icon"],[class^="icon-"],[class*=" icon-"],[class~="fa"],[class^="fa-"],[class*=" fa-"],[class~="bi"],[class^="bi-"],[class*=" bi-"],[class^="ri-"],[class*=" ri-"],[class~="material-icons"],[data-icon]');
+ if(vector){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,save);return;}
+ const image=target.closest('img');
+ if(image){event.preventDefault();event.stopPropagation();imagePickerForDocument(image,activeDoc,save,true);return;}
  if(anchor&&!target.closest('svg,img')){
   event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{
    if(textValue!==undefined){const walker=activeDoc.createTreeWalker(anchor,activeDoc.defaultView.NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else anchor.appendChild(activeDoc.createTextNode(textValue));}
@@ -730,9 +730,8 @@ const installUnifiedSectionTools=doc=>{
    for(const element of stack){const candidate=element?.closest?.('[data-section-key]');if(candidate&&candidate.getAttribute('data-section-key')!==key)return candidate;}
    return null;
   };
-  const view=doc.defaultView;
   const removeDragListeners=()=>{
-   view?.removeEventListener('pointermove',moveDrag,true);view?.removeEventListener('pointerup',finishDrag,true);view?.removeEventListener('pointercancel',cancelDrag,true);
+   doc.removeEventListener('pointermove',moveDrag,true);doc.removeEventListener('pointerup',finishDrag,true);doc.removeEventListener('pointercancel',cancelDrag,true);
   };
   const moveDrag=event=>{
    if(!dragging||event.pointerId!==dragPointerId)return;
@@ -760,7 +759,7 @@ const installUnifiedSectionTools=doc=>{
    dragging=true;dragIndex=current.index;dragPointerId=event.pointerId;
    try{drag.setPointerCapture(event.pointerId);}catch(_){}
    region.classList.add('is-builder-drop-target');
-   view?.addEventListener('pointermove',moveDrag,true);view?.addEventListener('pointerup',finishDrag,true);view?.addEventListener('pointercancel',cancelDrag,true);
+   doc.addEventListener('pointermove',moveDrag,true);doc.addEventListener('pointerup',finishDrag,true);doc.addEventListener('pointercancel',cancelDrag,true);
   });
   toolbar.addEventListener('click',event=>{event.stopPropagation();const current=sectionRegistry.get(key);if(current){selected=current.index;renderOutline();refreshUnifiedTools();}});
  });
