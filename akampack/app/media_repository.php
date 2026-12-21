@@ -900,6 +900,32 @@ function cms_media_repository_lock_references(PDO $pdo, array $item): array
 
     $locks = [];
     try {
+        // Custom menu/footer HTML is stored in SQL rather than content JSON.
+        // Lock these rows in the deletion transaction so a concurrent editor
+        // cannot add a reference after the scan and before the media row is removed.
+        $menuHtmlRows = $pdo->query(
+            'SELECT custom_html FROM site_menus ORDER BY id ASC FOR UPDATE'
+        )->fetchAll(PDO::FETCH_COLUMN);
+        if (!is_array($menuHtmlRows)) {
+            throw new RuntimeException('Custom menu media references could not be enumerated safely.');
+        }
+        foreach ($menuHtmlRows as $menuHtml) {
+            if ($containsReference($menuHtml)) {
+                return ['referenced' => true, 'locks' => $locks];
+            }
+        }
+        $footerHtmlRows = $pdo->query(
+            'SELECT footer_html FROM site_settings WHERE id = 1 FOR UPDATE'
+        )->fetchAll(PDO::FETCH_COLUMN);
+        if (!is_array($footerHtmlRows)) {
+            throw new RuntimeException('Custom footer media references could not be enumerated safely.');
+        }
+        foreach ($footerHtmlRows as $footerHtml) {
+            if ($containsReference($footerHtml)) {
+                return ['referenced' => true, 'locks' => $locks];
+            }
+        }
+
         $rows = $pdo->query(
             'SELECT public_id, content_type, source_json_path, source_hash FROM content_items ORDER BY id ASC'
         )->fetchAll(PDO::FETCH_ASSOC);
