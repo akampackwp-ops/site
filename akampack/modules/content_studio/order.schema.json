@@ -45,7 +45,7 @@
     },
     "order_id": {
       "type": "string",
-      "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+      "pattern": "^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$"
     },
     "status": {
       "enum": [
@@ -216,6 +216,37 @@
         "instructions": {
           "type": "string",
           "maxLength": 5000
+        },
+        "brand_reference": {
+          "type": "object",
+          "required": [
+            "folder",
+            "entrypoint",
+            "instructions"
+          ],
+          "properties": {
+            "folder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "entrypoint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "instructions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -289,7 +320,7 @@
     },
     "internal_order_id": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
     }
   },
   "additionalProperties": false
