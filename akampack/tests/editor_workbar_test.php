@@ -7,7 +7,7 @@ $menuEditor = file_get_contents($root . '/admin/menus.php');
 $footerEditor = file_get_contents($root . '/admin/footer.php');
 $sharedStyles = file_get_contents($root . '/admin/assets/page-editor.css');
 $featuredPicker = file_get_contents($root . '/admin/assets/featured-image.js');
-$articleEditorScript = file_get_contents($root . '/admin/assets/article-editor.js');
+$articleEditorScript = file_get_contents($root . '/admin/assets/article-editor.js?v=article-rich-2-20261221');
 $articleEditorCss = file_get_contents($root . '/admin/assets/article-editor.css');
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
