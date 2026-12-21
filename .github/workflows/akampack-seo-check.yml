@@ -22,6 +22,7 @@ on:
       - "akampack/admin/seo-audit-save.php"
       - "akampack/admin/assets/seo-audit.js"
       - "akampack/modules/seo/editor_audit.php"
+      - "akampack/tests/seo_editor_audit_test.php"
       - "akampack/modules/seo/review_service.php"
       - "akampack/modules/seo/order-chatgpt.php"
       - "akampack/modules/seo/package_service.php"
