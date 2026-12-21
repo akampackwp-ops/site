@@ -74,7 +74,13 @@ foreach ($pendingOrderFiles as $orderFile) {
     $instructions = (string) ($order['task']['instructions'] ?? '');
     $assert(($order['queue_status'] ?? null) === 'pending', basename($orderFile) . ': pending queue status is preserved');
     $assert(isset($order['brand_reference']['entrypoint'], $order['task']['brand_reference']['entrypoint']), basename($orderFile) . ': brand reference is present at root and task');
-    foreach ($brandReferences as $reference) {
+    foreach ([
+        'akampack/docs-brand/README.md',
+        'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
+        'akampack/docs-brand/company-info/knowledge/README.md',
+        'akampack/docs-brand/company-info/knowledge/company-core/README.md',
+        'akampack/docs-brand/company-info/knowledge/products/README.md',
+    ] as $reference) {
         $assert(str_contains($instructions, $reference), basename($orderFile) . ': task includes ' . $reference);
     }
 }
