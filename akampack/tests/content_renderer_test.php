@@ -26,7 +26,7 @@ if (class_exists(DOMDocument::class)) {
     $nestedMarkerClean = cms_content_render_sanitize_html('<div><section data-cms-builder="1">Nested</section></div>', true);
     $assert(!str_contains($nestedMarkerClean, 'data-cms-builder'), 'shared chrome sanitization still strips nested or non-wrapper builder markers');
     $assert(cms_content_render_html_has_builder_marker('<div data-cms-builder="1"><section>Chrome</section></div>'), 'builder asset detection accepts an exact top-level builder wrapper');
-    $assert(!cms_content_render_html_has_builder_marker('<div><section data-cms-builder="1">Nested</section></div>'), 'builder asset detection rejects nested marker attributes');
+    $assert(!cms_content_render_html_has_builder_marker('<div><div data-cms-builder="1">Nested</div></div>'), 'builder asset detection rejects nested marker attributes');
 }
 $throws = static function (callable $call, string $message) use ($assert): void {
     try { $call(); } catch (InvalidArgumentException) { $assert(true, $message); return; }
