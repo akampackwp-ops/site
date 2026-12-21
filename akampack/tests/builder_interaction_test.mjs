@@ -35,8 +35,9 @@ for (const marker of [
   'const syncUnifiedSection=',
   'const handleUnifiedPreviewClick=',
   'const installUnifiedSectionTools=doc=>',
-  "const vector=target.closest('svg,i[class*=\"icon\"],[class*=\"icon-\"],[data-icon]')", "iconPicker(vector,activeDoc,save)",
+  "const vector=target.closest('svg,i[class],span[class*=\"icon\"],[class*=\"icon-\"],[class*=\"fa-\"],[class*=\"bi-\"],[class*=\"ri-\"],[class*=\"material-icons\"],[data-icon]')", "iconPicker(vector,activeDoc,save)",
   'const findDropTarget=(x,y)=>', 'const removeDragListeners=()=>', "const anchor=target.closest('a')", 'linkPicker(anchor,',
+  'const registerUnifiedSections=()=>', 'const resolveUnifiedOwner=(activeDoc,target)=>', 'event.composedPath?.()[0]', 'drag.setPointerCapture(event.pointerId)',
   'doc.elementsFromPoint(x,y)',
   "view?.addEventListener('pointermove',moveDrag,true)",
   "view?.addEventListener('pointerup',finishDrag,true)",
@@ -95,7 +96,7 @@ assert.ok(page.includes('builder.css?v=unified-preview-20261221'), 'page editor 
 assert.ok(pageStyles.includes('.builder-unified-preview iframe{') && pageStyles.includes('.builder-preview-controls button'), 'full-page preview surface and toggle must have dedicated responsive editor styling');
 assert.ok(builder.includes("assetBase+'typography.css'") && builder.includes("assetBase+'content-renderer.css?v=video-3'"), 'unified preview must load the same typography and structured content renderer styles as the private public-page preview');
 assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
-assert.ok(page.includes("builder.js?v=unified-interactions-30-20261221"), 'page editor must load the current builder asset');
+assert.ok(page.includes("builder.js?v=unified-owner-31-20261221"), 'page editor must load the current builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
