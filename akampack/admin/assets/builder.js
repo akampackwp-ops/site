@@ -707,7 +707,7 @@ const updateUnifiedPreview=()=>{
  const body=window.CMSVisualPreview.composeSections(sections)||'<p>هنوز سکشنی برای نمایش وجود ندارد.</p>';
  const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
  const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
- const head=importedStyles+'<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}img,svg{cursor:pointer!important}[data-builder-tools-root]{touch-action:pan-y}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools-root].is-builder-selected>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:150px;padding:8px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:32px;padding:6px 9px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:right;cursor:pointer}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-builder-tools-root].is-builder-drop-target{outline:2px dashed #438b80!important;outline-offset:-3px!important}[data-builder-page-tools]{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:24px 12px}[data-builder-page-tools] button{min-height:36px;padding:8px 14px;border:1px solid #cbd9df;border-radius:8px;background:#fff;color:#31566a;font:12px sans-serif;cursor:pointer}[data-builder-page-tools] button:hover{background:#edf6f3;border-color:#9bbdb4}</style>';
+ const head=importedStyles+'<style>html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}img,svg{cursor:pointer!important}[data-builder-tools-root]{touch-action:pan-y}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools-root].is-builder-selected>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:150px;padding:8px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:32px;padding:6px 9px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:right;cursor:pointer}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-action=drag]{cursor:grab!important}[data-action=drag]:active{cursor:grabbing!important}[data-builder-tools-root].is-builder-drag-source{opacity:.16!important;outline:2px dashed #438b80!important;outline-offset:-4px!important}[data-builder-tools-root][data-builder-drop-position=before]::before,[data-builder-tools-root][data-builder-drop-position=after]::after{content:"";display:block;position:absolute;inset-inline:0;height:5px;border-radius:8px;background:#267d70;box-shadow:0 0 0 3px rgba(38,125,112,.16);z-index:2147483000;pointer-events:none}[data-builder-tools-root][data-builder-drop-position=before]::before{top:-3px}[data-builder-tools-root][data-builder-drop-position=after]::after{bottom:-3px}[data-builder-page-tools]{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:24px 12px}[data-builder-page-tools] button{min-height:36px;padding:8px 14px;border:1px solid #cbd9df;border-radius:8px;background:#fff;color:#31566a;font:12px sans-serif;cursor:pointer}[data-builder-page-tools] button:hover{background:#edf6f3;border-color:#9bbdb4}</style>';
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=background-picker-2',assetBase+'rtl.css',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
 const installUnifiedSectionTools=doc=>{
@@ -727,35 +727,15 @@ const installUnifiedSectionTools=doc=>{
   background.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const open=popover.hidden;popover.hidden=!open;background.setAttribute('aria-expanded',String(open));toolbar.classList.toggle('is-open',open);});
   duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
   remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key);if(!current||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});
-  let dragging=false,dragIndex=-1,dragPointerId=null;
-  const clearDropTarget=()=>doc.querySelectorAll('[data-builder-tools-root].is-builder-drop-target').forEach(node=>node.classList.remove('is-builder-drop-target'));
-  const findDropTarget=(x,y)=>{
-   const stack=typeof doc.elementsFromPoint==='function'?doc.elementsFromPoint(x,y):[doc.elementFromPoint?.(x,y)];
-   for(const element of stack){const candidate=element?.closest?.('[data-section-key]');if(candidate&&candidate.getAttribute('data-section-key')!==key)return candidate;}
-   return null;
-  };
-  const removeDragListeners=()=>{
-   doc.removeEventListener('pointermove',moveDrag,true);doc.removeEventListener('pointerup',finishDrag,true);doc.removeEventListener('pointercancel',cancelDrag,true);
-  };
-  const moveDrag=event=>{
-   if(!dragging||event.pointerId!==dragPointerId)return;
-   event.preventDefault();clearDropTarget();
-   const target=findDropTarget(event.clientX,event.clientY);target?.classList.add('is-builder-drop-target');
-  };
-  const finishDrag=event=>{
-   if(!dragging||event.pointerId!==dragPointerId)return;
-   event.preventDefault();const target=findDropTarget(event.clientX,event.clientY),destination=target?resolveUnifiedOwner(doc,target):null;
-   dragging=false;dragPointerId=null;removeDragListeners();clearDropTarget();
-   if(destination){
-    const rect=target.getBoundingClientRect();let to=destination.index+(event.clientY>rect.top+rect.height/2?1:0);
-    if(dragIndex<to)to--;to=Math.max(0,Math.min(data.sections.length-1,to));
-    if(to!==dragIndex)reorder(dragIndex,to);
-   }
-  };
-  const cancelDrag=event=>{
-   if(!dragging||event.pointerId!==dragPointerId)return;
-   dragging=false;dragPointerId=null;removeDragListeners();clearDropTarget();
-  };
+  let dragging=false,dragIndex=-1,dragPointerId=null,dragGhost=null,dragOffsetX=0,dragOffsetY=0,dropIndex=-1;
+  const clearDropTarget=()=>doc.querySelectorAll('[data-builder-tools-root][data-builder-drop-position]').forEach(node=>node.removeAttribute('data-builder-drop-position'));
+  const findDropTarget=(x,y)=>{const stack=typeof doc.elementsFromPoint==='function'?doc.elementsFromPoint(x,y):[doc.elementFromPoint?.(x,y)];for(const element of stack){const candidate=element?.closest?.('[data-section-key]');if(!candidate||candidate.getAttribute('data-section-key')===key)continue;const owner=resolveUnifiedOwner(doc,candidate);if(owner)return {element:candidate,owner};}return null;};
+  const removeDragListeners=()=>{doc.removeEventListener('pointermove',moveDrag,true);doc.removeEventListener('pointerup',finishDrag,true);doc.removeEventListener('pointercancel',cancelDrag,true);doc.removeEventListener('wheel',scrollWhileDragging,true);};
+  const removeDragGhost=()=>{dragGhost?.remove();dragGhost=null;region.classList.remove('is-builder-drag-source');clearDropTarget();};
+  const scrollWhileDragging=event=>{if(!dragging||Math.abs(event.deltaY)<1)return;event.preventDefault();const view=doc.defaultView;if(view)view.scrollBy({top:event.deltaY,left:event.deltaX||0,behavior:'auto'});else{const scroller=doc.scrollingElement||doc.documentElement;scroller.scrollTop+=event.deltaY;}};
+  const moveDrag=event=>{if(!dragging||event.pointerId!==dragPointerId)return;event.preventDefault();if(dragGhost){dragGhost.style.left=Math.round(event.clientX-dragOffsetX)+'px';dragGhost.style.top=Math.round(event.clientY-dragOffsetY)+'px';}clearDropTarget();dropIndex=-1;const hit=findDropTarget(event.clientX,event.clientY);if(!hit)return;const rect=hit.element.getBoundingClientRect(),after=event.clientY>rect.top+rect.height/2;hit.element.setAttribute('data-builder-drop-position',after?'after':'before');dropIndex=Math.max(0,Math.min(data.sections.length-1,hit.owner.index+(after?1:0)));};
+  const finishDrag=event=>{if(!dragging||event.pointerId!==dragPointerId)return;event.preventDefault();const destination=dropIndex;dragging=false;dragPointerId=null;removeDragListeners();removeDragGhost();if(destination>=0){let to=destination;if(dragIndex<to)to--;to=Math.max(0,Math.min(data.sections.length-1,to));if(to!==dragIndex){pendingUnifiedFocusKey=key;reorder(dragIndex,to);status.textContent='سکشن در جایگاه جدید قرار گرفت.';}}};
+  const cancelDrag=event=>{if(!dragging||event.pointerId!==dragPointerId)return;dragging=false;dragPointerId=null;removeDragListeners();removeDragGhost();};
   drag.addEventListener('keydown',event=>{
    if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
    event.preventDefault();event.stopPropagation();
@@ -767,13 +747,14 @@ const installUnifiedSectionTools=doc=>{
    status.textContent='جایگاه سکشن تغییر کرد.';
   });
   drag.addEventListener('pointerdown',event=>{
-   if(event.button!==0||dragging)return;
-   event.preventDefault();event.stopPropagation();
-   const current=sectionRegistry.get(key);if(!current)return;
-   dragging=true;dragIndex=current.index;dragPointerId=event.pointerId;
-   try{drag.setPointerCapture(event.pointerId);}catch(_){}
-   region.classList.add('is-builder-drop-target');
-   doc.addEventListener('pointermove',moveDrag,true);doc.addEventListener('pointerup',finishDrag,true);doc.addEventListener('pointercancel',cancelDrag,true);
+   if(event.button!==0||dragging)return;event.preventDefault();event.stopPropagation();
+   const current=sectionRegistry.get(key);if(!current)return;const rect=region.getBoundingClientRect();
+   dragging=true;dragIndex=current.index;dragPointerId=event.pointerId;dropIndex=-1;
+   dragOffsetX=Math.max(0,Math.min(rect.width,event.clientX-rect.left));dragOffsetY=Math.max(0,Math.min(rect.height,event.clientY-rect.top));
+   dragGhost=region.cloneNode(true);dragGhost.querySelectorAll('[data-builder-ui]').forEach(node=>node.remove());dragGhost.removeAttribute('data-section-key');dragGhost.removeAttribute('data-builder-tools-root');dragGhost.setAttribute('aria-hidden','true');
+   Object.assign(dragGhost.style,{position:'fixed',left:Math.round(event.clientX-dragOffsetX)+'px',top:Math.round(event.clientY-dragOffsetY)+'px',width:Math.round(rect.width)+'px',maxHeight:'42vh',overflow:'hidden',pointerEvents:'none',zIndex:'2147483647',opacity:'.94',transform:'scale(.985)',transformOrigin:'top left',boxShadow:'0 18px 48px rgba(12,35,43,.28)',outline:'2px solid rgba(38,125,112,.8)',outlineOffset:'2px',background:'var(--section-background, #fff)'});
+   doc.body.append(dragGhost);region.classList.add('is-builder-drag-source');try{drag.setPointerCapture(event.pointerId);}catch(_){}
+   doc.addEventListener('pointermove',moveDrag,true);doc.addEventListener('pointerup',finishDrag,true);doc.addEventListener('pointercancel',cancelDrag,true);doc.addEventListener('wheel',scrollWhileDragging,{capture:true,passive:false});
   });
   toolbar.addEventListener('click',event=>{event.stopPropagation();const current=sectionRegistry.get(key);if(current){selected=current.index;renderOutline();refreshUnifiedTools();}});
  });
