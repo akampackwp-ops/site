@@ -48,6 +48,9 @@ $assert(str_contains($adminCommon, 'body{margin:0;background:var(--admin-canvas)
 $assert(!str_contains($dashboardCss, '--ink:') && !str_contains($dashboardCss, '--muted:') && !str_contains($dashboardCss, '--line:'), 'dashboard does not redeclare legacy color tokens');
 $assert(str_contains($dashboardCss, 'border-left:1px solid var(--admin-line)') && str_contains($dashboardCss, 'color:var(--admin-muted)'), 'dashboard shell uses shared line and muted tokens');
 $assert(str_contains($dashboardCss, 'background:var(--admin-surface)') && str_contains($dashboardCss, 'color:var(--admin-ink)'), 'dashboard surfaces and account controls use shared surface and ink tokens');
+$assert(str_contains($dashboardCss, 'color:var(--admin-text)') && str_contains($dashboardCss, 'background:var(--admin-accent-soft)'), 'dashboard navigation uses shared text and accent surface tokens');
+$assert(str_contains($dashboardCss, 'background:var(--admin-line-soft);color:var(--admin-muted)'), 'dashboard status chips use shared subtle surface and muted tokens');
+$assert(str_contains($dashboardCss, 'border:1px dashed var(--admin-border)'), 'dashboard empty state uses shared border token');
 $commonDashboardPosition = strpos($dashboardRoute, '/admin/assets/admin-common.css');
 $dashboardPosition = strpos($dashboardRoute, '/admin/assets/admin.css');
 $assert($commonDashboardPosition !== false && $dashboardPosition !== false && $commonDashboardPosition < $dashboardPosition, 'dashboard loads shared tokens before dashboard styles');
