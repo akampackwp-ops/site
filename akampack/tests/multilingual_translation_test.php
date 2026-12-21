@@ -367,8 +367,10 @@ if (!str_contains($sharedSourcesCode, "'primary_menu_slug', 'footer_menu_slug'")
     || !str_contains($sharedSourcesCode, 'WHERE m.slug IN (:primary_slug, :footer_slug)')
     || !str_contains($sharedSourcesCode, "'footer_slug' =>")
     || !str_contains($sharedSourcesCode, 'cms_content_render_sanitize_html($row[\'custom_html\'])')
-    || !str_contains($sharedSourcesCode, 'if ($customMenuHtml !== \'\') continue;')) {
-    throw new RuntimeException('Shared translation export must follow the sanitized custom-HTML fallback used by the public menu renderer.');
+    || !str_contains($sharedSourcesCode, 'if ($customMenuHtml !== \'\') continue;')
+    || !str_contains($sharedSourcesCode, "'nav:menu_toggle' => 'فهرست سایت'")
+    || str_contains($sharedSourcesCode, "if ($key === 'nav:menu_toggle' && $menuRows === [])")) {
+    throw new RuntimeException('Shared translation export must follow sanitized custom-HTML fallback and always include the menu toggle label for custom menus without generated items.');
 }
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
