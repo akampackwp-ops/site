@@ -15,7 +15,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('menus.manage');
-$allowedQueryKeys = ['id', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved'];
+$allowedQueryKeys = ['id', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved', 'appearance_saved'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی مدیریت منو معتبر نیستند.');
@@ -26,7 +26,7 @@ foreach ($_GET as $queryValue) {
         exit('مقدار پارامتر نشانی مدیریت منو معتبر نیست.');
     }
 }
-foreach (['updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved'] as $flag) {
+foreach (['updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved', 'appearance_saved'] as $flag) {
     if (isset($_GET[$flag]) && $_GET[$flag] !== '1') {
         http_response_code(400);
         exit('وضعیت عملیات منو معتبر نیست.');
@@ -43,6 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
         'delete_item' => ['csrf', 'action', 'menu_id', 'item_id'],
         'save_html' => ['csrf', 'action', 'menu_id', 'custom_html'],
+        'save_appearance' => ['csrf', 'action', 'menu_id', 'template_key', 'overlay_enabled', 'sticky_enabled'],
     ];
     $submittedAction = $_POST['action'] ?? null;
     if (!is_string($submittedAction) || !isset($actionFields[$submittedAction])
@@ -126,6 +127,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_deleted=1', true, 303);
             exit;
         }
+        if ($action === 'save_appearance') {
+            $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
+            $template = $_POST['template_key'] ?? null;
+            $overlay = $_POST['overlay_enabled'] ?? '0';
+            $sticky = $_POST['sticky_enabled'] ?? '0';
+            if (!$id || !in_array($template, ['classic', 'centered', 'compact', 'pills'], true)
+                || !in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
+                || ($overlay === '1' && $sticky === '1')) {
+                throw new InvalidArgumentException('تنظیمات نمایش منو معتبر نیست؛ حالت پوششی و چسبان را هم‌زمان فعال نکنید.');
+            }
+            $saveAppearance = $pdo->prepare(
+                'UPDATE site_menus SET template_key = :template_key, overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
+            );
+            $saveAppearance->execute(['template_key' => $template, 'overlay_enabled' => (int) $overlay, 'sticky_enabled' => (int) $sticky, 'id' => $id]);
+            if ($saveAppearance->rowCount() < 1 && cms_menu_repository_find($pdo, $id) === null) {
+                throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
+            }
+            $pdo->commit();
+            cms_security_audit_log('menu_appearance_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
+            header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&appearance_saved=1', true, 303);
+            exit;
+        }
         if ($action === 'save_html') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
             if (!$id || !cms_menu_repository_update_html($pdo, $id, $_POST['custom_html'] ?? null)) {
@@ -162,6 +185,7 @@ elseif (isset($_GET['item_added'])) { $success = 'پیوند به منو اضا�
 elseif (isset($_GET['item_deleted'])) { $success = 'پیوند حذف شد.'; }
 elseif (isset($_GET['item_updated'])) { $success = 'تنظیمات پیوند ذخیره شد.'; }
 elseif (isset($_GET['html_saved'])) { $success = 'HTML منو ذخیره شد.'; }
+elseif (isset($_GET['appearance_saved'])) { $success = 'قالب و نحوه نمایش منو ذخیره شد.'; }
 
 $menus = cms_menu_repository_list($pdo);
 $selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : null;
@@ -219,6 +243,21 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'بازگرداندن به پیش‌نویس' : 'انتشار منو' ?></button>
 </form>
 </div>
+<form method="post" class="menu-appearance-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_appearance">
+<input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
+<label>قالب آماده منو
+<select name="template_key">
+<option value="classic"<?= ($selected['template_key'] ?? 'classic') === 'classic' ? ' selected' : '' ?>>افقی کلاسیک</option>
+<option value="centered"<?= ($selected['template_key'] ?? '') === 'centered' ? ' selected' : '' ?>>وسط‌چین</option>
+<option value="compact"<?= ($selected['template_key'] ?? '') === 'compact' ? ' selected' : '' ?>>فشرده</option>
+<option value="pills"<?= ($selected['template_key'] ?? '') === 'pills' ? ' selected' : '' ?>>دکمه‌ای</option>
+</select></label>
+<label class="menu-appearance-check"><input type="hidden" name="overlay_enabled" value="0"><input type="checkbox" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?>> منوی پوششی؛ شفاف روی سکشن ابتدایی</label>
+<label class="menu-appearance-check"><input type="hidden" name="sticky_enabled" value="0"><input type="checkbox" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?>> منوی چسبان هنگام پیمایش</label>
+<button type="submit" class="primary">ذخیره ظاهر منو</button>
+</form>
 <div class="menu-items">
 <div class="items-heading"><h3>نوشته‌های منو</h3><button type="button" class="primary" data-open-dialog="add-menu-item">افزودن نوشته</button></div>
 <?php if ($selected['items'] === []): ?><p class="hint">هنوز نوشته‌ای به این منو اضافه نشده است.</p><?php else: ?>
