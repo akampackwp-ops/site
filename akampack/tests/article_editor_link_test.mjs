@@ -31,6 +31,15 @@ for (const [value, expected, label] of cases) {
 }
 
 assert.ok(source.includes("name==='style'") && source.includes("name==='srcset'") && source.includes("name==='href'&&!isAllowedLinkUrl(value)"), 'pasted HTML must drop inline styles, srcset and invalid links');
+assert.ok(source.includes('const sanitizeVisualHtml=html=>')
+  && source.includes("parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript')")
+  && source.includes("name.startsWith('on')")
+  && source.includes("['style','srcdoc','srcset','action','formaction','autofocus','contenteditable','target','download']")
+  && source.includes('editor.innerHTML=sanitizeVisualHtml(code.value)'),
+  'switching from HTML source to visual mode must sanitize active markup and event attributes before preview');
+assert.ok(source.includes("if(['src','poster'].includes(name))")
+  && source.includes("url.protocol==='https:'&&!url.username&&!url.password"),
+  'visual preview must reject unsafe resource URLs and credential-bearing HTTPS URLs');
 assert.ok(source.includes("svg,video,audio,source,img,base,template,noscript"), 'pasted HTML must not import active, remote media or document-control elements');
 assert.ok(source.includes("const allowedTags=new Set(['p','div','span'") && source.includes("node.replaceWith(...node.childNodes)"), 'pasted HTML must unwrap unsupported elements and retain only semantic formatting tags');
 console.log(`Article editor link and paste validation passed: ${cases.length} URL cases plus paste policy checks`);
