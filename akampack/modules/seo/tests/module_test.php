@@ -117,6 +117,10 @@ $crossPort = cms_seo_audit_url('https://example.test:8443/article/guide', 'https
 $assert(is_array($crossPort) && $crossPort['internal'] === false, 'SEO URL audit does not classify a different port on the same host as internal');
 $crossScheme = cms_seo_audit_url('http://example.test/article/guide', 'https://example.test');
 $assert(is_array($crossScheme) && $crossScheme['internal'] === false, 'SEO URL audit does not classify a different scheme on the same host as internal');
+$invalidPort = cms_seo_audit_url('https://example.test:0/article/guide', 'https://example.test');
+$assert($invalidPort === null, 'SEO URL audit rejects an explicitly invalid zero port');
+$invalidBasePort = cms_seo_audit_url('/article/guide', 'https://example.test:0/cms');
+$assert($invalidBasePort === null, 'SEO URL audit rejects an invalid configured site port before resolving relative links');
 $unsafe = cms_seo_audit_url('javascript:alert(1)', 'https://example.test');
 $assert($unsafe === null, 'SEO URL audit rejects unsafe schemes');
 $normalizedArabic = cms_seo_audit_topic_tokens('كلمات كليدي فیلم شیرینگ');
