@@ -877,28 +877,27 @@ function cms_migration_menu_footer_builder_database_state(PDO $pdo): array
         || strtolower((string) ($contentId['EXTRA'] ?? '')) !== '') {
         $itemsState = 'inconsistent';
     } else {
-        $index = (int) $pdo->query(
-            "SELECT COUNT(*) FROM (
-                SELECT INDEX_NAME FROM information_schema.STATISTICS
-                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menu_items'
-                  AND INDEX_NAME = 'site_menu_items_content_index'
-                  AND NON_UNIQUE = 1 AND COLUMN_NAME = 'content_id'
-                GROUP BY INDEX_NAME HAVING COUNT(*) = 1
-             ) AS valid_content_index"
-        )->fetchColumn();
-        $foreign = (int) $pdo->query(
-            "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE k
+        $indexRows = $pdo->query(
+            "SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+             FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menu_items'
+               AND INDEX_NAME = 'site_menu_items_content_index'"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $foreignRows = $pdo->query(
+            "SELECT k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME,
+                    k.COLUMN_NAME, k.REFERENCED_TABLE_SCHEMA, k.REFERENCED_TABLE_NAME,
+                    k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
+             FROM information_schema.KEY_COLUMN_USAGE k
              INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
                ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
               AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
              WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_menu_items'
-               AND k.CONSTRAINT_NAME = 'site_menu_items_content_fk'
-               AND k.COLUMN_NAME = 'content_id'
-               AND k.REFERENCED_TABLE_NAME = 'content_items'
-               AND k.REFERENCED_COLUMN_NAME = 'id'
-               AND r.UPDATE_RULE = 'RESTRICT' AND r.DELETE_RULE = 'SET NULL'"
-        )->fetchColumn();
-        $itemsState = $index === 1 && $foreign === 1 ? 'present' : 'inconsistent';
+               AND k.CONSTRAINT_NAME = 'site_menu_items_content_fk'"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $itemsState = cms_migration_menu_footer_builder_index_state($indexRows) === 'present'
+            && cms_migration_menu_footer_builder_foreign_key_state($foreignRows, $schema) === 'present'
+            ? 'present' : 'inconsistent';
     }
 
     $menuState = cms_migration_optional_column_state($readColumn('site_menus', 'custom_html'), 'mediumtext');
@@ -912,6 +911,50 @@ function cms_migration_menu_footer_builder_database_state(PDO $pdo): array
     return ['status' => $status, 'items' => $itemsState, 'menu' => $menuState, 'settings' => $settingsState];
 }
 
+
+
+
+/** Validate the exact non-unique BTREE index introduced by migration 016. */
+function cms_migration_menu_footer_builder_index_state(array $rows): string
+{
+    if (count($rows) !== 1) return 'inconsistent';
+    $row = $rows[0];
+    $expected = [
+        'INDEX_NAME' => 'site_menu_items_content_index',
+        'NON_UNIQUE' => '1',
+        'SEQ_IN_INDEX' => '1',
+        'COLUMN_NAME' => 'content_id',
+        'INDEX_TYPE' => 'BTREE',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!array_key_exists($field, $row)
+            || (string) $row[$field] !== $value) return 'inconsistent';
+    }
+    return 'present';
+}
+
+/** Validate migration 016's FK, including the referenced schema and actions. */
+function cms_migration_menu_footer_builder_foreign_key_state(array $rows, string $schema): string
+{
+    if ($schema === '' || count($rows) !== 1) return 'inconsistent';
+    $row = $rows[0];
+    $expected = [
+        'CONSTRAINT_SCHEMA' => $schema,
+        'TABLE_NAME' => 'site_menu_items',
+        'CONSTRAINT_NAME' => 'site_menu_items_content_fk',
+        'COLUMN_NAME' => 'content_id',
+        'REFERENCED_TABLE_SCHEMA' => $schema,
+        'REFERENCED_TABLE_NAME' => 'content_items',
+        'REFERENCED_COLUMN_NAME' => 'id',
+        'UPDATE_RULE' => 'RESTRICT',
+        'DELETE_RULE' => 'SET NULL',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!isset($row[$field]) || !is_string($row[$field])
+            || strtoupper($row[$field]) !== strtoupper($value)) return 'inconsistent';
+    }
+    return 'present';
+}
 
 /** Verify both menu tables, their required columns, indexes and relationships. */
 function cms_migration_menus_schema_state(PDO $pdo): string
