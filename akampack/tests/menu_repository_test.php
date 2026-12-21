@@ -76,7 +76,7 @@ $menuGuard = strpos($admin, "cms_authorization_lock_permission(\$pdo, (int) \$ac
 $firstMenuWrite = strpos($admin, 'cms_menu_repository_create(');
 $assert(is_int($menuBegin) && is_int($menuGuard) && is_int($firstMenuWrite)
     && $menuBegin < $menuGuard && $menuGuard < $firstMenuWrite, 'menu permission is revalidated inside the transaction before the first mutation');
-$assert(substr_count($admin, '$pdo->commit();') === 8, 'each menu mutation action commits before its audit/redirect');
+$assert(substr_count($admin, '$pdo->commit();') === 6, 'each transaction-backed menu mutation commits before its audit/redirect');
 $assert(substr_count($admin, '$pdo->rollBack();') === 3, 'all menu mutation error paths roll back an open transaction');
 $assert(str_contains($admin, "throw new RuntimeException('Menu-management permission was revoked.')"), 'revoked menu permission aborts the transaction');
 $assert(str_contains($admin, "cms_security_audit_log('menu_management_csrf_rejected'") && !str_contains(substr($admin, 0, strpos($admin, '$pdo = cms_auth_db();')), '$pdo->commit();'), 'CSRF rejection stays outside the menu mutation transaction');
