@@ -341,6 +341,9 @@ function cms_migration_homepage_page_column_state(?array $column): string
     foreach ($expected as $field => $value) {
         if (!array_key_exists($field, $column)) return 'inconsistent';
         $actual = $column[$field];
+        if ($field === 'COLUMN_TYPE' && is_string($actual)) {
+            $actual = preg_replace('/^(bigint|int|smallint|mediumint|tinyint)\\(\\d+\\)/i', '$1', $actual);
+        }
         if ($value === null ? $actual !== null : strtolower((string) $actual) !== strtolower($value)) {
             return 'inconsistent';
         }
@@ -412,6 +415,7 @@ function cms_migration_category_column_state(?array $row, string $table, string 
         if (!array_key_exists($field, $row)) return 'inconsistent';
     }
     $type = strtolower((string) $row['COLUMN_TYPE']);
+    $type = preg_replace('/^(bigint|int|smallint|mediumint|tinyint)\\(\\d+\\)/', '$1', $type);
     $nullable = strtoupper((string) $row['IS_NULLABLE']);
     $default = $row['COLUMN_DEFAULT'];
     $default = $default === null ? null : strtolower(preg_replace('/\\(\\)$/', '', (string) $default));
