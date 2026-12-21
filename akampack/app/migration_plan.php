@@ -367,6 +367,15 @@ function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
     $count = array_sum(array_map('count', $actual));
     if ($count === 0) return 'missing';
     if ($count !== 5) return 'inconsistent';
+    $indexRows = $pdo->query(
+        "SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+         FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND INDEX_NAME = 'site_settings_footer_menu_slug_index'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (cms_migration_navigation_appearance_index_state($indexRows) !== 'present') {
+        return 'inconsistent';
+    }
     $foreignRows = $pdo->query(
         "SELECT kcu.CONSTRAINT_SCHEMA, kcu.TABLE_NAME, kcu.CONSTRAINT_NAME,
                 kcu.COLUMN_NAME, kcu.REFERENCED_TABLE_SCHEMA, kcu.REFERENCED_TABLE_NAME,
@@ -382,6 +391,25 @@ function cms_migration_navigation_appearance_schema_state(PDO $pdo): string
     )->fetchAll(PDO::FETCH_ASSOC);
     return cms_migration_navigation_appearance_foreign_key_state($foreignRows) === 'present'
         ? 'present' : 'inconsistent';
+}
+
+/** Validate the named non-unique BTREE index on the footer menu selector. */
+function cms_migration_navigation_appearance_index_state(array $rows): string
+{
+    if (count($rows) !== 1) return 'inconsistent';
+    $row = $rows[0];
+    $expected = [
+        'INDEX_NAME' => 'site_settings_footer_menu_slug_index',
+        'NON_UNIQUE' => '1',
+        'SEQ_IN_INDEX' => '1',
+        'COLUMN_NAME' => 'footer_menu_slug',
+        'INDEX_TYPE' => 'BTREE',
+    ];
+    foreach ($expected as $field => $value) {
+        if (!array_key_exists($field, $row)
+            || (string) $row[$field] !== $value) return 'inconsistent';
+    }
+    return 'present';
 }
 
 /** Validate the exact footer-menu relation and its referential actions. */
