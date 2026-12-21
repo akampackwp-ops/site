@@ -188,31 +188,48 @@ main .actions>*,main .card,main .container{min-inline-size:0}
 .video-play span{position:relative;display:grid;place-items:center;width:76px;height:76px;border:1px solid;border-radius:50%;background:linear-gradient(145deg,rgb(255 255 255 / 94%),rgb(231 243 255 / 82%));box-shadow:0 12px 34px rgb(5 28 57 / 22%),0 3px 9px rgb(5 28 57 / 12%),inset 0 1px 0 #fff,inset 0 0 0 7px rgb(255 255 255 / 35%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:box-shadow .4s}
 .video-play span::before{content:"";width:19px;height:23px;margin-inline-end:4px;background:linear-gradient(145deg,#1680e8,#06458e);clip-path:polygon(0 0,100% 50%,0 100%);filter:drop-shadow(0 3px 3px rgb(3 47 96 / 28%))}
 .video-play span::after{content:"";position:absolute;inset:-10px;border:1px solid;border-radius:inherit;box-shadow:0 0 0 5px rgb(255 255 255 / 12%);pointer-events:none}
-.video-popup>button:first-child{padding:0;border:0;transition:color .2s,transform .2s;color:#eef2f8;place-items:center}
+.certificate-lightbox>button,.video-popup>button:first-child{padding:0;border:0;transition:color .2s,transform .2s;color:#eef2f8;place-items:center}
 .video-play:hover span{box-shadow:0 12px 34px rgb(5 28 57 / 22%),0 3px 9px rgb(5 28 57 / 12%),inset 0 1px 0 #fff,inset 0 0 0 7px rgb(255 255 255 / 35%)}
 .video-play:focus-visible{outline:#fff solid 2px;outline-offset:7px}
 .lightbox{position:fixed;z-index:2000;inset:0;display:flex;align-items:center;justify-content:center;padding:54px 100px;background:rgba(19,23,29,.95);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
 .lightbox.is-open{opacity:1;visibility:visible}
 .video-popup video{display:block;width:min(1100px,100%);max-height:85vh;background:#000;object-fit:contain}
 .video-popup>button:first-child{position:absolute;top:18px;inset-inline-end:22px;display:grid;width:44px;height:44px;background:0 0;cursor:pointer}
-.video-popup>button:first-child:hover{color:#fff;transform:scale(1.08)}
-.video-popup>button:first-child svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lightbox-close:hover,.video-popup>button:first-child:hover{color:#fff;transform:scale(1.08)}
+.lightbox-close svg,.video-popup>button:first-child svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .cards.tiles .material-grid,.contact-section.staff .intro-text,.industry-grid>div>div,.land-blueprint .blueprint,.land-blueprint .blueprint-images,.land-blueprint .blueprint-images img,.land-blueprint .blueprint-stamp,.layers .layer-info,.layers .layers-diagram,.management-note .management-caption,.manifesto .manifesto-grid,.manifesto .manifesto-text,.manifesto .manifesto-title,.media-text.structure>.media-inner>div,.metrics .fact-grid,.paper-intro .intro-grid,.paper-intro .intro-photo,.paper-intro .intro-text,.price>.price-inner>div:first-child,main .container>*,main .imageboxcontent{min-width:0}
 @media (min-width:851px){
 .hero.top{height:calc(100svh - 135px);min-height:620px}
 .feature-strip{min-height:122px;display:flex;align-items:center}}
 .js.reveal-ready .reveal{opacity:0;transform:translateY(16px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
 .js.reveal-ready .reveal.visible{opacity:1;transform:translateY(0)}
-.paper-intro .intro-photo{overflow:hidden}
+.lightbox-open,.paper-intro .intro-photo{overflow:hidden}
+.lightbox-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;height:100%;margin:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.lightbox-body img{display:block;width:auto;height:auto;max-inline-size:100%;max-height:100%;object-fit:contain;box-shadow:0 12px 45px rgba(0,0,0,.32);-webkit-user-drag:none;user-select:none}
+.certificate-lightbox>button{display:grid;border-radius:0;background:0 0;cursor:pointer}
+.certificate-lightbox>button:not(.lightbox-close){position:absolute;top:50%;width:60px;height:90px;transform:translateY(-50%)}
+.lightbox-prev{inset-inline-end:14px}
+.lightbox-next{inset-inline-start:14px}
+.certificate-lightbox>button:not(.lightbox-close):hover{color:#fff;transform:translateY(-50%) scale(1.12)}
+.certificate-lightbox>button:not(.lightbox-close) svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.lightbox-close{position:absolute;top:18px;inset-inline-end:22px;width:44px;height:44px}
+.lightbox-count{position:absolute;bottom:18px;inset-inline-start:50%;color:#a4b2c3;font-size:11px;direction:ltr;transform:translateX(-50%)}
 @media (max-width:640px){
 .cert-grid figure>button{padding:8px;border-width:6px}
 .brand-grid div:nth-child(2n){border-inline-end:0}
 .brand-grid div:nth-child(-n+6){border-bottom:1px solid #d8e4ea}
 .feature-list{width:calc(100% - 32px)}
-.video-popup{padding:60px 16px}
+.certificate-lightbox,.video-popup{padding:60px 16px}
 .video-popup video{max-height:72vh}
-.video-popup>button:first-child{top:10px;inset-inline-end:10px}}
+.lightbox-close,.video-popup>button:first-child{top:10px;inset-inline-end:10px}
+.certificate-lightbox>button:not(.lightbox-close){width:36px;height:80px}
+.lightbox-prev{inset-inline-end:0}
+.lightbox-next{inset-inline-start:0}
+.certificate-lightbox>button:not(.lightbox-close) svg{width:26px;height:26px}}
 .process-slides,.process-slides img{inset:0;width:100%;margin:0;padding:0;display:block;height:100%}
+.lightbox-body.is-dragging{cursor:grabbing}
+.lightbox-body img.slide-next{animation:.32s cubic-bezier(.22,1,.36,1) certificate-slide-next}
+.lightbox-body img.slide-prev{animation:.32s cubic-bezier(.22,1,.36,1) certificate-slide-prev}
 .process-card>.process-slider{position:relative;display:block;width:100%;height:100%;min-height:371px;min-width:0;padding:0;align-self:stretch;overflow:hidden;background:#08192d}
 .process-slides{position:absolute}
 .process-slides img{position:absolute;min-height:0;object-fit:cover;opacity:0;transform:scale(1);transition:opacity .85s ease-in-out,transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -814,6 +831,7 @@ main .card{border-width:2px}}
 @media (hover:hover) and (pointer:fine){
 .about-media:hover .about-frame img{transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){
+main .lightbox-body img.slide-next,main .lightbox-body img.slide-prev{animation:none}
 .js.reveal-ready main .reveal{opacity:1;transform:none}}
 .imagebox.img-style2.back-light::before,main .imagebox.back-light::before,main .imagebox.img-style2.back-light:before{z-index:-1;inset-block:0;inset-inline-start:auto;inset-inline-end:auto;left:50%;right:auto;transform:translateX(-50%);content:""}
 main .grid:not(.cols2):not(.cols3):not(.cols4):not(.cols7):not(.cols8){grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
@@ -1925,6 +1943,10 @@ main .cta{padding:34px 15px}
 .product-hero+.ribbon .ribbon-inner i{flex-basis:30px}
 .product-hero+.ribbon .ribbon-inner i svg{width:27px;height:27px}
 .product-hero+.ribbon .ribbon-inner b,.product-hero+.ribbon .ribbon-inner small{font-size:11px}}
+.profile-hero-meta span:last-child{direction:ltr}
+.gap80{gap:80px!important}
+@media(max-width:560px){
+.mosaic-grid{gap:10px}}
 .industries.back-dark,.industries.back-dark2{background:var(--section-dark-bg);color:var(--section-dark-text)}
 .contact-section.back-dark{border-color:#29475b}
 .cols2.wide{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
@@ -2884,3 +2906,13 @@ main .table.spec.back-light{width:100%;max-width:none}
   .cl-profile.statement .layout>.count,.cl-profile.identity .layout>.count{
     display:none!important;
   }}
+
+/* Page builder section background presets and replaceable media. */
+.background-dark{background-color:#17364f!important;color:#fff!important}
+.background-dark2{background-color:#0b2d4b!important;color:#fff!important}
+.background-light{background-color:#f0f5f8!important;color:#233b49!important}
+.background-dark :where(h1,h2,h3,h4,p,li,a,strong,span),.background-dark2 :where(h1,h2,h3,h4,p,li,a,strong,span){color:inherit!important}
+.background-light :where(h1,h2,h3,h4,p,li,a,strong,span){color:inherit!important}
+.cms-image-background{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+.cms-video-background{position:relative;isolation:isolate}
+.cms-video-background__media{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
