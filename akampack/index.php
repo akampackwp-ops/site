@@ -57,6 +57,11 @@ try {
         ? cms_content_render_sanitize_html($primaryMenu['custom_html']) : '';
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
         ? cms_content_render_sanitize_html($settings['footer_html']) : '';
+    $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
+    $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
+    $menuDisplayClass = is_array($primaryMenu) && !empty($primaryMenu['overlay_enabled']) ? ' menu-overlay' : (is_array($primaryMenu) && !empty($primaryMenu['sticky_enabled']) ? ' menu-sticky' : '');
+    $menuTemplateClass = is_array($primaryMenu) ? (string) ($primaryMenu['template_key'] ?? 'classic') : 'classic';
+    $footerTemplateClass = is_string($settings['footer_template_key'] ?? null) ? $settings['footer_template_key'] : 'minimal';
     $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
     $themeBase = cms_theme_base_url();
     $pageSlug = $_GET['page'] ?? null;
@@ -168,7 +173,7 @@ try {
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css')) ?>">
 
 </head>
-<body class="public-site">
+<body class="public-site<?= $escape($menuDisplayClass) ?>">
 <header class="public-header">
   <a class="public-brand" href="<?= $escape($basePath . '/') ?>"><?= $escape($siteName) ?></a>
   <?php if (is_array($primaryMenu) && ($primaryMenu['items'] !== [] || $customMenuHtml !== '')): ?>
@@ -196,7 +201,7 @@ try {
         return $html . '</ul>';
     };
     echo '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">فهرست سایت</button>';
-    echo '<nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">' . ($customMenuHtml !== '' ? $customMenuHtml : $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent)) . '</nav>';
+    echo '<nav class="public-nav nav-template-' . $escape($menuTemplateClass) . '" id="public-navigation" aria-label="ناوبری اصلی">' . ($customMenuHtml !== '' ? $customMenuHtml : $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent)) . '</nav>';
   ?>
   <?php endif; ?>
   <?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?>
@@ -225,9 +230,11 @@ try {
   </section>
 <?php endif; ?>
 </main>
-<footer class="public-footer"><?php if ($customFooterHtml !== ''): ?><?= $customFooterHtml ?><?php else: ?><span><?= $escape($siteName) ?></span>
+<footer class="public-footer footer-template-<?= $escape($footerTemplateClass) ?>">
+<?php if ($customFooterHtml !== ''): ?><?= $customFooterHtml ?><?php else: ?><span><?= $escape($siteName) ?></span>
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?><?php endif; ?>
+<?php if (is_array($footerMenu) && $footerMenu['items'] !== []): ?><nav class="public-footer-nav" aria-label="پیوندهای فوتر"><ul><?php foreach ($footerMenu['items'] as $footerItem): ?><?php $footerUrl = (string) $footerItem['url']; if (str_starts_with($footerUrl, '/') && !str_starts_with($footerUrl, '//')) $footerUrl = $basePath . $footerUrl; ?><li><a href="<?= $escape($footerUrl) ?>"<?= $footerItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= $escape((string) $footerItem['title']) ?></a></li><?php endforeach; ?></ul></nav><?php endif; ?>
 </footer>
 <script src="<?= $escape(cms_asset_url('/assets/script.js')) ?>" defer></script>
 <script src="<?= $escape(cms_asset_url('/assets/public.js')) ?>" defer></script>
