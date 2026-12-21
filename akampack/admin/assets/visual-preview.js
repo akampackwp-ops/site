@@ -207,6 +207,8 @@ const serializeSection=(frame,key,options={})=>{
  return roots.map(root=>{
   const clone=root.cloneNode(true);
   clone.removeAttribute('data-section-key');
+  clone.removeAttribute('data-page-section-id');
+  clone.querySelectorAll('[data-page-section-id]').forEach(node=>node.removeAttribute('data-page-section-id'));
   if(Array.isArray(settings.removeSelectors)){
    settings.removeSelectors.filter(item=>typeof item==='string'&&item.length>0).forEach(selector=>clone.querySelectorAll(selector).forEach(node=>node.remove()));
   }
