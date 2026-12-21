@@ -15,7 +15,8 @@
     "expected_delivery_path",
     "status",
     "package_sha256",
-    "seo_package"
+    "seo_package",
+    "brand_reference"
   ],
   "properties": {
     "schema_version": {
@@ -50,7 +51,8 @@
       "type": "object",
       "required": [
         "title",
-        "instructions"
+        "instructions",
+        "brand_reference"
       ],
       "properties": {
         "title": {
@@ -58,6 +60,30 @@
         },
         "instructions": {
           "type": "string"
+        },
+        "brand_reference": {
+          "type": "object",
+          "required": [
+            "folder",
+            "entrypoint",
+            "instructions"
+          ],
+          "properties": {
+            "folder": {
+              "const": "akampack/docs-brand"
+            },
+            "entrypoint": {
+              "const": "akampack/docs-brand/README.md"
+            },
+            "instructions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
         }
       }
     },
@@ -223,6 +249,30 @@
           }
         }
       }
+    },
+    "brand_reference": {
+      "type": "object",
+      "required": [
+        "folder",
+        "entrypoint",
+        "instructions"
+      ],
+      "properties": {
+        "folder": {
+          "const": "akampack/docs-brand"
+        },
+        "entrypoint": {
+          "const": "akampack/docs-brand/README.md"
+        },
+        "instructions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true
