@@ -6,8 +6,8 @@ require_once __DIR__ . '/review_service.php';
 /** Keep editor audit findings outside the public document root. */
 function cms_seo_editor_audit_directory(): string
 {
-    cms_order_chatgpt_storage_bootstrap();
-    $root = cms_order_chatgpt_private_root() . '/seo/editor-audits';
+    $storage = cms_seo_review_storage();
+    $root = $storage['root'] . '/editor-audits';
     if (is_link($root)) throw new RuntimeException('مسیر گزارش‌های سئوی ویرایشگر معتبر نیست.');
     if (!is_dir($root) && !@mkdir($root, 0700, true) && !is_dir($root)) {
         throw new RuntimeException('ساخت فضای خصوصی گزارش‌های سئو ممکن نشد.');
