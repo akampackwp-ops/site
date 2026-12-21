@@ -1,0 +1,54 @@
+name: AkamPack SEO editor checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "akampack/admin/content-edit.php"
+      - "akampack/admin/seo.php"
+      - "akampack/admin/seo-audit-save.php"
+      - "akampack/admin/assets/seo-audit.js"
+      - "akampack/modules/seo/editor_audit.php"
+      - "akampack/modules/seo/review_service.php"
+      - "akampack/modules/seo/order-chatgpt.php"
+      - "akampack/modules/seo/package_service.php"
+      - ".github/workflows/akampack-seo-check.yml"
+  pull_request:
+    paths:
+      - "akampack/admin/content-edit.php"
+      - "akampack/admin/seo.php"
+      - "akampack/admin/seo-audit-save.php"
+      - "akampack/admin/assets/seo-audit.js"
+      - "akampack/modules/seo/editor_audit.php"
+      - "akampack/modules/seo/review_service.php"
+      - "akampack/modules/seo/order-chatgpt.php"
+      - "akampack/modules/seo/package_service.php"
+      - ".github/workflows/akampack-seo-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seo-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-php@v2
+        with:
+          php-version: '8.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check PHP syntax
+        run: |
+          php -l akampack/admin/content-edit.php
+          php -l akampack/admin/seo.php
+          php -l akampack/admin/seo-audit-save.php
+          php -l akampack/modules/seo/editor_audit.php
+          php -l akampack/modules/seo/review_service.php
+          php -l akampack/modules/seo/order-chatgpt.php
+          php -l akampack/modules/seo/package_service.php
+      - name: Check SEO analyzer JavaScript syntax
+        run: node --check akampack/admin/assets/seo-audit.js
