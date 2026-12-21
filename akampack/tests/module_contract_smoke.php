@@ -64,6 +64,21 @@ foreach (['content_studio', 'seo', 'multilingual', 'google_reports'] as $module)
     $assert(str_contains($orderService, "'" . $module . "' => ["), "{$module}: central order service has a dedicated reference list");
 }
 
+$pendingOrderFiles = array_merge(
+    glob($root . '/order-chatgpt/content_studio/orders/content-studio-*.json') ?: [],
+    glob($root . '/order-chatgpt/google_reports/orders/google-reports-*.json') ?: []
+);
+$assert(count($pendingOrderFiles) === 9, 'the five pending Content Studio and four Google Reports order fixtures are present');
+foreach ($pendingOrderFiles as $orderFile) {
+    $order = json_decode((string) file_get_contents($orderFile), true, 64, JSON_THROW_ON_ERROR);
+    $instructions = (string) ($order['task']['instructions'] ?? '');
+    $assert(($order['queue_status'] ?? null) === 'pending', basename($orderFile) . ': pending queue status is preserved');
+    $assert(isset($order['brand_reference']['entrypoint'], $order['task']['brand_reference']['entrypoint']), basename($orderFile) . ': brand reference is present at root and task');
+    foreach ($brandReferences as $reference) {
+        $assert(str_contains($instructions, $reference), basename($orderFile) . ': task includes ' . $reference);
+    }
+}
+
 $allModuleManifests = [
     'chatbot' => ['admin.php', 'frontend.php', 'lib.php', 'module.php', 'public.php'],
     'content_studio' => ['admin.php', 'lib.php', 'module.php', 'publisher.php', 'worker.php'],
