@@ -791,6 +791,7 @@ function cms_multilingual_shared_sources(PDO $pdo): array
              FROM site_menus m INNER JOIN site_menu_items i ON i.menu_id = m.id
              WHERE m.slug IN (:primary_slug, :footer_slug)
                AND m.status = 'published' AND i.status = 'active'
+               AND TRIM(COALESCE(m.custom_html, '')) = ''
              ORDER BY m.slug, i.sort_order, i.id"
         );
         $menuQuery->execute([
