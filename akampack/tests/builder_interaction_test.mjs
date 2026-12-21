@@ -34,7 +34,7 @@ for (const marker of [
   "const url=validImage(item.url);if(!url)return;",
   'const syncUnifiedSection=',
   'const handleUnifiedPreviewClick=',
-  'const installUnifiedSectionTools=doc=>',
+  'const installUnifiedSectionTools=doc=>', 'filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName))',
   "const vector=target.closest('svg,i[class],span[class*=\"icon\"],[class*=\"icon-\"],[class*=\"fa-\"],[class*=\"bi-\"],[class*=\"ri-\"],[class*=\"material-icons\"],[data-icon]')", "iconPicker(vector,activeDoc,save)",
   'const findDropTarget=(x,y)=>', 'const removeDragListeners=()=>', "const anchor=target.closest('a')", 'linkPicker(anchor,',
   'const registerUnifiedSections=()=>', 'const resolveUnifiedOwner=(activeDoc,target)=>', 'event.composedPath?.()[0]', 'drag.setPointerCapture(event.pointerId)',
