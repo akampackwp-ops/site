@@ -594,7 +594,7 @@ const refreshUnifiedTools=()=>{
  const owner=unifiedOwner(),section=owner?.section,active=unifiedPreviewOpen&&!!section;
  unifiedPaletteButtons.forEach(button=>button.disabled=!active);
  if(unifiedBackgroundMediaButton)unifiedBackgroundMediaButton.disabled=!active||section.type==='text'||section.type==='cards';
- if(unifiedPosterButton)unifiedPosterButton.disabled=!active||!section.video_url;
+ if(unifiedPosterButton){const region=owner?window.CMSVisualPreview.sectionRoot(unifiedPreviewFrame?.contentDocument,owner.key):null;unifiedPosterButton.disabled=!active||(section.type==='html'?!region?.querySelector('video'):!section.video_url);}
 };
 const clearUnifiedBackground=target=>{
  if(!target)return;
@@ -634,11 +634,15 @@ const openUnifiedBackgroundMedia=()=>{
  },{multiple:false,allowMultiple:false});
 };
 const openUnifiedPosterPicker=()=>{
- const owner=unifiedOwner(),section=owner?.section;if(!section?.video_url)return;
+ const owner=unifiedOwner(),section=owner?.section,doc=unifiedPreviewFrame?.contentDocument;if(!owner||!section)return;
+ const htmlVideo=section.type==='html'?unifiedRoots(doc,owner).map(node=>node.querySelector('video')).find(Boolean):null;
+ if(section.type==='html'&&!htmlVideo||section.type!=='html'&&!section.video_url)return;
  mediaPicker(selection=>{
   const item=Array.isArray(selection)?selection[0]:selection;if(!item?.mime_type?.startsWith('image/')){status.textContent='برای کاور ویدئو فقط تصویر انتخاب کنید.';return;}
   const url=validImage(item.url);if(!url){status.textContent='نشانی کاور معتبر نیست.';return;}
-  section.video_poster=url;scheduleSync();updateUnifiedPreview();refreshUnifiedTools();
+  if(htmlVideo){htmlVideo.poster=url;syncUnifiedSection(doc,owner);}
+  else{section.video_poster=url;scheduleSync();updateUnifiedPreview();}
+  refreshUnifiedTools();
  },{mimeType:'image',multiple:false,allowMultiple:false});
 };
 unifiedPaletteButtons.forEach(button=>button.addEventListener('click',()=>applyUnifiedPalette(button.dataset.unifiedPalette)));
