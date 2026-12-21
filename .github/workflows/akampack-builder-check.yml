@@ -22,6 +22,8 @@ on:
       - "akampack/tests/menu_appearance_test.mjs"
       - "akampack/tests/article_editor_link_test.mjs"
       - ".github/workflows/akampack-builder-check.yml"
+      - "akamp/admin/assets/visual-preview.js"
+      - "akamp/tests/visual_preview_test.mjs"
   workflow_dispatch:
 
 permissions:
