@@ -62,6 +62,13 @@ function cms_seo_store_inventory_snapshot(array $inventory): array
 function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetIds = null): array
 {
     $buildStartedAt = hrtime(true);
+    if ($targetIds !== null) {
+        foreach ($targetIds as $targetId) {
+            if (!is_string($targetId) || !cms_content_json_id_is_valid($targetId)) {
+                throw new InvalidArgumentException('فهرست شناسه‌های محتوای بازنگری معتبر نیست.');
+            }
+        }
+    }
     $selectSql = "SELECT id, public_id, content_type, slug, title, excerpt, status,
                          source_hash, seo_title, seo_description, seo_keyword
                   FROM content_items WHERE status = 'published'";
