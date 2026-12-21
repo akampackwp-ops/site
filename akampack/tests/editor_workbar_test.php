@@ -21,4 +21,4 @@ $assert(str_contains($contentEditor, 'featured-image.js') && str_contains($featu
 $assert(str_contains($menuEditor, 'class="footer-topbar menu-topbar"') && str_contains($menuEditor, 'data-menu-html-mode'), 'menu editor has its mode controls in the top workbar');
 $assert(str_contains($footerEditor, 'class="footer-topbar editor-workbar"') && str_contains($footerEditor, 'form="footer-form"') && str_contains($footerEditor, 'data-mode="visual"'), 'footer editor has top-level save and mode controls');
 $assert(str_contains($sharedStyles, 'body:is(.page-editor,.article-editor) .page-workbar'), 'article and page workbars share the same responsive styling');
-echo 'Editor workbar tests passed: ' . $assertions . " assertions\\n";
+echo 'Editor workbar tests passed: ' . $assertions . " assertions\n";
