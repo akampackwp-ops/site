@@ -79,7 +79,15 @@ try {
     ];
     echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 } catch (Throwable $exception) {
-    error_log('CMS media picker failed: ' . $exception->getCode());
+    $diagnostic = [
+        'type' => get_class($exception),
+        'message' => $exception->getMessage(),
+        'file' => $exception->getFile(),
+        'line' => $exception->getLine(),
+        'trace' => $exception->getTraceAsString(),
+    ];
+    $diagnosticJson = json_encode($diagnostic, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    error_log('CMS media picker failed: ' . ($diagnosticJson !== false ? $diagnosticJson : '{"type":"diagnostic_encoding_failed"}'));
     http_response_code(500);
     echo json_encode(['error' => 'دریافت کتابخانه رسانه انجام نشد.'], JSON_UNESCAPED_UNICODE);
 }
