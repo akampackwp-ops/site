@@ -124,7 +124,7 @@ for (const [name, source, selector] of [
 assert.ok(menuPage.includes('visual-preview.js?v=menu-appearance-2-20261221') && menuPage.includes('menus.js?v=menu-authored-2-20261221'), 'menu page must load the current shared preview assets');
 assert.ok(footerPage.includes('visual-preview.js?v=footer-layout-2-20261221') && footerPage.includes('footer-builder.js?v=footer-authored-2-20261221'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-19'), 'page editor must load the current shared preview engine');
-assert.ok(contentEdit.includes('builder.js?v=unified-only-52-20261221'), 'page editor must load the builder with shared edit lifecycle');
+assert.ok(contentEdit.includes('builder.js?v=unified-only-53-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html)'), 'custom menu HTML must pass through the server-side sanitizer');
 assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted)'), 'footer HTML must pass through the server-side sanitizer');
