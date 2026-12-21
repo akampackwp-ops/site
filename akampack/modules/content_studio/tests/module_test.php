@@ -216,6 +216,12 @@ $throws(static fn()=>content_studio_social_resolve_url('https://example.com./api
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
     content_studio_storage_bootstrap();
+    $defaultSlotSettings=content_studio_slot_settings();
+    $assert($defaultSlotSettings['capacity']===5&&$defaultSlotSettings['publish_time']==='11:00'&&$defaultSlotSettings['timezone']==='Asia/Tehran','daily publishing schedule has a safe initial time and fixed Tehran timezone');
+    $throws(static fn()=>content_studio_slot_settings_save(['publish_time'=>'25:90']),'invalid daily publishing time is rejected');
+    $savedSlotSettings=content_studio_slot_settings_save(['publish_time'=>'09:45']);
+    $assert($savedSlotSettings['publish_time']==='09:45'&&content_studio_slot_settings()['publish_time']==='09:45','daily publishing time is persisted and read back');
+    $assert(str_contains($librarySource,'$candidate=$now->setTime($timeParts[0],$timeParts[1])')&&str_contains($librarySource,"$candidate=$at->modify('+1 day')->setTime($timeParts[0],$timeParts[1])")&&str_contains($adminSource,"'save_publish_schedule'")&&str_contains($adminSource,'type="time" name="publish_time"'),'website and social daily queues use the configured publish time for new scheduled articles');
     $secretKey=content_studio_social_secret_key();
     $secretPath=content_studio_storage_root().'/social-secret.key';
     $assert(strlen($secretKey)===32&&is_file($secretPath)&&filesize($secretPath)===32,'social provider encryption key is created as exactly 32 bytes');
