@@ -149,17 +149,29 @@ $lockContentBegin = strpos($repository, 'function cms_media_repository_lock_cont
 $lockContentEnd = strpos($repository, '\nfunction ', $lockContentBegin === false ? 0 : $lockContentBegin + 10);
 $lockContentSource = $lockContentBegin !== false && $lockContentEnd !== false
     ? substr($repository, $lockContentBegin, $lockContentEnd - $lockContentBegin) : '';
-$lockNormalizePosition = strpos($lockContentSource, '$normalized = html_entity_decode($value');
+$normalizerBegin = strpos($repository, 'function cms_media_repository_normalize_reference_value(');
+$normalizerEnd = strpos($repository, '\nfunction ', $normalizerBegin === false ? 0 : $normalizerBegin + 10);
+$normalizerSource = $normalizerBegin !== false && $normalizerEnd !== false
+    ? substr($repository, $normalizerBegin, $normalizerEnd - $normalizerBegin) : '';
+$lockNormalizePosition = strpos($lockContentSource, 'cms_media_repository_normalize_reference_value($value)');
 $lockRoutePosition = strpos($lockContentSource, '$isLocalMediaRoute = preg_match(');
 $lockIdMatchPosition = strpos($lockContentSource, '$normalized, $matches');
-$assert($lockContentSource !== ''
+$assert($normalizerSource !== ''
+    && str_contains($normalizerSource, 'html_entity_decode($value')
+    && str_contains($normalizerSource, 'rawurldecode($normalized)')
+    && str_contains($normalizerSource, '$pass < 3')
     && is_int($lockNormalizePosition) && is_int($lockRoutePosition) && is_int($lockIdMatchPosition)
     && $lockNormalizePosition < $lockRoutePosition && $lockRoutePosition < $lockIdMatchPosition
-    && str_contains($lockContentSource, 'rawurldecode($normalized)')
     && str_contains($lockContentSource, "preg_match_all('~[?&]id=")
-    && str_contains($lockContentSource, "str_contains(\$normalized, '/media/')")
-    && str_contains($lockContentSource, "', \$normalized, \$matches)"),
-    'content writes normalize HTML entities and percent-encoded media URLs before locking referenced media rows');
+    && str_contains($lockContentSource, "str_contains(\$normalized, '/media/')"),
+    'content writes call the shared HTML and percent-decoding normalizer before matching media references');
+$testMediaId = '01J8Z8G4H2Q7M5R6S9T0V1W2X3';
+$assert(cms_media_repository_normalize_reference_value('/media.php?id=' . $testMediaId . '&amp;download=1')
+    === '/media.php?id=' . $testMediaId . '&download=1', 'HTML-encoded query separators normalize before media ID extraction');
+$assert(cms_media_repository_normalize_reference_value('%252Fmedia.php%253Fid%253D' . $testMediaId)
+    === '/media.php?id=' . $testMediaId, 'double-encoded media.php routes and query parameters normalize');
+$assert(cms_media_repository_normalize_reference_value('%2525252Fmedia%2525252Fphoto.webp')
+    === '/media/photo.webp', 'deeply encoded public media paths normalize within the three-pass decoding limit');
 $assert(str_contains($repository, 'function cms_media_repository_lock_item') && str_contains($repository, 'function cms_media_repository_lock_content_references') && str_contains($repository, 'FOR UPDATE') && str_contains($repository, 'UPDATE media_items SET alt_text = alt_text'), 'content writes and media deletion must serialize through the same MySQL or SQLite media-row lock');
 $assert(str_contains($repository, "\$_SERVER['HTTP_HOST']") && str_contains($repository, 'preg_quote($requestHost'), 'same-origin absolute media.php URLs must be included in row locking while unrelated external media.php URLs remain external');
 
