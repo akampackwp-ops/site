@@ -150,3 +150,12 @@
 .content-studio .cs-finalize-form{display:flex;justify-content:flex-start;margin:0 0 18px;padding:0;border:0;background:transparent}
 .content-studio .cs-finalize-form button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:650px){.content-studio .github-tabs{display:grid;grid-template-columns:1fr 1fr}.content-studio .github-tabs a{min-width:0;padding:8px}}
+
+.cs-publish-schedule{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;padding:15px 18px;border:1px solid #dfe8eb;border-radius:12px;background:#fff}
+.cs-publish-schedule>div{display:grid;gap:3px;flex:1;min-width:220px}
+.cs-publish-schedule strong{color:#294653;font-size:12px}
+.cs-publish-schedule small{color:#758891;font-size:10px;line-height:1.8}
+.cs-publish-schedule label{display:grid;gap:5px;color:#526b76;font-size:10px}
+.cs-publish-schedule input[type=time]{min-height:36px;padding:6px 10px;border:1px solid #dbe5e8;border-radius:7px;background:#fff;color:#294653;font:inherit;direction:ltr}
+.cs-publish-schedule button{min-height:36px}
+@media(max-width:620px){.cs-publish-schedule{align-items:stretch}.cs-publish-schedule>div{flex-basis:100%}.cs-publish-schedule label{flex:1}}
