@@ -156,3 +156,10 @@ body:is(.page-editor,.article-editor){background:#fff}
 
 .article-editor .seo-fields .seo-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
 .article-editor .seo-fields .seo-panel-heading h2{display:block;margin:0;color:#425965;font-size:14px;font-weight:600}
+
+.article-editor .seo-status{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;background:#f0f2f3;color:#74818a}
+.article-editor .seo-status.is-weak{background:#fff0e7;color:#b65d2d}
+.article-editor .seo-status.is-bad{background:#fdebed;color:#b33d4b}
+.article-editor .seo-status.is-medium{background:#fff6df;color:#9b741d}
+.article-editor .seo-status.is-good{background:#e8f4ee;color:#287a55}
+.article-editor .seo-status.is-excellent{background:#dff3ee;color:#176b60}
