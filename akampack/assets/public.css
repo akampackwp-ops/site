@@ -90,3 +90,9 @@
 .public-site.menu-overlay .public-nav a{color:#fff;border-color:#ffffff35}
 .public-site.menu-overlay .public-header.menu-open .public-menu-toggle{background:#ffffff25}
 }
+
+/* The static multilingual fragments carry the mode on the header itself. */
+.public-header.menu-overlay{position:absolute;inset-block-start:0;inset-inline:0;z-index:30;background:transparent;color:#fff}
+.public-header.menu-overlay .public-brand,.public-header.menu-overlay .public-nav a{color:#fff}
+.public-header.menu-overlay .public-menu-toggle{border-color:#ffffff66;background:#ffffff1a;color:#fff}
+.public-header.menu-sticky{position:sticky;inset-block-start:0;z-index:30}
