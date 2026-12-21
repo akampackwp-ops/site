@@ -206,6 +206,32 @@ function cms_seo_review_editor_findings_for_ids(array $contentIds, PDO $pdo): ar
     return $result;
 }
 
+/** Mark the editor audit records whose GitHub orders were accepted. */
+function cms_seo_review_mark_editor_audits_submitted(array $contentIds, string $runId): void
+{
+    $storage = cms_seo_review_storage();
+    $directory = $storage['root'] . '/editor-audits';
+    if (is_link($directory) || !is_dir($directory)) return;
+    foreach (array_values(array_unique($contentIds)) as $contentId) {
+        if (!is_string($contentId) || !cms_content_json_id_is_valid($contentId)) continue;
+        $path = $directory . '/' . $contentId . '.json';
+        if (is_link($path) || !is_file($path)) continue;
+        try {
+            $report = cms_order_chatgpt_json_read($path);
+            if (($report['schema_version'] ?? null) !== 1
+                || ($report['content_id'] ?? '') !== $contentId
+                || ($report['status'] ?? '') !== 'queued'
+                || ($report['queue_run_id'] ?? '') !== $runId) continue;
+            $report['status'] = 'submitted';
+            $report['submitted_at'] = gmdate(DATE_ATOM);
+            $report['updated_at'] = gmdate(DATE_ATOM);
+            cms_order_chatgpt_json_write($path, $report);
+        } catch (Throwable $exception) {
+            error_log('SEO editor audit status update failed: ' . get_class($exception));
+        }
+    }
+}
+
 /** Process a bounded number of queued SEO reviews from the central CLI worker. */
 function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
 {
@@ -324,6 +350,9 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             $job['chunk_count'] = count($job['order_ids']);
             $job['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $job);
+            if (($job['status'] ?? '') === 'awaiting_deliveries' && ($job['type'] ?? '') === 'editor_audit_batch') {
+                cms_seo_review_mark_editor_audits_submitted($targetIds, (string) ($job['run_id'] ?? ''));
+            }
         } catch (Throwable $exception) {
             $job['attempts'] = min(255, (int) ($job['attempts'] ?? 0) + 1);
             $job['last_error'] = substr($exception->getMessage(), 0, 1200);
