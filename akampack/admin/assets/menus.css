@@ -101,3 +101,10 @@ td[dir=ltr]{max-width:330px;overflow-wrap:anywhere}
 .menu-item-card{border-color:#e1e8eb}
 @media(max-width:900px){.menu-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.menu-workspace{padding:22px 14px 40px}.menu-topbar-link{min-width:0;padding:8px 10px}.menu-html-editor{padding:14px}}
+
+.menu-appearance-form{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:16px 0 22px;padding:15px 16px;border:1px solid #e3ebee;border-radius:10px;background:#f8fafb}
+.menu-appearance-form>label{display:grid;gap:6px;min-width:180px;color:#526873;font-size:11px}
+.menu-appearance-form select{min-width:180px;min-height:38px;padding:7px 10px;border:1px solid #d5e0e5;border-radius:7px;background:#fff;color:#294657;font:inherit}
+.menu-appearance-form .menu-appearance-check{display:flex;align-items:center;gap:7px;min-width:0;min-height:38px}
+.menu-appearance-form .menu-appearance-check input{width:16px;height:16px;accent-color:#236d70}
+.menu-appearance-form>button{min-height:38px;padding:8px 14px;border:0;border-radius:7px;background:#236d70;color:#fff;font:inherit;font-size:11px}
