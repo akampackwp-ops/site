@@ -1,49 +1,49 @@
 /* Page-only visual builder and section editing styles. */
 /* Styles used only by the full-screen page editor. */
-body:is(.page-editor,.article-editor) .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
-body:is(.page-editor,.article-editor) .builder-mode-switch,
-body:is(.page-editor,.article-editor) .builder-status,
-body:is(.page-editor,.article-editor) .builder-structure{margin-inline:clamp(16px,3vw,48px)}
-body:is(.page-editor,.article-editor) .builder-mode-switch{margin-top:12px}
-body:is(.page-editor,.article-editor) .builder-status{margin-bottom:8px}
-body:is(.page-editor,.article-editor) .builder-structure{width:auto;max-width:380px}
-body:is(.page-editor,.article-editor) .builder-canvas{gap:0}
-body:is(.page-editor,.article-editor) .builder-section{border-radius:0;border-inline:0}
+body.page-editor .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+body.page-editor .builder-mode-switch,
+body.page-editor .builder-status,
+body.page-editor .builder-structure{margin-inline:clamp(16px,3vw,48px)}
+body.page-editor .builder-mode-switch{margin-top:12px}
+body.page-editor .builder-status{margin-bottom:8px}
+body.page-editor .builder-structure{width:auto;max-width:380px}
+body.page-editor .builder-canvas{gap:0}
+body.page-editor .builder-section{border-radius:0;border-inline:0}
 
 @media(max-width:760px){
-body:is(.page-editor,.article-editor) .builder-section{padding-inline:16px}
+body.page-editor .builder-section{padding-inline:16px}
 
 }
-body:is(.page-editor,.article-editor) .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
-body:is(.page-editor,.article-editor) .builder-mode-switch,
-body:is(.page-editor,.article-editor) .builder-status,
-body:is(.page-editor,.article-editor) .builder-structure{margin-inline:clamp(16px,3vw,48px)}
-body:is(.page-editor,.article-editor) .builder-mode-switch{margin-top:8px}
-body:is(.page-editor,.article-editor) .builder-status{margin-bottom:8px}
-body:is(.page-editor,.article-editor) .builder-structure{width:auto;max-width:380px}
-body:is(.page-editor,.article-editor) .builder-canvas{gap:0}
-body:is(.page-editor,.article-editor) .builder-section{border-radius:0;border-inline:0}
-body:is(.page-editor,.article-editor) .builder-html-label{margin:0 clamp(16px,3vw,48px) 14px}
-body:is(.page-editor,.article-editor) .builder-html-source{min-height:65vh}
-body:is(.page-editor,.article-editor) .builder{max-width:1320px;margin:0 auto;padding:16px;border:1px solid #dce5e8;border-radius:17px;background:#fff;box-shadow:0 10px 32px rgba(35,59,69,.055)}
-body:is(.page-editor,.article-editor) .builder-status{margin:0 0 14px;padding:9px 13px;border:1px solid #e5ecee;border-radius:9px;background:#f5f8f9;color:#627780}
-body:is(.page-editor,.article-editor) .builder-status.is-error{border-color:#e5b7b7;background:#fff4f4;color:#8b3434}
-body:is(.page-editor,.article-editor) .builder-html-label{margin:0 0 14px}
-body:is(.page-editor,.article-editor) .builder-server-preview,
-body:is(.page-editor,.article-editor) .builder-advanced{margin-top:16px;padding:13px 15px;border:1px solid #e2e9ec;border-radius:10px;background:#f8fafb}
-body:is(.page-editor,.article-editor) .builder-server-preview summary,
-body:is(.page-editor,.article-editor) .builder-advanced summary{color:#385967;font-size:12px;font-weight:650}
+body.page-editor .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+body.page-editor .builder-mode-switch,
+body.page-editor .builder-status,
+body.page-editor .builder-structure{margin-inline:clamp(16px,3vw,48px)}
+body.page-editor .builder-mode-switch{margin-top:8px}
+body.page-editor .builder-status{margin-bottom:8px}
+body.page-editor .builder-structure{width:auto;max-width:380px}
+body.page-editor .builder-canvas{gap:0}
+body.page-editor .builder-section{border-radius:0;border-inline:0}
+body.page-editor .builder-html-label{margin:0 clamp(16px,3vw,48px) 14px}
+body.page-editor .builder-html-source{min-height:65vh}
+body.page-editor .builder{max-width:1320px;margin:0 auto;padding:16px;border:1px solid #dce5e8;border-radius:17px;background:#fff;box-shadow:0 10px 32px rgba(35,59,69,.055)}
+body.page-editor .builder-status{margin:0 0 14px;padding:9px 13px;border:1px solid #e5ecee;border-radius:9px;background:#f5f8f9;color:#627780}
+body.page-editor .builder-status.is-error{border-color:#e5b7b7;background:#fff4f4;color:#8b3434}
+body.page-editor .builder-html-label{margin:0 0 14px}
+body.page-editor .builder-server-preview,
+body.page-editor .builder-advanced{margin-top:16px;padding:13px 15px;border:1px solid #e2e9ec;border-radius:10px;background:#f8fafb}
+body.page-editor .builder-server-preview summary,
+body.page-editor .builder-advanced summary{color:#385967;font-size:12px;font-weight:650}
 
 @media(max-width:1360px){
-body:is(.page-editor,.article-editor) .builder{margin-inline:18px}
+body.page-editor .builder{margin-inline:18px}
 
 }
 
 @media(max-width:700px){
-body:is(.page-editor,.article-editor) .builder{margin:0 10px;padding:9px;border-radius:12px}
+body.page-editor .builder{margin:0 10px;padding:9px;border-radius:12px}
 
 }
-body:is(.page-editor,.article-editor) .builder{
+body.page-editor .builder{
   width:calc(100% - 40px);
   max-width:1320px;
   margin:14px auto 28px;
@@ -53,26 +53,26 @@ body:is(.page-editor,.article-editor) .builder{
   background:#fff;
   box-shadow:0 3px 16px rgba(34,58,68,.04);
 }
-body:is(.page-editor,.article-editor) .builder-status{margin-top:14px}
+body.page-editor .builder-status{margin-top:14px}
 
 @media(max-width:700px){
-body:is(.page-editor,.article-editor) .builder{
+body.page-editor .builder{
     width:calc(100% - 20px);
   }
-body:is(.page-editor,.article-editor) .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
+body.page-editor .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
 
 }
-body:is(.page-editor,.article-editor) .builder{
+body.page-editor .builder{
   width:calc(100% - 40px);
   max-width:1490px;
 }
-body:is(.page-editor,.article-editor) .builder{
+body.page-editor .builder{
   margin:14px auto 28px;
 }
 
 @media(max-width:700px){
-body:is(.page-editor,.article-editor) .builder{width:calc(100% - 20px)}
-body:is(.page-editor,.article-editor) .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
+body.page-editor .builder{width:calc(100% - 20px)}
+body.page-editor .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
 
 }
 
