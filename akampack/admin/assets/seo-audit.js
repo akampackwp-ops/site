@@ -131,6 +131,12 @@ const evaluate=()=>{
  const sentences=bag.paragraphs.join(' ').split(/[.!؟?؛\n]+/).map(s=>words(s).length).filter(Boolean);
  const avg=sentences.length?sentences.reduce((a,b)=>a+b,0)/sentences.length:0;
  const long=sentences.filter(n=>n>25).length;
+ const longParagraphs=bag.paragraphs.filter(p=>words(p).length>150).length;
+ add(long===0,'low','sentence_length','تعداد جمله‌های طولانی زیاد است.','جمله‌های بسیار طولانی را به چند جمله کوتاه‌تر و روشن‌تر تقسیم کنید.');
+ add(longParagraphs===0,'low','paragraph_length','برخی بندهای متن بیش از اندازه طولانی هستند.','بندهای طولانی را با تیترهای فرعی و پاراگراف‌های کوتاه‌تر تقسیم کنید.');
+ const transitionWords=['همچنین','بنابراین','در نتیجه','با این حال','از سوی دیگر','برای مثال','برای نمونه','در نهایت','به همین دلیل','علاوه بر این','از این رو'];
+ const transitionRate=sentences.length?sentences.filter(sentence=>transitionWords.some(word=>normalize(sentence).includes(normalize(word)))).length/sentences.length:0;
+ add(sentences.length<5||transitionRate>=0.1,'low','transition_words','ارتباط بین جمله‌ها می‌تواند روان‌تر باشد.','در صورت نیاز از واژه‌های پیونددهنده طبیعی مانند «همچنین»، «بنابراین» و «با این حال» استفاده کنید.');
  const readability=Math.max(0,Math.min(100,bodyWords.length?(30+(bodyWords.length>=100?20:bodyWords.length>=40?12:5)+(avg>=8&&avg<=20?30:avg<=25?18:8)+(long<=Math.max(1,sentences.length*.2)?20:8)):0));
  const failed=checks.filter(c=>!c.ok);
  const score=Math.max(0,Math.round(checks.reduce((sum,c)=>sum+(c.ok?1:0),0)/checks.length*100));
