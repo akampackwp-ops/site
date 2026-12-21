@@ -79,6 +79,29 @@ if (!is_string($runnerSource)
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
+$profileMigrationSql = $registeredMigrations[14]['sql'] ?? '';
+$builderMigrationSql = $registeredMigrations[15]['sql'] ?? '';
+$homepageMigrationSql = $registeredMigrations[16]['sql'] ?? '';
+$filenameMigrationSql = $registeredMigrations[19]['sql'] ?? '';
+$countStatements = static function (string $sql): int {
+    $parts = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($sql));
+    return is_array($parts) ? count(array_filter($parts, static fn (string $part): bool => trim($part) !== '')) : 0;
+};
+if ($countStatements($profileMigrationSql) !== 1
+    || !str_contains($profileMigrationSql, 'ADD COLUMN first_name')
+    || !str_contains($profileMigrationSql, 'ADD COLUMN last_name')
+    || !str_contains($runnerSource, "\$migration['version'] === \$userProfileNamesMigration && \$userProfileNamesState === 'missing'")
+    || $countStatements($builderMigrationSql) !== 3
+    || !str_contains($runnerSource, "['items', 'menu', 'settings']")
+    || !str_contains($runnerSource, "\$menuFooterBuilderState = cms_migration_menu_footer_builder_database_state(\$pdo)")
+    || $countStatements($homepageMigrationSql) !== 2
+    || !str_contains($runnerSource, "\$columns = ['homepage_page_id', 'blog_homepage_page_id']")
+    || !str_contains($runnerSource, 'if (count($columnRows) === 0)')
+    || $countStatements($filenameMigrationSql) !== 1
+    || !str_contains($runnerSource, "if (\$mediaOriginalFilenameState !== 'present')")) {
+    throw new RuntimeException('Migrations 015-017 and 020 must retain reviewed atomic statement boundaries and safe retry checks.');
+}
+
 $makeMigration = static function (string $version, string $sql): array {
     return ['version' => $version, 'checksum' => hash('sha256', $sql), 'sql' => $sql];
 };
