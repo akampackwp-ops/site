@@ -482,10 +482,14 @@ function cms_migration_navigation_appearance_table_state(PDO $pdo, string $table
         ],
     ];
     if (!isset($expected[$table])) return 'inconsistent';
+    $columnFilter = $table === 'site_menus'
+        ? "'template_key', 'overlay_enabled', 'sticky_enabled'"
+        : "'footer_template_key', 'footer_menu_slug'";
     $statement = $pdo->prepare(
         'SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT
          FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name'
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name
+           AND COLUMN_NAME IN (' . $columnFilter . ')'
     );
     $statement->execute(['table_name' => $table]);
     $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
