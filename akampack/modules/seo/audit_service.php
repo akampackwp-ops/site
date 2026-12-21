@@ -300,8 +300,7 @@ function cms_seo_external_link_check_batch(array $urls, string $siteUrl, int $li
         if (is_file($cachePath)) {
             try {
                 $cached = cms_order_chatgpt_json_read($cachePath);
-                $checkedAt = strtotime((string) ($cached['checked_at'] ?? ''));
-                if ($checkedAt !== false && $checkedAt > time() - 604800) {
+                if (cms_seo_external_link_cache_entry_is_valid($cached, $url)) {
                     $results[] = $cached;
                     continue;
                 }
