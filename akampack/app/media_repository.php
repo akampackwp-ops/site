@@ -361,8 +361,8 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                 || is_link($source) || realpath(dirname($source)) !== $publicRoot) {
                 continue;
             }
-            $entries[] = $entry;
-            usort($entries, 'strcmp');
+            $entries[] = ['name' => $entry, 'info' => $sourceInfo];
+            usort($entries, static fn(array $left, array $right): int => strcmp($left['name'], $right['name']));
             if (count($entries) > $limit + 1) {
                 array_pop($entries);
             }
@@ -378,7 +378,9 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
     $result = ['scanned' => 0, 'imported' => 0, 'duplicates' => 0, 'failed' => 0, 'remaining' => $hasMore ? 1 : 0];
     $lookup = $pdo->prepare('SELECT public_id FROM media_items WHERE stored_name = :stored_name LIMIT 1');
 
-    foreach ($entries as $entry) {
+    foreach ($entries as $candidate) {
+        $entry = $candidate['name'];
+        $sourceInfo = $candidate['info'];
         $result['scanned']++;
         $result['next_cursor'] = rtrim(strtr(base64_encode($entry), '+/', '-_'), '=');
 
