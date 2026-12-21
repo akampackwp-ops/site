@@ -256,7 +256,10 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                     'run_id' => $runId,
                     'type' => (string) ($job['type'] ?? 'manual'),
                     'scope' => $scope,
-                    'title' => ($job['type'] ?? '') === 'automatic_batch' ? 'بازنگری دوره‌ای سئو · ۱۰ محتوای اخیر' : 'بازنگری دستی سئوی سایت',
+                    'title' => ($job['type'] ?? '') === 'automatic_batch'
+                        ? 'بازنگری دوره‌ای سئو · ۱۰ محتوای اخیر'
+                        : (($job['type'] ?? '') === 'editor_audit_batch' ? 'اصلاح ایرادهای ثبت‌شده سئو' : 'بازنگری دستی سئوی سایت'),
+                    'editor_audit_findings' => is_array($job['editor_audit_findings'] ?? null) ? $job['editor_audit_findings'] : [],
                 ]);
                 $job['order_ids'] = array_values(array_unique(array_merge($job['order_ids'], $result['created'])));
                 $job['chunk_count'] += (int) $result['chunk_count'];
