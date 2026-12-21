@@ -93,6 +93,16 @@ $assert(str_contains($repository, 'function cms_media_repository_delete(PDO $pdo
     && is_int($deleteBegin) && is_int($deleteTransaction) && is_int($deleteGuard) && is_int($deleteWrite)
     && $deleteBegin < $deleteTransaction && $deleteTransaction < $deleteGuard && $deleteGuard < $deleteWrite,
     'media deletion requires the actor id and revalidates permission inside its own transaction before delete');
+$referenceLockBegin = strpos($repository, 'function cms_media_repository_lock_references(');
+$referenceLockEnd = strpos($repository, '\nfunction ', $referenceLockBegin === false ? 0 : $referenceLockBegin + 10);
+$referenceLockSource = $referenceLockBegin !== false && $referenceLockEnd !== false
+    ? substr($repository, $referenceLockBegin, $referenceLockEnd - $referenceLockBegin) : '';
+$assert($referenceLockSource !== ''
+    && str_contains($referenceLockSource, 'SELECT custom_html FROM site_menus ORDER BY id ASC FOR UPDATE')
+    && str_contains($referenceLockSource, 'SELECT footer_html FROM site_settings WHERE id = 1 FOR UPDATE')
+    && str_contains($referenceLockSource, '$containsReference($menuHtml)')
+    && str_contains($referenceLockSource, '$containsReference($footerHtml)'),
+    'media deletion locks and checks custom menu and footer HTML references before removing a media record');
 $assert(str_contains($page, 'cms_media_repository_delete($pdo, (int) $actor[\'id\'], $id)'),
     'media delete route passes the authenticated actor id to the repository');
 
