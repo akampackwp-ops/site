@@ -631,6 +631,7 @@ const render=()=>{
      if(removedImageTitles)saveVisualEdit();
      stopDelegatedClicks=window.CMSVisualPreview.bindDocumentEvent(frame,'click',activeDoc=>event=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
+      const owner=sectionRegistry.resolve(activeDoc,target);if(!owner||owner.section!==section)return;
       if(target.closest('video')){event.stopPropagation();return;}
       const vector=target.closest('svg');
       if(vector&&vector.getAttribute('viewBox')==='0 0 24 24'){event.preventDefault();event.stopPropagation();iconPicker(vector,activeDoc,saveVisualEdit);return;}
