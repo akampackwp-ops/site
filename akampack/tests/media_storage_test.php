@@ -149,11 +149,14 @@ $lockContentBegin = strpos($repository, 'function cms_media_repository_lock_cont
 $lockContentEnd = strpos($repository, '\nfunction ', $lockContentBegin === false ? 0 : $lockContentBegin + 10);
 $lockContentSource = $lockContentBegin !== false && $lockContentEnd !== false
     ? substr($repository, $lockContentBegin, $lockContentEnd - $lockContentBegin) : '';
+$lockNormalizePosition = strpos($lockContentSource, '$normalized = html_entity_decode($value');
+$lockRoutePosition = strpos($lockContentSource, '$isLocalMediaRoute = preg_match(');
+$lockIdMatchPosition = strpos($lockContentSource, '$normalized, $matches');
 $assert($lockContentSource !== ''
-    && str_contains($lockContentSource, 'html_entity_decode($value, ENT_QUOTES | ENT_HTML5, \'UTF-8\')')
+    && is_int($lockNormalizePosition) && is_int($lockRoutePosition) && is_int($lockIdMatchPosition)
+    && $lockNormalizePosition < $lockRoutePosition && $lockRoutePosition < $lockIdMatchPosition
     && str_contains($lockContentSource, 'rawurldecode($normalized)')
-    && str_contains($lockContentSource, "preg_match_all('~[?&]id=")
-    && str_contains($lockContentSource, "preg_match_all('~[?&]id=") < strrpos($lockContentSource, '$normalized, $matches'),
+    && str_contains($lockContentSource, "preg_match_all('~[?&]id="),
     'content writes normalize HTML entities and percent-encoded media URLs before locking referenced media rows');
 $assert(str_contains($repository, 'function cms_media_repository_lock_item') && str_contains($repository, 'function cms_media_repository_lock_content_references') && str_contains($repository, 'FOR UPDATE') && str_contains($repository, 'UPDATE media_items SET alt_text = alt_text'), 'content writes and media deletion must serialize through the same MySQL or SQLite media-row lock');
 $assert(str_contains($repository, "\$_SERVER['HTTP_HOST']") && str_contains($repository, 'preg_quote($requestHost'), 'same-origin absolute media.php URLs must be included in row locking while unrelated external media.php URLs remain external');
