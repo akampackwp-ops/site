@@ -138,11 +138,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-layout-2-20261221')) ?>" defer></script>
 </head>
 <body class="footer-builder-page">
-<header class="footer-topbar editor-workbar">
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">←</a>
-<div class="footer-workbar-title"><strong>ویرایش فوتر</strong><span>بخش مشترک سایت</span></div>
-<div class="footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-mode="code" aria-pressed="false">کد HTML</button></div>
-<button type="submit" form="footer-form" class="save-footer">ذخیره تغییرات</button>
+<header class="page-workbar editor-workbar">
+<a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت به مدیریت" title="بازگشت">←</a>
+<div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1><span>ساختار HTML مشترک در تمام صفحات سایت</span></div></div>
+<div class="page-workbar-tools">
+<div class="page-workbar-actions"><button type="submit" form="footer-form" class="primary save-footer">ذخیره تغییرات</button></div>
+<div class="page-mode footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-mode="code" aria-pressed="false">کد HTML</button></div>
+</div>
 </header>
 <main class="footer-workspace">
 
