@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$globalCss = (string) file_get_contents($root . '/assets/style.css');
+$pageCss = (string) file_get_contents($root . '/assets/page.css');
+$globalJs = (string) file_get_contents($root . '/assets/script.js');
+$pageJs = (string) file_get_contents($root . '/assets/page.js');
+$index = (string) file_get_contents($root . '/index.php');
+$builder = (string) file_get_contents($root . '/admin/assets/builder.js');
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) throw new RuntimeException('Theme asset scope test failed: ' . $message);
+};
+$assert(str_contains($globalCss, 'body') && str_contains($globalCss, '.primary-nav') && !str_contains($globalCss, '.profile-hero-grid') && !str_contains($globalCss, '.certificate-lightbox') && !str_contains($globalCss, '.background-dark'), 'global stylesheet contains site chrome and excludes page section styles');
+$assert(str_contains($pageCss, '.profile-hero-grid') && str_contains($pageCss, '.certificate-lightbox') && str_contains($pageCss, '.background-dark') && str_contains($pageCss, '.content-block.text-list'), 'page stylesheet contains page sections and their RTL adjustments');
+$assert(str_contains($globalJs, 'const menuToggle') && !str_contains($globalJs, 'const certificateButtons') && !str_contains($globalJs, 'const processSlider'), 'global script keeps site navigation but excludes page-specific interactions');
+$assert(str_contains($pageJs, 'const certificateButtons') && str_contains($pageJs, 'const processSlider') && str_contains($pageJs, 'Native mobile navigation'), 'page script contains section and page-specific interactions');
+$assert(str_contains($index, "if ($isPageContent): ?><link rel=\"stylesheet\"") && str_contains($index, "if ($isPageContent): ?><script src=\"") && str_contains($index, "if ($loadContentRendererCss):"), 'public rendering loads page CSS and JS only for pages and content renderer CSS only when required');
+$assert(str_contains($builder, "page.css?v=page-sections-2"), 'shared page, menu and footer builder preview loads page-only section styles');
+echo 'Theme asset scope tests passed: ' . $assertions . " assertions\n";
