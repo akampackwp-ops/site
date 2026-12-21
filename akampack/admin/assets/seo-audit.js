@@ -65,7 +65,7 @@ const extract=()=>{
   }
  };
  if(!activeCodeEditor)visit(data);
- const frame=document.querySelector('[data-unified-preview-frame]');
+ const frame=activeCodeEditor?null:document.querySelector('[data-unified-preview-frame]');
  try{
   const doc=frame?.contentDocument;
   if(doc?.body&&doc.body.innerText.trim().length>0){
