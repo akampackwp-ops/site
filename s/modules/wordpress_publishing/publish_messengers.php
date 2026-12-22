@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/security.php';
 require_once dirname(__DIR__, 2) . '/app/auth.php';
 require_once dirname(__DIR__, 2) . '/app/tenant_settings.php';
 require_once dirname(__DIR__, 2) . '/app/secret_store.php';
-require_once dirname(__DIR__, 4) . '/akampack/cloudflare/services/telegram/gateway.php';
+require_once dirname(__DIR__, 3) . '/akampack/cloudflare/services/telegram/gateway.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
