@@ -69,7 +69,7 @@ function cms_content_render_image_url_is_valid(string $url): bool
         }
         if (rawurldecode($decoded) !== $decoded
             || str_contains($decoded, '\\')
-            || preg_match('/[\x00-\x20\x7f]/', $decoded) === 1
+            || preg_match('/[\x00-\x1f\x7f]/', $decoded) === 1
             || preg_match('//u', $decoded) !== 1) {
             return false;
         }
