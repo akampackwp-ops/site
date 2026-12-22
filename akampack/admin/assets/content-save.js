@@ -90,6 +90,10 @@
         publishButton.firstChild.nodeValue = result.status === 'published' ? 'بروزرسانی' : 'انتشار';
       }
       form.dataset.contentStatus = result.status;
+      if (form.closest('body.article-editor') && result.status === 'draft') {
+        const publicationDate = form.querySelector('input[name="published_at"]');
+        if (publicationDate) publicationDate.value = '';
+      }
 
       const currentUrl = new URL(window.location.href);
       currentUrl.searchParams.set('id', result.public_id);
