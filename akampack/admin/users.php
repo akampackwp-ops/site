@@ -273,7 +273,7 @@ $users = $usersQuery->fetchAll();
 
 </header>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
-<?php if ($success !== ''): ?><div class="notice ok"><?= cms_escape($success) ?></div><?php endif; ?>
+
 <div class="layout">
 <section class="panel">
 <h2>حساب‌های موجود</h2>
