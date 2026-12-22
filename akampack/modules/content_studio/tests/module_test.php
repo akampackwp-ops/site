@@ -247,9 +247,12 @@ try{
     $brokenQueueName='20261220-120012-abcdef12-001-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['schema_version'=>1,'article_file'=>'20261220-120011-abcdef11-001.json','queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','retry_count'=>0,'status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
-    $queueItems=content_studio_queue_items();
-    $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available when a separate queue JSON is malformed');
+    $queueStopped=false;
+    try{content_studio_queue_items();}catch(RuntimeException $error){$queueStopped=str_contains($error->getMessage(),'برنامه‌ریزی صف تا بررسی دستی متوقف شد');}
+    $assert($queueStopped,'malformed queue JSON is quarantined and queue planning fails closed for manual review');
     $assert(!is_file($queueRoot.'/'.$brokenQueueName)&&count(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[])===1,'malformed queue JSON is isolated in a preserved quarantine file');
+    $queueItems=content_studio_queue_items();
+    $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available after the malformed item is quarantined');
     if(PHP_OS_FAMILY!=='Windows'){$quarantineFiles=glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[];$assert(count($quarantineFiles)===1&&(fileperms($quarantineFiles[0])&0777)===0600,'quarantined queue JSON has restrictive 0600 permissions');}
     @unlink($queueRoot.'/'.$validQueueName);
     foreach(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[]as$quarantined)@unlink($quarantined);
