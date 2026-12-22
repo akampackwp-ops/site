@@ -374,7 +374,7 @@ $assert(str_contains($googleAdmin, "cms_require_permission('settings.manage')"),
 $redirectValidationPosition = strpos($googleAdmin, 'google_reports_redirect_uri_is_valid($redirect)');
 $oauthTransactionPosition = strpos($googleAdmin, 'google_reports_oauth_transaction_store($state,$verifier)');
 $assert($redirectValidationPosition !== false && $oauthTransactionPosition !== false && $redirectValidationPosition < $oauthTransactionPosition, 'Google Reports validates the configured OAuth callback before creating the OAuth transaction');
-$assert(str_contains($googleAdmin, 'readonly>'), 'Google Reports callback URI cannot be edited to another host in the UI');
+$assert(str_contains($googleAdmin, '<input name="redirect_uri"') && str_contains($googleAdmin, '$redirectConfigured=google_reports_redirect_uri_is_valid($redirectDefault);'), 'Google Reports exposes the callback URI but validates it server-side before OAuth');
 $googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php');
 $assert(str_contains($googleLib, '$redirect = google_reports_expected_redirect_uri($siteUrl);'), 'Google OAuth callback is derived server-side from the site URL');
 $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
