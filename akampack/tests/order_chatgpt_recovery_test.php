@@ -149,7 +149,7 @@ try {
 
     $differentPngBytes = "\x89PNG\r\n\x1a\n"
         . $pngChunk('IHDR', pack('NNCCCCC', 1, 1, 8, 6, 0, 0, 0))
-        . $pngChunk('IDAT', gzcompress("\\x00\xaa\xbb\xcc\xff"))
+        . $pngChunk('IDAT', gzcompress("\x00\xaa\xbb\xcc\xff"))
         . $pngChunk('IEND', '');
     $conflictingArtifact = $artifactDelivery;
     $conflictingArtifact['artifacts'][0]['content_base64'] = base64_encode($differentPngBytes);
