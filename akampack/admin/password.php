@@ -118,7 +118,7 @@ if (isset($_GET['changed'])) {
 <h1>تغییر گذرواژه</h1>
 <p>برای تغییر گذرواژه، ابتدا گذرواژه فعلی را وارد کنید. گذرواژه جدید باید حداقل ۱۴ نویسه داشته باشد.</p>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
-<?php if ($success !== ''): ?><div class="notice ok"><?= cms_escape($success) ?></div><?php endif; ?>
+
 <form method="post" autocomplete="off" data-ajax-save>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <label for="current-password">گذرواژه فعلی</label>
