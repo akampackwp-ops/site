@@ -1204,6 +1204,13 @@ function cms_github_api_request(string $repository, string $branch, string $meth
             throw new InvalidArgumentException('بخش مسیر GitHub معتبر نیست.');
         }
     }
+    if (PHP_SAPI === 'cli' && defined('CMS_GITHUB_TEST_TRANSPORT') && CMS_GITHUB_TEST_TRANSPORT === true) {
+        $transport = $GLOBALS['cms_github_test_transport'] ?? null;
+        if (!is_callable($transport)) {
+            throw new RuntimeException('GitHub test transport is not configured.');
+        }
+        return $transport($method, $path, $payload);
+    }
     $token = cms_github_token();
     if ($token === '') {
         throw new RuntimeException('ابتدا اتصال مرکزی GitHub را در صفحه گیت‌هاب ذخیره کنید.');
