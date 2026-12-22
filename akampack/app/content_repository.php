@@ -863,20 +863,22 @@ function cms_content_repository_set_publish_state(
             || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
+        $publicationTimestamp = $targetStatus === 'published'
+            ? 'COALESCE(published_at, CURRENT_TIMESTAMP)'
+            : 'NULL';
         $sql = "UPDATE content_items
             SET status = :target_status,
-                published_at = CASE WHEN :is_published = 1 THEN COALESCE(published_at, CURRENT_TIMESTAMP) ELSE NULL END
+                published_at = {$publicationTimestamp}
             WHERE public_id = :public_id AND content_type = :content_type
               AND status = :expected_status AND source_hash = :expected_hash";
-    $statement = $pdo->prepare($sql);
-    $statement->execute([
-        'public_id' => $publicId,
-        'content_type' => $contentType,
-        'target_status' => $targetStatus,
-        'is_published' => $targetStatus === 'published' ? 1 : 0,
-        'expected_status' => $expectedStatus,
-        'expected_hash' => $expectedHash,
-    ]);
+        $statement = $pdo->prepare($sql);
+        $statement->execute([
+            'public_id' => $publicId,
+            'content_type' => $contentType,
+            'target_status' => $targetStatus,
+            'expected_status' => $expectedStatus,
+            'expected_hash' => $expectedHash,
+        ]);
     if ($statement->rowCount() !== 1) {
         throw new RuntimeException('Content status changed or the source version is stale.');
     }
