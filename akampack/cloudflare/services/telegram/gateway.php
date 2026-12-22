@@ -5,8 +5,8 @@ require_once dirname(__DIR__, 2) . '/settings.php';
 
 /**
  * Server-side Telegram gateway client.
- * Worker URL is supplied through CLOUDFLARE_TELEGRAM_WORKER_URL.
- * Gateway secret is read from the CMS private secret store at runtime.
+ * Worker URL, bot username, and Gateway secret are read from the encrypted
+ * CMS Cloudflare connection settings, with environment/legacy fallbacks.
  */
 
 function cms_telegram_gateway_config(): array
