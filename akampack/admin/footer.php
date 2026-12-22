@@ -154,7 +154,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=footer-layout-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-topbar-1-20261222')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-3-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-8-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-10-20261223')) ?>">
