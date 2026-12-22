@@ -88,7 +88,7 @@ function cms_cloudflare_settings_save(array $input): void
 {
     $current = cms_cloudflare_settings_read();
     $workerUrl = cms_cloudflare_validate_worker_url($input['worker_url'] ?? $current['worker_url'], 'آدرس Worker مشترک');
-    $username = trim(is_string($input['telegram_bot_username'] ?? null) ? $input['telegram_bot_username'] : '');
+    $username = trim(is_string($input['telegram_bot_username'] ?? null) ? $input['telegram_bot_username'] : (string)$current['telegram_bot_username']);
     if ($username !== '' && preg_match('/\\A[A-Za-z0-9_]{5,32}\\z/D', $username) !== 1) {
         throw new InvalidArgumentException('نام کاربری ربات تلگرام معتبر نیست؛ @ را وارد نکن.');
     }
