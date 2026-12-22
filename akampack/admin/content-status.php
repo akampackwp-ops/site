@@ -6,6 +6,9 @@ require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
+$isAjax = cms_admin_is_ajax_request();
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+
 cms_admin_security_headers();
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
@@ -25,6 +28,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         (string) $actor['username'],
         filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
     );
+    if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
     if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
