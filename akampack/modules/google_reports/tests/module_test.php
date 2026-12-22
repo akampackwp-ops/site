@@ -180,8 +180,8 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     if(is_string($githubAdminSource))$githubAdminSource=str_replace("\r\n","\n",$githubAdminSource);
     $disconnectFormLine=is_string($githubAdminSource)?(array_values(array_filter(explode("\n",$githubAdminSource),static fn(string $line):bool=>str_contains($line,'name="confirm_disconnect"')))[0]??''):'';
     $assert(is_string($githubAdminSource)&&!str_contains($githubAdminSource,'onsubmit=')&&str_contains($disconnectFormLine,'required')&&str_contains($disconnectFormLine,'value="yes"'),'GitHub disconnect relies on the required explicit confirmation checkbox and does not depend on an inline JavaScript handler blocked by strict CSP');
-    $executionModeStart=is_string($githubAdminSource)?strpos($githubAdminSource,"elseif ($action === 'save_execution_mode')"):false;
-    $executionModeEnd=is_string($githubAdminSource)?strpos($githubAdminSource,"elseif ($action === 'save_github')",max(0,(int)$executionModeStart)):false;
+    $executionModeStart=is_string($githubAdminSource)?strpos($githubAdminSource,'elseif ($action === \'save_execution_mode\')'):false;
+    $executionModeEnd=is_string($githubAdminSource)?strpos($githubAdminSource,'elseif ($action === \'save_github\')',max(0,(int)$executionModeStart)):false;
     $executionModeSource=is_int($executionModeStart)&&is_int($executionModeEnd)?substr($githubAdminSource,$executionModeStart,$executionModeEnd-$executionModeStart):'';
     $assert(str_contains($executionModeSource,'cms_github_config_update(static function (array $current) use ($mode)')&&!str_contains($executionModeSource,'cms_github_config_write($githubConfig)'),'GitHub execution-mode updates re-read and mutate current configuration under lock instead of overwriting a stale page snapshot');
     $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
