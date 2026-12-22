@@ -322,4 +322,26 @@ $tooManyArtifacts = $valid;
 $tooManyArtifacts['artifacts'] = array_fill(0, 5, $artifact);
 $assert(!google_reports_delivery_is_valid($tooManyArtifacts, $filename), 'artifact count limit is enforced');
 
+
+$deliverySource = (string) file_get_contents(dirname(__DIR__) . '/lib.php');
+$importedRecoveryStart = strpos($deliverySource, "if (!empty($local['imported'])) {");
+$importedRecoveryEnd = $importedRecoveryStart === false
+    ? false
+    : strpos($deliverySource, "                $snapshotId =", $importedRecoveryStart);
+$importedRecoverySource = $importedRecoveryStart === false || $importedRecoveryEnd === false
+    ? ''
+    : substr($deliverySource, $importedRecoveryStart, $importedRecoveryEnd - $importedRecoveryStart);
+$assert($importedRecoverySource !== '' && str_contains($importedRecoverySource, "google_reports_root() . '/history/'")
+    && str_contains($importedRecoverySource, "($existingHistory['internal_order_id'] ?? '')"),
+    'already-imported deliveries verify the matching history identity before finalization');
+$assert(str_contains($importedRecoverySource, 'cms_order_chatgpt_save_artifacts(')
+    && str_contains($importedRecoverySource, 'cms_order_chatgpt_artifact_path('),
+    'already-imported deliveries revalidate and recover artifact files before cleanup');
+$assert(str_contains($importedRecoverySource, "@lstat($artifactPath)")
+    && str_contains($importedRecoverySource, "(int) $artifactStat['size'] !== $artifactMetadata['size']"),
+    'artifact recovery requires a regular non-symlink file with the recorded byte length');
+$assert(str_contains($importedRecoverySource, "$local['imported'] = false;")
+    && str_contains($importedRecoverySource, '// Do not discard the delivery: rebuild missing or inconsistent history below.'),
+    'missing or inconsistent history falls back to the full delivery import instead of deleting the delivery');
+
 fwrite(STDOUT, 'Google Reports delivery behavior tests passed (' . $assertions . " assertions).\n");
