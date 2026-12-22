@@ -92,3 +92,13 @@ body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .p
  .menu-workspace .menu-editor,.menu-workspace .menu-html-editor,
  .footer-workspace #footer-form{width:calc(100% - 20px)}
 }
+
+/* Menu and footer use the same full-width builder surface as the page editor. */
+body.page-editor .menu-workspace,
+body.page-editor .footer-workspace{width:100%;max-width:none;margin:0;padding:0}
+body.page-editor .menu-workspace .menu-editor{width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+body.page-editor .menu-workspace .menu-html-form,
+body.page-editor .footer-workspace #footer-form{display:block;width:100%;max-width:none;margin:0;padding:0}
+body.page-editor .menu-workspace .menu-items{margin:0 0 20px}
+body.page-editor .menu-workspace .builder,
+body.page-editor .footer-workspace .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
