@@ -822,38 +822,57 @@ function google_reports_snapshot_archive(int $limit=5): array {
     });
     $keep=[];
     foreach(array_slice($files,0,$limit) as $path)$keep[basename($path,'.json')]=true;
-    // Keep source snapshots for every analysis request until its delivery is imported.
-    // These dependencies are private working data, not entries in the five-item UI archive.
-    foreach(google_reports_requests() as $request){
-        $referencedId=$request['snapshot_id']??null;
-        if(($request['imported']??false)!==true&&is_string($referencedId)&&preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$referencedId)===1){
-            $keep[$referencedId]=true;
-        }
-    }
-    $archive=[];
-    foreach($files as $path){
-        $id=basename($path,'.json');
-        if(isset($keep[$id])){
-            $snapshot=google_reports_json_read($path);
-            if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot آرشیو معتبر نیست: '.$id);
-            if(count($archive)<$limit)$archive[]=$snapshot;
-            continue;
-        }
-        // Coordinate pruning with package creation/retry for this exact snapshot.
-        $snapshotLock=google_reports_open_private_lock(google_reports_root().'/snapshot-'.$id.'.lock');
-        if(!flock($snapshotLock,LOCK_EX|LOCK_NB)){fclose($snapshotLock);continue;}
-        try{
-            $stillReferenced=false;
-            foreach(google_reports_requests() as $request){
-                if(($request['snapshot_id']??null)===$id&&($request['imported']??false)!==true){$stillReferenced=true;break;}
+
+    // Hold the queue lock through pruning so a new queued order cannot acquire
+    // a snapshot reference between the reference scan and deletion.
+    $queueLock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
+    if(!flock($queueLock,LOCK_EX)){fclose($queueLock);throw new RuntimeException('قفل صف گزارش‌گیری برای نگهداری آرشیو در دسترس نیست.');}
+    try {
+        // Keep source snapshots for every analysis request until its delivery is imported.
+        // These dependencies are private working data, not entries in the five-item UI archive.
+        foreach(google_reports_requests() as $request){
+            $referencedId=$request['snapshot_id']??null;
+            if(($request['imported']??false)!==true&&is_string($referencedId)&&preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$referencedId)===1){
+                $keep[$referencedId]=true;
             }
-            if($stillReferenced)continue;
-            // Do not silently leave old JSON files behind when pruning fails.
-            if(!@unlink($path)&&is_file($path))throw new RuntimeException('حذف گزارش خام قدیمی از آرشیو ممکن نشد: '.$id);
-        }finally{flock($snapshotLock,LOCK_UN);fclose($snapshotLock);}
+        }
+        // A queued order can reference a snapshot before its request file exists.
+        // Protect both the original order payload and any snapshot captured during recovery.
+        foreach(google_reports_json_files(google_reports_root().'/queue') as $jobPath){
+            $job=google_reports_json_read($jobPath,[]);
+            if(!in_array((string)($job['status']??''),['pending','processing'],true))continue;
+            foreach([$job['snapshot_id']??null,is_array($job['payload']??null)?($job['payload']['snapshot_id']??null):null] as $referencedId){
+                if(is_string($referencedId)&&preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$referencedId)===1)$keep[$referencedId]=true;
+            }
+        }
+        $archive=[];
+        foreach($files as $path){
+            $id=basename($path,'.json');
+            if(isset($keep[$id])){
+                $snapshot=google_reports_json_read($path);
+                if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot آرشیو معتبر نیست: '.$id);
+                if(count($archive)<$limit)$archive[]=$snapshot;
+                continue;
+            }
+            // Coordinate pruning with package creation/retry for this exact snapshot.
+            $snapshotLock=google_reports_open_private_lock(google_reports_root().'/snapshot-'.$id.'.lock');
+            if(!flock($snapshotLock,LOCK_EX|LOCK_NB)){fclose($snapshotLock);continue;}
+            try{
+                $stillReferenced=false;
+                foreach(google_reports_requests() as $request){
+                    if(($request['snapshot_id']??null)===$id&&($request['imported']??false)!==true){$stillReferenced=true;break;}
+                }
+                if($stillReferenced)continue;
+                // Do not silently leave old JSON files behind when pruning fails.
+                if(!@unlink($path)&&is_file($path))throw new RuntimeException('حذف گزارش خام قدیمی از آرشیو ممکن نشد: '.$id);
+            }finally{flock($snapshotLock,LOCK_UN);fclose($snapshotLock);}
+        }
+        usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
+        return array_slice($archive,0,$limit);
+    } finally {
+        flock($queueLock,LOCK_UN);
+        fclose($queueLock);
     }
-    usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
-    return array_slice($archive,0,$limit);
 }
 function google_reports_delivery_string_length(string $value): int {
     $matches=[];
