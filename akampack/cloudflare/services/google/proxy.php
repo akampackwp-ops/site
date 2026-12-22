@@ -8,9 +8,9 @@ function cms_google_proxy_request(string $url, string $method = 'GET', ?array $b
 {
     $config = cms_cloudflare_settings_read();
     $worker = rtrim((string)($config['worker_url'] ?? ''), '/');
-    $key = (string)($config['google_proxy_key'] ?? '');
+    $key = (string)($config['telegram_gateway_key'] ?? '');
     if ($worker === '' || $key === '') {
-        throw new RuntimeException('اتصال Google Proxy در تنظیمات اتصالات کامل نیست؛ آدرس Worker و کلید Google Proxy را ذخیره کنید.');
+        throw new RuntimeException('اتصال Google Proxy کامل نیست؛ آدرس Worker و کلید مشترک Gateway را در تنظیمات اتصالات وارد کنید.');
     }
     $payload = ['url' => $url, 'method' => strtoupper($method)];
     if ($form !== null) $payload['form'] = $form;
@@ -25,7 +25,7 @@ function cms_google_proxy_request(string $url, string $method = 'GET', ?array $b
         CURLOPT_POST => true, CURLOPT_POSTFIELDS => $json, CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 12, CURLOPT_TIMEOUT => 50, CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Google-Proxy-Key: ' . $key],
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Gateway-Key: ' . $key],
         CURLOPT_MAXFILESIZE => 9 * 1024 * 1024,
     ]);
     $raw = curl_exec($ch);
