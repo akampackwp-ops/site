@@ -78,7 +78,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     try{
         if($releaseSessionLock&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست پیش از عملیات طولانی ممکن نشد.');
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ گزارش‌های اجراشده را از این بخش ببینید. برای دریافت دستی، ابتدا زمان‌بندی را خاموش کنید.');
-        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
+        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
