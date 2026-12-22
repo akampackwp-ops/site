@@ -277,23 +277,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-main">
 <span class="page-workbar-divider" aria-hidden="true"></span>
 
-<?php if ($item['content_type'] === 'article'): ?>
-<details class="page-tool category-tool">
-<summary class="page-tool-icon" aria-label="دسته‌بندی مقاله" title="دسته‌بندی">☷</summary>
-<div class="page-tool-popover category-popover">
-<section class="category-fields" aria-label="دسته‌بندی مقاله">
-<strong>دسته‌بندی‌ها</strong>
-<?php if ($categories === []): ?>
-<p class="hint">هنوز دسته‌ای ساخته نشده است.</p>
-<a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a>
-<?php else: ?>
-<div class="category-options"><?php foreach ($categories as $category): ?><label><input type="checkbox" name="category_ids[]" value="<?= (int) $category['id'] ?>"<?= in_array((int) $category['id'], $selectedCategoryIds, true) ? ' checked' : '' ?>><?= cms_escape((string) $category['name']) ?></label><?php endforeach; ?></div>
-<a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a>
-<?php endif; ?>
-</section>
-</div>
-</details>
-<?php endif; ?>
+
 <details class="page-tool">
 <summary class="page-tool-icon page-seo-trigger" aria-label="تنظیمات سئو" title="سئو"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></summary>
 <div class="page-tool-popover page-seo-popover">
@@ -356,6 +340,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
 </div>
 <div class="page-workbar-main">
+<?php if ($item['content_type'] === 'article'): ?>
+<details class="page-tool category-tool">
+<summary class="page-tool-icon" aria-label="دسته‌بندی مقاله" title="دسته‌بندی">☷</summary>
+<div class="page-tool-popover category-popover">
+<section class="category-fields" aria-label="دسته‌بندی مقاله">
+<strong>دسته‌بندی‌ها</strong>
+<?php if ($categories === []): ?>
+<p class="hint">هنوز دسته‌ای ساخته نشده است.</p>
+<a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a>
+<?php else: ?>
+<div class="category-options"><?php foreach ($categories as $category): ?><label><input type="checkbox" name="category_ids[]" value="<?= (int) $category['id'] ?>"<?= in_array((int) $category['id'], $selectedCategoryIds, true) ? ' checked' : '' ?>><?= cms_escape((string) $category['name']) ?></label><?php endforeach; ?></div>
+<a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a>
+<?php endif; ?>
+</section>
+</div>
+</details>
+<?php endif; ?>
 <details class="page-tool">
 <summary class="page-tool-icon page-seo-trigger" aria-label="تنظیمات سئو" title="سئو">⌕</summary>
 <div class="page-tool-popover page-seo-popover">
