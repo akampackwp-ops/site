@@ -211,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $update->execute(['status' => $newStatus, 'id' => $targetId]);
                         $pdo->commit();
                         cms_security_audit_log('user_status_changed', (string) $targetId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-                        if ($isAjax) cms_admin_json_response(true, 'وضعیت حساب به‌روزرسانی شد.');
+                        if ($isAjax) cms_admin_json_response(true, 'وضعیت حساب به‌روزرسانی شد.', 200, ['status' => $newStatus]);
                         header('Location: ' . CMS_BASE_PATH . '/admin/users.php?updated=1', true, 303);
                         exit;
                     }
