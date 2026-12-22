@@ -6,6 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/security.php';
 require_once dirname(__DIR__, 2) . '/app/auth.php';
 require_once dirname(__DIR__, 2) . '/app/tenant_settings.php';
 require_once dirname(__DIR__, 2) . '/app/secret_store.php';
+require_once dirname(__DIR__, 4) . '/akampack/cloudflare/services/telegram/gateway.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
@@ -113,16 +114,12 @@ function messenger_publish_api_ok(array $response, string $platform): bool {
 function messenger_publish_send(string $platform, string $token, string $channelId, string $imagePath, string $caption): array {
     $file = new CURLFile($imagePath, 'image/jpeg', 'article.jpg');
     if (in_array($platform, ['telegram', 'bale'], true)) {
+        if ($platform === 'telegram' && ($GLOBALS['messenger_personal_bot'] ?? false) !== true) {
+            return cms_telegram_gateway_send_photo($channelId, $imagePath, $caption);
+        }
         if ($platform === 'telegram') {
-            if (($GLOBALS['messenger_personal_bot'] ?? false) === true) {
-                $base = 'https://api.telegram.org/bot';
-                $requestHeaders = [];
-            } else {
-                $gatewayKey = trim(app_secret_get('telegram_gateway_key'));
-                if ($gatewayKey === '') return ['ok' => false, 'message' => 'Gateway تلگرام در تنظیمات مدیر پیکربندی نشده است.'];
-                $base = 'https://kavehai.lexounwp.workers.dev/bot';
-                $requestHeaders = ['X-Gateway-Key: ' . $gatewayKey];
-            }
+            $base = 'https://api.telegram.org/bot';
+            $requestHeaders = [];
         } else {
             $base = 'https://tapi.bale.ai/bot';
             $requestHeaders = [];
