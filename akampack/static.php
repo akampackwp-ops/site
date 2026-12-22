@@ -282,7 +282,7 @@ if ($type === 'archive') {
     }
     $segments[] = 'index.html';
 } elseif ($type === 'page' || $type === 'article') {
-    if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || strlen($slug) > 190) {
+    if (preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1 || strlen($slug) > 190) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
