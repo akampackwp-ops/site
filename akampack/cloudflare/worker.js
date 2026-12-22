@@ -53,66 +53,6 @@ export default {
 
     const incoming = new URL(request.url);
 
-
-    // Restricted server-to-server Google API proxy. Never accepts arbitrary hosts or paths.
-    if (incoming.pathname === "/google-proxy") {
-      if (request.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
-      if (!env.GOOGLE_PROXY_KEY || !safeEqual(request.headers.get("X-Google-Proxy-Key") || "", env.GOOGLE_PROXY_KEY)) {
-        return json({ ok: false, error: "Unauthorized." }, 401);
-      }
-      let input;
-      try { input = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON." }, 400); }
-      const target = typeof input?.url === "string" ? input.url : "";
-      let targetUrl;
-      try { targetUrl = new URL(target); } catch { return json({ ok: false, error: "Invalid target URL." }, 400); }
-      const method = String(input?.method || "GET").toUpperCase();
-      const host = targetUrl.hostname.toLowerCase();
-      const path = targetUrl.pathname;
-      const validOrigin = targetUrl.protocol === "https:" && !targetUrl.username && !targetUrl.password &&
-        !targetUrl.hash && (!targetUrl.port || targetUrl.port === "443");
-      const allowed =
-        (host === "oauth2.googleapis.com" && path === "/token" && method === "POST" && input?.form && typeof input.form === "object") ||
-        (host === "www.googleapis.com" && path === "/webmasters/v3/sites" && method === "GET") ||
-        (host === "analyticsadmin.googleapis.com" && /^\/v1beta\/accountSummaries$/.test(path) && method === "GET") ||
-        (host === "analyticsdata.googleapis.com" && /^\/v1beta\/properties\/[0-9]{5,20}:runReport$/.test(path) && method === "POST") ||
-        (host === "searchconsole.googleapis.com" &&
-          /^\/v1\/urlInspection\/index:inspect$/.test(path) && method === "POST") ||
-        (host === "searchconsole.googleapis.com" &&
-          /^\/webmasters\/v3\/sites\/[^/]+\/(searchAnalytics\/query|sitemaps)$/.test(path) &&
-          ((path.endsWith("/searchAnalytics/query") && method === "POST") || (path.endsWith("/sitemaps") && method === "GET")));
-      if (!validOrigin || !allowed) return json({ ok: false, error: "Google target is not allowlisted." }, 403);
-      const headers = { Accept: "application/json" };
-      let body;
-      if (host === "oauth2.googleapis.com") {
-        headers["Content-Type"] = "application/x-www-form-urlencoded";
-        body = new URLSearchParams(Object.entries(input.form).map(([k, v]) => [k, String(v)])).toString();
-      } else {
-        const access = typeof input.access_token === "string" ? input.access_token : "";
-        if (!access || access.length > 8192) return json({ ok: false, error: "Google access token is missing." }, 400);
-        headers.Authorization = "Bearer " + access;
-        if (method === "POST") {
-          if (!input.body || typeof input.body !== "object" || Array.isArray(input.body)) return json({ ok: false, error: "Invalid Google API body." }, 400);
-          headers["Content-Type"] = "application/json";
-          body = JSON.stringify(input.body);
-        }
-      }
-      try {
-        const upstream = await fetch(targetUrl.toString(), {
-          method, headers, body, redirect: "manual",
-          signal: AbortSignal.timeout(40000)
-        });
-        const raw = await upstream.text();
-        if (raw.length > 8 * 1024 * 1024) return json({ ok: false, error: "Google response is too large." }, 502);
-        return new Response(JSON.stringify({
-          ok: upstream.ok, status: upstream.status,
-          content_type: upstream.headers.get("content-type") || "",
-          body: raw
-        }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
-      } catch {
-        return json({ ok: false, error: "Google upstream request failed." }, 502);
-      }
-    }
-
     // Register Telegram webhook
     if (incoming.pathname === "/setup-webhook") {
       if (request.method !== "POST") {
@@ -196,7 +136,7 @@ export default {
 
         const user = message.from;
         const chat = message.chat;
-        const payload = text.split(/\s+/)[1] || "";
+        const payload = text.split(/\\s+/)[1] || "";
 
         let appUserId = null;
         let connected = false;
@@ -260,8 +200,8 @@ export default {
         }
 
         const replyText = connected
-          ? "اتصال حساب تلگرام شما به پنل شما با موفقیت انجام شد. می‌توانید به پنل برگردید."
-          : "ربات فعال است. برای اتصال حساب، از دکمه اتصال داخل پنل استفاده کنید.";
+          ? "اتصال حساب تلگرام شما به Kaveh AI با موفقیت انجام شد. می‌توانید به پنل برگردید."
+          : "ربات Kaveh AI فعال است. برای اتصال حساب، از دکمه اتصال داخل پنل استفاده کنید.";
 
         await fetch(
           `https://${TELEGRAM_HOST}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
@@ -342,62 +282,6 @@ export default {
           { ok: false, error: "Invalid JSON or message processing failed." },
           400
         );
-      }
-    }
-
-    // Send an article image through the shared Telegram bot.
-    if (incoming.pathname === "/send-channel-photo") {
-      if (request.method !== "POST") {
-        return json({ ok: false, error: "Method not allowed." }, 405);
-      }
-      if (
-        !env.GATEWAY_KEY ||
-        request.headers.get("X-Gateway-Key") !== env.GATEWAY_KEY
-      ) {
-        return json({ ok: false, error: "Unauthorized." }, 401);
-      }
-      if (!env.TELEGRAM_BOT_TOKEN) {
-        return json({ ok: false, error: "Telegram bot token is missing." }, 503);
-      }
-
-      const contentLength = Number(request.headers.get("Content-Length") || 0);
-      if (contentLength > 10 * 1024 * 1024) {
-        return json({ ok: false, error: "Upload is too large." }, 413);
-      }
-
-      try {
-        const form = await request.formData();
-        const channelId = String(form.get("channel_id") || "").trim();
-        const caption = String(form.get("caption") || "");
-        const photo = form.get("photo");
-        if (!channelId || channelId.length > 200 || !(photo instanceof File)) {
-          return json({ ok: false, error: "Channel or image is missing." }, 400);
-        }
-        if (!photo.type.startsWith("image/") || photo.size > 8 * 1024 * 1024) {
-          return json({ ok: false, error: "Image type or size is not allowed." }, 400);
-        }
-        if (caption.length > 1024) {
-          return json({ ok: false, error: "Caption is too long." }, 400);
-        }
-
-        const telegramForm = new FormData();
-        telegramForm.set("chat_id", channelId);
-        telegramForm.set("caption", caption);
-        telegramForm.set("photo", photo, photo.name || "article-image");
-        const telegramResponse = await fetch(
-          `https://${TELEGRAM_HOST}/bot${env.TELEGRAM_BOT_TOKEN}/sendPhoto`,
-          { method: "POST", body: telegramForm }
-        );
-        const telegramResult = await telegramResponse.json();
-        if (!telegramResponse.ok || !telegramResult.ok) {
-          return json(
-            { ok: false, error: telegramResult.description || "Telegram photo send failed." },
-            502
-          );
-        }
-        return json({ ok: true, sent: true });
-      } catch {
-        return json({ ok: false, error: "Image upload processing failed." }, 400);
       }
     }
 
