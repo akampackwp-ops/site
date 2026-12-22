@@ -346,8 +346,9 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
             || !is_string($item['slug'] ?? null) || $current['slug'] !== $item['slug']
             || !is_string($item['title'] ?? null) || $current['title'] !== $item['title']
             || !is_string($item['excerpt'] ?? null) || (string) ($current['excerpt'] ?? '') !== $item['excerpt']
-            || ($item['status'] ?? null) !== 'published'
-            || ($current['status'] ?? '') !== 'published'
+            || !in_array(($item['status'] ?? null), ['draft', 'published'], true)
+            || !in_array(($current['status'] ?? ''), ['draft', 'published'], true)
+            || !(($item['status'] === $current['status']) || ($item['status'] === 'draft' && $current['status'] === 'published'))
             || !is_string($current['source_hash'])
             || !hash_equals((string) $current['source_hash'], $item['source_sha256'])
             || !hash_equals(cms_seo_source_metadata_hash($current), $item['source_metadata_sha256'])) {
