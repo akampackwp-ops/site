@@ -77,15 +77,3 @@ body.page-editor .builder{margin:10px auto 18px;padding:12px;border-radius:10px}
 }
 
 @keyframes page-publish-check{0%,65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.82)}}
-
-/* Articles use the same full-width visual builder workspace as pages. */
-body.article-editor .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
-body.article-editor .builder-mode-switch,
-body.article-editor .builder-status,
-body.article-editor .builder-structure{margin-inline:clamp(16px,3vw,48px)}
-body.article-editor .builder-mode-switch{margin-top:12px}
-body.article-editor .builder-status{margin-bottom:8px}
-body.article-editor .builder-structure{width:auto;max-width:380px}
-body.article-editor .builder-canvas{gap:0}
-body.article-editor .builder-section{border-radius:0;border-inline:0}
-@media(max-width:760px){body.article-editor .builder-section{padding-inline:16px}}
