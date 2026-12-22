@@ -34,3 +34,14 @@
 @media(max-width:650px){.footer-topbar.editor-workbar{flex-wrap:wrap;padding:10px 14px}.footer-workbar-title{flex:1;text-align:right}.footer-topbar.editor-workbar .footer-mode{order:4;flex:1}.footer-topbar.editor-workbar .footer-mode button{flex:1}}
 
 .footer-topbar.editor-workbar>.footer-mode{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--admin-line);border-radius:10px;background:#fff;text-align:initial}
+
+
+/* Keep legacy footer save controls aligned with the shared admin save width. */
+.save-footer{
+  box-sizing:border-box;
+  width:124px;
+  min-width:124px;
+  max-width:124px;
+  padding-inline:12px 34px;
+  text-align:center;
+}
