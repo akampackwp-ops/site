@@ -1,0 +1,177 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/translation_service.php';
+require_once dirname(__DIR__) . '/order-chatgpt.php';
+
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        throw new RuntimeException('Multilingual translation contract failed: ' . $message);
+    }
+};
+$throws = static function (callable $callback, string $message) use ($assert): void {
+    try {
+        $callback();
+    } catch (Throwable) {
+        $assert(true, $message);
+        return;
+    }
+    $assert(false, $message);
+};
+
+$metadata = [
+    'title' => 'عنوان',
+    'slug' => 'article-one',
+    'excerpt' => 'خلاصه',
+    'seo_title' => 'عنوان سئو',
+    'seo_description' => 'توضیح',
+    'seo_keyword' => 'کلیدواژه',
+];
+$metadataHash = cms_multilingual_source_metadata_hash($metadata);
+$assert(preg_match('/\A[a-f0-9]{64}\z/D', $metadataHash) === 1, 'metadata fingerprint is a SHA-256 digest');
+$assert(cms_multilingual_source_metadata_hash($metadata) === $metadataHash, 'metadata fingerprint is deterministic');
+foreach (array_keys($metadata) as $field) {
+    $changed = $metadata;
+    $changed[$field] .= '-changed';
+    $assert(cms_multilingual_source_metadata_hash($changed) !== $metadataHash, 'metadata fingerprint changes when ' . $field . ' changes');
+}
+$assert(cms_multilingual_source_metadata_hash([]) === cms_multilingual_source_metadata_hash([
+    'title' => '', 'slug' => '', 'excerpt' => '', 'seo_title' => '', 'seo_description' => '', 'seo_keyword' => '',
+]), 'missing metadata fields normalize to empty strings');
+
+$document = [
+    'title' => 'عنوان اصلی',
+    'slug' => 'main-slug',
+    'sections' => [
+        ['heading' => 'تیتر اول', 'body' => 'متن اول', 'image_alt' => 'تصویر اول', 'width' => 'wide'],
+        ['heading' => 'تیتر دوم', 'body' => '   ', 'custom' => 'نباید ترجمه شود'],
+    ],
+    'settings' => ['eyebrow' => 'روتیتر', 'seo_keyword' => 'ساختاری'],
+    'html' => '<strong>HTML is not a segment</strong>',
+    'count' => 42,
+];
+$segments = cms_multilingual_collect_segments($document);
+$paths = array_column($segments, 'path');
+$assert(count($segments) === 7, 'only non-empty allowlisted text fields are collected recursively');
+$assert(in_array('/title', $paths, true), 'top-level title is collected');
+$assert(in_array('/sections/0/heading', $paths, true), 'nested list heading is collected');
+$assert(in_array('/sections/0/body', $paths, true), 'nested list body is collected');
+$assert(in_array('/sections/0/image_alt', $paths, true), 'image alt text is collected');
+$assert(in_array('/settings/eyebrow', $paths, true), 'nested eyebrow is collected');
+$assert(!in_array('/slug', $paths, true), 'slug is not treated as a body segment');
+$assert(!in_array('/sections/1/body', $paths, true), 'blank text is excluded');
+$assert(!in_array('/html', $paths, true), 'arbitrary HTML is excluded');
+$assert(!in_array('/settings/seo_keyword', $paths, true), 'SEO metadata is not mixed into body segments');
+$assert(count(array_unique(array_column($segments, 'id'))) === count($segments), 'segment identifiers are unique');
+$assert(cms_multilingual_collect_segments($document) === $segments, 'segment identifiers and ordering are deterministic');
+
+$assert(cms_multilingual_pointer_token('a/b~c') === 'a~1b~0c', 'JSON Pointer tokens escape slash and tilde in RFC 6901 order');
+$pointerDocument = ['sections' => [['heading' => 'Old', 'nested' => ['body' => 'Old body']]]];
+cms_multilingual_pointer_set($pointerDocument, '/sections/0/heading', 'جدید');
+cms_multilingual_pointer_set($pointerDocument, '/sections/0/nested/body', 'متن تازه');
+$assert($pointerDocument['sections'][0]['heading'] === 'جدید', 'JSON Pointer replaces a nested list string');
+$assert($pointerDocument['sections'][0]['nested']['body'] === 'متن تازه', 'JSON Pointer replaces a deeply nested string');
+$escapedDocument = ['a/b~c' => ['title' => 'Old']];
+cms_multilingual_pointer_set($escapedDocument, '/a~1b~0c/title', 'New');
+$assert($escapedDocument['a/b~c']['title'] === 'New', 'JSON Pointer resolves escaped object keys');
+$throws(static function (): void {
+    $doc = ['title' => 'Old'];
+    cms_multilingual_pointer_set($doc, 'title', 'New');
+}, 'relative JSON Pointer is rejected');
+$throws(static function (): void {
+    $doc = ['title' => 12];
+    cms_multilingual_pointer_set($doc, '/title', 'New');
+}, 'JSON Pointer cannot replace a non-string terminal');
+$throws(static function (): void {
+    $doc = ['sections' => 'not-an-array'];
+    cms_multilingual_pointer_set($doc, '/sections/0/title', 'New');
+}, 'JSON Pointer cannot traverse a scalar');
+
+$baseBundle = ['format' => 'kaveh-translation-bundle', 'schema' => 1, 'source_locale' => 'fa-IR'];
+$contentPackages = [];
+for ($i = 1; $i <= 5; $i++) {
+    $contentPackages[] = [
+        'format' => 'kaveh-translation-package',
+        'schema' => 1,
+        'source' => ['content_id' => 'content-' . $i, 'revision' => 1],
+        'target' => ['locale' => 'en-US'],
+        'payload' => str_repeat(chr(64 + $i), 180),
+    ];
+}
+$chunks = cms_multilingual_order_split_bundle($baseBundle + ['content_packages' => $contentPackages], 520);
+$assert(count($chunks) > 1, 'large content bundle is split into multiple chunks');
+$recombined = [];
+foreach ($chunks as $chunk) {
+    $assert(cms_multilingual_order_bundle_size($chunk) <= 520, 'every content chunk stays below configured byte ceiling');
+    $assert(($chunk['pending_count'] ?? null) === count($chunk['content_packages']), 'content chunk pending count matches package count');
+    $recombined = array_merge($recombined, $chunk['content_packages']);
+}
+$assert($recombined === $contentPackages, 'content splitting preserves every package and its order');
+$throws(static function () use ($baseBundle): void {
+    cms_multilingual_order_split_bundle($baseBundle + ['content_packages' => [['payload' => str_repeat('x', 500)]]], 200);
+}, 'single content package above the byte ceiling is rejected');
+$throws(static function () use ($baseBundle): void {
+    cms_multilingual_order_split_bundle($baseBundle, 700);
+}, 'empty translation delta is rejected');
+
+$requestedPackage = [
+    'format' => 'kaveh-translation-package',
+    'schema' => 1,
+    'source' => ['content_id' => 'page-1', 'revision' => 4, 'sha256' => str_repeat('a', 64)],
+    'target' => ['locale' => 'en-US', 'title' => 'Original target'],
+    'segments' => [['id' => 's1', 'path' => '/title', 'source' => 'سلام', 'translation' => 'Hello']],
+];
+$requested = [
+    'format' => 'kaveh-translation-bundle',
+    'schema' => 1,
+    'source_locale' => 'fa-IR',
+    'content_packages' => [$requestedPackage],
+    'shared_packages' => [],
+];
+$delivered = $requested;
+$delivered['content_packages'][0]['target']['title'] = 'Translated title';
+$delivered['content_packages'][0]['segments'][0]['translation'] = 'Hello world';
+$assert(cms_multilingual_delivery_matches_order_bundle($requested, $delivered), 'delivery may change translated values while preserving source identity');
+$changedSource = $delivered;
+$changedSource['content_packages'][0]['source']['revision']++;
+$assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSource), 'delivery with a changed source revision is rejected');
+$missingPackage = $delivered;
+$missingPackage['content_packages'] = [];
+$assert(!cms_multilingual_delivery_matches_order_bundle($requested, $missingPackage), 'delivery cannot omit a requested content package');
+$wrongLocale = $delivered;
+$wrongLocale['content_packages'][0]['target']['locale'] = 'de-DE';
+$assert(!cms_multilingual_delivery_matches_order_bundle($requested, $wrongLocale), 'delivery cannot change a target locale');
+$wrongRoot = $delivered;
+$wrongRoot['source_locale'] = 'en-US';
+$assert(!cms_multilingual_delivery_matches_order_bundle($requested, $wrongRoot), 'delivery cannot change the source locale');
+$duplicate = $requested;
+$duplicate['content_packages'][] = $requestedPackage;
+$assert(!cms_multilingual_delivery_matches_order_bundle($duplicate, $duplicate), 'duplicate content identities are rejected');
+
+$shared = [
+    'format' => 'kaveh-shared-translation-package',
+    'schema' => 1,
+    'source_locale' => 'fa-IR',
+    'target_locale' => 'en-US',
+    'segments' => [[
+        'key' => 'navigation:home',
+        'id' => 'shared-1',
+        'source' => 'خانه',
+        'source_hash' => str_repeat('b', 64),
+        'translation' => 'Home',
+    ]],
+];
+$sharedRequest = $baseBundle + ['content_packages' => [], 'shared_packages' => [$shared]];
+$sharedDelivery = $sharedRequest;
+$sharedDelivery['shared_packages'][0]['segments'][0]['translation'] = 'Homepage';
+$assert(cms_multilingual_delivery_matches_order_bundle($sharedRequest, $sharedDelivery), 'shared delivery may change translated text');
+$sharedChanged = $sharedDelivery;
+$sharedChanged['shared_packages'][0]['segments'][0]['source_hash'] = str_repeat('c', 64);
+$assert(!cms_multilingual_delivery_matches_order_bundle($sharedRequest, $sharedChanged), 'shared delivery cannot change source fingerprint');
+$sharedDuplicate = $sharedRequest;
+$sharedDuplicate['shared_packages'][0]['segments'][] = $sharedDuplicate['shared_packages'][0]['segments'][0];
+$assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $sharedDuplicate), 'duplicate shared-string identities are rejected');
+
+fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\\n");
