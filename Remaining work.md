@@ -1586,3 +1586,16 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - Content Studio: assertion داشبورد GitHub به قطعه‌های واقعی منطق نمایش وضعیت، لینک و ارسال دستی سفارش متصل شد.
 
 **وضعیت تأیید:** همه تغییرات در main ثبت و فایل‌های اصلاح‌شده دوباره از GitHub خوانده و بررسی شده‌اند. این اصلاحات هنوز روی Windows اجرا نشده‌اند؛ نتیجه PASS اعلام نمی‌شود.
+
+## اصلاحات پس از اجرای Windows با شناسه 20261222-104952
+
+در این اجرا PHP lint برابر ۱۷۹/۱۷۹، تست PHP برابر ۳۶ موفق و ۵ ناموفق، JavaScript syntax برابر ۴/۴ و تست Node برابر ۴/۴ بود.
+
+### اصلاحات ثبت‌شده
+- Content Studio: assertion هویت فایل موقت، متغیر `$tmp` را به‌صورت literal بررسی می‌کند و دیگر هشدار متغیر تعریف‌نشده ایجاد نمی‌کند.
+- Google Reports: آزمون اعتبارسنجی زمان تحویل با helper واقعی `cms_order_chatgpt_timestamp_valid()` هماهنگ شد؛ اعتبارسنجی شناسه، مسیر، ماژول و وضعیت همچنان بررسی می‌شود.
+- Content Admin Routes: assertion ذخیره ویرایش با cast واقعی `(string) $postedHash` در فراخوانی repository هماهنگ شد.
+- Media Storage: نام کلاس، پیام، فایل و trace استثنا در assertionها به‌صورت literal بررسی می‌شوند و interpolation ناخواسته PHP حذف شد.
+- Multilingual: آزمون مسیر آرشیو فارسی اکنون انتساب واقعی `$segments[] = 'articles';` در static route را بررسی می‌کند.
+
+**وضعیت تأیید:** فایل‌های اصلاح‌شده پس از ثبت دوباره از GitHub خوانده و markerها تأیید شده‌اند. اجرای Windows بعدی لازم است؛ PASS جدیدی از این اصلاحات اعلام نمی‌شود.
