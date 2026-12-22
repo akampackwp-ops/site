@@ -131,7 +131,23 @@ function cms_google_proxy_multi_request(array $requests, string $accessToken = '
             $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $error = curl_error($ch);
             $envelope = is_string($raw) ? json_decode($raw, true) : null;
-            if ($error !== '' || $http !== 200 || !is_array($envelope) || !is_string($envelope['body'] ?? null)) {
+            if ($http === 0 || $error !== '') {
+                // Some hosting/libcurl combinations complete multi handles without
+                // receiving an HTTP response. Retry through the proven single path
+                // so the report gets a useful transport error or a valid response.
+                try {
+                    $results[$id] = cms_google_proxy_request(
+                        (string)($batch[$id]['url'] ?? ''),
+                        (string)($batch[$id]['method'] ?? (isset($batch[$id]['body']) ? 'POST' : 'GET')),
+                        is_array($batch[$id]['body'] ?? null) ? $batch[$id]['body'] : null,
+                        $accessToken
+                    );
+                } catch (Throwable $retryError) {
+                    $detail = $retryError->getMessage();
+                    if ($detail === '') $detail = $error !== '' ? $error : ('HTTP ' . $http);
+                    $results[$id] = ['_error' => 'Cloudflare Google Proxy (تلاش مجدد تک‌درخواستی): ' . mb_substr($detail, 0, 400)];
+                }
+            } elseif ($http !== 200 || !is_array($envelope) || !is_string($envelope['body'] ?? null)) {
                 $detail = $error !== '' ? $error : ('HTTP ' . $http);
                 $results[$id] = ['_error' => 'Cloudflare Google Proxy: ' . mb_substr($detail, 0, 350)];
             } else {
