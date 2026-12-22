@@ -233,7 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 <?php endif; ?>
 
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-3-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-10-20261223')) ?>">
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
@@ -387,7 +387,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-workbar-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-65-20261222')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-66-20261223')) ?>" defer></script>
 <?php else: ?>
 <section class="article-rich-editor" aria-label="متن مقاله">
 <div class="article-editor-toolbar" role="toolbar" aria-label="ابزارهای ویرایش متن">
@@ -413,7 +413,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-9-20261221')) ?>" defer></script>
 
 </form>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-1-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-2-20261223')) ?>" defer></script>
 </section>
 </main>
 
