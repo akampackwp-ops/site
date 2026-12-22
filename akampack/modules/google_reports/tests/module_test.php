@@ -13,6 +13,23 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {
+    $queuedJob=google_reports_manual_job_create('collect_report',101);
+    $queuedStatus=google_reports_manual_job_status((string)$queuedJob['job_id'],101);
+    $assert(($queuedJob['status']??'')==='pending'&&is_array($queuedStatus)&&($queuedStatus['status']??'')==='pending','manual report jobs are stored privately and readable by their owner');
+    $assert(google_reports_manual_job_status((string)$queuedJob['job_id'],102)===null,'manual report job status is isolated to its creating user');
+    $throws(static fn()=>google_reports_manual_job_create('collect_report',101),'duplicate active manual jobs are rejected');
+    $differentJob=google_reports_manual_job_create('collect_ga4_report',101);
+    $assert(($differentJob['status']??'')==='pending','different manual actions can be queued while another job is pending');
+    $claimedJob=google_reports_manual_job_claim();
+    $assert(is_array($claimedJob)&&($claimedJob['job_id']??'')===($queuedJob['job_id']??'')&&($claimedJob['status']??'')==='processing','manual queue claims the oldest pending job atomically');
+    $testSnapshotId='snap-20261222-171900-abcdef';
+    google_reports_manual_job_update((string)$queuedJob['job_id'],'saving',85,$testSnapshotId);
+    google_reports_manual_job_finish((string)$queuedJob['job_id'],'completed','saved',$testSnapshotId);
+    $finishedStatus=google_reports_manual_job_status((string)$queuedJob['job_id'],101);
+    $assert(is_array($finishedStatus)&&($finishedStatus['status']??'')==='completed'&&($finishedStatus['stage']??'')==='saved'&&($finishedStatus['progress']??0)===100,'manual report job progress and completion are persisted');
+    $throws(static fn()=>google_reports_manual_job_create('send_analysis_order',101,['snapshot_id'=>'../invalid']),'manual job payload rejects invalid snapshot identifiers');
+    $throws(static fn()=>google_reports_manual_job_create('retry_request',101,['request_id'=>'../invalid']),'manual job payload rejects invalid request identifiers');
+
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $orderSource=file_get_contents(dirname(__DIR__,3).'/app/order_chatgpt.php');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
