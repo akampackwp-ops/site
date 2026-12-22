@@ -102,3 +102,25 @@ body.page-editor .footer-workspace #footer-form{display:block;width:100%;max-wid
 body.page-editor .menu-workspace .menu-items{margin:0 0 20px}
 /* Keep the builder surface governed by page-builder-workspace.css,
    matching the page editor's frame, width and spacing. */
+
+
+/* Match the page builder's framed canvas on menu and footer editors. */
+body.menu-builder-page .builder,
+body.footer-builder-page .builder{
+  display:block;
+  width:calc(100% - 40px);
+  max-width:1490px;
+  margin:14px auto 28px;
+  padding:20px;
+  border:1px solid #dce5e8;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:0 3px 16px rgba(34,58,68,.04);
+}
+body.menu-builder-page .page-workbar-actions,
+body.footer-builder-page .page-workbar-actions{display:flex;align-items:center;gap:7px;direction:rtl}
+body.menu-builder-page .page-workbar-actions .page-tool-icon,
+body.footer-builder-page .page-workbar-actions .page-tool-icon{display:inline-grid;flex:0 0 36px;place-items:center;width:36px;height:36px;border:1px solid #e0e8eb;border-radius:9px;background:#fff;color:#45616c;text-decoration:none;font-size:19px;line-height:1}
+body.menu-builder-page .page-workbar-actions .page-publish,
+body.footer-builder-page .page-workbar-actions .page-publish{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 15px;border:1px solid #347e73;border-radius:8px;background:#347e73;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+@media(max-width:700px){body.menu-builder-page .builder,body.footer-builder-page .builder{width:calc(100% - 20px);margin:10px auto 18px;padding:12px;border-radius:10px}}
