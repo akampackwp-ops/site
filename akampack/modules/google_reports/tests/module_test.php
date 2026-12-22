@@ -23,7 +23,7 @@ try {
     $assert(substr_count($orderSource, "'brand_reference' => \$task['brand_reference']") === 2, 'direct and local-outbox orders expose brand context inside task');
 $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSource,"!in_array(\$existingStatus, ['sending', 'send_failed'], true)")&&str_contains($submitSource,'return $existingLocal;'),'central submit does not reset an already accepted local order to pending');
     $deliverySyncStart=is_string($libSource)?strpos($libSource,'function google_reports_sync_deliveries(): array {'):false;
-    $deliverySyncEnd=is_string($libSource)?strpos($libSource,'function google_reports_sync_deliveries_unlocked(): array {',max(0,(int)$deliverySyncStart)):false;
+    $deliverySyncEnd=is_string($libSource)?strpos($libSource,'function google_reports_next_due(',max(0,(int)$deliverySyncStart)):false;
     $deliverySyncSource=is_int($deliverySyncStart)&&is_int($deliverySyncEnd)?substr($libSource,$deliverySyncStart,$deliverySyncEnd-$deliverySyncStart):'';
     $assert(str_contains($deliverySyncSource,"google_reports_open_private_lock(google_reports_root().'/delivery-sync.lock')")&&str_contains($deliverySyncSource,'LOCK_EX|LOCK_NB')&&str_contains($deliverySyncSource,'google_reports_sync_deliveries_unlocked()')&&str_contains($deliverySyncSource,'finally')&&str_contains($deliverySyncSource,'LOCK_UN'),'Google Reports delivery import is serialized across workers and releases its global sync lock on every exit');
     $deliverySyncUnlockedStart=is_string($libSource)?strpos($libSource,'function google_reports_sync_deliveries_unlocked(): array {'):false;
