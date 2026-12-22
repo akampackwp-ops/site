@@ -1240,9 +1240,68 @@ function google_reports_sync_deliveries_unlocked(): array {
             $local = google_reports_json_read($requestPath);
                 if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
                 if (!empty($local['imported'])) {
-                    cms_order_chatgpt_mark_completed('google_reports', (string)($local['internal_order_id']??$local['order_id']??''), ['already_imported' => true]);
-                    if(is_file($deliveryPath)&&!@unlink($deliveryPath))$ignored[]=$name;
-                    continue;
+                    $historyPath = google_reports_root() . '/history/' . $delivery['request_id'] . '.json';
+                    $historyReady = false;
+                    if (!is_link($historyPath) && is_file($historyPath)) {
+                        try {
+                            $existingHistory = google_reports_json_read($historyPath);
+                            $historyReady = ($existingHistory['request_id'] ?? '') === $delivery['request_id']
+                                && ($existingHistory['internal_order_id'] ?? '') === (string) ($local['internal_order_id'] ?? $local['order_id'] ?? '')
+                                && ($existingHistory['snapshot_id'] ?? '') === (string) ($local['snapshot_id'] ?? '')
+                                && is_array($existingHistory['artifacts'] ?? null)
+                                && array_is_list($existingHistory['artifacts']);
+                            if ($historyReady && array_key_exists('artifacts', $delivery)) {
+                                $recoveredArtifacts = cms_order_chatgpt_save_artifacts(
+                                    'google_reports',
+                                    (string) ($local['internal_order_id'] ?? $local['order_id'] ?? ''),
+                                    $delivery
+                                );
+                                $existingHistory['artifacts'] = $recoveredArtifacts;
+                                cms_order_chatgpt_update_local_order(
+                                    'google_reports',
+                                    (string) ($local['internal_order_id'] ?? $local['order_id'] ?? ''),
+                                    ['artifacts' => $recoveredArtifacts]
+                                );
+                            }
+                            if ($historyReady) {
+                                foreach ($existingHistory['artifacts'] as $artifactMetadata) {
+                                    if (!is_array($artifactMetadata)
+                                        || !is_string($artifactMetadata['name'] ?? null)
+                                        || !in_array($artifactMetadata['mime_type'] ?? null, ['image/png', 'image/jpeg', 'image/webp'], true)
+                                        || !is_int($artifactMetadata['size'] ?? null)
+                                        || $artifactMetadata['size'] < 1 || $artifactMetadata['size'] > 131072) {
+                                        $historyReady = false;
+                                        break;
+                                    }
+                                    $artifactPath = cms_order_chatgpt_artifact_path(
+                                        'google_reports',
+                                        (string) ($local['internal_order_id'] ?? $local['order_id'] ?? ''),
+                                        $artifactMetadata['name']
+                                    );
+                                    clearstatcache(true, $artifactPath);
+                                    $artifactStat = @lstat($artifactPath);
+                                    if (!is_array($artifactStat) || (($artifactStat['mode'] & 0170000) !== 0100000)
+                                        || is_link($artifactPath) || (int) $artifactStat['size'] !== $artifactMetadata['size']) {
+                                        $historyReady = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            if ($historyReady) {
+                                google_reports_json_write($historyPath, $existingHistory);
+                            }
+                        } catch (Throwable $historyRecoveryError) {
+                            error_log('Google Reports imported history recovery deferred: ' . get_class($historyRecoveryError));
+                            throw $historyRecoveryError;
+                        }
+                    }
+                    if ($historyReady) {
+                        cms_order_chatgpt_mark_completed('google_reports', (string)($local['internal_order_id']??$local['order_id']??''), ['already_imported' => true]);
+                        if(is_file($deliveryPath)&&!@unlink($deliveryPath))$ignored[]=$name;
+                        continue;
+                    }
+                    // Do not discard the delivery: rebuild missing or inconsistent history below.
+                    $local['imported'] = false;
                 }
                 $snapshotId = (string) ($local['snapshot_id'] ?? '');
                 if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'نسخه آمار اصلی برای این سفارش پیدا نشد.'); $ignored[] = $name; continue; }
