@@ -1470,3 +1470,5 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - نرمال‌سازی CRLF به LF در تست Node صفحه‌ساز برای جلوگیری از شکست کاذب روی Windows هنگام بررسی marker چندخطی.
 
 **وضعیت تأیید:** فایل‌های تغییرکرده پس از ثبت مجدداً از GitHub خوانده شده‌اند. این کار فقط ثبت و بازخوانی تغییرات را تأیید می‌کند؛ اجرای PHP/Node روی Windows انجام نشده و هیچ PASS جدیدی اعلام نمی‌شود. شکست‌های Content Repository و Content Admin Routes باید در اجرای بعدی دوباره بررسی شوند؛ کد فعلی جست‌وجوی slug و ترتیب audit را ظاهراً مطابق قرارداد نشان می‌دهد، اما نتیجه اجرای واقعی لازم است.
+
+- اصلاح تکمیلی تست Content Admin Routes: فایل‌های PHP خوانده‌شده در این تست اکنون CRLF ویندوز را به LF نرمال می‌کنند تا assertion ترتیب فراخوانی audit به‌علت تفاوت line ending شکست کاذب نداشته باشد.
