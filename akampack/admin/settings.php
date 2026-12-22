@@ -81,7 +81,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 cms_security_audit_log('social_instagram_accounts_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             }
         } catch (Throwable $exception) {
-            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : $exception->getMessage();
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات اتصال شبکه‌های اجتماعی انجام نشد.';
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
             error_log('Social connection settings action failed: ' . get_class($exception));
         }
     } elseif ($action === 'save_languages') {
@@ -172,6 +173,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_security_audit_log('cloudflare_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) {
             $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات Cloudflare انجام نشد.';
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
             error_log('Cloudflare connection settings save failed: ' . get_class($exception));
         }
     } elseif ($action === 'test_cloudflare') {
@@ -189,6 +191,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } catch (Throwable $exception) {
             $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'خواندن تنظیمات یا بررسی اتصال Cloudflare ناموفق بود.'];
             $error = $cloudflareStatus['message'];
+            $ajaxStatus = 500;
             error_log('Cloudflare connection test failed: ' . get_class($exception));
         }
     } elseif ($action === 'save_openai') {
@@ -281,7 +284,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 } else {
     $settings = cms_settings_repository_get($pdo);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts'], true)) {
     if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
     cms_admin_json_response(true, $notice !== '' ? $notice : 'تنظیمات ذخیره شد.');
 }
@@ -478,12 +481,12 @@ if (($settings['updated_at'] ?? null) === null) {
 <small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '✓ کلید Gateway روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ کلید Gateway هنوز ذخیره نشده است.' ?></small></label>
 <p class="hint">همین کلید مشترک برای احراز هویت تلگرام و مسیر Google Proxy استفاده می‌شود؛ در Cloudflare فقط Secret با نام GATEWAY_KEY لازم است. مقدار محرمانه روی سرور رمزنگاری می‌شود؛ برای حفظ کلید فعلی، کادر را خالی بگذار و فقط هنگام تغییر، کلید جدید را وارد کن.</p>
 </div>
-<footer><span class="hint">پس از ذخیره، مقدار محرمانه دوباره از فضای خصوصی خوانده و صحت ذخیره‌سازی آن بررسی می‌شود؛ سپس اتصال خودکار آزمایش خواهد شد. اگر HTTP 401 دیدی، محیط فعال Worker و Secret متصل به همان Deployment را بررسی کن.</span><button type="submit">ذخیره و آزمایش اتصال</button></footer>
+<footer><span class="hint">پس از ذخیره، مقدار محرمانه دوباره از فضای خصوصی خوانده و صحت ذخیره‌سازی آن بررسی می‌شود؛ سپس اتصال خودکار آزمایش خواهد شد. اگر HTTP 401 دیدی، محیط فعال Worker و Secret متصل به همان Deployment را بررسی کن.</span><button type="submit" data-save-indicator>ذخیره و آزمایش اتصال</button></footer>
 </form>
 <form method="post" class="actions">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="test_cloudflare">
-<button type="submit" class="secondary-button">بررسی اتصال</button>
+<button type="submit" class="secondary-button" data-save-indicator>بررسی اتصال</button>
 </form>
 </section>
 <section class="panel settings-social-panel">
@@ -500,13 +503,13 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if ($instagram && !empty($saved['accounts'])): ?><select name="channels[<?= cms_escape($platform) ?>][account_id]"><option value="">انتخاب حساب اینستاگرام</option><?php foreach ($saved['accounts'] as $account): ?><option value="<?= cms_escape((string) $account['id']) ?>" <?= (string) ($saved['target'] ?? '') === (string) $account['id'] ? 'selected' : '' ?>><?= cms_escape((string) ($account['username'] ?? $account['display_name'] ?? $account['id'])) ?> · <?= cms_escape((string) $account['id']) ?></option><?php endforeach; ?></select>
 <?php else: ?><input name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'account_id' : 'channel_id' ?>]" dir="ltr" maxlength="512" value="<?= cms_escape((string) ($saved['target'] ?? '')) ?>" placeholder="<?= $instagram ? 'شناسه حساب از Chirpie' : 'شناسه کانال یا Chat ID' ?>"><?php endif; ?></label>
 <label><?= $instagram ? 'کلید API سرویس Chirpie' : 'توکن ربات / سرویس' ?><input type="password" name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'api_key' : 'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?= !empty($saved['configured']) ? 'کلید ذخیره شده؛ برای حفظ آن خالی بگذار' : 'کلید اتصال را وارد کن' ?>"></label>
-<?php if (!$instagram): ?><button class="secondary-button settings-social-test" type="submit" name="test_platform" value="<?= cms_escape($platform) ?>" <?= empty($saved['configured']) ? 'disabled' : '' ?>>ارسال پیام آزمایشی</button><?php endif; ?>
+<?php if (!$instagram): ?><button class="secondary-button settings-social-test" type="submit" data-save-indicator name="test_platform" value="<?= cms_escape($platform) ?>" <?= empty($saved['configured']) ? 'disabled' : '' ?>>ارسال پیام آزمایشی</button><?php endif; ?>
 </article>
 <?php endforeach; ?>
 </div>
-<footer><span class="hint">کلیدهای محرمانه در این صفحه نمایش داده نمی‌شوند.</span><button type="submit">ذخیره اتصال شبکه‌ها</button></footer>
+<footer><span class="hint">کلیدهای محرمانه در این صفحه نمایش داده نمی‌شوند.</span><button type="submit" data-save-indicator>ذخیره اتصال شبکه‌ها</button></footer>
 </form>
-<form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
+<form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit" data-save-indicator>دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
 </section>
 </section>
 
