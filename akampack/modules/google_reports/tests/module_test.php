@@ -189,11 +189,8 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     if(is_string($githubAdminSource)&&preg_match('/<input\\b(?=[^>]*\\bname="github_token")[^>]*>/s',$githubAdminSource,$tokenInputMatch)===1)$githubTokenInput=$tokenInputMatch[0];
     $assert(is_string($githubAdminSource)&&!str_contains($githubAdminSource,'$currentGithubToken')&&!str_contains($githubAdminSource,"cms_github_token()")&&$githubTokenInput!==''&&!str_contains($githubTokenInput,'value=')&&str_contains($githubTokenInput,'autocomplete="new-password"'),'GitHub admin never decrypts or embeds the stored access token in the HTML form');
     $repositorySaveStart=strpos($githubSource,'function cms_github_repository_settings_save(');
-    $repositorySaveEnd=strpos($githubSource,'function cms_github_api_request(',max(0,(int)$repositorySaveStart));
+    $repositorySaveEnd=is_int($repositorySaveStart)?strpos($githubSource,"\nfunction ",$repositorySaveStart+10):false;
     $repositorySaveSource=is_int($repositorySaveStart)&&is_int($repositorySaveEnd)?substr($githubSource,$repositorySaveStart,$repositorySaveEnd-$repositorySaveStart):'';
-    $connectionTestStart=strpos($githubSource,'function cms_github_connection_test(');
-    $connectionTestEnd=strpos($githubSource,'function cms_github_connection_disconnect(',max(0,(int)$connectionTestStart));
-    $connectionTestSource=is_int($connectionTestStart)&&is_int($connectionTestEnd)?substr($githubSource,$connectionTestStart,$connectionTestEnd-$connectionTestStart):'';
     $assert(str_contains($repositorySaveSource,'bool $bypassBackoff = false')&&substr_count($repositorySaveSource,'$bypassBackoff)')===2&&str_contains($connectionTestSource,"cms_github_repository_settings_save($"."settings['repository'], $"."settings['branch'], true, true)"),'explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
