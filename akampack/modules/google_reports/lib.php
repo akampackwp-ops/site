@@ -44,9 +44,12 @@ function google_reports_manual_job_create(string $action,int $ownerUserId,array 
         foreach(glob(google_reports_root().'/queue/manual-grj-*.json')?:[] as $file){
             if(is_link($file)||!is_file($file))continue;
             $job=google_reports_json_read($file,[]);
-            if(in_array((string)($job['status']??''),['pending','processing'],true)){
+            $sameRequest=($job['action']??'')===$action
+                &&(int)($job['owner_user_id']??0)===$ownerUserId
+                &&($job['payload']??[])===$payload;
+            if($sameRequest&&in_array((string)($job['status']??''),['pending','processing'],true)){
                 $updated=strtotime((string)($job['updated_at']??$job['created_at']??''))?:0;
-                if(($job['status']??'')==='pending'||$updated>$now-3600)throw new RuntimeException('یک گزارش دستی در صف اجرا یا انتظار است؛ از ثبت سفارش تکراری خودداری شد.');
+                if(($job['status']??'')==='pending'||$updated>$now-3600)throw new RuntimeException('درخواست مشابهی در صف انتظار یا در حال اجراست؛ از ثبت تکراری آن خودداری شد.');
             }
         }
         $jobId='grj-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
