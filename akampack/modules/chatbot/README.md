@@ -22,3 +22,6 @@ Activate the module through the CMS module manager. Administrators with the modu
 - Do not add direct WordPress integration, hard-coded identities, or module-local OpenAI credentials.
 
 The module manifest is the authoritative source for its entry points, permissions, tables and lifecycle contract.
+
+
+See [MIGRATION.md](MIGRATION.md) for the legacy feature mapping and data-handling decisions.
