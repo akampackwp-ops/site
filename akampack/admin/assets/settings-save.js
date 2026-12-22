@@ -34,6 +34,23 @@
         if (result.deleted === true) {
           form.closest('tr')?.remove();
         }
+        if (Number.isInteger(result.category_id) && form.classList.contains('category-form')) {
+          const idField = form.querySelector('input[name="category_id"]');
+          if (idField) idField.value = String(result.category_id);
+          const heading = form.querySelector('h2');
+          if (heading) heading.textContent = 'ویرایش دسته‌بندی';
+          const saveButton = form.querySelector('button[data-save-indicator]');
+          if (saveButton) saveButton.textContent = 'ذخیره تغییرات';
+          const tableBody = document.querySelector('.category-table-wrap tbody');
+          if (tableBody) {
+            try {
+              const page = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' });
+              const markup = await page.text();
+              const nextBody = new DOMParser().parseFromString(markup, 'text/html').querySelector('.category-table-wrap tbody');
+              if (nextBody) tableBody.replaceWith(nextBody);
+            } catch (_) { /* Keep the saved form state if the table refresh fails. */ }
+          }
+        }
         if (result.status === 'active' || result.status === 'disabled') {
           const row = form.closest('tr');
           const statusCell = row?.querySelector('td.status, td.disabled');
