@@ -428,10 +428,12 @@ $gscStageDone=$currentCollectionSnapshot&&($reportData['gsc']['status']??'')==='
 if($progressPostAction&&$error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
 if($progressPostAction&&$error!==''&&!$latestSnapshot&&$gscStageError&&!$ga4StageError)$ga4StageDone=true;
 $analysisStageError=$progressPostAction&&$error!==''&&$latestSnapshot&&!is_array($latestAnalysis)&&!$ga4StageError&&!$gscStageError;
+$analysisSentToChatGpt=in_array($orderStatus,['pending','sent','sending','processing','delivery_received','completed'],true);
+$analysisStageDone=is_array($latestAnalysis)||$analysisSentToChatGpt;
 $progressStages=[
     ['label'=>'گوگل آنالیتیکس','done'=>$ga4StageDone,'error'=>$ga4StageError],
     ['label'=>'گوگل کنسول','done'=>$gscStageDone,'error'=>$gscStageError],
-    ['label'=>'تحلیل و راهکار','done'=>is_array($latestAnalysis),'error'=>$analysisStageError],
+    ['label'=>'ارسال گزارش به ChatGPT','done'=>$analysisStageDone,'error'=>$analysisStageError],
 ];
 $progressDone=count(array_filter($progressStages,static fn(array $stage):bool=>$stage['done']||$stage['error']));
 $progressHasErrors=(bool)array_filter($progressStages,static fn(array $stage):bool=>$stage['error']);
