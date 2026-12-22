@@ -72,8 +72,11 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $postedOperation=$_POST['operation']??$_POST['action']??'';
     if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست؛ اعتبارسنجی CSRF رد شد.');}
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
+    $action=is_string($postedOperation)?$postedOperation:'';
+    $releaseSessionLock=in_array($action,['refresh_gsc_site','refresh_ga4_properties','collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','retry_request','sync_analysis_status'],true)
+        &&session_status()===PHP_SESSION_ACTIVE;
+    if($releaseSessionLock&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست پیش از عملیات طولانی ممکن نشد.');
     try{
-        $action=$postedOperation;
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ گزارش‌های اجراشده را از این بخش ببینید. برای دریافت دستی، ابتدا زمان‌بندی را خاموش کنید.');
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
@@ -193,6 +196,12 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             google_reports_schedule_save($_POST);$notice='تنظیمات تحلیل دوره‌ای ذخیره شد.';
         }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
     }catch(Throwable $e){$diagnosticId='GR-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports action failed ['.$diagnosticId.'] at stage ['.$diagnosticStage.']: '.get_class($e).' / '.$e->getMessage());$detail=trim($e->getMessage());$error='مرحله توقف: '.$diagnosticStage.' | شناسه: '.$diagnosticId.' | علت: '.($detail!==''?$detail:'خطای نامشخص از نوع '.get_class($e));}
+    finally{
+        if($releaseSessionLock&&session_status()===PHP_SESSION_NONE){
+            cms_auth_start();
+            $actor=cms_require_permission('settings.manage');
+        }
+    }
 }
 // Delivery synchronization runs in the background worker, never during page rendering.
 $snapshotArchive=google_reports_snapshot_archive(5);
