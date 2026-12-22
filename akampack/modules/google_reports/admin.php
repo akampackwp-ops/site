@@ -422,7 +422,7 @@ $progressStarted=($progressPostAction&&($latestRequest!==null||$error!==''))||$a
 $ga4StageError=$progressPostAction&&$error!==''&&strpos($error,'GA4:')!==false;
 $gscStageError=$progressPostAction&&$error!==''&&strpos($error,'Search Console:')!==false;
 // Never derive the current POST progress from a previously archived snapshot.
-$currentCollectionSnapshot=$progressPostAction&&$latestSnapshot!==null&&in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&$error==='';
+$currentCollectionSnapshot=(($progressPostAction&&in_array($postedAction,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true))||$showTransientReport)&&$latestSnapshot!==null&&$error==='';
 $ga4StageDone=$currentCollectionSnapshot&&($reportData['ga4']['status']??'')==='ok';
 $gscStageDone=$currentCollectionSnapshot&&($reportData['gsc']['status']??'')==='ok';
 if($progressPostAction&&$error!==''&&!$latestSnapshot&&$ga4StageError&&!$gscStageError)$gscStageDone=true;
