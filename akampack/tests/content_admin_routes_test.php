@@ -118,7 +118,11 @@ $assert(str_contains($edit, 'cms_escape($error)'), 'edit error output remains es
 $assert(str_contains($edit, '$expectedType = $_GET[\'content_type\'] ?? null;') && str_contains($edit, '!in_array($expectedType, [\'page\', \'article\'], true)'), 'shared editor accepts only a trusted route-selected page or article type');
 $assert(str_contains($edit, '$item[\'content_type\'] !== $expectedType'), 'shared editor prevents an identifier from crossing between page and article routes');
 $assert(str_contains($pageEditRoute, '$_GET[\'content_type\'] = \'page\'') && str_contains($articleEditRoute, '$_GET[\'content_type\'] = \'article\''), 'each editor entry point pins its own content type');
-
+$assert(str_contains($edit, "\$idSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'edit identifier source follows request method');
+$assert(str_contains($edit, "? (\$_POST['public_id'] ?? '')"), 'POST edit identifier comes only from form body');
+$assert(str_contains($edit, ": (\$_GET['id'] ?? '')"), 'GET and HEAD edit identifier comes only from query');
+$assert(str_contains($edit, '$postedHashValid = is_string($postedHash) && preg_match'), 'edit hash validity is computed once');
+$assert(str_contains($edit, 'if ($postedHashValid) {\n        $expectedHash = $postedHash;'), 'invalid submitted hash is not reflected into the form');
 
 $assert(strpos($edit, "if ((\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid") < strpos($edit, '$pdo = cms_auth_db();'), 'edit POST CSRF is checked before database access');
 $assert(strpos($edit, 'cms_content_repository_find($pdo, $id)') > strpos($edit, '$pdo = cms_auth_db();'), 'edit repository lookup follows early request validation');
