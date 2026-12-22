@@ -1,0 +1,159 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/lib.php';
+
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        throw new RuntimeException('Google Reports delivery behavior failed: ' . $message);
+    }
+};
+
+$assert(google_reports_delivery_string_length('سلام') === 4, 'delivery length counts Unicode characters');
+$assert(google_reports_delivery_string_length('') === 0, 'empty string length is zero');
+$assert(google_reports_delivery_object_is_valid([]), 'empty JSON object representation is accepted');
+$assert(google_reports_delivery_object_is_valid(['key' => 'value']), 'associative object is accepted');
+$assert(!google_reports_delivery_object_is_valid(['one', 'two']), 'non-empty JSON list is not accepted as an object');
+$assert(!google_reports_delivery_object_is_valid('text'), 'scalar is not accepted as an object');
+$assert(!google_reports_delivery_object_is_valid(null), 'null is not accepted as an object');
+
+foreach ([
+    '2026-12-22T10:20:30Z',
+    '2026-12-22T10:20:30+00:00',
+    '2026-12-22T10:20:30-05:30',
+    '2026-12-22T10:20:30.123456+03:30',
+] as $date) {
+    $assert(google_reports_delivery_datetime_is_valid($date), 'valid timezone-aware timestamp is accepted: ' . $date);
+}
+foreach ([
+    '2026-12-22 10:20:30',
+    '2026-12-22T10:20:30',
+    '2026-13-22T10:20:30Z',
+    '2026-02-30T10:20:30Z',
+    '2026-12-22T25:20:30Z',
+    '2026-12-22T10:20:30+25:00',
+    '2026-12-22T10:20:30+03',
+    '2026-12-22T10:20:30Z trailing',
+] as $date) {
+    $assert(!google_reports_delivery_datetime_is_valid($date), 'invalid timestamp is rejected: ' . $date);
+}
+
+$valid = [
+    'schema_version' => 1,
+    'module' => 'google_reports',
+    'package_type' => 'analysis_delivery',
+    'request_id' => 'google-reports-1',
+    'created_at' => '2026-12-22T10:20:30Z',
+    'site' => ['url' => 'https://example.com'],
+    'period' => ['start' => '2026-12-01', 'end' => '2026-12-21'],
+    'analysis' => ['overview' => 'گزارش خلاصه', 'findings' => [], 'actions' => []],
+    'evidence' => [],
+    'actions' => [],
+    'artifacts' => [],
+];
+$filename = 'google-reports-1.json';
+$assert(google_reports_delivery_is_valid($valid, $filename), 'minimal valid delivery passes');
+$assert(google_reports_delivery_is_valid(array_replace($valid, ['request_id' => 'gr-20261222-102030-a1b2c3d4']), 'gr-20261222-102030-a1b2c3d4.json'), 'generated request identifier format passes');
+$assert(!google_reports_delivery_is_valid($valid, 'another-file.json'), 'delivery filename must match request identifier');
+
+$mutations = [
+    ['schema_version' => 2, 'label' => 'unsupported schema version'],
+    ['module' => 'other', 'label' => 'wrong module'],
+    ['package_type' => 'order', 'label' => 'wrong package type'],
+    ['request_id' => 'google-reports-6', 'label' => 'slot identifier outside allowed range'],
+    ['request_id' => '../google-reports-1', 'label' => 'path traversal identifier'],
+    ['created_at' => '2026-02-30T10:20:30Z', 'label' => 'invalid creation timestamp'],
+    ['site' => ['value'], 'label' => 'site list instead of object'],
+    ['period' => 'December', 'label' => 'period scalar instead of object'],
+    ['analysis' => ['overview' => '', 'findings' => [], 'actions' => []], 'label' => 'empty overview'],
+    ['analysis' => ['overview' => '  ', 'findings' => [], 'actions' => []], 'label' => 'whitespace overview'],
+    ['analysis' => ['overview' => 'summary', 'findings' => 'not-a-list', 'actions' => []], 'label' => 'findings not a list'],
+    ['analysis' => ['overview' => 'summary', 'findings' => [], 'actions' => 'not-a-list'], 'label' => 'analysis actions not a list'],
+    ['actions' => ['not-an-object'], 'label' => 'top-level actions must be objects'],
+    ['evidence' => ['not-an-object'], 'label' => 'evidence entries must be objects'],
+    ['unexpected' => true, 'label' => 'unknown root property'],
+];
+foreach ($mutations as $mutation) {
+    $label = $mutation['label'];
+    unset($mutation['label']);
+    $candidate = array_replace($valid, $mutation);
+    $assert(!google_reports_delivery_is_valid($candidate, $filename), 'rejects ' . $label);
+}
+
+$longOverview = $valid;
+$longOverview['analysis']['overview'] = str_repeat('x', 12001);
+$assert(!google_reports_delivery_is_valid($longOverview, $filename), 'overview length limit is enforced');
+$tooManyFindings = $valid;
+$tooManyFindings['analysis']['findings'] = array_fill(0, 101, ['title' => 'عنوان', 'interpretation' => 'توضیح']);
+$assert(!google_reports_delivery_is_valid($tooManyFindings, $filename), 'finding count limit is enforced');
+$validFinding = ['title' => 'عنوان', 'interpretation' => 'توضیح', 'source' => 'ga4', 'metric' => 'sessions', 'evidence' => ['row-1']];
+$withFinding = $valid;
+$withFinding['analysis']['findings'] = [$validFinding];
+$assert(google_reports_delivery_is_valid($withFinding, $filename), 'valid finding with source and evidence passes');
+foreach ([
+    ['title' => '', 'interpretation' => 'توضیح'],
+    ['title' => 'عنوان', 'interpretation' => ''],
+    ['title' => 'عنوان', 'interpretation' => 'توضیح', 'source' => 'unknown'],
+    ['title' => 'عنوان', 'interpretation' => 'توضیح', 'metric' => []],
+    ['title' => 'عنوان', 'interpretation' => 'توضیح', 'evidence' => ['ok', 12]],
+] as $finding) {
+    $candidate = $valid;
+    $candidate['analysis']['findings'] = [$finding];
+    $assert(!google_reports_delivery_is_valid($candidate, $filename), 'invalid finding structure is rejected');
+}
+$tooLongFinding = $valid;
+$tooLongFinding['analysis']['findings'] = [['title' => str_repeat('x', 501), 'interpretation' => 'ok']];
+$assert(!google_reports_delivery_is_valid($tooLongFinding, $filename), 'finding title length limit is enforced');
+$tooLongInterpretation = $valid;
+$tooLongInterpretation['analysis']['findings'] = [['title' => 'ok', 'interpretation' => str_repeat('x', 4001)]];
+$assert(!google_reports_delivery_is_valid($tooLongInterpretation, $filename), 'finding interpretation length limit is enforced');
+
+$validAction = ['title' => 'بهبود نرخ کلیک', 'priority' => 'high', 'reason' => 'افت نرخ کلیک'];
+$withAction = $valid;
+$withAction['analysis']['actions'] = [$validAction];
+$withAction['actions'] = [$validAction];
+$assert(google_reports_delivery_is_valid($withAction, $filename), 'valid analysis and top-level action pass');
+foreach ([
+    ['title' => '', 'priority' => 'high', 'reason' => 'علت'],
+    ['title' => 'عنوان', 'priority' => 'urgent', 'reason' => 'علت'],
+    ['title' => 'عنوان', 'priority' => 'low', 'reason' => ''],
+    ['title' => 'عنوان', 'priority' => 'medium', 'reason' => 'علت', 'owner' => []],
+    ['title' => 'عنوان', 'priority' => 'medium', 'reason' => 'علت', 'timeframe' => []],
+] as $action) {
+    $candidate = $valid;
+    $candidate['analysis']['actions'] = [$action];
+    $assert(!google_reports_delivery_is_valid($candidate, $filename), 'invalid analysis action is rejected');
+}
+$tooManyActions = $valid;
+$tooManyActions['actions'] = array_fill(0, 101, $validAction);
+$assert(!google_reports_delivery_is_valid($tooManyActions, $filename), 'top-level action count limit is enforced');
+$tooManyEvidence = $valid;
+$tooManyEvidence['evidence'] = array_fill(0, 501, ['id' => 'row']);
+$assert(!google_reports_delivery_is_valid($tooManyEvidence, $filename), 'evidence count limit is enforced');
+
+$png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
+$artifact = ['name' => 'chart.png', 'mime_type' => 'image/png', 'content_base64' => $png];
+$withArtifact = $valid;
+$withArtifact['artifacts'] = [$artifact];
+$assert(google_reports_delivery_is_valid($withArtifact, $filename), 'valid bounded PNG artifact passes');
+foreach ([
+    ['name' => '../chart.png', 'mime_type' => 'image/png', 'content_base64' => $png],
+    ['name' => 'chart.svg', 'mime_type' => 'image/svg+xml', 'content_base64' => $png],
+    ['name' => 'chart.png', 'mime_type' => 'image/jpeg', 'content_base64' => $png],
+    ['name' => 'chart.png', 'mime_type' => 'image/png', 'content_base64' => 'not-base64'],
+    ['name' => 'chart.PNG', 'mime_type' => 'image/png', 'content_base64' => $png],
+] as $badArtifact) {
+    $candidate = $valid;
+    $candidate['artifacts'] = [$badArtifact];
+    $assert(!google_reports_delivery_is_valid($candidate, $filename), 'invalid artifact is rejected');
+}
+$duplicateArtifacts = $valid;
+$duplicateArtifacts['artifacts'] = [$artifact, array_replace($artifact, ['name' => 'CHART.PNG'])];
+$assert(!google_reports_delivery_is_valid($duplicateArtifacts, $filename), 'artifact names are unique case-insensitively');
+$tooManyArtifacts = $valid;
+$tooManyArtifacts['artifacts'] = array_fill(0, 5, $artifact);
+$assert(!google_reports_delivery_is_valid($tooManyArtifacts, $filename), 'artifact count limit is enforced');
+
+fwrite(STDOUT, 'Google Reports delivery behavior tests passed (' . $assertions . " assertions).\\n");
