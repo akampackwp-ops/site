@@ -114,7 +114,7 @@ for (const marker of [
   'url.pathname+url.search'
 ]) assert.ok(engine.includes(marker), 'Missing shared preview engine contract: ' + marker);
 
-assert.ok(page.includes("visual-preview.js?v=shared-preview-20"), 'page editor must load the current shared preview engine');
+assert.ok(page.includes("visual-preview.js?v=shared-preview-21"), 'page editor must load the current shared preview engine');
 assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && !page.includes('data-unified-preview aria-pressed'), 'page editor must expose only the always-visible full-page preview frame');
 assert.ok(!page.includes('builder-preview-controls') && !page.includes('data-builder-canvas'), 'legacy canvas and top preview controls must be removed from page editor markup');
 assert.ok(builder.includes("const palette=[['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']]"), 'unified preview section tools must retain background palette options');
