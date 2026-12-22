@@ -100,5 +100,5 @@ body.page-editor .menu-workspace .menu-editor{width:100%;max-width:none;margin:0
 body.page-editor .menu-workspace .menu-html-form,
 body.page-editor .footer-workspace #footer-form{display:block;width:100%;max-width:none;margin:0;padding:0}
 body.page-editor .menu-workspace .menu-items{margin:0 0 20px}
-body.page-editor .menu-workspace .builder,
-body.page-editor .footer-workspace .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+/* Keep the builder surface governed by page-builder-workspace.css,
+   matching the page editor's frame, width and spacing. */
