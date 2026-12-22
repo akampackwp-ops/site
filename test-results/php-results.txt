@@ -18,7 +18,7 @@ FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
 PASS: C:\xampp\htdocs\akampack\tests\content_admin_test.php
 PASS: C:\xampp\htdocs\akampack\tests\content_json_test.php
 PASS: C:\xampp\htdocs\akampack\tests\content_renderer_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
+PASS: C:\xampp\htdocs\akampack\tests\content_repository_test.php
 PASS: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
 PASS: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php

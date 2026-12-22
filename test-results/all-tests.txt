@@ -164,11 +164,7 @@ PASS PHP LINT: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\module_contract_smoke.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\module_manager_test.php
-FAIL PHP LINT: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
-
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
-Errors parsing C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
+PASS PHP LINT: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\password_change_security_test.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\public_navigation_test.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\public_routes_test.php
@@ -184,15 +180,18 @@ PASS PHP LINT: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
 PASS PHP: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 Chatbot module checks passed: 67 assertions.
 FAIL PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+PHP Warning:  Undefined variable $tmp in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 65
+
+Warning: Undefined variable $tmp in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 65
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: initial JSON temp identity failure closes the handle and removes only a path still matching its captured inode in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(65): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'initial JSON te...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Fatal error: Uncaught RuntimeException: Content Studio test failed: initial JSON temp identity failure closes the handle and removes only a path still matching its captured inode in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(65): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'initial JSON te...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 PASS PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\publisher_security_test.php
@@ -200,15 +199,15 @@ Content Studio publisher security tests passed (64 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
 Google Reports delivery behavior tests passed (63 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order inventory uses checked directory enumeration and rejects unsafe module directories in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order sync strictly validates remote identity, status and delivery timestamp types in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(111): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order i...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(136): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: central order inventory uses checked directory enumeration and rejects unsafe module directories in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught RuntimeException: Google Reports test failed: central order sync strictly validates remote identity, status and delivery timestamp types in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(111): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order i...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(136): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\modules\multilingual\tests\module_test.php
@@ -233,15 +232,15 @@ Authentication version tests passed (26 cases).
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
 Content admin input tests passed (11 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: sidebar sends pages and articles to their independent routes in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: edit route passes the authenticated actor to the optimistic repository update in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(66): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'sidebar sends p...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(80): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'edit route pass...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 
-Fatal error: Uncaught RuntimeException: Content admin route contract failed: sidebar sends pages and articles to their independent routes in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: edit route passes the authenticated actor to the optimistic repository update in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(66): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'sidebar sends p...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(80): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'edit route pass...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_test.php
@@ -250,20 +249,8 @@ PASS PHP: C:\xampp\htdocs\akampack\tests\content_json_test.php
 Content JSON tests passed (72 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_renderer_test.php
 OK: 76 assertions
-FAIL PHP: C:\xampp\htdocs\akampack\tests\content_repository_test.php
-PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 near "FOR": syntax error in C:\xampp\htdocs\akampack\app\content_repository.php:729
-Stack trace:
-#0 C:\xampp\htdocs\akampack\app\content_repository.php(729): PDO->prepare('SELECT content_...')
-#1 C:\xampp\htdocs\akampack\tests\content_repository_test.php(533): cms_content_repository_delete(Object(PDO), 7, '01MAE9N95JT8D8Y...', 'page', 'a4366f2ef6af84b...')
-#2 {main}
-  thrown in C:\xampp\htdocs\akampack\app\content_repository.php on line 729
-
-Fatal error: Uncaught PDOException: SQLSTATE[HY000]: General error: 1 near "FOR": syntax error in C:\xampp\htdocs\akampack\app\content_repository.php:729
-Stack trace:
-#0 C:\xampp\htdocs\akampack\app\content_repository.php(729): PDO->prepare('SELECT content_...')
-#1 C:\xampp\htdocs\akampack\tests\content_repository_test.php(533): cms_content_repository_delete(Object(PDO), 7, '01MAE9N95JT8D8Y...', 'page', 'a4366f2ef6af84b...')
-#2 {main}
-  thrown in C:\xampp\htdocs\akampack\app\content_repository.php on line 729
+PASS PHP: C:\xampp\htdocs\akampack\tests\content_repository_test.php
+Content repository tests passed (130 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
 Editor workbar tests passed: 22 assertions
 PASS PHP: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
@@ -291,9 +278,15 @@ Migration plan tests passed (144 cases).
 PASS PHP: C:\xampp\htdocs\akampack\tests\module_manager_test.php
 Module manager tests passed.
 FAIL PHP: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
+PHP Fatal error:  Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
+Fatal error: Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
 PASS PHP: C:\xampp\htdocs\akampack\tests\password_change_security_test.php
 Password-change security source checks passed (13 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\tests\public_navigation_test.php

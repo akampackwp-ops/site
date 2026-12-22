@@ -1,5 +1,0 @@
-FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
-
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
-Errors parsing C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
