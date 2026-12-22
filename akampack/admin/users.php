@@ -5,6 +5,9 @@ require_once dirname(__DIR__) . '/app/assets.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$ajaxStatus = 422;
 
 cms_admin_security_headers();
 
@@ -19,6 +22,7 @@ $canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -122,6 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($selectedRoleIds !== []) {
                             cms_security_audit_log('user_role_changed', (string) $newUserId . ':' . implode(',', $selectedRoleIds), filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
                         }
+                        if ($isAjax) cms_admin_json_response(true, 'حساب کاربری ساخته شد.');
                         header('Location: ' . CMS_BASE_PATH . '/admin/users.php?created=1', true, 303);
                         exit;
                     } catch (Throwable $exception) {
@@ -130,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                         error_log('CMS user account creation failed: ' . $exception->getCode());
                         $error = 'ساخت حساب انجام نشد؛ ممکن است نام کاربری تکراری باشد.';
+                        $ajaxStatus = 500;
                     }
                 }
             }
@@ -181,6 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'حساب موردنظر پیدا نشد.';
                 } elseif ($target['status'] === $newStatus) {
                     $pdo->commit();
+                    if ($isAjax) cms_admin_json_response(true, 'وضعیت حساب تغییری نکرد.');
                     header('Location: ' . CMS_BASE_PATH . '/admin/users.php', true, 303);
                     exit;
                 } else {
@@ -204,6 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $update->execute(['status' => $newStatus, 'id' => $targetId]);
                         $pdo->commit();
                         cms_security_audit_log('user_status_changed', (string) $targetId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                        if ($isAjax) cms_admin_json_response(true, 'وضعیت حساب به‌روزرسانی شد.');
                         header('Location: ' . CMS_BASE_PATH . '/admin/users.php?updated=1', true, 303);
                         exit;
                     }
@@ -214,11 +222,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 error_log('CMS user status update failed: ' . $exception->getCode());
                 $error = 'تغییر وضعیت حساب انجام نشد.';
+                $ajaxStatus = 500;
             }
         }
     } else {
         $error = 'عملیات درخواستی پشتیبانی نمی‌شود.';
     }
+}
+
+if ($isAjax) {
+    if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
+    cms_admin_json_response(true, $success !== '' ? $success : 'عملیات کاربر انجام شد.');
 }
 
 if (isset($_GET['created'])) {
@@ -249,6 +263,7 @@ $users = $usersQuery->fetchAll();
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/users.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'کاربران'; require __DIR__ . '/layout-start.php'; ?>
@@ -272,12 +287,12 @@ $users = $usersQuery->fetchAll();
 <td class="<?= $item['status'] === 'active' ? 'status' : 'disabled' ?>"><?= $item['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></td>
 <td class="actions">
 <?php if ((int) $item['id'] !== (int) $actor['id']): ?>
-<form method="post">
+<form method="post" data-ajax-save>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="status">
 <input type="hidden" name="user_id" value="<?= (int) $item['id'] ?>">
 <input type="hidden" name="status" value="<?= $item['status'] === 'active' ? 'disabled' : 'active' ?>">
-<button type="submit" aria-label="<?= cms_escape(($item['status'] === 'active' ? 'غیرفعال‌کردن حساب ' : 'فعال‌کردن حساب ') . (string) $item['username']) ?>"><?= $item['status'] === 'active' ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?></button>
+<button type="submit" data-save-indicator aria-label="<?= cms_escape(($item['status'] === 'active' ? 'غیرفعال‌کردن حساب ' : 'فعال‌کردن حساب ') . (string) $item['username']) ?>"><?= $item['status'] === 'active' ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?></button>
 </form>
 <?php else: ?>حساب فعلی<?php endif; ?>
 <a class="user-edit-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/user-edit.php?id=' . (int) $item['id']) ?>">مدیریت کاربر</a>
@@ -292,7 +307,7 @@ $users = $usersQuery->fetchAll();
 <section class="panel">
 <h2>ایجاد حساب کاربری</h2>
 <p class="hint">نام کاربری باید ۳ تا ۶۴ نویسه و شامل حروف لاتین، عدد یا . _ @ - باشد. گذرواژه حداقل ۱۴ نویسه داشته باشد.</p>
-<form method="post" autocomplete="off">
+<form method="post" autocomplete="off" data-ajax-save>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="create">
 <label for="username">نام کاربری</label>
@@ -308,11 +323,13 @@ $users = $usersQuery->fetchAll();
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
-<button class="primary" type="submit">ساخت حساب</button>
+<button class="primary" type="submit" data-save-indicator>ساخت حساب</button>
 </form>
 </section>
 </div>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js')) ?>" defer></script>
 </body>
 </html>
