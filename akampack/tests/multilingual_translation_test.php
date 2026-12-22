@@ -403,7 +403,7 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
     || !str_contains($serviceSource, 'strlen($json) > 16384')
     || !str_contains($serviceSource, '$journalSize = filesize($journalPath);')
     || !str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')
-    || !str_contains($serviceSource, 'content_type, status, html_path, html_hash FROM mod_multilingual_entries')
+    || !str_contains($serviceSource, 'source_content_id, locale, content_type, status, slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
     || !str_contains($serviceSource, "\$parts[1] !== \$locale")
     || !str_contains($serviceSource, "\$parts[2] !== (string) \$row['content_type']")
     || !str_contains($serviceSource, "\$parts[3] !== \$expectedSlug")
