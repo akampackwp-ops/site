@@ -29,6 +29,7 @@ $assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site
 $root = dirname(__DIR__);
 $page = file_get_contents($root . '/admin/settings.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
+$navigation = file_get_contents($root . '/admin/layout-start.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $repository = file_get_contents($root . '/app/settings_repository.php');
 $assert(is_string($page) && str_contains($page, "cms_require_permission('settings.manage')"), 'settings page enforces settings permission');
@@ -38,7 +39,7 @@ $assert(str_contains($repository, "'footer_template_key' => 'minimal'") && str_c
 $assert(str_contains($repository, 'footer_template_key, footer_menu_slug'), 'settings repository loads the selected footer appearance');
 $assert(str_contains($repository, 'cms_settings_repository_navigation_appearance_ready') && str_contains($repository, 'if ($appearanceReady) $columns .=') && str_contains($repository, "'footer_template_key' => 'minimal'"), 'public settings remain readable before the optional navigation migration is applied');
 $assert(str_contains($repository, 'cms_settings_repository_published_pages') && str_contains($repository, 'homepage_page_id = VALUES(homepage_page_id)') && str_contains($repository, 'blog_homepage_page_id = VALUES(blog_homepage_page_id)'), 'homepage selections are validated and persisted');
-$assert(str_contains($dashboard, '/admin/settings.php'), 'dashboard links to the settings page');
+$assert(is_string($navigation) && str_contains($navigation, "'url' => '/admin/settings.php'"), 'shared admin navigation links to the settings page');
 $assert(str_contains($audit, 'site_settings_updated'), 'settings updates are included in security audit allowlist');
 
 $authorization = file_get_contents($root . '/app/authorization.php');
