@@ -118,7 +118,7 @@ $assert(str_contains($users, 'name="role_ids[]"') && str_contains($users, 'INSER
 
 $menuBegin = strpos($admin, '$pdo->beginTransaction();');
 $menuGuard = strpos($admin, "cms_authorization_lock_permission(\$pdo, (int) \$actor['id'], 'menus.manage')");
-$firstMenuWrite = strpos($admin, 'cms_menu_repository_create(');
+$firstMenuWrite = strpos($admin, 'cms_menu_repository_set_status(');
 $assert(is_int($menuBegin) && is_int($menuGuard) && is_int($firstMenuWrite)
     && $menuBegin < $menuGuard && $menuGuard < $firstMenuWrite, 'menu permission is revalidated inside the transaction before the first mutation');
 $assert(substr_count($admin, '$pdo->commit();') === 6, 'each transaction-backed menu mutation commits before its audit/redirect');
