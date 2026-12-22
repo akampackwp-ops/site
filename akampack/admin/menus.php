@@ -243,21 +243,21 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css?v=visual-editor-tokens-2-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=shared-editor-frame-1-20261222')) ?>">
 
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-display-controls-1-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-display-controls-2-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=menu-builder-7-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-1-20261222')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-save-1-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-save-2-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-7-20261223')) ?>">
 </head>
 <body class="page-editor menu-builder-page">
 <header class="page-workbar menu-topbar">
-<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><form class="menu-select-tool" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><select id="menu-select" name="id" aria-label="انتخاب منو"><option value="">انتخاب منو</option><?php foreach ($menus as $menu): ?><option value="<?= (int) $menu['id'] ?>"<?= (int) $menu['id'] === $selectedId ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></form></div>
+<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><form class="menu-select-tool" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><select id="menu-select" name="id" aria-label="انتخاب منو"><option value="">انتخاب منو</option><?php foreach ($menus as $menu): ?><option value="<?= (int) $menu['id'] ?>"<?= (int) $menu['id'] === $selectedId ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></form><?php if (is_array($selected)): ?><fieldset class="menu-display-options menu-topbar-display"><legend>نمایش منو</legend><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label><?php if (!$navigationAppearanceReady): ?><small class="menu-display-notice">نیازمند اجرای مهاجرت دیتابیس ۰۱۹</small><?php endif; ?></fieldset><?php endif; ?></div>
 <?php if (is_array($selected)): ?><div class="page-workbar-tools">
 <div class="page-workbar-actions">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت" title="بازگشت">←</a>
-<button type="submit" form="menu-html-form" class="primary page-publish">بروزرسانی</button>
+<button type="submit" form="menu-html-form" class="primary page-publish menu-update-button" data-menu-update>بروزرسانی</button>
 </div>
 <div class="page-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
 </div><?php endif; ?>
@@ -312,12 +312,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <form method="post" id="menu-html-form" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <?php if ($navigationAppearanceReady): ?>
-<fieldset class="menu-display-options">
-<legend>نمایش منو</legend>
-<label class="menu-display-option"><input type="hidden" name="overlay_enabled" value="0"><input type="checkbox" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?>><span>پوششی روی بخش ابتدایی</span></label>
-<label class="menu-display-option"><input type="hidden" name="sticky_enabled" value="0"><input type="checkbox" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?>><span>چسبان هنگام پیمایش</span></label>
-</fieldset>
-<?php else: ?><p class="hint menu-display-notice">برای فعال‌کردن حالت‌های پوششی و چسبان، مهاجرت دیتابیس ۰۱۹ باید اجرا شود.</p><?php endif; ?>
+<?php endif; ?>
 <textarea name="custom_html" data-menu-html hidden><?= cms_escape($menuSourceHtml) ?></textarea>
 <input type="hidden" name="source_json" value="<?= cms_escape($menuSourceText) ?>" disabled>
 <div class="builder" data-content-builder data-builder-raw-html data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز منو">
