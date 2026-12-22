@@ -73,8 +73,9 @@ function google_reports_manual_job_create(string $action,int $ownerUserId,array 
                 &&(int)($job['owner_user_id']??0)===$ownerUserId
                 &&($job['payload']??[])===$payload;
             if($sameRequest&&in_array((string)($job['status']??''),['pending','processing'],true)){
-                $updated=strtotime((string)($job['updated_at']??$job['created_at']??''))?:0;
-                if(($job['status']??'')==='pending'||$updated>$now-3600)throw new RuntimeException('درخواست مشابهی در صف انتظار یا در حال اجراست؛ از ثبت تکراری آن خودداری شد.');
+                // A stale processing job is still recoverable by the worker.
+                // Never create a duplicate while that durable job remains active.
+                throw new RuntimeException('درخواست مشابهی در صف انتظار یا در وضعیت بازیابی است؛ از ثبت تکراری آن خودداری شد.');
             }
         }
         $jobId='grj-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
