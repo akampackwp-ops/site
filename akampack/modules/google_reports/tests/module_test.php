@@ -672,7 +672,6 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
 } finally {
     $remove($root);
 }
-&&($requestSchema['properties']['internal_order_id']['pattern']??'')==='^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}
     $daysSchema=$requestSchema['properties']['period']['properties']['days']??[];
     $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
     foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
@@ -1024,7 +1023,6 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
 } finally {
     $remove($root);
 }
-&&($requestSchema['properties']['internal_order_id']['pattern']??'')==='^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$requestSchema['properties']['period']['properties']['days']??[];
     $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
     foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
     $contractPackage=google_reports_analysis_package_build(['site'=>[],'period'=>['days'=>14],'data'=>['ga4'=>['status'=>'ok'],'gsc'=>['status'=>'skipped']]],'google-reports-1','manual');
@@ -1199,7 +1197,6 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
 } finally {
     $remove($root);
 }
-&&($requestSchema['properties']['internal_order_id']['pattern']??'')==='^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}
     $daysSchema=$requestSchema['properties']['period']['properties']['days']??[];
     $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
     foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
@@ -1727,7 +1724,6 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
 } finally {
     $remove($root);
 }
-&&($requestSchema['properties']['internal_order_id']['pattern']??'')==='^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}
     $daysSchema=$requestSchema['properties']['period']['properties']['days']??[];
     $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
     foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
