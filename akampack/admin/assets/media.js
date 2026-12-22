@@ -5,6 +5,29 @@
     const input = form?.querySelector('input[type="file"][name="media_files[]"]');
     const dropzone = form?.querySelector('.media-dropzone');
     const status = form?.querySelector('[data-upload-status]');
+    const sendAjax = async (targetForm, button) => {
+        const response = await fetch(targetForm.getAttribute('action') || window.location.pathname, {
+            method: 'POST', body: new FormData(targetForm), credentials: 'same-origin', cache: 'no-store',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        });
+        let result;
+        try { result = await response.json(); } catch (_) { throw new Error('پاسخ سرور JSON معتبر نیست.'); }
+        if (!response.ok || !result || result.ok !== true) throw new Error(result?.message || 'عملیات رسانه انجام نشد.');
+        return result;
+    };
+    const refreshMediaListing = async () => {
+        const response = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } });
+        if (!response.ok) return;
+        const markup = await response.text();
+        const next = new DOMParser().parseFromString(markup, 'text/html');
+        ['.media-library-heading', '.media-grid', '.media-library > .empty', '.pagination'].forEach(selector => {
+            const current = document.querySelector(selector);
+            const replacement = next.querySelector(selector);
+            if (current && replacement) current.replaceWith(replacement);
+            else if (current && !replacement) current.remove();
+            else if (!current && replacement) document.querySelector('.media-library')?.append(replacement);
+        });
+    };
 
     const validateFiles = async files => {
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
@@ -84,12 +107,56 @@
                 return;
             }
             form.dataset.submitting = '1';
-            status.textContent = 'در حال بارگذاری فایل‌ها…';
             const submit = form.querySelector('button[type="submit"]');
-            if (submit) submit.disabled = true;
-            HTMLFormElement.prototype.submit.call(form);
+            if (submit) { submit.disabled = true; window.cmsAdminSaveState?.(submit, 'saving'); }
+            status.textContent = 'در حال بارگذاری فایل‌ها…';
+            try {
+                const result = await sendAjax(form, submit);
+                status.textContent = result.message || 'بارگذاری انجام شد.';
+                window.cmsAdminSaveState?.(submit, 'success');
+                input.value = '';
+                await refreshMediaListing();
+            } catch (uploadError) {
+                status.textContent = uploadError instanceof Error ? uploadError.message : 'بارگذاری انجام نشد.';
+                window.cmsAdminSaveState?.(submit, 'error', status.textContent);
+            } finally {
+                if (submit) submit.disabled = false;
+                form.dataset.submitting = '0';
+            }
         });
     }
+
+    document.querySelectorAll('.media-scan-form').forEach(scanForm => {
+        scanForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = scanForm.querySelector('button[type="submit"]');
+            if (!button || scanForm.dataset.submitting === '1') return;
+            scanForm.dataset.submitting = '1';
+            button.disabled = true;
+            window.cmsAdminSaveState?.(button, 'saving');
+            try {
+                const result = await sendAjax(scanForm, button);
+                window.cmsAdminSaveState?.(button, 'success');
+                const cursor = scanForm.querySelector('input[name="cursor"]');
+                if (result.has_more && typeof result.next_cursor === 'string') {
+                    if (cursor) cursor.value = result.next_cursor;
+                    else { const field = document.createElement('input'); field.type = 'hidden'; field.name = 'cursor'; field.value = result.next_cursor; scanForm.append(field); }
+                    button.textContent = 'ادامه اسکن';
+                } else {
+                    button.textContent = 'اسکن کامل شد';
+                    button.disabled = true;
+                }
+                const message = document.querySelector('[data-media-operation-status]');
+                if (message) { message.textContent = result.message || 'اسکن انجام شد.'; message.hidden = false; }
+                await refreshMediaListing();
+            } catch (scanError) {
+                window.cmsAdminSaveState?.(button, 'error', scanError instanceof Error ? scanError.message : 'اسکن انجام نشد.');
+            } finally {
+                if (button.textContent !== 'اسکن کامل شد') button.disabled = false;
+                scanForm.dataset.submitting = '0';
+            }
+        });
+    });
 
     document.querySelectorAll('.media-edit').forEach(editForm => {
         const field = editForm.querySelector('input[name="alt_text"]');
@@ -215,13 +282,28 @@
                 (document.activeElement === cancelButton ? acceptButton : cancelButton).focus();
             }
         });
-        acceptButton.addEventListener('click', () => {
+        acceptButton.addEventListener('click', async () => {
             if (!activeForm) return;
             const form = activeForm;
-            form.dataset.confirmed = '1';
+            const button = form.querySelector('button[type="submit"]');
             acceptButton.disabled = true;
             acceptButton.textContent = 'در حال حذف…';
-            HTMLFormElement.prototype.submit.call(form);
+            if (button) { button.disabled = true; window.cmsAdminSaveState?.(button, 'saving'); }
+            try {
+                const result = await sendAjax(form, button);
+                window.cmsAdminSaveState?.(button, 'success');
+                form.closest('.media-card')?.remove();
+                closeDialog();
+                const message = document.querySelector('[data-media-operation-status]');
+                if (message) { message.textContent = result.message || 'رسانه حذف شد.'; message.hidden = false; }
+            } catch (deleteError) {
+                window.cmsAdminSaveState?.(button, 'error', deleteError instanceof Error ? deleteError.message : 'حذف رسانه انجام نشد.');
+                closeDialog();
+            } finally {
+                acceptButton.disabled = false;
+                acceptButton.textContent = 'بله، حذف شود';
+                if (button) button.disabled = false;
+            }
         });
     }
 })();
