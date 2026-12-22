@@ -63,7 +63,7 @@ $assert(str_contains($contentAdmin, "!in_array(\$notice['code'], ['created', 'up
 $assert(str_contains($auditWriter, "'content_published'") && str_contains($auditWriter, "'content_unpublished'"), 'audit writer allow-lists publication events');
 $assert(str_contains($auditPage, "'content_published'") && str_contains($auditPage, "'content_unpublished'"), 'audit page labels publication events');
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
-$assert(str_contains($dashboard, "(\$item['target'] ?? 'pages') . '.php'") && !str_contains($dashboard, "'/admin/content.php')"), 'sidebar sends pages and articles to their independent routes');
+$assert(str_contains($dashboard, "'key' => 'pages'") && str_contains($dashboard, "'url' => '/admin/pages.php'") && str_contains($dashboard, "'key' => 'articles'") && str_contains($dashboard, "'url' => '/admin/articles.php'") && !str_contains($dashboard, "'/admin/content.php'"), 'sidebar sends pages and articles to their independent routes');
 $assert(str_contains($list, "?status=' . rawurlencode") && !str_contains($list, ". '&status='"), 'pagination query string starts with a valid question mark');
 $assert(!str_contains($list, 'content-tabs') && !str_contains($list, 'name="type"'), 'page and article lists do not present a combined type switch');
 $assert(str_contains($list, "(\$type === 'page' ? 'page-edit.php' : 'article-edit.php')"), 'each content area opens its own type-specific create and edit entry point');
