@@ -656,3 +656,11 @@ body.article-editor .article-publication-date input{flex:1}
 .article-media-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .article-media-actions button{min-height:34px;padding:7px 13px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#45616c;font-size:11px}
 .article-media-actions button[hidden]{display:none}
+
+
+/* Page publication controls follow the article workbar layout. */
+body.page-editor .page-publication-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+body.page-editor .article-publication-date{display:flex;align-items:center;gap:7px;color:#71838b;font-size:10px;white-space:nowrap}
+body.page-editor .article-publication-date input{width:150px;min-height:34px;padding:5px 8px;border:1px solid #e0e8eb;border-radius:7px;background:#fff;color:#34535f;font:inherit;font-size:10px}
+@media(max-width:900px){body.page-editor .page-workbar-tools{width:100%;justify-content:space-between;flex-wrap:wrap}}
+@media(max-width:700px){body.page-editor .page-publication-actions{flex-wrap:wrap}body.page-editor .article-publication-date{flex-wrap:wrap}body.page-editor .article-publication-date input{width:145px}}
