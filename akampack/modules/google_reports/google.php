@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/cloudflare/services/google/proxy.php';
 function google_reports_cloudflare_proxy_enabled(): bool {
     try {
         $settings = cms_cloudflare_settings_read();
-        return trim((string)($settings['worker_url'] ?? '')) !== '' && trim((string)($settings['google_proxy_key'] ?? '')) !== '';
+        return trim((string)($settings['worker_url'] ?? '')) !== '' && trim((string)($settings['telegram_gateway_key'] ?? '')) !== '';
     } catch (Throwable $error) { return false; }
 }
 
@@ -90,7 +90,7 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
     $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com','searchconsole.googleapis.com'];
     $host=strtolower((string)($parts['host']??''));
     if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
-    if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای دریافت گزارش بدون وابستگی به اتصال مستقیم گوگل، ابتدا آدرس Worker و کلید Google Proxy را در تنظیمات اتصالات ذخیره کنید.');
+    if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای دریافت گزارش بدون وابستگی به اتصال مستقیم گوگل، ابتدا آدرس Worker و کلید مشترک Gateway را در تنظیمات اتصالات ذخیره کنید.');
     return cms_google_proxy_request($url, $method, $body, $access);
     $raw='';$max=8*1024*1024;
     $headers=['Accept: application/json'];if($access!=='')$headers[]='Authorization: Bearer '.$access;
@@ -116,7 +116,7 @@ function google_reports_token_request(array $fields): array {
     $c=google_reports_config();$client=(string)($c['oauth_client_id']??'');$secret=(string)($c['oauth_client_secret']??'');
     if($client===''||$secret==='')throw new RuntimeException('تنظیمات OAuth گوگل کامل نیست.');
     $url='https://oauth2.googleapis.com/token';
-    if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای اتصال OAuth گوگل، ابتدا آدرس Worker و کلید Google Proxy را در تنظیمات اتصالات ذخیره کنید.');
+    if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای اتصال OAuth گوگل، ابتدا آدرس Worker و کلید مشترک Gateway را در تنظیمات اتصالات ذخیره کنید.');
     return cms_google_proxy_request($url, 'POST', null, '', $fields + ['client_id'=>$client,'client_secret'=>$secret]);
     $raw='';$max=1048576;
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست دریافت مجوز گوگل ناموفق بود.');
