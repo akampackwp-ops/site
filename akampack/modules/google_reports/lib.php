@@ -372,6 +372,14 @@ function google_reports_config_save_unlocked(array $input): array {
     if ($clientId!=='' && (strlen($clientId)>512 || !preg_match('/\\A[0-9]+-[a-zA-Z0-9-]+\\.apps\\.googleusercontent\\.com\\z/D',$clientId))) {
         throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
     }
+    $redirectSiteUrl = preg_match('~\\Ahttps?://~i', $siteUrl) === 1 ? $siteUrl : ($siteUrl !== '' ? 'https://' . $siteUrl : '');
+    $redirect = $redirectSiteUrl !== '' ? google_reports_expected_redirect_uri($redirectSiteUrl) : '';
+    if ($redirect !== '') {
+        if ($redirectUri !== '' && !hash_equals($redirectUri, $redirect)) {
+            throw new InvalidArgumentException('نشانی بازگشت OAuth باید از نشانی اصلی سایت ساخته شود.');
+        }
+        $redirectUri = $redirect;
+    }
     if ($redirectUri!=='' && !google_reports_redirect_uri_is_valid($redirectUri)) {
         throw new InvalidArgumentException('Authorized Redirect URI باید نشانی معتبر همین مسیر بازگشت گوگل باشد؛ برای localhost استفاده از HTTP مجاز است.');
     }
