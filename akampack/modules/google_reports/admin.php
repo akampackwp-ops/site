@@ -527,7 +527,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php if(($reportData['ga4']['status']??'')==='ok'):?>
 <section class="gr-card gr-report-section">
 <div class="gr-report-section-title"><div><span class="gr-section-index">01</span><div><h2>گزارش گوگل آنالیتیکس</h2><p>رفتار کاربران و نحوه ورود بازدیدکنندگان به سایت</p></div></div></div>
-<div class="seo-checker-metrics gr-report-metrics">
+<div class="seo-checker-metrics gr-report-metrics" id="ga4-summary">
 <?php $metricLabels=['totalUsers'=>'کل کاربران','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات'];foreach($ga4MetricCards as $metricKey=>$metricValue):?>
 <article class="seo-metric-card is-info"><small><?=cms_escape($metricLabels[$metricKey]??$ga4Labels[$metricKey]??$metricKey)?></small><strong><?=$formatReportNumber($metricKey==='bounceRate'?(float)$metricValue*100:$metricValue,$metricKey==='bounceRate'?1:0)?><?= $metricKey==='bounceRate'?'٪':'' ?></strong></article>
 <?php endforeach;?>
