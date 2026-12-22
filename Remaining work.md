@@ -1334,3 +1334,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] تست رفتاری مستقل `akampack/modules/content_studio/tests/publisher_security_test.php` اضافه شد و runner به‌صورت خودکار آن را از الگوی `*_test.php` پیدا می‌کند. تست مستقیماً توابع publisher را اجرا می‌کند: طبقه‌بندی IP عمومی/خصوصی/رزروشده IPv4 و IPv6، تطبیق CIDR، ساخت resolve pinning و رد DNS غیرعمومی/نامعتبر/بزرگ، رد URLهای HTTP و مقصدهای localhost/private/numeric-obfuscated و URL دارای credential/fragment/port نامجاز، ترکیب و محدودیت کپشن، اعتبارسنجی پاسخ پلتفرم و تفکیک پاسخ نامطمئن انتشار.
 - [ ] **P0 — اجرای واقعی تست جدید:** تست روی PHP 8.5 ویندوز/XAMPP اجرا و خروجی آن بررسی شود؛ در این مرحله فقط از روی کد نوشته شده و هیچ PASS اجرایی ادعا نمی‌شود.
 - [ ] **P0 — پوشش باقیمانده انتشار اجتماعی:** تست یکپارچگی با cURL mock/local HTTP server برای جلوگیری از redirect، pin شدن DNS، سقف پاسخ، هدرها، idempotency و رفتار retry/needs-review در صف اضافه و اجرا شود؛ به سرویس زنده شبکه اجتماعی متصل نشود.
+
+
+## بازبینی اجرای GitHub برای تست امنیت انتشار — ۱۴۰۵/۱۰/۰۱
+
+- [x] تست انتشار اجتماعی بازبینی شد؛ یک assertion نادرست درباره پاسخ JSON معتبر با بدنه `error` اصلاح شد: تابع decoder پاسخ JSON معتبر را decode می‌کند و اعتبار معنایی envelope در لایه بالاتر انجام می‌شود. اعتبارسنجی کلید idempotency نیز برای کلید معتبر، طول بیش‌ازحد، فاصله و نویسه خط جدید افزوده شد.
+- [ ] **P0 — نتیجه GitHub Actions هنوز نامشخص:** اجرای commit `b29a373` با run `50965518467` و اجرای commit `3d5b061` با run `50965711163` هر دو `failure` شدند، اما GitHub برای هر job فهرست steps خالی برگرداند و دانلود logs با `BlobNotFound/404` شکست خورد. بنابراین شکست تست PHP اثبات نشده و PASS هم نداریم؛ باید اجرای قابل‌مشاهده با steps/logs/artifact به دست آید.
+- [ ] **P0 — اجرای واقعی تست publisher:** تست امنیت انتشار تا دریافت خروجی قابل‌ممیزی از PHP 8.5 (GitHub Actions یا XAMPP) باز است.
