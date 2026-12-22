@@ -53,6 +53,66 @@ export default {
 
     const incoming = new URL(request.url);
 
+
+    // Restricted server-to-server Google API proxy. Never accepts arbitrary hosts or paths.
+    if (incoming.pathname === "/google-proxy") {
+      if (request.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
+      if (!env.GOOGLE_PROXY_KEY || !safeEqual(request.headers.get("X-Google-Proxy-Key") || "", env.GOOGLE_PROXY_KEY)) {
+        return json({ ok: false, error: "Unauthorized." }, 401);
+      }
+      let input;
+      try { input = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON." }, 400); }
+      const target = typeof input?.url === "string" ? input.url : "";
+      let targetUrl;
+      try { targetUrl = new URL(target); } catch { return json({ ok: false, error: "Invalid target URL." }, 400); }
+      const method = String(input?.method || "GET").toUpperCase();
+      const host = targetUrl.hostname.toLowerCase();
+      const path = targetUrl.pathname;
+      const validOrigin = targetUrl.protocol === "https:" && !targetUrl.username && !targetUrl.password &&
+        !targetUrl.hash && (!targetUrl.port || targetUrl.port === "443");
+      const allowed =
+        (host === "oauth2.googleapis.com" && path === "/token" && method === "POST" && input?.form && typeof input.form === "object") ||
+        (host === "www.googleapis.com" && path === "/webmasters/v3/sites" && method === "GET") ||
+        (host === "analyticsadmin.googleapis.com" && /^\/v1beta\/accountSummaries$/.test(path) && method === "GET") ||
+        (host === "analyticsdata.googleapis.com" && /^\/v1beta\/properties\/[0-9]{5,20}:runReport$/.test(path) && method === "POST") ||
+        (host === "searchconsole.googleapis.com" &&
+          /^\/v1\/urlInspection\/index:inspect$/.test(path) && method === "POST") ||
+        (host === "searchconsole.googleapis.com" &&
+          /^\/webmasters\/v3\/sites\/[^/]+\/(searchAnalytics\/query|sitemaps)$/.test(path) &&
+          ((path.endsWith("/searchAnalytics/query") && method === "POST") || (path.endsWith("/sitemaps") && method === "GET")));
+      if (!validOrigin || !allowed) return json({ ok: false, error: "Google target is not allowlisted." }, 403);
+      const headers = { Accept: "application/json" };
+      let body;
+      if (host === "oauth2.googleapis.com") {
+        headers["Content-Type"] = "application/x-www-form-urlencoded";
+        body = new URLSearchParams(Object.entries(input.form).map(([k, v]) => [k, String(v)])).toString();
+      } else {
+        const access = typeof input.access_token === "string" ? input.access_token : "";
+        if (!access || access.length > 8192) return json({ ok: false, error: "Google access token is missing." }, 400);
+        headers.Authorization = "Bearer " + access;
+        if (method === "POST") {
+          if (!input.body || typeof input.body !== "object" || Array.isArray(input.body)) return json({ ok: false, error: "Invalid Google API body." }, 400);
+          headers["Content-Type"] = "application/json";
+          body = JSON.stringify(input.body);
+        }
+      }
+      try {
+        const upstream = await fetch(targetUrl.toString(), {
+          method, headers, body, redirect: "manual",
+          signal: AbortSignal.timeout(40000)
+        });
+        const raw = await upstream.text();
+        if (raw.length > 8 * 1024 * 1024) return json({ ok: false, error: "Google response is too large." }, 502);
+        return new Response(JSON.stringify({
+          ok: upstream.ok, status: upstream.status,
+          content_type: upstream.headers.get("content-type") || "",
+          body: raw
+        }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+      } catch {
+        return json({ ok: false, error: "Google upstream request failed." }, 502);
+      }
+    }
+
     // Register Telegram webhook
     if (incoming.pathname === "/setup-webhook") {
       if (request.method !== "POST") {

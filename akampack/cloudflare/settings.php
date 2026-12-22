@@ -18,7 +18,7 @@ function cms_cloudflare_settings_read(): array
     if ($before === false) {
         if (file_exists($path) || is_link($path)) throw new RuntimeException('مسیر تنظیمات Cloudflare قابل بررسی نیست.');
         return [
-            'schema' => 1,
+            'schema' => 2,
             'worker_url' => '',
             'telegram_bot_username' => '',
             'telegram_gateway_key' => '',

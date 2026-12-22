@@ -2,6 +2,14 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/lib.php';
+require_once dirname(__DIR__, 2) . '/cloudflare/services/google/proxy.php';
+
+function google_reports_cloudflare_proxy_enabled(): bool {
+    try {
+        $settings = cms_cloudflare_settings_read();
+        return trim((string)($settings['worker_url'] ?? '')) !== '' && trim((string)($settings['google_proxy_key'] ?? '')) !== '';
+    } catch (Throwable $error) { return false; }
+}
 
 /**
  * Keep TLS verification enabled and use the CA bundle configured by the host
@@ -82,6 +90,7 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
     $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com','searchconsole.googleapis.com'];
     $host=strtolower((string)($parts['host']??''));
     if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
+    if (google_reports_cloudflare_proxy_enabled()) return cms_google_proxy_request($url, $method, $body, $access);
     $raw='';$max=8*1024*1024;
     $headers=['Accept: application/json'];if($access!=='')$headers[]='Authorization: Bearer '.$access;
     $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>45,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
@@ -105,7 +114,9 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
 function google_reports_token_request(array $fields): array {
     $c=google_reports_config();$client=(string)($c['oauth_client_id']??'');$secret=(string)($c['oauth_client_secret']??'');
     if($client===''||$secret==='')throw new RuntimeException('تنظیمات OAuth گوگل کامل نیست.');
-    $raw='';$max=1048576;$url='https://oauth2.googleapis.com/token';
+    $url='https://oauth2.googleapis.com/token';
+    if (google_reports_cloudflare_proxy_enabled()) return cms_google_proxy_request($url, 'POST', null, '', $fields + ['client_id'=>$client,'client_secret'=>$secret]);
+    $raw='';$max=1048576;
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست دریافت مجوز گوگل ناموفق بود.');
     $tokenOptions=[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
     $tokenOptions = array_replace($tokenOptions, google_reports_curl_tls_options());
@@ -444,6 +455,14 @@ function google_reports_public_host_resolve(string $host,int $port): array {
 
 function google_reports_http_multi(array $requests,string $access,int $concurrency=8): array {
     if(!$requests)return [];
+    if (google_reports_cloudflare_proxy_enabled()) {
+        $proxied=[];
+        foreach ($requests as $key=>$request) {
+            try { $proxied[$key]=google_reports_http((string)($request['url']??''),(string)($request['method']??(isset($request['body'])?'POST':'GET')),is_array($request['body']??null)?$request['body']:null,$access); }
+            catch (Throwable $error) { $proxied[$key]=['_error'=>mb_substr($error->getMessage(),0,500)]; }
+        }
+        return $proxied;
+    }
     $concurrency=max(1,min(10,$concurrency));
     if(!function_exists('curl_multi_init')) {
         $results=[];
