@@ -553,12 +553,14 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <p class="gr-progress-note">شناسه پیگیری: <b dir="ltr"><?=cms_escape($manualJobStatus['job_id'])?></b> · وضعیت به‌صورت خودکار به‌روز می‌شود.</p>
 </div>
 <?php endif;?>
+<?php if(!is_array($manualJobStatus)):?>
 <div class="seo-report-progress-head"><div><strong>آماده‌سازی گزارش‌های سایت</strong><small><?= $progressStarted ? 'وضعیت سفارش تحلیل گزارش' : 'هنوز فرایند تازه‌ای شروع نشده است.' ?></small></div><b><?=$progressFa($progressPercent)?>٪</b></div>
 <div class="seo-report-progress-track"><span style="width:<?=$progressPercent?>%"></span></div>
 <div class="seo-report-progress-steps">
 <?php foreach($progressStages as $index=>$stage):$stageActive=$index===$progressDone&&($latestSnapshot||$error!=='')&&!$stage['done']&&empty($stage['error']);$stageClass=$stage['done']?'is-success':(!empty($stage['error'])?'is-error':($stageActive?'is-active':''));$stageText=$stage['done']?'آماده شد':(!empty($stage['error'])?'نیازمند بررسی':($stageActive?($index===2?$analysisProgressText:'در حال دریافت'):'در انتظار'));?><div class="seo-report-progress-step <?=$stageClass?>"><i><?=$stage['done']?'✓':(!empty($stage['error'])?'!':$index+1)?></i><span><?=cms_escape($stage['label'])?></span><b><?=$stageText?></b></div><?php endforeach;?>
 </div>
 <?php if(!$progressStarted):?><p class="gr-progress-note">برای شروع، گزارش را دریافت و برای تحلیل ارسال کنید. وضعیت گزارش‌های قبلی به‌عنوان اجرای جاری نمایش داده نمی‌شود.</p><?php elseif($progressDone===3&&!$progressHasErrors):?><div class="seo-report-progress-finish"><i>✓</i><strong>دریافت گزارش‌ها و تحلیل هوشمند تمام شد</strong></div><?php elseif($progressDone===3&&$progressHasErrors):?><div class="seo-report-progress-finish is-error"><i>!</i><strong>دریافت گزارش یا تحلیل با خطا مواجه شد</strong></div><?php elseif($latestSnapshot&&$progressDone===2):?><p class="gr-progress-note">گزارش‌های گوگل آماده‌اند؛ وضعیت مرحله سوم: <?=cms_escape($analysisProgressText)?>. پس از تحویل معتبر، سایت تحلیل را خودکار دریافت و ثبت می‌کند.</p><?php endif;?>
+<?php endif;?>
 </section>
 
 
