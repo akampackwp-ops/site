@@ -379,7 +379,8 @@ if ($canServe) {
             if ($categorySlug !== '') $canonicalPath .= '/category/' . rawurlencode($categorySlug);
             if ($archivePage > 1) $canonicalPath .= '/page/' . $archivePage;
         } else {
-            $canonicalPath = ($localePrefix !== '' ? '/' . $localePrefix : '') . '/' . $type . '/' . rawurlencode($slug);
+            $canonicalPath = ($localePrefix !== '' ? '/' . $localePrefix : '')
+                . ($type === 'page' ? '/' . $slug : '/article/' . $slug);
         }
         $canonicalUrl = $canonicalBase . $canonicalPath;
         $canonicalPattern = '~<link\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet . '[^>]*>~i';
