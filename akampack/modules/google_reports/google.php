@@ -378,15 +378,15 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
         'summary'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','activeUsers','newUsers','sessions','engagedSessions','engagementRate','bounceRate','screenPageViews','eventCount','keyEvents']),'limit'=>1],
         'summary_extra'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'metrics'=>array_map(static fn($v)=>['name'=>$v],['averageSessionDuration','totalRevenue']),'limit'=>1],
         'daily'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'date']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions','screenPageViews','engagedSessions','eventCount']),'orderBys'=>[['dimension'=>['dimensionName'=>'date']]],'limit'=>90],
-        'landing_pages'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'landingPagePlusQueryString'],['name'=>'pageTitle']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagedSessions','bounceRate','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>50],
+        'landing_pages'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'landingPagePlusQueryString'],['name'=>'pageTitle']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagedSessions','bounceRate','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>1000],
         'channels'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'sessionDefaultChannelGroup']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
         'sources'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'sessionSourceMedium']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
-        'cities'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'city']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions','engagedSessions']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
+        'cities'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'city']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions','engagedSessions']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>1000],
         'browsers'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'browser']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>20],
         'operating_systems'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'operatingSystem']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','sessions']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>20],
         'events'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'eventName']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['eventCount','totalUsers','keyEvents','totalRevenue']),'orderBys'=>[['metric'=>['metricName'=>'eventCount'],'desc'=>true]],'limit'=>50],
     ];
-    $limits=['summary'=>1,'summary_extra'=>1,'daily'=>90,'landing_pages'=>50,'channels'=>30,'sources'=>30,'cities'=>30,'browsers'=>20,'operating_systems'=>20,'events'=>50];
+    $limits=['summary'=>1,'summary_extra'=>1,'daily'=>90,'landing_pages'=>5000,'channels'=>30,'sources'=>30,'cities'=>5000,'browsers'=>20,'operating_systems'=>20,'events'=>50];
     $requests=[];
     foreach($reports as $name=>$body)$requests[$name]=['url'=>$base,'method'=>'POST','body'=>$body];
     $responses=google_reports_http_multi($requests,$access,5);
@@ -399,7 +399,26 @@ function google_reports_run_ga4(string $propertyId,string $start,string $end,str
         }
         $rows=is_array($response['rows']??null)?$response['rows']:[];
         $reported=(int)($response['rowCount']??count($rows));
+        if(in_array($name,['landing_pages','cities'],true)&&$reported>count($rows)) {
+            $pageSize=1000;
+            while(count($rows)<min($reported,$limits[$name])) {
+                $pageBody=$body;
+                $pageBody['offset']=(string)count($rows);
+                $pageBody['limit']=$pageSize;
+                try {
+                    $pageResponse=google_reports_http($base,'POST',$pageBody,$access);
+                } catch(Throwable $pageError) {
+                    error_log('Google Reports GA4 pagination failed for '.$name.': '.get_class($pageError));
+                    break;
+                }
+                $pageRows=is_array($pageResponse['rows']??null)?$pageResponse['rows']:[];
+                if(!$pageRows)break;
+                $rows=array_merge($rows,$pageRows);
+                $reported=max($reported,(int)($pageResponse['rowCount']??$reported));
+            }
+        }
         $out[$name]=$response;
+        $out[$name]['rows']=$rows;
         $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'reported_rows'=>$reported,'truncated'=>$reported>count($rows)];
         $successful++;
     }
@@ -716,7 +735,7 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         }
         $rows=is_array($response['rows']??null)?$response['rows']:[];
         $out[$name]=$response;
-        $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>count($rows)>=$limits[$name]];
+        $out[$name]['_meta']=['row_limit'=>$limits[$name],'returned_rows'=>count($rows),'truncated'=>$name==='summary'?false:count($rows)>=$limits[$name]];
         $successfulQueries++;
     }
 
