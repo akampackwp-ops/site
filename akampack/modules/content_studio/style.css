@@ -22,7 +22,7 @@
 @media(max-width:760px){.content-studio .cs-library-tools{flex-direction:column}.content-studio .cs-library-tools select{max-width:none}}
 
 .content-studio .cs-check-field{display:flex!important;grid-auto-flow:column;justify-content:start;align-items:center;gap:8px}
-.content-studio .cs-toggle input,.content-studio .cs-check-field input{width:auto;min-width:16px}
+.content-studio .cs-check-field input{width:auto;min-width:16px}
 .content-studio .cs-schedule-settings{align-items:end}
 .content-studio .cs-schedule-settings .cs-check-field{grid-column:1/-1}
 .content-studio .cs-schedule-summary{padding:10px 12px;border-radius:8px;background:#f0f5f8;color:#526575}
