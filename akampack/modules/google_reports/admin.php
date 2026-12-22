@@ -330,7 +330,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
         }));
         usort($rows,static fn(array $a,array $b):int=>(float)($b['totalUsers']??0)<=>(float)($a['totalUsers']??0));
     }
-    $showTableHeading=!in_array($key,['channels','sources','browsers','cities'],true);
+    $showTableHeading=!in_array($key,['channels','sources','browsers','cities','operating_systems','operatingSystems','os'],true);
     if(!$rows){$reportError=trim((string)($ga4Report[$key]['_error']??''));$emptyMessage=$reportError!==''?'خطا: '.$reportError:'داده‌ای برنگشت.';return '<section class="gr-data-block">'.($showTableHeading?'<h4>'.cms_escape($title).'</h4>':'').'<p class="gr-empty">'.cms_escape($emptyMessage).'</p></section>';}
     $columns=array_keys($rows[0]);
     $hiddenColumns=['keyEvents','totalRevenue','pagePath','pageTitle','landingPage','landingPagePlusQueryString','engagedSessions'];if($key==='landing_pages')$hiddenColumns[]='pageHeading';
