@@ -19,15 +19,8 @@ $currentPageKey = match (true) {
 };
 $adminNavigation = [
     ['key' => 'dashboard', 'label' => 'نمای کلی', 'icon' => 'layout-dashboard', 'permission' => 'dashboard.view', 'url' => '/admin/'],
-    ['key' => 'pages', 'label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'url' => '/admin/pages.php', 'children' => [
-        ['key' => 'pages', 'label' => 'همه برگه‌ها', 'url' => '/admin/pages.php'],
-        ['key' => 'page-create', 'label' => 'افزودن برگه', 'url' => '/admin/page-edit.php'],
-    ]],
-    ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php', 'children' => [
-        ['key' => 'articles', 'label' => 'همه مقالات', 'url' => '/admin/articles.php'],
-        ['key' => 'article-create', 'label' => 'افزودن مقاله', 'url' => '/admin/article-edit.php'],
-        ['key' => 'categories', 'label' => 'دسته‌بندی‌ها', 'url' => '/admin/categories.php'],
-    ]],
+    ['key' => 'pages', 'label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'url' => '/admin/pages.php'],
+    ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php'],
     ['key' => 'media', 'label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage', 'url' => '/admin/media.php'],
     ['key' => 'menus', 'label' => 'منو', 'icon' => 'list', 'permission' => 'menus.manage', 'url' => '/admin/menus.php'],
     ['key' => 'footer', 'label' => 'فوتر', 'icon' => 'archive', 'permission' => 'menus.manage', 'url' => '/admin/footer.php'],
