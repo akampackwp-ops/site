@@ -984,8 +984,12 @@ function cms_github_http_request(string $method, string $url, string $token, arr
     }
     $decodedObject = $raw === '' ? null : json_decode($raw);
     $decoded = $raw === '' ? null : json_decode($raw, true);
-    $validJsonObject = is_object($decodedObject) && is_array($decoded);
-    if ($status < 200 || $status >= 300 || !$validJsonObject) {
+    // GitHub Contents API returns a JSON array when listing a directory,
+    // while single-file and mutation endpoints return JSON objects.
+    // Accept arrays for GET requests without weakening validation for writes.
+    $validJsonResponse = is_array($decoded)
+        && (is_object($decodedObject) || ($method === 'GET' && is_array($decodedObject)));
+    if ($status < 200 || $status >= 300 || !$validJsonResponse) {
         $message = is_array($decoded) ? (string) ($decoded['message'] ?? '') : '';
         if ($status === 401 || $status === 403) {
             cms_github_api_backoff_failure('authentication_or_permission', $status, cms_github_retry_after_timestamp($responseHeaders));
