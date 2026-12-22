@@ -120,6 +120,6 @@ $transactionStart = strpos($roleEditSource, '$pdo->beginTransaction();');
 $assert($csrfCheck !== false && $databaseConnect !== false && $csrfCheck < $databaseConnect, 'Role edit route must reject invalid CSRF before its role lookup query.');
 $assert($idValidation !== false && $databaseConnect !== false && $idValidation < $databaseConnect, 'Role edit route must validate target ID before opening its database connection.');
 $assert($transactionStart !== false && $roleEditRoleLock !== false && $transactionStart < $roleEditRoleLock, 'Super-admin role lock must be acquired inside the role update transaction.');
-$assert(strpos($roleEditSource, 'if (!$canManageRoles)') !== false, 'Only users with role-management permission may submit role changes.');
+$assert(str_contains($roleEditSource, "\$action === 'roles' && !\$canManageSuperAdmin") && str_contains($roleEditSource, "\$canManageSuperAdmin = \$actorSuperAdminQuery->fetchColumn() !== false"), 'Only a verified super administrator may submit role changes.');
 
 echo 'User role concurrency source checks passed (' . $assertions . " assertions).\n";
