@@ -1,0 +1,4 @@
+PHP Parse error:  syntax error, unexpected single-quoted string ", mime_type TEXT NOT NULL)", expecting ")" in C:\xampp\htdocs\akampack\tests\content_admin_test.php on line 63
+
+Parse error: syntax error, unexpected single-quoted string ", mime_type TEXT NOT NULL)", expecting ")" in C:\xampp\htdocs\akampack\tests\content_admin_test.php on line 63
+Errors parsing C:\xampp\htdocs\akampack\tests\content_admin_test.php

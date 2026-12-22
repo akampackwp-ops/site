@@ -1,0 +1,4 @@
+PHP Parse error:  syntax error, unexpected single-quoted string ");", expecting ")" in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 26
+
+Parse error: syntax error, unexpected single-quoted string ");", expecting ")" in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 26
+Errors parsing C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php

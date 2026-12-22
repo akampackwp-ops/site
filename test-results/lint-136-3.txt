@@ -1,0 +1,1 @@
+No syntax errors detected in C:\xampp\htdocs\akampack\order-chatgpt\content_studio\writing-standards\source\modules\wordpress_publishing\services\ExternalLinkResearch.php

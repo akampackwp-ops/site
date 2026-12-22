@@ -1,0 +1,1 @@
+No syntax errors detected in C:\xampp\htdocs\akampack\tests\rate_limit_security_test.php
