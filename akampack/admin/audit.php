@@ -147,7 +147,27 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                     || (PHP_OS_FAMILY !== 'Windows' && (($locked['mode'] & 0077) !== 0))) {
                     $error = 'فایل گزارش هنگام خواندن تغییر کرده است.';
                 } else {
-                    $lockedSize = $locked['size'];
+                    $lockedSize = $locked['size'    'profile_updated' => 'به‌روزرسانی نمایه کاربر',
+    'profile_and_password_updated' => 'به‌روزرسانی نمایه و گذرواژه',
+    'media_directory_import' => 'درون‌ریزی پوشه رسانه',
+    'menu_html_updated' => 'به‌روزرسانی کد HTML منو',
+    'github_connection_csrf_rejected' => 'رد توکن امنیتی اتصال GitHub',
+    'github_connection_updated' => 'به‌روزرسانی اتصال GitHub',
+    'github_connection_tested' => 'آزمایش اتصال GitHub',
+    'github_connection_removed' => 'حذف اتصال GitHub',
+    'module_management_csrf_rejected' => 'رد توکن امنیتی مدیریت ماژول‌ها',
+    'module_installed' => 'نصب ماژول',
+    'module_activated' => 'فعال‌سازی ماژول',
+    'module_deactivated' => 'غیرفعال‌سازی ماژول',
+    'module_emergency_deactivated' => 'غیرفعال‌سازی اضطراری ماژول',
+    'module_lifecycle_failed' => 'خطا در چرخه عمر ماژول',
+    'seo_settings_csrf_rejected' => 'رد توکن امنیتی تنظیمات سئو',
+    'seo_settings_updated' => 'به‌روزرسانی تنظیمات سئو',
+    'full_site_backup_created' => 'ایجاد پشتیبان کامل سایت',
+    'backup_download_requested' => 'درخواست دریافت فایل پشتیبان',
+    'database_tables_optimized' => 'بهینه‌سازی جدول‌های پایگاه داده',
+    'content_revision_history_purged' => 'پاک‌سازی تاریخچه بازبینی محتوا',
+];
                     $contents = stream_get_contents($handle, 8388609);
                     if (!is_string($contents) || strlen($contents) > 8388608) {
                         $error = 'محتوای گزارش از حد مجاز بیشتر است.';
