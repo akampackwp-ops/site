@@ -61,7 +61,10 @@ $brandReferences = [
 ];
 foreach ($brandReferences as $reference) {
     $assert(is_file(dirname($root) . '/' . $reference), "ChatGPT brand reference exists: {$reference}");
-    $assert(str_contains($orderService, $reference), "central order service attaches brand reference: {$reference}");
+    $attached = $reference === 'akampack/docs-brand/README.md'
+        ? str_contains($orderService, "'akampack/docs-brand'") && str_contains($orderService, "$folder.'/README.md'")
+        : str_contains($orderService, $reference);
+    $assert($attached, "central order service attaches brand reference: {$reference}");
 }
 foreach (['content_studio', 'seo', 'multilingual', 'google_reports'] as $module) {
     $assert(str_contains($orderService, "'" . $module . "' => ["), "{$module}: central order service has a dedicated reference list");
