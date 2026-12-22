@@ -56,7 +56,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($action === 'save_cloudflare') {
         try {
             cms_cloudflare_settings_save($_POST);
-            $notice = 'تنظیمات اتصالات Cloudflare با موفقیت ذخیره شد.';
+            $cloudflareConfig = cms_cloudflare_settings_read();
+            $cloudflareStatus = cms_cloudflare_connection_status(
+                (string) $cloudflareConfig['worker_url'],
+                (string) $cloudflareConfig['telegram_gateway_key']
+            );
+            $notice = $cloudflareStatus['connected']
+                ? 'تنظیمات ذخیره شد و اتصال Cloudflare نیز تأیید شد.'
+                : 'تنظیمات ذخیره و بازخوانی شد؛ نتیجه آزمایش: ' . $cloudflareStatus['message'];
             cms_security_audit_log('cloudflare_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) {
             $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات Cloudflare انجام نشد.';
@@ -311,7 +318,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_key']) ?>" placeholder="<?= $cloudflareConfig['google_proxy_key'] !== '' ? 'برای حفظ رمز فعلی خالی بگذار؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GOOGLE_PROXY_KEY را وارد کن' ?>"></span>
 <small><?= $cloudflareConfig['google_proxy_key'] !== '' ? '✓ رمز Proxy گوگل روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ رمز Proxy گوگل هنوز ذخیره نشده است.' ?></small></label>
 </div>
-<footer><span class="hint">برای رفع خطای 401، مقدار واقعی GATEWAY_KEY را از Cloudflare در فیلد اول جایگزین کن و ذخیره بزن.</span><button type="submit">ذخیره تنظیمات</button></footer>
+<footer><span class="hint">پس از ذخیره، مقدار محرمانه دوباره از فضای خصوصی خوانده و صحت ذخیره‌سازی آن بررسی می‌شود؛ سپس اتصال خودکار آزمایش خواهد شد. اگر HTTP 401 دیدی، محیط فعال Worker و Secret متصل به همان Deployment را بررسی کن.</span><button type="submit">ذخیره و آزمایش اتصال</button></footer>
 </form>
 <form method="post" class="actions">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
