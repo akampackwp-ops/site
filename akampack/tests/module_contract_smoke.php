@@ -135,7 +135,7 @@ $queueStart = strpos($orderService, 'function cms_order_chatgpt_queue_local_unlo
 $queueEnd = $queueStart !== false ? strpos($orderService, "\nfunction ", $queueStart + 10) : false;
 $queueSource = $queueStart !== false && $queueEnd !== false ? substr($orderService, $queueStart, $queueEnd - $queueStart) : '';
 $assert(str_contains($attachSource, 'cms_order_chatgpt_module_reference_documents($module)') && str_contains($attachSource, 'implode("\\n- ", $documents)'), 'module references are appended to task instructions at order submission');
-$assert(str_contains($queueSource, 'cms_order_chatgpt_attach_brand_reference($package, $task)') && str_contains($queueSource, "'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : ''"), 'queued order persists the fully assembled module and brand instructions into task.instructions');
+$assert(str_contains($queueSource, 'cms_order_chatgpt_attach_brand_reference($package, $task)') && str_contains($queueSource, "'instructions' => is_string(\$task['instructions'] ?? null) ? \$task['instructions'] : ''"), 'queued order persists the fully assembled module and brand instructions into task.instructions');
 
 $pendingOrderFiles = array_merge(
     glob($root . '/order-chatgpt/content_studio/orders/content-studio-*.json') ?: [],
