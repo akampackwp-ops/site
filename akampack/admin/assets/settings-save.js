@@ -34,6 +34,13 @@
         if (result.deleted === true) {
           form.closest('tr')?.remove();
         }
+        if (Array.isArray(result.ids) && result.ids.length) {
+          result.ids.forEach((id) => {
+            const row = Array.from(form.querySelectorAll('[data-select-item]'))
+              .find((checkbox) => checkbox.value === String(id))?.closest('tr');
+            row?.remove();
+          });
+        }
         if (form.dataset.maintenanceAction) {
           const status = document.querySelector('[data-maintenance-status]');
           if (status) {
