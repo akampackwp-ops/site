@@ -330,7 +330,8 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
         }));
         usort($rows,static fn(array $a,array $b):int=>(float)($b['totalUsers']??0)<=>(float)($a['totalUsers']??0));
     }
-    if(!$rows){$reportError=trim((string)($ga4Report[$key]['_error']??''));$emptyMessage=$reportError!==''?'خطا: '.$reportError:'داده‌ای برنگشت.';return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">'.cms_escape($emptyMessage).'</p></section>';}
+    $showTableHeading=!in_array($key,['channels','sources','browsers','cities'],true);
+    if(!$rows){$reportError=trim((string)($ga4Report[$key]['_error']??''));$emptyMessage=$reportError!==''?'خطا: '.$reportError:'داده‌ای برنگشت.';return '<section class="gr-data-block">'.($showTableHeading?'<h4>'.cms_escape($title).'</h4>':'').'<p class="gr-empty">'.cms_escape($emptyMessage).'</p></section>';}
     $columns=array_keys($rows[0]);
     $hiddenColumns=['keyEvents','totalRevenue','pagePath','pageTitle','landingPage','landingPagePlusQueryString','engagedSessions'];if($key==='landing_pages')$hiddenColumns[]='pageHeading';
     $columns=array_values(array_filter($columns,static fn(string $column):bool=>!in_array($column,$hiddenColumns,true)));
@@ -339,7 +340,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     $rows=array_slice($rows,0,35);
     $initialLimit=min(count($rows),max(0,$initialLimit));
     $tableClass=in_array($key,['channels','sources'],true)?' ga4-half-table':(in_array($key,['browsers','cities'],true)?' ga4-half-table ga4-location-browser-table':'');
-    $html='<section class="gr-data-block'.$tableClass.'"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
+    $html='<section class="gr-data-block'.$tableClass.'">'.($showTableHeading?'<h4>'.cms_escape($title).'</h4>':'').'<div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
     if($key==='landing_pages')$html.='<th>مسیرهای ورود بازدیدکنندگان</th>';
     foreach($columns as $column)$html.='<th>'.cms_escape($ga4Labels[$column]??$column).'</th>';
     $html.='</tr></thead><tbody>';
