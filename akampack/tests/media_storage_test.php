@@ -128,7 +128,7 @@ $assert(substr_count($page, '$pdo->rollBack();') >= 2,
 
 $assert(str_contains($page, 'name="media_files[]"') && str_contains($page, 'multiple') && str_contains($page, 'video/mp4') && str_contains($page, 'video/webm'), 'media form supports batch image and video upload');
 $assert(str_contains($page, '<video src=') && str_contains($page, "str_starts_with((string) \$item['mime_type'], 'video/')"), 'media library previews uploaded videos with native playback controls');
-$assert(str_contains($page, 'توضیح یا متن جایگزین رسانه') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
+$assert(str_contains($page, 'placeholder="نام تصویر (متن جایگزین)"') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
 $assert(!str_contains($page, 'visibility') && str_contains($page, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)"), 'gallery has no public/private controls and uses original names only to seed editable ALT text');
 $assert(str_contains($page, 'cms_media_public_url($item)'), 'gallery images use direct readable public media URLs');
 $assert(str_contains($dashboard, "'/admin/media.php'"), 'dashboard media route remains connected');
