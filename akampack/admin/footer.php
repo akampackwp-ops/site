@@ -161,7 +161,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <header class="page-workbar editor-workbar">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت به مدیریت" title="بازگشت">←</a>
 <div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1><span>ساختار HTML مشترک در تمام صفحات سایت</span></div></div>
-<?php if ($footerAppearanceReady): ?><label class="footer-menu-select">منوی فوتر<select name="footer_menu_slug" form="footer-form"><option value="">بدون منو</option><?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+<?php if ($footerAppearanceReady): ?><label class="footer-menu-select">منوی فوتر<select name="footer_menu_slug" form="footer-form"><option value="">بدون منو</option><?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions"><button type="submit" form="footer-form" class="primary save-footer">ذخیره تغییرات</button></div>
 <div class="page-mode footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode="code" data-mode-code aria-pressed="false">کد HTML</button></div>
