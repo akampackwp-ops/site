@@ -19,6 +19,9 @@ $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
 $adminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo.php');
 $workerSource = (string) file_get_contents(dirname(__DIR__, 3) . '/bin/order-chatgpt-worker.php');
+foreach (['packageSource', 'orderSource', 'reviewSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
+    if (is_string($sourceName)) $sourceName = str_replace("\r\n", "\n", $sourceName);
+}
 $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $deliverySchema = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $assert(in_array('brand_reference', $orderSchema['required'] ?? [], true) && in_array('brand_reference', $orderSchema['properties']['task']['required'] ?? [], true) && isset($orderSchema['properties']['brand_reference']['properties']['entrypoint']) && isset($orderSchema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']), 'SEO order schema requires the central brand reference at root and inside task');
