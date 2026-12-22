@@ -121,3 +121,17 @@ td[dir=ltr]{max-width:330px;overflow-wrap:anywhere}
 .menu-display-option input[type=checkbox]:focus-visible{outline:2px solid #78aaa0;outline-offset:3px}
 .menu-display-notice{margin:0 0 16px;padding:12px 14px;border:1px solid #e7e1c8;border-radius:9px;background:#fffaf0;color:#75633b}
 @media(max-width:650px){.menu-display-options{align-items:stretch;flex-direction:column}.menu-display-option{justify-content:space-between}}
+
+
+/* Menu editor toolbar controls: keep display modes beside the menu selector. */
+.menu-topbar .page-intro{flex-wrap:wrap;row-gap:9px}
+.menu-topbar .menu-display-options.menu-topbar-display{flex:0 1 auto;gap:7px;margin:0;padding:5px 8px;border-radius:9px;background:#f8fafb}
+.menu-topbar .menu-display-options.menu-topbar-display legend{font-size:10px}
+.menu-topbar .menu-display-option{min-height:32px;padding:5px 9px;gap:7px;font-size:10px}
+.menu-topbar .menu-display-option input[type=checkbox]{flex-basis:30px;width:30px;height:18px}
+.menu-topbar .menu-display-option input[type=checkbox]::after{width:12px;height:12px}
+.menu-topbar .menu-display-option input[type=checkbox]:checked::after{transform:translateX(-12px)}
+.menu-topbar .menu-display-option input:disabled{opacity:.55;cursor:not-allowed}
+.menu-topbar .menu-display-notice{margin:0;padding:3px 6px;border:0;background:transparent;font-size:9px;white-space:nowrap}
+.menu-topbar .menu-update-button{min-width:104px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;visibility:visible;opacity:1}
+@media(max-width:900px){.menu-topbar .page-intro{width:100%;gap:9px}.menu-topbar .menu-display-options.menu-topbar-display{width:100%;justify-content:flex-start}.menu-topbar .menu-display-option{flex:0 0 auto}}
