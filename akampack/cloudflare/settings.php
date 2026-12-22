@@ -173,6 +173,16 @@ function cms_cloudflare_settings_save(array $input): void
     if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) & 0777) !== 0600))) {
         throw new RuntimeException('مجوز فایل تنظیمات خصوصی Cloudflare معتبر نیست.');
     }
+
+    // Read the committed file back and verify that both encrypted secrets decrypt
+    // to the exact values accepted by this save operation.
+    $verified = cms_cloudflare_settings_read();
+    if (!hash_equals($workerUrl, (string) $verified['worker_url'])
+        || !hash_equals($username, (string) $verified['telegram_bot_username'])
+        || !hash_equals($telegramKey !== '' ? $telegramKey : (string) $current['telegram_gateway_key'], (string) $verified['telegram_gateway_key'])
+        || !hash_equals($googleKey !== '' ? $googleKey : (string) $current['google_proxy_key'], (string) $verified['google_proxy_key'])) {
+        throw new RuntimeException('تأیید اطلاعات ذخیره‌شده Cloudflare ناموفق بود؛ مقدار ذخیره‌شده با اطلاعات ارسالی یکسان نیست.');
+    }
 }
 
 /**
@@ -212,8 +222,15 @@ function cms_cloudflare_connection_status(string $workerUrl, string $gatewayKey)
             return ['connected' => true, 'reachable' => true, 'message' => 'Worker در دسترس است و کلید Gateway تأیید شد.'];
         }
     }
-    if ($httpCode === 401) return ['connected' => false, 'reachable' => true, 'message' => 'پاسخ HTTP 401 دریافت شد؛ ارتباط شبکه با Worker برقرار است، اما کلید ذخیره‌شده در CMS با GATEWAY_KEY در Cloudflare یکسان نیست.'];
-    if ($httpCode === 503) return ['connected' => false, 'reachable' => true, 'message' => 'Worker پاسخ داده، اما Secret با نام GATEWAY_KEY در تنظیمات Worker تعریف نشده است.'];
+    if ($httpCode === 401) {
+        return [
+            'connected' => false,
+            'reachable' => true,
+            'diagnostic' => 'gateway_rejected',
+            'message' => 'Worker درخواست را دریافت کرده و هدر X-Gateway-Key ارسال شده است، اما خود Worker کلید را رد کرده (HTTP 401). کلید در CMS خوانده و به درخواست افزوده شده؛ بنابراین مقدار GATEWAY_KEY محیط فعال Worker را بررسی کن. اگر چند Environment یا Deployment داری، Secret باید در همان محیطی تعریف شده باشد که دامنه workers.dev به آن وصل است. پس از تغییر Secret، Worker را Deploy کن.',
+        ];
+    }
+    if ($httpCode === 503) return ['connected' => false, 'reachable' => true, 'diagnostic' => 'gateway_missing', 'message' => 'Worker در دسترس است، اما در محیط فعال آن Secret با نام دقیق GATEWAY_KEY تعریف نشده است. Secret را در Environment متصل به Deployment دامنه workers.dev اضافه و Worker را Deploy کن.'];
     $curlMessage = curl_strerror($errorNumber);
     if ($errorNumber === CURLE_COULDNT_RESOLVE_HOST) {
         return ['connected' => false, 'message' => 'خطای DNS سرور میزبان: نام دامنه Worker resolve نشد. این خطا قبل از بررسی کلید رخ می‌دهد؛ DNS خروجی هاست یا تنظیمات resolver سرور باید توسط شرکت میزبانی بررسی شود.'];
