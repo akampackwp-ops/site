@@ -136,7 +136,7 @@ export default {
 
         const user = message.from;
         const chat = message.chat;
-        const payload = text.split(/\\s+/)[1] || "";
+        const payload = text.split(/\s+/)[1] || "";
 
         let appUserId = null;
         let connected = false;
