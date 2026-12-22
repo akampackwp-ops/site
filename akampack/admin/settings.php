@@ -272,9 +272,9 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_cloudflare">
 <div class="fields">
-<label>آدرس Worker تلگرام
-<input name="telegram_worker_url" type="url" dir="ltr" value="<?= cms_escape((string)$cloudflareConfig['telegram_worker_url']) ?>" placeholder="https://your-worker.workers.dev" maxlength="500">
-<small>آدرس اصلی Worker با HTTPS؛ بدون مسیر انتهایی.</small></label>
+<label>آدرس Worker مشترک (تلگرام و گوگل)
+<input name="worker_url" type="url" dir="ltr" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500">
+<small>همان آدرس Worker فعلی kavehai؛ هر سرویس از مسیر داخلی جداگانه استفاده می‌کند.</small></label>
 <label>نام کاربری ربات تلگرام
 <input name="telegram_bot_username" dir="ltr" value="<?= cms_escape((string)$cloudflareConfig['telegram_bot_username']) ?>" placeholder="YourTelegramBot" maxlength="32">
 <small>بدون علامت @ وارد کن.</small></label>
@@ -284,11 +284,8 @@ if (($settings['updated_at'] ?? null) === null) {
 </div>
 <hr>
 <h2>پراکسی گزارش‌های گوگل</h2>
-<p class="hint">این بخش برای Worker اختصاصی Google Analytics و Search Console است. کلید آن مستقل از کلید تلگرام است. در حال حاضر فقط تنظیمات اتصال ذخیره می‌شوند؛ پس از آماده‌شدن مسیر Google Proxy، ماژول گزارش‌گیری به آن متصل خواهد شد.</p>
+<p class="hint">این Worker مشترک، پس از اضافه‌شدن مسیر امن Google Proxy، درخواست‌های Google Analytics و Search Console را نیز پردازش می‌کند. کلید گوگل مستقل از کلید تلگرام است.</p>
 <div class="fields">
-<label>آدرس Worker گوگل
-<input name="google_proxy_url" type="url" dir="ltr" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_url']) ?>" placeholder="https://google-proxy.workers.dev" maxlength="500">
-<small>آدرس اصلی Worker اختصاصی گوگل با HTTPS.</small></label>
 <label class="connection-secret">کلید اختصاصی Google Proxy
 <span class="secret-input-wrap"><input id="google-proxy-key" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" placeholder="<?= $cloudflareConfig['google_proxy_key'] !== '' ? 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GOOGLE_PROXY_KEY در Cloudflare' ?>"><button type="button" class="api-key-toggle" data-toggle-password="google-proxy-key" aria-label="نمایش کلید" title="نمایش یا مخفی کردن کلید">◉</button></span>
 <small><?= $cloudflareConfig['google_proxy_key'] !== '' ? 'کلید Google Proxy ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?></small></label>
