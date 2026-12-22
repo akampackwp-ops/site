@@ -25,7 +25,8 @@ form.addEventListener('submit',async event=>{
   if(!response.ok||!result||result.ok!==true)throw new Error(result?.message||'ذخیره فوتر انجام نشد.');
   window.cmsAdminSaveState?.(button,'success');
  }catch(error){
-  window.cmsAdminSaveState?.(button,'error');
+  const message=error instanceof Error?error.message:'ارتباط با سرور برقرار نشد.';
+  window.cmsAdminSaveState?.(button,'error',message);
  }finally{
   pending=false;
   button.disabled=false;
