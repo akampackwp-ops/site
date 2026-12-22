@@ -408,10 +408,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="article-editor-color">رنگ متن<input type="color" data-rich-color value="#263e49" aria-label="رنگ متن"></label>
 </div>
 <div class="article-rich-canvas" data-rich-editor contenteditable="true" role="textbox" aria-multiline="true" aria-label="متن مقاله"><?= $articleEditorHtml ?></div>
-<textarea data-html-source hidden aria-label="کد HTML مقاله"><?= cms_escape($articleEditorHtml) ?></textarea>
+<textarea class="article-html-source" data-html-source hidden aria-label="کد HTML مقاله"><?= cms_escape($articleEditorHtml) ?></textarea>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.js?v=article-rich-5-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.js?v=article-mode-switch-6-20261222')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=popover-no-jump-2-20261222')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
 <?php endif; ?>
