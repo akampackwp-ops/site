@@ -413,7 +413,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-9-20261221')) ?>" defer></script>
 
 </form>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-3-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-4-20261223')) ?>" defer></script>
 </section>
 </main>
 
