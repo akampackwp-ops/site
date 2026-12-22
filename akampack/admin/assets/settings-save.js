@@ -31,6 +31,21 @@
         if (!response.ok || !result || result.ok !== true) {
           throw new Error(typeof result?.message === 'string' ? result.message : 'ذخیره تنظیمات انجام نشد.');
         }
+        if (result.status === 'active' || result.status === 'disabled') {
+          const row = form.closest('tr');
+          const statusCell = row?.querySelector('td.status, td.disabled');
+          const statusField = form.querySelector('input[name="status"]');
+          if (statusCell) {
+            statusCell.className = result.status === 'active' ? 'status' : 'disabled';
+            statusCell.textContent = result.status === 'active' ? 'فعال' : 'غیرفعال';
+          }
+          if (statusField) statusField.value = result.status === 'active' ? 'disabled' : 'active';
+          if (submitter) {
+            submitter.textContent = result.status === 'active' ? 'غیرفعال‌کردن' : 'فعال‌کردن';
+            const username = row?.querySelector('th')?.textContent?.trim() || '';
+            submitter.setAttribute('aria-label', (result.status === 'active' ? 'غیرفعال‌کردن حساب ' : 'فعال‌کردن حساب ') + username);
+          }
+        }
         if (typeof result.csrf === 'string') {
           document.querySelectorAll('input[name="csrf"]').forEach((field) => { field.value = result.csrf; });
         }
