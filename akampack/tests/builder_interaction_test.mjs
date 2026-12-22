@@ -21,7 +21,7 @@ for (const marker of [
   "if(!status.isConnected)root.prepend(status)",
   'const htmlFromSections=()=>{',
   "libraryPicker(index)",
-  "const insertionPoints=new Map()",
+  "let templates=[],insertAt=0,active=null;",
   "sectionOperation(data.sections,'insert',Math.min(insertAt,data.sections.length),{type:'html',html:active.html})",
   'window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!hasPrimaryHeading)',
   'let formSubmitting=false,formDirty=false',
