@@ -57,7 +57,7 @@ $assert(str_contains($sharedBuilderCode, 'cms_content_render_html_has_builder_ma
 $assert(str_contains($index, 'cms_content_render_html_has_builder_marker($customMenuHtml)')
     && str_contains($index, 'cms_content_render_html_has_builder_marker($customFooterHtml)')
     && str_contains($index, 'cms_content_render_html_has_builder_marker($footerMenuCustomHtml)')
-    && !str_contains($index, "str_contains($customMenuHtml, 'data-cms-builder')"),
+    && !str_contains($index, "str_contains(\$customMenuHtml, 'data-cms-builder')"),
     'public asset gate parses all custom chrome HTML instead of searching marker substrings');
 $footerRenderStart = strpos($multilingual, '$renderFooterItems = static function');
 $footerRenderEnd = strpos($multilingual, '$footer .= \'</footer>\';', $footerRenderStart === false ? 0 : $footerRenderStart);
