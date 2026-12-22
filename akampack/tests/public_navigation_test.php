@@ -21,7 +21,7 @@ $assert(str_contains($index, 'aria-controls="public-navigation"') && str_contain
 $assert(str_contains($index, 'id="public-navigation"'), 'navigation has the stable control target');
 $assert(str_contains($index, '$customMenuHtml !== \'\' ? $customMenuHtml') && str_contains($index, '$customFooterHtml !== \'\''), 'public pages render sanitized custom menu and footer markup');
 $assert(str_contains($multilingual, '$customMenuHtml !== \'\' ? $customMenuHtml') && str_contains($multilingual, '$customFooterHtml !== \'\''), 'multilingual shared output renders custom menu and footer markup');
-$assert(str_contains($multilingual, "'link_type' ?? 'static'") && str_contains($multilingual, '$urlPrefix'), 'dynamic menu destinations follow translated page routes');
+$assert(str_contains($multilingual, "'link_type'] ?? 'static'") && str_contains($multilingual, '$urlPrefix'), 'dynamic menu destinations follow translated page routes');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
 $assert(str_contains($index, 'class="public-footer"') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
