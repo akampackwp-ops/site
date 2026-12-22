@@ -122,6 +122,6 @@ assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-21'), 'page e
 assert.ok(contentEdit.includes('builder.js?v=unified-only-64-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html, true)'), 'custom menu HTML must pass through the server-side sanitizer while retaining the trusted builder wrapper');
-assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted)'), 'footer HTML must pass through the server-side sanitizer');
+assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted, true)'), 'footer HTML must pass through the server-side sanitizer');
 
 console.log('OK: shared visual preview lifecycle, submit synchronization, CSP and server sanitization');
