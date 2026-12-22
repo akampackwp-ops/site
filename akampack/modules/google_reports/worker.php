@@ -124,10 +124,28 @@ function google_reports_worker_process(): string {
                 }
                 throw new RuntimeException('نوع کار صف گزارش شناخته‌شده نیست.');
             }catch(Throwable $jobError){
-                try{google_reports_manual_job_finish((string)$manualJob['job_id'],'failed','failed',null,null,get_class($jobError));}
-                catch(Throwable $stateError){error_log('Google Reports manual job failure state could not be saved ['.(string)$manualJob['job_id'].']: '.get_class($stateError));}
-                error_log('Google Reports manual job failed ['.(string)$manualJob['job_id'].']: '.get_class($jobError).' / '.$jobError->getMessage());
-                return 'manual job failed '.$manualJob['job_id'];
+                $jobId=(string)$manualJob['job_id'];$recoverableSending=false;
+                try{
+                    $storedJob=google_reports_json_read(google_reports_manual_job_path($jobId),[]);
+                    $storedSnapshotId=(string)($storedJob['snapshot_id']??'');
+                    if($storedSnapshotId!==''){
+                        foreach(google_reports_requests() as $candidate){
+                            if(($candidate['snapshot_id']??'')===$storedSnapshotId&&($candidate['status']??'')==='sending'){
+                                google_reports_manual_job_update($jobId,'submitting',85,$storedSnapshotId);
+                                $recoverableSending=true;
+                                break;
+                            }
+                        }
+                    }
+                }catch(Throwable $recoveryStateError){
+                    error_log('Google Reports manual job recovery check failed ['.$jobId.']: '.get_class($recoveryStateError));
+                }
+                if(!$recoverableSending){
+                    try{google_reports_manual_job_finish($jobId,'failed','failed',null,null,get_class($jobError));}
+                    catch(Throwable $stateError){error_log('Google Reports manual job failure state could not be saved ['.$jobId.']: '.get_class($stateError));}
+                }
+                error_log('Google Reports manual job failed ['.$jobId.']: '.get_class($jobError).' / '.$jobError->getMessage());
+                return $recoverableSending?'manual job awaiting safe recovery '.$jobId:'manual job failed '.$jobId;
             }
         }
         $schedule=google_reports_schedule();
