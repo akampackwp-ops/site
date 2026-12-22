@@ -491,14 +491,16 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $throws(static fn () => cms_content_repository_find($pdo, '../invalid'), 'invalid public ID rejected');
     $tests++;
 
+    $contentCountBeforeDuplicate = (int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn();
+    $pageFilesBeforeDuplicate = count(glob($jsonRoot . '/pages/*.json') ?: []);
     $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page',
         'title' => 'تکراری',
         'slug' => 'about',
     ], ['title' => 'این فایل باید پاک شود']), 'duplicate slug transaction rejected');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === 2, 'failed insert rolled back');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === $contentCountBeforeDuplicate, 'failed insert rolled back');
     $pageFiles = glob($jsonRoot . '/pages/*.json') ?: [];
-    $assert(count($pageFiles) === 2, 'failed transaction source compensated');
+    $assert(count($pageFiles) === $pageFilesBeforeDuplicate, 'failed transaction source compensated');
     $tests += 3;
 
     $archiveStart = strpos($repositorySource, 'function cms_content_repository_set_archive_state(');
