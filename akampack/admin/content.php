@@ -145,6 +145,9 @@ $viewUrl = $item['status'] === 'published'
     ? CMS_BASE_PATH . '/' . ($type === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode((string) $item['public_id']);
 $statusFormId = 'content-status-' . substr(hash('sha256', (string) $item['public_id']), 0, 20);
+$displayDate = $item['status'] === 'published'
+    ? ($item['published_at'] ?? $item['updated_at'])
+    : ($item['updated_at'] ?? null);
 ?>
 <tr>
 <td class="content-select-cell"><input type="checkbox" name="selected_ids[]" value="<?= cms_escape((string) $item['public_id']) ?>" data-select-item aria-label="انتخاب <?= cms_escape((string) $item['title']) ?>"><input type="hidden" name="source_hash[<?= cms_escape((string) $item['public_id']) ?>]" value="<?= cms_escape((string) $item['source_hash']) ?>"></td>
@@ -155,7 +158,7 @@ $statusFormId = 'content-status-' . substr(hash('sha256', (string) $item['public
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?>
 <?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action">انتشار</button><?php elseif ($item['status'] === 'published'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action">لغو انتشار</button><?php endif; ?>
 </td>
-<td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($item['updated_at'] ?? null)) ?></td>
+<td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($displayDate)) ?></td>
 <td class="content-delete-cell"><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
 </tr>
 <?php endforeach; ?>
