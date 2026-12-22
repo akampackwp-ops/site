@@ -1317,6 +1317,25 @@ function google_reports_sync_deliveries_unlocked(): array {
                     $artifactMetadata = cms_order_chatgpt_save_artifacts('google_reports', $orderId, $delivery);
                     cms_order_chatgpt_update_local_order('google_reports', $orderId, ['artifacts' => $artifactMetadata]);
                 }
+                if (!is_array($artifactMetadata) || !array_is_list($artifactMetadata)) {
+                    throw new RuntimeException('فهرست فایل‌های تاریخچه گزارش معتبر نیست.');
+                }
+                foreach ($artifactMetadata as $artifactEntry) {
+                    if (!is_array($artifactEntry)
+                        || !is_string($artifactEntry['name'] ?? null)
+                        || !in_array($artifactEntry['mime_type'] ?? null, ['image/png', 'image/jpeg', 'image/webp'], true)
+                        || !is_int($artifactEntry['size'] ?? null)
+                        || $artifactEntry['size'] < 1 || $artifactEntry['size'] > 131072) {
+                        throw new RuntimeException('مشخصات فایل پیوست تاریخچه گزارش معتبر نیست.');
+                    }
+                    $artifactPath = cms_order_chatgpt_artifact_path('google_reports', $orderId, $artifactEntry['name']);
+                    clearstatcache(true, $artifactPath);
+                    $artifactStat = @lstat($artifactPath);
+                    if (!is_array($artifactStat) || (($artifactStat['mode'] & 0170000) !== 0100000)
+                        || is_link($artifactPath) || (int) $artifactStat['size'] !== $artifactEntry['size']) {
+                        throw new RuntimeException('فایل پیوست تاریخچه گزارش موجود یا کامل نیست؛ تحویل برای بازیابی نگه داشته شد.');
+                    }
+                }
                 $history = [
                     'schema_version' => 1,
                     'request_id' => $delivery['request_id'],
