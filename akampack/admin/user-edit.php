@@ -5,6 +5,9 @@ require_once dirname(__DIR__) . '/app/assets.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$ajaxStatus = 422;
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -17,6 +20,7 @@ $canManageUsers = cms_user_has_permission((int) $actor['id'], 'users.manage');
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
@@ -140,16 +144,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array(($_POST['action'] 
                 }
                 cms_security_audit_log($changePassword ? 'profile_and_password_updated' : 'profile_updated', (string) $target['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
                 if (($_POST['action'] ?? '') !== 'save' || !$canManageSuperAdmin) {
+                    if ($isAjax) cms_admin_json_response(true, 'اطلاعات حساب ذخیره شد.', 200, $changePassword ? ['csrf' => cms_csrf_token()] : []);
                     header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&saved=1', true, 303);
                     exit;
                 }
             } catch (DomainException $exception) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 $error = $exception->getMessage();
+                $ajaxStatus = 422;
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 error_log('CMS user profile update failed: ' . $exception->getCode());
                 $error = 'ذخیره اطلاعات حساب انجام نشد؛ دوباره تلاش کنید.';
+                $ajaxStatus = 500;
             }
         }
     }
@@ -289,6 +296,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $error === '' && in_array((
                         filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
                         (string) $target['username']
                     );
+                    if ($isAjax) cms_admin_json_response(true, 'نقش‌های کاربر به‌روزرسانی شد.');
                     header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&updated=1', true, 303);
                     exit;
                 }
@@ -297,15 +305,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $error === '' && in_array((
                     $pdo->rollBack();
                 }
                 $error = $exception->getMessage();
+                $ajaxStatus = 422;
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
                 }
                 error_log('CMS user role update failed: ' . $exception->getCode());
                 $error = 'ذخیره نقش‌های کاربر انجام نشد.';
+                $ajaxStatus = 500;
             }
         }
     }
+}
+
+if ($isAjax) {
+    if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
+    cms_admin_json_response(true, $success !== '' ? $success : 'تغییرات حساب ذخیره شد.', 200, ['csrf' => cms_csrf_token()]);
 }
 
 if (isset($_GET['updated'])) { $success = 'نقش‌های کاربر با موفقیت به‌روزرسانی شدند.'; }
@@ -325,6 +340,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/users.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'مدیریت کاربر'; require __DIR__ . '/layout-start.php'; ?>
@@ -335,7 +351,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <section class="panel">
 <div class="account-heading"><h2>اطلاعات حساب</h2><span class="account-status<?= $target['status'] === 'active' ? ' is-active' : ' is-inactive' ?>"><?= $target['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></span></div>
 <?php if ($isSelf): ?>
-<form method="post" autocomplete="off" class="user-profile-form">
+<form method="post" autocomplete="off" class="user-profile-form" data-ajax-save>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="user_id" value="<?= (int) $userId ?>">
 <input type="hidden" name="action" value="<?= $canManageSuperAdmin ? 'save' : 'profile' ?>">
@@ -351,7 +367,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
  
 <?php endif; ?>
 <?php if ($canManageSuperAdmin): ?>
-<?php if (!$isSelf): ?><form method="post"><?php endif; ?>
+<?php if (!$isSelf): ?><form method="post" data-ajax-save><?php endif; ?>
 <?php if (!$isSelf): ?>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="user_id" value="<?= (int) $userId ?>">
@@ -364,7 +380,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <label class="role-option"><input type="checkbox" name="role_ids[]" value="<?= (int) $role['id'] ?>"<?= in_array((int) $role['id'], $assignedIds, true) ? ' checked' : '' ?>><span><?= cms_escape((string) $role['name']) ?></span></label>
 <?php endforeach; ?>
 </div>
-<?php if ($isSelf): ?><button class="primary" type="submit">ذخیره تغییرات</button></form><?php else: ?><button class="primary" type="submit">ذخیره نقش‌های کاربر</button><?php endif; ?>
+<?php if ($isSelf): ?><button class="primary" type="submit" data-save-indicator>ذخیره تغییرات</button></form><?php else: ?><button class="primary" type="submit" data-save-indicator>ذخیره نقش‌های کاربر</button><?php endif; ?>
 <?php if (!$isSelf): ?></form><?php endif; ?>
 <?php else: ?>
 <p>نقش‌های فعلی: <?= cms_escape(implode('، ', array_map(static fn (array $role): string => (string) $role['name'], $assigned)) ?: 'بدون نقش') ?></p>
@@ -373,5 +389,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 </section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js')) ?>" defer></script>
 </body>
 </html>
