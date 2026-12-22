@@ -157,6 +157,7 @@ $backups = cms_maintenance_backup_list();
 $openaiConfig = cms_openai_config_read();
 $openaiUsage = cms_openai_usage_summary();
 $cloudflareConfig = cms_cloudflare_settings_read();
+$cloudflareStatus = cms_cloudflare_connection_status((string)$cloudflareConfig['worker_url']);
 $activeSettingsTab = (($_POST['action'] ?? '') === 'save_cloudflare') ? 'connections' : (($_GET['tab'] ?? '') === 'connections' ? 'connections' : 'general');
 $formatBytes = static function (int $bytes): string {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -268,6 +269,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
+<div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : 'is-disconnected' ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'متصل' : 'قطع' ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
 <p class="hint">اطلاعات اتصال Cloudflare در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده ذخیره می‌شوند. مقادیر ذخیره‌شده در فیلدها به‌صورت مخفی نمایش داده می‌شوند؛ برای جایگزینی، مقدار جدید را وارد کن.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
