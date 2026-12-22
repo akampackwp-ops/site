@@ -123,6 +123,31 @@ try {
     $assert(($completedAfterRecovery['remote_completion_pending'] ?? true) === false, 'successful reconciliation clears the local retry marker');
     $assert($putCount === 2, 'recovery reads the accepted completion marker without issuing a duplicate remote write');
 
+    // Artifact persistence must be safe to repeat after a crash before metadata/history commit.
+    $pngChunk = static function (string $type, string $data): string {
+        return pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+    };
+    $pngBytes = "\\x89PNG\\r\\n\\x1a\\n"
+        . $pngChunk('IHDR', pack('NNCCCCC', 1, 1, 8, 6, 0, 0, 0))
+        . $pngChunk('IDAT', gzcompress("\\x00\\x20\\x40\\x60\\xff"))
+        . $pngChunk('IEND', '');
+    $artifactDelivery = [
+        'artifacts' => [[
+            'name' => 'recovery-chart.png',
+            'mime_type' => 'image/png',
+            'content_base64' => base64_encode($pngBytes),
+        ]],
+    ];
+    $firstArtifactMetadata = cms_order_chatgpt_save_artifacts('google_reports', $orderId, $artifactDelivery);
+    $artifactPath = cms_order_chatgpt_artifact_path('google_reports', $orderId, 'recovery-chart.png');
+    $assert(count($firstArtifactMetadata) === 1 && ($firstArtifactMetadata[0]['size'] ?? 0) === strlen($pngBytes), 'artifact save returns verified metadata');
+    $assert(is_file($artifactPath) && file_get_contents($artifactPath) === $pngBytes, 'artifact bytes are durably stored before order metadata is committed');
+    // Simulate retry after the process stopped between artifact storage and metadata update.
+    $retryArtifactMetadata = cms_order_chatgpt_save_artifacts('google_reports', $orderId, $artifactDelivery);
+    $assert($retryArtifactMetadata === $firstArtifactMetadata, 'replaying the same delivery reuses identical artifact metadata');
+    $assert(file_get_contents($artifactPath) === $pngBytes, 'artifact retry preserves the original bytes without rewriting or truncating them');
+
+
     $collisionId = 'collision-order-20261222';
     $collisionPackage = [
         'module' => 'google_reports',
