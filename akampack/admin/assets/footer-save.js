@@ -30,5 +30,5 @@ form.addEventListener('submit',async event=>{
   pending=false;
   button.disabled=false;
  }
-},true);
+});
 })();
