@@ -11,7 +11,7 @@ form.addEventListener('submit',async event=>{
  window.cmsAdminSaveState?.(button,'saving');
  try{
   const data=new FormData(form);
-  const requestUrl=form.action||window.location.href;
+  const requestUrl=form.getAttribute('action')||window.location.href;
   const response=await fetch(requestUrl,{
    method:'POST',
    body:data,
