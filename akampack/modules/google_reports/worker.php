@@ -41,6 +41,7 @@ function google_reports_worker_process(): string {
                 if(($manualJob['action']??'')!=='collect_and_send')throw new RuntimeException('نوع کار صف گزارش شناخته‌شده نیست.');
                 $snapshot=google_reports_collect_snapshot('manual');
                 $snapshotId=(string)($snapshot['snapshot_id']??'');
+                google_reports_manual_job_update((string)$manualJob['job_id'],'submitting',85);
                 $existingRequest=null;
                 foreach(google_reports_requests() as $candidate){
                     if(($candidate['snapshot_id']??'')===$snapshotId
@@ -58,7 +59,8 @@ function google_reports_worker_process(): string {
                 google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',$snapshotId,(string)($package['request_id']??''));
                 return 'manual job completed '.$manualJob['job_id'];
             }catch(Throwable $jobError){
-                google_reports_manual_job_finish((string)$manualJob['job_id'],'failed','failed',null,null,get_class($jobError));
+                try{google_reports_manual_job_finish((string)$manualJob['job_id'],'failed','failed',null,null,get_class($jobError));}
+                catch(Throwable $stateError){error_log('Google Reports manual job failure state could not be saved ['.(string)$manualJob['job_id'].']: '.get_class($stateError));}
                 error_log('Google Reports manual job failed ['.(string)$manualJob['job_id'].']: '.get_class($jobError).' / '.$jobError->getMessage());
                 return 'manual job failed '.$manualJob['job_id'];
             }
