@@ -7,6 +7,9 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/seo.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -29,6 +32,9 @@ foreach ($_GET as $queryValue) {
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    if ($isAjax && ($_GET['content_type'] ?? '') === 'page') {
+        cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
+    }
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -109,6 +115,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (array_diff(array_keys($_POST), $allowedPostFields) !== []
         || !isset($_POST['content_type']) || !is_string($_POST['content_type'])
         || $_POST['content_type'] !== $item['content_type']) {
+        if ($isAjax && $expectedType === 'page') {
+            cms_admin_json_response(false, 'اطلاعات ارسالی معتبر نیست.', 400);
+        }
         http_response_code(400);
         exit('نوع محتوا یا فیلدهای درخواست معتبر نیستند.');
     }
@@ -187,6 +196,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (string) $actor['username'],
                     filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
                 );
+                if ($isAjax && $expectedType === 'page') {
+                    cms_admin_json_response(true, 'برگه ذخیره شد.', 200, [
+                        'public_id' => (string) $saved['public_id'],
+                        'source_hash' => (string) $saved['source_hash'],
+                        'status' => $formStatus,
+                    ]);
+                }
                 cms_content_admin_flash_set($_SESSION, $formStatus === 'published' ? 'published' : 'created');
                 header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $saved['public_id']), true, 303);
                 exit;
@@ -196,6 +212,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? ($item['status'] === 'published' ? 'content_published_updated' : 'content_published')
                 : ($item['status'] === 'published' ? 'content_status_changed_to_draft' : 'content_draft_updated');
             cms_security_audit_log($event, (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            if ($isAjax && $expectedType === 'page') {
+                cms_admin_json_response(true, 'برگه ذخیره شد.', 200, [
+                    'public_id' => $id,
+                    'source_hash' => (string) ($updated['source_hash'] ?? ''),
+                    'status' => $formStatus,
+                ]);
+            }
             cms_content_admin_flash_set($_SESSION, $formStatus === 'published' && $item['status'] !== 'published' ? 'published' : 'updated');
             header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode($id), true, 303);
             exit;
@@ -207,7 +230,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $exception) {
             error_log('CMS content update failed: ' . get_class($exception) . ': ' . $exception->getMessage());
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
+            $ajaxFailureStatus = 409;
         }
+    }
+    if ($isAjax && $expectedType === 'page' && $error !== '') {
+        cms_admin_json_response(false, $error, (int) ($ajaxFailureStatus ?? 422));
     }
     if (isset($updated) && is_array($updated) && is_string($updated['source_hash'] ?? null)) {
         $expectedHash = $updated['source_hash'];
@@ -229,6 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=seo-audit-3-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=save-width-1-20261223')) ?>">
+<?php if ($item['content_type'] === 'page'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=1-20261223')) ?>"><?php endif; ?>
 <?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?rev=article-rich-10-20261222')) ?>"><?php endif; ?>
 <?php if ($item['content_type'] === 'page'): ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=unified-only-20261221-4')) ?>">
@@ -420,6 +448,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 </section>
 </main>
-
+<?php if ($item['content_type'] === 'page'): ?>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=1-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=page-ajax-1-20261223')) ?>" defer></script>
+<?php endif; ?>
 </body>
 </html>
