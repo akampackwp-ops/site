@@ -174,6 +174,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'backup_download_requested',
         'database_tables_optimized',
         'content_revision_history_purged',
+        'multilingual_target_languages_updated',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
