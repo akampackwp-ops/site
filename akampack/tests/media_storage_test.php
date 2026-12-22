@@ -231,7 +231,7 @@ $assert(!str_contains($pickerRoute, 'visibility') && !str_contains($pickerRoute,
 $assert(str_contains($builderPage, 'data-media-picker-url='), 'content editor supplies the picker endpoint');
 $assert(str_contains($builder, 'builder-media-dialog') && str_contains($builder, "credentials:'same-origin'"), 'builder opens an authenticated same-origin media dialog');
 $assert(str_contains($iconPickerRoute, "cms_require_permission('content.manage')") && str_contains($iconPickerRoute, "glob($"."realDirectory . DIRECTORY_SEPARATOR . '*.svg'"), 'icon catalog is authenticated and reads only SVG files from the trusted icon directory');
-$assert(str_contains($builderPage, 'data-icon-picker-url=') && str_contains($builder, 'builder-icon-dialog') && str_contains($builder, "target.closest('svg')") && str_contains($builder, "getAttribute('viewBox')==='0 0 24 24'"), 'clicking a 24px SVG icon opens the dedicated Lucide icon picker');
+$assert(str_contains($builderPage, 'data-icon-picker-url=') && str_contains($builder, 'builder-icon-dialog') && str_contains($builder, "target.closest('svg,i[class]") && str_contains($builder, 'iconPicker(vector,activeDoc,save)'), 'clicking an inline vector opens the dedicated Lucide icon picker');
 $assert(str_contains($builder, 'activeTarget.replaceWith(replacement)') && str_contains($builder, 'iconPicker(vector,doc,saveVisualEdit)'), 'choosing an icon replaces only the clicked SVG and saves the section');
 $assert(str_contains($builderCss, '.builder-icon-dialog') && str_contains($builderCss, '.builder-icon-list'), 'icon picker has a responsive searchable icon grid');
 $assert(str_contains($builder, 'item.url') && str_contains($builder, 'item.alt_text'), 'selecting media fills its URL and alternative text');
