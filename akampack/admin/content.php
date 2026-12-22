@@ -92,6 +92,9 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=4-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-list.js')) ?>" defer></script>
 </head>
 <body>
@@ -131,7 +134,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <option value="restore">بازگردانی موارد بایگانی‌شده</option>
 </select>
 </label>
-<button class="secondary content-bulk-submit" type="submit">اجرا</button>
+<button class="secondary content-bulk-submit" type="submit" data-save-indicator>اجرا</button>
 <span class="content-bulk-help">برای عملیات، مربع کنار هر <?= $type === 'page' ? 'برگه' : 'مقاله' ?> را انتخاب کن.</span>
 </div>
 <div class="table-wrap">
