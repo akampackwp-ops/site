@@ -34,6 +34,28 @@
         if (result.deleted === true) {
           form.closest('tr')?.remove();
         }
+        if (typeof result.module_status === 'string' && form.hasAttribute('data-module-lifecycle')) {
+          const card = form.closest('.card');
+          const statusLine = card?.querySelector('[data-module-status]');
+          const labels = { active: 'فعال', inactive: 'غیرفعال', not_installed: 'نصب‌نشده', invalid: 'نامعتبر' };
+          if (statusLine) statusLine.textContent = 'وضعیت: ' + (labels[result.module_status] || 'نامشخص');
+          const lifecycleButton = form.querySelector('button[name="action"]:not([value="repair_schema"])');
+          if (lifecycleButton) {
+            if (result.module_status === 'active') {
+              lifecycleButton.name = 'action';
+              lifecycleButton.value = 'deactivate';
+              lifecycleButton.textContent = 'غیرفعال‌سازی';
+            } else if (result.module_status === 'inactive') {
+              lifecycleButton.name = 'action';
+              lifecycleButton.value = 'activate';
+              lifecycleButton.textContent = 'فعال‌سازی';
+            } else if (result.module_status === 'not_installed') {
+              lifecycleButton.name = 'action';
+              lifecycleButton.value = 'install';
+              lifecycleButton.textContent = 'نصب';
+            }
+          }
+        }
         if (Number.isInteger(Number(result.category_id)) && Number(result.category_id) > 0 && form.classList.contains('category-form')) {
           const idField = form.querySelector('input[name="category_id"]');
           if (idField) idField.value = String(result.category_id);
