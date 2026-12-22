@@ -190,13 +190,14 @@ function cms_cloudflare_connection_status(string $workerUrl, string $gatewayKey)
     curl_setopt_array($handle, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => false,
-        CURLOPT_CONNECTTIMEOUT => 3,
-        CURLOPT_TIMEOUT => 5,
+        CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
         CURLOPT_HTTPHEADER => ['X-Gateway-Key: ' . $gatewayKey, 'Accept: application/json'],
-        CURLOPT_USERAGENT => 'Kaveh-CMS-Worker-Health/1.0',
+        CURLOPT_USERAGENT => 'Kaveh-CMS-Worker-Health/1.1',
     ]);
     $body = curl_exec($handle);
     $httpCode = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
@@ -213,7 +214,10 @@ function cms_cloudflare_connection_status(string $workerUrl, string $gatewayKey)
     }
     if ($httpCode === 401) return ['connected' => false, 'message' => 'Worker در دسترس است، اما کلید Gateway مطابقت ندارد.'];
     if ($httpCode === 503) return ['connected' => false, 'message' => 'کلید Gateway در تنظیمات Worker تعریف نشده است.'];
+    $curlMessage = curl_strerror($errorNumber);
     return ['connected' => false, 'message' => $errorNumber === CURLE_OPERATION_TIMEDOUT
-        ? 'پاسخی از Worker دریافت نشد؛ زمان اتصال تمام شد.'
-        : 'اتصال یا پاسخ معتبر از Worker دریافت نشد.'];
+        ? 'اتصال IPv4 به Worker در مهلت ۱۵ ثانیه پاسخ نداد؛ شبکه خروجی سرور یا مسیر Worker را بررسی کن.'
+        : ($errorNumber !== CURLE_OK
+            ? 'خطای ارتباط cURL (' . $errorNumber . '): ' . $curlMessage
+            : 'Worker پاسخ داد، اما کد HTTP یا ساختار پاسخ معتبر نبود (HTTP ' . $httpCode . ').')];
 }
