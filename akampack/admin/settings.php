@@ -157,7 +157,7 @@ $backups = cms_maintenance_backup_list();
 $openaiConfig = cms_openai_config_read();
 $openaiUsage = cms_openai_usage_summary();
 $cloudflareConfig = cms_cloudflare_settings_read();
-$cloudflareStatus = cms_cloudflare_connection_status((string)$cloudflareConfig['worker_url']);
+$cloudflareStatus = cms_cloudflare_connection_status((string)$cloudflareConfig['worker_url'], (string)$cloudflareConfig['telegram_gateway_key']);
 $activeSettingsTab = (($_POST['action'] ?? '') === 'save_cloudflare') ? 'connections' : (($_GET['tab'] ?? '') === 'connections' ? 'connections' : 'general');
 $formatBytes = static function (int $bytes): string {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
