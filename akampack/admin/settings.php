@@ -303,7 +303,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
 <div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
-<p class="hint">مقدارهای ذخیره‌شده در کادرها به‌صورت رمز نمایش داده می‌شوند. برای تغییر هر مقدار، متن جدید را جایگزین کن؛ اگر تغییری نمی‌خواهی، همان مقدار پوشیده‌شده را دست‌نخورده نگه دار.</p>
+<p class="hint">کلید فعلی هرگز در صفحه یا کد HTML نمایش داده نمی‌شود. برای حفظ کلید ذخیره‌شده، کادر را خالی بگذار؛ فقط اگر قصد تغییر کلید را داری، مقدار جدید GATEWAY_KEY را وارد کن.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_cloudflare">
@@ -312,9 +312,9 @@ if (($settings['updated_at'] ?? null) === null) {
 <input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500">
 </label>
 <label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)
-<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['telegram_gateway_key']) ?>" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید فعلی خالی بگذار؛ برای اصلاح، مقدار GATEWAY_KEY را وارد کن' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span>
+<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید فعلی خالی بگذار؛ برای تغییر، مقدار جدید GATEWAY_KEY را وارد کن' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span>
 <small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '✓ کلید Gateway روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ کلید Gateway هنوز ذخیره نشده است.' ?></small></label>
-<p class="hint">همین کلید مشترک برای احراز هویت تلگرام و مسیر Google Proxy استفاده می‌شود؛ در Cloudflare فقط Secret با نام GATEWAY_KEY لازم است. مقدار محرمانه روی سرور رمزنگاری می‌شود و برای حفظ آن، کادر را خالی بگذار.</p>
+<p class="hint">همین کلید مشترک برای احراز هویت تلگرام و مسیر Google Proxy استفاده می‌شود؛ در Cloudflare فقط Secret با نام GATEWAY_KEY لازم است. مقدار محرمانه روی سرور رمزنگاری می‌شود؛ برای حفظ کلید فعلی، کادر را خالی بگذار و فقط هنگام تغییر، کلید جدید را وارد کن.</p>
 </div>
 <footer><span class="hint">پس از ذخیره، مقدار محرمانه دوباره از فضای خصوصی خوانده و صحت ذخیره‌سازی آن بررسی می‌شود؛ سپس اتصال خودکار آزمایش خواهد شد. اگر HTTP 401 دیدی، محیط فعال Worker و Secret متصل به همان Deployment را بررسی کن.</span><button type="submit">ذخیره و آزمایش اتصال</button></footer>
 </form>
