@@ -8,7 +8,6 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/ui.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
-require_once dirname(__DIR__) . '/app/menu_repository.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 
 cms_admin_security_headers();
