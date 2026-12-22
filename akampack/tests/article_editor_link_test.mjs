@@ -32,7 +32,7 @@ for (const [value, expected, label] of cases) {
 
 assert.ok(source.includes("name==='style'") && source.includes("name==='srcset'") && source.includes("name==='href'&&!isAllowedLinkUrl(value)"), 'pasted HTML must drop inline styles, srcset and invalid links');
 assert.ok(source.includes('const sanitizeVisualHtml=html=>')
-  && source.includes("parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript')")
+  && source.includes("parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript,audio')")
   && source.includes("name.startsWith('on')")
   && source.includes("['style','srcdoc','srcset','action','formaction','autofocus','contenteditable','target','download']")
   && source.includes('editor.innerHTML=sanitizeVisualHtml(code.value)'),
