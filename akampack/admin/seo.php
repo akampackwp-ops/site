@@ -231,7 +231,7 @@ try {
 <div><p class="eyebrow">بهینه‌سازی برای موتورهای جست‌وجو</p><h1>مدیریت سئو</h1><p>اطلاعات سئوی برگه‌ها و مقالات را مدیریت کنید. سفارش تکمیل سئو پس از انتشار محتوا به‌صورت خودکار در صف مرکزی ثبت می‌شود.</p></div>
 
 </header>
-<?php if ($notice !== ''): ?><p class="seo-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
+
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
 <section class="seo-panel">
