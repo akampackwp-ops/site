@@ -134,8 +134,8 @@ $adminTitle = 'دسته‌بندی مقالات';
 <header class="category-page-header"><div><h1>دسته‌بندی مقالات</h1><p>دسته‌ها را مدیریت کن و آن‌ها را برای مرتب‌سازی مقاله‌ها به‌کار ببر.</p></div><a class="category-back-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت به مقالات</a></header>
 <section class="category-panel">
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
-<?php if (isset($_GET['saved'])): ?><div class="notice" role="status">دسته‌بندی ذخیره شد.</div><?php endif; ?>
-<?php if (isset($_GET['deleted'])): ?><div class="notice" role="status">دسته‌بندی حذف شد.</div><?php endif; ?>
+
+
 <form method="post" class="category-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
