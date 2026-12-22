@@ -755,7 +755,7 @@ function cms_migration_navigation_appearance_foreign_key_state(array $rows): str
     ];
     foreach ($expected as $field => $value) {
         if (!isset($row[$field]) || !is_string($row[$field])
-            || strtoupper($row[$field]) !== $value) return 'inconsistent';
+            || strtoupper($row[$field]) !== strtoupper($value)) return 'inconsistent';
     }
     if (!isset($row['CONSTRAINT_SCHEMA'], $row['REFERENCED_TABLE_SCHEMA'])
         || !is_string($row['CONSTRAINT_SCHEMA'])
