@@ -268,7 +268,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
-<?php if ($notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php endif; ?>
+<?php if ($item['content_type'] !== 'page' && $notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($item['content_type'] !== 'page' && $notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
 <form method="post" autocomplete="off" data-site-url="<?= cms_escape($editorSiteUrl) ?>"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
@@ -300,7 +300,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="article-publication-date"><input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" aria-label="تاریخ و ساعت انتشار" value="<?= cms_escape($publishedAtLocal) ?>" required></label>
 <button class="page-draft" type="submit" name="target_status" value="draft" data-save-indicator>پیش‌نویس</button>
 <button class="primary page-publish" type="submit" name="target_status" value="published" data-save-indicator><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
-<?php if ($notice === 'published'): ?><span class="page-publish-success" role="status" aria-label="منتشر شد">✓</span><?php endif; ?>
+
 </div>
 <div class="page-workbar-main">
 <span class="page-workbar-divider" aria-hidden="true"></span>
