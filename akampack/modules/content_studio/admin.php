@@ -10,7 +10,7 @@ require_once __DIR__.'/publisher.php';
 cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
 $actor=cms_require_permission('content.manage');content_studio_storage_bootstrap();
-$activeTab=$_POST['tab']??$_GET['tab']??'orders';if(!in_array($activeTab,['orders','connections','social'],true))$activeTab='orders';
+$activeTab=$_POST['tab']??$_GET['tab']??'orders';if(!in_array($activeTab,['orders','social'],true))$activeTab='orders';
 $notice='';$error='';
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
@@ -19,14 +19,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   if($action==='save_publish_schedule'){
    $savedSchedule=content_studio_slot_settings_save($_POST);
    $notice='ساعت انتشار روزانه روی '.$savedSchedule['publish_time'].' به وقت تهران تنظیم شد؛ صف‌های قبلی بدون تغییر می‌مانند.';
-  }elseif($action==='save_social_connections'&&isset($_POST['test_platform'])){
-   cms_require_permission('settings.manage');$platform=$_POST['test_platform'];if(!is_string($platform))throw new InvalidArgumentException('شبکه انتخاب‌شده معتبر نیست.');
-   content_studio_social_test_connection($platform);$notice='پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
-  }elseif($action==='save_social_connections'){
-   cms_require_permission('settings.manage');$channels=$_POST['channels']??[];if(!is_array($channels))throw new InvalidArgumentException('تنظیمات شبکه‌ها معتبر نیست.');
-   content_studio_social_connections_save($channels);$notice='تنظیمات اتصال شبکه‌های اجتماعی به‌صورت امن ذخیره شد.';
-  }elseif($action==='refresh_instagram_accounts'){
-   cms_require_permission('settings.manage');$accounts=content_studio_social_refresh_instagram_accounts();$notice='حساب‌های فعال اینستاگرام دریافت شد: '.count($accounts).' حساب.';
   }elseif($action==='start_batch'){
    if(function_exists('set_time_limit'))@set_time_limit(180);
    $started=content_studio_batch_start();$github=$started['github']??[];$notice=!empty($started['adopted_legacy'])?'چرخه قبلی با پنج سفارش موجود بازیابی شد و وضعیت ارسال آن‌ها به GitHub بررسی شد.':(($started['already_started']??false)?'چرخه پنج‌تایی از قبل فعال است؛ سفارش‌های ارسال‌نشده دوباره بررسی شدند.':'پنج سفارش مستقل ساخته شد و ارسال آن‌ها به GitHub آغاز شد.');
@@ -73,7 +65,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
-content_studio_config();$slotSettings=content_studio_slot_settings();$slotStatus=content_studio_batch_state_read();$socialConnections=content_studio_social_connections_summary();
+content_studio_config();$slotSettings=content_studio_slot_settings();$slotStatus=content_studio_batch_state_read();
 $allArticles=content_studio_articles();
 $allActiveArticles=array_values(array_filter($allArticles,static fn(array $article):bool=>empty($article['state']['completed_at'])&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted'])));
 $batchOrderIds=is_array($slotStatus['order_ids']??null)?$slotStatus['order_ids']:[];
@@ -97,17 +89,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <nav class="github-tabs" aria-label="بخش‌های استودیو محتوا">
 <a href="?module=content_studio&amp;tab=orders" class="<?= $activeTab==='orders'?'active':'' ?>"<?= $activeTab==='orders'?' aria-current="page"':'' ?>>سفارش‌ها</a>
 <a href="?module=content_studio&amp;tab=social" class="<?= $activeTab==='social'?'active':'' ?>"<?= $activeTab==='social'?' aria-current="page"':'' ?>>ارسال سوشال</a>
-<a href="?module=content_studio&amp;tab=connections" class="<?= $activeTab==='connections'?'active':'' ?>"<?= $activeTab==='connections'?' aria-current="page"':'' ?>>اتصالات</a>
 </nav>
-<div class="cs-tab-content" data-cs-tab-panel="connections"<?= $activeTab==='connections'?'':' hidden' ?>>
-<section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">اتصال شبکه‌ها</p><h2>حساب‌های انتشار</h2><p>اتصال اینستاگرام از طریق سرویس Chirpie و اتصال تلگرام، ایتا، بله و روبیکا از طریق API همان سرویس انجام می‌شود. کلیدها با AES-256-GCM در فضای خصوصی رمزنگاری می‌شوند. ابتدا اتصال را ذخیره کنید؛ سپس برای پیام‌رسان‌ها پیام آزمایشی بفرستید و برای اینستاگرام حساب‌های فعال Chirpie را دریافت کنید. ارسال واقعی از طریق worker اختصاصی همین ماژول انجام می‌شود.</p></div></div>
-<form method="post" class="cs-social-connections"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="connections"><input type="hidden" name="action" value="save_social_connections">
-<div class="cs-social-grid"><?php foreach(content_studio_social_platforms() as $platform=>$meta):$saved=$socialConnections[$platform]??[];$instagram=$platform==='instagram';?>
-<div class="cs-social-card"><div class="cs-social-card-head"><strong><?=cms_escape($meta['label'])?></strong><label class="cs-toggle"><input type="checkbox" name="channels[<?=cms_escape($platform)?>][enabled]" value="1" <?=!empty($saved['enabled'])?'checked':''?>><span>فعال</span></label><small><?=!empty($saved['configured'])?'اطلاعات اتصال ذخیره شده':'هنوز متصل نشده'?></small></div>
-<label><?= $instagram?'شناسه حساب اینستاگرام':'شناسه یا آیدی کانال' ?><?php if($instagram&&!empty($saved['accounts'])):?><select name="channels[<?=cms_escape($platform)?>][account_id]"><option value="">انتخاب حساب اینستاگرام</option><?php foreach($saved['accounts'] as $account):?><option value="<?=cms_escape((string)$account['id'])?>" <?=((string)($saved['target']??''))===(string)$account['id']?'selected':''?>><?=cms_escape((string)($account['username']??$account['display_name']??$account['id']))?> · <?=cms_escape((string)$account['id'])?></option><?php endforeach;?></select><?php else:?><input name="channels[<?=cms_escape($platform)?>][<?= $instagram?'account_id':'channel_id' ?>]" dir="ltr" maxlength="512" value="<?=cms_escape((string)($saved['target']??''))?>" placeholder="<?= $instagram?'شناسه حساب از Chirpie':'شناسه کانال یا Chat ID' ?>"><?php endif;?></label>
-<label><?= $instagram?'کلید API سرویس Chirpie':'توکن ربات / سرویس' ?><input type="password" name="channels[<?=cms_escape($platform)?>][<?= $instagram?'api_key':'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?=!empty($saved['configured'])?'کلید ذخیره شده؛ برای حفظ آن خالی بگذارید':'کلید اتصال را وارد کنید'?>"></label><?php if(!$instagram):?><button class="cs-secondary cs-test-connection" type="submit" name="test_platform" value="<?=cms_escape($platform)?>" <?=empty($saved['configured'])?'disabled':''?>>ارسال پیام آزمایشی</button><?php endif;?>
-</div><?php endforeach;?></div><button class="cs-secondary" type="submit">ذخیره اتصال شبکه‌ها</button></form><form method="post" class="cs-refresh-instagram"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="connections"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="cs-secondary" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form></section>
-</div>
 <div class="cs-tab-content" data-cs-tab-panel="social"<?= $activeTab==='social'?'':' hidden' ?>>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">صف انتشار شبکه‌های اجتماعی</p><h2>ارسال سوشال</h2><p>پست‌ها با زمان انتشار مقاله وب‌سایت هماهنگ هستند و به ترتیب روزانه ارسال می‌شوند.</p></div></div>
 <div class="cs-social-queue"><?php $socialQueue=array_values(array_filter(content_studio_queue_items(),static fn(array $item):bool=>($item['queue_type']??'')==='social'));foreach($socialQueue as $queued):$queueStatus=(string)($queued['status']??'');$queueFile=(string)($queued['_file']??'');?><article class="cs-social-queue-item"><div><strong><?=cms_escape((string)($queued['title']??''))?></strong><small><?=cms_escape((string)($queued['schedule_at']??''))?></small><?php if(in_array($queueStatus,['failed','partial_failed'],true)&&preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\.json\z/D',$queueFile)===1&&is_int($queued['retry_count']??0)&&($queued['retry_count']??0)>=0&&($queued['retry_count']??0)<3):?><form method="post" class="cs-queue-retry-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="social"><input type="hidden" name="action" value="retry_social_queue"><input type="hidden" name="queue_file" value="<?=cms_escape($queueFile)?>"><button class="cs-secondary" type="submit">تلاش مجدد شبکه‌های ناموفق</button></form><?php elseif($queueStatus==='needs_review'):?><small>نتیجه ارسال نامشخص است؛ پیش از هر تلاش مجدد، انتشار را در شبکه مقصد بررسی کنید.</small><?php endif;?></div><span class="cs-slot-state"><?=cms_escape($queueStatus)?></span></article><?php endforeach;?><?php if($socialQueue===[]):?><p class="cs-empty-queue">هنوز پستی در صف ارسال سوشال وجود ندارد.</p><?php endif;?></div></section>
