@@ -6,6 +6,7 @@ require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 cms_admin_security_headers();
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -15,6 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 $actor = cms_require_permission('content.manage');
+$isAjax = cms_admin_is_ajax_request();
 if ($_GET !== []) {
     http_response_code(400);
     exit('درخواست عملیات محتوا نباید پارامتر نشانی داشته باشد.');
@@ -25,6 +27,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         (string) $actor['username'],
         filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
     );
+    if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -163,6 +166,7 @@ foreach (array_keys($uniqueIds) as $id) {
 }
 
 if ($completed === 0) {
+    if ($isAjax) cms_admin_json_response(false, 'هیچ موردی تغییر نکرد؛ ممکن است وضعیت یا نسخه محتوا عوض شده باشد.', 409, ['completed' => 0, 'skipped' => $skipped]);
     http_response_code(409);
     exit('هیچ موردی تغییر نکرد؛ ممکن است وضعیت یا نسخه محتوا عوض شده باشد. فهرست را تازه‌سازی کنید.');
 }
@@ -171,6 +175,14 @@ $notice = $action === 'delete' && $singleId !== null
     ? 'deleted'
     : ($skipped > 0 ? 'bulk_partial' : ($action === 'delete' ? 'deleted' : 'bulk_completed'));
 cms_content_admin_flash_set($_SESSION, $notice);
+if ($isAjax) {
+    cms_admin_json_response(true, $action === 'delete' ? 'حذف انجام شد.' : 'عملیات محتوا انجام شد.', 200, [
+        'action' => $action,
+        'ids' => array_keys($uniqueIds),
+        'completed' => $completed,
+        'skipped' => $skipped,
+    ]);
+}
 $listPath = $type === 'page' ? 'pages.php' : 'articles.php';
 $returnUrl = CMS_BASE_PATH . '/admin/' . $listPath . '?' . http_build_query([
     'q' => $returnSearch,
