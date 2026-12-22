@@ -442,7 +442,7 @@ if($latestSnapshot){
             break;
         }
     }
-    if($showTransientReport&&$latestRequest){
+    if(($showTransientReport||$archiveReportSelected)&&$latestRequest){
         foreach($history as $historyItem){
             if(($historyItem['request_id']??'')===($latestRequest['request_id']??'')){
                 $latestAnalysis=$historyItem;
