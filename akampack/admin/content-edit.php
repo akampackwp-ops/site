@@ -32,7 +32,7 @@ foreach ($_GET as $queryValue) {
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-    if ($isAjax && ($_GET['content_type'] ?? '') === 'page') {
+    if ($isAjax && in_array($_GET['content_type'] ?? '', ['page', 'article'], true)) {
         cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
     }
     http_response_code(403);
@@ -115,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (array_diff(array_keys($_POST), $allowedPostFields) !== []
         || !isset($_POST['content_type']) || !is_string($_POST['content_type'])
         || $_POST['content_type'] !== $item['content_type']) {
-        if ($isAjax && $expectedType === 'page') {
+        if ($isAjax && in_array($expectedType, ['page', 'article'], true)) {
             cms_admin_json_response(false, 'اطلاعات ارسالی معتبر نیست.', 400);
         }
         http_response_code(400);
@@ -196,8 +196,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (string) $actor['username'],
                     filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
                 );
-                if ($isAjax && $expectedType === 'page') {
-                    cms_admin_json_response(true, 'برگه ذخیره شد.', 200, [
+                if ($isAjax && in_array($expectedType, ['page', 'article'], true)) {
+                    cms_admin_json_response(true, $expectedType === 'page' ? 'برگه ذخیره شد.' : 'مقاله ذخیره شد.', 200, [
                         'public_id' => (string) $saved['public_id'],
                         'source_hash' => (string) $saved['source_hash'],
                         'status' => $formStatus,
@@ -212,8 +212,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? ($item['status'] === 'published' ? 'content_published_updated' : 'content_published')
                 : ($item['status'] === 'published' ? 'content_status_changed_to_draft' : 'content_draft_updated');
             cms_security_audit_log($event, (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            if ($isAjax && $expectedType === 'page') {
-                cms_admin_json_response(true, 'برگه ذخیره شد.', 200, [
+            if ($isAjax && in_array($expectedType, ['page', 'article'], true)) {
+                cms_admin_json_response(true, $expectedType === 'page' ? 'برگه ذخیره شد.' : 'مقاله ذخیره شد.', 200, [
                     'public_id' => $id,
                     'source_hash' => (string) ($updated['source_hash'] ?? ''),
                     'status' => $formStatus,
@@ -233,7 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ajaxFailureStatus = 409;
         }
     }
-    if ($isAjax && $expectedType === 'page' && $error !== '') {
+    if ($isAjax && in_array($expectedType, ['page', 'article'], true) && $error !== '') {
         cms_admin_json_response(false, $error, (int) ($ajaxFailureStatus ?? 422));
     }
     if (isset($updated) && is_array($updated) && is_string($updated['source_hash'] ?? null)) {
@@ -256,7 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=seo-audit-3-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=save-width-1-20261223')) ?>">
-<?php if ($item['content_type'] === 'page'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=1-20261223')) ?>"><?php endif; ?>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=2-20261223')) ?>">
 <?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?rev=article-rich-10-20261222')) ?>"><?php endif; ?>
 <?php if ($item['content_type'] === 'page'): ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=unified-only-20261221-4')) ?>">
@@ -268,7 +268,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
-<?php if ($item['content_type'] !== 'page' && $notice === 'created'): ?><div class="notice ok" role="status">محتوا با موفقیت ایجاد شد.</div><?php elseif ($item['content_type'] !== 'page' && $notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php endif; ?>
+
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
 <form method="post" autocomplete="off" data-site-url="<?= cms_escape($editorSiteUrl) ?>"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
@@ -363,8 +363,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-actions article-publish-actions">
 <label class="article-publication-date"><input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" aria-label="تاریخ و ساعت انتشار" value="<?= cms_escape($publishedAtLocal) ?>" required>
 </label>
-<button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button>
-<button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
+<button class="page-draft" type="submit" name="target_status" value="draft" data-save-indicator>پیش‌نویس</button>
+<button class="primary page-publish" type="submit" name="target_status" value="published" data-save-indicator><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
 </div>
 <div class="page-workbar-main">
 <?php if ($item['content_type'] === 'article'): ?>
@@ -448,9 +448,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 </section>
 </main>
-<?php if ($item['content_type'] === 'page'): ?>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=1-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=page-ajax-1-20261223')) ?>" defer></script>
-<?php endif; ?>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-2-20261223')) ?>" defer></script>
 </body>
 </html>
