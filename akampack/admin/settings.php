@@ -62,6 +62,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات Cloudflare انجام نشد.';
             error_log('Cloudflare connection settings save failed: ' . get_class($exception));
         }
+    } elseif ($action === 'test_cloudflare') {
+        try {
+            $cloudflareConfig = cms_cloudflare_settings_read();
+            $cloudflareStatus = cms_cloudflare_connection_status(
+                (string) $cloudflareConfig['worker_url'],
+                (string) $cloudflareConfig['telegram_gateway_key']
+            );
+            $notice = $cloudflareStatus['connected']
+                ? 'اتصال Cloudflare با موفقیت تأیید شد.'
+                : 'بررسی اتصال انجام شد: ' . $cloudflareStatus['message'];
+            cms_security_audit_log('cloudflare_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) {
+            $cloudflareStatus = ['connected' => false, 'message' => 'خواندن تنظیمات یا بررسی اتصال Cloudflare ناموفق بود.'];
+            $error = $cloudflareStatus['message'];
+            error_log('Cloudflare connection test failed: ' . get_class($exception));
+        }
     } elseif ($action === 'save_openai') {
         try {
             $config = cms_openai_config_read();
@@ -157,8 +173,10 @@ $backups = cms_maintenance_backup_list();
 $openaiConfig = cms_openai_config_read();
 $openaiUsage = cms_openai_usage_summary();
 $cloudflareConfig = cms_cloudflare_settings_read();
-$cloudflareStatus = cms_cloudflare_connection_status((string)$cloudflareConfig['worker_url'], (string)$cloudflareConfig['telegram_gateway_key']);
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
+if (!isset($cloudflareStatus) || !is_array($cloudflareStatus)) {
+    $cloudflareStatus = ['connected' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
+}
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions'];
 $activeSettingsTab = $postedAction === 'save_cloudflare'
     ? 'connections'
@@ -293,6 +311,11 @@ if (($settings['updated_at'] ?? null) === null) {
 <small><?= $cloudflareConfig['google_proxy_key'] !== '' ? 'رمز ذخیره شده است.' : 'هنوز رمزی ذخیره نشده است.' ?></small></label>
 </div>
 <footer><span class="hint">کلید و رمز ذخیره‌شده پس از ذخیره در همین فیلدها باقی می‌مانند و به‌صورت مخفی قابل مشاهده و ویرایش هستند.</span><button type="submit">ذخیره تنظیمات</button></footer>
+</form>
+<form method="post" class="actions">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="test_cloudflare">
+<button type="submit" class="secondary-button">بررسی اتصال</button>
 </form>
 </section>
 </section>
