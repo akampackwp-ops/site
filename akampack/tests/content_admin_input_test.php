@@ -20,7 +20,7 @@ $throws = static function (callable $callback, string $label) use ($assert): voi
 $document = cms_content_admin_decode_source('{"title":"عنوان فارسی","sections":[{"type":"text","text":"سلام"}]}');
 $assert($document['title'] === 'عنوان فارسی', 'Persian object decoded');
 $assert(array_is_list($document['sections']), 'JSON sections remain an ordered list');
-$assert($document['sections'][0]['text'] === 'سلام', 'nested object decoded');
+$assert($document['sections'][0]['body'] === 'سلام', 'nested object decoded');
 $throws(static fn () => cms_content_admin_decode_source('[]'), 'JSON root array rejected');
 $throws(static fn () => cms_content_admin_decode_source('{}'), 'empty JSON object rejected');
 $throws(static fn () => cms_content_admin_decode_source('{"title":'), 'malformed JSON rejected');
