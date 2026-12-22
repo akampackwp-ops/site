@@ -32,7 +32,19 @@ function cms_google_proxy_request(string $url, string $method = 'GET', ?array $b
     $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error = curl_error($ch);
     curl_close($ch);
-    if (!is_string($raw) || $status !== 200) throw new RuntimeException('ارتباط با Cloudflare Google Proxy ناموفق بود.' . ($error !== '' ? ' ' . $error : ' HTTP ' . $status));
+    if (!is_string($raw) || $status !== 200) {
+        $detail = '';
+        if (is_string($raw) && $raw !== '') {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $detail = (string)($decoded['error'] ?? $decoded['message'] ?? '');
+                if (isset($decoded['code']) && is_string($decoded['code'])) $detail .= ' [' . $decoded['code'] . ']';
+                if (isset($decoded['buildId']) && is_string($decoded['buildId'])) $detail .= ' [build ' . $decoded['buildId'] . ']';
+                if (isset($decoded['environment']) && is_string($decoded['environment'])) $detail .= ' [env ' . $decoded['environment'] . ']';
+            }
+        }
+        throw new RuntimeException('ارتباط با Cloudflare Google Proxy ناموفق بود.' . ($error !== '' ? ' ' . $error : ' HTTP ' . $status) . ($detail !== '' ? '؛ ' . $detail : ''));
+    }
     $envelope = json_decode($raw, true);
     if (!is_array($envelope) || !array_key_exists('status', $envelope) || !is_string($envelope['body'] ?? null)) {
         throw new RuntimeException('پاسخ Cloudflare Google Proxy معتبر نیست.');
