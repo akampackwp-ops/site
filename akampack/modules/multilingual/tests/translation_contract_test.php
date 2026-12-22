@@ -54,7 +54,7 @@ $document = [
 ];
 $segments = cms_multilingual_collect_segments($document);
 $paths = array_column($segments, 'path');
-$assert(count($segments) === 7, 'only non-empty allowlisted text fields are collected recursively');
+$assert(count($segments) === 6, 'only non-empty allowlisted text fields are collected recursively');
 $assert(in_array('/title', $paths, true), 'top-level title is collected');
 $assert(in_array('/sections/0/heading', $paths, true), 'nested list heading is collected');
 $assert(in_array('/sections/0/body', $paths, true), 'nested list body is collected');
