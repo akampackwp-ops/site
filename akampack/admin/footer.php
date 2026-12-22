@@ -183,7 +183,7 @@ if ($isAjax) {
 <main class="footer-workspace">
 
 <?php if ($error !== ''): ?><p class="footer-message error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
-<?php if ($success !== '' && !$isAjax): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
+
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 
