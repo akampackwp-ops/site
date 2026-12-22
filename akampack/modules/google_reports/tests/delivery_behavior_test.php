@@ -177,6 +177,37 @@ $assert(google_reports_delivery_is_valid($maxPixelArtifact, $filename), 'artifac
 $overPixelArtifact = $valid;
 $overPixelArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 4001, 5000))])];
 $assert(!google_reports_delivery_is_valid($overPixelArtifact, $filename), 'artifact one pixel row above the aggregate dimension limit is rejected');
+
+$pngWithExactByteLength = static function (int $targetBytes) use ($png): string {
+    $binary = base64_decode($png, true);
+    if (!is_string($binary) || $targetBytes < strlen($binary) + 20) {
+        throw new RuntimeException('PNG payload fixture size is invalid.');
+    }
+    $payloadLength = $targetBytes - strlen($binary) - 12;
+    $payload = "Comment\0" . str_repeat('a', $payloadLength - 8);
+    $chunk = pack('N', strlen($payload)) . 'tEXt' . $payload . hash('crc32b', 'tEXt' . $payload, true);
+    return substr($binary, 0, 33) . $chunk . substr($binary, 33);
+};
+$aggregateLimitArtifacts = $valid;
+$aggregateLimitArtifacts['artifacts'] = [];
+foreach (range(1, 4) as $index) {
+    $aggregateLimitArtifacts['artifacts'][] = [
+        'name' => 'aggregate-' . $index . '.png',
+        'mime_type' => 'image/png',
+        'content_base64' => base64_encode($pngWithExactByteLength(98304)),
+    ];
+}
+$assert(google_reports_delivery_is_valid($aggregateLimitArtifacts, $filename), 'four artifacts at the exact 393216-byte aggregate limit pass');
+$aggregateOverLimitArtifacts = $valid;
+$aggregateOverLimitArtifacts['artifacts'] = [];
+foreach ([98305, 98304, 98304, 98304] as $index => $byteLength) {
+    $aggregateOverLimitArtifacts['artifacts'][] = [
+        'name' => 'aggregate-' . ($index + 1) . '.png',
+        'mime_type' => 'image/png',
+        'content_base64' => base64_encode($pngWithExactByteLength($byteLength)),
+    ];
+}
+$assert(!google_reports_delivery_is_valid($aggregateOverLimitArtifacts, $filename), 'aggregate artifact bytes exceeding 393216 by one byte are rejected');
 foreach ([
     ['name' => '../chart.png', 'mime_type' => 'image/png', 'content_base64' => $png],
     ['name' => 'chart.svg', 'mime_type' => 'image/svg+xml', 'content_base64' => $png],
