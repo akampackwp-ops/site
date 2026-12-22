@@ -71,6 +71,8 @@ form.addEventListener('submit',async event=>{
   }
   const serverError=readError(html);
   if(serverError)throw new Error(serverError);
+  const returnedDocument=new DOMParser().parseFromString(html,'text/html');
+  if(!returnedDocument.querySelector('form[data-ajax-save]'))throw new Error('پاسخ معتبر از پنل دریافت نشد؛ ممکن است نشست شما پایان یافته باشد.');
   syncReturnedFields(html,response.url);
   setState(button,'success','ذخیره با موفقیت انجام شد');
   form.dispatchEvent(new CustomEvent('cms:save-success',{bubbles:true}));
