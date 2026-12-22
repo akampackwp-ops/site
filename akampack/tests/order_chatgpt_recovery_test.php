@@ -11,7 +11,8 @@ define('CMS_GITHUB_TEST_TRANSPORT', true);
 $remoteFiles = [];
 $putCount = 0;
 $dropNextPutResponse = true;
-$GLOBALS['cms_github_test_transport'] = static function (string $method, string $path, array $payload) use (&$remoteFiles, &$putCount, &$dropNextPutResponse): array {
+$dropCompletionResponse = true;
+$GLOBALS['cms_github_test_transport'] = static function (string $method, string $path, array $payload) use (&$remoteFiles, &$putCount, &$dropNextPutResponse, &$dropCompletionResponse): array {
     if ($method === 'GET') {
         if (!isset($remoteFiles[$path])) {
             return [];
@@ -42,6 +43,11 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
     if ($dropNextPutResponse) {
         $dropNextPutResponse = false;
         throw new RuntimeException('Simulated connection loss after GitHub accepted the order.');
+    }
+    $decodedPayload = json_decode($raw, true);
+    if (is_array($decodedPayload) && ($decodedPayload['queue_status'] ?? null) === 'completed' && $dropCompletionResponse) {
+        $dropCompletionResponse = false;
+        throw new RuntimeException('Simulated connection loss after GitHub accepted the completion marker.');
     }
     return [
         'content' => ['path' => $path, 'sha' => $sha],
@@ -103,6 +109,19 @@ try {
     $assert(($recovered['status'] ?? '') === 'pending', 'retry reconciles local state from the already accepted remote order');
     $assert($putCount === 1, 'retry reads and reconciles the accepted order without a second remote write');
     $assert(count($remoteFiles) === 1, 'retry leaves exactly one remote order file');
+
+    $completed = cms_order_chatgpt_mark_completed('google_reports', $orderId, ['integration_test' => true]);
+    $remoteOrderPath = array_key_first($remoteFiles);
+    $remoteAfterLostCompletion = json_decode($remoteFiles[$remoteOrderPath], true);
+    $assert(($completed['status'] ?? '') === 'completed', 'local completion remains durable when the remote response is lost');
+    $assert(($completed['remote_completion_pending'] ?? false) === true, 'lost completion response leaves a retry marker locally');
+    $assert(($remoteAfterLostCompletion['queue_status'] ?? '') === 'completed', 'GitHub accepted the completion marker before its response was lost');
+
+    $completionSync = cms_order_chatgpt_sync_completed_markers('google_reports');
+    $completedAfterRecovery = cms_order_chatgpt_json_read($localPath);
+    $assert(in_array($orderId, $completionSync, true), 'the next worker cycle reconciles the already accepted completion marker');
+    $assert(($completedAfterRecovery['remote_completion_pending'] ?? true) === false, 'successful reconciliation clears the local retry marker');
+    $assert($putCount === 2, 'recovery reads the accepted completion marker without issuing a duplicate remote write');
 
     $collisionId = 'collision-order-20261222';
     $collisionPackage = [
