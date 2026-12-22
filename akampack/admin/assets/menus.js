@@ -2,17 +2,28 @@
 document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventListener('click',()=>{const dialog=document.getElementById(button.dataset.openDialog);if(dialog?.showModal)dialog.showModal();}));
 document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));
 document.querySelectorAll('.menu-dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();}));
-const updateType=select=>{
- const form=select.closest('form');if(!form)return;
- const dynamic=select.value==='dynamic',url=form.querySelector('[data-static-url]'),page=form.querySelector('[data-dynamic-page]');
- if(url){url.hidden=dynamic;const input=url.querySelector('input');if(input){input.disabled=dynamic;input.required=!dynamic;}}
- if(page){page.hidden=!dynamic;const input=page.querySelector('select');if(input){input.disabled=!dynamic;input.required=dynamic;}}
-};
-document.querySelectorAll('[data-link-type]').forEach(select=>{updateType(select);select.addEventListener('change',()=>updateType(select));});
-document.querySelectorAll('.menu-display-options input[type=checkbox]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;const other=input.name==='overlay_enabled'?'sticky_enabled':'overlay_enabled';const peer=input.form?.querySelector('input[type=checkbox][name="'+other+'"]');if(peer)peer.checked=false;}));
-const form=document.getElementById('menu-html-form'),htmlField=form?.querySelector('[name="custom_html"]'),source=form?.querySelector('[name="source_json"]');
+const form=document.getElementById('menu-html-form');
+const htmlField=form?.querySelector('[data-menu-html]');
+const source=form?.querySelector('[name="source_json"]');
+const templateSelect=document.querySelector('[data-menu-template]');
+const templateValue=form?.querySelector('[data-menu-template-value]');
+const appearanceInputs=document.querySelectorAll('.menu-display-options input[type="checkbox"]');
+appearanceInputs.forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;const peerName=input.name==='overlay_enabled'?'sticky_enabled':'overlay_enabled';const peer=Array.from(appearanceInputs).find(item=>item.type==='checkbox'&&item.name===peerName);if(peer)peer.checked=false;}));
+templateSelect?.addEventListener('change',()=>{
+ const option=templateSelect.selectedOptions[0],html=option?.dataset.templateHtml;
+ if(typeof html!=='string'||!html)return;
+ const current=source?.value||'';
+ let hasContent=false;
+ try{const parsed=JSON.parse(current);hasContent=Array.isArray(parsed.sections)&&parsed.sections.some(section=>typeof section?.html==='string'&&section.html.trim()!=='');}catch(_){}
+ if(hasContent&&!window.confirm('با انتخاب این قالب، سکشن فعلی جایگزین می‌شود. ادامه می‌دهید؟')){templateSelect.value=templateValue?.value||'classic';return;}
+ if(!source||!htmlField)return;
+ source.value=JSON.stringify({sections:[{type:'html',html}]},null,2);
+ htmlField.value=html;
+ source.dispatchEvent(new Event('change',{bubbles:true}));
+ if(templateValue)templateValue.value=templateSelect.value;
+});
 const serialize=event=>{
- if(!form||!htmlField||!source||!window.CMSVisualPreview)return;
+ if(!form||!htmlField||!source||!window.CMSVisualPreview?.renderStructuredSection)return;
  try{
   const data=JSON.parse(source.value||'{}');
   if(!Array.isArray(data.sections))throw new Error('ساختار سکشن‌های منو معتبر نیست.');
@@ -24,9 +35,8 @@ const serialize=event=>{
    if(hasHeading)primaryHeading=true;
    return html;
   }).filter(Boolean).join('\n')+'</div>';
+  if(templateValue&&templateSelect)templateValue.value=templateSelect.value;
  }catch(error){event?.preventDefault?.();window.alert(error instanceof Error?error.message:'ذخیره HTML منو انجام نشد.');}
 };
-form?.addEventListener('submit',event=>{serialize(event);});
+form?.addEventListener('submit',serialize);
 })();
-const menuPicker=document.querySelector('.menu-select-tool select');
-menuPicker?.addEventListener('change',()=>menuPicker.form?.requestSubmit());
