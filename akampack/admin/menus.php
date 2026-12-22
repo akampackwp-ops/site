@@ -41,7 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'status' => ['csrf', 'action', 'menu_id', 'status'],
         'add_item' => ['csrf', 'action', 'menu_id', 'title', 'url', 'target', 'parent_id', 'link_type', 'content_id'],
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
-        'delete_item' => ['csrf', 'action', 'menu_id', 'item_id'],
+        'delete_item' => ['csrf', 'action', 'menu_id', 'item_id', 'confirm_delete'],
         'save_html' => ['csrf', 'action', 'menu_id', 'custom_html'],
         'save_appearance' => ['csrf', 'action', 'menu_id', 'overlay_enabled', 'sticky_enabled'],
     ];
@@ -120,6 +120,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'delete_item') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
             $itemId = filter_var($_POST['item_id'] ?? null, FILTER_VALIDATE_INT);
+            if (($_POST['confirm_delete'] ?? null) !== 'yes') {
+                throw new InvalidArgumentException('برای حذف پیوند، تأیید صریح لازم است.');
+            }
             if (!$id || !$itemId || !cms_menu_repository_delete_item($pdo, $id, $itemId)) {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد.');
             }
@@ -292,7 +295,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <div class="dialog-grid"><label>ترتیب<input type="number" name="sort_order" min="0" max="1000000" value="<?= (int) $item['sort_order'] ?>" required></label><label>باز شدن<select name="target"><option value="_self"<?= $item['target'] === '_self' ? ' selected' : '' ?>>همان پنجره</option><option value="_blank"<?= $item['target'] === '_blank' ? ' selected' : '' ?>>پنجره جدید</option></select></label><label>وضعیت<select name="status"><option value="active"<?= $item['status'] === 'active' ? ' selected' : '' ?>>نمایش</option><option value="disabled"<?= $item['status'] === 'disabled' ? ' selected' : '' ?>>مخفی</option></select></label></div>
 <div class="dialog-actions"><button type="submit" class="primary">ذخیره نوشته</button></div>
 </form>
-<form method="post" class="dialog-delete"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>"><button class="danger" type="submit">حذف نوشته</button></form>
+<form method="post" class="dialog-delete"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>"><label><input type="checkbox" name="confirm_delete" value="yes" required> حذف این پیوند را تأیید می‌کنم.</label><button class="danger" type="submit">حذف نوشته</button></form>
 </dialog>
 <?php endforeach; ?>
 </div>
