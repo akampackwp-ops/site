@@ -88,6 +88,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         try {
             $moduleState = cms_module_state_read();
             if (($moduleState['multilingual']['status'] ?? null) !== 'active') {
+                if ($isAjax) cms_admin_json_response(false, 'ماژول چندزبانه فعال نیست.', 404);
                 http_response_code(404);
                 exit('ماژول چندزبانه فعال نیست.');
             }
@@ -151,9 +152,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (InvalidArgumentException $exception) {
             $error = $exception->getMessage();
+            $ajaxStatus = 422;
         } catch (Throwable $exception) {
             error_log('Multilingual language update failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
             $error = 'ذخیره زبان‌ها انجام نشد؛ گزارش خطای سرور را بررسی کنید.';
+            $ajaxStatus = 500;
         }
     } elseif ($action === 'save_cloudflare') {
         try {
@@ -278,7 +281,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 } else {
     $settings = cms_settings_repository_get($pdo);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages'], true)) {
     if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
     cms_admin_json_response(true, $notice !== '' ? $notice : 'تنظیمات ذخیره شد.');
 }
@@ -453,7 +456,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </label>
 <?php endforeach; ?>
 </div>
-<footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit">ذخیره زبان‌ها</button></footer>
+<footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
 </div>
 </section>
