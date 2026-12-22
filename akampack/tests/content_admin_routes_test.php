@@ -94,7 +94,7 @@ $assert(str_contains($list, "require_once dirname(__DIR__) . '/app/content_admin
 $assert(str_contains($contentAdmin, "\$notice['expires_at'] <= (\$now ?? time())"), 'flash expires at exact TTL boundary');
 $assert(str_contains($list, '$listPath = $type') && str_contains($list, "'pages.php'") && str_contains($list, "'articles.php'"), 'content list builds dedicated page and article destinations');
 $assert(str_contains($pagesRoute, "\$_GET['type'] = 'page'") && str_contains($articlesRoute, "\$_GET['type'] = 'article'"), 'dedicated routes force their own content type');
-$assert(str_contains($create, "'pages.php'") && str_contains($create, "'articles.php'") && str_contains($edit, "'pages.php'") && str_contains($edit, "'articles.php'"), 'create and edit workflows return to the correct content area');
+$assert(str_contains($create, "CMS_BASE_PATH . '/admin/pages.php'") && str_contains($create, "CMS_BASE_PATH . '/admin/articles.php'") && str_contains($edit, "CMS_BASE_PATH . '/admin/pages.php'") && str_contains($edit, "CMS_BASE_PATH . '/admin/articles.php'"), 'page and article editor workbars return to their respective content areas');
 $assert(str_contains($list, 'class="content-summary" role="status" aria-live="polite"'), 'result count is always announced accessibly');
 $assert(str_contains($list, "(int) \$totalItems"), 'result summary escapes count as integer');
 $assert(str_contains($list, "\$type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات'"), 'each content route presents its own section heading');
