@@ -211,9 +211,9 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $createdJobId=(string)$job['job_id'];
             $notice='ارسال مجدد بسته تحلیل در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='sync_analysis_status'){
-            $sync=google_reports_sync_deliveries();
-            $imported=count(is_array($sync['imported']??null)?$sync['imported']:[]);
-            $notice=$imported>0?'تحلیل جدید دریافت و به گزارش اضافه شد.':'هنوز تحویل تازه‌ای برای این سفارش ثبت نشده است؛ وضعیت سفارش‌ها بررسی و به‌روز شد.';
+            $job=google_reports_manual_job_create('sync_analysis_status',(int)$actor['id']);
+            $createdJobId=(string)$job['job_id'];
+            $notice='بررسی وضعیت سفارش‌ها و دریافت تحویل‌ها در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='save_schedule'){
             if(($_POST['enabled']??'')==='1'){$cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('برای فعال‌کردن زمان‌بندی، اتصال گوگل، دسترسی هر دو منبع آماری و اتصال مرکزی GitHub را کامل کنید.');}
             google_reports_schedule_save($_POST);$notice='تنظیمات تحلیل دوره‌ای ذخیره شد.';
