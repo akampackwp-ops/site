@@ -293,8 +293,12 @@ try {
     $publishedDateAfterEdit = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($publishedEdit['status'] === 'published', 'published content can be edited while remaining published');
     $assert($publishedDateAfterEdit === '2025-02-01 00:00:00', 'published edit preserves the original publication timestamp');
-    $pdo->prepare("UPDATE content_items SET status = 'draft', published_at = NULL WHERE public_id = :id")->execute(['id' => $created['public_id']]);
-    $tests += 2;
+    $unpublished = cms_content_repository_set_publish_state(
+        $pdo, 7, $created['public_id'], 'page', $publishedEdit['source_hash'], 'published', 'draft'
+    );
+    $unpublishedDate = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
+    $assert($unpublished['status'] === 'draft' && $unpublishedDate === null, 'published content can be withdrawn and its publication timestamp is cleared');
+    $tests += 3;
 
     $list = cms_content_repository_list($pdo, 'page', 10, 0);
     $assert(count($list) === 2, 'list returns both draft and published metadata rows');
@@ -387,12 +391,12 @@ try {
     $assert(cms_content_repository_find($pdo, $second['public_id']) !== null,
         'denied content deletion retains SQL metadata and private source');
     $tests += 2;
-    $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $updated['source_hash'], [
+    $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $publishedEdit['source_hash'], [
         'title' => 'عنوان تکراری', 'slug' => 'about',
     ], ['title' => 'محتوای ناسازگار']), 'duplicate slug update rejected and compensated');
     $restored = cms_content_repository_find($pdo, $created['public_id']);
-    $assert($restored['source_document']['content']['title'] === 'محتوای ویرایش‌شده', 'failed update restores previous JSON content');
-    $assert($restored['source_hash'] !== $updated['source_hash'], 'compensation creates a new immutable revision hash');
+    $assert($restored['source_document']['content']['title'] === 'محتوای منتشرشده ویرایش‌شده', 'failed update restores the immediately previous JSON content');
+    $assert($restored['source_hash'] !== $publishedEdit['source_hash'], 'compensation creates a new immutable revision hash');
     $assert($restored['source_hash'] === cms_content_json_load('page', $created['public_id'])['hash'], 'compensated SQL and JSON hashes match');
     $assert($second['status'] === 'draft', 'second draft remains isolated');
     $tests += 5;
