@@ -40,8 +40,22 @@ function google_reports_worker_process(): string {
             try{
                 if(($manualJob['action']??'')!=='collect_and_send')throw new RuntimeException('نوع کار صف گزارش شناخته‌شده نیست.');
                 $snapshot=google_reports_collect_snapshot('manual');
+                $snapshotId=(string)($snapshot['snapshot_id']??'');
+                $existingRequest=null;
+                foreach(google_reports_requests() as $candidate){
+                    if(($candidate['snapshot_id']??'')===$snapshotId
+                        &&!in_array((string)($candidate['status']??''),['send_failed'],true)){
+                        $existingRequest=$candidate;
+                        break;
+                    }
+                }
+                if(is_array($existingRequest)){
+                    $requestId=(string)($existingRequest['request_id']??'');
+                    google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',$snapshotId,$requestId);
+                    return 'manual job recovered '.$manualJob['job_id'];
+                }
                 $package=google_reports_create_analysis_package($snapshot,'manual');
-                google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',(string)($snapshot['snapshot_id']??''),(string)($package['request_id']??''));
+                google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',$snapshotId,(string)($package['request_id']??''));
                 return 'manual job completed '.$manualJob['job_id'];
             }catch(Throwable $jobError){
                 google_reports_manual_job_finish((string)$manualJob['job_id'],'failed','failed',null,null,get_class($jobError));
