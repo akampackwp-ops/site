@@ -1403,3 +1403,7 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] پس از اصلاح literalهای اولیه، lint خطاهای نحوی پنهان دیگری را آشکار کرد: assertionهای ناقص الگوی شناسه سفارش در دو تست Content Studio و Google Reports و interpolation متغیر `$_SERVER` در assertion تست CSRF.
 - [x] assertionهای شناسه سفارش با الگوهای واقعی schema بازسازی شدند؛ assertionهای CSRF نیز با escape صحیح متغیر اصلاح شدند.
 - [ ] **تأیید نهایی محلی:** پس از pull، اجرای `php -l` برای هر سه فایل و سپس اجرای مستقل سه تست ماژول/مسیر؛ تا دریافت خروجی، PASS اعلام نشود.
+
+
+- [x] **بازسازی assertionهای ناقص کشف‌شده در lint دوم:** الگوهای `order_id` و `internal_order_id` در Content Studio و Google Reports بر اساس schema واقعی بازسازی شدند؛ رشته‌های بررسی CSRF در Content Admin نیز از interpolation ناخواسته `$_SERVER` ایمن شدند.
+- [ ] **تأیید پس از آخرین commit اصلاحی:** اجرای مجدد `php -l` روی هر سه فایل؛ در صورت موفقیت، اجرای تست‌های مستقل. خروجی قبلی مربوط به نسخه‌های میانی اصلاح است و وضعیت نهایی را تأیید نمی‌کند.
