@@ -443,7 +443,7 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($serviceSource, 'if ($entryTransaction) $pdo->commit();')
     || !str_contains($serviceSource, 'if ($pdo->inTransaction()) $pdo->rollBack();')
     || !str_contains($serviceSource, 'function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, string $locale): bool')
-    || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $journal['source_id'], $journal['locale']);')
+    || !str_contains($serviceSource, "cms_multilingual_recover_publish_journal(\$pdo, \$journal['source_id'], \$journal['locale']);")
     || !str_contains($serviceSource, 'flock($lock, LOCK_EX)')
     || !str_contains($serviceSource, "'publish.lock'")
     || !str_contains($serviceSource, "'backup_name' => \$backupName")
