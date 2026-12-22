@@ -178,7 +178,7 @@ if (!isset($cloudflareStatus) || !is_array($cloudflareStatus)) {
     $cloudflareStatus = ['connected' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
 }
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions'];
-$activeSettingsTab = $postedAction === 'save_cloudflare'
+$activeSettingsTab = in_array($postedAction, ['save_cloudflare', 'test_cloudflare'], true)
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
