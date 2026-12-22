@@ -9,6 +9,8 @@ require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
+require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
+require_once dirname(__DIR__) . '/modules/content_studio/publisher.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -53,7 +55,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
-    if ($action === 'save_cloudflare') {
+    if (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
+        try {
+            content_studio_storage_bootstrap();
+            if ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
+                $platform = is_string($_POST['test_platform']) ? $_POST['test_platform'] : '';
+                content_studio_social_test_connection($platform);
+                $notice = 'پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
+                cms_security_audit_log('social_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } elseif ($action === 'save_social_connections') {
+                $channels = $_POST['channels'] ?? [];
+                if (!is_array($channels)) throw new InvalidArgumentException('تنظیمات شبکه‌ها معتبر نیست.');
+                content_studio_social_connections_save($channels);
+                $notice = 'تنظیمات اتصال شبکه‌های اجتماعی به‌صورت امن ذخیره شد.';
+                cms_security_audit_log('social_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } else {
+                $accounts = content_studio_social_refresh_instagram_accounts();
+                $notice = 'حساب‌های فعال اینستاگرام دریافت شد: ' . count($accounts) . ' حساب.';
+                cms_security_audit_log('social_instagram_accounts_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            }
+        } catch (Throwable $exception) {
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : $exception->getMessage();
+            error_log('Social connection settings action failed: ' . get_class($exception));
+        }
+    } elseif ($action === 'save_cloudflare') {
         try {
             cms_cloudflare_settings_save($_POST);
             $cloudflareConfig = cms_cloudflare_settings_read();
@@ -186,11 +211,16 @@ if (!isset($cloudflareStatus) || !is_array($cloudflareStatus)) {
     $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
 }
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions'];
-$activeSettingsTab = in_array($postedAction, ['save_cloudflare', 'test_cloudflare'], true)
+$activeSettingsTab = in_array($postedAction, ['save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts'], true)
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
         : (in_array($_GET['tab'] ?? '', ['connections', 'maintenance'], true) ? (string) $_GET['tab'] : 'general'));
+$socialConnections = [];
+if ($activeSettingsTab === 'connections') {
+    content_studio_storage_bootstrap();
+    $socialConnections = content_studio_social_connections_summary();
+}
 $formatBytes = static function (int $bytes): string {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
     $size = max(0, $bytes);
@@ -323,6 +353,28 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="action" value="test_cloudflare">
 <button type="submit" class="secondary-button">بررسی اتصال</button>
 </form>
+</section>
+<section class="panel settings-social-panel">
+<div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
+<form method="post" class="settings-social-form" autocomplete="off">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_social_connections">
+<div class="settings-social-grid">
+<?php foreach (content_studio_social_platforms() as $platform => $meta): $saved = $socialConnections[$platform] ?? []; $instagram = $platform === 'instagram'; ?>
+<article class="settings-social-card">
+<div class="settings-social-card-head"><strong><?= cms_escape($meta['label']) ?></strong><span class="<?= !empty($saved['configured']) ? 'is-configured' : '' ?>"><?= !empty($saved['configured']) ? 'اطلاعات اتصال ذخیره شده' : 'هنوز متصل نشده' ?></span></div>
+<label class="settings-social-toggle"><input type="checkbox" name="channels[<?= cms_escape($platform) ?>][enabled]" value="1" <?= !empty($saved['enabled']) ? 'checked' : '' ?>><span>فعال‌سازی انتشار در این شبکه</span></label>
+<label><?= $instagram ? 'شناسه حساب اینستاگرام' : 'شناسه یا آیدی کانال' ?>
+<?php if ($instagram && !empty($saved['accounts'])): ?><select name="channels[<?= cms_escape($platform) ?>][account_id]"><option value="">انتخاب حساب اینستاگرام</option><?php foreach ($saved['accounts'] as $account): ?><option value="<?= cms_escape((string) $account['id']) ?>" <?= (string) ($saved['target'] ?? '') === (string) $account['id'] ? 'selected' : '' ?>><?= cms_escape((string) ($account['username'] ?? $account['display_name'] ?? $account['id'])) ?> · <?= cms_escape((string) $account['id']) ?></option><?php endforeach; ?></select>
+<?php else: ?><input name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'account_id' : 'channel_id' ?>]" dir="ltr" maxlength="512" value="<?= cms_escape((string) ($saved['target'] ?? '')) ?>" placeholder="<?= $instagram ? 'شناسه حساب از Chirpie' : 'شناسه کانال یا Chat ID' ?>"><?php endif; ?></label>
+<label><?= $instagram ? 'کلید API سرویس Chirpie' : 'توکن ربات / سرویس' ?><input type="password" name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'api_key' : 'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?= !empty($saved['configured']) ? 'کلید ذخیره شده؛ برای حفظ آن خالی بگذار' : 'کلید اتصال را وارد کن' ?>"></label>
+<?php if (!$instagram): ?><button class="secondary-button settings-social-test" type="submit" name="test_platform" value="<?= cms_escape($platform) ?>" <?= empty($saved['configured']) ? 'disabled' : '' ?>>ارسال پیام آزمایشی</button><?php endif; ?>
+</article>
+<?php endforeach; ?>
+</div>
+<footer><span class="hint">کلیدهای محرمانه در این صفحه نمایش داده نمی‌شوند.</span><button type="submit">ذخیره اتصال شبکه‌ها</button></footer>
+</form>
+<form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
 </section>
 </section>
 
