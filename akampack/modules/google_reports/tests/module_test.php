@@ -191,7 +191,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $repositorySaveStart=strpos($githubSource,'function cms_github_repository_settings_save(');
     $repositorySaveEnd=is_int($repositorySaveStart)?strpos($githubSource,"\nfunction ",$repositorySaveStart+10):false;
     $repositorySaveSource=is_int($repositorySaveStart)&&is_int($repositorySaveEnd)?substr($githubSource,$repositorySaveStart,$repositorySaveEnd-$repositorySaveStart):'';
-    $assert(str_contains($repositorySaveSource,'bool $bypassBackoff = false')&&substr_count($repositorySaveSource,'$bypassBackoff)')===2&&str_contains($connectionTestSource,"cms_github_repository_settings_save($"."settings['repository'], $"."settings['branch'], true, true)"),'explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests');
+    $assert(str_contains($repositorySaveSource,'bool $bypassBackoff = false')&&substr_count($repositorySaveSource,'$bypassBackoff)')===2&&str_contains($githubAdminSource,"cms_github_repository_settings_save($"."settings['repository'], $"."settings['branch'], true, true)"),'explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
     $apiRequestEnd=strpos($githubSource,'function cms_github_read_file(',max(0,(int)$apiRequestStart));
