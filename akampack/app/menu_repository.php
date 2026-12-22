@@ -345,10 +345,14 @@ function cms_menu_repository_delete(PDO $pdo, int $menuId): bool
 /** Save a bounded, script-free custom HTML fragment for the selected menu. */
 function cms_menu_repository_update_html(PDO $pdo, int $menuId, mixed $html): bool
 {
-    if ($menuId < 1 || !is_string($html) || strlen($html) > 524288
-        || preg_match('//u', $html) !== 1
-        || preg_match('/<\s*(?:script|iframe|object|embed|form|input|base|meta)\b|javascript\s*:/i', $html) === 1) {
-        throw new InvalidArgumentException('HTML منو معتبر نیست یا شامل محتوای اجرایی ناامن است.');
+    if ($menuId < 1) {
+        throw new InvalidArgumentException('شناسه منو معتبر نیست؛ صفحه را تازه‌سازی کنید.');
+    }
+    if (!is_string($html) || strlen($html) > 524288 || preg_match('//u', is_string($html) ? $html : '') !== 1) {
+        throw new InvalidArgumentException('کد HTML منو خالی، بیش‌ازحد بزرگ یا دارای نویسه نامعتبر است.');
+    }
+    if (preg_match('/<\s*(?:script|iframe|object|embed|form|input|base|meta)\b|javascript\s*:/i', $html) === 1) {
+        throw new InvalidArgumentException('کد منو شامل تگ یا نشانی اجرایی غیرمجاز است. تگ‌های script، iframe، form و input و نشانی javascript مجاز نیستند.');
     }
     $html = cms_content_render_sanitize_html($html, true);
     if (strlen($html) > 524288) throw new InvalidArgumentException('HTML منو پس از پاک‌سازی از حد مجاز بزرگ‌تر است.');
