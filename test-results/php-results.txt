@@ -23,7 +23,7 @@ PASS: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
 PASS: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
+PASS: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
 PASS: C:\xampp\htdocs\akampack\tests\module_manager_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
 PASS: C:\xampp\htdocs\akampack\tests\password_change_security_test.php

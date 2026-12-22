@@ -1,0 +1,93 @@
+FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
+FAIL: chatbot rate-limit expiry cleanup has an idempotent index definition and upgrade path for existing installations
+FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: queued local orders retain the readable remote order, delivery and status identity for later synchronization in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(29): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'queued local or...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Content Studio test failed: queued local orders retain the readable remote order, delivery and status identity for later synchronization in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(29): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'queued local or...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
+PHP Warning:  Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 71
+
+Warning: Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 71
+PHP Warning:  Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 72
+
+Warning: Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 72
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central GitHub writes validate and size-limit serialized data before making network requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(73): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central GitHub ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Google Reports test failed: central GitHub writes validate and size-limit serialized data before making network requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(73): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central GitHub ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
+FAIL: SEO packages contain published content only
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: audit writer allow-lists publication events in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(63): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'audit writer al...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: audit writer allow-lists publication events in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(63): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'audit writer al...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: publishing records the first publication timestamp in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(465): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'publishing reco...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
+
+Fatal error: Uncaught RuntimeException: Content repository test failed: publishing records the first publication timestamp in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(465): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'publishing reco...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
+FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: upload validation requires an actual HTTP upload in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(59): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'upload validati...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Media storage test failed: upload validation requires an actual HTTP upload in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(59): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'upload validati...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
+Menu appearance conflict detected; disabling both overlay and sticky modes.
+PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: dashboard menu navigation opens the real menu manager in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(113): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'dashboard menu ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Menu repository test failed: dashboard menu navigation opens the real menu manager in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(113): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'dashboard menu ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
+PHP Fatal error:  Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:468
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 468
+
+Fatal error: Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:468
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 468
