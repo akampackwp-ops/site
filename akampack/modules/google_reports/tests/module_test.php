@@ -377,6 +377,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $tokenSaveEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_access_token',max(0,(int)$tokenSaveStart)):false;
     $assert(is_int($tokenSaveStart)&&is_int($tokenSaveEnd)&&str_contains(substr($googleSource,$tokenSaveStart,$tokenSaveEnd-$tokenSaveStart),'google_reports_open_private_lock(google_reports_root().\'/config.lock\')'),'OAuth token writes use the same private config lock as settings saves');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
+    $assert(is_string($adminSource)&&str_contains($adminSource,'if(($showTransientReport||$archiveReportSelected)&&$latestRequest)'), 'opening an archived snapshot also loads its saved analysis and chart artifacts');
     $assert(is_string($adminSource)&&substr_count($adminSource,'google_reports_config_update(static function')>=3,'Google Reports admin property selection, discovery and disconnect updates use locked config mutation');
     $assert(is_string($adminSource)&&!preg_match('/google_reports_json_write\\(\$path,\$configData\\)|google_reports_json_write\\(\$p,\$stored\\)|google_reports_json_write\\(\$path,\$stored\\)|google_reports_json_write\\(\$p,\$c\\)/',$adminSource),'Google Reports admin actions do not directly overwrite config from stale read snapshots');
     $disconnectStart=is_string($adminSource)?strpos($adminSource,"}elseif(\$action==='disconnect_google'){"):false;
