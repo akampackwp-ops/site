@@ -125,7 +125,7 @@ cms_security_audit_log(
     (string) $actor['username'],
     filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
 );
-cms_content_admin_flash_set($_SESSION, $notice);
+if (!$isAjax) cms_content_admin_flash_set($_SESSION, $notice);
 if ($isAjax) {
     cms_admin_json_response(true, 'وضعیت محتوا تغییر کرد.', 200, [
         'id' => $id,
