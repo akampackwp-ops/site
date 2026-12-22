@@ -51,8 +51,27 @@ foreach ($worker in $workers) {
     $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $worker.IntervalMinutes) -RepetitionDuration (New-TimeSpan -Days 3650)
     $taskSettings = if ($worker.Name -eq "Kaveh-CMS-Google-Reports") { $googleReportsSettings } else { $settings }
     Register-ScheduledTask -TaskName $worker.Name -Action $action -Trigger $trigger -Settings $taskSettings -Principal $principal -Description $worker.Description -Force | Out-Null
-    Write-Host "Registered: $($worker.Name)"
+    $lastRunBefore = (Get-ScheduledTaskInfo -TaskName $worker.Name).LastRunTime
+    try {
+        Start-ScheduledTask -TaskName $worker.Name
+    } catch {
+        throw "Task was registered but could not be started now: $($worker.Name). Check Task Scheduler service and the current Windows user session. $($_.Exception.Message)"
+    }
+    $started = $false
+    for ($attempt = 0; $attempt -lt 20; $attempt++) {
+        Start-Sleep -Seconds 1
+        $taskInfo = Get-ScheduledTaskInfo -TaskName $worker.Name
+        if ($taskInfo.LastRunTime -gt $lastRunBefore) {
+            $started = $true
+            break
+        }
+    }
+    if (-not $started) {
+        $taskState = (Get-ScheduledTask -TaskName $worker.Name).State
+        throw "Task was registered but Windows did not confirm a new execution: $($worker.Name) (state: $taskState). Check Task Scheduler > History and the task's Last Run Result."
+    }
+    Write-Host "Registered and started: $($worker.Name) (last result: $($taskInfo.LastTaskResult))"
 }
 
-Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. Order and multilingual workers run every 2 minutes; Content Studio runs every minute; Google Reports processes queued jobs and checks its schedule every 5 minutes (60-minute execution limit)."
+Write-Host "Kaveh background workers are scheduled while this Windows user is signed in and each task has been started once for an immediate execution check. Order and multilingual workers run every 2 minutes; Content Studio runs every minute; Google Reports processes queued jobs and checks its schedule every 5 minutes (60-minute execution limit)."
 Write-Host "Check Task Scheduler > Task Scheduler Library for the four Kaveh tasks."
