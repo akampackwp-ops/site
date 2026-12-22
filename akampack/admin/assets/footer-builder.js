@@ -3,7 +3,7 @@ const form=document.getElementById('footer-form');
 const htmlField=form?.querySelector('[data-footer-html]');
 const builder=form?.querySelector('[data-content-builder]');
 const source=form?.querySelector('[name="source_json"]');
-const menuSelect=form?.querySelector('[name="footer_menu_slug"]');
+const menuSelect=document.querySelector('[form="footer-form"][name="footer_menu_slug"]')||form?.querySelector('[name="footer_menu_slug"]');
 if(!form||!htmlField||!builder||!source)return;
 const updateMenuPreview=()=>{
  const menuHtml=menuSelect?.selectedOptions?.[0]?.dataset.previewHtml||'';
