@@ -347,7 +347,7 @@ function cms_menu_repository_update_html(PDO $pdo, int $menuId, mixed $html): bo
 {
     if ($menuId < 1 || !is_string($html) || strlen($html) > 524288
         || preg_match('//u', $html) !== 1
-        || preg_match('/<\s*(?:script|iframe|object|embed|form|input|button|base|meta)\b|\son[a-z]+\s*=|javascript\s*:/i', $html) === 1) {
+        || preg_match('/<\s*(?:script|iframe|object|embed|form|input|base|meta)\b|\son[a-z]+\s*=|javascript\s*:/i', $html) === 1) {
         throw new InvalidArgumentException('HTML منو معتبر نیست یا شامل محتوای اجرایی ناامن است.');
     }
     $html = cms_content_render_sanitize_html($html, true);
