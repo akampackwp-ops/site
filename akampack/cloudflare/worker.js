@@ -1,5 +1,7 @@
+
 const TELEGRAM_HOST = "api.telegram.org";
 const WEBHOOK_PATH = "/telegram-webhook";
+const BUILD_ID = "kavehai-google-proxy-v2";
 
 async function createHmac(value, secret) {
   const encoder = new TextEncoder();
@@ -10,17 +12,24 @@ async function createHmac(value, secret) {
     false,
     ["sign"]
   );
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(value)
+  );
   return Array.from(new Uint8Array(signature))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .map(byte => byte.toString(16).padStart(2, "0"))
     .join("")
     .slice(0, 32);
 }
 
 function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) {
-    return false;
-  }
+  if (
+    typeof a !== "string" ||
+    typeof b !== "string" ||
+    a.length !== b.length
+  ) return false;
+
   let result = 0;
   for (let i = 0; i < a.length; i++) {
     result |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -28,127 +37,294 @@ function safeEqual(a, b) {
   return result === 0;
 }
 
+function isAuthorized(request, secret, headerName = "X-Gateway-Key") {
+  if (typeof secret !== "string" || secret.length === 0) return false;
+  return safeEqual(request.headers.get(headerName) || "", secret);
+}
+
+function jsonResponse(data, status = 200, corsHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+/*
+ * Only the Google APIs required by the CMS are allowed.
+ * Arbitrary external URLs are rejected.
+ */
+function isAllowedGoogleUrl(rawUrl) {
+  let url;
+
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.hash
+  ) return false;
+
+  const host = url.hostname.toLowerCase();
+  const path = url.pathname;
+
+  if (host === "oauth2.googleapis.com") {
+    return path === "/token";
+  }
+
+  if (host === "analyticsadmin.googleapis.com") {
+    return path === "/v1beta/accountSummaries";
+  }
+
+  if (host === "analyticsdata.googleapis.com") {
+    return /^\/v1beta\/properties\/[0-9]+:runReport$/.test(path);
+  }
+
+  if (host === "www.googleapis.com") {
+    return (
+      path === "/webmasters/v3/sites" ||
+      /^\/webmasters\/v3\/sites\/[^/]+\/searchAnalytics\/query$/.test(path) ||
+      /^\/webmasters\/v3\/sites\/[^/]+\/sitemaps$/.test(path)
+    );
+  }
+
+  return false;
+}
+
+async function handleGoogleProxy(request, env, json, corsHeaders) {
+  if (request.method !== "POST") {
+    return json({ ok: false, error: "Method not allowed." }, 405);
+  }
+
+  if (
+    typeof env.GOOGLE_PROXY_KEY !== "string" ||
+    env.GOOGLE_PROXY_KEY.length === 0
+  ) {
+    return json({
+      ok: false,
+      error: "Google Proxy secret is missing."
+    }, 503);
+  }
+
+  if (!isAuthorized(request, env.GOOGLE_PROXY_KEY, "X-Google-Proxy-Key")) {
+    return json({
+      ok: false,
+      error: "Unauthorized."
+    }, 401);
+  }
+
+  let payload;
+
+  try {
+    const raw = await request.text();
+
+    if (raw.length > 1024 * 1024) {
+      return json({ ok: false, error: "Request is too large." }, 413);
+    }
+
+    payload = JSON.parse(raw);
+  } catch {
+    return json({ ok: false, error: "Invalid JSON." }, 400);
+  }
+
+  const targetUrl = payload?.url;
+  const method = String(payload?.method || "GET").toUpperCase();
+
+  if (typeof targetUrl !== "string" || !isAllowedGoogleUrl(targetUrl)) {
+    return json({
+      ok: false,
+      error: "Google API URL is not allowed."
+    }, 403);
+  }
+
+  if (!["GET", "POST"].includes(method)) {
+    return json({
+      ok: false,
+      error: "HTTP method is not allowed."
+    }, 405);
+  }
+
+  const target = new URL(targetUrl);
+  const isTokenRequest =
+    target.hostname === "oauth2.googleapis.com" &&
+    target.pathname === "/token";
+
+  const headers = new Headers({
+    "Accept": "application/json"
+  });
+
+  let body;
+
+  if (isTokenRequest) {
+    if (method !== "POST" || !payload.form || typeof payload.form !== "object") {
+      return json({
+        ok: false,
+        error: "OAuth token request requires form data."
+      }, 400);
+    }
+
+    const form = new URLSearchParams();
+
+    for (const [key, value] of Object.entries(payload.form)) {
+      if (
+        typeof value !== "string" &&
+        typeof value !== "number" &&
+        typeof value !== "boolean"
+      ) {
+        return json({
+          ok: false,
+          error: "Invalid OAuth form field."
+        }, 400);
+      }
+      form.set(key, String(value));
+    }
+
+    headers.set("Content-Type", "application/x-www-form-urlencoded");
+    body = form.toString();
+  } else {
+    const accessToken = payload.access_token;
+
+    if (
+      typeof accessToken !== "string" ||
+      accessToken.length < 10 ||
+      accessToken.length > 10000 ||
+      /[\r\n]/.test(accessToken)
+    ) {
+      return json({
+        ok: false,
+        error: "Google access token is missing or invalid."
+      }, 400);
+    }
+
+    headers.set("Authorization", `Bearer ${accessToken}`);
+
+    if (method === "POST") {
+      if (
+        payload.body === undefined ||
+        payload.body === null ||
+        typeof payload.body !== "object"
+      ) {
+        return json({
+          ok: false,
+          error: "Google API request body is missing."
+        }, 400);
+      }
+
+      headers.set("Content-Type", "application/json");
+      body = JSON.stringify(payload.body);
+    }
+  }
+
+  try {
+    const response = await fetch(target.toString(), {
+      method,
+      headers,
+      body,
+      redirect: "manual",
+      signal: AbortSignal.timeout(45000)
+    });
+
+    // Never follow redirects to an unverified destination.
+    if (response.status >= 300 && response.status < 400) {
+      return json({
+        ok: false,
+        error: "Google API redirect was blocked."
+      }, 502);
+    }
+
+    const responseText = await response.text();
+
+    if (responseText.length > 8 * 1024 * 1024) {
+      return json({
+        ok: false,
+        error: "Google API response is too large."
+      }, 502);
+    }
+
+    return json({
+      status: response.status,
+      body: responseText
+    });
+  } catch (error) {
+    return json({
+      ok: false,
+      error: "Google API connection failed.",
+      detail: String(error?.message || "Network error")
+    }, 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers":
-        "Content-Type, X-Gateway-Key, X-Google-Proxy-Key, X-Telegram-Bot-Api-Secret-Token, X-Webhook-Setup-Key",
+        "Content-Type, X-Gateway-Key, X-Google-Proxy-Key, X-Telegram-Bot-Api-Secret-Token, X-Webhook-Setup-Key"
     };
 
     const json = (data, status = 200) =>
-      new Response(JSON.stringify(data), {
-        status,
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "no-store",
-        },
-      });
+      jsonResponse(data, status, corsHeaders);
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders
+      });
     }
 
     const incoming = new URL(request.url);
 
-    // Authenticated health check used by the CMS connection indicator.
+    // Health check
     if (incoming.pathname === "/health") {
       if (request.method !== "GET") {
         return json({ ok: false, error: "Method not allowed." }, 405);
       }
 
       if (!env.GATEWAY_KEY) {
-        return json({ ok: false, error: "Gateway key is not configured." }, 503);
+        return json({
+          ok: false,
+          service: "kavehai",
+          authenticated: false,
+          error: "Gateway secret is missing.",
+          buildId: BUILD_ID,
+          environment: env.DIAG_ENV || "production"
+        }, 503);
       }
 
-      const suppliedKey = request.headers.get("X-Gateway-Key") || "";
-      if (!safeEqual(suppliedKey, env.GATEWAY_KEY)) {
-        return json({ ok: false, error: "Unauthorized." }, 401);
+      if (!isAuthorized(request, env.GATEWAY_KEY)) {
+        return json({
+          ok: false,
+          service: "kavehai",
+          authenticated: false,
+          error: "Unauthorized.",
+          buildId: BUILD_ID,
+          environment: env.DIAG_ENV || "production"
+        }, 401);
       }
 
-      return json({ ok: true, service: "kavehai", authenticated: true });
+      return json({
+        ok: true,
+        service: "kavehai",
+        authenticated: true,
+        googleProxy: Boolean(env.GOOGLE_PROXY_KEY),
+        buildId: BUILD_ID,
+        environment: env.DIAG_ENV || "production"
+      });
     }
 
-
-    // Restricted Google API proxy. Only endpoints used by Google Reports are reachable.
+    // Google API Proxy
     if (incoming.pathname === "/google-proxy") {
-      if (request.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
-      if (!env.GOOGLE_PROXY_KEY) return json({ ok: false, error: "Google proxy key is not configured." }, 503);
-      const suppliedKey = request.headers.get("X-Google-Proxy-Key") || "";
-      if (!safeEqual(suppliedKey, env.GOOGLE_PROXY_KEY)) return json({ ok: false, error: "Unauthorized." }, 401);
-
-      try {
-        const rawRequest = await request.text();
-        if (rawRequest.length > 1024 * 1024) return json({ ok: false, error: "Request is too large." }, 413);
-        const payload = JSON.parse(rawRequest);
-        const target = new URL(String(payload?.url || ""));
-        const method = String(payload?.method || "GET").toUpperCase();
-        if (target.protocol !== "https:" || (target.port && target.port !== "443")
-          || target.username || target.password || target.hash || !["GET", "POST"].includes(method)) {
-          return json({ ok: false, error: "Google request is not allowed." }, 400);
-        }
-
-        const host = target.hostname.toLowerCase(), path = target.pathname;
-        const isOAuth = host === "oauth2.googleapis.com" && path === "/token" && method === "POST";
-        const isAnalyticsAdmin = host === "analyticsadmin.googleapis.com"
-          && method === "GET" && path === "/v1beta/accountSummaries";
-        const isAnalyticsData = host === "analyticsdata.googleapis.com"
-          && method === "POST" && /^\/v1beta\/properties\/[0-9]{5,20}:runReport$/.test(path);
-        const isSearchConsole = host === "www.googleapis.com"
-          && ((method === "GET" && (/^\/webmasters\/v3\/sites$/.test(path) || /^\/webmasters\/v3\/sites\/[^/]+\/sitemaps$/.test(path)))
-            || (method === "POST" && /^\/webmasters\/v3\/sites\/[^/]+\/searchAnalytics\/query$/.test(path)));
-        const isUrlInspection = host === "searchconsole.googleapis.com" && method === "POST"
-          && path === "/v1/urlInspection/index:inspect";
-        if (!(isOAuth || isAnalyticsAdmin || isAnalyticsData || isSearchConsole || isUrlInspection)) {
-          return json({ ok: false, error: "Google endpoint is not allowlisted." }, 403);
-        }
-
-        const headers = { Accept: "application/json" };
-        let body;
-        if (isOAuth) {
-          const form = payload?.form;
-          if (!form || typeof form !== "object" || Array.isArray(form)) return json({ ok: false, error: "OAuth form data is required." }, 400);
-          const allowedFields = new Set(["client_id", "client_secret", "code", "code_verifier", "redirect_uri", "grant_type", "refresh_token"]);
-          const formData = new URLSearchParams();
-          for (const [key, value] of Object.entries(form)) {
-            if (!allowedFields.has(key) || typeof value !== "string" || value.length > 8192) {
-              return json({ ok: false, error: "OAuth form field is not allowed." }, 400);
-            }
-            formData.set(key, value);
-          }
-          body = formData.toString();
-          headers["Content-Type"] = "application/x-www-form-urlencoded";
-        } else {
-          const accessToken = String(payload?.access_token || "");
-          if (!accessToken || accessToken.length > 8192 || /[\r\n]/.test(accessToken)) {
-            return json({ ok: false, error: "Google access token is missing or invalid." }, 400);
-          }
-          headers.Authorization = "Bearer " + accessToken;
-          if (method === "POST") {
-            if (!payload.body || typeof payload.body !== "object" || Array.isArray(payload.body)) {
-              return json({ ok: false, error: "Google API request body is required." }, 400);
-            }
-            body = JSON.stringify(payload.body);
-            headers["Content-Type"] = "application/json";
-          }
-        }
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 45000);
-        let upstream;
-        try {
-          upstream = await fetch(target.toString(), { method, headers, body, redirect: "manual", signal: controller.signal });
-        } finally {
-          clearTimeout(timeout);
-        }
-        const responseText = await upstream.text();
-        if (responseText.length > 9 * 1024 * 1024) return json({ ok: false, error: "Google response is too large." }, 502);
-        return json({ status: upstream.status, body: responseText, content_type: upstream.headers.get("Content-Type") || "" });
-      } catch (error) {
-        return json({ ok: false, error: error?.name === "AbortError" ? "Google request timed out." : "Google proxy request failed." }, 502);
-      }
+      return handleGoogleProxy(request, env, json, corsHeaders);
     }
 
     // Register Telegram webhook
@@ -157,93 +333,116 @@ export default {
         return json({ ok: false, error: "Method not allowed." }, 405);
       }
 
-      if (
-        !env.WEBHOOK_SETUP_KEY ||
-        request.headers.get("X-Webhook-Setup-Key") !== env.WEBHOOK_SETUP_KEY
-      ) {
+      if (!isAuthorized(
+        request,
+        env.WEBHOOK_SETUP_KEY,
+        "X-Webhook-Setup-Key"
+      )) {
         return json({ ok: false, error: "Unauthorized." }, 401);
       }
 
       if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
-        return json({ ok: false, error: "Telegram secrets are missing." }, 503);
+        return json({
+          ok: false,
+          error: "Telegram secrets are missing."
+        }, 503);
       }
 
-      const response = await fetch(
-        `https://${TELEGRAM_HOST}/bot${env.TELEGRAM_BOT_TOKEN}/setWebhook`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            url: `${incoming.origin}${WEBHOOK_PATH}`,
-            secret_token: env.TELEGRAM_WEBHOOK_SECRET,
-            allowed_updates: ["message"],
-            drop_pending_updates: false,
-          }),
-        }
-      );
+      try {
+        const response = await fetch(
+          `https://${TELEGRAM_HOST}/bot${env.TELEGRAM_BOT_TOKEN}/setWebhook`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              url: `${incoming.origin}${WEBHOOK_PATH}`,
+              secret_token: env.TELEGRAM_WEBHOOK_SECRET,
+              allowed_updates: ["message"],
+              drop_pending_updates: false
+            })
+          }
+        );
 
-      return new Response(response.body, {
-        status: response.status,
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store",
-        },
-      });
+        return new Response(response.body, {
+          status: response.status,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store"
+          }
+        });
+      } catch {
+        return json({
+          ok: false,
+          error: "Telegram webhook setup failed."
+        }, 502);
+      }
     }
 
-    // Receive Telegram webhook messages
+    // Telegram webhook
     if (incoming.pathname === WEBHOOK_PATH) {
       if (request.method !== "POST") {
         return json({ ok: false, error: "Method not allowed." }, 405);
       }
 
-      if (
-        !env.TELEGRAM_WEBHOOK_SECRET ||
-        request.headers.get("X-Telegram-Bot-Api-Secret-Token") !==
-          env.TELEGRAM_WEBHOOK_SECRET
-      ) {
+      if (!isAuthorized(
+        request,
+        env.TELEGRAM_WEBHOOK_SECRET,
+        "X-Telegram-Bot-Api-Secret-Token"
+      )) {
         return json({ ok: false, error: "Unauthorized." }, 401);
       }
 
       if (!env.TELEGRAM_USERS || !env.TELEGRAM_BOT_TOKEN) {
-        return json({ ok: false, error: "Telegram configuration is missing." }, 503);
+        return json({
+          ok: false,
+          error: "Telegram configuration is missing."
+        }, 503);
       }
 
       if (!env.GATEWAY_KEY) {
-        return json({ ok: false, error: "Gateway key is missing." }, 503);
+        return json({
+          ok: false,
+          error: "Gateway key is missing."
+        }, 503);
       }
 
       try {
         const update = await request.json();
 
-        // Channel membership updates are not used for connecting channels.
         if (update.my_chat_member) {
           return json({ ok: true, ignored: true });
         }
 
         const message = update.message;
+
         if (!message?.from || !message?.chat) {
           return json({ ok: true, ignored: true });
         }
 
         const text = (message.text || "").trim();
+
         if (!text.startsWith("/start")) {
           return json({ ok: true, ignored: true });
         }
 
         const user = message.from;
         const chat = message.chat;
-        const payload = text.split(/\\s+/)[1] || "";
+        const payload = text.split(/\s+/)[1] || "";
 
         let appUserId = null;
         let connected = false;
+
         const payloadMatch = payload.match(/^u([0-9]+)_([a-f0-9]{32})$/);
 
         if (payloadMatch) {
           const requestedUserId = payloadMatch[1];
           const suppliedSignature = payloadMatch[2];
-          const expectedSignature = await createHmac(requestedUserId, env.GATEWAY_KEY);
+
+          const expectedSignature = await createHmac(
+            requestedUserId,
+            env.GATEWAY_KEY
+          );
 
           if (safeEqual(suppliedSignature, expectedSignature)) {
             appUserId = requestedUserId;
@@ -260,7 +459,7 @@ export default {
           language_code: user.language_code || "",
           connected_at: new Date().toISOString(),
           app_user_id: appUserId,
-          connected_to_panel: connected,
+          connected_to_panel: connected
         };
 
         await env.TELEGRAM_USERS.put(
@@ -269,16 +468,21 @@ export default {
         );
 
         if (connected && appUserId) {
-          const previousLink = await env.TELEGRAM_USERS.get(`app_user:${appUserId}`);
+          const previousLink = await env.TELEGRAM_USERS.get(
+            `app_user:${appUserId}`
+          );
 
           if (previousLink) {
             try {
               const previous = JSON.parse(previousLink);
+
               if (
                 previous.telegram_id &&
                 String(previous.telegram_id) !== String(user.id)
               ) {
-                await env.TELEGRAM_USERS.delete(`telegram:${previous.telegram_id}`);
+                await env.TELEGRAM_USERS.delete(
+                  `telegram:${previous.telegram_id}`
+                );
               }
             } catch {
               // Ignore malformed previous mapping.
@@ -292,7 +496,7 @@ export default {
               telegram_id: user.id,
               chat_id: chat.id,
               username: user.username || "",
-              connected_at: userData.connected_at,
+              connected_at: userData.connected_at
             })
           );
         }
@@ -306,31 +510,41 @@ export default {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: chat.id, text: replyText }),
+            body: JSON.stringify({
+              chat_id: chat.id,
+              text: replyText
+            })
           }
         );
 
-        return json({ ok: true, saved: true, connected_to_panel: connected });
+        return json({
+          ok: true,
+          saved: true,
+          connected_to_panel: connected
+        });
       } catch {
-        return json({ ok: false, error: "Webhook processing failed." }, 500);
+        return json({
+          ok: false,
+          error: "Webhook processing failed."
+        }, 500);
       }
     }
 
-    // Send a test or regular message directly to the channel ID supplied by the panel.
+    // Send Telegram channel message
     if (incoming.pathname === "/send-channel-message") {
       if (request.method !== "POST") {
         return json({ ok: false, error: "Method not allowed." }, 405);
       }
 
-      if (
-        !env.GATEWAY_KEY ||
-        request.headers.get("X-Gateway-Key") !== env.GATEWAY_KEY
-      ) {
+      if (!isAuthorized(request, env.GATEWAY_KEY)) {
         return json({ ok: false, error: "Unauthorized." }, 401);
       }
 
       if (!env.TELEGRAM_BOT_TOKEN) {
-        return json({ ok: false, error: "Telegram bot token is missing." }, 503);
+        return json({
+          ok: false,
+          error: "Telegram bot token is missing."
+        }, 503);
       }
 
       try {
@@ -357,32 +571,34 @@ export default {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               chat_id: channelId,
-              text: messageText,
-            }),
+              text: messageText
+            })
           }
         );
 
         const telegramResult = await telegramResponse.json();
 
         if (!telegramResponse.ok || !telegramResult.ok) {
-          return json(
-            {
-              ok: false,
-              error: telegramResult.description || "Telegram send failed.",
-            },
-            502
-          );
+          return json({
+            ok: false,
+            error: telegramResult.description || "Telegram send failed."
+          }, 502);
         }
 
         return json({ ok: true, sent: true });
-      } catch (error) {
-        return json(
-          { ok: false, error: "Invalid JSON or message processing failed." },
-          400
-        );
+      } catch {
+        return json({
+          ok: false,
+          error: "Invalid JSON or message processing failed."
+        }, 400);
       }
     }
 
-    return json({ ok: false, error: "Not found." }, 404);
-  },
+    return json({
+      ok: false,
+      service: "kavehai",
+      error: "Not found.",
+      buildId: BUILD_ID
+    }, 404);
+  }
 };
