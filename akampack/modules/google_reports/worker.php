@@ -35,6 +35,20 @@ function google_reports_worker_process(): string {
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);return 'already-running';}
     $schedule=null;
     try {
+        $manualJob=google_reports_manual_job_claim();
+        if($manualJob!==null){
+            try{
+                if(($manualJob['action']??'')!=='collect_and_send')throw new RuntimeException('نوع کار صف گزارش شناخته‌شده نیست.');
+                $snapshot=google_reports_collect_snapshot('manual');
+                $package=google_reports_create_analysis_package($snapshot,'manual');
+                google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',(string)($snapshot['snapshot_id']??''),(string)($package['request_id']??''));
+                return 'manual job completed '.$manualJob['job_id'];
+            }catch(Throwable $jobError){
+                google_reports_manual_job_finish((string)$manualJob['job_id'],'failed','failed',null,null,get_class($jobError));
+                error_log('Google Reports manual job failed ['.(string)$manualJob['job_id'].']: '.get_class($jobError).' / '.$jobError->getMessage());
+                return 'manual job failed '.$manualJob['job_id'];
+            }
+        }
         $schedule=google_reports_schedule();
         // Delivery and status imports belong exclusively to the central order worker.
         // This worker only collects and submits scheduled Google reports.
