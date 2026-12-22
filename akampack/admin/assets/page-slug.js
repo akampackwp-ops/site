@@ -97,11 +97,23 @@
     popup.style.setProperty('right', 'auto', 'important');
     popup.style.setProperty('--popover-arrow-left', (rect.left + rect.width / 2 - left) + 'px');
   };
-  tools.forEach((tool) => tool.addEventListener('toggle', () => {
-    if (!tool.open) return;
-    tools.forEach((other) => { if (other !== tool) other.open = false; });
-    place(tool);
-  }));
+  tools.forEach((tool) => {
+    const trigger = tool.querySelector(':scope > summary');
+    trigger?.addEventListener('click', (event) => {
+      event.preventDefault();
+      const shouldOpen = !tool.open;
+      tools.forEach((other) => { other.open = false; });
+      if (shouldOpen) {
+        tool.open = true;
+        place(tool);
+      }
+    });
+    tool.addEventListener('toggle', () => {
+      if (!tool.open) return;
+      tools.forEach((other) => { if (other !== tool) other.open = false; });
+      place(tool);
+    });
+  });
   document.addEventListener('pointerdown', (event) => {
     if (event.target.closest('body:is(.page-editor,.article-editor) .page-workbar-main > details.page-tool')) return;
     tools.forEach((tool) => { tool.open = false; });
