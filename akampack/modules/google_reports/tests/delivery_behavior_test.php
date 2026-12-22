@@ -85,6 +85,9 @@ foreach ($mutations as $mutation) {
 $longOverview = $valid;
 $longOverview['analysis']['overview'] = str_repeat('x', 12001);
 $assert(!google_reports_delivery_is_valid($longOverview, $filename), 'overview length limit is enforced');
+$maxOverview = $valid;
+$maxOverview['analysis']['overview'] = str_repeat('x', 12000);
+$assert(google_reports_delivery_is_valid($maxOverview, $filename), 'overview at exactly 12000 characters passes');
 $tooManyFindings = $valid;
 $tooManyFindings['analysis']['findings'] = array_fill(0, 101, ['title' => 'عنوان', 'interpretation' => 'توضیح']);
 $assert(!google_reports_delivery_is_valid($tooManyFindings, $filename), 'finding count limit is enforced');
@@ -109,12 +112,20 @@ $assert(!google_reports_delivery_is_valid($tooLongFinding, $filename), 'finding 
 $tooLongInterpretation = $valid;
 $tooLongInterpretation['analysis']['findings'] = [['title' => 'ok', 'interpretation' => str_repeat('x', 4001)]];
 $assert(!google_reports_delivery_is_valid($tooLongInterpretation, $filename), 'finding interpretation length limit is enforced');
+$maxFindingLengths = $valid;
+$maxFindingLengths['analysis']['findings'] = [['title' => str_repeat('x', 500), 'interpretation' => str_repeat('x', 4000)]];
+$assert(google_reports_delivery_is_valid($maxFindingLengths, $filename), 'finding title and interpretation at their exact character limits pass');
 
 $validAction = ['title' => 'بهبود نرخ کلیک', 'priority' => 'high', 'reason' => 'افت نرخ کلیک'];
 $withAction = $valid;
 $withAction['analysis']['actions'] = [$validAction];
 $withAction['actions'] = [$validAction];
 $assert(google_reports_delivery_is_valid($withAction, $filename), 'valid analysis and top-level action pass');
+$maxActionLengths = $valid;
+$maxAction = ['title' => str_repeat('x', 1000), 'priority' => 'high', 'reason' => str_repeat('x', 4000)];
+$maxActionLengths['analysis']['actions'] = [$maxAction];
+$maxActionLengths['actions'] = [$maxAction];
+$assert(google_reports_delivery_is_valid($maxActionLengths, $filename), 'analysis and top-level action strings at exact character limits pass');
 foreach ([
     ['title' => '', 'priority' => 'high', 'reason' => 'علت'],
     ['title' => 'عنوان', 'priority' => 'urgent', 'reason' => 'علت'],
