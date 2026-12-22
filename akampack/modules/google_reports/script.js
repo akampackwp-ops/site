@@ -74,10 +74,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(bar)bar.style.width=value+'%';
         if(track)track.setAttribute('aria-valuenow',String(value));
         manualJob.dataset.jobStatus=String(data.status||'');
-        if(terminal.has(data.status)){
-          if(message)message.textContent=data.status==='completed'?'گزارش دریافت و سفارش تحلیل ثبت شد.':'پردازش گزارش ناموفق بود؛ گزارش خطای سرور برای بررسی ثبت شده است.';
-          return;
-        }
+        if(terminal.has(data.status))return;
       }catch(error){
         failures++;
         if(failures>=5){
