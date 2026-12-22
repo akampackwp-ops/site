@@ -118,24 +118,8 @@ function google_reports_token_request(array $fields): array {
     $url='https://oauth2.googleapis.com/token';
     if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای اتصال OAuth گوگل، ابتدا آدرس Worker و کلید مشترک Gateway را در تنظیمات اتصالات ذخیره کنید.');
     return cms_google_proxy_request($url, 'POST', null, '', $fields + ['client_id'=>$client,'client_secret'=>$secret]);
-    $raw='';$max=1048576;
-    $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست دریافت مجوز گوگل ناموفق بود.');
-    $tokenOptions=[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
-    $tokenOptions = array_replace($tokenOptions, google_reports_curl_tls_options());
-    curl_setopt_array($ch,$tokenOptions);
-    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);$data=$ok===true?json_decode($raw,true):null;
-    if($ok!==true||$status!==200||!is_array($data)||empty($data['access_token'])){
-        $googleError=is_array($data)?(string)($data['error_description']??$data['error']??''):'';
-        if ($curlNo === 60) {
-            error_log('[Google Reports OAuth TLS] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
-            $detail = 'نشانی امن سرویس گوگل قابل تأیید نیست. گواهی CA هاست یا تنظیمات CA Bundle را بررسی کنید.';
-        } else {
-            $detail=$curlError!==''?'خطای ارتباط با گوگل (cURL '.$curlNo.'): '.$curlError:($googleError!==''?'Google OAuth: '.$googleError:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
-        }
-        throw new RuntimeException('دریافت یا تمدید مجوز گوگل ناموفق بود. '.$detail);
-    }
-    return $data;
 }
+
 function google_reports_store_tokens_unlocked(array $tokens): void {
     $path=google_reports_config_path();$raw=google_reports_json_read($path,['schema'=>1]);
     if(isset($tokens['access_token'])&&is_string($tokens['access_token']))$raw['access_token']=google_reports_encrypt($tokens['access_token']);
