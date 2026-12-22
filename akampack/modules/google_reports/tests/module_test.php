@@ -41,8 +41,12 @@ try {
         $archiveIds[]=$snapshotId;
     }
     $queuedSnapshotJob=google_reports_manual_job_create('send_analysis_order',101,['snapshot_id'=>$archiveIds[0]]);
+    $recoverableJob=google_reports_manual_job_create('collect_and_send',102);
+    $recoverableJob['status']='processing';
+    $recoverableJob['snapshot_id']=$archiveIds[1];
+    google_reports_json_write(google_reports_manual_job_path((string)$recoverableJob['job_id']),$recoverableJob);
     $visibleArchive=google_reports_snapshot_archive(5);
-    $assert(is_file(google_reports_root().'/snapshots/'.$archiveIds[0].'.json')&&count($visibleArchive)===5,'snapshot archive preserves a queued analysis dependency outside the five visible archive entries');
+    $assert(is_file(google_reports_root().'/snapshots/'.$archiveIds[0].'.json')&&is_file(google_reports_root().'/snapshots/'.$archiveIds[1].'.json')&&count($visibleArchive)===5,'snapshot archive preserves queued order payloads and recoverable processing-job dependencies outside the five visible archive entries');
 
 
     $scriptSource=file_get_contents(dirname(__DIR__).'/script.js');
