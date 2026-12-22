@@ -324,7 +324,7 @@ $assert(!google_reports_delivery_is_valid($tooManyArtifacts, $filename), 'artifa
 
 
 $deliverySource = (string) file_get_contents(dirname(__DIR__) . '/lib.php');
-$importedRecoveryStart = strpos($deliverySource, 'if (!empty(');
+$importedRecoveryStart = strpos($deliverySource, "if (!empty(\$local['imported'])) {");
 $importedRecoveryEnd = $importedRecoveryStart === false
     ? false
     : strpos($deliverySource, '                $snapshotId =', $importedRecoveryStart);
