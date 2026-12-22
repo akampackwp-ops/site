@@ -58,6 +58,7 @@ $eventLabels = [
     'content_archived' => 'بایگانی محتوا',
     'content_restored' => 'بازگردانی محتوا به پیش‌نویس',
     'content_published' => 'انتشار محتوا',
+    'content_unpublished' => 'لغو انتشار محتوا',
     'media_upload_success' => 'بارگذاری رسانه',
     'media_alt_updated' => 'ویرایش متن جایگزین تصویر',
     'media_deleted' => 'حذف رسانه',
