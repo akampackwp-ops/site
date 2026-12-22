@@ -59,7 +59,7 @@ set /a NODE_SYNTAX_TOTAL=0,NODE_SYNTAX_PASS=0,NODE_SYNTAX_FAIL=0
 set /a NODE_TOTAL=0,NODE_PASS=0,NODE_FAIL=0
 set "OVERALL_FAIL=0"
 
-for %%F in (lint-failures.txt php-failures.txt node-failures.txt node-syntax-failures.txt php-results.txt node-results.txt node-syntax-results.txt all-tests.log all-tests.txt) do type nul > "%RUN_DIR%\%%F"
+for %%F in (lint-failures.txt php-failures.txt node-failures.txt node-syntax-failures.txt php-results.txt node-results.txt node-syntax-results.txt all-tests.log all-tests.txt progress.txt) do type nul > "%RUN_DIR%\%%F"
 
 > "%RUN_DIR%\environment.txt" echo AKAMPACK TEST RUN
 >> "%RUN_DIR%\environment.txt" echo RUN_ID=%RUN_ID%
@@ -85,21 +85,37 @@ if "%NODE_AVAILABLE%"=="1" (node --version >> "%RUN_DIR%\environment.txt" 2>&1) 
 >> "%RUN_DIR%\environment.txt" echo NPM VERSION:
 if "%NODE_AVAILABLE%"=="1" (npm --version >> "%RUN_DIR%\environment.txt" 2>&1) else (>> "%RUN_DIR%\environment.txt" echo NPM_NOT_FOUND)
 
+> "%RUN_DIR%\progress.txt" echo STATUS=environment-recorded
+>> "%RUN_DIR%\progress.txt" echo NEXT=php-lint
+>> "%RUN_DIR%\progress.txt" echo STARTED=%DATE% %TIME%
+
 echo.
 echo [1/4] PHP syntax: scanning every PHP file under akampack...
+>> "%RUN_DIR%\progress.txt" echo STATUS=php-lint-running
 for /r "%ROOT%\akampack" %%F in (*.php) do call :run_php_lint "%%~fF"
+>> "%RUN_DIR%\progress.txt" echo STATUS=php-lint-finished
+>> "%RUN_DIR%\progress.txt" echo PHP_LINT_TOTAL=!LINT_TOTAL!
+>> "%RUN_DIR%\progress.txt" echo PHP_LINT_FAIL=!LINT_FAIL!
 echo PHP lint: !LINT_PASS! passed / !LINT_FAIL! failed / !LINT_TOTAL! files
 
 echo.
 echo [2/4] PHP tests: discovering every *_test.php under akampack...
+>> "%RUN_DIR%\progress.txt" echo STATUS=php-tests-running
 for /r "%ROOT%\akampack" %%F in (*_test.php) do call :run_php_test "%%~fF"
 if exist "%ROOT%\akampack\tests\module_contract_smoke.php" call :run_php_test "%ROOT%\akampack\tests\module_contract_smoke.php"
+>> "%RUN_DIR%\progress.txt" echo STATUS=php-tests-finished
+>> "%RUN_DIR%\progress.txt" echo PHP_TEST_TOTAL=!PHP_TOTAL!
+>> "%RUN_DIR%\progress.txt" echo PHP_TEST_FAIL=!PHP_FAIL!
 echo PHP tests: !PHP_PASS! passed / !PHP_FAIL! failed / !PHP_TOTAL! files
 
 echo.
 echo [3/4] Node syntax: scanning every MJS file under akampack...
+>> "%RUN_DIR%\progress.txt" echo STATUS=node-syntax-running
 if "%NODE_AVAILABLE%"=="1" (
   for /r "%ROOT%\akampack" %%F in (*.mjs) do call :run_node_syntax "%%~fF"
+  >> "%RUN_DIR%\progress.txt" echo STATUS=node-syntax-finished
+  >> "%RUN_DIR%\progress.txt" echo NODE_SYNTAX_TOTAL=!NODE_SYNTAX_TOTAL!
+  >> "%RUN_DIR%\progress.txt" echo NODE_SYNTAX_FAIL=!NODE_SYNTAX_FAIL!
   echo Node syntax: !NODE_SYNTAX_PASS! passed / !NODE_SYNTAX_FAIL! failed / !NODE_SYNTAX_TOTAL! files
 ) else (
   echo SKIPPED: Node.js is not installed.
@@ -108,6 +124,7 @@ if "%NODE_AVAILABLE%"=="1" (
 
 echo.
 echo [4/4] Node tests: discovering MJS/JS tests under test folders...
+>> "%RUN_DIR%\progress.txt" echo STATUS=node-tests-running
 if "%NODE_AVAILABLE%"=="1" (
   for /r "%ROOT%\akampack" %%F in (*.mjs) do (
     echo(%%~fF| findstr /i /c:"\tests\" /c:"\test\" >nul
@@ -121,11 +138,20 @@ if "%NODE_AVAILABLE%"=="1" (
   >> "%RUN_DIR%\node-failures.txt" echo SKIPPED: Node.js is not installed.
 )
 
+if !LINT_TOTAL! EQU 0 set "OVERALL_FAIL=1"
+if !PHP_TOTAL! EQU 0 set "OVERALL_FAIL=1"
+if "%NODE_AVAILABLE%"=="1" if !NODE_SYNTAX_TOTAL! EQU 0 set "OVERALL_FAIL=1"
+if "%NODE_AVAILABLE%"=="1" if !NODE_TOTAL! EQU 0 set "OVERALL_FAIL=1"
 if !LINT_FAIL! GTR 0 set "OVERALL_FAIL=1"
 if !PHP_FAIL! GTR 0 set "OVERALL_FAIL=1"
 if !NODE_SYNTAX_FAIL! GTR 0 set "OVERALL_FAIL=1"
 if !NODE_FAIL! GTR 0 set "OVERALL_FAIL=1"
 if "%NODE_AVAILABLE%"=="0" set "OVERALL_FAIL=1"
+
+>> "%RUN_DIR%\progress.txt" echo STATUS=all-tests-finished
+>> "%RUN_DIR%\progress.txt" echo NODE_TEST_TOTAL=!NODE_TOTAL!
+>> "%RUN_DIR%\progress.txt" echo NODE_TEST_FAIL=!NODE_FAIL!
+>> "%RUN_DIR%\progress.txt" echo FINISHED=%DATE% %TIME%
 
 (
   echo RUN_ID=%RUN_ID%
@@ -168,7 +194,7 @@ if "%NODE_AVAILABLE%"=="0" set "OVERALL_FAIL=1"
 ) > "%RUN_DIR%\report.txt"
 
 copy /y "%RUN_DIR%\all-tests.log" "%RUN_DIR%\all-tests.txt" >nul
-for %%F in (summary.txt report.txt environment.txt lint-failures.txt php-failures.txt php-results.txt node-failures.txt node-results.txt node-syntax-failures.txt node-syntax-results.txt all-tests.txt) do copy /y "%RUN_DIR%\%%F" "%LOGDIR%\%%F" >nul
+for %%F in (summary.txt report.txt environment.txt progress.txt lint-failures.txt php-failures.txt php-results.txt node-failures.txt node-results.txt node-syntax-failures.txt node-syntax-results.txt all-tests.txt) do copy /y "%RUN_DIR%\%%F" "%LOGDIR%\%%F" >nul
 copy /y "%RUN_DIR%\all-tests.log" "%LOGDIR%\all-tests.log" >nul
 
 echo.
@@ -188,6 +214,7 @@ exit /b 0
 set /a LINT_TOTAL+=1
 set "FILE=%~1"
 set "LOG=%RUN_DIR%\lint-!LINT_TOTAL!.log"
+echo [LINT !LINT_TOTAL!] !FILE!
 "%PHP%" -l "!FILE!" > "!LOG!" 2>&1
 if errorlevel 1 (
   set /a LINT_FAIL+=1
@@ -230,6 +257,7 @@ exit /b 0
 set /a NODE_SYNTAX_TOTAL+=1
 set "FILE=%~1"
 set "LOG=%RUN_DIR%\node-syntax-!NODE_SYNTAX_TOTAL!.log"
+echo [NODE SYNTAX !NODE_SYNTAX_TOTAL!] !FILE!
 node --check "!FILE!" > "!LOG!" 2>&1
 if errorlevel 1 (
   set /a NODE_SYNTAX_FAIL+=1
