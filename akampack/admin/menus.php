@@ -45,7 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'add_item' => ['csrf', 'action', 'menu_id', 'title', 'url', 'target', 'parent_id', 'link_type', 'content_id'],
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
         'delete_item' => ['csrf', 'action', 'menu_id', 'item_id', 'confirm_delete'],
-        'save_html' => ['csrf', 'action', 'menu_id', 'custom_html', 'overlay_enabled', 'sticky_enabled'],
+        'save_html' => ['csrf', 'action', 'menu_id', 'custom_html', 'source_json', 'overlay_enabled', 'sticky_enabled'],
         'save_appearance' => ['csrf', 'action', 'menu_id', 'overlay_enabled', 'sticky_enabled'],
     ];
     $submittedAction = $_POST['action'] ?? null;
@@ -274,7 +274,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-menu-overlay-1-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-icons-2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-icons-3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menu-save.js?v=menu-ajax-1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
