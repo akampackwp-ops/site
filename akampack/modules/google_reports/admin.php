@@ -75,8 +75,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $action=is_string($postedOperation)?$postedOperation:'';
     $releaseSessionLock=in_array($action,['refresh_gsc_site','refresh_ga4_properties','collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','retry_request','sync_analysis_status'],true)
         &&session_status()===PHP_SESSION_ACTIVE;
-    if($releaseSessionLock&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست پیش از عملیات طولانی ممکن نشد.');
     try{
+        if($releaseSessionLock&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست پیش از عملیات طولانی ممکن نشد.');
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ گزارش‌های اجراشده را از این بخش ببینید. برای دریافت دستی، ابتدا زمان‌بندی را خاموش کنید.');
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
         if($action==='save_settings'){
