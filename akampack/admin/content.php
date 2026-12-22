@@ -144,6 +144,7 @@ $editUrl = CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'ar
 $viewUrl = $item['status'] === 'published'
     ? CMS_BASE_PATH . '/' . ($type === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode((string) $item['public_id']);
+$statusFormId = 'content-status-' . substr(hash('sha256', (string) $item['public_id']), 0, 20);
 ?>
 <tr>
 <td class="content-select-cell"><input type="checkbox" name="selected_ids[]" value="<?= cms_escape((string) $item['public_id']) ?>" data-select-item aria-label="انتخاب <?= cms_escape((string) $item['title']) ?>"><input type="hidden" name="source_hash[<?= cms_escape((string) $item['public_id']) ?>]" value="<?= cms_escape((string) $item['source_hash']) ?>"></td>
@@ -151,7 +152,9 @@ $viewUrl = $item['status'] === 'published'
 <a class="content-title-edit" href="<?= cms_escape($editUrl) ?>"><?= cms_escape((string) $item['title']) ?></a>
 <a class="content-title-view" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">نمایش</a>
 </th>
-<td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?></td>
+<td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?>
+<?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action">انتشار</button><?php elseif ($item['status'] === 'published'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action">لغو انتشار</button><?php endif; ?>
+</td>
 <td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($item['updated_at'] ?? null)) ?></td>
 <td class="content-delete-cell"><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
 </tr>
@@ -161,6 +164,17 @@ $viewUrl = $item['status'] === 'published'
 </table>
 </div>
 </form>
+<?php foreach ($items as $statusItem): ?>
+<?php if (in_array($statusItem['status'], ['draft', 'published'], true)): ?>
+<?php $statusFormId = 'content-status-' . substr(hash('sha256', (string) $statusItem['public_id']), 0, 20); ?>
+<form id="<?= cms_escape($statusFormId) ?>" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>" hidden data-content-status-form>
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="public_id" value="<?= cms_escape((string) $statusItem['public_id']) ?>">
+<input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
+<input type="hidden" name="expected_hash" value="<?= cms_escape((string) $statusItem['source_hash']) ?>">
+</form>
+<?php endif; ?>
+<?php endforeach; ?>
 <?php if ($totalPages > 1): ?>
 <nav class="pagination" aria-label="صفحه‌بندی">
 <?php if ($page > 1): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page - 1)) ?>">صفحه قبل</a><?php endif; ?>
