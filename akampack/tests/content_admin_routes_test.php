@@ -111,8 +111,8 @@ $assert(str_contains($create, 'aria-describedby="form-error"'), 'create form ass
 $assert(str_contains($edit, 'aria-describedby="form-error"'), 'edit form associates its error summary');
 $assert(str_contains($create, 'autocapitalize="off" spellcheck="false"'), 'create slug input avoids unwanted automatic edits');
 $assert(str_contains($edit, 'autocapitalize="off" spellcheck="false"'), 'edit slug input avoids unwanted automatic edits');
-$assert(str_contains($create, 'name="source_json" spellcheck="false" autocapitalize="off"'), 'create JSON editor preserves exact source text');
-$assert(str_contains($edit, 'name="source_json" spellcheck="false" autocapitalize="off"'), 'edit JSON editor preserves exact source text');
+$assert(str_contains($create, '<input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">'), 'create JSON source is preserved in the escaped hidden form field');
+$assert(str_contains($edit, '<input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">'), 'edit JSON source is preserved in the escaped hidden form field');
 $assert(str_contains($create, 'cms_escape($error)'), 'create error output remains escaped');
 $assert(str_contains($edit, 'cms_escape($error)'), 'edit error output remains escaped');
 $assert(str_contains($create, "\$typeSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'create type source follows request method');
