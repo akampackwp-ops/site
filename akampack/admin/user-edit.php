@@ -66,7 +66,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 $roles = $canManageSuperAdmin
     ? $pdo->query('SELECT id, name, slug FROM roles ORDER BY is_system DESC, name ASC')->fetchAll()
-    : [];
+    : $pdo->query("SELECT id, name, slug FROM roles WHERE slug <> 'super_admin' ORDER BY is_system DESC, name ASC")->fetchAll();
 $roleIds = array_map(static fn (array $role): int => (int) $role['id'], $roles);
 $assignedQuery = $pdo->prepare(
     'SELECT r.id, r.name, r.slug FROM user_roles ur
