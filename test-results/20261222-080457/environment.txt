@@ -1,0 +1,73 @@
+AKAMPACK TEST RUN
+RUN_ID=20261222-080457
+ROOT=C:\xampp\htdocs
+STARTED=Tue 12/22/2026  8:04:57.17
+PHP=C:\xampp\php\php.exe
+
+GIT COMMIT:
+d850643107a6b303ac06f4e44c1eea8a9d15e1e7
+
+GIT STATUS:
+## main...origin/main
+?? test-results/20261222-080457/
+
+PHP VERSION:
+PHP 8.5.13 (cli) (built: Nov 18 2026 01:01:49) (ZTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by The PHP Group
+Zend Engine v4.5.13, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.13, Copyright (c), by Zend Technologies
+
+PHP MODULES:
+[PHP Modules]
+bcmath
+bz2
+calendar
+Core
+ctype
+curl
+date
+dom
+exif
+fileinfo
+filter
+ftp
+gettext
+hash
+iconv
+json
+lexbor
+libxml
+mbstring
+mysqli
+mysqlnd
+openssl
+pcre
+PDO
+pdo_mysql
+pdo_sqlite
+Phar
+random
+readline
+Reflection
+session
+SimpleXML
+SPL
+standard
+tokenizer
+uri
+xml
+xmlreader
+xmlwriter
+Zend OPcache
+zlib
+
+[Zend Modules]
+Zend OPcache
+
+
+NODE VERSION:
+v26.13.1
+
+NPM VERSION:
+11.20.0
