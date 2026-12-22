@@ -477,12 +477,7 @@ function google_reports_public_host_resolve(string $host,int $port): array {
 function google_reports_http_multi(array $requests,string $access,int $concurrency=8): array {
     if(!$requests)return [];
     if (google_reports_cloudflare_proxy_enabled()) {
-        $proxied=[];
-        foreach ($requests as $key=>$request) {
-            try { $proxied[$key]=google_reports_http((string)($request['url']??''),(string)($request['method']??(isset($request['body'])?'POST':'GET')),is_array($request['body']??null)?$request['body']:null,$access); }
-            catch (Throwable $error) { $proxied[$key]=['_error'=>mb_substr($error->getMessage(),0,500)]; }
-        }
-        return $proxied;
+        return cms_google_proxy_multi_request($requests, $access, max(1, min(8, $concurrency)));
     }
     $concurrency=max(1,min(10,$concurrency));
     if(!function_exists('curl_multi_init')) {
