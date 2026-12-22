@@ -97,6 +97,10 @@ function isAllowedGoogleUrl(rawUrl) {
     );
   }
 
+  if (host === "searchconsole.googleapis.com") {
+    return path === "/v1/urlInspection/index:inspect";
+  }
+
   return false;
 }
 
