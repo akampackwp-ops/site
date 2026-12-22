@@ -269,7 +269,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions page-publication-actions">
-<label class="article-publication-date">تاریخ و ساعت انتشار
+<label class="article-publication-date">تاریخ و ساعت
 <input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required>
 </label>
 <button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button>
