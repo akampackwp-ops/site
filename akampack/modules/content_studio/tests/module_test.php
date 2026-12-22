@@ -244,7 +244,7 @@ try{
     }
     $queueRoot=content_studio_storage_root().'/queue';
     $validQueueName='20261220-120011-abcdef11-001-website.json';
-    $brokenQueueName='20261220-120012-abcdef12-social.json';
+    $brokenQueueName='20261220-120012-abcdef12-001-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['schema_version'=>1,'article_file'=>'20261220-120011-abcdef11-001.json','queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','retry_count'=>0,'status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
     $queueItems=content_studio_queue_items();
@@ -959,7 +959,7 @@ try{
     }
     $queueRoot=content_studio_storage_root().'/queue';
     $validQueueName='20261220-120011-abcdef11-001-website.json';
-    $brokenQueueName='20261220-120012-abcdef12-social.json';
+    $brokenQueueName='20261220-120012-abcdef12-001-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
     $queueItems=content_studio_queue_items();
@@ -1655,7 +1655,7 @@ try{
     }
     $queueRoot=content_studio_storage_root().'/queue';
     $validQueueName='20261220-120011-abcdef11-001-website.json';
-    $brokenQueueName='20261220-120012-abcdef12-social.json';
+    $brokenQueueName='20261220-120012-abcdef12-001-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
     $queueItems=content_studio_queue_items();
