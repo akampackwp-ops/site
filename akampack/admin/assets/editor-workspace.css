@@ -77,16 +77,16 @@ body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .p
 }
 
 /* Keep the menu and footer workspaces aligned with the page editor frame. */
-.menu-select-tool{display:flex;align-items:center;gap:8px;min-width:220px;padding:6px 9px;border:1px solid var(--admin-line);border-radius:9px;background:#f8fafb}
-.menu-select-tool label,.footer-menu-select{color:var(--admin-muted);font-size:10px;white-space:nowrap}
-.menu-select-tool select,.footer-menu-select select{min-width:150px;min-height:36px;padding:6px 10px;border:1px solid var(--admin-border);border-radius:7px;background:#fff;color:var(--admin-ink);font:inherit;font-size:11px}
-.footer-menu-select{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--admin-line);border-radius:9px;background:#f8fafb}
+
+
+
+
 .menu-workspace .menu-editor,.menu-workspace .menu-html-editor,
 .footer-workspace #footer-form{width:calc(100% - 40px);max-width:1490px;margin-inline:auto}
 .menu-workspace .menu-html-editor{margin-top:20px}
 @media(max-width:900px){
- .menu-select-tool,.footer-menu-select{width:100%;justify-content:space-between}
- .menu-select-tool select,.footer-menu-select select{flex:1;min-width:0}
+ .menu-select-tool,
+ 
 }
 @media(max-width:700px){
  .menu-workspace .menu-editor,.menu-workspace .menu-html-editor,
