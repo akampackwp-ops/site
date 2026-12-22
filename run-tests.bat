@@ -126,10 +126,10 @@ echo.
 echo [4/4] Node tests: discovering MJS/JS tests under test folders...
 >> "%RUN_DIR%\progress.txt" echo STATUS=node-tests-running
 if "%NODE_AVAILABLE%"=="1" (
-  for /r "%ROOT%\akampack" %%F in (*.mjs) do (
-    echo(%%~fF| findstr /i /c:"\tests\" /c:"\test\" >nul
-    if not errorlevel 1 call :run_node_test "%%~fF"
-  )
+  for /r "%ROOT%\akampack" %%F in (*_test.mjs) do call :run_node_test "%%~fF"
+  for /r "%ROOT%\akampack" %%F in (*.test.mjs) do call :run_node_test "%%~fF"
+  for /r "%ROOT%\akampack" %%F in (*.spec.mjs) do call :run_node_test "%%~fF"
+  for /r "%ROOT%\akampack" %%F in (*_test.js) do call :run_node_test "%%~fF"
   for /r "%ROOT%\akampack" %%F in (*.test.js) do call :run_node_test "%%~fF"
   for /r "%ROOT%\akampack" %%F in (*.spec.js) do call :run_node_test "%%~fF"
   echo Node tests: !NODE_PASS! passed / !NODE_FAIL! failed / !NODE_TOTAL! files
