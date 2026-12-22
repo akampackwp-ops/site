@@ -31,6 +31,20 @@ try {
     $throws(static fn()=>google_reports_manual_job_create('send_analysis_order',101,['snapshot_id'=>'../invalid']),'manual job payload rejects invalid snapshot identifiers');
     $throws(static fn()=>google_reports_manual_job_create('retry_request',101,['request_id'=>'../invalid']),'manual job payload rejects invalid request identifiers');
 
+    google_reports_storage_bootstrap();
+    $archiveIds=[];
+    for($i=1;$i<=6;$i++){
+        $snapshotId='snap-20261222-17000'.($i===6?'6':(string)$i).'-'.str_pad(dechex($i),6,'0',STR_PAD_LEFT);
+        $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>$snapshotId,'created_at'=>gmdate(DATE_ATOM),'trigger'=>'test','site'=>[],'period'=>[],'data'=>[]];
+        google_reports_json_write(google_reports_root().'/snapshots/'.$snapshotId.'.json',$snapshot);
+        touch(google_reports_root().'/snapshots/'.$snapshotId.'.json',time()-(7-$i));
+        $archiveIds[]=$snapshotId;
+    }
+    $queuedSnapshotJob=google_reports_manual_job_create('send_analysis_order',101,['snapshot_id'=>$archiveIds[0]]);
+    $visibleArchive=google_reports_snapshot_archive(5);
+    $assert(is_file(google_reports_root().'/snapshots/'.$archiveIds[0].'.json')&&count($visibleArchive)===5,'snapshot archive preserves a queued analysis dependency outside the five visible archive entries');
+
+
     $scriptSource=file_get_contents(dirname(__DIR__).'/script.js');
     $assert(is_string($scriptSource)&&str_contains($scriptSource,'if(terminal.has(data.status))return;')&&!str_contains($scriptSource,'گزارش دریافت و سفارش تحلیل ثبت شد.'),'manual job terminal UI preserves action-specific server messages');
 
