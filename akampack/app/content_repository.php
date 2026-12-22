@@ -6,8 +6,14 @@ require_once __DIR__ . '/media_repository.php';
 
 /**
  * Validate content metadata before it reaches SQL.
- * Slugs are deliberately canonical ASCII URL segments; display text remains Unicode.
+ * Slugs preserve Unicode letters and digits; whitespace is normalized to hyphens.
  */
+function cms_content_slug_is_valid(string $slug): bool
+{
+    return strlen($slug) <= 190
+        && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1;
+}
+
 function cms_content_metadata_validate(array $input): array
 {
     $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description', 'category_ids'];
@@ -37,6 +43,9 @@ function cms_content_metadata_validate(array $input): array
 
     $title = trim($title);
     $slug = strtolower(trim($slug));
+    $slug = preg_replace('/\\s+/u', '-', $slug) ?? $slug;
+    $slug = preg_replace('/-+/u', '-', $slug) ?? $slug;
+    $slug = trim($slug, '-');
     $excerpt = $excerpt === null ? null : trim($excerpt);
     $seoKeyword = $seoKeyword === null ? null : trim($seoKeyword);
     $seoTitle = $seoTitle === null ? null : trim($seoTitle);
@@ -168,8 +177,7 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
     $description = $description === null ? '' : trim($description);
     if ($name === '' || preg_match('//u', $name) !== 1
         || (function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name)) > 190
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1
-        || strlen($slug) > 190 || strlen($description) > 5000 || preg_match('//u', $description) !== 1
+        || !cms_content_slug_is_valid($slug) || strlen($description) > 5000 || preg_match('//u', $description) !== 1
         || ($categoryId !== null && $categoryId < 1)) {
         throw new InvalidArgumentException('Category name, slug or description is outside its allowed range.');
     }
