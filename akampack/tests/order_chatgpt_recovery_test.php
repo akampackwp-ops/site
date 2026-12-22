@@ -117,9 +117,9 @@ try {
     $assert(($completed['remote_completion_pending'] ?? false) === true, 'lost completion response leaves a retry marker locally');
     $assert(($remoteAfterLostCompletion['queue_status'] ?? '') === 'completed', 'GitHub accepted the completion marker before its response was lost');
 
-    $completionSync = cms_order_chatgpt_sync_completed_markers('google_reports');
+    $completionSync = cms_order_chatgpt_sync_module('google_reports');
     $completedAfterRecovery = cms_order_chatgpt_json_read($localPath);
-    $assert(in_array($orderId, $completionSync, true), 'the next worker cycle reconciles the already accepted completion marker');
+    $assert(in_array($orderId, $completionSync['completion_markers'] ?? [], true), 'the next central order synchronization cycle reconciles the already accepted completion marker');
     $assert(($completedAfterRecovery['remote_completion_pending'] ?? true) === false, 'successful reconciliation clears the local retry marker');
     $assert($putCount === 2, 'recovery reads the accepted completion marker without issuing a duplicate remote write');
 
