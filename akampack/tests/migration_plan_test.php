@@ -361,7 +361,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($installerSource, "['016_menu_footer_builder', 'site_menus', 'createdSiteMenusTable']")
     || !str_contains($installerSource, "['017_site_homepage_pages', 'site_settings', 'createdSiteSettingsTable']")
     || !str_contains($installerSource, "['018_create_content_categories', 'content_categories', 'createdContentCategoriesTable']")
-    || !str_contains($installerSource, "'media_items' => $createdMediaItemsTable")
+    || !str_contains($installerSource, "'media_items' => \$createdMediaItemsTable")
     || !str_contains($installerSource, '${$createdFlag} = true;')
     || !str_contains($installerSource, '$createdSiteSettingsTable')
     || !str_contains($installerSource, 'DROP TABLE IF EXISTS site_settings')) {
