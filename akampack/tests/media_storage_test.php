@@ -250,7 +250,7 @@ $assert(str_contains($builder, 'sliderSelector') && str_contains($builder, 'slid
 $assert(str_contains($builder, 'scrollSnapshot') && str_contains($builder, 'preventScroll:true') && str_contains($builder, 'window.scrollTo'), 'media dialog restores the editor scroll position and focus');
 $assert(str_contains($builderCss, '.builder-media-item.is-selected') && str_contains($builderCss, '.builder-media-confirm'), 'multi-selection state and confirmation are visibly styled');
 
-$assert(str_contains($mediaCss, 'columns:4 210px') && str_contains($mediaCss, 'height:auto'), 'gallery uses masonry columns and natural image proportions');
+$assert(str_contains($mediaCss, '.media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));') && str_contains($mediaCss, '.media-preview{position:relative;width:100%;aspect-ratio:4/3;') && str_contains($mediaCss, '@media(max-width:760px){.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'), 'media library uses its responsive four-column desktop and two-column mobile grid with consistent 4:3 previews');
 $assert(str_contains($mediaCss, 'border:2px dashed'), 'upload target keeps its dashed outline');
 $assert(str_contains($mediaJs, 'media_files[]') && str_contains($mediaJs, 'files.length > 20'), 'batch upload validates the selected image count');
 $assert(str_contains($mediaJs, 'dropzone.addEventListener(\'drop\''), 'gallery supports drag and drop');
