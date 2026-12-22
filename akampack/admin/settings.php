@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/assets.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
@@ -12,6 +13,8 @@ require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
 require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
 require_once dirname(__DIR__) . '/modules/content_studio/publisher.php';
+
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -52,10 +55,12 @@ if (isset($_GET['download'])) {
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('settings_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
+    $ajaxStatus = 500;
     if (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
             content_studio_storage_bootstrap();
@@ -200,13 +205,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_openai_config_write($config);
             $notice = ($keyChanged || $modelChanged) ? 'کلید یا مدل تغییر کرد؛ برای امنیت، OpenAI موقتاً خاموش شد. اتصال را دوباره آزمایش کن و سپس فعالش کن.' : 'تنظیمات OpenAI ذخیره شد.';
             cms_security_audit_log('openai_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } catch (Throwable $exception) { $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات OpenAI انجام نشد.'; }
+        } catch (Throwable $exception) { $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات OpenAI انجام نشد.'; $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500; }
     } elseif ($action === 'test_openai') {
         try {
             $result = cms_openai_test_connection();
             $notice = 'اتصال OpenAI با مدل ' . $result['model'] . ' با موفقیت آزمایش شد.';
             cms_security_audit_log('openai_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } catch (Throwable $exception) { $error = $exception->getMessage(); }
+        } catch (Throwable $exception) { $error = $exception->getMessage(); $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500; }
     } elseif (in_array($action, ['create_backup', 'optimize_database', 'purge_revisions'], true)) {
         try {
             if (function_exists('set_time_limit')) { @set_time_limit(0); }
@@ -258,6 +263,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } catch (InvalidArgumentException $exception) {
             if ($pdo->inTransaction()) { $pdo->rollBack(); }
             $error = $exception->getMessage();
+            $ajaxStatus = 422;
             $submitted = array_intersect_key($_POST, array_flip(['site_name', 'site_tagline', 'homepage_page_id', 'blog_homepage_page_id']));
             $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
             $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
@@ -265,11 +271,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($pdo->inTransaction()) { $pdo->rollBack(); }
             error_log('CMS site settings update failed: ' . $exception->getCode());
             $error = 'ذخیره تنظیمات انجام نشد. دوباره تلاش کنید.';
+            $ajaxStatus = 500;
             $settings = cms_settings_repository_get($pdo);
         }
     }
 } else {
     $settings = cms_settings_repository_get($pdo);
+}
+if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai'], true)) {
+    if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
+    cms_admin_json_response(true, $notice !== '' ? $notice : 'تنظیمات ذخیره شد.');
 }
 if (!isset($settings) || !is_array($settings)) {
     $settings = cms_settings_repository_get($pdo);
@@ -342,6 +353,9 @@ if (($settings['updated_at'] ?? null) === null) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=2-20261223')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
 </head>
 <body>
@@ -375,12 +389,12 @@ if (($settings['updated_at'] ?? null) === null) {
 </div>
 <label class="check-row"><input type="checkbox" name="openai_enabled" value="1" <?= !empty($openaiConfig['enabled']) ? 'checked' : '' ?>> اجازه استفاده از OpenAI در حالت خودکار GitHub</label>
 <p class="hint"><?= !empty($openaiConfig['api_key']) ? 'کلید API ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?> <?= !empty($openaiConfig['tested_at']) ? 'آخرین آزمایش موفق: ' . cms_escape((string)$openaiConfig['tested_at']) : 'اتصال هنوز آزمایش نشده است.' ?></p>
-<div class="actions"><button type="submit">ذخیره تنظیمات OpenAI</button></div>
+<div class="actions"><button type="submit" data-save-indicator>ذخیره تنظیمات OpenAI</button></div>
 </form>
 <form method="post" class="actions">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="test_openai">
-<button type="submit" class="secondary-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>تست اتصال API</button>
+<button type="submit" class="secondary-button" data-save-indicator <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>تست اتصال API</button>
 </form>
 <div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
 <p class="hint">هزینه بر اساس توکن‌های گزارش‌شده و نرخ استاندارد مدل محاسبه می‌شود؛ صورتحساب نهایی را در داشبورد OpenAI بررسی کن.</p>
@@ -421,7 +435,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if ($publishedPages === []): ?><p class="hint">هنوز برگه منتشرشده‌ای برای انتخاب وجود ندارد. ابتدا یک برگه را منتشر کن.</p><?php endif; ?>
 </section>
 
-<footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
+<footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit" data-save-indicator>ذخیره تنظیمات</button></footer>
 </form>
 </div>
 <?php if ($multilingualEnabled): ?>
