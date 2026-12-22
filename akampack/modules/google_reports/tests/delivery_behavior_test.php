@@ -13,6 +13,8 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 
 $assert(google_reports_delivery_string_length('سلام') === 4, 'delivery length counts Unicode characters');
 $assert(google_reports_delivery_string_length('') === 0, 'empty string length is zero');
+$assert(google_reports_delivery_string_length(str_repeat('ا', 12000)) === 12000, 'multibyte character length counts Unicode code points');
+$assert(google_reports_delivery_string_length("\\xFF") === PHP_INT_MAX, 'malformed UTF-8 cannot bypass character length limits');
 $assert(google_reports_delivery_object_is_valid([]), 'empty JSON object representation is accepted');
 $assert(google_reports_delivery_object_is_valid(['key' => 'value']), 'associative object is accepted');
 $assert(!google_reports_delivery_object_is_valid(['one', 'two']), 'non-empty JSON list is not accepted as an object');
@@ -96,6 +98,15 @@ $assert(!google_reports_delivery_is_valid($longOverview, $filename), 'overview l
 $maxOverview = $valid;
 $maxOverview['analysis']['overview'] = str_repeat('x', 12000);
 $assert(google_reports_delivery_is_valid($maxOverview, $filename), 'overview at exactly 12000 characters passes');
+$maxUnicodeOverview = $valid;
+$maxUnicodeOverview['analysis']['overview'] = str_repeat('ا', 12000);
+$assert(google_reports_delivery_is_valid($maxUnicodeOverview, $filename), 'overview at exactly 12000 multibyte Unicode characters passes');
+$overUnicodeOverview = $valid;
+$overUnicodeOverview['analysis']['overview'] = str_repeat('ا', 12001);
+$assert(!google_reports_delivery_is_valid($overUnicodeOverview, $filename), 'overview exceeding the Unicode character limit by one is rejected');
+$invalidUtf8Overview = $valid;
+$invalidUtf8Overview['analysis']['overview'] = "summary\\xFF";
+$assert(!google_reports_delivery_is_valid($invalidUtf8Overview, $filename), 'malformed UTF-8 overview is rejected');
 $tooManyFindings = $valid;
 $tooManyFindings['analysis']['findings'] = array_fill(0, 101, ['title' => 'عنوان', 'interpretation' => 'توضیح']);
 $assert(!google_reports_delivery_is_valid($tooManyFindings, $filename), 'finding count limit is enforced');
