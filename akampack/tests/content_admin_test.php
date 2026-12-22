@@ -136,7 +136,7 @@ $assert(cms_content_admin_decode_source('{"sections":[{"type":"cards","heading":
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"cards","items":[]}]}'), 'admin decoder rejects empty card collections');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"cards","items":[{"title":"عنوان","body":"متن","extra":"ناشناخته"}]}]}'), 'admin decoder rejects unknown card item properties');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"cards","items":[{"title":12,"body":"متن"}]}]}'), 'admin decoder rejects non-string card titles');
-$throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'cards', 'items' => [['title' => 'عنوان', 'body' => str_repeat('x', 3001)]]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects oversized card descriptions');
+$throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'cards', 'items' => [['title' => 'عنوان', 'body' => str_repeat('x', 3001)]]]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects oversized card descriptions');
 $throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'cards', 'items' => array_fill(0, 7, ['title' => 'عنوان', 'body' => 'متن'])]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects more than six cards');
 
 $throws(static fn () => cms_content_admin_decode_source('{"title":"x","sections":[{"type":"html","html":""}]}'), 'empty imported HTML sections are rejected');
