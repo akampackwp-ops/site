@@ -1,0 +1,64 @@
+FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
+PHP Warning:  Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
+
+Warning: Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
+PHP Warning:  Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
+
+Warning: Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: scheduled website publishing requires an explicit article content type and integer actor id in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(71): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'scheduled websi...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Content Studio test failed: scheduled website publishing requires an explicit article content type and integer actor id in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(71): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'scheduled websi...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order sync preserves completed status on duplicate rejection and validates remote status timestamps in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(137): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Google Reports test failed: central order sync preserves completed status on duplicate rejection and validates remote status timestamps in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(137): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: dashboard exposes separate page and article destinations in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(88): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'dashboard expos...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: dashboard exposes separate page and article destinations in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(88): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'dashboard expos...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: picker returns direct public URLs for image and video media in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(225): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker returns ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Media storage test failed: picker returns direct public URLs for image and video media in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(225): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker returns ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
+PHP Fatal error:  Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
+
+Fatal error: Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
