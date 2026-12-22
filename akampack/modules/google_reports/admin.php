@@ -221,8 +221,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
 $snapshotArchive=google_reports_snapshot_archive(5);
 $postedAction=is_string($_POST['action']??$_POST['operation']??null)?(string)($_POST['action']??$_POST['operation']):'';
 $transientActions=['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'];
-// Use POST/Redirect/GET and a one-time session marker. Refreshing the result
-// page therefore cannot resubmit a collection or restore its transient analysis.
+// Use POST/Redirect/GET. Refreshing the result page therefore cannot
+// resubmit a collection or restore its transient analysis.
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedAction,$transientActions,true)){
     if($createdJobId!==''){
         if($notice!=='')$_SESSION['google_reports_notice']=$notice;
