@@ -1,0 +1,28 @@
+/* Shared save-state indicator. Buttons opt in with data-save-indicator. */
+button[data-save-indicator]{position:relative;isolation:isolate}
+button[data-save-indicator]>.save-indicator{
+  position:absolute;inset-inline-end:11px;top:50%;display:grid;place-items:center;
+  width:18px;height:18px;transform:translateY(-50%);pointer-events:none;
+  color:currentColor;opacity:0;transition:opacity .14s ease;
+}
+button[data-save-indicator][data-save-state="saving"]>.save-indicator,
+button[data-save-indicator][data-save-state="success"]>.save-indicator,
+button[data-save-indicator][data-save-state="error"]>.save-indicator{opacity:1}
+button[data-save-indicator][data-save-state="saving"]>.save-indicator::before{
+  width:13px;height:13px;border:2px solid currentColor;border-left-color:transparent;
+  border-radius:50%;content:"";animation:admin-save-spin .7s linear infinite;
+}
+button[data-save-indicator][data-save-state="success"]>.save-indicator::before{
+  width:8px;height:13px;border-right:2px solid #23865b;border-bottom:2px solid #23865b;
+  content:"";transform:rotate(42deg) translate(-1px,-1px);
+}
+button[data-save-indicator][data-save-state="error"]>.save-indicator::before{
+  content:"×";color:#c43f3f;font-size:23px;font-weight:500;line-height:1;
+}
+button[data-save-indicator][data-save-state="success"],
+button[data-save-indicator][data-save-state="error"]{transition:background-color .14s ease,border-color .14s ease}
+@keyframes admin-save-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  button[data-save-indicator]>.save-indicator{transition:none}
+  button[data-save-indicator][data-save-state="saving"]>.save-indicator::before{animation-duration:1.6s}
+}
