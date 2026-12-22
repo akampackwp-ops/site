@@ -7,6 +7,8 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/ui.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -30,6 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (is_int($contentLength) && $contentLength > 0 && $postLimitBytes > 0
         && $contentLength > $postLimitBytes && $_POST === [] && $_FILES === []) {
         $error = 'حجم فایل‌ها از محدودیت post_max_size سرور بیشتر است؛ مقدار آن را در php.ini افزایش دهید.';
+        if ($isAjax) cms_admin_json_response(false, $error, 413);
     } elseif (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         $submittedCsrf = $_POST['csrf'] ?? null;
         $sessionCsrf = $_SESSION['cms_csrf'] ?? null;
@@ -41,6 +44,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             . '; session_cookie=' . (isset($_COOKIE[session_name()]) ? 'present' : 'missing')
             . '; session_active=' . (session_status() === PHP_SESSION_ACTIVE ? 'yes' : 'no'));
         cms_security_audit_log('media_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
@@ -144,6 +148,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($uploadedCount === 0) {
                 throw new InvalidArgumentException($firstUploadError !== '' ? $firstUploadError : 'هیچ فایلی به سرور نرسیده است؛ دوباره فایل را انتخاب کنید.');
             }
+            if ($isAjax) cms_admin_json_response(true, number_format($uploadedCount) . ' فایل بارگذاری شد.' . ($failedCount > 0 ? ' بارگذاری ' . number_format($failedCount) . ' فایل ناموفق بود.' : ''), 200, ['uploaded' => $uploadedCount, 'failed' => $failedCount]);
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=' . $uploadedCount . '&failed=' . $failedCount, true, 303);
             exit;
         }
@@ -163,6 +168,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $redirect = CMS_BASE_PATH . '/admin/media.php?imported=' . (int) $importResult['imported']
                 . '&duplicates=' . (int) $importResult['duplicates'] . '&import_failed=' . (int) $importResult['failed']
                 . '&more=' . ($hasMore ? '1' : '0');
+            if ($isAjax) cms_admin_json_response(true, number_format((int) $importResult['imported']) . ' فایل وارد شد؛ ' . number_format((int) $importResult['duplicates']) . ' مورد تکراری بود.', 200, ['imported' => (int) $importResult['imported'], 'duplicates' => (int) $importResult['duplicates'], 'failed' => (int) $importResult['failed'], 'has_more' => $hasMore, 'next_cursor' => $hasMore ? $importResult['next_cursor'] : null]);
             if ($hasMore) {
                 $redirect .= '&cursor=' . rawurlencode($importResult['next_cursor']);
             }
@@ -212,6 +218,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             } catch (Throwable $auditException) {
                 error_log('Media deletion audit log failed: ' . get_class($auditException) . ': ' . $auditException->getMessage());
             }
+            if ($isAjax) cms_admin_json_response(true, 'رسانه حذف شد.', 200, ['deleted' => true]);
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?deleted=1', true, 303);
             exit;
         }
@@ -222,6 +229,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->rollBack();
         }
         $error = $exception->getMessage();
+        if ($isAjax) cms_admin_json_response(false, $error, 422);
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
@@ -237,6 +245,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = ($action ?? null) === 'scan_import'
             ? 'اسکن پوشه رسانه عمومی انجام نشد. جزئیات خطا در گزارش خطای PHP ثبت شد؛ پوشه akampack/media و مجوز دسترسی آن را بررسی کنید.'
             : 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
+        if ($isAjax) cms_admin_json_response(false, $error, 500);
     }
 }
 
@@ -371,7 +380,9 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-8')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-layout-4')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'media'; $adminTitle = 'رسانه'; require __DIR__ . '/layout-start.php'; ?>
@@ -382,7 +393,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="scan_import">
 <?php if ($hasImportMore): ?><input type="hidden" name="cursor" value="<?= cms_escape($importCursor) ?>"><?php endif; ?>
-<button type="submit" class="media-scan-button">
+<button type="submit" class="media-scan-button" data-save-indicator>
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
 <?= $hasImportMore ? 'ادامه اسکن' : 'اسکن پوشه مدیا' ?>
 </button>
@@ -399,7 +410,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
 </label>
 <p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
-<button type="submit" class="media-upload-submit">بارگذاری</button>
+<button type="submit" class="media-upload-submit" data-save-indicator>بارگذاری</button>
 </form>
 
 </section>
@@ -434,7 +445,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<button type="submit" class="danger media-delete-button" aria-label="حذف رسانه" title="حذف رسانه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"></path></svg></button>
+<button type="submit" data-save-indicator class="danger media-delete-button" aria-label="حذف رسانه" title="حذف رسانه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"></path></svg></button>
 </form>
 </article>
 <?php endforeach; ?>
