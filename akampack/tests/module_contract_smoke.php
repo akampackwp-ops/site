@@ -376,7 +376,7 @@ $oauthTransactionPosition = strpos($googleAdmin, 'google_reports_oauth_transacti
 $assert($redirectValidationPosition !== false && $oauthTransactionPosition !== false && $redirectValidationPosition < $oauthTransactionPosition, 'Google Reports validates the configured OAuth callback before creating the OAuth transaction');
 $assert(str_contains($googleAdmin, '<input name="redirect_uri"') && str_contains($googleAdmin, '$redirectConfigured=google_reports_redirect_uri_is_valid($redirectDefault);'), 'Google Reports exposes the callback URI but validates it server-side before OAuth');
 $googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php');
-$assert(str_contains($googleLib, '$redirect = google_reports_expected_redirect_uri($siteUrl);'), 'Google OAuth callback is derived server-side from the site URL');
+$assert(str_contains($googleLib, 'google_reports_expected_redirect_uri($redirectSiteUrl)') && str_contains($googleLib, '$redirectUri = $redirect;'), 'Google OAuth callback is derived server-side from the configured site origin');
 $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
 $assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
 $assert(str_contains($googleLib, "\$local['snapshot_id']"), 'Google Reports imports only analyses tied to a saved snapshot');
