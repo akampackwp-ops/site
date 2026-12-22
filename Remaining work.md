@@ -1540,3 +1540,20 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - Page Builder: نسخه asset تست با نسخه جاری `unified-only-64-20261221` هماهنگ شد.
 
 **وضعیت تأیید:** همه فایل‌های اصلاح‌شده پس از ثبت مجدداً از GitHub خوانده و markerهای تغییرات بررسی شده‌اند. اجرای Windows جدید پس از این اصلاحات هنوز انجام نشده است؛ نتیجه PASS اعلام نمی‌شود.
+
+
+## اصلاحات پس از اجرای Windows با شناسه 20261222-095924
+
+در این اجرا PHP lint برابر ۱۷۸/۱۷۹، تست PHP برابر ۳۲ موفق و ۹ ناموفق، JavaScript syntax برابر ۴/۴ و تست Node برابر ۴/۴ بود.
+
+### اصلاحات ثبت‌شده
+- Multilingual: کوتیشن رشته assertion بازیابی journal اصلاح شد؛ ارجاع به کلیدهای `source_id` و `locale` اکنون رشته PHP معتبر است.
+- Chatbot: رشته‌های assertion خروجی CSV اصلاح شدند تا `$out` در رشته دابل‌کوت‌شده به‌عنوان متغیر PHP تفسیر نشود.
+- Google Reports: تست اکنون منبع واقعی `app/github.php` را نیز بارگذاری و نرمال می‌کند؛ assertion خواندن Git blob دیگر از متغیر تعریف‌نشده استفاده نمی‌کند.
+- Content Studio / GitHub: عملیات دستی «ارسال سفارش‌های در صف به GitHub» به داشبورد بازگردانده شد و از publisher مرکزی `cms_order_chatgpt_publish_queued(200)` استفاده می‌کند.
+- Security Audit: برچسب رویداد `content_unpublished` به صفحه گزارش امنیتی افزوده شد تا registry نویسنده و برچسب‌های نمایشی دقیقاً برابر باشند.
+- Media: assertion تست ترتیب هدرها با شکل واقعی شرط `if ((\$_SERVER...` در endpoint هماهنگ شد.
+- Menu: تست ترتیب مجوز و mutation اکنون اولین عملیات واقعاً موجود در صفحه مدیریت (`cms_menu_repository_set_status`) را بررسی می‌کند.
+- Content Repository: تست ترتیب انتشار به‌جای فرض تعداد ثابت رکوردهای منتشرشده، جایگاه نسبی دو رکورد هدف را مقایسه می‌کند؛ منطق مرتب‌سازی repository بر اساس `published_at DESC` باقی است.
+
+**وضعیت تأیید:** فایل‌های تغییرکرده پس از ثبت مجدداً از GitHub خوانده شده و markerهای اصلاحات بررسی شده‌اند. این دسته هنوز روی Windows اجرا نشده است؛ هیچ PASS جدیدی اعلام نمی‌شود.
