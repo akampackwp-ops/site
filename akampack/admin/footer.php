@@ -22,7 +22,6 @@ $initialConfig = require dirname(__DIR__) . '/config.php';
 $initialSiteName = is_array($initialConfig) && is_string($initialConfig['site_name'] ?? null)
     ? $initialConfig['site_name'] : 'وب‌سایت شما';
 $error = '';
-$success = '';
 $footerHtml = '';
 $footerTemplate = 'minimal';
 $footerMenuSlug = '';
@@ -130,7 +129,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $pdo->commit();
                     $footerHtml = $clean;
                     cms_security_audit_log('footer_html_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-                    $success = 'ساختار فوتر ذخیره شد.';
                 } catch (Throwable $exception) {
                     if ($pdo->inTransaction()) $pdo->rollBack();
                     error_log('CMS footer save failed: ' . $exception->getCode());
@@ -156,6 +154,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=footer-layout-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-1-20261222')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-topbar-1-20261222')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-8-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
@@ -171,8 +170,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <main class="footer-workspace">
 
 <?php if ($error !== ''): ?><p class="footer-message error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
-<?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
-<form id="footer-form" method="post">
+<?php if ($success !== ''): ?><?php endif; ?>
+<form id="footer-form" method="post" data-ajax-save>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 
 <textarea name="footer_html" data-footer-html hidden><?= cms_escape($footerSourceHtml) ?></textarea>
