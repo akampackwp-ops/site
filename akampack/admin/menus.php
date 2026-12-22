@@ -233,6 +233,13 @@ elseif (isset($_GET['html_saved'])) { $success = 'HTML منو ذخیره شد.';
 elseif (isset($_GET['appearance_saved'])) { $success = 'نحوه نمایش منو ذخیره شد.'; }
 
 $menus = cms_menu_repository_list($pdo);
+if ($menus === []) {
+    $createdMenuId = cms_menu_repository_create($pdo, 'منوی اصلی', 'primary');
+    if ($createdMenuId < 1) {
+        throw new RuntimeException('ساخت منوی اولیه انجام نشد.');
+    }
+    $menus = cms_menu_repository_list($pdo);
+}
 $selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : ($menus[0] ?? null);
 if ($selectedId === 0 && is_array($selected)) {
     $selectedId = (int) $selected['id'];
