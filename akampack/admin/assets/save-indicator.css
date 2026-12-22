@@ -1,23 +1,59 @@
-/* Shared save-state indicator. Buttons opt in with data-save-indicator. */
-button[data-save-indicator]{position:relative;isolation:isolate;box-sizing:border-box;width:148px;min-width:148px;max-width:148px;padding-inline-end:38px;white-space:nowrap}
+/* Shared save-state indicator. Keep the label centered and reserve a fixed control width. */
+button[data-save-indicator]{
+  position:relative;
+  isolation:isolate;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:148px;
+  min-width:148px;
+  max-width:148px;
+  padding-inline:12px;
+  text-align:center;
+  white-space:nowrap;
+}
 button[data-save-indicator]>.save-indicator{
-  position:absolute;inset-inline-end:11px;top:50%;display:grid;place-items:center;
-  width:18px;height:18px;transform:translateY(-50%);pointer-events:none;
-  color:currentColor;opacity:0;transition:opacity .14s ease;
+  position:absolute;
+  right:11px;
+  top:50%;
+  display:grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  transform:translateY(-50%);
+  pointer-events:none;
+  color:#fff;
+  opacity:0;
+  transition:opacity .14s ease;
 }
 button[data-save-indicator][data-save-state="saving"]>.save-indicator,
 button[data-save-indicator][data-save-state="success"]>.save-indicator,
 button[data-save-indicator][data-save-state="error"]>.save-indicator{opacity:1}
 button[data-save-indicator][data-save-state="saving"]>.save-indicator::before{
-  width:13px;height:13px;border:2px solid currentColor;border-left-color:transparent;
-  border-radius:50%;content:"";animation:admin-save-spin .7s linear infinite;
+  width:13px;
+  height:13px;
+  border:2px solid #fff;
+  border-left-color:transparent;
+  border-radius:50%;
+  content:"";
+  animation:admin-save-spin .7s linear infinite;
 }
 button[data-save-indicator][data-save-state="success"]>.save-indicator::before{
-  width:8px;height:13px;border-right:2px solid #23865b;border-bottom:2px solid #23865b;
-  content:"";transform:rotate(42deg) translate(-1px,-1px);
+  width:8px;
+  height:13px;
+  border-right:2px solid #fff;
+  border-bottom:2px solid #fff;
+  content:"";
+  transform:rotate(42deg) translate(-1px,-1px);
 }
 button[data-save-indicator][data-save-state="error"]>.save-indicator::before{
-  content:"×";color:#c43f3f;font-size:23px;font-weight:500;line-height:1;
+  content:"×";
+  color:#ff626b;
+  font-size:25px;
+  font-weight:600;
+  line-height:1;
+  background:transparent;
 }
 button[data-save-indicator][data-save-state="success"],
 button[data-save-indicator][data-save-state="error"]{transition:background-color .14s ease,border-color .14s ease}
