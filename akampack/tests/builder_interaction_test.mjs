@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = path => readFileSync(path, 'utf8');
+const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const builder = read('akampack/admin/assets/builder.js');
 const engine = read('akampack/admin/assets/visual-preview.js');
 const page = read('akampack/admin/content-edit.php');
