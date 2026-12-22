@@ -27,7 +27,7 @@ FAIL: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
 PASS: C:\xampp\htdocs\akampack\tests\module_manager_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
 PASS: C:\xampp\htdocs\akampack\tests\password_change_security_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\public_navigation_test.php
+PASS: C:\xampp\htdocs\akampack\tests\public_navigation_test.php
 PASS: C:\xampp\htdocs\akampack\tests\public_routes_test.php
 PASS: C:\xampp\htdocs\akampack\tests\rate_limit_security_test.php
 PASS: C:\xampp\htdocs\akampack\tests\section_library_test.php
