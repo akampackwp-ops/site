@@ -21,7 +21,7 @@ $assert(($manifest['public_entry'] ?? null) === 'frontend.php', 'chatbot declare
 foreach (['mod_chatbot_chats', 'mod_chatbot_cache', 'mod_chatbot_access_codes', 'mod_chatbot_rate_limits'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), "manifest registers {$table}");
 }
-foreach (['admin.php', 'lib.php', 'module.php', 'frontend.php', 'public.php', 'script.js', 'style.css', 'comment.svg', '.htaccess', 'README.md', 'prompts/company-assistant.txt', 'defaults/knowledge/public/moarefi-panter.txt'] as $file) {
+foreach (['admin.php', 'lib.php', 'module.php', 'frontend.php', 'public.php', 'script.js', 'style.css', 'comment.svg', '.htaccess', 'README.md', 'MIGRATION.md', 'prompts/company-assistant.txt', 'defaults/knowledge/public/moarefi-panter.txt'] as $file) {
     $path = $root . '/' . $file;
     $assert(is_file($path) && !is_link($path), "{$file} exists inside the chatbot module");
 }
