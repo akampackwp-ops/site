@@ -91,6 +91,7 @@ $eventLabels = [
     'backup_download_requested' => 'درخواست دریافت فایل پشتیبان',
     'database_tables_optimized' => 'بهینه‌سازی جدول‌های پایگاه داده',
     'content_revision_history_purged' => 'پاک‌سازی تاریخچه بازبینی محتوا',
+    'multilingual_target_languages_updated' => 'به‌روزرسانی زبان‌های مقصد',
 ];
 
 if (is_dir($directory) && !is_link($directory) && is_readable($directory)
