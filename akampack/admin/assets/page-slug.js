@@ -12,16 +12,15 @@
   const makeSlug = (value) => value
     .normalize('NFC')
     .trim()
-    .replace(/[\\s\\u00a0]+/gu, '-')
-    .replace(/[^\\p{L}\\p{N}-]/gu, '-')
+    .replace(/[\s\u00a0]+/gu, '-')
+    .replace(/[^\p{L}\p{N}-]/gu, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 190)
     .replace(/-+$/g, '');
 
-  let manualAddress = false;
+  let manualAddress = input.value.trim() !== '';
   let editing = false;
-  const initialTitle = title.value;
   const showPreview = () => {
     preview.textContent = input.value || 'آدرس پس از واردکردن عنوان ساخته می‌شود';
   };
@@ -71,7 +70,7 @@
     showPreview();
   });
 
-  if (initialTitle && input.value) showPreview();
+  showPreview();
 })();
 
 
