@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/settings.php';
+
 /**
  * Server-side Telegram gateway client.
  * Worker URL is supplied through CLOUDFLARE_TELEGRAM_WORKER_URL.
@@ -9,7 +11,9 @@ declare(strict_types=1);
 
 function cms_telegram_gateway_config(): array
 {
-    $base = trim((string)getenv('CLOUDFLARE_TELEGRAM_WORKER_URL'));
+    $saved = cms_cloudflare_settings_read();
+    $base = trim((string)($saved['telegram_worker_url'] ?? ''));
+    if ($base === '') $base = trim((string)getenv('CLOUDFLARE_TELEGRAM_WORKER_URL'));
     $parts = parse_url($base);
     if (
         $base === '' || !is_array($parts)
@@ -21,9 +25,9 @@ function cms_telegram_gateway_config(): array
         throw new RuntimeException('آدرس Worker تلگرام در تنظیمات سرور معتبر نیست.');
     }
 
-    $key = function_exists('app_secret_get')
-        ? trim((string)app_secret_get('telegram_gateway_key'))
-        : trim((string)getenv('CLOUDFLARE_TELEGRAM_GATEWAY_KEY'));
+    $key = trim((string)($saved['telegram_gateway_key'] ?? ''));
+    if ($key === '' && function_exists('app_secret_get')) $key = trim((string)app_secret_get('telegram_gateway_key'));
+    if ($key === '') $key = trim((string)getenv('CLOUDFLARE_TELEGRAM_GATEWAY_KEY'));
     if ($key === '' || strlen($key) > 500 || preg_match('/[\r\n]/', $key)) {
         throw new RuntimeException('کلید Gateway تلگرام تنظیم نشده است.');
     }
@@ -35,7 +39,9 @@ function cms_telegram_gateway_connect_url(int $appUserId): string
     if ($appUserId < 1) return '';
     try {
         $config = cms_telegram_gateway_config();
-        $username = trim((string)getenv('CLOUDFLARE_TELEGRAM_BOT_USERNAME'));
+        $saved = cms_cloudflare_settings_read();
+        $username = trim((string)($saved['telegram_bot_username'] ?? ''));
+        if ($username === '') $username = trim((string)getenv('CLOUDFLARE_TELEGRAM_BOT_USERNAME'));
         if ($username === '' || !preg_match('/^[A-Za-z0-9_]{5,32}$/', $username)) return '';
         $payload = 'u' . $appUserId . '_' . substr(hash_hmac('sha256', (string)$appUserId, $config['key']), 0, 32);
         return 'https://t.me/' . $username . '?start=' . rawurlencode($payload);
