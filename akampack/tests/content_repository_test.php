@@ -297,11 +297,11 @@ try {
     $tests += 2;
 
     $list = cms_content_repository_list($pdo, 'page', 10, 0);
-    $assert(count($list) === 1, 'list returns metadata row');
+    $assert(count($list) === 2, 'list returns both draft and published metadata rows');
     $assert(!array_key_exists('source_json_path', $list[0]), 'list does not expose private file path');
     $assert(!array_key_exists('source_document', $list[0]), 'list does not load source bodies');
     $tests += 3;
-    $assert(cms_content_repository_count($pdo, 'page') === 1, 'count returns all page metadata rows');
+    $assert(cms_content_repository_count($pdo, 'page') === 2, 'count returns all page metadata rows');
     $assert(cms_content_repository_count($pdo, 'article') === 0, 'count isolates content types');
     $assert(cms_content_repository_count($pdo, 'page', '', 'draft') === 1, 'count applies status filter');
     $assert(cms_content_repository_count($pdo, 'page', 'ویرایش‌شده') === 1, 'count applies Persian title search');
