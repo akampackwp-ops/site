@@ -42,3 +42,24 @@
 .cloudflare-status.is-connected strong{color:#15803d}
 .cloudflare-status.is-disconnected .status-dot{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
 .cloudflare-status.is-disconnected strong{color:#b91c1c}
+
+.settings-social-panel{display:grid;gap:18px}
+.settings-social-head h2{margin:0 0 7px;font-size:16px}
+.settings-social-head .hint{margin:0;color:#71808a;font-size:11px;line-height:1.9}
+.settings-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.settings-social-card{display:grid;align-content:start;gap:13px;min-width:0;padding:16px;border:1px solid #e1e8ec;border-radius:10px;background:#fbfcfd}
+.settings-social-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.settings-social-card-head strong{font-size:13px;color:#294653}
+.settings-social-card-head span{font-size:10px;color:#9a6b45}
+.settings-social-card-head span.is-configured{color:#16804a}
+.settings-social-card label{display:grid;gap:7px;color:#425763;font-size:12px}
+.settings-social-card input,.settings-social-card select{width:100%;min-width:0;padding:10px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:inherit}
+.settings-social-toggle{display:flex!important;align-items:center;gap:8px}
+.settings-social-toggle input{width:16px!important;min-width:16px!important;margin:0}
+.settings-social-form footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;border-top:1px solid #edf0f2}
+.settings-social-form footer .hint{margin:0;color:#71808a;font-size:11px}
+.settings-social-form button,.settings-social-refresh button{padding:9px 14px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.settings-social-card .settings-social-test,.settings-social-refresh button{background:#f3f7f9;border-color:#d5e0e5;color:#365362}
+.settings-social-form button:disabled{opacity:.5;cursor:not-allowed}
+.settings-social-refresh{display:flex;justify-content:flex-start}
+@media(max-width:650px){.settings-social-grid{grid-template-columns:1fr}.settings-social-form footer{align-items:flex-start;flex-direction:column}}
