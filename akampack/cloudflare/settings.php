@@ -179,15 +179,15 @@ function cms_cloudflare_settings_save(array $input): void
  * Check whether the configured Cloudflare Worker endpoint is reachable.
  * Any HTTP response means the host answered; this does not authenticate API secrets.
  */
-function cms_cloudflare_connection_status(string $workerUrl): array
+function cms_cloudflare_connection_status(string $workerUrl, string $gatewayKey): array
 {
     if ($workerUrl === '') return ['connected' => false, 'message' => 'آدرس Worker تنظیم نشده است.'];
+    if ($gatewayKey === '') return ['connected' => false, 'message' => 'کلید Gateway وارد نشده است.'];
     if (!function_exists('curl_init')) return ['connected' => false, 'message' => 'افزونه cURL در PHP فعال نیست.'];
 
-    $handle = curl_init($workerUrl . '/');
+    $handle = curl_init($workerUrl . '/health');
     if ($handle === false) return ['connected' => false, 'message' => 'آزمایش اتصال آغاز نشد.'];
     curl_setopt_array($handle, [
-        CURLOPT_NOBODY => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_CONNECTTIMEOUT => 3,
@@ -195,17 +195,25 @@ function cms_cloudflare_connection_status(string $workerUrl): array
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_HTTPHEADER => ['X-Gateway-Key: ' . $gatewayKey, 'Accept: application/json'],
         CURLOPT_USERAGENT => 'Kaveh-CMS-Worker-Health/1.0',
     ]);
-    curl_exec($handle);
+    $body = curl_exec($handle);
     $httpCode = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
     $errorNumber = curl_errno($handle);
     curl_close($handle);
 
-    if ($httpCode > 0) {
-        return ['connected' => true, 'message' => 'Worker پاسخ می‌دهد.'];
+    if ($httpCode === 200 && is_string($body)) {
+        $result = json_decode($body, true);
+        if (is_array($result) && ($result['ok'] ?? false) === true
+            && ($result['authenticated'] ?? false) === true
+            && ($result['service'] ?? '') === 'kavehai') {
+            return ['connected' => true, 'message' => 'Worker در دسترس است و کلید Gateway تأیید شد.'];
+        }
     }
+    if ($httpCode === 401) return ['connected' => false, 'message' => 'Worker در دسترس است، اما کلید Gateway مطابقت ندارد.'];
+    if ($httpCode === 503) return ['connected' => false, 'message' => 'کلید Gateway در تنظیمات Worker تعریف نشده است.'];
     return ['connected' => false, 'message' => $errorNumber === CURLE_OPERATION_TIMEDOUT
         ? 'پاسخی از Worker دریافت نشد؛ زمان اتصال تمام شد.'
-        : 'ارتباط با Worker برقرار نشد.'];
+        : 'اتصال یا پاسخ معتبر از Worker دریافت نشد.'];
 }
