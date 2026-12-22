@@ -367,9 +367,9 @@ if (!str_contains($sharedSourcesCode, "'primary_menu_slug', 'footer_menu_slug'")
     || str_contains($sharedSourcesCode, 'if ($key === \'nav:menu_toggle\' && $menuRows === [])')) {
     throw new RuntimeException('Shared translation export must follow sanitized custom-HTML fallback and always include the menu toggle label for custom menus without generated items.');
 }
-if (!str_contains($serviceSource, 'cms_content_render_sanitize_html($menu[\\'custom_html\\'], true)')
-    || !str_contains($serviceSource, 'cms_content_render_sanitize_html($settings[\\'footer_html\\'], true)')
-    || !str_contains($serviceSource, 'cms_content_render_sanitize_html($footerMenu[\\'custom_html\\'], true)')) {
+if (!str_contains($serviceSource, 'cms_content_render_sanitize_html($menu[\'custom_html\'], true)')
+    || !str_contains($serviceSource, 'cms_content_render_sanitize_html($settings[\'footer_html\'], true)')
+    || !str_contains($serviceSource, 'cms_content_render_sanitize_html($footerMenu[\'custom_html\'], true)')) {
     throw new RuntimeException('Translated header and footer preserve the same trusted builder wrapper as public output.');
 }
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
