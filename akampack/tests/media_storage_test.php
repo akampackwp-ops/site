@@ -51,6 +51,9 @@ $mediaCss = file_get_contents($root . '/admin/assets/media.css');
 $mediaJs = file_get_contents($root . '/admin/assets/media.js');
 $renderer = file_get_contents($root . '/app/content_renderer.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
+foreach (['storage', 'repository', 'contentRepository', 'page', 'dashboard', 'adminLayout', 'publicRoute', 'pickerRoute', 'iconPickerRoute', 'builder', 'builderPage', 'builderCss', 'mediaCss', 'mediaJs', 'renderer', 'audit'] as $sourceName) {
+    if (is_string($sourceName)) $sourceName = str_replace("\r\n", "\n", $sourceName);
+}
 $dropMigration = file_get_contents($root . '/database/migrations/014_remove_media_visibility.sql');
 
 $assert(is_string($storage) && str_contains($storage, 'is_uploaded_file($file[\'tmp_name\'])'), 'upload validation requires an actual HTTP upload');
