@@ -17,8 +17,12 @@ form.addEventListener('submit',async event=>{
    credentials:'same-origin',
    headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}
   });
+  const responseText=await response.text();
   let result;
-  try{result=await response.json();}catch{throw new Error('پاسخ سرور قابل پردازش نیست.');}
+  try{result=JSON.parse(responseText);}catch{
+   const excerpt=responseText.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,220);
+   throw new Error('پاسخ سرور JSON نیست (HTTP '+response.status+')'+(excerpt?': '+excerpt:''));
+  }
   if(!response.ok||!result||result.ok!==true)throw new Error(result?.message||'ذخیره منو انجام نشد.');
   if(Number.isInteger(result.menu_id)&&result.menu_id>0){
    const idField=form.querySelector('[name="menu_id"]');
