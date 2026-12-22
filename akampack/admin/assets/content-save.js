@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const form = document.querySelector('body.page-editor main form');
+  const form = document.querySelector('body:is(.page-editor,.article-editor) main form');
   if (!form) return;
 
   const saveButtons = Array.from(form.querySelectorAll('button[type="submit"][data-save-indicator]'));
@@ -71,7 +71,7 @@
       if (!response.ok || !result || result.ok !== true) {
         const message = result && typeof result.message === 'string'
           ? result.message
-          : 'ذخیره برگه انجام نشد.';
+          : 'ذخیره محتوا انجام نشد.';
         throw new Error(message);
       }
 
