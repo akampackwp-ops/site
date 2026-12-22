@@ -38,17 +38,25 @@
     setAddress(makeSlug(title.value));
   });
 
-  input.addEventListener('input', () => {
-    manualAddress = true;
+  const normalizeManualInput = () => {
     const cursor = input.selectionStart;
+    const beforeCursor = input.value.slice(0, cursor ?? input.value.length);
     const normalized = makeSlug(input.value);
     if (normalized !== input.value) {
       input.value = normalized;
-      const nextCursor = Math.min(normalized.length, cursor ?? normalized.length);
+      const nextCursor = makeSlug(beforeCursor).length;
       input.setSelectionRange(nextCursor, nextCursor);
     }
     showPreview();
+  };
+
+  input.addEventListener('input', (event) => {
+    manualAddress = true;
+    // Do not rewrite the field while a Persian IME is composing a character.
+    if (event.isComposing) return;
+    normalizeManualInput();
   });
+  input.addEventListener('compositionend', normalizeManualInput);
 
   toggle.addEventListener('click', () => {
     editing = !editing;
