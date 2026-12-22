@@ -41,6 +41,8 @@ if (count($registeredMigrations) !== 20
 
 $runnerSource = file_get_contents(dirname(__DIR__) . '/bin/migrate.php');
 $planSource = file_get_contents(dirname(__DIR__) . '/app/migration_plan.php');
+if (is_string($runnerSource)) $runnerSource = str_replace("\r\n", "\n", $runnerSource);
+if (is_string($planSource)) $planSource = str_replace("\r\n", "\n", $planSource);
 if (!is_string($runnerSource) || !is_string($planSource)
     || str_contains($runnerSource, 'cms_migration_media_visibility_schema_state')
     || !str_contains($runnerSource, '$contentSeoKeywordMigration')
@@ -353,6 +355,8 @@ foreach ($contentSchemaCases as [$label, $tableInfo, $columns, $primaryCount, $u
 $projectRoot = dirname(__DIR__);
 $migrationRunner = file_get_contents($projectRoot . '/bin/migrate.php');
 $installerSource = file_get_contents($projectRoot . '/install/index.php');
+if (is_string($migrationRunner)) $migrationRunner = str_replace("\r\n", "\n", $migrationRunner);
+if (is_string($installerSource)) $installerSource = str_replace("\r\n", "\n", $installerSource);
 if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($migrationRunner, "'008_create_media_items'")
     || !str_contains($migrationRunner, 'cms_migration_media_schema_state($pdo)')
