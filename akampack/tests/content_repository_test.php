@@ -223,14 +223,16 @@ try {
     ], ['title' => 'محتوا'], 'published', 'invalid-date'), 'published creation rejects invalid timestamps');
     $tests++;
 
+    $metadataCountBeforeDenied = (int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn();
+    $privateFileCountBeforeDenied = count(glob($jsonRoot . '/pages/*.json') ?: []);
     $contentPermissionAllowed = false;
     $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'غیرمجاز', 'slug' => 'denied-create',
     ], ['title' => 'نباید ذخیره شود']), 'draft creation rejects revoked content permission');
     $contentPermissionAllowed = true;
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === 1,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === $metadataCountBeforeDenied,
         'denied draft creation does not insert SQL metadata');
-    $assert(count(glob($jsonRoot . '/pages/*.json') ?: []) === 1,
+    $assert(count(glob($jsonRoot . '/pages/*.json') ?: []) === $privateFileCountBeforeDenied,
         'denied draft creation does not write private JSON');
     $tests += 3;
 
