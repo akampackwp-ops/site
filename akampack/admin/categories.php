@@ -53,6 +53,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     ];
     if (!is_string($action) || !isset($fields[$action])
         || array_diff(array_keys($_POST), $fields[$action]) !== []) {
+        if ($isAjax) cms_admin_json_response(false, 'فیلدهای درخواست دسته‌بندی معتبر نیستند.', 422);
         http_response_code(400);
         exit('فیلدهای درخواست دسته‌بندی معتبر نیستند.');
     }
