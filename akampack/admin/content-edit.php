@@ -86,7 +86,7 @@ $values = [
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
-$publishedAtLocal = $item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input($item['published_at'] ?? null) : '';
+$publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
@@ -105,9 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'csrf', 'public_id', 'content_type', 'expected_hash', 'target_status',
         'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'source_json', 'category_ids',
     ];
-    if ($item['content_type'] === 'article') {
-        $allowedPostFields[] = 'published_at';
-    }
+    $allowedPostFields[] = 'published_at';
     if (array_diff(array_keys($_POST), $allowedPostFields) !== []
         || !isset($_POST['content_type']) || !is_string($_POST['content_type'])
         || $_POST['content_type'] !== $item['content_type']) {
@@ -153,17 +151,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $sourceText = $_POST['source_json'];
     }
-    if ($item['content_type'] === 'article') {
-        $postedPublicationDate = $_POST['published_at'] ?? null;
-        if (!is_string($postedPublicationDate)) {
-            $error = 'تاریخ و ساعت انتشار معتبر نیست.';
-        } else {
-            $publishedAtLocal = $postedPublicationDate;
-            try {
-                $publishedAtUtc = cms_content_admin_jalali_datetime_to_utc($postedPublicationDate);
-            } catch (InvalidArgumentException $dateException) {
-                $error = $dateException->getMessage();
-            }
+    $postedPublicationDate = $_POST['published_at'] ?? null;
+    if (!is_string($postedPublicationDate)) {
+        $error = 'تاریخ و ساعت انتشار معتبر نیست.';
+    } else {
+        $publishedAtLocal = $postedPublicationDate;
+        try {
+            $publishedAtUtc = cms_content_admin_jalali_datetime_to_utc($postedPublicationDate);
+        } catch (InvalidArgumentException $dateException) {
+            $error = $dateException->getMessage();
         }
     }
     if ($error === '') {
@@ -272,7 +268,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 </div>
 <div class="page-workbar-tools">
-<div class="page-workbar-actions"><button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button><button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button><?php if ($notice === 'published'): ?><span class="page-publish-success" role="status" aria-label="منتشر شد">✓</span><?php endif; ?></div>
+<div class="page-workbar-actions page-publication-actions">
+<label class="article-publication-date">تاریخ و ساعت انتشار
+<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required>
+</label>
+<button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button>
+<button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
+<?php if ($notice === 'published'): ?><span class="page-publish-success" role="status" aria-label="منتشر شد">✓</span><?php endif; ?>
+</div>
 <div class="page-workbar-main">
 <span class="page-workbar-divider" aria-hidden="true"></span>
 
