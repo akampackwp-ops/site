@@ -61,31 +61,29 @@ set "OVERALL_FAIL=0"
 
 for %%F in (lint-failures.txt php-failures.txt node-failures.txt node-syntax-failures.txt php-results.txt node-results.txt node-syntax-results.txt all-tests.log all-tests.txt) do type nul > "%RUN_DIR%\%%F"
 
-(
-  echo AKAMPACK TEST RUN
-  echo RUN_ID=%RUN_ID%
-  echo ROOT=%ROOT%
-  echo STARTED=%DATE% %TIME%
-  echo PHP=%PHP%
-  echo.
-  echo GIT COMMIT:
-  git -C "%ROOT%" rev-parse HEAD
-  echo.
-  echo GIT STATUS:
-  git -C "%ROOT%" status -sb
-  echo.
-  echo PHP VERSION:
-  "%PHP%" -v
-  echo.
-  echo PHP MODULES:
-  "%PHP%" -m
-  echo.
-  echo NODE VERSION:
-  if "%NODE_AVAILABLE%"=="1" (node --version) else (echo NODE_NOT_FOUND)
-  echo.
-  echo NPM VERSION:
-  if "%NODE_AVAILABLE%"=="1" (npm --version) else (echo NPM_NOT_FOUND)
-) > "%RUN_DIR%\environment.txt" 2>&1
+> "%RUN_DIR%\environment.txt" echo AKAMPACK TEST RUN
+>> "%RUN_DIR%\environment.txt" echo RUN_ID=%RUN_ID%
+>> "%RUN_DIR%\environment.txt" echo ROOT=%ROOT%
+>> "%RUN_DIR%\environment.txt" echo STARTED=%DATE% %TIME%
+>> "%RUN_DIR%\environment.txt" echo PHP=%PHP%
+>> "%RUN_DIR%\environment.txt" echo.
+>> "%RUN_DIR%\environment.txt" echo GIT COMMIT:
+git -C "%ROOT%" rev-parse HEAD >> "%RUN_DIR%\environment.txt" 2>&1
+>> "%RUN_DIR%\environment.txt" echo.
+>> "%RUN_DIR%\environment.txt" echo GIT STATUS:
+git -C "%ROOT%" status -sb >> "%RUN_DIR%\environment.txt" 2>&1
+>> "%RUN_DIR%\environment.txt" echo.
+>> "%RUN_DIR%\environment.txt" echo PHP VERSION:
+"%PHP%" -v >> "%RUN_DIR%\environment.txt" 2>&1
+>> "%RUN_DIR%\environment.txt" echo.
+>> "%RUN_DIR%\environment.txt" echo PHP MODULES:
+"%PHP%" -m >> "%RUN_DIR%\environment.txt" 2>&1
+>> "%RUN_DIR%\environment.txt" echo.
+>> "%RUN_DIR%\environment.txt" echo NODE VERSION:
+if "%NODE_AVAILABLE%"=="1" (node --version >> "%RUN_DIR%\environment.txt" 2>&1) else (>> "%RUN_DIR%\environment.txt" echo NODE_NOT_FOUND)
+>> "%RUN_DIR%\environment.txt" echo.
+>> "%RUN_DIR%\environment.txt" echo NPM VERSION:
+if "%NODE_AVAILABLE%"=="1" (npm --version >> "%RUN_DIR%\environment.txt" 2>&1) else (>> "%RUN_DIR%\environment.txt" echo NPM_NOT_FOUND)
 
 echo.
 echo [1/4] PHP syntax: scanning every PHP file under akampack...
