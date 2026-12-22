@@ -30,6 +30,20 @@ function cms_telegram_gateway_config(): array
     return ['base' => rtrim($base, '/'), 'key' => $key];
 }
 
+function cms_telegram_gateway_connect_url(int $appUserId): string
+{
+    if ($appUserId < 1) return '';
+    try {
+        $config = cms_telegram_gateway_config();
+        $username = trim((string)getenv('CLOUDFLARE_TELEGRAM_BOT_USERNAME'));
+        if ($username === '' || !preg_match('/^[A-Za-z0-9_]{5,32}$/', $username)) return '';
+        $payload = 'u' . $appUserId . '_' . substr(hash_hmac('sha256', (string)$appUserId, $config['key']), 0, 32);
+        return 'https://t.me/' . $username . '?start=' . rawurlencode($payload);
+    } catch (Throwable $e) {
+        return '';
+    }
+}
+
 function cms_telegram_gateway_request(string $path, array $fields, ?string $photoPath = null): array
 {
     if (!function_exists('curl_init')) {
