@@ -3,12 +3,6 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 
-$moduleWorkflow = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/php-module-check.yml');
-$assert(str_contains($moduleWorkflow, 'akampack/app/order_chatgpt.php')
-    && str_contains($moduleWorkflow, 'akampack/app/github.php')
-    && str_contains($moduleWorkflow, 'php akampack/modules/google_reports/tests/module_test.php')
-    && str_contains($moduleWorkflow, 'php akampack/modules/google_reports/tests/delivery_behavior_test.php'),
-    'PHP module workflow watches central order changes and executes both Google Reports regression suites');
 $modules = [
     'content_studio' => [
         'admin.php', 'asset.php', 'lib.php', 'module.php', 'publisher.php',
@@ -28,6 +22,13 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
         exit(1);
     }
 };
+
+$moduleWorkflow = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/php-module-check.yml');
+$assert(str_contains($moduleWorkflow, 'akampack/app/order_chatgpt.php')
+    && str_contains($moduleWorkflow, 'akampack/app/github.php')
+    && str_contains($moduleWorkflow, 'php akampack/modules/google_reports/tests/module_test.php')
+    && str_contains($moduleWorkflow, 'php akampack/modules/google_reports/tests/delivery_behavior_test.php'),
+    'PHP module workflow watches central order changes and executes both Google Reports regression suites');
 
 $orderService = (string) file_get_contents($root . '/app/order_chatgpt.php');
 $orderServiceForChecks = preg_replace_callback(
