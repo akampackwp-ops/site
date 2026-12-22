@@ -6,7 +6,9 @@ This module provides an embeddable public chat widget and its isolated administr
 
 - Serve the public chat endpoint through the module's declared public entry point.
 - Use the CMS shared OpenAI gateway and centrally managed API configuration; the module must not store a separate provider API key.
-- Store conversation history, access-code metadata and knowledge files in the private storage directory outside the web document root.\n- Preserve the original company-assistant prompt in `prompts/company-assistant.txt`; the runtime loads this template instead of embedding prompt wording in PHP.\n- Preserve the legacy `files/public` knowledge content under `defaults/knowledge/public/` as a migration reference. It is not silently activated as live knowledge because the bundled sample describes Panter, not the target site. Import approved site-specific public knowledge through the module's private knowledge manager. Restricted/person-specific sample files and hard-coded legacy identities are not shipped.
+- Store conversation history, access-code metadata and knowledge files in the private storage directory outside the web document root.
+- Preserve the original company-assistant prompt in `prompts/company-assistant.txt`; the runtime loads this template instead of embedding prompt wording in PHP.
+- Preserve the legacy `files/public` knowledge content under `defaults/knowledge/public/` as a migration reference. It is not silently activated as live knowledge because the bundled sample describes Panter, not the target site. Import approved site-specific public knowledge through the module's private knowledge manager. Restricted/person-specific sample files and hard-coded legacy identities are not shipped.
 - Hash access codes before persistence and apply per-user knowledge access rules.
 - Enforce request validation, same-origin protections and database-backed rate limits.
 
