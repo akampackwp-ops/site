@@ -279,6 +279,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-main">
 <span class="page-workbar-divider" aria-hidden="true"></span>
 
+<?php if ($item['content_type'] === 'article'): ?>
+<details class="page-tool category-tool">
+<summary class="page-tool-icon" aria-label="دسته‌بندی مقاله" title="دسته‌بندی">☷</summary>
+<div class="page-tool-popover category-popover">
+<section class="category-fields" aria-label="دسته‌بندی مقاله">
+<strong>دسته‌بندی‌ها</strong>
+<?php if ($categories === []): ?>
+<p class="hint">هنوز دسته‌ای ساخته نشده است.</p>
+<a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a>
+<?php else: ?>
+<div class="category-options"><?php foreach ($categories as $category): ?><label><input type="checkbox" name="category_ids[]" value="<?= (int) $category['id'] ?>"<?= in_array((int) $category['id'], $selectedCategoryIds, true) ? ' checked' : '' ?>><?= cms_escape((string) $category['name']) ?></label><?php endforeach; ?></div>
+<a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a>
+<?php endif; ?>
+</section>
+</div>
+</details>
+<?php endif; ?>
 <details class="page-tool">
 <summary class="page-tool-icon page-seo-trigger" aria-label="تنظیمات سئو" title="سئو"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></summary>
 <div class="page-tool-popover page-seo-popover">
@@ -368,9 +385,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-mode article-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
 </div>
 </div>
-<div class="editor-meta">
-<section class="category-fields" aria-label="دسته‌بندی مقاله"><h2>دسته‌بندی‌ها</h2><?php if ($categories === []): ?><p class="hint">هنوز دسته‌ای ساخته نشده است. <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">مدیریت دسته‌بندی‌ها</a></p><?php else: ?><div class="category-options"><?php foreach ($categories as $category): ?><label><input type="checkbox" name="category_ids[]" value="<?= (int) $category['id'] ?>"<?= in_array((int) $category['id'], $selectedCategoryIds, true) ? ' checked' : '' ?>><?= cms_escape((string) $category['name']) ?></label><?php endforeach; ?></div><?php endif; ?></section>
-</div><?php endif; ?>
+<?php endif; ?>
 <?php if ($item['content_type'] === 'page'): ?>
 <section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز">
 <label class="builder-html-label" hidden><textarea data-html-source class="builder-html-source" dir="rtl" spellcheck="false" autocapitalize="off" aria-label="ویرایش کد HTML برگه" placeholder="کد HTML برگه را اینجا وارد کنید…"></textarea></label>
