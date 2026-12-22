@@ -525,8 +525,9 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php else:?>
 <section class="gr-report-period"><span>بازه گزارش</span><strong><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['end_date']??'')))?></strong><small><?=cms_escape(cms_content_admin_tehran_datetime($latestSnapshot['created_at']??null))?></small></section>
 
-<?php if(($reportData['ga4']['status']??'')==='ok'):?>
+<?php if(($reportData['ga4']['status']??'')==='ok'||($reportData['gsc']['status']??'')==='ok'):?>
 <section class="gr-card gr-report-section">
+<?php if(($reportData['ga4']['status']??'')==='ok'):?>
 <div class="gr-report-section-title"><div><span class="gr-section-index">01</span><div><h2>گزارش گوگل آنالیتیکس</h2><p>رفتار کاربران و نحوه ورود بازدیدکنندگان به سایت</p></div></div></div>
 <div class="seo-checker-metrics gr-report-metrics" id="ga4-summary">
 <?php $metricLabels=['totalUsers'=>'کل کاربران','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات'];foreach($ga4MetricCards as $metricKey=>$metricValue):?>
@@ -541,12 +542,9 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php if($osRows):?><div class="ga4-os-list"><?php foreach($osRows as $osIndex=>$osRow):$osUsers=(float)($osRow['totalUsers']??0);$osWidth=max(0,min(100,$osUsers/$osMax*100));$osName=(string)($osRow['operatingSystem']??'نامشخص');?><div class="ga4-os-item"><div class="ga4-os-heading"><strong><?=cms_escape($osNames[$osName]??$osName)?></strong><span><?=$formatReportNumber($osUsers)?> کاربر</span></div><div class="ga4-os-track"><span class="ga4-os-fill" style="width:<?=$osWidth?>%;background:<?=$osColors[$osIndex]?>"></span></div></div><?php endforeach;?></div><?php else:?><p class="gr-empty">داده‌ای وجود ندارد.</p><?php endif;?>
 </section>
 </div>
-</section>
-<?php else:?><section class="gr-card"><p class="gr-error-inline"><?=cms_escape((string)($reportData['ga4']['message']??'گزارش آنالیتیکس در این نوبت دریافت نشده است.'))?></p></section><?php endif;?>
+<?php else:?><p class="gr-error-inline"><?=cms_escape((string)($reportData['ga4']['message']??'گزارش آنالیتیکس در این نوبت دریافت نشده است.'))?></p><?php endif;?>
 
 <?php if(($reportData['gsc']['status']??'')==='ok'):?>
-<section class="gr-card gr-report-section">
-<div class="gr-report-section-title"><div><span class="gr-section-index">02</span><div><h2>گزارش گوگل سرچ کنسول</h2><p>عملکرد صفحات و عبارت‌های جست‌وجو در نتایج گوگل</p></div></div></div>
 <div class="seo-checker-metrics gr-report-metrics" id="gsc-summary">
 <article class="seo-metric-card is-good"><span class="seo-metric-symbol">◉</span><small>نمایش در گوگل</small><strong id="gsc-impressions"><?=$formatReportNumber($gscSummary['impressions']??0)?></strong><em id="gsc-impressions-status">تعداد دیده‌شدن سایت در گوگل</em></article>
 <article class="seo-metric-card is-info"><span class="seo-metric-symbol">↗</span><small>کلیک از گوگل</small><strong id="gsc-clicks"><?=$formatReportNumber($gscSummary['clicks']??0)?></strong><em id="gsc-clicks-status">تعداد کلیک کاربران از گوگل به سایت</em></article>
@@ -557,8 +555,9 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?=$renderGscTable($gscReport['pages']['rows']??[],'صفحات برتر گوگل',true)?>
 <?=$renderGscTable($gscReport['queries']['rows']??[],'عبارت‌های جست‌وجوشده')?>
 </div>
+<?php else:?><p class="gr-error-inline"><?=cms_escape((string)($reportData['gsc']['message']??'گزارش سرچ کنسول در این نوبت دریافت نشده است.'))?></p><?php endif;?>
 </section>
-<?php else:?><section class="gr-card"><p class="gr-error-inline"><?=cms_escape((string)($reportData['gsc']['message']??'گزارش سرچ کنسول در این نوبت دریافت نشده است.'))?></p></section><?php endif;?>
+<?php endif;?>
 
 <?php if($latestAnalysis):?>
 <section class="gr-card gr-analysis-section" id="gr-ai-analysis">
