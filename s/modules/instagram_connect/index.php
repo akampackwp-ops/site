@@ -21,14 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
-$telegramGatewayKey = trim(app_secret_get('telegram_gateway_key'));
-$telegramConnectPayload = '';
-if ($telegramGatewayKey !== '') {
-    $telegramConnectPayload = 'u' . $userId . '_' . substr(hash_hmac('sha256', (string)$userId, $telegramGatewayKey), 0, 32);
-}
-$telegramConnectUrl = $telegramConnectPayload !== ''
-    ? 'https://t.me/kavehAliaiBot?start=' . rawurlencode($telegramConnectPayload)
-    : '';
+$telegramConnectUrl = cms_telegram_gateway_connect_url($userId);
 
 tenant_settings_ensure_schema($pdo);
 
@@ -380,13 +373,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
             ], static fn(string $id): bool => $id !== '')));
             $personalBot = ($_POST['personal_bot'] ?? '') === '1';
             $personalTelegramToken = trim((string)($_POST['credential'] ?? ''));
-            $gatewayKey = trim(app_secret_get('telegram_gateway_key'));
             if ($chatIds === []) throw new RuntimeException('حداقل یک آیدی کانال وارد کن.');
             foreach ($chatIds as $chatId) {
                 if (strlen($chatId) > 200) throw new RuntimeException('آیدی کانال معتبر نیست.');
             }
             if ($personalBot && ($personalTelegramToken === '' || strlen($personalTelegramToken) > 4096)) throw new RuntimeException('توکن ربات شخصی تلگرام معتبر نیست.');
-            if (!$personalBot && $gatewayKey === '') throw new RuntimeException('Gateway تلگرام در تنظیمات مدیر پیکربندی نشده است.');
             if (!function_exists('curl_init')) throw new RuntimeException('افزونه cURL در PHP فعال نیست.');
 
             $results = [];
