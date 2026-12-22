@@ -1,20 +1,18 @@
 body.menu-builder-page{background:var(--admin-canvas);color:var(--admin-ink)}
 .menu-topbar{position:sticky;top:0;z-index:40}
-.menu-template-select{display:flex;align-items:center;gap:9px;min-width:220px;color:var(--admin-muted);font-size:11px}
-.menu-template-select select{min-width:170px;max-width:260px;padding:9px 12px;border:1px solid var(--admin-line);border-radius:9px;background:#fff;color:var(--admin-ink);font:inherit}
-.menu-display-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:5px 8px;border:1px solid var(--admin-line);border-radius:9px;background:#f8fafb}
-.menu-display-options legend{padding:0 5px;color:var(--admin-text);font-size:10px;font-weight:700}
-.menu-display-option{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 9px;border:1px solid #dce5e9;border-radius:8px;background:#fff;color:#35586a;font-size:10px;cursor:pointer}
-.menu-display-option input[type=checkbox]{appearance:none;position:relative;flex:0 0 30px;width:30px;height:18px;margin:0;border:1px solid #c7d4da;border-radius:999px;background:#e8eef0;cursor:pointer}
-.menu-display-option input[type=checkbox]::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s ease}
+.menu-display-controls{display:flex;align-items:center;gap:20px;margin-inline-start:18px}
+.menu-display-option{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:3px 0;border:0;background:transparent;color:var(--admin-text);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.menu-display-option input[type=checkbox]{appearance:none;position:relative;flex:0 0 46px;width:46px;height:25px;margin:0;border:1px solid #c7d4da;border-radius:999px;background:#dfe6e9;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.menu-display-option input[type=checkbox]::before{content:"OFF";position:absolute;top:0;inset-inline-start:20px;height:23px;display:flex;align-items:center;color:#667984;font:700 8px/1 Arial,sans-serif}
+.menu-display-option input[type=checkbox]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #18313b30;transition:transform .16s ease}
 .menu-display-option input[type=checkbox]:checked{border-color:#347e73;background:#347e73}
-.menu-display-option input[type=checkbox]:checked::after{transform:translateX(-12px)}
-.menu-display-option:has(input[type=checkbox]:checked){border-color:#9fc8be;background:#edf6f3;color:#236d70}
+.menu-display-option input[type=checkbox]:checked::before{content:"ON";inset-inline-start:5px;color:#fff}
+.menu-display-option input[type=checkbox]:checked::after{transform:translateX(-21px)}
 .menu-display-option input:disabled{opacity:.55;cursor:not-allowed}
-.menu-display-notice{margin:0;color:var(--admin-muted);font-size:9px;white-space:nowrap}
+.menu-display-option:has(input[type=checkbox]:disabled){opacity:.58;cursor:not-allowed}
 .menu-editor{margin:0}
 .menu-workspace{width:100%;max-width:none;margin:0;padding:30px 0 70px}
 .menu-message{margin:0 18px 14px;padding:12px 15px;border-radius:8px;font-size:12px}
 .menu-empty-state{margin:24px auto;max-width:720px}
-@media(max-width:900px){.menu-topbar .page-intro{width:100%;flex-wrap:wrap;gap:10px}.menu-template-select{width:100%}.menu-template-select select{flex:1;max-width:none}.menu-display-options{width:100%}}
-@media(max-width:650px){.menu-workspace{padding:23px 0 45px}.menu-template-select{align-items:flex-start;flex-direction:column;gap:5px}.menu-template-select select{width:100%}.menu-topbar .page-workbar-actions{width:auto}.menu-topbar .page-mode{width:100%}.menu-topbar .page-mode button{flex:1}}
+@media(max-width:900px){.menu-topbar .page-intro{width:100%;flex-wrap:wrap;gap:12px}.menu-display-controls{margin-inline-start:0}}
+@media(max-width:650px){.menu-workspace{padding:23px 0 45px}.menu-display-controls{gap:16px}.menu-display-option{font-size:12px}.menu-topbar .page-workbar-actions{width:auto}.menu-topbar .page-mode{width:100%}.menu-topbar .page-mode button{flex:1}}
