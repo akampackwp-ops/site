@@ -401,7 +401,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 </form>
 </header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
-<?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
+
 <section class="panel media-upload-panel">
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" enctype="multipart/form-data" class="media-upload" data-media-upload>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
