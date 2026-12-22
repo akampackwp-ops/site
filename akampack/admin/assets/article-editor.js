@@ -91,8 +91,14 @@ const setMode=mode=>{
  visualButton?.setAttribute('aria-pressed',visual?'true':'false');
  codeButton?.setAttribute('aria-pressed',visual?'false':'true');
 };
-visualButton?.addEventListener('click',()=>setMode('visual'));
-codeButton?.addEventListener('click',()=>setMode('code'));
+const modeSwitch=document.querySelector('.page-mode.article-mode');
+modeSwitch?.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-mode-visual],button[data-mode-code]');
+ if(!button)return;
+ event.preventDefault();
+ event.stopPropagation();
+ setMode(button.hasAttribute('data-mode-visual')?'visual':'code');
+},true);
 editor.addEventListener('keyup',rememberSelection);
 editor.addEventListener('mouseup',rememberSelection);
 editor.addEventListener('input',()=>{rememberSelection();sync();});
