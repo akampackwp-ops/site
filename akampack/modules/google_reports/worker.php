@@ -76,10 +76,14 @@ function google_reports_worker_process(): string {
                     }
                     if(is_array($existingRequest)){
                         $requestId=(string)($existingRequest['request_id']??'');
-                        if(in_array((string)($existingRequest['status']??''),['send_failed','sending'],true)){
+                        $existingStatus=(string)($existingRequest['status']??'');
+                        if(in_array($existingStatus,['send_failed','sending'],true)){
                             $retry=google_reports_retry_analysis_package($requestId);
                             $requestId=(string)($retry['request_id']??$requestId);
+                        }elseif($existingStatus!=='sent'){
+                            throw new RuntimeException('وضعیت درخواست قبلی نامعتبر است؛ برای جلوگیری از ثبت یا اعلام موفقیت اشتباه، کار متوقف شد.');
                         }
+                        if($requestId==='')throw new RuntimeException('شناسه درخواست قبلی معتبر نیست.');
                         google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,$requestId);
                         return 'manual job recovered '.$jobId;
                     }
@@ -96,10 +100,14 @@ function google_reports_worker_process(): string {
                     foreach(google_reports_requests() as $candidate){if(($candidate['snapshot_id']??'')===$snapshotId){$existingRequest=$candidate;break;}}
                     if(is_array($existingRequest)){
                         $requestId=(string)($existingRequest['request_id']??'');
-                        if(in_array((string)($existingRequest['status']??''),['send_failed','sending'],true)){
+                        $existingStatus=(string)($existingRequest['status']??'');
+                        if(in_array($existingStatus,['send_failed','sending'],true)){
                             $retry=google_reports_retry_analysis_package($requestId);
                             $requestId=(string)($retry['request_id']??$requestId);
+                        }elseif($existingStatus!=='sent'){
+                            throw new RuntimeException('وضعیت درخواست قبلی نامعتبر است؛ برای جلوگیری از ثبت یا اعلام موفقیت اشتباه، کار متوقف شد.');
                         }
+                        if($requestId==='')throw new RuntimeException('شناسه درخواست قبلی معتبر نیست.');
                         google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,$requestId);
                         return 'manual analysis order recovered '.$jobId;
                     }
@@ -115,10 +123,14 @@ function google_reports_worker_process(): string {
                     $snapshotId=(string)($existingRequest['snapshot_id']??'');
                     if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new RuntimeException('شناسه گزارش وابسته به درخواست برای ارسال مجدد معتبر نیست.');
                     google_reports_manual_job_update($jobId,'submitting',85,$snapshotId);
-                    if(in_array((string)($existingRequest['status']??''),['send_failed','sending'],true)){
+                    $existingStatus=(string)($existingRequest['status']??'');
+                    if(in_array($existingStatus,['send_failed','sending'],true)){
                         $retry=google_reports_retry_analysis_package($requestId);
                         $requestId=(string)($retry['request_id']??$requestId);
+                    }elseif($existingStatus!=='sent'){
+                        throw new RuntimeException('وضعیت درخواست قبلی نامعتبر است؛ برای جلوگیری از ثبت یا اعلام موفقیت اشتباه، کار متوقف شد.');
                     }
+                    if($requestId==='')throw new RuntimeException('شناسه درخواست قبلی معتبر نیست.');
                     google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,$requestId);
                     return 'manual retry completed '.$jobId;
                 }
