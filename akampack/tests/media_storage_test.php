@@ -66,7 +66,7 @@ $assert(str_contains($storage, 'CMS_MEDIA_MAX_PIXELS = 40_000_000'), 'image pixe
 $assert(str_contains($storage, '$storedName = $candidate') && str_contains($storage, '$candidate = $base . \'-\' . $suffix . \'.\' . $extension'), 'public stored filenames preserve the original basename and add numeric suffixes only on collision');
 $assert(str_contains($storage, '@chmod($publicStaging, 0644)'), 'public media files use readable static-file permissions');
 $assert(str_contains($storage, '@chmod($directory, 0700)'), 'media storage directory retains owner-only filesystem permissions');
-$assert(str_contains($storage, "'temporary' => $temporary"), 'uploads use a protected staging directory');
+$assert(str_contains($storage, "'temporary' => \$temporary"), 'uploads use a protected staging directory');
 $assert(str_contains($repository, 'A failed commit may have reached the server'), 'ambiguous database commits preserve the uploaded file');
 $assert(str_contains($repository, 'cms_media_delete_stored_file'), 'failed inserts compensate by removing the staged media file');
 $createStart = strpos($repository, 'function cms_media_repository_create');
