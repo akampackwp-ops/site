@@ -75,7 +75,7 @@ form.addEventListener('submit',async event=>{
   setState(button,'success','ذخیره با موفقیت انجام شد');
   form.dispatchEvent(new CustomEvent('cms:save-success',{bubbles:true}));
  }catch(error){
-  const message=error instanceof Error&&error.message?error.message:'ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کنید.';
+  const message=error instanceof TypeError?'ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کنید.':(error instanceof Error&&error.message?error.message:'ذخیره انجام نشد؛ دوباره تلاش کنید.');
   setState(button,'error',message);
  }finally{
   saving=false;
