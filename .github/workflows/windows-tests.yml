@@ -1,0 +1,53 @@
+name: Windows tests
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: AkamPack PHP and Node tests
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: none
+          extensions: bcmath, bz2, curl, dom, exif, fileinfo, ftp, gettext, iconv, mbstring, mysqli, openssl, pdo_mysql, pdo_sqlite, simplexml, sqlite3, xml, xmlreader, xmlwriter
+          coverage: none
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Record toolchain
+        shell: pwsh
+        run: |
+          php --version
+          php -m
+          node --version
+          npm --version
+
+      - name: Run the same Windows test suite
+        shell: cmd
+        run: run-tests.bat
+
+      - name: Upload complete test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: akampack-windows-test-results
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 30
