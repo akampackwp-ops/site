@@ -140,6 +140,16 @@ $withAction = $valid;
 $withAction['analysis']['actions'] = [$validAction];
 $withAction['actions'] = [$validAction];
 $assert(google_reports_delivery_is_valid($withAction, $filename), 'valid analysis and top-level action pass');
+$optionalActionFields = $valid;
+$optionalActionFields['analysis']['actions'] = [[
+    'title' => 'اقدام تکمیلی',
+    'priority' => 'medium',
+    'reason' => 'توضیح',
+    'expected_effect' => 'بهبود نرخ کلیک',
+    'owner' => 'تیم محتوا',
+    'timeframe' => 'هفته آینده',
+]];
+$assert(google_reports_delivery_is_valid($optionalActionFields, $filename), 'all documented optional analysis action fields accept strings');
 $maxActionLengths = $valid;
 $maxAction = ['title' => str_repeat('x', 1000), 'priority' => 'high', 'reason' => str_repeat('x', 4000)];
 $maxActionLengths['analysis']['actions'] = [$maxAction];
@@ -150,6 +160,7 @@ foreach ([
     ['title' => 'عنوان', 'priority' => 'urgent', 'reason' => 'علت'],
     ['title' => 'عنوان', 'priority' => 'low', 'reason' => ''],
     ['title' => 'عنوان', 'priority' => 'medium', 'reason' => 'علت', 'owner' => []],
+    ['title' => 'عنوان', 'priority' => 'medium', 'reason' => 'علت', 'expected_effect' => []],
     ['title' => 'عنوان', 'priority' => 'medium', 'reason' => 'علت', 'timeframe' => []],
 ] as $action) {
     $candidate = $valid;
