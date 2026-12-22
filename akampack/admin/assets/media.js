@@ -129,6 +129,11 @@
             try {
                 const result = await sendAjax(scanForm, button);
                 window.cmsAdminSaveState?.(button, 'success');
+                const total = document.querySelector('.media-total-count');
+                if (total && Number.isInteger(result.imported)) {
+                    const current = Number((total.textContent.match(/[0-9,]+/) || ['0'])[0].replace(/,/g, '')) || 0;
+                    total.textContent = new Intl.NumberFormat('fa-IR').format(current + result.imported) + ' فایل مطابق فیلتر';
+                }
                 const cursor = scanForm.querySelector('input[name="cursor"]');
                 if (result.has_more && typeof result.next_cursor === 'string') {
                     if (cursor) cursor.value = result.next_cursor;
