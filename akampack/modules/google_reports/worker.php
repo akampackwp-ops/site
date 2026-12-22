@@ -115,6 +115,13 @@ function google_reports_worker_process(): string {
                     google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,(string)($package['request_id']??''));
                     return 'manual analysis order submitted '.$jobId;
                 }
+                if($action==='sync_analysis_status'){
+                    google_reports_manual_job_update($jobId,'synchronizing',90);
+                    $sync=google_reports_sync_deliveries();
+                    $imported=count(is_array($sync['imported']??null)?$sync['imported']:[]);
+                    google_reports_manual_job_finish($jobId,'completed','synchronized');
+                    return 'manual order synchronization completed '.$jobId.' imported '.$imported;
+                }
                 if($action==='retry_request'){
                     $requestId=(string)($payload['request_id']??'');
                     $existingRequest=null;
