@@ -253,7 +253,7 @@ foreach ([
     $assert(!google_reports_delivery_is_valid($candidate, $filename), 'invalid artifact is rejected');
 }
 $duplicateArtifacts = $valid;
-$duplicateArtifacts['artifacts'] = [$artifact, array_replace($artifact, ['name' => 'CHART.PNG'])];
+$duplicateArtifacts['artifacts'] = [$artifact, array_replace($artifact, ['name' => 'CHART.png'])];
 $assert(!google_reports_delivery_is_valid($duplicateArtifacts, $filename), 'artifact names are unique case-insensitively');
 
 $wrongExtensionArtifact = $valid;
