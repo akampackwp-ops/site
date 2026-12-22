@@ -157,7 +157,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-4-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-8-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-10-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-11-20261223')) ?>">
 </head>
 <body class="page-editor footer-builder-page">
 <header class="page-workbar editor-workbar">
