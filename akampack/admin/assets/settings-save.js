@@ -34,7 +34,7 @@
         if (result.deleted === true) {
           form.closest('tr')?.remove();
         }
-        if (Number.isInteger(result.category_id) && form.classList.contains('category-form')) {
+        if (Number.isInteger(Number(result.category_id)) && Number(result.category_id) > 0 && form.classList.contains('category-form')) {
           const idField = form.querySelector('input[name="category_id"]');
           if (idField) idField.value = String(result.category_id);
           const heading = form.querySelector('h2');
