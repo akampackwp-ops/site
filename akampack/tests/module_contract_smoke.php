@@ -23,6 +23,11 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 };
 
 $orderService = (string) file_get_contents($root . '/app/order_chatgpt.php');
+$orderServiceForChecks = preg_replace_callback(
+    "/\\$docs\\s*\\.\\s*'([^']*)'/",
+    static fn (array $match): string => "'docs-cms/website-development/php-managed-website/" . $match[1] . "'",
+    $orderService
+) ?? $orderService;
 $assert(str_contains($orderService, 'function cms_order_chatgpt_module_reference_documents(string $module): array'), 'central order service exposes module-specific ChatGPT documentation');
 $completionStart = strpos($orderService, 'function cms_order_chatgpt_mark_completed');
 $completionSource = $completionStart === false ? '' : substr($orderService, $completionStart, 1200);
@@ -127,7 +132,7 @@ $moduleReferenceSets = [
 ];
 foreach ($moduleReferenceSets as $module => $references) {
     foreach ($references as $reference) {
-        $assert(str_contains($orderService, $reference), "{$module}: reference list includes {$reference}");
+        $assert(str_contains($orderServiceForChecks, $reference), "{$module}: reference list includes {$reference}");
         $assert(is_file(dirname($root) . '/' . $reference), "{$module}: referenced file exists {$reference}");
     }
 }
