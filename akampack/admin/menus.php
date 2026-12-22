@@ -38,6 +38,7 @@ if (isset($_GET['id']) && (preg_match('/\\A[1-9][0-9]{0,8}\\z/D', $_GET['id']) !
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $actionFields = [
+        'create_menu' => ['csrf', 'action', 'name', 'slug'],
         'status' => ['csrf', 'action', 'menu_id', 'status'],
         'add_item' => ['csrf', 'action', 'menu_id', 'title', 'url', 'target', 'parent_id', 'link_type', 'content_id'],
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
@@ -71,6 +72,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->beginTransaction();
         if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'menus.manage')) {
             throw new RuntimeException('Menu-management permission was revoked.');
+        }
+        if ($action === 'create_menu') {
+            $id = cms_menu_repository_create($pdo, $_POST['name'] ?? null, $_POST['slug'] ?? null);
+            $pdo->commit();
+            cms_security_audit_log('menu_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
+            header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id, true, 303);
+            exit;
         }
         if ($action === 'status') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
@@ -254,18 +262,31 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <body class="page-editor menu-builder-page">
 <header class="page-workbar menu-topbar">
 <div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><form class="menu-select-tool" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><select id="menu-select" name="id" aria-label="انتخاب منو"><option value="">انتخاب منو</option><?php foreach ($menus as $menu): ?><option value="<?= (int) $menu['id'] ?>"<?= (int) $menu['id'] === $selectedId ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></form><?php if (is_array($selected)): ?><fieldset class="menu-display-options menu-topbar-display"><legend>نمایش منو</legend><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label><?php if (!$navigationAppearanceReady): ?><small class="menu-display-notice">نیازمند اجرای مهاجرت دیتابیس ۰۱۹</small><?php endif; ?></fieldset><?php endif; ?></div>
-<?php if (is_array($selected)): ?><div class="page-workbar-tools">
+<div class="page-workbar-tools">
+<?php if (is_array($selected)): ?>
 <div class="page-workbar-actions">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت" title="بازگشت">←</a>
 <button type="submit" form="menu-html-form" class="primary page-publish menu-update-button" data-menu-update>بروزرسانی</button>
 </div>
 <div class="page-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
-</div><?php endif; ?>
+<?php else: ?><button type="button" class="primary page-publish" data-open-dialog="create-menu">افزودن منو</button><?php endif; ?>
+</div>
 </header>
 <main class="menu-workspace">
 
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
+<?php if (!is_array($selected)): ?><section class="panel menu-empty-state"><h2>هنوز منویی ساخته نشده است</h2><p class="hint">برای شروع، یک منو بسازید؛ سپس نوشته‌ها و پیوندهای آن را در همین صفحه ویرایش کنید.</p><button type="button" class="primary" data-open-dialog="create-menu">ساخت اولین منو</button></section><?php endif; ?>
+<dialog class="menu-dialog" id="create-menu">
+<form method="post" class="menu-form dialog-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="create_menu">
+<div class="dialog-heading"><div><p class="eyebrow">مدیریت فهرست‌ها</p><h3>ساخت منوی جدید</h3></div><button type="button" class="dialog-close" data-close-dialog>×</button></div>
+<label>نام منو<input name="name" maxlength="120" placeholder="منوی اصلی" required></label>
+<label>شناسه لاتین<input name="slug" minlength="3" maxlength="64" pattern="[a-z][a-z0-9_-]{2,63}" dir="ltr" placeholder="primary-menu" required><small class="hint">با حرف کوچک لاتین شروع شود؛ فقط حروف کوچک، عدد، خط تیره و زیرخط.</small></label>
+<div class="dialog-actions"><button type="submit" class="primary">ساخت منو</button></div>
+</form>
+</dialog>
 <?php if (is_array($selected)): ?>
 <section class="menu-editor">
 <div class="menu-items">
