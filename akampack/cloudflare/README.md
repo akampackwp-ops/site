@@ -36,3 +36,17 @@ This Worker is not a general-purpose CDN proxy. CDN configuration and cache oper
 ## Migration note
 
 The Worker source has been centralized here. Legacy PHP modules call the shared `services/telegram/gateway.php` interface; the old Worker copy under `s/` is removed. The generic secret-store and dashboard setting remain in their existing locations because they are shared CMS infrastructure, not Worker implementation.
+
+
+## CMS connection settings
+
+The administrator can manage the Telegram Worker URL, Telegram bot username, and
+`GATEWAY_KEY` from **Admin → Settings → Connections**. The Google Proxy URL and
+its separate `GOOGLE_PROXY_KEY` can also be stored there in preparation for the
+dedicated Google reporting Worker. Secret values are encrypted in the private
+CMS integrations directory and are never rendered back into the settings form.
+Leaving a secret field empty preserves its currently saved value.
+
+The Google Proxy fields are configuration storage only at this stage. The
+dedicated Google Worker endpoint and the Google Reports HTTP client have not
+yet been connected to them.
