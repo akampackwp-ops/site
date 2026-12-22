@@ -5,8 +5,8 @@ const code=form?.querySelector('[data-html-source]');
 const source=form?.querySelector('[name="source_json"]');
 const format=form?.querySelector('[data-rich-format]');
 const color=form?.querySelector('[data-rich-color]');
-const visualButton=form?.querySelector('[data-mode-visual]');
-const codeButton=form?.querySelector('[data-mode-code]');
+const visualButton=document.querySelector('body.article-editor [data-mode-visual]');
+const codeButton=document.querySelector('body.article-editor [data-mode-code]');
 if(!form||!editor||!code||!source)return;
 let savedRange=null;
 const rememberSelection=()=>{
