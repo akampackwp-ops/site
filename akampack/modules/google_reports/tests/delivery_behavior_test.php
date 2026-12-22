@@ -152,6 +152,19 @@ foreach ([
 $duplicateArtifacts = $valid;
 $duplicateArtifacts['artifacts'] = [$artifact, array_replace($artifact, ['name' => 'CHART.PNG'])];
 $assert(!google_reports_delivery_is_valid($duplicateArtifacts, $filename), 'artifact names are unique case-insensitively');
+
+$wrongExtensionArtifact = $valid;
+$wrongExtensionArtifact['artifacts'] = [array_replace($artifact, ['name' => 'chart.jpg'])];
+$assert(!google_reports_delivery_is_valid($wrongExtensionArtifact, $filename), 'artifact extension must match the verified image MIME type');
+$nonCanonicalArtifact = $valid;
+$nonCanonicalArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => $png . "\n"])];
+$assert(!google_reports_delivery_is_valid($nonCanonicalArtifact, $filename), 'artifact base64 must use its canonical encoding without whitespace');
+$unexpectedArtifactField = $valid;
+$unexpectedArtifactField['artifacts'] = [array_replace($artifact, ['url' => 'https://example.com/chart.png'])];
+$assert(!google_reports_delivery_is_valid($unexpectedArtifactField, $filename), 'artifact metadata rejects unapproved external URL fields');
+$oversizedEncodedArtifact = $valid;
+$oversizedEncodedArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => str_repeat('A', 180001)])];
+$assert(!google_reports_delivery_is_valid($oversizedEncodedArtifact, $filename), 'encoded artifact size limit is enforced before image decoding');
 $tooManyArtifacts = $valid;
 $tooManyArtifacts['artifacts'] = array_fill(0, 5, $artifact);
 $assert(!google_reports_delivery_is_valid($tooManyArtifacts, $filename), 'artifact count limit is enforced');
