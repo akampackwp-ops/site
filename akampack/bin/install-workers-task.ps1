@@ -31,6 +31,13 @@ $workers = @(
         Description = "Run scheduled website and social publishing jobs for Content Studio."
         IntervalMinutes = 1
     }
+,
+    @{
+        Name = "Kaveh-CMS-Google-Reports"
+        File = Join-Path $CmsPath "modules\google_reports\worker.php"
+        Description = "Collect scheduled Google Analytics and Search Console reports and submit analysis packages."
+        IntervalMinutes = 5
+    }
 )
 
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
@@ -46,5 +53,5 @@ foreach ($worker in $workers) {
     Write-Host "Registered: $($worker.Name)"
 }
 
-Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. Order and multilingual workers run every 2 minutes; Content Studio runs every minute."
-Write-Host "Check Task Scheduler > Task Scheduler Library for the three Kaveh tasks."
+Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. Order and multilingual workers run every 2 minutes; Content Studio runs every minute; Google Reports checks its schedule every 5 minutes."
+Write-Host "Check Task Scheduler > Task Scheduler Library for the four Kaveh tasks."
