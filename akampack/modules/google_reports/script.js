@@ -47,6 +47,50 @@ document.addEventListener('DOMContentLoaded',()=>{
     toggle.title=(reveal?'مخفی کردن ':'نمایش ')+label;
   });
 
+  const manualJob=document.querySelector('.gr-manual-job');
+  if(manualJob){
+    const endpoint=manualJob.dataset.jobStatusUrl||'';
+    const message=manualJob.querySelector('.gr-job-message');
+    const percent=manualJob.querySelector('.gr-job-percent');
+    const bar=manualJob.querySelector('.gr-job-progress');
+    const track=manualJob.querySelector('[role="progressbar"]');
+    const startedAt=Date.now();
+    let delay=2500;
+    let failures=0;
+    const terminal=new Set(['completed','failed']);
+    const poll=async()=>{
+      if(Date.now()-startedAt>15*60*1000){
+        if(message)message.textContent='برای جلوگیری از درخواست‌های بی‌پایان، به‌روزرسانی خودکار متوقف شد. صفحه را برای مشاهده وضعیت تازه بازخوانی کنید.';
+        return;
+      }
+      try{
+        const response=await fetch(endpoint,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+        if(!response.ok)throw new Error('status unavailable');
+        const data=await response.json();
+        failures=0;
+        const value=Math.max(0,Math.min(100,Number(data.progress)||0));
+        if(message)message.textContent=String(data.message||'وضعیت پردازش');
+        if(percent)percent.textContent=new Intl.NumberFormat('fa-IR').format(value)+'٪';
+        if(bar)bar.style.width=value+'%';
+        if(track)track.setAttribute('aria-valuenow',String(value));
+        manualJob.dataset.jobStatus=String(data.status||'');
+        if(terminal.has(data.status)){
+          if(message)message.textContent=data.status==='completed'?'گزارش دریافت و سفارش تحلیل ثبت شد.':'پردازش گزارش ناموفق بود؛ گزارش خطای سرور برای بررسی ثبت شده است.';
+          return;
+        }
+      }catch(error){
+        failures++;
+        if(failures>=5){
+          if(message)message.textContent='دریافت وضعیت از سرور ممکن نشد. صفحه را بازخوانی کنید تا وضعیت آخر نمایش داده شود.';
+          return;
+        }
+      }
+      delay=Math.min(8000,Math.round(delay*1.25));
+      window.setTimeout(poll,delay);
+    };
+    if(endpoint)window.setTimeout(poll,1200);
+  }
+
   const oauthForm=document.querySelector('.google-reports form input[name="operation"][value="connect_google"]')?.form;
   if(oauthForm){
     let diagnostic=oauthForm.querySelector('.gr-oauth-diagnostic');
