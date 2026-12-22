@@ -353,7 +353,7 @@ $assert(str_contains($publisher, 'class ContentStudioDeliveryUncertainException'
 $assert(str_contains($publisher, '(int)$response[\'status\']===0||(int)$response[\'status\']>=500'), 'timeouts and server errors are treated as uncertain delivery outcomes');
 $assert(str_contains($worker, "\$result['status']=\$uncertainOutcome?'needs_review'"), 'uncertain social posts require manual review instead of retry');
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
-$assert(str_contains($contentLib, "($order['delivery_file']??null)!==$deliveryPath") && str_contains($orderService, "cms_order_chatgpt_remote_order_filename($module,$orderId,$package)"), 'Content Studio verifies the resolved delivery path against the order and its approved filename');
+$assert(str_contains($contentLib, "(\$order['delivery_file']??null)!==\$deliveryPath") && str_contains($orderService, "cms_order_chatgpt_remote_order_filename(\$module,\$orderId,\$package)"), 'Content Studio verifies the resolved delivery path against the order and its approved filename');
 $assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio serializes concurrent delivery imports');
 $assert(str_contains($contentLib, "(\$order['order_id']??null)!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
 $assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
