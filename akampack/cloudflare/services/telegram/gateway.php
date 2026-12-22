@@ -91,7 +91,7 @@ function cms_telegram_gateway_send_message(string $channelId, string $message): 
 {
     $channelId = trim($channelId);
     $message = trim($message);
-    if ($channelId === '' || strlen($channelId) > 200 || $message === '' || mb_strlen($message, 'UTF-8') > 4000) {
+    if ($channelId === '' || strlen($channelId) > 200 || $message === '' || (function_exists('mb_strlen') ? mb_strlen($message, 'UTF-8') : strlen($message)) > 4000) {
         return ['ok' => false, 'message' => 'شناسه کانال یا متن پیام معتبر نیست.'];
     }
     return cms_telegram_gateway_request('send-channel-message', ['channel_id' => $channelId, 'text' => $message]);
@@ -100,7 +100,7 @@ function cms_telegram_gateway_send_message(string $channelId, string $message): 
 function cms_telegram_gateway_send_photo(string $channelId, string $photoPath, string $caption = ''): array
 {
     $channelId = trim($channelId);
-    if ($channelId === '' || strlen($channelId) > 200 || mb_strlen($caption, 'UTF-8') > 1024) {
+    if ($channelId === '' || strlen($channelId) > 200 || (function_exists('mb_strlen') ? mb_strlen($caption, 'UTF-8') : strlen($caption)) > 1024) {
         return ['ok' => false, 'message' => 'شناسه کانال یا توضیح تصویر معتبر نیست.'];
     }
     return cms_telegram_gateway_request('send-channel-photo', ['channel_id' => $channelId, 'caption' => $caption], $photoPath);
