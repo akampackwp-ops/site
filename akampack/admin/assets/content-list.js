@@ -35,5 +35,14 @@
     };
     if (!window.confirm(messages[action] || 'عملیات روی موارد انتخاب‌شده انجام شود؟')) event.preventDefault();
   });
+  document.addEventListener('submit', event => {
+    const statusForm = event.target;
+    if (!(statusForm instanceof HTMLFormElement) || !statusForm.matches('[data-content-status-form]')) return;
+    const action = event.submitter?.value || '';
+    const message = action === 'publish'
+      ? 'این محتوا منتشر شود؟'
+      : action === 'unpublish' ? 'انتشار این محتوا لغو شود؟' : '';
+    if (message && !window.confirm(message)) event.preventDefault();
+  });
   updateSelectAll();
 })();
