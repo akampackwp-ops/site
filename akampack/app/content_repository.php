@@ -726,12 +726,13 @@ function cms_content_repository_delete(
                 || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
                 throw new RuntimeException('Content-management permission was revoked.');
             }
-            $select = $pdo->prepare(
-                'SELECT content_type, status, source_hash
-                 FROM content_items
-                 WHERE public_id = :public_id
-                 FOR UPDATE'
-            );
+            $selectSql = 'SELECT content_type, status, source_hash
+                          FROM content_items
+                          WHERE public_id = :public_id';
+            if ((string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+                $selectSql .= ' FOR UPDATE';
+            }
+            $select = $pdo->prepare($selectSql);
             $select->execute(['public_id' => $publicId]);
             $row = $select->fetch();
             if (!is_array($row) || $row['content_type'] !== $contentType
