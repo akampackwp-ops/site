@@ -900,7 +900,7 @@ source.form.addEventListener('submit',event=>{
   }
   if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
   data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');sync();
-  if(event.submitter?.formTarget!=='_blank'&&!source.form.hasAttribute('data-ajax-save'))formSubmitting=true;
+  if(event.submitter?.formTarget!=='_blank')formSubmitting=true;
  }catch(error){
   event.preventDefault();status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'ساختار HTML یا JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';
@@ -911,7 +911,6 @@ let formSubmitting=false,formDirty=false;
 const initialSavedValue=source.value;
 source.form.addEventListener('input',event=>{if(event.target!==source)formDirty=true;});
 source.form.addEventListener('change',event=>{if(event.target!==source)formDirty=true;});
-source.form.addEventListener('cms:save-success',()=>{formDirty=false;});
 window.addEventListener('beforeunload',event=>{
  if(formSubmitting)return;
  if(formDirty||syncTimer||sourceInvalid||source.value!==initialSavedValue){event.preventDefault();event.returnValue='';}
