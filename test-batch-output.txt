@@ -1,0 +1,22 @@
+
+C:\xampp\htdocs>echo STEP_1 
+STEP_1
+
+C:\xampp\htdocs>C:\xampp\php\php.exe -v 
+PHP 8.5.13 (cli) (built: Nov 18 2026 01:01:49) (ZTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by The PHP Group
+Zend Engine v4.5.13, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.13, Copyright (c), by Zend Technologies
+
+C:\xampp\htdocs>echo STEP_2 
+STEP_2
+
+C:\xampp\htdocs>node --version 
+v26.13.1
+
+C:\xampp\htdocs>echo STEP_3 
+STEP_3
+
+C:\xampp\htdocs>pause
+Press any key to continue . . . 
