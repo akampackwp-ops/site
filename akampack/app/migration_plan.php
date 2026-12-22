@@ -671,8 +671,7 @@ function cms_migration_navigation_appearance_table_state(PDO $pdo, string $table
         [$type, $nullable, $default] = $expected[$table][$column];
         if (strtolower((string) ($row['COLUMN_TYPE'] ?? '')) !== $type
             || ($row['IS_NULLABLE'] ?? null) !== $nullable
-            || ($default === null ? ($row['COLUMN_DEFAULT'] ?? null) !== null
-                : !cms_migration_default_matches($row['COLUMN_DEFAULT'] ?? null, $default))) return 'inconsistent';
+            || !cms_migration_default_matches($row['COLUMN_DEFAULT'] ?? null, $default)) return 'inconsistent';
         $actual[$column] = true;
     }
     if (count($actual) === 0) return 'missing';
