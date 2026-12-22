@@ -231,7 +231,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <body class="menu-builder-page">
 <header class="page-workbar menu-topbar">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت به مدیریت" title="بازگشت">←</a>
-<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1><span><?= is_array($selected) ? 'ویرایش ساختار و تنظیمات نمایش منو' : 'انتخاب یا ویرایش فهرست‌های سایت' ?></span></div></div>
+<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1><span><?= is_array($selected) ? 'ویرایش ساختار و تنظیمات نمایش منو' : 'انتخاب یا ویرایش فهرست‌های سایت' ?></span></div><form class="menu-select-tool" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><label for="menu-select">انتخاب منو</label><select id="menu-select" name="id" aria-label="انتخاب منو" onchange="this.form.submit()"><option value="">انتخاب منو</option><?php foreach ($menus as $menu): ?><option value="<?= (int) $menu['id'] ?>"<?= (int) $menu['id'] === $selectedId ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></form></div>
 <?php if (is_array($selected)): ?><div class="page-workbar-tools">
 <div class="page-workbar-actions menu-topbar-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="status"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="status" value="<?= $selected['status'] === 'published' ? 'draft' : 'published' ?>"><button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'پیش‌نویس' : 'انتشار' ?></button></form>
@@ -244,23 +244,6 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
-<div class="menu-layout">
-<section class="panel">
-<h2>انتخاب منو</h2>
-<?php if ($menus === []): ?><p class="hint">هنوز منوی ساخته نشده است.</p><?php else: ?>
-<div class="menu-list">
-<?php foreach ($menus as $menu): ?>
-<a class="menu-row<?= (int) $menu['id'] === $selectedId ? ' active' : '' ?>" href="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php?id=' . (int) $menu['id']) ?>">
-<span><strong><?= cms_escape((string) $menu['name']) ?></strong><small dir="ltr"><?= cms_escape((string) $menu['slug']) ?></small></span>
-<span class="menu-count"><?= (int) $menu['item_count'] ?> پیوند</span>
-<small class="menu-state"><?= $menu['status'] === 'published' ? 'منتشرشده' : 'پیش‌نویس' ?></small>
-</a>
-<?php endforeach; ?>
-</div>
-<?php endif; ?>
-</section>
-
-</div>
 <?php if (is_array($selected)): ?>
 <section class="panel menu-editor">
 <form method="post" id="menu-appearance-form" class="menu-appearance-form">
