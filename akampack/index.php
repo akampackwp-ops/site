@@ -227,7 +227,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
 <?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=page-sections-2')) ?>"><?php endif; ?>
 <?php if ($loadContentRendererCss): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>"><?php endif; ?>
-<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css')) ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css?v=menu-template-1')) ?>">
 
 </head>
 <body class="public-site<?= $escape($menuDisplayClass) ?>">
