@@ -86,7 +86,19 @@ jobs:
             echo "No PHP tests found." | tee -a "$log"
             exit 1
           fi
-          echo "Executed $count test files; status=$status" | tee -a "$log"
+          if [ -f akampack/tests/module_contract_smoke.php ]; then
+            echo "::group::akampack/tests/module_contract_smoke.php"
+            if php akampack/tests/module_contract_smoke.php 2>&1 | tee -a "$log"; then
+              echo "PASS: akampack/tests/module_contract_smoke.php" | tee -a "$log"
+              count=$((count + 1))
+            else
+              status=1
+              echo "FAIL: akampack/tests/module_contract_smoke.php" | tee -a "$log"
+              count=$((count + 1))
+            fi
+            echo "::endgroup::"
+          fi
+          echo "Executed $count PHP test files; status=$status" | tee -a "$log"
           exit "$status"
 
       - name: Upload PHP diagnostics
