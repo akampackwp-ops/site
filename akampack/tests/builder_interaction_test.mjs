@@ -20,7 +20,7 @@ for (const marker of [
   "status.setAttribute('aria-live','polite')",
   "if(!status.isConnected)root.prepend(status)",
   'const htmlFromSections=()=>{',
-  "libraryPicker(data.sections.length)",
+  "libraryPicker(index)",
   "const insertionPoints=new Map()",
   "sectionOperation(data.sections,'insert',Math.min(insertAt,data.sections.length),{type:'html',html:active.html})",
   'window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!hasPrimaryHeading)',
