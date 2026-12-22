@@ -280,7 +280,8 @@ function chatbot_handle_question(array $data): array {
     $level = (string)$context['level']; $rank = chatbot_level($level); $salutation = $context['gender'] === 'M' ? 'آقای ' : ($context['gender'] === 'F' ? 'خانم ' : '');
     $greeting = $salutation . (string)$context['name']; $kb = chatbot_knowledge_text($context); $language = chatbot_language($question);
     $template=chatbot_private_file_read(__DIR__.DIRECTORY_SEPARATOR.'prompts'.DIRECTORY_SEPARATOR.'company-assistant.txt',65536);
-    $input=strtr($template,['{{greeting}}'=>$greeting,'{{level}}'=>$level,'{{rank}}'=>(string)$rank,'{{language}}'=>$language,'{{knowledge}}'=>$kb,'{{question}}'=>$question]);    $model = (string)($openai['model'] ?? ''); if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل API مرکزی معتبر نیست.');
+    $input=strtr($template,['{{greeting}}'=>$greeting,'{{level}}'=>$level,'{{rank}}'=>(string)$rank,'{{language}}'=>$language,'{{knowledge}}'=>$kb,'{{question}}'=>$question]);
+    $model = (string)($openai['model'] ?? ''); if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل API مرکزی معتبر نیست.');
     $response = cms_openai_http(cms_openai_api_key(), ['model' => $model, 'store' => false, 'input' => $input, 'max_output_tokens' => 900]);
     try { $answer = cms_openai_response_text($response); } catch (RuntimeException $emptyResponse) { $answer = ''; }
     $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
