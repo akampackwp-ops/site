@@ -83,7 +83,7 @@ git -C "%ROOT%" status -sb >> "%RUN_DIR%\environment.txt" 2>&1
 if "%NODE_AVAILABLE%"=="1" (node --version >> "%RUN_DIR%\environment.txt" 2>&1) else (>> "%RUN_DIR%\environment.txt" echo NODE_NOT_FOUND)
 >> "%RUN_DIR%\environment.txt" echo.
 >> "%RUN_DIR%\environment.txt" echo NPM VERSION:
-if "%NODE_AVAILABLE%"=="1" (npm --version >> "%RUN_DIR%\environment.txt" 2>&1) else (>> "%RUN_DIR%\environment.txt" echo NPM_NOT_FOUND)
+if "%NODE_AVAILABLE%"=="1" (call npm --version >> "%RUN_DIR%\environment.txt" 2>&1) else (>> "%RUN_DIR%\environment.txt" echo NPM_NOT_FOUND)
 
 > "%RUN_DIR%\progress.txt" echo STATUS=environment-recorded
 >> "%RUN_DIR%\progress.txt" echo NEXT=php-lint
