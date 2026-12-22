@@ -1,11 +1,11 @@
 AKAMPACK AUTOMATED TEST REPORT
-RUN_ID=20261222-094533
-FINISHED=Tue 12/22/2026  9:45:46.49
+RUN_ID=20261222-095924
+FINISHED=Tue 12/22/2026  9:59:36.24
 
-RUN_ID=20261222-094533
+RUN_ID=20261222-095924
 PHP_LINT_TOTAL=179
-PHP_LINT_PASS=179
-PHP_LINT_FAIL=0
+PHP_LINT_PASS=178
+PHP_LINT_FAIL=1
 PHP_TEST_TOTAL=41
 PHP_TEST_PASS=32
 PHP_TEST_FAIL=9
@@ -13,11 +13,11 @@ NODE_SYNTAX_TOTAL=4
 NODE_SYNTAX_PASS=4
 NODE_SYNTAX_FAIL=0
 NODE_TEST_TOTAL=4
-NODE_TEST_PASS=3
-NODE_TEST_FAIL=1
+NODE_TEST_PASS=4
+NODE_TEST_FAIL=0
 NODE_AVAILABLE=1
 OVERALL_STATUS= 1
-RESULT_DIRECTORY=test-results\20261222-094533
+RESULT_DIRECTORY=test-results\20261222-095924
 
 Test scope: PHP lint for all PHP files; all *_test.php plus module_contract_smoke.php; MJS syntax; MJS/JS test files under test directories.
 Project scope: akampack/ only. The separate s/ project is excluded.
@@ -30,4 +30,4 @@ Manual acceptance tests are not falsely marked as automated passes:
 - GitHub/ChatGPT order, delivery, retry, schema validation and import end-to-end.
 - External HTTP/DNS/cURL behavior and social publisher integration using mocks/local test servers.
 
-Full logs and per-test output are in: C:\xampp\htdocs\test-results\20261222-094533
+Full logs and per-test output are in: C:\xampp\htdocs\test-results\20261222-095924

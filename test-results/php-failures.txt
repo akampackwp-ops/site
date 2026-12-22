@@ -1,93 +1,93 @@
 FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
-FAIL: chatbot rate-limit expiry cleanup has an idempotent index definition and upgrade path for existing installations
+PHP Warning:  Undefined variable $out in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 102
+
+Warning: Undefined variable $out in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 102
+FAIL: chatbot CSV export checks output writes, stops on client disconnect and never appends the admin HTML after a partial CSV failure
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: queued local orders retain the readable remote order, delivery and status identity for later synchronization in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(29): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'queued local or...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Content Studio test failed: queued local orders retain the readable remote order, delivery and status identity for later synchronization in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Fatal error: Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(29): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'queued local or...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Warning:  Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 71
+PHP Warning:  Undefined variable $githubSource in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 83
 
-Warning: Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 71
-PHP Warning:  Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 72
-
-Warning: Undefined variable $githubWriteStart in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 72
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central GitHub writes validate and size-limit serialized data before making network requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Warning: Undefined variable $githubSource in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 83
+PHP Fatal error:  Uncaught TypeError: strpos(): Argument #1 ($haystack) must be of type string, null given in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:83
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(73): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central GitHub ...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 83
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: central GitHub writes validate and size-limit serialized data before making network requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught TypeError: strpos(): Argument #1 ($haystack) must be of type string, null given in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:83
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(73): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central GitHub ...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
-FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
-FAIL: SEO packages contain published content only
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 83
+FAIL: C:\xampp\htdocs\akampack\tests\audit_record_test.php
+PHP Fatal error:  Uncaught RuntimeException: Audit writer events and admin labels must match exactly without duplicates. in C:\xampp\htdocs\akampack\tests\audit_record_test.php:65
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\audit_record_test.php on line 65
+
+Fatal error: Uncaught RuntimeException: Audit writer events and admin labels must match exactly without duplicates. in C:\xampp\htdocs\akampack\tests\audit_record_test.php:65
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\audit_record_test.php on line 65
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: audit writer allow-lists publication events in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: audit page labels publication events in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(63): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'audit writer al...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(64): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'audit page labe...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 
-Fatal error: Uncaught RuntimeException: Content admin route contract failed: audit writer allow-lists publication events in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: audit page labels publication events in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(63): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'audit writer al...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(64): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'audit page labe...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: publishing records the first publication timestamp in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: published list sorts by publication timestamp instead of last update in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(465): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'publishing reco...')
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(469): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'published list ...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
 
-Fatal error: Uncaught RuntimeException: Content repository test failed: publishing records the first publication timestamp in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Fatal error: Uncaught RuntimeException: Content repository test failed: published list sorts by publication timestamp instead of last update in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(465): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'publishing reco...')
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(469): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'published list ...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: upload validation requires an actual HTTP upload in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: picker security and JSON response headers are set before method and input validation in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(59): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'upload validati...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(219): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker security...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: upload validation requires an actual HTTP upload in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: picker security and JSON response headers are set before method and input validation in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(59): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'upload validati...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(219): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker security...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 FAIL: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
 Menu appearance conflict detected; disabling both overlay and sticky modes.
-PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: dashboard menu navigation opens the real menu manager in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: menu permission is revalidated inside the transaction before the first mutation in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(113): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'dashboard menu ...')
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(122): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu permission...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Menu repository test failed: dashboard menu navigation opens the real menu manager in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+Fatal error: Uncaught RuntimeException: Menu repository test failed: menu permission is revalidated inside the transaction before the first mutation in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(113): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'dashboard menu ...')
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(122): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu permission...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
 FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Fatal error:  Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:468
-Stack trace:
-#0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 468
+PHP Parse error:  syntax error, unexpected identifier "source_id", expecting ")" in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
 
-Fatal error: Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:468
-Stack trace:
-#0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 468
+Parse error: syntax error, unexpected identifier "source_id", expecting ")" in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
