@@ -1639,3 +1639,16 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - Media Storage: آزمون انتخاب آیکون با selector واقعی بردارهای inline و فراخوانی `iconPicker(vector, activeDoc, save)` هماهنگ شد؛ محدودیت قدیمی viewBox ثابت 24×24 از آزمون حذف شد.
 
 **وضعیت تأیید:** هر چهار اصلاح در `main` ثبت شده و source assertionها با فایل‌های واقعی GitHub تطبیق داده شده‌اند. اجرای مجدد Windows پس از این اصلاحات هنوز انجام نشده است.
+
+
+## اصلاحات پس از اجرای Windows با شناسه 20261222-111005
+
+در این اجرا PHP lint برابر ۱۷۹/۱۷۹، تست PHP برابر ۳۷ موفق و ۴ ناموفق، JavaScript syntax برابر ۴/۴ و تست Node برابر ۴/۴ بود.
+
+### اصلاحات ثبت‌شده
+- Content Studio: آزمون قرارداد HTTP شبکه اجتماعی از تطبیق شکننده escapeهای regex به بررسی اجزای واقعی اعتبارسنجی هدر، نوع گزینه‌ها و pin شدن URL/DNS تغییر کرد.
+- Google Reports: خطای خود آزمون در بررسی timestamp اصلاح شد؛ قبلاً به‌جای متغیر استخراج‌شده، رشته ثابت `$artifactSaveSource` بررسی می‌شد.
+- Content Admin Routes: آزمون با طراحی واقعی route هماهنگ شد؛ نوع محتوا از route تعیین می‌شود و POST فقط مجاز است همان نوع را حفظ کند، نه اینکه نوع صفحه را تغییر دهد.
+- Media Storage: آزمون انتخاب آیکون با callback واقعی `iconPicker(vector, activeDoc, save)` هماهنگ شد.
+
+**وضعیت تأیید:** چهار فایل آزمون در `main` اصلاح و باید در اجرای Windows بعدی دوباره آزموده شوند. اجرای جدید پس از این اصلاحات هنوز دریافت نشده و PASS اعلام نمی‌شود.
