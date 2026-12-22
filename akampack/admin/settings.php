@@ -65,10 +65,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } elseif ($action === 'test_cloudflare') {
         try {
             $cloudflareConfig = cms_cloudflare_settings_read();
+            $cloudflareGatewayKey = (string) $cloudflareConfig['telegram_gateway_key'];
             $cloudflareStatus = cms_cloudflare_connection_status(
                 (string) $cloudflareConfig['worker_url'],
-                (string) $cloudflareConfig['telegram_gateway_key']
+                $cloudflareGatewayKey
             );
+            $cloudflareStatus['key_fingerprint'] = substr(hash('sha256', $cloudflareGatewayKey), 0, 12);
             $notice = $cloudflareStatus['connected']
                 ? 'اتصال Cloudflare با موفقیت تأیید شد.'
                 : 'بررسی اتصال انجام شد: ' . $cloudflareStatus['message'];
@@ -294,7 +296,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
-<div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : 'is-disconnected' ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'متصل' : 'قطع' ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
+<div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : 'is-disconnected' ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'متصل' : 'قطع' ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?><?php if (isset($cloudflareStatus['key_fingerprint'])): ?> · شناسه امن کلید: <bdi dir="ltr"><?= cms_escape($cloudflareStatus['key_fingerprint']) ?></bdi><?php endif; ?></span></div>
 <p class="hint">اطلاعات اتصال Cloudflare در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده ذخیره می‌شوند. مقادیر ذخیره‌شده در فیلدها به‌صورت مخفی نمایش داده می‌شوند؛ برای جایگزینی، مقدار جدید را وارد کن.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
