@@ -1,8 +1,156 @@
 (() => {
-  const form = document.querySelector('[data-content-list-form]');
-  if (!form) return;
-  const selectAll = form.querySelector('[data-select-all]');
-  const items = () => Array.from(form.querySelectorAll('[data-select-item]'));
+  'use strict';
+
+  const bulkForm = document.querySelector('[data-content-list-form]');
+  const number = value => new Intl.NumberFormat('fa-IR').format(Number(value) || 0);
+  const toLatin = value => String(value).replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit));
+
+  const updateRow = (row, label, action) => {
+    if (!row) return;
+    const cell = row.querySelector('td:nth-child(3)');
+    if (!cell) return;
+    let button = cell.querySelector('button.content-status-action');
+    if (button) button.remove();
+    cell.textContent = label + ' ';
+    if (action === 'publish' || action === 'unpublish') {
+      button = document.createElement('button');
+      button.type = 'submit';
+      button.className = 'content-status-action';
+      button.dataset.saveIndicator = '';
+      button.name = 'action';
+      button.value = action;
+      button.textContent = action === 'publish' ? 'انتشار' : 'لغو انتشار';
+      button.setAttribute('form', row.dataset.statusForm || '');
+      cell.append(button);
+      window.cmsAdminSaveState?.(button, 'idle');
+    }
+  };
+
+  const updateSummary = () => {
+    const summary = document.querySelector('.content-summary');
+    if (!summary) return;
+    const match = summary.textContent.match(/تعداد\s+([۰-۹0-9]+)/);
+    const previous = match ? Number(toLatin(match[1])) : 0;
+    const visible = document.querySelectorAll('.content-bulk-form tbody tr[data-status-form]').length;
+    const next = Math.min(previous, visible);
+    summary.textContent = summary.textContent.replace(/تعداد\s+[۰-۹0-9]+/, 'تعداد ' + number(next) + ' مورد');
+    const body = document.querySelector('.content-bulk-form tbody');
+    if (body && visible === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 5;
+      cell.textContent = 'موردی در این فهرست باقی نمانده است.';
+      row.append(cell);
+      body.append(row);
+    }
+  };
+
+  const send = async (form, button, onSuccess) => {
+    if (!form || !button || form.dataset.pending === '1') return;
+    form.dataset.pending = '1';
+    button.disabled = true;
+    window.cmsAdminSaveState?.(button, 'saving');
+    try {
+      const data = new FormData(form);
+      if (button.name) data.set(button.name, button.value);
+      const response = await fetch(form.action || window.location.href, {
+        method: 'POST',
+        body: data,
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      let result;
+      try { result = await response.json(); }
+      catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست.'); }
+      if (!response.ok || !result || result.ok !== true) {
+        throw new Error(typeof result?.message === 'string' ? result.message : 'عملیات انجام نشد.');
+      }
+      onSuccess(result);
+      window.cmsAdminSaveState?.(button, 'success');
+      window.setTimeout(() => {
+        if (button.dataset.saveState === 'success') window.cmsAdminSaveState?.(button, 'idle');
+      }, 3000);
+    } catch (error) {
+      window.cmsAdminSaveState?.(button, 'error', error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.');
+    } finally {
+      button.disabled = false;
+      delete form.dataset.pending;
+    }
+  };
+
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const button = event.submitter instanceof HTMLButtonElement ? event.submitter : null;
+
+    if (form === bulkForm) {
+      if (!button) return;
+      const isSingleDelete = button.name === 'delete_one';
+      if (isSingleDelete) {
+        const title = button.closest('tr')?.querySelector('.content-title-edit')?.textContent?.trim() || 'این مورد';
+        if (!window.confirm('«' + title + '» برای همیشه حذف شود؟')) {
+          event.preventDefault();
+          return;
+        }
+      } else {
+        const selected = Array.from(form.querySelectorAll('[data-select-item]:checked'));
+        const action = form.querySelector('[name="bulk_action"]')?.value || '';
+        if (!action) { event.preventDefault(); window.alert('ابتدا عملیات گروهی را انتخاب کن.'); return; }
+        if (!selected.length) { event.preventDefault(); window.alert('ابتدا حداقل یک مورد را انتخاب کن.'); return; }
+        const messages = {
+          delete: 'آیا از حذف دائمی ' + selected.length + ' مورد انتخاب‌شده مطمئنی؟',
+          publish: 'انتشار ' + selected.length + ' پیش‌نویس انتخاب‌شده انجام شود؟',
+          archive: 'بایگانی ' + selected.length + ' پیش‌نویس انتخاب‌شده انجام شود؟',
+          restore: 'بازگرداندن ' + selected.length + ' مورد انتخاب‌شده به پیش‌نویس انجام شود؟'
+        };
+        if (!window.confirm(messages[action] || 'عملیات روی موارد انتخاب‌شده انجام شود؟')) {
+          event.preventDefault();
+          return;
+        }
+      }
+
+      event.preventDefault();
+      const ids = isSingleDelete
+        ? [button.value]
+        : Array.from(form.querySelectorAll('[data-select-item]:checked')).map(item => item.value);
+      const action = isSingleDelete ? 'delete' : (form.querySelector('[name="bulk_action"]')?.value || '');
+      send(form, button, result => {
+        (result.ids || ids).forEach(id => {
+          const checkbox = Array.from(form.querySelectorAll('[data-select-item]')).find(item => item.value === id);
+          const row = checkbox?.closest('tr');
+          if (action === 'delete') {
+            row?.remove();
+            return;
+          }
+          const labels = { publish: 'منتشرشده', archive: 'بایگانی', restore: 'پیش‌نویس' };
+          if (labels[action]) updateRow(row, labels[action], action === 'publish' || action === 'restore' ? 'unpublish' : null);
+        });
+        if (action === 'delete') updateSummary();
+        const selectAll = form.querySelector('[data-select-all]');
+        if (selectAll) { selectAll.checked = false; selectAll.indeterminate = false; }
+        form.querySelectorAll('[data-select-item]').forEach(item => { item.checked = false; });
+      });
+      return;
+    }
+
+    if (form.matches('[data-content-status-form]')) {
+      if (!button) return;
+      const action = button.value || '';
+      const message = action === 'publish' ? 'این محتوا منتشر شود؟' : action === 'unpublish' ? 'انتشار این محتوا لغو شود؟' : '';
+      if (message && !window.confirm(message)) { event.preventDefault(); return; }
+      event.preventDefault();
+      send(form, button, result => {
+        const id = result.id || form.querySelector('[name="public_id"]')?.value || '';
+        const checkbox = Array.from(document.querySelectorAll('[data-select-item]')).find(item => item.value === id);
+        const row = checkbox?.closest('tr');
+        updateRow(row, result.status === 'published' ? 'منتشرشده' : 'پیش‌نویس', result.status === 'published' ? 'unpublish' : 'publish');
+      });
+    }
+  });
+
+  const selectAll = bulkForm?.querySelector('[data-select-all]');
+  const items = () => Array.from(bulkForm?.querySelectorAll('[data-select-item]') || []);
   const updateSelectAll = () => {
     if (!selectAll) return;
     const boxes = items();
@@ -15,49 +163,4 @@
     updateSelectAll();
   });
   items().forEach(box => box.addEventListener('change', updateSelectAll));
-  form.addEventListener('submit', event => {
-    const submitter = event.submitter;
-    if (submitter?.name === 'delete_one') {
-      const row = submitter.closest('tr');
-      const title = row?.querySelector('.content-title-edit')?.textContent?.trim() || 'این مورد';
-      if (!window.confirm('«' + title + '» برای همیشه حذف شود؟')) event.preventDefault();
-      return;
-    }
-    const selected = items().filter(box => box.checked);
-    const action = form.querySelector('[name="bulk_action"]')?.value || '';
-    if (!action) { event.preventDefault(); window.alert('ابتدا عملیات گروهی را انتخاب کن.'); return; }
-    if (selected.length === 0) { event.preventDefault(); window.alert('ابتدا حداقل یک مورد را انتخاب کن.'); return; }
-    const messages = {
-      delete: 'آیا از حذف دائمی ' + selected.length + ' مورد انتخاب‌شده مطمئنی؟',
-      publish: 'انتشار ' + selected.length + ' پیش‌نویس انتخاب‌شده انجام شود؟',
-      archive: 'بایگانی ' + selected.length + ' پیش‌نویس انتخاب‌شده انجام شود؟',
-      restore: 'بازگرداندن ' + selected.length + ' مورد انتخاب‌شده به پیش‌نویس انجام شود؟'
-    };
-    if (!window.confirm(messages[action] || 'عملیات روی موارد انتخاب‌شده انجام شود؟')) event.preventDefault();
-  });
-  document.addEventListener('submit', async event => {
-    const statusForm = event.target;
-    if (!(statusForm instanceof HTMLFormElement) || !statusForm.matches('[data-content-status-form]')) return;
-    const action = event.submitter?.value || '';
-    const message = action === 'publish'
-      ? 'این محتوا منتشر شود؟'
-      : action === 'unpublish' ? 'انتشار این محتوا لغو شود؟' : '';
-    if (message && !window.confirm(message)) { event.preventDefault(); return; }
-    event.preventDefault();
-    const button = event.submitter;
-    window.cmsAdminSaveState?.(button, 'saving');
-    try {
-      const data = new FormData(statusForm);
-      if (button?.name) data.set(button.name, button.value);
-      const response = await fetch(statusForm.action, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
-      const result = await response.json();
-      if (!response.ok || result.ok !== true) throw new Error(result.message || 'تغییر وضعیت انجام نشد.');
-      const row = document.querySelector('button[form="' + statusForm.id + '"]')?.closest('tr');
-      row?.remove();
-      window.cmsAdminSaveState?.(button, 'success');
-    } catch (error) {
-      window.cmsAdminSaveState?.(button, 'error', error.message);
-    }
-  });
-  updateSelectAll();
 })();
