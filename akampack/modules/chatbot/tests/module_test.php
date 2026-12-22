@@ -21,7 +21,7 @@ $assert(($manifest['public_entry'] ?? null) === 'frontend.php', 'chatbot declare
 foreach (['mod_chatbot_chats', 'mod_chatbot_cache', 'mod_chatbot_access_codes', 'mod_chatbot_rate_limits'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), "manifest registers {$table}");
 }
-foreach (['admin.php', 'lib.php', 'module.php', 'frontend.php', 'public.php', 'script.js', 'style.css', 'comment.svg', '.htaccess', 'README.md'] as $file) {
+foreach (['admin.php', 'lib.php', 'module.php', 'frontend.php', 'public.php', 'script.js', 'style.css', 'comment.svg', '.htaccess', 'README.md', 'prompts/company-assistant.txt', 'defaults/knowledge/public/moarefi-panter.txt'] as $file) {
     $path = $root . '/' . $file;
     $assert(is_file($path) && !is_link($path), "{$file} exists inside the chatbot module");
 }
@@ -32,6 +32,8 @@ $module = (string)file_get_contents($root . '/module.php');
 $frontend = (string)file_get_contents($root . '/frontend.php');
 $htaccess = (string)file_get_contents($root . '/.htaccess');
 $script = (string)file_get_contents($root . '/script.js');
+$prompt = (string)file_get_contents($root . '/prompts/company-assistant.txt');
+$defaultKnowledge = (string)file_get_contents($root . '/defaults/knowledge/public/moarefi-panter.txt');
 foreach (['lib', 'admin', 'public', 'module', 'frontend', 'htaccess', 'script'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
@@ -41,6 +43,9 @@ $assert(str_contains($script,"removeStore(sessionStore, 'kaveh_chat_session')")&
 
 
 $assert(str_contains($lib, 'cms_openai_http(') && str_contains($lib, 'cms_openai_config_read()'), 'chatbot uses the shared CMS OpenAI gateway and configuration');
+$assert(str_contains($lib, "company-assistant.txt") && str_contains($lib, "strtr($template") && str_contains($prompt, 'Only answer information allowed for this access level.') && str_contains($prompt, 'If access is insufficient, reply with NOT_FOUND.'), 'chatbot preserves and loads the legacy assistant prompt from a dedicated module file');
+$assert(str_contains($lib, 'public-seed-v1') && str_contains($lib, 'defaults') && str_contains($lib, 'chatbot_private_file_write($target,$content)'), 'chatbot seeds its bundled public knowledge into private storage once without overwriting existing knowledge');
+$assert(str_contains($defaultKnowledge, 'پایگاه دانش گروه کارآفرینی پنتــر') && str_contains($defaultKnowledge, 'مدرسه کسب‌وکار پنتــر'), 'legacy public knowledge is preserved in the chatbot module');
 $handlerStart=strpos($lib,'function chatbot_handle_question');$handlerEnd=strpos($lib,'function chatbot_log',$handlerStart===false?0:$handlerStart);$handlerBlock=$handlerStart!==false&&$handlerEnd!==false?substr($lib,$handlerStart,$handlerEnd-$handlerStart):'';
 $assert(str_contains($handlerBlock,"!isset(\$data['question']) || !is_string(\$data['question'])")&&str_contains($handlerBlock,"array_key_exists(\$field, \$data) && !is_string(\$data[\$field])")&&!str_contains($handlerBlock,"(string)(\$data['question']")&&!str_contains($handlerBlock,"(string)(\$data['name']"),'chatbot request fields reject arrays and non-string JSON values before trimming or casting');
 $assert(!str_contains($lib, "empty(\$openai['enabled'])"), 'chatbot does not depend on the separate GitHub automatic-execution toggle');
