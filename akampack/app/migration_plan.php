@@ -344,7 +344,9 @@ function cms_migration_homepage_page_column_state(?array $column): string
         if ($field === 'COLUMN_TYPE' && is_string($actual)) {
             $actual = preg_replace('/^(bigint|int|smallint|mediumint|tinyint)\\(\\d+\\)/i', '$1', $actual);
         }
-        if ($value === null ? $actual !== null : strtolower((string) $actual) !== strtolower($value)) {
+        if ($field === 'COLUMN_DEFAULT'
+            ? !cms_migration_default_matches($actual, null)
+            : ($value === null ? $actual !== null : strtolower((string) $actual) !== strtolower($value))) {
             return 'inconsistent';
         }
     }
