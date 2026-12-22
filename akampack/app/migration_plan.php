@@ -848,7 +848,18 @@ function cms_migration_default_matches(mixed $actual, ?string $expected): bool
         $actual = str_replace("''", "'", substr($actual, 1, -1));
     }
 
-    return strtolower($actual) === strtolower($expected);
+    // MariaDB may expose CURRENT_TIMESTAMP as current_timestamp() in
+    // information_schema even when the reviewed migration uses current_timestamp.
+    $actualDefault = strtolower($actual);
+    $expectedDefault = strtolower($expected);
+    if ($actualDefault === 'current_timestamp()') {
+        $actualDefault = 'current_timestamp';
+    }
+    if ($expectedDefault === 'current_timestamp()') {
+        $expectedDefault = 'current_timestamp';
+    }
+
+    return $actualDefault === $expectedDefault;
 }
 
 /**
