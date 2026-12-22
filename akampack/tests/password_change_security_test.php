@@ -7,7 +7,7 @@ if (!is_string($source)) {
 }
 
 $checks = [
-    'POST requests require a valid CSRF token' => strpos($source, "cms_csrf_valid($_POST['csrf'] ?? null)") !== false,
+    'POST requests require a valid CSRF token' => strpos($source, "cms_csrf_valid(\$_POST['csrf'] ?? null)") !== false,
     'new password has a server-side minimum length' => strpos($source, 'strlen($newPassword) < 14') !== false,
     'new password has a server-side maximum length' => strpos($source, 'strlen($newPassword) > 4096') !== false,
     'confirmation is compared in constant time' => strpos($source, 'hash_equals($newPassword, $confirmation)') !== false,
