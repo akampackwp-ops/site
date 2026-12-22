@@ -12,7 +12,7 @@ require_once dirname(__DIR__, 2) . '/settings.php';
 function cms_telegram_gateway_config(): array
 {
     $saved = cms_cloudflare_settings_read();
-    $base = trim((string)($saved['telegram_worker_url'] ?? ''));
+    $base = trim((string)($saved['worker_url'] ?? ''));
     if ($base === '') $base = trim((string)getenv('CLOUDFLARE_TELEGRAM_WORKER_URL'));
     $parts = parse_url($base);
     if (
