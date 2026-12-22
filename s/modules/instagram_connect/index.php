@@ -5,6 +5,7 @@ require_once APP_ROOT . '/app/helpers.php';
 require_once APP_ROOT . '/app/auth.php';
 require_once APP_ROOT . '/app/tenant_settings.php';
 require_once APP_ROOT . '/app/secret_store.php';
+require_once dirname(APP_ROOT) . '/akampack/cloudflare/services/telegram/gateway.php';
 auth_ensure_schema($pdo);
 $currentUser = auth_current_user($pdo);
 if (!$currentUser || ($currentUser['role'] ?? '') === 'admin') { http_response_code(403); echo '<section class="panel"><p class="notice">دسترسی مجاز نیست.</p></section>'; return; }
@@ -66,7 +67,7 @@ function ig_connect_json_request(string $url, array $options = [], int $timeout 
 {
     if (!function_exists('curl_init')) return ['ok' => false, 'status' => 0, 'error' => 'افزونه cURL در PHP فعال نیست.', 'raw' => '', 'too_large' => false];
     $parts = parse_url($url);
-    $allowedHosts = ['tapi.bale.ai', 'botapi.rubika.ir', 'api.telegram.org', 'kavehai.lexounwp.workers.dev', 'chirpie.ai'];
+    $allowedHosts = ['tapi.bale.ai', 'botapi.rubika.ir', 'api.telegram.org', 'chirpie.ai'];
     if (!is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https'
         || !in_array(strtolower((string)($parts['host'] ?? '')), $allowedHosts, true)
         || (int)($parts['port'] ?? 443) !== 443 || isset($parts['user']) || isset($parts['pass'])) {
@@ -390,19 +391,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
 
             $results = [];
             foreach ($chatIds as $index => $chatId) {
-                $testUrl = $personalBot ? 'https://api.telegram.org/bot' . rawurlencode($personalTelegramToken) . '/sendMessage' : 'https://kavehai.lexounwp.workers.dev/send-channel-message';
-                $testPayload = $personalBot ? ['chat_id' => $chatId, 'text' => '✅ تست اتصال ربات شخصی تلگرام از Kaveh AI با موفقیت انجام شد.'] : ['channel_id' => $chatId, 'text' => '✅ تست اتصال کانال تلگرام از Kaveh AI با موفقیت انجام شد.'];
-                $request = ig_connect_json_request($testUrl, [
-                    CURLOPT_POST => true,
-                    CURLOPT_HTTPHEADER => $personalBot ? ['Content-Type: application/json'] : ['X-Gateway-Key: ' . $gatewayKey, 'Content-Type: application/json'],
-                    CURLOPT_POSTFIELDS => json_encode($testPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                ]);
-                $raw = $request['raw'];
-                $curlError = $request['error'];
-                $httpStatus = $request['status'];
-                $responseData = is_string($raw) ? json_decode($raw, true) : null;
-                $ok = $curlError === '' && $httpStatus >= 200 && $httpStatus < 300 && is_array($responseData) && !empty($responseData['ok']);
-                $detail = $ok ? 'پیام با موفقیت ارسال شد.' : ($curlError !== '' ? $curlError : (is_array($responseData) ? (string)($responseData['error'] ?? $responseData['description'] ?? '') : 'HTTP ' . $httpStatus));
+                if ($personalBot) {
+                    $testUrl = 'https://api.telegram.org/bot' . rawurlencode($personalTelegramToken) . '/sendMessage';
+                    $request = ig_connect_json_request($testUrl, [
+                        CURLOPT_POST => true,
+                        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+                        CURLOPT_POSTFIELDS => json_encode(['chat_id' => $chatId, 'text' => 'تست اتصال ربات شخصی تلگرام با موفقیت انجام شد.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    ]);
+                    $raw = $request['raw'];
+                    $curlError = $request['error'];
+                    $httpStatus = $request['status'];
+                    $responseData = is_string($raw) ? json_decode($raw, true) : null;
+                    $ok = $curlError === '' && $httpStatus >= 200 && $httpStatus < 300 && is_array($responseData) && !empty($responseData['ok']);
+                    $detail = $ok ? 'پیام با موفقیت ارسال شد.' : ($curlError !== '' ? $curlError : (is_array($responseData) ? (string)($responseData['description'] ?? '') : 'HTTP ' . $httpStatus));
+                } else {
+                    $gatewayResult = cms_telegram_gateway_send_message($chatId, 'تست اتصال کانال تلگرام با موفقیت انجام شد.');
+                    $ok = !empty($gatewayResult['ok']);
+                    $detail = (string)($gatewayResult['message'] ?? 'ارسال از Gateway ناموفق بود.');
+                }
                 $results[] = 'کانال ' . ($index + 1) . ' (' . $chatId . '): ' . ($ok ? '✅ ' : '❌ ') . $detail;
             }
             $successCount = count(array_filter($results, static fn(string $line): bool => strpos($line, '✅') !== false));
