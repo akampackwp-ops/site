@@ -200,7 +200,7 @@ $assert(strpos($edit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 
 $assert(strpos($password, 'cms_admin_security_headers();') < strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'password route applies security headers before method rejection');
 $assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($password, 'cms_require_login()'), 'password route checks method before login requirement');
 $assert(strpos($logout, 'cms_admin_security_headers();') < strpos($logout, 'if (($_SERVER[\'REQUEST_METHOD\'] ?? \'\') !== \'POST\')'), 'logout route applies security headers before method rejection');
-$assert(strpos($logout, "if (\($_SERVER['REQUEST_METHOD'] ?? ''\) !== 'POST')") < strpos($logout, 'cms_auth_start()'), 'logout route checks method before session startup');
+$assert(strpos($logout, 'if (($_SERVER[\'REQUEST_METHOD\'] ?? \'\') !== \'POST\')') < strpos($logout, 'cms_auth_start()'), 'logout route checks method before session startup');
 $assert(str_contains($logout, "header('Allow: POST');") && str_contains($logout, 'http_response_code(405);'), 'logout retains POST-only 405 response contract');
 $assert(str_contains($create, "cms_csrf_valid(\$_POST['csrf'] ?? null)") && str_contains($edit, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'content create and edit retain POST CSRF validation');
 
