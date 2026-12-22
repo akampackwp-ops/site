@@ -70,13 +70,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 (string) $cloudflareConfig['worker_url'],
                 $cloudflareGatewayKey
             );
-            $cloudflareStatus['key_fingerprint'] = substr(hash('sha256', $cloudflareGatewayKey), 0, 12);
             $notice = $cloudflareStatus['connected']
                 ? 'اتصال Cloudflare با موفقیت تأیید شد.'
                 : 'بررسی اتصال انجام شد: ' . $cloudflareStatus['message'];
             cms_security_audit_log('cloudflare_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) {
-            $cloudflareStatus = ['connected' => false, 'message' => 'خواندن تنظیمات یا بررسی اتصال Cloudflare ناموفق بود.'];
+            $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'خواندن تنظیمات یا بررسی اتصال Cloudflare ناموفق بود.'];
             $error = $cloudflareStatus['message'];
             error_log('Cloudflare connection test failed: ' . get_class($exception));
         }
@@ -177,7 +176,7 @@ $openaiUsage = cms_openai_usage_summary();
 $cloudflareConfig = cms_cloudflare_settings_read();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 if (!isset($cloudflareStatus) || !is_array($cloudflareStatus)) {
-    $cloudflareStatus = ['connected' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
+    $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
 }
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions'];
 $activeSettingsTab = in_array($postedAction, ['save_cloudflare', 'test_cloudflare'], true)
@@ -296,7 +295,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
-<div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : 'is-disconnected' ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'متصل' : 'قطع' ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?><?php if (isset($cloudflareStatus['key_fingerprint'])): ?> · شناسه امن کلید: <bdi dir="ltr"><?= cms_escape($cloudflareStatus['key_fingerprint']) ?></bdi><?php endif; ?></span></div>
+<div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
 <p class="hint">مقدارهای ذخیره‌شده در کادرها به‌صورت رمز نمایش داده می‌شوند. برای تغییر هر مقدار، متن جدید را جایگزین کن؛ اگر تغییری نمی‌خواهی، همان مقدار پوشیده‌شده را دست‌نخورده نگه دار.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
