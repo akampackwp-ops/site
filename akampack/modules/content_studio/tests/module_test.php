@@ -243,9 +243,9 @@ try{
         }
     }
     $queueRoot=content_studio_storage_root().'/queue';
-    $validQueueName='20261220-120011-abcdef11-website.json';
+    $validQueueName='20261220-120011-abcdef11-001-website.json';
     $brokenQueueName='20261220-120012-abcdef12-social.json';
-    content_studio_json_write($queueRoot.'/'.$validQueueName,['schema_version'=>1,'article_file'=>'20261220-120011-abcdef11.json','queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','retry_count'=>0,'status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
+    content_studio_json_write($queueRoot.'/'.$validQueueName,['schema_version'=>1,'article_file'=>'20261220-120011-abcdef11-001.json','queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','retry_count'=>0,'status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
     $queueItems=content_studio_queue_items();
     $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available when a separate queue JSON is malformed');
@@ -958,7 +958,7 @@ try{
         }
     }
     $queueRoot=content_studio_storage_root().'/queue';
-    $validQueueName='20261220-120011-abcdef11-website.json';
+    $validQueueName='20261220-120011-abcdef11-001-website.json';
     $brokenQueueName='20261220-120012-abcdef12-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
@@ -1654,7 +1654,7 @@ try{
         }
     }
     $queueRoot=content_studio_storage_root().'/queue';
-    $validQueueName='20261220-120011-abcdef11-website.json';
+    $validQueueName='20261220-120011-abcdef11-001-website.json';
     $brokenQueueName='20261220-120012-abcdef12-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
