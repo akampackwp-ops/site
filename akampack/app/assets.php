@@ -4,8 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/version.php';
 
 /**
- * Build a same-site CSS/JavaScript URL using the single CMS release version.
- * The version is deliberately not overridden by per-file ad-hoc query strings.
+ * Build a same-site CSS/JavaScript URL using an explicit asset version when supplied,
+ * otherwise fall back to the single CMS release version.
  */
 function cms_asset_url(string $path): string
 {
@@ -26,8 +26,9 @@ function cms_asset_url(string $path): string
     if (isset($parts['query'])) {
         parse_str($parts['query'], $query);
     }
-    unset($query['v']);
-    $query['v'] = CMS_VERSION;
+    $query['v'] = isset($query['v']) && is_string($query['v']) && $query['v'] !== ''
+        ? $query['v']
+        : CMS_VERSION;
     $url = CMS_BASE_PATH . $cleanPath;
     return $url . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 }
