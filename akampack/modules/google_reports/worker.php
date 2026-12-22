@@ -38,33 +38,79 @@ function google_reports_worker_process(): string {
         $manualJob=google_reports_manual_job_claim();
         if($manualJob!==null){
             try{
-                if(($manualJob['action']??'')!=='collect_and_send')throw new RuntimeException('نوع کار صف گزارش شناخته‌شده نیست.');
-                $snapshotId=(string)($manualJob['snapshot_id']??'');
-                if($snapshotId!==''){
-                    $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json',[]);
-                    if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('گزارش ذخیره‌شده برای ادامه کار معتبر نیست.');
-                }else{
-                    $snapshot=google_reports_collect_snapshot('manual');
+                $jobId=(string)$manualJob['job_id'];
+                $action=(string)($manualJob['action']??'');
+                $payload=is_array($manualJob['payload']??null)?$manualJob['payload']:[];
+                if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report'],true)){
+                    $snapshotId=(string)($manualJob['snapshot_id']??'');
+                    if($snapshotId!==''){
+                        $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json',[]);
+                        if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('گزارش ذخیره‌شده برای ادامه کار معتبر نیست.');
+                    }elseif($action==='collect_ga4_report'){
+                        $snapshot=google_reports_collect_source_snapshot('ga4','manual_ga4');
+                    }elseif($action==='collect_gsc_report'){
+                        $snapshot=google_reports_collect_source_snapshot('gsc','manual_gsc');
+                    }else{
+                        $snapshot=google_reports_collect_snapshot('manual_report');
+                    }
                     $snapshotId=(string)($snapshot['snapshot_id']??'');
                     if($snapshotId==='')throw new RuntimeException('گزارش دریافت شد اما شناسه ذخیره‌شده آن معتبر نیست.');
-                    google_reports_manual_job_update((string)$manualJob['job_id'],'submitting',85,$snapshotId);
+                    google_reports_manual_job_update($jobId,'saving',85,$snapshotId);
+                    google_reports_manual_job_finish($jobId,'completed','saved',$snapshotId);
+                    return 'manual collection completed '.$jobId;
                 }
-                $existingRequest=null;
-                foreach(google_reports_requests() as $candidate){
-                    if(($candidate['snapshot_id']??'')===$snapshotId){$existingRequest=$candidate;break;}
+                if($action==='collect_and_send'){
+                    $snapshotId=(string)($manualJob['snapshot_id']??'');
+                    if($snapshotId!==''){
+                        $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json',[]);
+                        if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('گزارش ذخیره‌شده برای ادامه کار معتبر نیست.');
+                    }else{
+                        $snapshot=google_reports_collect_snapshot('manual');
+                        $snapshotId=(string)($snapshot['snapshot_id']??'');
+                        if($snapshotId==='')throw new RuntimeException('گزارش دریافت شد اما شناسه ذخیره‌شده آن معتبر نیست.');
+                        google_reports_manual_job_update($jobId,'submitting',85,$snapshotId);
+                    }
+                    $existingRequest=null;
+                    foreach(google_reports_requests() as $candidate){
+                        if(($candidate['snapshot_id']??'')===$snapshotId){$existingRequest=$candidate;break;}
+                    }
+                    if(is_array($existingRequest)){
+                        $requestId=(string)($existingRequest['request_id']??'');
+                        if(in_array((string)($existingRequest['status']??''),['send_failed','sending'],true)){
+                            $retry=google_reports_retry_analysis_package($requestId);
+                            $requestId=(string)($retry['request_id']??$requestId);
+                        }
+                        google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,$requestId);
+                        return 'manual job recovered '.$jobId;
+                    }
+                    $package=google_reports_create_analysis_package($snapshot,'manual');
+                    google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,(string)($package['request_id']??''));
+                    return 'manual job completed '.$jobId;
                 }
-                if(is_array($existingRequest)){
-                    $requestId=(string)($existingRequest['request_id']??'');
+                if($action==='send_analysis_order'){
+                    $snapshotId=(string)($payload['snapshot_id']??'');
+                    $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json',[]);
+                    if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('گزارش انتخاب‌شده برای ثبت سفارش دیگر معتبر نیست.');
+                    google_reports_manual_job_update($jobId,'submitting',85,$snapshotId);
+                    $package=google_reports_create_analysis_package($snapshot,'manual');
+                    google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,(string)($package['request_id']??''));
+                    return 'manual analysis order submitted '.$jobId;
+                }
+                if($action==='retry_request'){
+                    $requestId=(string)($payload['request_id']??'');
+                    $existingRequest=null;
+                    foreach(google_reports_requests() as $candidate){if(($candidate['request_id']??'')===$requestId){$existingRequest=$candidate;break;}}
+                    if(!is_array($existingRequest))throw new RuntimeException('درخواست تحلیل برای ارسال مجدد پیدا نشد.');
+                    $snapshotId=(string)($existingRequest['snapshot_id']??'');
+                    google_reports_manual_job_update($jobId,'submitting',85,$snapshotId);
                     if(in_array((string)($existingRequest['status']??''),['send_failed','sending'],true)){
                         $retry=google_reports_retry_analysis_package($requestId);
                         $requestId=(string)($retry['request_id']??$requestId);
                     }
-                    google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',$snapshotId,$requestId);
-                    return 'manual job recovered '.$manualJob['job_id'];
+                    google_reports_manual_job_finish($jobId,'completed','submitted',$snapshotId,$requestId);
+                    return 'manual retry completed '.$jobId;
                 }
-                $package=google_reports_create_analysis_package($snapshot,'manual');
-                google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',$snapshotId,(string)($package['request_id']??''));
-                return 'manual job completed '.$manualJob['job_id'];
+                throw new RuntimeException('نوع کار صف گزارش شناخته‌شده نیست.');
             }catch(Throwable $jobError){
                 try{google_reports_manual_job_finish((string)$manualJob['job_id'],'failed','failed',null,null,get_class($jobError));}
                 catch(Throwable $stateError){error_log('Google Reports manual job failure state could not be saved ['.(string)$manualJob['job_id'].']: '.get_class($stateError));}
