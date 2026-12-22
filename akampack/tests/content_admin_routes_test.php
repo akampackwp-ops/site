@@ -224,7 +224,7 @@ $assert(str_contains($roles, "cms_security_audit_log('role_management_csrf_rejec
 $assert(strpos($password, "if ((\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid") < strpos($password, '$pdo = cms_auth_db();'), 'password route validates POST CSRF before opening its route database connection');
 $assert(strpos($password, 'cms_require_login();') < strpos($password, "if ((\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid"), 'password route authenticates before CSRF validation');
 $assert(str_contains($password, "cms_security_audit_log('password_change_csrf_rejected'") && str_contains($password, 'http_response_code(403);'), 'password route preserves CSRF rejection audit and 403 response');
-$assert(!str_contains($users, "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid") && !str_contains($roles, "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid") && !str_contains($password, "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid"), 'admin CSRF validation is not deferred until after route database setup');
+$assert(!str_contains($users, "if (\$_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid") && !str_contains($roles, "if (\$_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid") && !str_contains($password, "if (\$_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid"), 'admin CSRF validation is not deferred until after route database setup');
 
 
 $assert(str_contains($auth, 'const CMS_SESSION_IDLE_TIMEOUT = 1800;'), 'authentication enforces the documented 30-minute idle timeout');
