@@ -157,6 +157,7 @@ $backups = cms_maintenance_backup_list();
 $openaiConfig = cms_openai_config_read();
 $openaiUsage = cms_openai_usage_summary();
 $cloudflareConfig = cms_cloudflare_settings_read();
+$activeSettingsTab = (($_POST['action'] ?? '') === 'save_cloudflare') ? 'connections' : (($_GET['tab'] ?? '') === 'connections' ? 'connections' : 'general');
 $formatBytes = static function (int $bytes): string {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
     $size = max(0, $bytes);
@@ -193,10 +194,10 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <nav class="settings-tabs" aria-label="دسته‌بندی تنظیمات">
-<button type="button" class="settings-tab is-active" data-settings-tab="general" aria-selected="true">تنظیمات عمومی</button>
-<button type="button" class="settings-tab" data-settings-tab="connections" aria-selected="false">اتصالات</button>
+<a class="settings-tab <?= $activeSettingsTab === 'general' ? 'is-active' : '' ?>" href="?tab=general" <?= $activeSettingsTab === 'general' ? 'aria-current="page"' : '' ?>>تنظیمات عمومی</a>
+<a class="settings-tab <?= $activeSettingsTab === 'connections' ? 'is-active' : '' ?>" href="?tab=connections" <?= $activeSettingsTab === 'connections' ? 'aria-current="page"' : '' ?>>اتصالات</a>
 </nav>
-<div class="settings-tab-panel" data-settings-panel="general">
+<div class="settings-tab-panel" data-settings-panel="general" <?= $activeSettingsTab === 'general' ? '' : 'hidden' ?>>
 <section class="panel" style="margin-bottom:20px">
 <h2>اتصال OpenAI API</h2>
 <p class="hint">این اتصال مستقل از اشتراک ChatGPT است و هزینه مصرف API جداگانه محاسبه می‌شود. کلید فقط در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده نگهداری می‌شود.</p>
@@ -264,7 +265,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
 </div>
-<section class="settings-tab-panel" data-settings-panel="connections" hidden>
+<section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <section class="panel connection-panel">
 <h2>اتصال تلگرام از طریق Cloudflare</h2>
 <p class="hint">آدرس Worker و نام کاربری ربات را ثبت کن. کلید Gateway به‌صورت رمزنگاری‌شده در فضای خصوصی سرور نگهداری می‌شود؛ برای حفظ کلید فعلی، فیلد آن را خالی بگذار.</p>
@@ -311,36 +312,15 @@ if (($settings['updated_at'] ?? null) === null) {
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const tabs = document.querySelectorAll('[data-settings-tab]');
-    const panels = document.querySelectorAll('[data-settings-panel]');
-    tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            const selected = tab.getAttribute('data-settings-tab');
-            tabs.forEach(function (item) {
-                const active = item === tab;
-                item.classList.toggle('is-active', active);
-                item.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            panels.forEach(function (panel) {
-                panel.hidden = panel.getAttribute('data-settings-panel') !== selected;
-            });
-        });
+document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        const input = document.getElementById(button.getAttribute('data-toggle-password'));
+        if (!input) return;
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-label', visible ? 'مخفی کردن کلید' : 'نمایش کلید');
+        button.setAttribute('title', visible ? 'مخفی کردن کلید' : 'نمایش کلید');
     });
-    document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const input = document.getElementById(button.getAttribute('data-toggle-password'));
-            if (!input) return;
-            const visible = input.type === 'password';
-            input.type = visible ? 'text' : 'password';
-            button.setAttribute('aria-label', visible ? 'مخفی کردن کلید' : 'نمایش کلید');
-            button.setAttribute('title', visible ? 'مخفی کردن کلید' : 'نمایش کلید');
-        });
-    });
-    if (<?= json_encode(($_POST['action'] ?? '') === 'save_cloudflare') ?>) {
-        const connectionTab = document.querySelector('[data-settings-tab="connections"]');
-        if (connectionTab) connectionTab.click();
-    }
 });
 </script>
 </body>
