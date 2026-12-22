@@ -109,7 +109,7 @@ if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
-    $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+    $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
     header('Location: ' . $basePath . '/' . $slug . '/', true, 301);
     exit;
