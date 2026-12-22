@@ -20,6 +20,7 @@ try {
     $throws(static fn()=>google_reports_manual_job_create('collect_report',101),'duplicate active manual jobs are rejected');
     $staleDuplicateJob=google_reports_manual_job_create('collect_gsc_report',105);
     $staleDuplicateJob['status']='processing';
+    $staleDuplicateJob['attempts']=2;
     $staleDuplicateJob['updated_at']=gmdate(DATE_ATOM,time()-7200);
     google_reports_json_write(google_reports_manual_job_path((string)$staleDuplicateJob['job_id']),$staleDuplicateJob);
     $throws(static fn()=>google_reports_manual_job_create('collect_gsc_report',105),'stale processing jobs remain duplicate-protected until worker recovery resolves them');
