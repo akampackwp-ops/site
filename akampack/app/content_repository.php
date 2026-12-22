@@ -837,8 +837,8 @@ function cms_content_repository_set_archive_state(
 
 
 /**
- * Publish a draft using optimistic concurrency.
- * Returning published content to draft is handled by the editor save operation.
+ * Publish a draft or withdraw published content using optimistic concurrency.
+ * A withdrawal clears the publication timestamp without changing the source revision.
  */
 function cms_content_repository_set_publish_state(
     PDO $pdo,
