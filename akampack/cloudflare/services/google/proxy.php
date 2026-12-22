@@ -23,7 +23,9 @@ function cms_google_proxy_request(string $url, string $method = 'GET', ?array $b
     if ($ch === false) throw new RuntimeException('ساخت درخواست Cloudflare Google Proxy ناموفق بود.');
     curl_setopt_array($ch, [
         CURLOPT_POST => true, CURLOPT_POSTFIELDS => $json, CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 120, CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 120, CURLOPT_FOLLOWLOCATION => false,
+        // Match the Worker health check: this hosting environment is validated over IPv4.
+        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Gateway-Key: ' . $key],
         CURLOPT_MAXFILESIZE => 9 * 1024 * 1024,
@@ -31,6 +33,7 @@ function cms_google_proxy_request(string $url, string $method = 'GET', ?array $b
     $raw = curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error = curl_error($ch);
+    $errorNumber = (int)curl_errno($ch);
     curl_close($ch);
     if (!is_string($raw) || $status !== 200) {
         $detail = '';
@@ -43,7 +46,9 @@ function cms_google_proxy_request(string $url, string $method = 'GET', ?array $b
                 if (isset($decoded['environment']) && is_string($decoded['environment'])) $detail .= ' [env ' . $decoded['environment'] . ']';
             }
         }
-        throw new RuntimeException('ارتباط با Cloudflare Google Proxy ناموفق بود.' . ($error !== '' ? ' ' . $error : ' HTTP ' . $status) . ($detail !== '' ? '؛ ' . $detail : ''));
+        $transport = $error !== '' ? ' ' . $error . ' [cURL ' . $errorNumber . ']' : ' HTTP ' . $status;
+        if ($errorNumber === CURLE_OPERATION_TIMEDOUT) $transport .= '؛ اتصال به Worker در مهلت اتصال برقرار نشد؛ وضعیت شبکه خروجی هاست و دسترسی IPv4 باید بررسی شود.';
+        throw new RuntimeException('ارتباط با Cloudflare Google Proxy ناموفق بود.' . $transport . ($detail !== '' ? '؛ ' . $detail : ''));
     }
     $envelope = json_decode($raw, true);
     if (!is_array($envelope) || !array_key_exists('status', $envelope) || !is_string($envelope['body'] ?? null)) {
@@ -89,7 +94,9 @@ function cms_google_proxy_multi_request(array $requests, string $accessToken = '
         return $results;
     }
 
-    $concurrency = max(1, min(8, $concurrency));
+    // Keep outbound pressure on shared hosting bounded; reports must not
+    // open a large burst of simultaneous connections to the Worker.
+    $concurrency = max(1, min(4, $concurrency));
     $results = [];
     foreach (array_chunk($requests, $concurrency, true) as $batch) {
         $multi = curl_multi_init();
@@ -111,7 +118,8 @@ function cms_google_proxy_multi_request(array $requests, string $accessToken = '
             $ch = curl_init($worker . '/google-proxy');
             curl_setopt_array($ch, [
                 CURLOPT_POST => true, CURLOPT_POSTFIELDS => $json, CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 90, CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 90, CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
                 CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
                 CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Gateway-Key: ' . $key],
             ]);
