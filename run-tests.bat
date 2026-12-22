@@ -59,7 +59,7 @@ set /a NODE_SYNTAX_TOTAL=0,NODE_SYNTAX_PASS=0,NODE_SYNTAX_FAIL=0
 set /a NODE_TOTAL=0,NODE_PASS=0,NODE_FAIL=0
 set "OVERALL_FAIL=0"
 
-for %%F in (lint-failures.txt php-failures.txt node-failures.txt node-syntax-failures.txt php-results.txt node-results.txt node-syntax-results.txt all-tests.log) do type nul > "%RUN_DIR%\%%F"
+for %%F in (lint-failures.txt php-failures.txt node-failures.txt node-syntax-failures.txt php-results.txt node-results.txt node-syntax-results.txt all-tests.log all-tests.txt) do type nul > "%RUN_DIR%\%%F"
 
 (
   echo AKAMPACK TEST RUN
