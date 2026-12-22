@@ -66,21 +66,26 @@ const command=(name,value=null)=>{
  try{if(name==='foreColor')document.execCommand('styleWithCSS',false,true);document.execCommand(name,false,value);}catch(_){}
  rememberSelection();sync();
 };
+let editorMode='visual';
 const setMode=mode=>{
  const visual=mode==='visual';
+ if(visual=== (editorMode==='visual')) return;
  if(visual){
-  editor.innerHTML=sanitizeVisualHtml(code.value);
-  editor.hidden=false;
+  const html=sanitizeVisualHtml(code.value);
+  editor.innerHTML=html;
   editor.removeAttribute('hidden');
-  code.hidden=true;
+  editor.hidden=false;
   code.setAttribute('hidden','');
+  code.hidden=true;
+  editorMode='visual';
   sync();
  }else{
   code.value=editor.innerHTML;
-  code.hidden=false;
-  code.removeAttribute('hidden');
-  editor.hidden=true;
   editor.setAttribute('hidden','');
+  editor.hidden=true;
+  code.removeAttribute('hidden');
+  code.hidden=false;
+  editorMode='code';
   code.focus();
  }
  visualButton?.setAttribute('aria-pressed',visual?'true':'false');
