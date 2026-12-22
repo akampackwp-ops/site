@@ -1376,7 +1376,8 @@ function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
     if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
-    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => []];
+    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'completion_markers' => []];
+    $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
     if (in_array($module, ['content_studio','google_reports'], true)) {
@@ -1605,22 +1606,97 @@ function cms_order_chatgpt_sync_module(string $module): array
     return $result;
 }
 
+function cms_order_chatgpt_sync_completed_markers(string $module): array
+{
+    if (!cms_order_chatgpt_module_valid($module)) {
+        throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
+    }
+    $synced = [];
+    foreach (cms_order_chatgpt_local_orders($module) as $indexedOrder) {
+        if (($indexedOrder['status'] ?? '') !== 'completed' || ($indexedOrder['remote_completion_pending'] ?? false) !== true) {
+            continue;
+        }
+        $orderId = $indexedOrder['order_id'] ?? null;
+        if (!is_string($orderId) || !cms_order_chatgpt_id_valid($orderId)) {
+            error_log('ChatGPT completed order marker deferred: invalid local order identity for ' . $module);
+            continue;
+        }
+        $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            fclose($lock);
+            continue;
+        }
+        try {
+            $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
+            if (($local['status'] ?? '') !== 'completed' || ($local['remote_completion_pending'] ?? false) !== true) {
+                continue;
+            }
+            $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
+            $remoteOrder = cms_order_chatgpt_github_read($remotePath);
+            $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+            if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
+                throw new RuntimeException('Remote order identity does not match the completed local order.');
+            }
+            if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
+                if (!in_array(($remoteOrder['queue_status'] ?? null), ['pending', 'processing'], true)) {
+                    throw new RuntimeException('Remote order state cannot safely be advanced to completed.');
+                }
+                $remoteOrder['queue_status'] = 'completed';
+                $remoteOrder['completed_at'] = (string) ($local['completed_at'] ?? gmdate(DATE_ATOM));
+                cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Retry completion marker for ' . $module . ' ' . $orderId);
+            }
+            cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM)]);
+            $synced[] = $orderId;
+        } catch (Throwable $remoteError) {
+            error_log('ChatGPT order remote completion marker remains pending for ' . $module . '/' . $orderId . ': ' . get_class($remoteError));
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+    return $synced;
+}
+
 function cms_order_chatgpt_mark_completed(string $module, string $orderId, array $metadata = []): array
 {
-    $completedAt = gmdate(DATE_ATOM);
-    $changes = ['status' => 'completed', 'completed_at' => $completedAt];
-    if ($metadata !== []) $changes['completion'] = $metadata;
-    $local = cms_order_chatgpt_update_local_order($module, $orderId, $changes);
-    try {
-        $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$local);
-        $remoteOrder = cms_order_chatgpt_github_read($remotePath);
-        $remoteOrder['queue_status'] = 'completed';
-        $remoteOrder['completed_at'] = $completedAt;
-        cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Complete Kaveh ChatGPT order ' . $module . ' ' . $orderId);
-    } catch (Throwable $remoteError) {
-        error_log('ChatGPT order remote completion marker deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteError));
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه سفارش برای تکمیل معتبر نیست.');
     }
-    return $local;
+    $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+    if (!flock($lock, LOCK_EX | LOCK_NB)) {
+        fclose($lock);
+        throw new RuntimeException('سفارش هنگام ثبت تکمیل در حال تغییر است؛ عملیات بعداً بازیابی می‌شود.');
+    }
+    try {
+        $completedAt = gmdate(DATE_ATOM);
+        $changes = ['status' => 'completed', 'completed_at' => $completedAt, 'remote_completion_pending' => true];
+        if ($metadata !== []) $changes['completion'] = $metadata;
+        $local = cms_order_chatgpt_update_local_order_unlocked($module, $orderId, $changes);
+        try {
+            $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
+            $remoteOrder = cms_order_chatgpt_github_read($remotePath);
+            $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+            if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
+                throw new RuntimeException('Remote order identity does not match the completed local order.');
+            }
+            if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
+                if (!in_array(($remoteOrder['queue_status'] ?? null), ['pending', 'processing'], true)) {
+                    throw new RuntimeException('Remote order state cannot safely be advanced to completed.');
+                }
+                $remoteOrder['queue_status'] = 'completed';
+                $remoteOrder['completed_at'] = $completedAt;
+                cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Complete Kaveh ChatGPT order ' . $module . ' ' . $orderId);
+            }
+            $local = cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM)]);
+        } catch (Throwable $remoteError) {
+            error_log('ChatGPT order remote completion marker deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteError));
+            $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
+        }
+        return $local;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
 }
 
 function cms_order_chatgpt_mark_failed(string $module, string $orderId, string $message): array
