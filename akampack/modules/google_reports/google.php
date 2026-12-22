@@ -92,25 +92,6 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
     if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
     if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای دریافت گزارش بدون وابستگی به اتصال مستقیم گوگل، ابتدا آدرس Worker و کلید مشترک Gateway را در تنظیمات اتصالات ذخیره کنید.');
     return cms_google_proxy_request($url, $method, $body, $access);
-    $raw='';$max=8*1024*1024;
-    $headers=['Accept: application/json'];if($access!=='')$headers[]='Authorization: Bearer '.$access;
-    $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>45,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
-    if($body!==null){$options[CURLOPT_POSTFIELDS]=json_encode($body,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);$headers[]='Content-Type: application/json';$options[CURLOPT_HTTPHEADER]=$headers;}
-    $options = array_replace($options, google_reports_curl_tls_options());
-    $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست ارتباط با گوگل ناموفق بود.');
-    curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$contentType=(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE);$curlError=curl_error($ch);$curlNo=(int)curl_errno($ch);curl_close($ch);
-    $data=$ok===true?json_decode($raw,true):null;
-    if($ok!==true||$status<200||$status>=300||!is_array($data)){
-        $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
-        if ($curlNo === 60) {
-            error_log('[Google Reports TLS] '.$curlError.'; '.google_reports_curl_tls_diagnostic());
-            $detail = 'نشانی امن سرویس گوگل قابل تأیید نیست. گواهی CA هاست یا تنظیمات CA Bundle را بررسی کنید.';
-        } else {
-            $detail=$curlError!==''?'خطای cURL شماره '.$curlNo.': '.$curlError:($message!==''?'Google: '.$message.' [HTTP '.$status.']':google_reports_google_error_detail($data,$contentType,$status));
-        }
-        throw new RuntimeException('ارتباط با سرویس گوگل ناموفق بود. '.$detail);
-    }
-    return $data;
 }
 function google_reports_token_request(array $fields): array {
     $c=google_reports_config();$client=(string)($c['oauth_client_id']??'');$secret=(string)($c['oauth_client_secret']??'');
