@@ -34,7 +34,7 @@ export default {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST",
       "Access-Control-Allow-Headers":
-        "Content-Type, X-Gateway-Key, X-Telegram-Bot-Api-Secret-Token, X-Webhook-Setup-Key",
+        "Content-Type, X-Gateway-Key, X-Google-Proxy-Key, X-Telegram-Bot-Api-Secret-Token, X-Webhook-Setup-Key",
     };
 
     const json = (data, status = 200) =>
@@ -69,6 +69,85 @@ export default {
       }
 
       return json({ ok: true, service: "kavehai", authenticated: true });
+    }
+
+
+    // Restricted Google API proxy. Only endpoints used by Google Reports are reachable.
+    if (incoming.pathname === "/google-proxy") {
+      if (request.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
+      if (!env.GOOGLE_PROXY_KEY) return json({ ok: false, error: "Google proxy key is not configured." }, 503);
+      const suppliedKey = request.headers.get("X-Google-Proxy-Key") || "";
+      if (!safeEqual(suppliedKey, env.GOOGLE_PROXY_KEY)) return json({ ok: false, error: "Unauthorized." }, 401);
+
+      try {
+        const rawRequest = await request.text();
+        if (rawRequest.length > 1024 * 1024) return json({ ok: false, error: "Request is too large." }, 413);
+        const payload = JSON.parse(rawRequest);
+        const target = new URL(String(payload?.url || ""));
+        const method = String(payload?.method || "GET").toUpperCase();
+        if (target.protocol !== "https:" || (target.port && target.port !== "443")
+          || target.username || target.password || target.hash || !["GET", "POST"].includes(method)) {
+          return json({ ok: false, error: "Google request is not allowed." }, 400);
+        }
+
+        const host = target.hostname.toLowerCase(), path = target.pathname;
+        const isOAuth = host === "oauth2.googleapis.com" && path === "/token" && method === "POST";
+        const isAnalyticsAdmin = host === "analyticsadmin.googleapis.com"
+          && method === "GET" && path === "/v1beta/accountSummaries";
+        const isAnalyticsData = host === "analyticsdata.googleapis.com"
+          && method === "POST" && /^\/v1beta\/properties\/[0-9]{5,20}:runReport$/.test(path);
+        const isSearchConsole = host === "www.googleapis.com" && method === "GET"
+          && (/^\/webmasters\/v3\/sites$/.test(path) || /^\/webmasters\/v3\/sites\/[^/]+\/sitemaps$/.test(path));
+        const isUrlInspection = host === "searchconsole.googleapis.com" && method === "POST"
+          && path === "/v1/urlInspection/index:inspect";
+        if (!(isOAuth || isAnalyticsAdmin || isAnalyticsData || isSearchConsole || isUrlInspection)) {
+          return json({ ok: false, error: "Google endpoint is not allowlisted." }, 403);
+        }
+
+        const headers = { Accept: "application/json" };
+        let body;
+        if (isOAuth) {
+          const form = payload?.form;
+          if (!form || typeof form !== "object" || Array.isArray(form)) return json({ ok: false, error: "OAuth form data is required." }, 400);
+          const allowedFields = new Set(["client_id", "client_secret", "code", "code_verifier", "redirect_uri", "grant_type", "refresh_token"]);
+          const formData = new URLSearchParams();
+          for (const [key, value] of Object.entries(form)) {
+            if (!allowedFields.has(key) || typeof value !== "string" || value.length > 8192) {
+              return json({ ok: false, error: "OAuth form field is not allowed." }, 400);
+            }
+            formData.set(key, value);
+          }
+          body = formData.toString();
+          headers["Content-Type"] = "application/x-www-form-urlencoded";
+        } else {
+          const accessToken = String(payload?.access_token || "");
+          if (!accessToken || accessToken.length > 8192 || /[\r\n]/.test(accessToken)) {
+            return json({ ok: false, error: "Google access token is missing or invalid." }, 400);
+          }
+          headers.Authorization = "Bearer " + accessToken;
+          if (method === "POST") {
+            if (!payload.body || typeof payload.body !== "object" || Array.isArray(payload.body)) {
+              return json({ ok: false, error: "Google API request body is required." }, 400);
+            }
+            body = JSON.stringify(payload.body);
+            headers["Content-Type"] = "application/json";
+          }
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 45000);
+        let upstream;
+        try {
+          upstream = await fetch(target.toString(), { method, headers, body, redirect: "manual", signal: controller.signal });
+        } finally {
+          clearTimeout(timeout);
+        }
+        const responseText = await upstream.text();
+        if (responseText.length > 9 * 1024 * 1024) return json({ ok: false, error: "Google response is too large." }, 502);
+        return json({ status: upstream.status, body: responseText, content_type: upstream.headers.get("Content-Type") || "" });
+      } catch (error) {
+        return json({ ok: false, error: error?.name === "AbortError" ? "Google request timed out." : "Google proxy request failed." }, 502);
+      }
     }
 
     // Register Telegram webhook
