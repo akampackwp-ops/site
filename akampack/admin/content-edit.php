@@ -228,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=seo-audit-3-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=category-toolbar-1-20261222')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=save-width-1-20261223')) ?>">
 <?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?rev=article-rich-10-20261222')) ?>"><?php endif; ?>
 <?php if ($item['content_type'] === 'page'): ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=unified-only-20261221-4')) ?>">
@@ -270,8 +270,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-tools">
 <div class="page-workbar-actions page-publication-actions">
 <label class="article-publication-date"><input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" aria-label="تاریخ و ساعت انتشار" value="<?= cms_escape($publishedAtLocal) ?>" required></label>
-<button class="page-draft" type="submit" name="target_status" value="draft">پیش‌نویس</button>
-<button class="primary page-publish" type="submit" name="target_status" value="published"><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
+<button class="page-draft" type="submit" name="target_status" value="draft" data-save-indicator>پیش‌نویس</button>
+<button class="primary page-publish" type="submit" name="target_status" value="published" data-save-indicator><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
 <?php if ($notice === 'published'): ?><span class="page-publish-success" role="status" aria-label="منتشر شد">✓</span><?php endif; ?>
 </div>
 <div class="page-workbar-main">
