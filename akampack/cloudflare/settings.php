@@ -4,6 +4,45 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/github.php';
 
 /** Cloudflare connection settings; secrets are encrypted in the private integrations directory. */
+
+/** Encrypt Cloudflare secrets without GitHub-token-specific length restrictions. */
+function cms_cloudflare_encrypt_secret(string $secret): array
+{
+    if ($secret === '') return [];
+    if (strlen($secret) > 4096 || preg_match('/[\\x00-\\x20\\x7f]/', $secret) === 1) {
+        throw new InvalidArgumentException('مقدار محرمانه Cloudflare معتبر نیست.');
+    }
+    $iv = random_bytes(12);
+    $tag = '';
+    $cipher = openssl_encrypt($secret, 'aes-256-gcm', cms_github_key(), OPENSSL_RAW_DATA, $iv, $tag, 'kaveh-github-v1', 16);
+    if (!is_string($cipher)) throw new RuntimeException('رمزنگاری اطلاعات Cloudflare ناموفق بود.');
+    return ['iv' => base64_encode($iv), 'tag' => base64_encode($tag), 'value' => base64_encode($cipher)];
+}
+
+function cms_cloudflare_decrypt_secret(mixed $box): string
+{
+    if ($box === [] || $box === null) return '';
+    if (!is_array($box) || array_diff(array_keys($box), ['iv', 'tag', 'value']) !== []
+        || !isset($box['iv'], $box['tag'], $box['value'])
+        || !is_string($box['iv']) || !is_string($box['tag']) || !is_string($box['value'])) {
+        throw new RuntimeException('ساختار اطلاعات رمزنگاری‌شده Cloudflare معتبر نیست.');
+    }
+    $iv = base64_decode($box['iv'], true);
+    $tag = base64_decode($box['tag'], true);
+    $cipher = base64_decode($box['value'], true);
+    if (!is_string($iv) || strlen($iv) !== 12 || base64_encode($iv) !== $box['iv']
+        || !is_string($tag) || strlen($tag) !== 16 || base64_encode($tag) !== $box['tag']
+        || !is_string($cipher) || strlen($cipher) < 1 || strlen($cipher) > 4096
+        || base64_encode($cipher) !== $box['value']) {
+        throw new RuntimeException('اطلاعات رمزنگاری‌شده Cloudflare معتبر نیست.');
+    }
+    $plain = openssl_decrypt($cipher, 'aes-256-gcm', cms_github_key(), OPENSSL_RAW_DATA, $iv, $tag, 'kaveh-github-v1');
+    if (!is_string($plain) || $plain === '' || strlen($plain) > 4096
+        || preg_match('/[\\x00-\\x20\\x7f]/', $plain) === 1) {
+        throw new RuntimeException('رمزگشایی اطلاعات Cloudflare ناموفق بود.');
+    }
+    return $plain;
+}
 function cms_cloudflare_settings_path(): string
 {
     return cms_github_storage_directory() . DIRECTORY_SEPARATOR . 'cloudflare.json';
@@ -61,8 +100,8 @@ function cms_cloudflare_settings_read(): array
         'schema' => 2,
         'worker_url' => (string)($data['worker_url'] ?? $data['telegram_worker_url'] ?? $data['google_proxy_url'] ?? ''),
         'telegram_bot_username' => (string)($data['telegram_bot_username'] ?? ''),
-        'telegram_gateway_key' => is_array($data['telegram_gateway_key'] ?? null) ? cms_github_decrypt_token($data['telegram_gateway_key']) : '',
-        'google_proxy_key' => is_array($data['google_proxy_key'] ?? null) ? cms_github_decrypt_token($data['google_proxy_key']) : '',
+        'telegram_gateway_key' => cms_cloudflare_decrypt_secret($data['telegram_gateway_key'] ?? []),
+        'google_proxy_key' => cms_cloudflare_decrypt_secret($data['google_proxy_key'] ?? []),
         'updated_at' => is_string($data['updated_at'] ?? null) ? $data['updated_at'] : null,
     ];
 }
@@ -106,8 +145,8 @@ function cms_cloudflare_settings_save(array $input): void
         'schema' => 2,
         'worker_url' => $workerUrl,
         'telegram_bot_username' => $username,
-        'telegram_gateway_key' => $telegramKey !== '' ? cms_github_encrypt_token($telegramKey) : ($current['telegram_gateway_key'] !== '' ? cms_github_encrypt_token($current['telegram_gateway_key']) : []),
-        'google_proxy_key' => $googleKey !== '' ? cms_github_encrypt_token($googleKey) : ($current['google_proxy_key'] !== '' ? cms_github_encrypt_token($current['google_proxy_key']) : []),
+        'telegram_gateway_key' => $telegramKey !== '' ? cms_cloudflare_encrypt_secret($telegramKey) : ($current['telegram_gateway_key'] !== '' ? cms_cloudflare_encrypt_secret($current['telegram_gateway_key']) : []),
+        'google_proxy_key' => $googleKey !== '' ? cms_cloudflare_encrypt_secret($googleKey) : ($current['google_proxy_key'] !== '' ? cms_cloudflare_encrypt_secret($current['google_proxy_key']) : []),
         'updated_at' => gmdate(DATE_ATOM),
     ];
 
