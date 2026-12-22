@@ -151,9 +151,18 @@ $pngWithDimensions = static function (string $encoded, int $width, int $height):
 $wideArtifact = $valid;
 $wideArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 10001, 1))])];
 $assert(!google_reports_delivery_is_valid($wideArtifact, $filename), 'artifact width limit is enforced from decoded image dimensions');
+$maxWidthArtifact = $valid;
+$maxWidthArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 10000, 1))])];
+$assert(google_reports_delivery_is_valid($maxWidthArtifact, $filename), 'artifact at the maximum allowed width passes');
 $largePixelArtifact = $valid;
 $largePixelArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 5000, 5000))])];
 $assert(!google_reports_delivery_is_valid($largePixelArtifact, $filename), 'artifact total pixel limit is enforced');
+$maxPixelArtifact = $valid;
+$maxPixelArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 4000, 5000))])];
+$assert(google_reports_delivery_is_valid($maxPixelArtifact, $filename), 'artifact at the maximum allowed pixel count passes');
+$overPixelArtifact = $valid;
+$overPixelArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 4001, 5000))])];
+$assert(!google_reports_delivery_is_valid($overPixelArtifact, $filename), 'artifact one pixel row above the aggregate dimension limit is rejected');
 foreach ([
     ['name' => '../chart.png', 'mime_type' => 'image/png', 'content_base64' => $png],
     ['name' => 'chart.svg', 'mime_type' => 'image/svg+xml', 'content_base64' => $png],
