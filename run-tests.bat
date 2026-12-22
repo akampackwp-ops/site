@@ -91,8 +91,11 @@ for /r "%ROOT%\akampack" %%F in (*.php) do (
     set /a LINT_FAIL+=1
     >> "%RUN_DIR%\lint-failures.txt" echo FAIL: %%~fF
     type "%RUN_DIR%\lint-!LINT_TOTAL!.log" >> "%RUN_DIR%\lint-failures.txt"
+    >> "%RUN_DIR%\all-tests.log" echo FAIL PHP LINT: %%~fF
+    type "%RUN_DIR%\lint-!LINT_TOTAL!.log" >> "%RUN_DIR%\all-tests.log"
   ) else (
     set /a LINT_PASS+=1
+    >> "%RUN_DIR%\all-tests.log" echo PASS PHP LINT: %%~fF
   )
 )
 echo PHP_LINT_TOTAL=!LINT_TOTAL! PASS=!LINT_PASS! FAIL=!LINT_FAIL!
@@ -113,8 +116,11 @@ if "%NODE_AVAILABLE%"=="1" (
       set /a NODE_SYNTAX_FAIL+=1
       >> "%RUN_DIR%\node-syntax-failures.txt" echo FAIL: %%~fF
       type "%RUN_DIR%\node-syntax-!NODE_SYNTAX_TOTAL!.log" >> "%RUN_DIR%\node-syntax-failures.txt"
+      >> "%RUN_DIR%\all-tests.log" echo FAIL NODE SYNTAX: %%~fF
+      type "%RUN_DIR%\node-syntax-!NODE_SYNTAX_TOTAL!.log" >> "%RUN_DIR%\all-tests.log"
     ) else (
       set /a NODE_SYNTAX_PASS+=1
+      >> "%RUN_DIR%\all-tests.log" echo PASS NODE SYNTAX: %%~fF
     )
   )
   echo NODE_SYNTAX_TOTAL=!NODE_SYNTAX_TOTAL! PASS=!NODE_SYNTAX_PASS! FAIL=!NODE_SYNTAX_FAIL!
