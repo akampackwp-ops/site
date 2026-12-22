@@ -111,7 +111,10 @@ async function handleGoogleProxy(request, env, json, corsHeaders) {
   ) {
     return json({
       ok: false,
-      error: "Gateway secret is missing."
+      error: "Gateway secret is missing.",
+      code: "GATEWAY_KEY_MISSING",
+      buildId: BUILD_ID,
+      environment: env.DIAG_ENV || "production"
     }, 503);
   }
 
