@@ -5,6 +5,8 @@ require_once dirname(__DIR__) . '/app/assets.php';
 
 require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
 cms_admin_security_headers();
 
@@ -18,6 +20,7 @@ $user = cms_require_login();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('password_change_csrf_rejected', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -78,12 +81,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['cms_session_rotated_at'] = time();
                     $_SESSION['cms_last_activity'] = time();
                     cms_security_audit_log('password_change_success', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                    if ($isAjax) cms_admin_json_response(true, 'گذرواژه با موفقیت تغییر کرد.', 200, ['csrf' => cms_csrf_token()]);
                     header('Location: ' . CMS_BASE_PATH . '/admin/password.php?changed=1', true, 303);
                     exit;
                 }
             }
         }
     }
+}
+
+if ($isAjax) {
+    if ($error !== '') cms_admin_json_response(false, $error, 422);
+    cms_admin_json_response(true, 'گذرواژه با موفقیت تغییر کرد.', 200, ['csrf' => cms_csrf_token()]);
 }
 
 if (isset($_GET['changed'])) {
@@ -99,6 +108,7 @@ if (isset($_GET['changed'])) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/password.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
 </head>
 <body>
 <?php $adminUser = $user; $activeSection = ''; $adminTitle = 'تغییر گذرواژه'; require __DIR__ . '/layout-start.php'; ?>
@@ -109,7 +119,7 @@ if (isset($_GET['changed'])) {
 <p>برای تغییر گذرواژه، ابتدا گذرواژه فعلی را وارد کنید. گذرواژه جدید باید حداقل ۱۴ نویسه داشته باشد.</p>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok"><?= cms_escape($success) ?></div><?php endif; ?>
-<form method="post" autocomplete="off">
+<form method="post" autocomplete="off" data-ajax-save>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <label for="current-password">گذرواژه فعلی</label>
 <input id="current-password" name="current_password" type="password" maxlength="4096" autocomplete="current-password" required>
@@ -117,10 +127,12 @@ if (isset($_GET['changed'])) {
 <input id="new-password" name="new_password" type="password" minlength="14" maxlength="4096" autocomplete="new-password" required>
 <label for="new-password-confirm">تکرار گذرواژه جدید</label>
 <input id="new-password-confirm" name="new_password_confirm" type="password" minlength="14" maxlength="4096" autocomplete="new-password" required>
-<button type="submit">ذخیره گذرواژه جدید</button>
+<button type="submit" data-save-indicator>ذخیره گذرواژه جدید</button>
 </form>
 </section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js')) ?>" defer></script>
 </body>
 </html>
