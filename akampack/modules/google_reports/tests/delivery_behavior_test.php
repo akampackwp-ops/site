@@ -65,6 +65,15 @@ $assert(google_reports_delivery_is_valid($withoutOptionalTimestamp, $filename), 
 $nullTimestamp = $valid;
 $nullTimestamp['created_at'] = null;
 $assert(!google_reports_delivery_is_valid($nullTimestamp, $filename), 'present created_at must be a valid timestamp string');
+$withoutOptionalCollections = $valid;
+unset($withoutOptionalCollections['evidence'], $withoutOptionalCollections['artifacts']);
+$assert(google_reports_delivery_is_valid($withoutOptionalCollections, $filename), 'optional evidence and artifact collections may both be omitted');
+$nullEvidence = $valid;
+$nullEvidence['evidence'] = null;
+$assert(!google_reports_delivery_is_valid($nullEvidence, $filename), 'present evidence must be a list rather than null');
+$nullArtifacts = $valid;
+$nullArtifacts['artifacts'] = null;
+$assert(!google_reports_delivery_is_valid($nullArtifacts, $filename), 'present artifacts must be a list rather than null');
 $assert(google_reports_delivery_is_valid(array_replace($valid, ['request_id' => 'gr-20261222-102030-a1b2c3d4']), 'gr-20261222-102030-a1b2c3d4.json'), 'generated request identifier format passes');
 $assert(!google_reports_delivery_is_valid($valid, 'another-file.json'), 'delivery filename must match request identifier');
 
