@@ -33,7 +33,7 @@ function google_reports_manual_job_create(string $action,int $ownerUserId): arra
             $job=google_reports_json_read($file,[]);
             if(in_array((string)($job['status']??''),['pending','processing'],true)){
                 $updated=strtotime((string)($job['updated_at']??$job['created_at']??''))?:0;
-                if(($job['status']??'')==='pending'||$updated>$now-1800)throw new RuntimeException('یک گزارش دستی در صف اجرا یا انتظار است؛ از ثبت سفارش تکراری خودداری شد.');
+                if(($job['status']??'')==='pending'||$updated>$now-3600)throw new RuntimeException('یک گزارش دستی در صف اجرا یا انتظار است؛ از ثبت سفارش تکراری خودداری شد.');
             }
         }
         $jobId='grj-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
@@ -53,7 +53,7 @@ function google_reports_manual_job_claim(): ?array {
             $job=google_reports_json_read($file,[]);
             $status=(string)($job['status']??'');
             $updated=strtotime((string)($job['updated_at']??$job['created_at']??''))?:0;
-            $staleBefore=time()-1800;
+            $staleBefore=time()-3600;
             if($status==='processing'&&$updated>$staleBefore)continue;
             if(!in_array($status,['pending','processing'],true))continue;
             if(($job['attempts']??0)>=2){$job['status']='failed';$job['stage']='retry_limit';$job['completed_at']=gmdate(DATE_ATOM);$job['updated_at']=gmdate(DATE_ATOM);google_reports_json_write($file,$job);continue;}
