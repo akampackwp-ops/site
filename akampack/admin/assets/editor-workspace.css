@@ -84,10 +84,6 @@ body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .p
 .menu-workspace .menu-editor,.menu-workspace .menu-html-editor,
 .footer-workspace #footer-form{width:calc(100% - 40px);max-width:1490px;margin-inline:auto}
 .menu-workspace .menu-html-editor{margin-top:20px}
-@media(max-width:900px){
- .menu-select-tool,
- 
-}
 @media(max-width:700px){
  .menu-workspace .menu-editor,.menu-workspace .menu-html-editor,
  .footer-workspace #footer-form{width:calc(100% - 20px)}
