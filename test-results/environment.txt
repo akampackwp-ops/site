@@ -1,15 +1,15 @@
 AKAMPACK TEST RUN
-RUN_ID=20261222-100634
+RUN_ID=20261222-104500
 ROOT=C:\xampp\htdocs
-STARTED=Tue 12/22/2026 10:06:34.08
+STARTED=Tue 12/22/2026 10:45:00.55
 PHP=C:\xampp\php\php.exe
 
 GIT COMMIT:
-3b53db6b8c5dfc99b6fc12145c9cf9cd46ac4b82
+82ff1b959640bd4bb0720063eb3348dffed5429c
 
 GIT STATUS:
 ## main...origin/main
-?? test-results/20261222-100634/
+?? test-results/20261222-104500/
 
 PHP VERSION:
 PHP 8.5.13 (cli) (built: Nov 18 2026 01:01:49) (ZTS Visual C++ 2022 x64)

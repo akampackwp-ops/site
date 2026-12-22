@@ -11,18 +11,15 @@ Stack trace:
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Warning:  Undefined variable $raw in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 91
-
-Warning: Undefined variable $raw in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 91
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: GitHub order reads verify the Git object SHA-1 and exact large-blob byte length after decoding in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order inventory uses checked directory enumeration and rejects unsafe module directories in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(91): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub order re...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(111): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order i...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: GitHub order reads verify the Git object SHA-1 and exact large-blob byte length after decoding in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught RuntimeException: Google Reports test failed: central order inventory uses checked directory enumeration and rejects unsafe module directories in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(91): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub order re...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(111): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order i...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
@@ -38,36 +35,35 @@ Stack trace:
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: failed insert rolled back in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 near "FOR": syntax error in C:\xampp\htdocs\akampack\app\content_repository.php:729
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(499): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'failed insert r...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
+#0 C:\xampp\htdocs\akampack\app\content_repository.php(729): PDO->prepare('SELECT content_...')
+#1 C:\xampp\htdocs\akampack\tests\content_repository_test.php(533): cms_content_repository_delete(Object(PDO), 7, '01MAE9N95JT8D8Y...', 'page', 'a4366f2ef6af84b...')
+#2 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_repository.php on line 729
 
-Fatal error: Uncaught RuntimeException: Content repository test failed: failed insert rolled back in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Fatal error: Uncaught PDOException: SQLSTATE[HY000]: General error: 1 near "FOR": syntax error in C:\xampp\htdocs\akampack\app\content_repository.php:729
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(499): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'failed insert r...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
+#0 C:\xampp\htdocs\akampack\app\content_repository.php(729): PDO->prepare('SELECT content_...')
+#1 C:\xampp\htdocs\akampack\tests\content_repository_test.php(533): cms_content_repository_delete(Object(PDO), 7, '01MAE9N95JT8D8Y...', 'page', 'a4366f2ef6af84b...')
+#2 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_repository.php on line 729
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: picker returns a generic JSON server error without exposing exception details in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Warning:  Undefined variable $exception in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 222
+
+Warning: Undefined variable $exception in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 222
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: media picker logs one structured diagnostic record with exception context and UTF-8-safe JSON encoding in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(221): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker returns ...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(222): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'media picker lo...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: picker returns a generic JSON server error without exposing exception details in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: media picker logs one structured diagnostic record with exception context and UTF-8-safe JSON encoding in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(221): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker returns ...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(222): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'media picker lo...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Fatal error:  Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
-Stack trace:
-#0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
 
-Fatal error: Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
-Stack trace:
-#0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
