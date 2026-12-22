@@ -81,3 +81,8 @@
 .public-site.menu-overlay .public-nav a{color:#fff;border-color:#ffffff35}
 .public-site.menu-overlay .public-header.menu-open .public-menu-toggle{background:#ffffff25}
 }
+
+/* Menu HTML template variants. */
+.public-nav .menu-template-action>li:last-child>a{padding:8px 14px;border:1px solid #294f63;border-radius:7px;background:#294f63;color:#fff;text-decoration:none}
+.public-nav .menu-template-action>li:last-child>a:hover{background:#203f50;color:#fff}
+.public-site.menu-overlay .public-nav .menu-template-action>li:last-child>a{border-color:#ffffffa8;background:#ffffff20;color:#fff}
