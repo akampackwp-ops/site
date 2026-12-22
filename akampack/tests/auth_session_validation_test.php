@@ -22,7 +22,7 @@ $checks = [
     'future rotation timestamp cannot suppress rotation' => str_contains($validator, '$lastRotation > $now'),
     'rotation failure clears session' => str_contains($validator, 'if (!session_regenerate_id(true))')
         && str_contains($validator, 'cms_auth_clear_session();'),
-    'activity timestamp is refreshed' => str_contains($validator, "\$_SESSION['cms_last_activity'] = $now;"),
+    'activity timestamp is refreshed' => str_contains($validator, "\$_SESSION['cms_last_activity'] = \$now;"),
     'already-active session path validates' => preg_match(
         '/if \(session_status\(\) === PHP_SESSION_ACTIVE\).*?cms_auth_validate_active_session\(\);\s*return;/s',
         $source
