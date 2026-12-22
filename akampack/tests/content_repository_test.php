@@ -267,7 +267,7 @@ try {
 
     $updated = cms_content_repository_update($pdo, 7, $created['public_id'], $created['source_hash'], [
         'title' => 'صفحه نخست ویرایش‌شده',
-        'slug' => 'home-updated',
+        'slug' => 'published-edit',
         'excerpt' => 'خلاصه جدید',
         'seo_title' => 'SEO جدید',
         'seo_description' => 'توضیح جدید',
@@ -305,14 +305,14 @@ try {
     $assert(cms_content_repository_count($pdo, 'article') === 0, 'count isolates content types');
     $assert(cms_content_repository_count($pdo, 'page', '', 'draft') === 1, 'count applies status filter');
     $assert(cms_content_repository_count($pdo, 'page', 'ویرایش‌شده') === 1, 'count applies Persian title search');
-    $assert(cms_content_repository_count($pdo, 'page', 'home-updated') === 1, 'page count search includes slug text');
+    $assert(cms_content_repository_count($pdo, 'page', 'published-edit') === 1, 'page count search includes slug text');
     $throws(static fn () => cms_content_repository_count($pdo, 'page', str_repeat('x', 121)), 'count rejects oversized search');
     $throws(static fn () => cms_content_repository_count($pdo, 'page', '', 'unknown'), 'count rejects unknown status');
     $tests += 7;
 
     $searchTitle = cms_content_repository_list($pdo, 'page', 10, 0, 'ویرایش‌شده');
     $assert(count($searchTitle) === 1, 'search matches Persian title');
-    $searchSlug = cms_content_repository_list($pdo, 'page', 10, 0, 'home-updated');
+    $searchSlug = cms_content_repository_list($pdo, 'page', 10, 0, 'published-edit');
     $assert(count($searchSlug) === 1, 'search matches slug');
     $searchLiteral = cms_content_repository_list($pdo, 'page', 10, 0, '%');
     $assert(count($searchLiteral) === 0, 'search wildcard characters are treated literally');
