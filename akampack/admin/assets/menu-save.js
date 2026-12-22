@@ -30,7 +30,8 @@ form.addEventListener('submit',async event=>{
   }
   window.cmsAdminSaveState?.(button,'success');
  }catch(error){
-  window.cmsAdminSaveState?.(button,'error');
+  const message=error instanceof Error?error.message:'ارتباط با سرور برقرار نشد.';
+  window.cmsAdminSaveState?.(button,'error',message);
  }finally{
   pending=false;
   button.disabled=false;
