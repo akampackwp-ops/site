@@ -1626,3 +1626,16 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - Media Storage: آزمون فهرست آیکون‌ها با مسیر canonical و قابل اعتماد `$realDirectory` هماهنگ شد.
 
 **وضعیت تأیید:** چهار اصلاح در `main` ثبت و فایل‌ها دوباره از GitHub خوانده و بررسی شده‌اند. هنوز اجرای Windows بعد از این اصلاحات انجام نشده است.
+
+
+## اصلاحات پس از اجرای Windows با شناسه 20261222-110634
+
+در این اجرا PHP lint برابر ۱۷۹/۱۷۹، تست PHP برابر ۳۷ موفق و ۴ ناموفق، JavaScript syntax برابر ۴/۴ و تست Node برابر ۴/۴ بود.
+
+### اصلاحات ثبت‌شده
+- Content Studio: آزمون مجوز فایل موقت تصویر، رشته PHP را با کوتیشن literal بررسی می‌کند تا متغیر `$temp` هنگام اجرای خود آزمون interpolate نشود.
+- Google Reports: آزمون همگام‌سازی وضعیت سفارش با قفل واقعی per-order، تابع `cms_order_chatgpt_open_submit_lock()`، به‌روزرسانی بدون قفل تو‌در‌تو و کنترل timestamp یکنواخت هماهنگ شد.
+- Content Admin Routes: آزمون حفظ JSON منبع با ساختار واقعی و امن فرم، یعنی فیلد مخفی `source_json` با مقدار escape‌شده `$sourceText` هماهنگ شد.
+- Media Storage: آزمون انتخاب آیکون با selector واقعی بردارهای inline و فراخوانی `iconPicker(vector, activeDoc, save)` هماهنگ شد؛ محدودیت قدیمی viewBox ثابت 24×24 از آزمون حذف شد.
+
+**وضعیت تأیید:** هر چهار اصلاح در `main` ثبت شده و source assertionها با فایل‌های واقعی GitHub تطبیق داده شده‌اند. اجرای مجدد Windows پس از این اصلاحات هنوز انجام نشده است.
