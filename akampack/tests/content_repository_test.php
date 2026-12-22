@@ -69,7 +69,7 @@ $assert(str_contains($repositorySource, "ORDER BY published_at DESC, id DESC")
     'published lists sort by publication date while other lists sort by last update');
 $tests++;
 
-$createStart = strpos($repositorySource, 'function cms_content_repository_create_draft(');
+$createStart = strpos($repositorySource, 'function cms_content_repository_create(');
 $updateStart = strpos($repositorySource, 'function cms_content_repository_update(');
 $deleteStart = strpos($repositorySource, 'function cms_content_repository_delete(');
 $archiveStartForGuard = strpos($repositorySource, 'function cms_content_repository_set_archive_state(');
