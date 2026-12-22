@@ -394,8 +394,12 @@ $contentRepository = (string) file_get_contents($root . '/app/content_repository
 $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
 $seoOrders = (string) file_get_contents($root . '/modules/seo/order-chatgpt.php');
 $githubOrders = (string) file_get_contents($root . '/admin/github.php');
-$assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId)'), 'Publishing content automatically enqueues its SEO and translation workflow');
-$assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $id)'), 'Creating a draft automatically enqueues its SEO workflow');
+$assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationEvent)')
+    && str_contains($contentRepository, "\$publicationEvent = \$existing['status'] !== 'published' && \$targetStatus === 'published'"),
+    'Publishing content automatically enqueues its SEO and translation workflow');
+$assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $id, $publicationEvent)')
+    && str_contains($contentRepository, "\$publicationEvent = \$targetStatus === 'published' ? 'publication:'"),
+    'Creating a draft automatically enqueues its SEO workflow');
 $assert(str_contains($automation, "in_array((\$content['status'] ?? ''), ['draft', 'published'], true)"), 'Automatic SEO events accept saved drafts and published content');
 $assert(str_contains($automation, "'waiting-for-publication'"), 'Automatic translation waits until a draft is published');
 $assert(str_contains($automation, "'saved_content_changed'") && str_contains($automation, "in_array((\$event['result'] ?? ''), ['waiting-for-publication', 'multilingual-module-update-required-or-inactive'], true)"), 'Stable waiting events are not polled continuously');
