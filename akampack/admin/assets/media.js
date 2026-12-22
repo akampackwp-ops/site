@@ -15,19 +15,7 @@
         if (!response.ok || !result || result.ok !== true) throw new Error(result?.message || 'عملیات رسانه انجام نشد.');
         return result;
     };
-    const refreshMediaListing = async () => {
-        const response = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } });
-        if (!response.ok) return;
-        const markup = await response.text();
-        const next = new DOMParser().parseFromString(markup, 'text/html');
-        ['.media-library-heading', '.media-grid', '.media-library > .empty', '.pagination'].forEach(selector => {
-            const current = document.querySelector(selector);
-            const replacement = next.querySelector(selector);
-            if (current && replacement) current.replaceWith(replacement);
-            else if (current && !replacement) current.remove();
-            else if (!current && replacement) document.querySelector('.media-library')?.append(replacement);
-        });
-    };
+
 
     const validateFiles = async files => {
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
@@ -114,8 +102,12 @@
                 const result = await sendAjax(form, submit);
                 status.textContent = result.message || 'بارگذاری انجام شد.';
                 window.cmsAdminSaveState?.(submit, 'success');
+                const total = document.querySelector('.media-total-count');
+                if (total && Number.isInteger(result.uploaded)) {
+                    const current = Number((total.textContent.match(/[0-9,]+/) || ['0'])[0].replace(/,/g, '')) || 0;
+                    total.textContent = new Intl.NumberFormat('fa-IR').format(current + result.uploaded) + ' فایل مطابق فیلتر';
+                }
                 input.value = '';
-                await refreshMediaListing();
             } catch (uploadError) {
                 status.textContent = uploadError instanceof Error ? uploadError.message : 'بارگذاری انجام نشد.';
                 window.cmsAdminSaveState?.(submit, 'error', status.textContent);
@@ -148,7 +140,6 @@
                 }
                 const message = document.querySelector('[data-media-operation-status]');
                 if (message) { message.textContent = result.message || 'اسکن انجام شد.'; message.hidden = false; }
-                await refreshMediaListing();
             } catch (scanError) {
                 window.cmsAdminSaveState?.(button, 'error', scanError instanceof Error ? scanError.message : 'اسکن انجام نشد.');
             } finally {
@@ -292,7 +283,19 @@
             try {
                 const result = await sendAjax(form, button);
                 window.cmsAdminSaveState?.(button, 'success');
-                form.closest('.media-card')?.remove();
+                const card = form.closest('.media-card');
+                const wasVideo = !!card?.querySelector('video');
+                card?.remove();
+                const total = document.querySelector('.media-total-count');
+                if (total) {
+                    const current = Number((total.textContent.match(/[0-9,]+/) || ['0'])[0].replace(/,/g, '')) || 0;
+                    total.textContent = new Intl.NumberFormat('fa-IR').format(Math.max(0, current - 1)) + ' فایل مطابق فیلتر';
+                }
+                const count = document.querySelector(wasVideo ? '.media-count-videos strong' : '.media-count-images strong');
+                if (count) {
+                    const current = Number(count.textContent.replace(/[^0-9]/g, '')) || 0;
+                    count.textContent = new Intl.NumberFormat('fa-IR').format(Math.max(0, current - 1));
+                }
                 closeDialog();
                 const message = document.querySelector('[data-media-operation-status]');
                 if (message) { message.textContent = result.message || 'رسانه حذف شد.'; message.hidden = false; }
