@@ -7,7 +7,6 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
-require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 
 cms_admin_security_headers();
@@ -25,49 +24,6 @@ $maintenanceError = '';
 $maintenanceNotice = '';
 $maintenanceDetails = [];
 $maintenanceSummary = null;
-$moduleState = cms_module_state_read();
-$multilingualActive = (($moduleState['multilingual']['status'] ?? '') === 'active');
-$multilingualUpdateRequired = false;
-if ($multilingualActive) {
-    try { $multilingualManifest = cms_module_manifest('multilingual'); $multilingualUpdateRequired = (string) ($moduleState['multilingual']['version'] ?? '') !== (string) ($multilingualManifest['version'] ?? ''); }
-    catch (Throwable $manifestError) { $multilingualUpdateRequired = true; }
-}
-$multilingualLanguages = [];
-$languageListService = $GLOBALS['cms_module_services']['multilingual.translation.languages'] ?? null;
-$languageSaveService = $GLOBALS['cms_module_services']['multilingual.translation.save_language'] ?? null;
-$multilingualCatalog = [
-    'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
-    'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
-    'de' => ['url_prefix' => 'de', 'native_name' => 'Deutsch', 'english_name' => 'German', 'direction' => 'ltr'],
-    'fr' => ['url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
-    'tr' => ['url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
-    'es' => ['url_prefix' => 'es', 'native_name' => 'Español', 'english_name' => 'Spanish', 'direction' => 'ltr'],
-    'it' => ['url_prefix' => 'it', 'native_name' => 'Italiano', 'english_name' => 'Italian', 'direction' => 'ltr'],
-    'ru' => ['url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
-    'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => '简体中文', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
-    'ja' => ['url_prefix' => 'ja', 'native_name' => '日本語', 'english_name' => 'Japanese', 'direction' => 'ltr'],
-    'ko' => ['url_prefix' => 'ko', 'native_name' => '한국어', 'english_name' => 'Korean', 'direction' => 'ltr'],
-    'pt-BR' => ['url_prefix' => 'pt-br', 'native_name' => 'Português (Brasil)', 'english_name' => 'Portuguese (Brazil)', 'direction' => 'ltr'],
-    'nl' => ['url_prefix' => 'nl', 'native_name' => 'Nederlands', 'english_name' => 'Dutch', 'direction' => 'ltr'],
-    'hi' => ['url_prefix' => 'hi', 'native_name' => 'हिन्दी', 'english_name' => 'Hindi', 'direction' => 'ltr'],
-];
-$multilingualOptions = [];
-if ($multilingualActive && is_callable($languageListService)) {
-    try {
-        $multilingualLanguages = $languageListService($pdo);
-        $existingByLocale = [];
-        foreach ($multilingualLanguages as $language) $existingByLocale[(string) $language['locale']] = $language;
-        foreach ($multilingualCatalog as $locale => $defaults) {
-            $multilingualOptions[$locale] = array_merge($defaults, $existingByLocale[$locale] ?? [], ['locale' => $locale]);
-        }
-        foreach ($existingByLocale as $locale => $language) {
-            if (!isset($multilingualOptions[$locale]) && empty($language['is_source'])) $multilingualOptions[$locale] = $language;
-        }
-    } catch (Throwable $languageError) {
-        error_log('Multilingual settings read failed: ' . get_class($languageError));
-    }
-}
-
 if (isset($_GET['download'])) {
     $name = is_string($_GET['download']) ? $_GET['download'] : '';
     if (preg_match('/\\Abackup-[0-9]{8}-[0-9]{6}-[a-f0-9]{32}\\.zip\\z/D', $name) !== 1) {
@@ -120,89 +76,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = 'اتصال OpenAI با مدل ' . $result['model'] . ' با موفقیت آزمایش شد.';
             cms_security_audit_log('openai_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) { $error = $exception->getMessage(); }
-    } elseif ($action === 'save_multilingual_languages') {
-        try {
-            if (!$multilingualActive || !is_callable($languageListService) || !is_callable($languageSaveService)) {
-                throw new RuntimeException('ماژول چندزبانه فعال یا آماده نیست.');
-            }
-            $selectedLocales = $_POST['target_locales'] ?? [];
-            if (!is_array($selectedLocales) || count($selectedLocales) > 30) {
-                throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
-            }
-            $selected = [];
-            foreach ($selectedLocales as $locale) {
-                if (!is_string($locale) || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
-                    throw new InvalidArgumentException('شناسه یکی از زبان‌های انتخاب‌شده معتبر نیست.');
-                }
-                $selected[$locale] = true;
-            }
-            $currentLanguages = $languageListService($pdo);
-            $currentByLocale = [];
-            foreach ($currentLanguages as $language) {
-                if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
-            }
-            $allLocales = $multilingualCatalog;
-            foreach ($currentByLocale as $locale => $language) {
-                if (!isset($allLocales[$locale])) {
-                    $allLocales[$locale] = [
-                        'url_prefix' => (string) $language['url_prefix'],
-                        'native_name' => (string) $language['native_name'],
-                        'english_name' => (string) $language['english_name'],
-                        'direction' => (string) $language['direction'],
-                    ];
-                }
-            }
-            foreach (array_keys($selected) as $locale) {
-                if (!isset($allLocales[$locale])) throw new InvalidArgumentException('یکی از زبان‌های انتخاب‌شده در فهرست مجاز نیست.');
-            }
-            $newlyEnabled = false;
-            foreach ($allLocales as $locale => $defaults) {
-                $current = $currentByLocale[$locale] ?? [];
-                $enabled = isset($selected[$locale]);
-                if (!$enabled && $current === []) continue;
-                $languageInput = [
-                    'locale' => $locale,
-                    'url_prefix' => (string) ($current['url_prefix'] ?? $defaults['url_prefix']),
-                    'native_name' => (string) ($current['native_name'] ?? $defaults['native_name']),
-                    'english_name' => (string) ($current['english_name'] ?? $defaults['english_name']),
-                    'direction' => (string) ($current['direction'] ?? $defaults['direction']),
-                    'robots' => (string) ($current['robots'] ?? 'index,follow'),
-                    'enabled' => $enabled,
-                ];
-                if ($enabled && empty($current['is_enabled'])) $newlyEnabled = true;
-                if ($current !== []
-                    && (bool) ($current['is_enabled'] ?? false) === $enabled
-                    && (string) ($current['url_prefix'] ?? '') === $languageInput['url_prefix']
-                    && (string) ($current['native_name'] ?? '') === $languageInput['native_name']
-                    && (string) ($current['english_name'] ?? '') === $languageInput['english_name']
-                    && (string) ($current['direction'] ?? '') === $languageInput['direction']
-                    && (string) ($current['robots'] ?? '') === $languageInput['robots']) {
-                    continue;
-                }
-                $languageSaveService($pdo, $languageInput);
-            }
-            if ($newlyEnabled) {
-                require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-                $publishedIds = $pdo->query(
-                    "SELECT public_id FROM content_items
-                     WHERE status = 'published'
-                       AND TRIM(COALESCE(seo_title, '')) <> ''
-                       AND TRIM(COALESCE(seo_description, '')) <> ''
-                       AND TRIM(COALESCE(seo_keyword, '')) <> ''
-                     ORDER BY id"
-                )->fetchAll(PDO::FETCH_COLUMN);
-                foreach ($publishedIds as $contentId) {
-                    if (is_string($contentId)) cms_order_chatgpt_enqueue_content_event($pdo, $contentId);
-                }
-            }
-            $notice = 'زبان‌های مقصد ذخیره شدند؛ ترجمه محتواهای آماده به‌صورت خودکار در صف مرکزی قرار می‌گیرد.';
-            cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } catch (InvalidArgumentException $exception) {
-            $error = $exception->getMessage();
-        } catch (Throwable $exception) {
-            error_log('Multilingual settings update failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
-            $error = 'ذخیره زبان‌های مقصد انجام نشد؛ گزارش خطای سرور را بررسی کنید.';
-        }
     } elseif (in_array($action, ['create_backup', 'optimize_database', 'purge_revisions'], true)) {
         try {
             if (function_exists('set_time_limit')) { @set_time_limit(0); }
@@ -374,31 +247,7 @@ if (($settings['updated_at'] ?? null) === null) {
 
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
-<?php if ($multilingualActive): ?>
-<section class="panel" id="multilingual">
-<h2>زبان‌های سایت</h2>
-<p class="hint">فارسی زبان اصلی است. زبان‌های مقصد را انتخاب کن؛ پس از تکمیل اطلاعات سئو و انتشار هر محتوا، ترجمه آن‌ها به‌صورت خودکار برای ChatGPT سفارش می‌شود.</p>
-<?php if ($multilingualUpdateRequired): ?><p class="notice warning">نسخه جدید ماژول چندزبانه شامل به‌روزرسانی ساختار ذخیره hash فراداده محتوا است. ابتدا از بخش <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>">ماژول‌ها</a> ماژول چندزبانه را یک‌بار به‌روزرسانی کن؛ تا آن زمان Worker سفارش ترجمه را در انتظار نگه می‌دارد.</p><?php endif; ?>
-<?php if ($multilingualLanguages === []): ?>
-<p class="hint">فهرست زبان‌های مقصد در دسترس نیست. ابتدا ماژول چندزبانه را به‌روزرسانی کن.</p>
-<?php else: ?>
-<form method="post" class="settings-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="save_multilingual_languages">
-<div class="fields">
-<?php foreach ($multilingualOptions as $language): if (!empty($language['is_source'])) continue; ?>
-<label class="check">
-<input type="checkbox" name="target_locales[]" value="<?= cms_escape((string) $language['locale']) ?>" <?= !empty($language['is_enabled']) ? 'checked' : '' ?>>
-<span><?= cms_escape((string) $language['native_name']) ?> <small dir="ltr"><?= cms_escape((string) $language['locale']) ?></small></span>
-</label>
-<?php endforeach; ?>
-</div>
-<p class="hint">غیرفعال‌کردن زبان، خروجی عمومی آن را متوقف می‌کند؛ برای حذف دائمی داده‌های ترجمه باید از عملیات حذف مستقل استفاده شود.</p>
-<button type="submit">ذخیره زبان‌های انتخاب‌شده</button>
-</form>
-<?php endif; ?>
-</section>
-<?php endif; ?>
+
 </main>
 <main id="maintenance" class="maintenance-page settings-maintenance">
 <header><div><p class="eyebrow">ابزارهای مدیریتی</p><h2>پشتیبان‌گیری و نگهداری</h2><p class="hint">امکانات حفاظتی و بهینه‌سازی سایت در همین صفحه تنظیمات.</p></div></header>
