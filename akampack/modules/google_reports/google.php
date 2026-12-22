@@ -90,7 +90,8 @@ function google_reports_http(string $url,string $method='GET',?array $body=null,
     $allowed=['www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com','searchconsole.googleapis.com'];
     $host=strtolower((string)($parts['host']??''));
     if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass'])||!in_array($host,$allowed,true))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
-    if (google_reports_cloudflare_proxy_enabled()) return cms_google_proxy_request($url, $method, $body, $access);
+    if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای دریافت گزارش بدون وابستگی به اتصال مستقیم گوگل، ابتدا آدرس Worker و کلید Google Proxy را در تنظیمات اتصالات ذخیره کنید.');
+    return cms_google_proxy_request($url, $method, $body, $access);
     $raw='';$max=8*1024*1024;
     $headers=['Accept: application/json'];if($access!=='')$headers[]='Authorization: Bearer '.$access;
     $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>45,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
@@ -115,7 +116,8 @@ function google_reports_token_request(array $fields): array {
     $c=google_reports_config();$client=(string)($c['oauth_client_id']??'');$secret=(string)($c['oauth_client_secret']??'');
     if($client===''||$secret==='')throw new RuntimeException('تنظیمات OAuth گوگل کامل نیست.');
     $url='https://oauth2.googleapis.com/token';
-    if (google_reports_cloudflare_proxy_enabled()) return cms_google_proxy_request($url, 'POST', null, '', $fields + ['client_id'=>$client,'client_secret'=>$secret]);
+    if (!google_reports_cloudflare_proxy_enabled()) throw new RuntimeException('برای اتصال OAuth گوگل، ابتدا آدرس Worker و کلید Google Proxy را در تنظیمات اتصالات ذخیره کنید.');
+    return cms_google_proxy_request($url, 'POST', null, '', $fields + ['client_id'=>$client,'client_secret'=>$secret]);
     $raw='';$max=1048576;
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت درخواست دریافت مجوز گوگل ناموفق بود.');
     $tokenOptions=[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
