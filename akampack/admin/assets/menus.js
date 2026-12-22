@@ -28,3 +28,5 @@ const serialize=event=>{
 };
 form?.addEventListener('submit',event=>{serialize(event);});
 })();
+const menuPicker=document.querySelector('.menu-select-tool select');
+menuPicker?.addEventListener('change',()=>menuPicker.form?.requestSubmit());
