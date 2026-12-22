@@ -22,7 +22,7 @@ It also expects a KV namespace binding named `TELEGRAM_USERS`.
 
 Do not commit real tokens, account identifiers, private keys, or production KV namespace IDs. Configure secrets with Wrangler or the Cloudflare dashboard.
 
-The Telegram PHP service reads `CLOUDFLARE_TELEGRAM_WORKER_URL` from the server environment and reads `telegram_gateway_key` from the CMS private secret store. Do not put either value in browser code or source control. The PHP Cloudflare API client expects the Cloudflare API token to be passed by the caller. The caller must retrieve it from the CMS private secret store; do not store it in this directory or expose it to browser JavaScript. Create a token with only the permissions needed for the requested operation.
+The Telegram PHP service reads `CLOUDFLARE_TELEGRAM_WORKER_URL` and `CLOUDFLARE_TELEGRAM_BOT_USERNAME` from the server environment, and reads `telegram_gateway_key` from the CMS private secret store. Set the Worker URL to the deployed `https://<worker>.<account>.workers.dev` origin and the bot username without `@`. Do not put either value in browser code or source control. The PHP Cloudflare API client expects the Cloudflare API token to be passed by the caller. The caller must retrieve it from the CMS private secret store; do not store it in this directory or expose it to browser JavaScript. Create a token with only the permissions needed for the requested operation.
 
 ## Routes exposed by the Telegram Worker
 
