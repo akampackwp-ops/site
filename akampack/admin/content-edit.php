@@ -457,6 +457,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 </main>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-3-20261223')) ?>" defer></script>
 </body>
 </html>
