@@ -7,6 +7,7 @@ on:
       - "akampack/app/order_chatgpt.php"
       - "akampack/app/github.php"
       - "akampack/tests/module_contract_smoke.php"
+      - "akampack/tests/order_chatgpt_recovery_test.php"
       - ".github/workflows/php-module-check.yml"
   pull_request:
     paths:
@@ -37,5 +38,7 @@ jobs:
         run: php akampack/modules/google_reports/tests/module_test.php
       - name: Test Google Reports delivery validation and behavior
         run: php akampack/modules/google_reports/tests/delivery_behavior_test.php
+      - name: Test central order recovery after an accepted write with a lost response
+        run: php akampack/tests/order_chatgpt_recovery_test.php
       - name: Validate module contracts and regression guards
         run: php akampack/tests/module_contract_smoke.php
