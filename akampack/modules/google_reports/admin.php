@@ -342,7 +342,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     $tableClass=in_array($key,['channels','sources'],true)?' ga4-half-table':(in_array($key,['browsers','cities'],true)?' ga4-half-table ga4-location-browser-table':'');
     $html='<section class="gr-data-block'.$tableClass.'">'.($showTableHeading?'<h4>'.cms_escape($title).'</h4>':'').'<div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
     if($key==='landing_pages')$html.='<th>مسیرهای ورود بازدیدکنندگان</th>';
-    foreach($columns as $column)$html.='<th>'.cms_escape($ga4Labels[$column]??$column).'</th>';
+    foreach($columns as $column)$html.='<th>'.cms_escape($column==='totalUsers'?'تعداد کاربران':($ga4Labels[$column]??$column)).'</th>';
     $html.='</tr></thead><tbody>';
     foreach($rows as $index=>$row){
         $html.='<tr'.($index>=$initialLimit?' data-expand-row hidden':'').'>';
