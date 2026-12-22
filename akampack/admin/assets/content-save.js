@@ -90,6 +90,7 @@
 
       idField.value = result.public_id;
       hashField.value = result.source_hash;
+      document.dispatchEvent(new CustomEvent('cms:content-saved', { detail: { publicId: result.public_id } }));
 
       const publishButton = form.querySelector('button[name="target_status"][value="published"]');
       if (publishButton && publishButton.firstChild) {
