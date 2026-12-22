@@ -36,6 +36,14 @@ try {
     $assert(is_array($finishedStatus)&&($finishedStatus['status']??'')==='completed'&&($finishedStatus['stage']??'')==='saved'&&($finishedStatus['progress']??0)===100,'manual report job progress and completion are persisted');
     $throws(static fn()=>google_reports_manual_job_create('send_analysis_order',101,['snapshot_id'=>'../invalid']),'manual job payload rejects invalid snapshot identifiers');
     $throws(static fn()=>google_reports_manual_job_create('retry_request',101,['request_id'=>'../invalid']),'manual job payload rejects invalid request identifiers');
+    $syncJob=google_reports_manual_job_create('sync_analysis_status',106);
+    $syncJob['status']='processing';
+    google_reports_json_write(google_reports_manual_job_path((string)$syncJob['job_id']),$syncJob);
+    google_reports_manual_job_update((string)$syncJob['job_id'],'synchronizing',90);
+    google_reports_manual_job_finish((string)$syncJob['job_id'],'completed','synchronized');
+    $syncJobStatus=google_reports_manual_job_status((string)$syncJob['job_id'],106);
+    $assert(is_array($syncJobStatus)&&($syncJobStatus['status']??'')==='completed'&&($syncJobStatus['stage']??'')==='synchronized'&&($syncJobStatus['message']??'')==='وضعیت سفارش‌ها و تحویل‌ها همگام‌سازی شد','queued status synchronization supports its own progress and completed state');
+
 
     google_reports_storage_bootstrap();
     $archiveIds=[];
