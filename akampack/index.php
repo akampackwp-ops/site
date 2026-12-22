@@ -79,7 +79,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
     if (is_string($pageSlug) || is_string($articleSlug)) {
         $type = is_string($pageSlug) ? 'page' : 'article';
         $slug = is_string($pageSlug) ? $pageSlug : $articleSlug;
-        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || strlen($slug) > 190) {
+        if (!cms_content_slug_is_valid($slug)) {
             http_response_code(404);
             header('X-Robots-Tag: noindex, nofollow', true);
         } else {
