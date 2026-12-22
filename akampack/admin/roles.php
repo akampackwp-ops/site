@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/assets.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 cms_admin_security_headers();
 
@@ -15,9 +16,11 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('roles.manage');
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('role_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -100,6 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                         $pdo->commit();
                         cms_security_audit_log('role_created', $slug, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                        if ($isAjax) cms_admin_json_response(true, 'نقش جدید ساخته شد.', 200, ['role_id' => $roleId]);
                         header('Location: ' . CMS_BASE_PATH . '/admin/roles.php?created=1', true, 303);
                         exit;
                     } catch (Throwable $exception) {
@@ -152,6 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                         $pdo->commit();
                         cms_security_audit_log('role_permissions_updated', (string) $role['slug'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                        if ($isAjax) cms_admin_json_response(true, 'مجوزهای نقش ذخیره شد.');
                         header('Location: ' . CMS_BASE_PATH . '/admin/roles.php?updated=1', true, 303);
                         exit;
                     }
@@ -167,6 +172,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'عملیات درخواستی پشتیبانی نمی‌شود.';
         }
     }
+}
+
+if ($isAjax && $error !== '') {
+    cms_admin_json_response(false, $error, 422);
 }
 
 if (isset($_GET['created'])) {
@@ -203,6 +212,9 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/roles.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=3-20261223')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=1-20261223')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'نقش‌ها و مجوزها'; require __DIR__ . '/layout-start.php'; ?>
@@ -237,7 +249,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 </label>
 <?php endforeach; ?>
 </div>
-<button class="save" type="submit">ذخیره مجوزها</button>
+<button class="save" type="submit" data-save-indicator>ذخیره مجوزها</button>
 </form>
 <?php endif; ?>
 </div>
@@ -263,7 +275,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 </label>
 <?php endforeach; ?>
 </div>
-<button class="primary" type="submit">ایجاد نقش</button>
+<button class="primary" type="submit" data-save-indicator>ایجاد نقش</button>
 </form>
 </section>
 </div>
