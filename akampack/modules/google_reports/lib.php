@@ -1245,9 +1245,27 @@ function google_reports_sync_deliveries_unlocked(): array {
                     if (!is_link($historyPath) && is_file($historyPath)) {
                         try {
                             $existingHistory = google_reports_json_read($historyPath);
-                            $historyReady = ($existingHistory['request_id'] ?? '') === $delivery['request_id']
+                            $historyAnalysis = $existingHistory['analysis'] ?? null;
+                            $expectedSourceFile = cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name;
+                            $historyReady = ($existingHistory['schema_version'] ?? null) === 1
+                                && ($existingHistory['request_id'] ?? '') === $delivery['request_id']
+                                && ($existingHistory['order_id'] ?? '') === $delivery['request_id']
                                 && ($existingHistory['internal_order_id'] ?? '') === (string) ($local['internal_order_id'] ?? $local['order_id'] ?? '')
                                 && ($existingHistory['snapshot_id'] ?? '') === (string) ($local['snapshot_id'] ?? '')
+                                && google_reports_delivery_object_is_valid($existingHistory['site'] ?? null)
+                                && google_reports_delivery_object_is_valid($existingHistory['period'] ?? null)
+                                && google_reports_delivery_object_is_valid($historyAnalysis)
+                                && is_string($historyAnalysis['overview'] ?? null)
+                                && trim($historyAnalysis['overview']) !== ''
+                                && is_array($historyAnalysis['findings'] ?? null)
+                                && array_is_list($historyAnalysis['findings'])
+                                && is_array($historyAnalysis['actions'] ?? null)
+                                && array_is_list($historyAnalysis['actions'])
+                                && is_array($existingHistory['evidence'] ?? null)
+                                && array_is_list($existingHistory['evidence'])
+                                && is_array($existingHistory['actions'] ?? null)
+                                && array_is_list($existingHistory['actions'])
+                                && ($existingHistory['source_file'] ?? '') === $expectedSourceFile
                                 && is_array($existingHistory['artifacts'] ?? null)
                                 && array_is_list($existingHistory['artifacts']);
                             if ($historyReady && array_key_exists('artifacts', $delivery)) {
