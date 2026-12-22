@@ -31,6 +31,9 @@
         if (!response.ok || !result || result.ok !== true) {
           throw new Error(typeof result?.message === 'string' ? result.message : 'ذخیره تنظیمات انجام نشد.');
         }
+        if (result.deleted === true) {
+          form.closest('tr')?.remove();
+        }
         if (result.status === 'active' || result.status === 'disabled') {
           const row = form.closest('tr');
           const statusCell = row?.querySelector('td.status, td.disabled');
