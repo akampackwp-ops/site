@@ -127,9 +127,9 @@ try {
     $pngChunk = static function (string $type, string $data): string {
         return pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
     };
-    $pngBytes = "\\x89PNG\\r\\n\\x1a\\n"
+    $pngBytes = "\x89PNG\r\n\x1a\n"
         . $pngChunk('IHDR', pack('NNCCCCC', 1, 1, 8, 6, 0, 0, 0))
-        . $pngChunk('IDAT', gzcompress("\\x00\\x20\\x40\\x60\\xff"))
+        . $pngChunk('IDAT', gzcompress("\x00\x20\x40\x60\xff"))
         . $pngChunk('IEND', '');
     $artifactDelivery = [
         'artifacts' => [[
