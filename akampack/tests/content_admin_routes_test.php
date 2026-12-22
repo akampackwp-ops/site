@@ -87,7 +87,7 @@ $assert(str_contains($read('admin/content-actions.php'), 'cms_content_repository
 $assert(!str_contains($list, 'source_json_path') && !str_contains($list, 'source_document'), 'list route does not expose private source');
 $assert(str_contains($auditWriter, '\'content_draft_created\'') && str_contains($auditWriter, '\'content_draft_updated\''), 'audit writer allow-lists content events');
 $assert(str_contains($auditPage, '\'content_draft_created\'') && str_contains($auditPage, '\'content_draft_updated\''), 'audit page labels content events');
-$assert(str_contains($dashboard, "'/admin/' . ($item['target'] ?? 'pages') . '.php'") && str_contains($dashboard, "'target' => 'articles'"), 'dashboard exposes separate page and article destinations');
+$assert(str_contains($dashboard, "'/admin/' . (\$item['target'] ?? 'pages') . '.php'") && str_contains($dashboard, "'target' => 'articles'"), 'dashboard exposes separate page and article destinations');
 $assert(str_contains($dashboard, "'label' => 'برگه‌ها'") && str_contains($dashboard, "'label' => 'مقالات'"), 'dashboard labels pages and articles independently');
 $assert(!str_contains($dashboard, "'label' => 'مدیریت نقش‌ها'") && !str_contains($dashboard, "'label' => 'صفحه‌ساز'"), 'role assignment and page builder are not standalone dashboard destinations');
 $assert(str_contains($list, "(\$_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'"), 'HEAD requests do not consume flash notices');
