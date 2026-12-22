@@ -1557,3 +1557,18 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - Content Repository: تست ترتیب انتشار به‌جای فرض تعداد ثابت رکوردهای منتشرشده، جایگاه نسبی دو رکورد هدف را مقایسه می‌کند؛ منطق مرتب‌سازی repository بر اساس `published_at DESC` باقی است.
 
 **وضعیت تأیید:** فایل‌های تغییرکرده پس از ثبت مجدداً از GitHub خوانده شده و markerهای اصلاحات بررسی شده‌اند. این دسته هنوز روی Windows اجرا نشده است؛ هیچ PASS جدیدی اعلام نمی‌شود.
+
+
+## اصلاحات پس از اجرای Windows با شناسه 20261222-100634
+
+در این اجرا PHP lint برابر ۱۷۹/۱۷۹، تست PHP برابر ۳۵ موفق و ۶ ناموفق، JavaScript syntax برابر ۴/۴ و تست Node برابر ۴/۴ بود.
+
+### اصلاحات ثبت‌شده
+- Content Studio: قرارداد تست داشبورد GitHub با شرط فعلی نمایش لینک سفارش هماهنگ شد؛ سفارش‌های `send_failed` و `failed` لینک مشاهده مستقیم ندارند.
+- Google Reports: متغیر `$raw` در رشته assertion به‌صورت literal نگهداری می‌شود و در زمان اجرای تست به‌عنوان متغیر PHP ناخواسته تفسیر نمی‌شود.
+- Content Admin Routes: منبع ناوبری سایدبار از `admin/index.php` به فایل واقعی و مشترک `admin/layout-start.php` تغییر کرد.
+- Media Storage: تست پاسخ عمومی JSON را از جزئیات خطای داخلی جدا می‌کند؛ ثبت diagnostic ساختاریافته در error log مجاز است و جزئیات exception در پاسخ کاربر ارسال نمی‌شود.
+- Multilingual: رشته assertion فراخوانی بازیابی journal با متغیرهای واقعی `$pdo` و `$journal` هماهنگ شد.
+- Content Repository: تست rollback تعداد رکوردها و فایل‌های JSON را با snapshot پیش از درج ناموفق مقایسه می‌کند، نه تعداد ثابت و منسوخ‌شده.
+
+**وضعیت تأیید:** اصلاحات در `main` ثبت شده‌اند و باید در اجرای Windows بعدی دوباره آزموده شوند. این دور هنوز PASS اجرایی جدید ندارد.
