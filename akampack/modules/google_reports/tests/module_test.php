@@ -48,6 +48,7 @@ try {
     $visibleArchive=google_reports_snapshot_archive(5);
     $assert(is_file(google_reports_root().'/snapshots/'.$archiveIds[0].'.json')&&is_file(google_reports_root().'/snapshots/'.$archiveIds[1].'.json')&&count($visibleArchive)===5,'snapshot archive preserves queued order payloads and recoverable processing-job dependencies outside the five visible archive entries');
 
+    $pendingRetentionJob=google_reports_manual_job_create('collect_report',304);
     $oldTerminalJob=google_reports_manual_job_create('collect_gsc_report',303);
     $oldTerminalJob['status']='completed';
     $oldTerminalJob['stage']='saved';
@@ -55,7 +56,6 @@ try {
     $oldTerminalJob['updated_at']=$oldTerminalJob['completed_at'];
     $oldTerminalPath=google_reports_manual_job_path((string)$oldTerminalJob['job_id']);
     google_reports_json_write($oldTerminalPath,$oldTerminalJob);
-    $pendingRetentionJob=google_reports_manual_job_create('collect_report',304);
     $removedJobs=google_reports_manual_job_prune(30);
     $assert($removedJobs===1&&!is_file($oldTerminalPath)&&is_file(google_reports_manual_job_path((string)$pendingRetentionJob['job_id'])),'job retention removes only terminal records older than 30 days and preserves pending work');
 
