@@ -87,14 +87,8 @@ const setMode=mode=>{
  visualButton?.setAttribute('aria-pressed',visual?'true':'false');
  codeButton?.setAttribute('aria-pressed',visual?'false':'true');
 };
-document.addEventListener('click',event=>{
- const target=event.target instanceof Element ? event.target : event.target?.parentElement;
- const button=target?.closest('button[data-mode-visual],button[data-mode-code]');
- if(!button)return;
- event.preventDefault();
- event.stopPropagation();
- setMode(button.hasAttribute('data-mode-visual')?'visual':'code');
-},true);
+visualButton?.addEventListener('click',event=>{event.preventDefault();setMode('visual');});
+codeButton?.addEventListener('click',event=>{event.preventDefault();setMode('code');});
 editor.addEventListener('keyup',rememberSelection);
 editor.addEventListener('mouseup',rememberSelection);
 editor.addEventListener('input',()=>{rememberSelection();sync();});
