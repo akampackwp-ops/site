@@ -34,14 +34,20 @@
   };
 
   form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (saving) return;
+    if (saving) {
+      event.preventDefault();
+      return;
+    }
 
-    const submitter = event.submitter instanceof HTMLButtonElement
+    const activeButton = document.activeElement instanceof HTMLButtonElement
+      ? document.activeElement
+      : null;
+    const submitter = event.submitter instanceof HTMLButtonElement && saveButtons.includes(event.submitter)
       ? event.submitter
-      : saveButtons[0];
-    if (!saveButtons.includes(submitter)) return;
+      : (activeButton && saveButtons.includes(activeButton) ? activeButton : saveButtons[0]);
+    if (!submitter || !saveButtons.includes(submitter)) return;
 
+    event.preventDefault();
     saving = true;
     setButtonsDisabled(true);
     setState(submitter, 'saving');
