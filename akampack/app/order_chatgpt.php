@@ -172,7 +172,45 @@ function cms_order_chatgpt_local_path(string $kind, string $module, string $id):
     if (!in_array($kind, ['orders', 'deliveries'], true) || !cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($id)) {
         throw new InvalidArgumentException('شناسه یا مسیر سفارش معتبر نیست.');
     }
-    return cms_order_chatgpt_private_root() . '/' . $kind . '/' . $module . '/' . $id . '.json';
+    cms_order_chatgpt_storage_bootstrap();
+    $base = cms_order_chatgpt_private_root() . '/' . $kind;
+    $directory = $base . '/' . $module;
+    clearstatcache(true, $directory);
+    $before = @lstat($directory);
+    if ($before === false) {
+        if (!@mkdir($directory, 0700)) {
+            clearstatcache(true, $directory);
+            $before = @lstat($directory);
+            if (!is_array($before) || (($before['mode'] & 0170000) !== 0040000) || is_link($directory)) {
+                throw new RuntimeException('ساخت پوشه اختصاصی سفارش‌های ماژول ممکن نشد.');
+            }
+        } else {
+            clearstatcache(true, $directory);
+            $before = @lstat($directory);
+        }
+    }
+    if (!is_array($before) || (($before['mode'] & 0170000) !== 0040000) || is_link($directory)) {
+        throw new RuntimeException('پوشه اختصاصی سفارش‌های ماژول معتبر نیست.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') {
+        if (!@chmod($directory, 0700)) {
+            throw new RuntimeException('محدودکردن دسترسی پوشه سفارش‌های ماژول ممکن نشد.');
+        }
+        clearstatcache(true, $directory);
+        $after = @lstat($directory);
+        if (!is_array($after) || (($after['mode'] & 0170000) !== 0040000) || is_link($directory)
+            || (int) $after['dev'] !== (int) $before['dev'] || (int) $after['ino'] !== (int) $before['ino']
+            || (($after['mode'] & 0777) !== 0700)) {
+            throw new RuntimeException('هویت یا مجوز پوشه سفارش‌های ماژول تأیید نشد.');
+        }
+    }
+    $baseReal = realpath($base);
+    $directoryReal = realpath($directory);
+    if ($baseReal === false || $directoryReal === false
+        || !str_starts_with($directoryReal, rtrim($baseReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
+        throw new RuntimeException('مسیر پوشه سفارش‌های ماژول خارج از فضای مجاز است.');
+    }
+    return $directory . '/' . $id . '.json';
 }
 
 function cms_order_chatgpt_json_write(string $path, array $data): void
