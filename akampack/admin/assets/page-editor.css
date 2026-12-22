@@ -664,3 +664,15 @@ body.page-editor .article-publication-date{display:flex;align-items:center;gap:7
 body.page-editor .article-publication-date input{width:150px;min-height:34px;padding:5px 8px;border:1px solid #e0e8eb;border-radius:7px;background:#fff;color:#34535f;font:inherit;font-size:10px}
 @media(max-width:900px){body.page-editor .page-workbar-tools{width:100%;justify-content:space-between;flex-wrap:wrap}}
 @media(max-width:700px){body.page-editor .page-publication-actions{flex-wrap:wrap}body.page-editor .article-publication-date{flex-wrap:wrap}body.page-editor .article-publication-date input{width:145px}}
+
+
+/* Article categories are edited from the compact toolbar popover. */
+body.article-editor .category-popover{width:min(330px,calc(100vw - 28px))}
+body.article-editor .category-popover .category-fields{display:grid;gap:12px;margin:0;padding:0;border:0;background:transparent}
+body.article-editor .category-popover .category-fields>strong{margin:0;color:#294653;font-size:13px}
+body.article-editor .category-popover .category-fields .hint{margin:0;color:#71838b;font-size:11px;line-height:1.9}
+body.article-editor .category-popover .category-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.article-editor .category-popover .category-options label{display:flex;align-items:center;gap:7px;margin:0;color:#526b78;font-size:11px}
+body.article-editor .category-popover .category-options input{width:15px;height:15px;margin:0;accent-color:#315c70}
+body.article-editor .category-popover .category-manage-link{justify-self:start;color:#286c68;font-size:11px;text-decoration:none}
+body.article-editor .category-popover .category-manage-link:hover{text-decoration:underline}
