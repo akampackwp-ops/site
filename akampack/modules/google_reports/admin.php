@@ -368,7 +368,9 @@ $renderGscTable=static function(array $rows,string $title,bool $isPages=false)us
     $heading=$isPages?'صفحات برتر دیده شده در گوگل':$title;
     if(!$rows)return '<section class="gr-data-block"><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
     $rows=array_slice($rows,0,35);
-    $html='<section class="gr-data-block"><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>'.cms_escape($heading).'</th><th>تعداد بازدید</th><th>نمایش در گوگل</th><th>درصد کلیک</th><th>رتبه گوگل</th></tr></thead><tbody>';
+    $tableId=$isPages?'gsc-pages':'gsc-queries';
+    $columnHeading=$isPages?'صفحات برتر دیده شده در گوگل':'کلمات سرچ‌شده توسط کاربران';
+    $html='<section'.($isPages?'':' id="gsc-queries"').' class="gr-data-block"><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>'.cms_escape($columnHeading).'</th><th>تعداد بازدید</th><th>نمایش در گوگل</th><th>درصد کلیک</th><th>رتبه گوگل</th></tr></thead><tbody>';
     foreach($rows as $index=>$row){
         if(!is_array($row))continue;
         $keyParts=is_array($row['keys']??null)?array_values(array_filter(array_map(static fn($value):string=>is_scalar($value)?(string)$value:'',$row['keys']))):[];
