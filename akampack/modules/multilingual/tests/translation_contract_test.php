@@ -174,4 +174,4 @@ $sharedDuplicate = $sharedRequest;
 $sharedDuplicate['shared_packages'][0]['segments'][] = $sharedDuplicate['shared_packages'][0]['segments'][0];
 $assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $sharedDuplicate), 'duplicate shared-string identities are rejected');
 
-fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\\n");
+fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
