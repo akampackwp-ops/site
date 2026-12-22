@@ -852,7 +852,7 @@ function cms_content_repository_set_publish_state(
     if ($actorId < 1 || !cms_content_json_id_is_valid($publicId)
         || !cms_content_json_type_is_valid($contentType)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
-        || $expectedStatus !== 'draft' || $targetStatus !== 'published'
+        || !(($expectedStatus === 'draft' && $targetStatus === 'published') || ($expectedStatus === 'published' && $targetStatus === 'draft'))
         || $pdo->inTransaction()) {
         throw new InvalidArgumentException('Publish transition parameters are invalid.');
     }
@@ -864,13 +864,17 @@ function cms_content_repository_set_publish_state(
             throw new RuntimeException('Content-management permission was revoked.');
         }
         $sql = "UPDATE content_items
-            SET status = 'published', published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
+            SET status = :target_status,
+                published_at = CASE WHEN :is_published = 1 THEN COALESCE(published_at, CURRENT_TIMESTAMP) ELSE NULL END
             WHERE public_id = :public_id AND content_type = :content_type
-              AND status = 'draft' AND source_hash = :expected_hash";
+              AND status = :expected_status AND source_hash = :expected_hash";
     $statement = $pdo->prepare($sql);
     $statement->execute([
         'public_id' => $publicId,
         'content_type' => $contentType,
+        'target_status' => $targetStatus,
+        'is_published' => $targetStatus === 'published' ? 1 : 0,
+        'expected_status' => $expectedStatus,
         'expected_hash' => $expectedHash,
     ]);
     if ($statement->rowCount() !== 1) {
