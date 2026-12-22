@@ -43,7 +43,7 @@ $assert(str_contains($script,"removeStore(sessionStore, 'kaveh_chat_session')")&
 
 
 $assert(str_contains($lib, 'cms_openai_http(') && str_contains($lib, 'cms_openai_config_read()'), 'chatbot uses the shared CMS OpenAI gateway and configuration');
-$assert(str_contains($lib, "company-assistant.txt") && str_contains($lib, "strtr($template") && str_contains($prompt, 'Only answer information allowed for this access level.') && str_contains($prompt, 'If access is insufficient, reply with NOT_FOUND.'), 'chatbot preserves and loads the legacy assistant prompt from a dedicated module file');
+$assert(str_contains($lib, "company-assistant.txt") && str_contains($lib, 'strtr($template') && str_contains($prompt, 'Only answer information allowed for this access level.') && str_contains($prompt, 'If access is insufficient, reply with NOT_FOUND.'), 'chatbot preserves and loads the legacy assistant prompt from a dedicated module file');
 $assert(str_contains($lib, 'public-seed-v1') && str_contains($lib, 'defaults') && str_contains($lib, 'chatbot_private_file_write($target,$content)'), 'chatbot seeds its bundled public knowledge into private storage once without overwriting existing knowledge');
 $assert(str_contains($defaultKnowledge, 'پایگاه دانش گروه کارآفرینی پنتــر') && str_contains($defaultKnowledge, 'مدرسه کسب‌وکار پنتــر'), 'legacy public knowledge is preserved in the chatbot module');
 $handlerStart=strpos($lib,'function chatbot_handle_question');$handlerEnd=strpos($lib,'function chatbot_log',$handlerStart===false?0:$handlerStart);$handlerBlock=$handlerStart!==false&&$handlerEnd!==false?substr($lib,$handlerStart,$handlerEnd-$handlerStart):'';
