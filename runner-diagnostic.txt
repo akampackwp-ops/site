@@ -1,0 +1,25 @@
+LATEST=C:\xampp\htdocs\test-results\20261222-080824
+
+Name                     Length
+----                     ------
+all-tests.log                 0
+all-tests.txt                 0
+environment.txt             935
+lint-failures.txt             0
+node-failures.txt             0
+node-results.txt              0
+node-syntax-failures.txt      0
+node-syntax-results.txt       0
+php-failures.txt              0
+php-results.txt               0
+progress.txt                  0
+--- PROGRESS ---
+--- SUMMARY ---
+--- CONSOLE ---
+
+============================================================
+AkamPack comprehensive test runner
+Root: C:\xampp\htdocs
+============================================================
+
+
