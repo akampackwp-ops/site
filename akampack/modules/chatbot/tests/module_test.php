@@ -33,7 +33,7 @@ $frontend = (string)file_get_contents($root . '/frontend.php');
 $htaccess = (string)file_get_contents($root . '/.htaccess');
 $script = (string)file_get_contents($root . '/script.js');
 foreach (['lib', 'admin', 'public', 'module', 'frontend', 'htaccess', 'script'] as $sourceName) {
-    if (is_string($$sourceName)) $sourceName = str_replace("\r\n", "\n", $sourceName);
+    if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
 $assert(str_contains($lib,'KEY idx_chatbot_rate_window (window_started_at)')&&str_contains($lib,"SHOW INDEX FROM mod_chatbot_rate_limits WHERE Key_name = 'idx_chatbot_rate_window'")&&str_contains($lib,'ALTER TABLE mod_chatbot_rate_limits ADD KEY idx_chatbot_rate_window (window_started_at)'),'chatbot rate-limit expiry cleanup has an idempotent index definition and upgrade path for existing installations');
 $assert(str_contains($script,"getStore = name =>")&&str_contains($script,"getStore('localStorage')")&&str_contains($script,"getStore('sessionStorage')")&&str_contains($script,'writeStore(localStore, storage')&&str_contains($script,'writeStore(sessionStore,')&&!preg_match('/(?:localStorage|sessionStorage)\\./',$script),'chatbot widget tolerates blocked browser storage without aborting initialization or message handling');
