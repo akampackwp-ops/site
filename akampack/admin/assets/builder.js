@@ -462,41 +462,6 @@ const openContextMenu=(index,x,y)=>{
  contextMenuCleanup=cleanup;
  document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',keydown,true);
 };
-const libraryPicker=(()=>{
- const dialog=el('dialog','builder-library-dialog'),heading=el('h2','','کتابخانه سکشن‌ها'),statusText=el('p','builder-library-status','در حال دریافت سکشن‌های آماده…'),list=el('div','builder-library-list'),actions=el('div','builder-library-actions'),close=el('button','builder-library-close','بستن');
- heading.id='builder-library-title';dialog.setAttribute('aria-labelledby',heading.id);list.setAttribute('aria-label','گالری سکشن‌ها');close.type='button';close.addEventListener('click',()=>dialog.close());
- const add=el('button','builder-library-add','افزودن سکشن انتخاب‌شده');add.type='button';add.disabled=true;actions.append(add,close);dialog.append(heading,statusText,list,actions);document.body.append(dialog);
- let templates=[],insertAt=0,active=null;
- const previewUrl=id=>{const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');return base+'sections/previews.svg#'+encodeURIComponent(id);};
- const load=async()=>{if(templates.length)return true;try{
-   const url=new URL(root.dataset.sectionLibraryUrl,window.location.href);
-   if(url.origin!==window.location.origin||!url.pathname.endsWith('/admin/section-library.php')||url.username||url.password||url.search||url.hash)throw new Error('invalid library endpoint');
-   const response=await fetch(url.href,{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'text/html'}});
-   if(!response.ok||response.redirected||!response.body)throw new Error('library unavailable');
-   if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='text/html')throw new Error('unexpected library response type');
-   const declaredLength=Number(response.headers.get('content-length')||0);
-   if(declaredLength>2*1024*1024)throw new Error('library too large');
-   const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let html='',received=0;
-   try{while(true){const part=await reader.read();if(part.done)break;received+=part.value.byteLength;if(received>2*1024*1024){await reader.cancel();throw new Error('library too large');}html+=decoder.decode(part.value,{stream:true});}html+=decoder.decode();}finally{reader.releaseLock();}
-   if(utf8Bytes(html)>2*1024*1024)throw new Error('library too large');
-   const doc=new DOMParser().parseFromString(html,'text/html'),seen=new Set(),entries=Array.from(doc.querySelectorAll('template[data-section-template]'));
-   if(entries.length>100)throw new Error('too many library sections');
-   templates=entries.map(template=>{
-    const id=template.dataset.sectionTemplate,node=template.content.firstElementChild;
-    if(!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id)||seen.has(id)||!node||template.content.children.length!==1)throw new Error('invalid section template');
-    seen.add(id);
-    const title=node.querySelector('h1,h2,h3')?.textContent?.trim()||node.getAttribute('class')||id,markup=node.outerHTML;
-    if(!title||utf8Bytes(markup)>1048576||template.content.querySelector('script,iframe,object,embed,form'))throw new Error('invalid section markup');
-    return {id,title:title.replace(/\s+/g,' ').slice(0,120),html:markup};
-   });
-   if(!templates.length)throw new Error('empty library');
-   return true;
-  }catch(_){templates=[];statusText.textContent='کتابخانه سکشن‌ها بارگذاری نشد. مسیر فایل library.html را بررسی کنید.';return false;}};const select=(item,button)=>{active=item;list.querySelectorAll('.is-active').forEach(node=>{node.classList.remove('is-active');node.setAttribute('aria-pressed','false');});button.classList.add('is-active');button.setAttribute('aria-pressed','true');add.disabled=false;statusText.textContent='انتخاب شد: '+item.title;};
- const open=async(index)=>{insertAt=index;active=null;dialog.showModal();list.replaceChildren();add.disabled=true;statusText.textContent='در حال دریافت کتابخانه…';if(!await load())return;statusText.textContent=templates.length+' سکشن آماده انتخاب است.';const fragment=document.createDocumentFragment();templates.forEach(item=>{const button=el('button','builder-library-item');button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','انتخاب سکشن: '+item.title);const graphic=document.createElementNS('http://www.w3.org/2000/svg','svg');graphic.setAttribute('viewBox','0 0 240 144');graphic.setAttribute('role','img');graphic.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',previewUrl(item.id));graphic.append(use);button.append(graphic,el('strong','',item.title));button.addEventListener('click',()=>select(item,button));fragment.append(button);});list.append(fragment);};
- add.addEventListener('click',()=>{if(!active||data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر صفحه مجاز است.';return;}const result=window.CMSVisualPreview.sectionOperation(data.sections,'insert',Math.min(insertAt,data.sections.length),{type:'html',html:active.html});if(!result.changed)return;selected=result.index;pendingUnifiedFocusKey=sectionKey(data.sections[selected]);sync();render();dialog.close();status.textContent='سکشن از کتابخانه اضافه شد.';});
- return open;
-})();
-const makeInsertButton=index=>{const button=el('button','builder-insert','+');button.type='button';button.setAttribute('aria-label','افزودن سکشن در این قسمت');button.title='افزودن سکشن از کتابخانه';button.addEventListener('click',()=>libraryPicker(index));return button;};
 const clearBackgroundMediaForDocument=target=>{
  if(!target)return;
  target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media').forEach(media=>{if(media.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.querySelectorAll('source').forEach(source=>source.remove());media.load();}media.remove();});
@@ -754,7 +719,7 @@ const updateUnifiedPreview=()=>{
  const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
  const overlayPreview=root.hasAttribute('data-builder-raw-html')&&!!document.querySelector('.menu-display-option input[type="checkbox"][name="overlay_enabled"]:checked');
  const previewBackground=overlayPreview?'html,body{background:#454b50!important}[data-builder-tools-root]:has(header.overlay){position:static!important}':'';
- const head=importedStyles+'<style>'+previewBackground+'html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}img,svg{cursor:pointer!important}[data-builder-tools-root]{touch-action:pan-y}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools-root].is-builder-selected>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:150px;padding:8px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:32px;padding:6px 9px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:right;cursor:pointer}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-action=drag]{cursor:grab!important}[data-action=drag]:active{cursor:grabbing!important}[data-builder-tools-root].is-builder-drag-source{opacity:.16!important;outline:2px dashed #438b80!important;outline-offset:-4px!important}[data-builder-tools-root][data-builder-drop-position=before]::before,[data-builder-tools-root][data-builder-drop-position=after]::after{content:"";position:absolute;inset-inline:0;height:4px;margin:0;border-radius:8px;background:#267d70;box-shadow:0 0 0 3px rgba(38,125,112,.16);pointer-events:none;z-index:2147482000}[data-builder-tools-root][data-builder-drop-position=before]::before{top:0;transform:translateY(-50%)}[data-builder-tools-root][data-builder-drop-position=after]::after{bottom:0;transform:translateY(50%)}[data-builder-insert]{position:absolute;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:0;border:1px solid #cbd9df;border-radius:50%;background:#fff;color:#31566a;font:24px/1 sans-serif;cursor:pointer;z-index:2147482500;transform:translate(-50%,-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease}[data-builder-insert][data-visible=true]{opacity:1;visibility:visible;pointer-events:auto}[data-builder-insert]:hover,[data-builder-insert]:focus-visible{background:#edf6f3;border-color:#9bbdb4;color:#245e58;outline:2px solid rgba(91,155,145,.25);outline-offset:2}</style>';
+ const head=importedStyles+'<style>'+previewBackground+'html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}img,svg{cursor:pointer!important}[data-builder-tools-root]{touch-action:pan-y}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools-root].is-builder-selected>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:150px;padding:8px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:32px;padding:6px 9px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:right;cursor:pointer}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-action=drag]{cursor:grab!important}[data-action=drag]:active{cursor:grabbing!important}[data-builder-tools-root].is-builder-drag-source{opacity:.16!important;outline:2px dashed #438b80!important;outline-offset:-4px!important}[data-builder-tools-root][data-builder-drop-position=before]::before,[data-builder-tools-root][data-builder-drop-position=after]::after{content:"";position:absolute;inset-inline:0;height:4px;margin:0;border-radius:8px;background:#267d70;box-shadow:0 0 0 3px rgba(38,125,112,.16);pointer-events:none;z-index:2147482000}[data-builder-tools-root][data-builder-drop-position=before]::before{top:0;transform:translateY(-50%)}[data-builder-tools-root][data-builder-drop-position=after]::after{bottom:0;transform:translateY(50%)}</style>';
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=global-page-split-2',assetBase+'rtl.css',assetBase+'page.css?v=page-sections-2',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
 root.addEventListener('builder:preview-tail-change',updateUnifiedPreview);
@@ -808,27 +773,6 @@ const installUnifiedSectionTools=doc=>{
   });
   toolbar.addEventListener('click',event=>{event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(current){selected=current.index;renderOutline();refreshUnifiedTools();}});
  });
- const insert=doc.createElement('button');insert.type='button';insert.textContent='+';
- insert.setAttribute('data-builder-ui','');insert.setAttribute('data-builder-insert','');
- insert.setAttribute('contenteditable','false');insert.setAttribute('aria-label','افزودن سکشن از کتابخانه');
- insert.title='افزودن سکشن از کتابخانه';
- const hideInsert=()=>{insert.removeAttribute('data-visible');insert.removeAttribute('data-insert-index');};
- const showInsert=(region,owner)=>{
-  if(!region||!owner)return;
-  const rect=region.getBoundingClientRect(),view=doc.defaultView;
-  insert.style.left=(rect.left+rect.width/2+(view?.scrollX||0))+'px';
-  insert.style.top=(rect.bottom+(view?.scrollY||0))+'px';
-  insert.dataset.insertIndex=String(owner.index+1);
-  insert.setAttribute('aria-label','افزودن سکشن بعد از سکشن '+(owner.index+1));
-  insert.setAttribute('data-visible','true');
- };
- insert.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const index=Number(insert.dataset.insertIndex);if(Number.isInteger(index)&&index>=0)libraryPicker(index);});
- doc.body.append(insert);
- roots.forEach(region=>{
-  region.addEventListener('pointerover',event=>{if(event.relatedTarget&&region.contains(event.relatedTarget))return;const owner=resolveUnifiedOwner(doc,region);if(owner)showInsert(region,owner);});
-  region.addEventListener('pointerout',event=>{if(event.relatedTarget&&(region.contains(event.relatedTarget)||event.relatedTarget===insert))return;hideInsert();});
- });
- insert.addEventListener('pointerout',event=>{const next=event.relatedTarget;if(next?.closest?.('[data-builder-tools-root]'))return;hideInsert();});
 };
 unifiedPreviewFrame?.addEventListener('load',()=>{
  unifiedHeightObserver?.dispose();unifiedHeightObserver=null;stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;
