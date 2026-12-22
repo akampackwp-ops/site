@@ -86,7 +86,7 @@
 
 
 /* Shared fixed-width save controls for general settings. */
-.settings-page form button[data-save-indicator]{
+body form button[data-save-indicator]{
   box-sizing:border-box;
   width:148px;
   min-width:148px;
