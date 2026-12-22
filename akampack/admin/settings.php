@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/openai.php';
+require_once dirname(__DIR__) . '/cloudflare/settings.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -52,7 +53,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
-    if ($action === 'save_openai') {
+    if ($action === 'save_cloudflare') {
+        try {
+            cms_cloudflare_settings_save($_POST);
+            $notice = 'تنظیمات اتصالات Cloudflare با موفقیت ذخیره شد.';
+            cms_security_audit_log('cloudflare_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) {
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات Cloudflare انجام نشد.';
+            error_log('Cloudflare connection settings save failed: ' . get_class($exception));
+        }
+    } elseif ($action === 'save_openai') {
         try {
             $config = cms_openai_config_read();
             $key = $_POST['openai_api_key'] ?? '';
@@ -146,6 +156,7 @@ if (!isset($settings) || !is_array($settings)) {
 $backups = cms_maintenance_backup_list();
 $openaiConfig = cms_openai_config_read();
 $openaiUsage = cms_openai_usage_summary();
+$cloudflareConfig = cms_cloudflare_settings_read();
 $formatBytes = static function (int $bytes): string {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
     $size = max(0, $bytes);
@@ -181,6 +192,11 @@ if (($settings['updated_at'] ?? null) === null) {
 <header><div><p class="eyebrow">پیکربندی عمومی</p><h1>تنظیمات سایت</h1></div></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
+<nav class="settings-tabs" aria-label="دسته‌بندی تنظیمات">
+<button type="button" class="settings-tab is-active" data-settings-tab="general" aria-selected="true">تنظیمات عمومی</button>
+<button type="button" class="settings-tab" data-settings-tab="connections" aria-selected="false">اتصالات</button>
+</nav>
+<div class="settings-tab-panel" data-settings-panel="general">
 <section class="panel" style="margin-bottom:20px">
 <h2>اتصال OpenAI API</h2>
 <p class="hint">این اتصال مستقل از اشتراک ChatGPT است و هزینه مصرف API جداگانه محاسبه می‌شود. کلید فقط در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده نگهداری می‌شود.</p>
@@ -247,6 +263,40 @@ if (($settings['updated_at'] ?? null) === null) {
 
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
+</div>
+<section class="settings-tab-panel" data-settings-panel="connections" hidden>
+<section class="panel connection-panel">
+<h2>اتصال تلگرام از طریق Cloudflare</h2>
+<p class="hint">آدرس Worker و نام کاربری ربات را ثبت کن. کلید Gateway به‌صورت رمزنگاری‌شده در فضای خصوصی سرور نگهداری می‌شود؛ برای حفظ کلید فعلی، فیلد آن را خالی بگذار.</p>
+<form method="post" class="settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_cloudflare">
+<div class="fields">
+<label>آدرس Worker تلگرام
+<input name="telegram_worker_url" type="url" dir="ltr" value="<?= cms_escape((string)$cloudflareConfig['telegram_worker_url']) ?>" placeholder="https://your-worker.workers.dev" maxlength="500">
+<small>آدرس اصلی Worker با HTTPS؛ بدون مسیر انتهایی.</small></label>
+<label>نام کاربری ربات تلگرام
+<input name="telegram_bot_username" dir="ltr" value="<?= cms_escape((string)$cloudflareConfig['telegram_bot_username']) ?>" placeholder="YourTelegramBot" maxlength="32">
+<small>بدون علامت @ وارد کن.</small></label>
+<label class="connection-secret">کلید Gateway تلگرام
+<span class="secret-input-wrap"><input id="telegram-gateway-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GATEWAY_KEY در Cloudflare' ?>"><button type="button" class="api-key-toggle" data-toggle-password="telegram-gateway-key" aria-label="نمایش کلید" title="نمایش یا مخفی کردن کلید">◉</button></span>
+<small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'کلید Gateway ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?></small></label>
+</div>
+<hr>
+<h2>پراکسی گزارش‌های گوگل</h2>
+<p class="hint">این بخش برای Worker اختصاصی Google Analytics و Search Console است. کلید آن مستقل از کلید تلگرام است. در حال حاضر فقط تنظیمات اتصال ذخیره می‌شوند؛ پس از آماده‌شدن مسیر Google Proxy، ماژول گزارش‌گیری به آن متصل خواهد شد.</p>
+<div class="fields">
+<label>آدرس Worker گوگل
+<input name="google_proxy_url" type="url" dir="ltr" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_url']) ?>" placeholder="https://google-proxy.workers.dev" maxlength="500">
+<small>آدرس اصلی Worker اختصاصی گوگل با HTTPS.</small></label>
+<label class="connection-secret">کلید اختصاصی Google Proxy
+<span class="secret-input-wrap"><input id="google-proxy-key" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" placeholder="<?= $cloudflareConfig['google_proxy_key'] !== '' ? 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GOOGLE_PROXY_KEY در Cloudflare' ?>"><button type="button" class="api-key-toggle" data-toggle-password="google-proxy-key" aria-label="نمایش کلید" title="نمایش یا مخفی کردن کلید">◉</button></span>
+<small><?= $cloudflareConfig['google_proxy_key'] !== '' ? 'کلید Google Proxy ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?></small></label>
+</div>
+<footer><span class="hint">کلیدها در خروجی صفحه نمایش داده نمی‌شوند و فقط هنگام جایگزینی دریافت می‌شوند.</span><button type="submit">ذخیره تنظیمات اتصالات</button></footer>
+</form>
+</section>
+</section>
 
 </main>
 <main id="maintenance" class="maintenance-page settings-maintenance">
@@ -263,5 +313,38 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if (is_array($maintenanceSummary)): ?><div class="maintenance-results"><h3>گزارش پاکسازی</h3><p>محتواهای پردازش‌شده: <?= (int) $maintenanceSummary['processed'] ?></p><p>فایل‌های حذف‌شده: <?= (int) $maintenanceSummary['deleted_files'] ?></p><p>فضای آزادشده: <?= cms_escape($formatBytes((int) $maintenanceSummary['deleted_bytes'])) ?></p><p>موارد قفل‌شده: <?= (int) $maintenanceSummary['skipped'] ?></p><p>موارد باقی‌مانده: <?= (int) $maintenanceSummary['remaining'] ?></p><?php foreach ($maintenanceSummary['errors'] as $item): ?><p class="result-error">شناسه محتوا <?= (int) $item['title'] ?>: <?= cms_escape((string) $item['message']) ?></p><?php endforeach; ?></div><?php endif; ?></section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tabs = document.querySelectorAll('[data-settings-tab]');
+    const panels = document.querySelectorAll('[data-settings-panel]');
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            const selected = tab.getAttribute('data-settings-tab');
+            tabs.forEach(function (item) {
+                const active = item === tab;
+                item.classList.toggle('is-active', active);
+                item.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            panels.forEach(function (panel) {
+                panel.hidden = panel.getAttribute('data-settings-panel') !== selected;
+            });
+        });
+    });
+    document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(button.getAttribute('data-toggle-password'));
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.setAttribute('aria-label', visible ? 'مخفی کردن کلید' : 'نمایش کلید');
+            button.setAttribute('title', visible ? 'مخفی کردن کلید' : 'نمایش کلید');
+        });
+    });
+    if (<?= json_encode(($_POST['action'] ?? '') === 'save_cloudflare') ?>) {
+        const connectionTab = document.querySelector('[data-settings-tab="connections"]');
+        if (connectionTab) connectionTab.click();
+    }
+});
+</script>
 </body>
 </html>
