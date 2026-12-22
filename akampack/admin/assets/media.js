@@ -135,15 +135,16 @@
                     else { const field = document.createElement('input'); field.type = 'hidden'; field.name = 'cursor'; field.value = result.next_cursor; scanForm.append(field); }
                     button.textContent = 'ادامه اسکن';
                 } else {
-                    button.textContent = 'اسکن کامل شد';
-                    button.disabled = true;
+                    cursor?.remove();
+                    button.textContent = 'اسکن پوشه مدیا';
+                    button.disabled = false;
                 }
                 const message = document.querySelector('[data-media-operation-status]');
                 if (message) { message.textContent = result.message || 'اسکن انجام شد.'; message.hidden = false; }
             } catch (scanError) {
                 window.cmsAdminSaveState?.(button, 'error', scanError instanceof Error ? scanError.message : 'اسکن انجام نشد.');
             } finally {
-                if (button.textContent !== 'اسکن کامل شد') button.disabled = false;
+                button.disabled = false;
                 scanForm.dataset.submitting = '0';
             }
         });
