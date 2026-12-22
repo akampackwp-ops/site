@@ -188,6 +188,21 @@ $pngWithExactByteLength = static function (int $targetBytes) use ($png): string 
     $chunk = pack('N', strlen($payload)) . 'tEXt' . $payload . hash('crc32b', 'tEXt' . $payload, true);
     return substr($binary, 0, 33) . $chunk . substr($binary, 33);
 };
+$maxSingleArtifact = $valid;
+$maxSingleArtifact['artifacts'] = [[
+    'name' => 'maximum.png',
+    'mime_type' => 'image/png',
+    'content_base64' => base64_encode($pngWithExactByteLength(131072)),
+]];
+$assert(google_reports_delivery_is_valid($maxSingleArtifact, $filename), 'single artifact at the exact 131072-byte decoded limit passes');
+$overSingleArtifact = $valid;
+$overSingleArtifact['artifacts'] = [[
+    'name' => 'over-maximum.png',
+    'mime_type' => 'image/png',
+    'content_base64' => base64_encode($pngWithExactByteLength(131073)),
+]];
+$assert(!google_reports_delivery_is_valid($overSingleArtifact, $filename), 'single artifact exceeding the 131072-byte decoded limit by one byte is rejected');
+
 $aggregateLimitArtifacts = $valid;
 $aggregateLimitArtifacts['artifacts'] = [];
 foreach (range(1, 4) as $index) {
