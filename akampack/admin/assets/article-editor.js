@@ -68,10 +68,23 @@ const command=(name,value=null)=>{
 };
 const setMode=mode=>{
  const visual=mode==='visual';
- if(visual){editor.innerHTML=sanitizeVisualHtml(code.value);editor.hidden=false;code.hidden=true;sync();}
- else{code.value=editor.innerHTML;editor.hidden=true;code.hidden=false;code.focus();}
- visualButton?.setAttribute('aria-pressed',String(visual));
- codeButton?.setAttribute('aria-pressed',String(!visual));
+ if(visual){
+  editor.innerHTML=sanitizeVisualHtml(code.value);
+  editor.hidden=false;
+  editor.removeAttribute('hidden');
+  code.hidden=true;
+  code.setAttribute('hidden','');
+  sync();
+ }else{
+  code.value=editor.innerHTML;
+  code.hidden=false;
+  code.removeAttribute('hidden');
+  editor.hidden=true;
+  editor.setAttribute('hidden','');
+  code.focus();
+ }
+ visualButton?.setAttribute('aria-pressed',visual?'true':'false');
+ codeButton?.setAttribute('aria-pressed',visual?'false':'true');
 };
 visualButton?.addEventListener('click',()=>setMode('visual'));
 codeButton?.addEventListener('click',()=>setMode('code'));
