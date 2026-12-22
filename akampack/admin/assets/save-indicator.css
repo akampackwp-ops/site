@@ -1,5 +1,5 @@
 /* Shared save-state indicator. Buttons opt in with data-save-indicator. */
-button[data-save-indicator]{position:relative;isolation:isolate;width:148px;min-width:148px;padding-inline-end:38px}
+button[data-save-indicator]{position:relative;isolation:isolate;box-sizing:border-box;width:148px;min-width:148px;max-width:148px;padding-inline-end:38px;white-space:nowrap}
 button[data-save-indicator]>.save-indicator{
   position:absolute;inset-inline-end:11px;top:50%;display:grid;place-items:center;
   width:18px;height:18px;transform:translateY(-50%);pointer-events:none;
