@@ -1343,3 +1343,5 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] **اجرای واقعی تست publisher:** روی PHP 8.5.13 ویندوز/XAMPP اجرا شد؛ Syntax فایل `publisher.php` بدون خطا بود و `publisher_security_test.php` با موفقیت و ۶۴ assertion پاس شد.
 
 - [ ] **P0 — بازآزمایی قرارداد Content Studio پس از اصلاح schema:** اجرای محلی `module_contract_smoke.php` خطای `content_studio: root brand entrypoint is exact` را نشان داد. علت، آزاد بودن مقدار `entrypoint` در دو بخش `brand_reference` ریشه و `task` در `modules/content_studio/order.schema.json` بود؛ هر دو اکنون به `akampack/docs-brand/README.md` مقید شده‌اند. پس از دریافت commit اصلاحی، تست قرارداد باید دوباره روی PHP 8.5/XAMPP اجرا شود و نتیجه ثبت گردد.
+
+- [ ] **P0 — بازآزمایی قرارداد Google Reports:** اجرای محلی پس از اصلاح Content Studio به خطای `google_reports: task schema requires the central brand reference` رسید. در `analysis-request.schema.json` ویژگی `task.brand_reference` وجود داشت اما در آرایه `task.required` اجباری نشده بود؛ اکنون اجباری شده است. اجرای مجدد `module_contract_smoke.php` روی PHP 8.5/XAMPP لازم است.
