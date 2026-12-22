@@ -55,6 +55,7 @@ $footer = file_get_contents($root . '/admin/footer.php');
 $menuEditorJs = file_get_contents($root . '/admin/assets/menus.js');
 $footerEditorJs = file_get_contents($root . '/admin/assets/footer-builder.js');
 $previewEngineJs = file_get_contents($root . '/admin/assets/visual-preview.js');
+$builderJs = file_get_contents($root . '/admin/assets/builder.js');
 $public = file_get_contents($root . '/index.php');
 $renderer = file_get_contents($root . '/app/content_renderer.php');
 $assert(str_contains($repository, 'cms_content_render_sanitize_html($html, true)'), 'menu save preserves the trusted top-level builder wrapper after sanitization');
@@ -67,7 +68,7 @@ $assert(str_contains($footer, 'cms_content_render_sanitize_html($custom, true)')
 $assert(str_contains($renderer, '$preserveBuilderMarker && $name === \'data-cms-builder\' && $tag === \'div\'')
     && str_contains($renderer, '$node->parentNode === $root && $value === \'1\''), 'sanitizer preserves only the exact marker on a top-level div when explicitly enabled');
 $assert(str_contains($previewEngineJs, 'bindEditable') && str_contains($previewEngineJs, 'readEditable'), 'shared preview engine exposes editable input and readback helpers');
-$assert(str_contains($menuEditorJs, 'CMSVisualPreview.bindEditable') && str_contains($menuEditorJs, 'CMSVisualPreview.readEditable'), 'menu visual edits sync continuously and before form submission');
+$assert(str_contains($builderJs, "bindDocumentEvent(unifiedPreviewFrame,'input'") && str_contains($builderJs, 'sync();') && str_contains($menuEditorJs, "form?.addEventListener('submit',event=>{serialize(event);});") && str_contains($footerEditorJs, 'form.addEventListener(\'submit\',serialize);'), 'builder input changes sync continuously and menu/footer HTML is serialized before form submission');
 $assert(str_contains($footerEditorJs, 'CMSVisualPreview.bindEditable') && str_contains($footerEditorJs, 'CMSVisualPreview.readEditable'), 'footer visual edits sync continuously and before form submission');
 $assert(is_string($admin) && str_contains($admin, "cms_require_permission('menus.manage')"), 'menu management requires its dedicated permission');
 $assert(str_contains($admin, 'cms_csrf_valid') && str_contains($admin, 'confirm_delete'), 'menu mutations require CSRF and explicit delete confirmation');
