@@ -13,7 +13,10 @@ function cms_cloudflare_settings_read(): array
 {
     $path = cms_cloudflare_settings_path();
     if (is_link($path)) throw new RuntimeException('فایل تنظیمات Cloudflare معتبر نیست.');
-    if (!is_file($path)) {
+    clearstatcache(true, $path);
+    $before = @lstat($path);
+    if ($before === false) {
+        if (file_exists($path) || is_link($path)) throw new RuntimeException('مسیر تنظیمات Cloudflare قابل بررسی نیست.');
         return [
             'schema' => 1,
             'telegram_worker_url' => '',
@@ -24,8 +27,34 @@ function cms_cloudflare_settings_read(): array
             'updated_at' => null,
         ];
     }
-    $raw = @file_get_contents($path);
-    $data = is_string($raw) ? json_decode($raw, true, 16) : null;
+    if (($before['mode'] & 0170000) !== 0100000 || is_link($path)
+        || !is_int($before['size'] ?? null) || $before['size'] < 2 || $before['size'] > 32768) {
+        throw new RuntimeException('حجم یا نوع فایل تنظیمات Cloudflare معتبر نیست.');
+    }
+    $handle = @fopen($path, 'rb');
+    if (!is_resource($handle)) throw new RuntimeException('فایل تنظیمات Cloudflare باز نشد.');
+    try {
+        $opened = @fstat($handle);
+        if (!is_array($opened) || (($opened['mode'] & 0170000) !== 0100000)
+            || (int)$opened['dev'] !== (int)$before['dev'] || (int)$opened['ino'] !== (int)$before['ino']
+            || (int)$opened['size'] !== (int)$before['size']) {
+            throw new RuntimeException('هویت فایل تنظیمات Cloudflare معتبر نیست.');
+        }
+        $raw = stream_get_contents($handle, 32769);
+        $after = @fstat($handle);
+        clearstatcache(true, $path);
+        $pathAfter = @lstat($path);
+        if (!is_string($raw) || strlen($raw) > 32768 || !is_array($after) || !is_array($pathAfter)
+            || is_link($path) || (int)$after['dev'] !== (int)$opened['dev']
+            || (int)$after['ino'] !== (int)$opened['ino'] || (int)$after['size'] !== strlen($raw)
+            || (int)$pathAfter['dev'] !== (int)$opened['dev'] || (int)$pathAfter['ino'] !== (int)$opened['ino']
+            || (int)$pathAfter['size'] !== strlen($raw)) {
+            throw new RuntimeException('فایل تنظیمات Cloudflare هنگام خواندن تغییر کرد.');
+        }
+    } finally {
+        fclose($handle);
+    }
+    $data = json_decode($raw, true, 16);
     if (!is_array($data) || array_is_list($data) || (int)($data['schema'] ?? 0) !== 1) {
         throw new RuntimeException('ساختار تنظیمات Cloudflare معتبر نیست.');
     }
