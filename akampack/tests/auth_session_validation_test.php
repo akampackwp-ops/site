@@ -7,7 +7,7 @@ if (!is_string($source)) {
 }
 
 $start = strpos($source, 'function cms_auth_validate_active_session(): void');
-$end = strpos($source, "\n}\n\nfunction cms_auth_start(): void", $start === false ? 0 : $start);
+$end = $start === false ? false : strpos($source, "\nfunction cms_auth_start(): void", $start);
 if ($start === false || $end === false) {
     throw new RuntimeException('Active-session validator boundaries are missing.');
 }
