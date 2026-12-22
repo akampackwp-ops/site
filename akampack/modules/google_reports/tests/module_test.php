@@ -15,6 +15,8 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
 try {
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $orderSource=file_get_contents(dirname(__DIR__,3).'/app/order_chatgpt.php');
+    if (is_string($libSource)) $libSource = str_replace("\r\n", "\n", $libSource);
+    if (is_string($orderSource)) $orderSource = str_replace("\r\n", "\n", $orderSource);
     $submitStart=is_string($orderSource)?strpos($orderSource,'function cms_order_chatgpt_submit('):false;
     $submitEnd=is_string($orderSource)?strpos($orderSource,'function cms_order_chatgpt_queue_local',max(0,(int)$submitStart)):false;
     $submitSource=is_int($submitStart)&&is_int($submitEnd)?substr($orderSource,$submitStart,$submitEnd-$submitStart):'';
