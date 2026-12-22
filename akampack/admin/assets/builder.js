@@ -852,7 +852,7 @@ source.form.addEventListener('submit',event=>{
   }
   if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
   data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');sync();
-  if(event.submitter?.formTarget!=='_blank')formSubmitting=true;
+  if(!source.form.hasAttribute('data-ajax-save')&&event.submitter?.formTarget!=='_blank')formSubmitting=true;
  }catch(error){
   event.preventDefault();status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'ساختار HTML یا JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';
