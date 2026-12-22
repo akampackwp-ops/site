@@ -57,6 +57,7 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
 .content-select-cell input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--admin-accent-link);vertical-align:middle;cursor:pointer}
 .content-delete-heading,.content-delete-cell{width:54px;text-align:center!important}
 .content-delete-button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:#9a5a52;cursor:pointer}
+.content-delete-button[data-save-indicator]{width:34px;min-width:34px;max-width:34px;padding:0;padding-inline-end:0}
 .content-delete-button .icon{width:17px;height:17px}
 .content-delete-button:hover{background:#fbefed;color:#9b3328}
 .content-delete-button:focus-visible,.content-select-cell input:focus-visible{outline:2px solid #31576a;outline-offset:3px}
