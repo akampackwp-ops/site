@@ -174,3 +174,38 @@ function cms_cloudflare_settings_save(array $input): void
         throw new RuntimeException('مجوز فایل تنظیمات خصوصی Cloudflare معتبر نیست.');
     }
 }
+
+/**
+ * Check whether the configured Cloudflare Worker endpoint is reachable.
+ * Any HTTP response means the host answered; this does not authenticate API secrets.
+ */
+function cms_cloudflare_connection_status(string $workerUrl): array
+{
+    if ($workerUrl === '') return ['connected' => false, 'message' => 'آدرس Worker تنظیم نشده است.'];
+    if (!function_exists('curl_init')) return ['connected' => false, 'message' => 'افزونه cURL در PHP فعال نیست.'];
+
+    $handle = curl_init($workerUrl . '/');
+    if ($handle === false) return ['connected' => false, 'message' => 'آزمایش اتصال آغاز نشد.'];
+    curl_setopt_array($handle, [
+        CURLOPT_NOBODY => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 5,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_USERAGENT => 'Kaveh-CMS-Worker-Health/1.0',
+    ]);
+    curl_exec($handle);
+    $httpCode = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $errorNumber = curl_errno($handle);
+    curl_close($handle);
+
+    if ($httpCode > 0) {
+        return ['connected' => true, 'message' => 'Worker پاسخ می‌دهد.'];
+    }
+    return ['connected' => false, 'message' => $errorNumber === CURLE_OPERATION_TIMEDOUT
+        ? 'پاسخی از Worker دریافت نشد؛ زمان اتصال تمام شد.'
+        : 'ارتباط با Worker برقرار نشد.'];
+}
