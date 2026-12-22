@@ -31,6 +31,9 @@
         if (!response.ok || !result || result.ok !== true) {
           throw new Error(typeof result?.message === 'string' ? result.message : 'ذخیره تنظیمات انجام نشد.');
         }
+        if (typeof result.csrf === 'string') {
+          document.querySelectorAll('input[name="csrf"]').forEach((field) => { field.value = result.csrf; });
+        }
         window.cmsAdminSaveState?.(submitter, 'success');
         window.setTimeout(() => {
           if (submitter.dataset.saveState === 'success') window.cmsAdminSaveState?.(submitter, 'idle');
