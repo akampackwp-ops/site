@@ -35,14 +35,29 @@
     };
     if (!window.confirm(messages[action] || 'عملیات روی موارد انتخاب‌شده انجام شود؟')) event.preventDefault();
   });
-  document.addEventListener('submit', event => {
+  document.addEventListener('submit', async event => {
     const statusForm = event.target;
     if (!(statusForm instanceof HTMLFormElement) || !statusForm.matches('[data-content-status-form]')) return;
     const action = event.submitter?.value || '';
     const message = action === 'publish'
       ? 'این محتوا منتشر شود؟'
       : action === 'unpublish' ? 'انتشار این محتوا لغو شود؟' : '';
-    if (message && !window.confirm(message)) event.preventDefault();
+    if (message && !window.confirm(message)) { event.preventDefault(); return; }
+    event.preventDefault();
+    const button = event.submitter;
+    window.cmsAdminSaveState?.(button, 'saving');
+    try {
+      const data = new FormData(statusForm);
+      if (button?.name) data.set(button.name, button.value);
+      const response = await fetch(statusForm.action, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error(result.message || 'تغییر وضعیت انجام نشد.');
+      const row = document.querySelector('button[form="' + statusForm.id + '"]')?.closest('tr');
+      row?.remove();
+      window.cmsAdminSaveState?.(button, 'success');
+    } catch (error) {
+      window.cmsAdminSaveState?.(button, 'error', error.message);
+    }
   });
   updateSelectAll();
 })();
