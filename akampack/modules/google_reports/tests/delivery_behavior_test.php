@@ -132,6 +132,18 @@ $assert(!google_reports_delivery_is_valid($tooManyActions, $filename), 'top-leve
 $tooManyEvidence = $valid;
 $tooManyEvidence['evidence'] = array_fill(0, 501, ['id' => 'row']);
 $assert(!google_reports_delivery_is_valid($tooManyEvidence, $filename), 'evidence count limit is enforced');
+$maxFindings = $valid;
+$maxFindings['analysis']['findings'] = array_fill(0, 100, $validFinding);
+$assert(google_reports_delivery_is_valid($maxFindings, $filename), 'delivery with exactly 100 findings passes');
+$maxAnalysisActions = $valid;
+$maxAnalysisActions['analysis']['actions'] = array_fill(0, 100, $validAction);
+$assert(google_reports_delivery_is_valid($maxAnalysisActions, $filename), 'delivery with exactly 100 analysis actions passes');
+$maxTopLevelActions = $valid;
+$maxTopLevelActions['actions'] = array_fill(0, 100, $validAction);
+$assert(google_reports_delivery_is_valid($maxTopLevelActions, $filename), 'delivery with exactly 100 top-level actions passes');
+$maxEvidence = $valid;
+$maxEvidence['evidence'] = array_fill(0, 500, ['id' => 'row']);
+$assert(google_reports_delivery_is_valid($maxEvidence, $filename), 'delivery with exactly 500 evidence objects passes');
 
 $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
 $artifact = ['name' => 'chart.png', 'mime_type' => 'image/png', 'content_base64' => $png];
