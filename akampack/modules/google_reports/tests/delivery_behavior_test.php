@@ -156,4 +156,4 @@ $tooManyArtifacts = $valid;
 $tooManyArtifacts['artifacts'] = array_fill(0, 5, $artifact);
 $assert(!google_reports_delivery_is_valid($tooManyArtifacts, $filename), 'artifact count limit is enforced');
 
-fwrite(STDOUT, 'Google Reports delivery behavior tests passed (' . $assertions . " assertions).\\n");
+fwrite(STDOUT, 'Google Reports delivery behavior tests passed (' . $assertions . " assertions).\n");
