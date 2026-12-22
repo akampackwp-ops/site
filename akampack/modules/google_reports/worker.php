@@ -39,19 +39,26 @@ function google_reports_worker_process(): string {
         if($manualJob!==null){
             try{
                 if(($manualJob['action']??'')!=='collect_and_send')throw new RuntimeException('نوع کار صف گزارش شناخته‌شده نیست.');
-                $snapshot=google_reports_collect_snapshot('manual');
-                $snapshotId=(string)($snapshot['snapshot_id']??'');
-                google_reports_manual_job_update((string)$manualJob['job_id'],'submitting',85);
+                $snapshotId=(string)($manualJob['snapshot_id']??'');
+                if($snapshotId!==''){
+                    $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json',[]);
+                    if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$snapshotId)throw new RuntimeException('گزارش ذخیره‌شده برای ادامه کار معتبر نیست.');
+                }else{
+                    $snapshot=google_reports_collect_snapshot('manual');
+                    $snapshotId=(string)($snapshot['snapshot_id']??'');
+                    if($snapshotId==='')throw new RuntimeException('گزارش دریافت شد اما شناسه ذخیره‌شده آن معتبر نیست.');
+                    google_reports_manual_job_update((string)$manualJob['job_id'],'submitting',85,$snapshotId);
+                }
                 $existingRequest=null;
                 foreach(google_reports_requests() as $candidate){
-                    if(($candidate['snapshot_id']??'')===$snapshotId
-                        &&!in_array((string)($candidate['status']??''),['send_failed'],true)){
-                        $existingRequest=$candidate;
-                        break;
-                    }
+                    if(($candidate['snapshot_id']??'')===$snapshotId){$existingRequest=$candidate;break;}
                 }
                 if(is_array($existingRequest)){
                     $requestId=(string)($existingRequest['request_id']??'');
+                    if(($existingRequest['status']??'')==='send_failed'){
+                        $retry=google_reports_retry_analysis_package($requestId);
+                        $requestId=(string)($retry['request_id']??$requestId);
+                    }
                     google_reports_manual_job_finish((string)$manualJob['job_id'],'completed','submitted',$snapshotId,$requestId);
                     return 'manual job recovered '.$manualJob['job_id'];
                 }
