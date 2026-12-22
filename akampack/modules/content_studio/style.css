@@ -21,19 +21,12 @@
 .content-studio .cs-article[hidden]{display:none}
 @media(max-width:760px){.content-studio .cs-library-tools{flex-direction:column}.content-studio .cs-library-tools select{max-width:none}}
 
-.content-studio .cs-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 16px}
-.content-studio .cs-social-card{display:grid;gap:12px;padding:16px;border:1px solid #e4e9ed;border-radius:12px;background:#fbfcfd}
-.content-studio .cs-social-card-head{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.content-studio .cs-social-card-head small{grid-column:1/-1;color:#71808b;font-size:12px}
-.content-studio .cs-social-card label{display:grid;gap:6px;font-size:13px}
-.content-studio .cs-toggle,.content-studio .cs-check-field{display:flex!important;grid-auto-flow:column;justify-content:start;align-items:center;gap:8px}
+.content-studio .cs-check-field{display:flex!important;grid-auto-flow:column;justify-content:start;align-items:center;gap:8px}
 .content-studio .cs-toggle input,.content-studio .cs-check-field input{width:auto;min-width:16px}
-.content-studio .cs-refresh-instagram{margin-top:12px}
 .content-studio .cs-schedule-settings{align-items:end}
 .content-studio .cs-schedule-settings .cs-check-field{grid-column:1/-1}
 .content-studio .cs-schedule-summary{padding:10px 12px;border-radius:8px;background:#f0f5f8;color:#526575}
 .content-studio .cs-schedule-summary strong{margin-inline-start:6px;color:#1d3445}
-@media(max-width:760px){.content-studio .cs-social-grid{grid-template-columns:1fr}}
 
 .content-studio .cs-cron-note{margin-top:16px;padding:14px;border:1px solid #dce5eb;border-radius:10px;background:#f7f9fa}
 .content-studio .cs-cron-note p{margin:8px 0;color:#526575}
@@ -43,7 +36,6 @@
 .content-studio .cs-channel-results{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;color:#526575}
 .content-studio .cs-channel-results span{white-space:nowrap}
 
-.content-studio .cs-test-connection{width:100%;margin-top:8px}
 
 .cs-delete-form{display:flex;justify-content:flex-start;margin:8px 0 0}.cs-delete-form button{border-color:#e4caca;color:#8b3e3e;background:#fffafa}.cs-delete-form button:hover{background:#fdf0f0}
 .content-studio [data-cs-tab-panel][hidden]{display:none!important}
