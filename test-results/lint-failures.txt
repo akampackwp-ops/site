@@ -1,20 +1,15 @@
-FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
-
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
-Errors parsing C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 264
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 264
 Errors parsing C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 133
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 133
 Errors parsing C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 163
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 163
 Errors parsing C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php

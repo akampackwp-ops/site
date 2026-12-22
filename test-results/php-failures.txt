@@ -1,15 +1,13 @@
 FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
-
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
+FAIL: README.md exists inside the chatbot module
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 264
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 264
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 133
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 133
 FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
 PHP Warning:  Undefined variable $candidates in C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php on line 30
 
@@ -48,9 +46,9 @@ Stack trace:
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 279
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 163
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 163
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_test.php
 PHP Fatal error:  Uncaught InvalidArgumentException: Content notice code is not allowed. in C:\xampp\htdocs\akampack\app\content_admin.php:478
 Stack trace:
