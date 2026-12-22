@@ -67,10 +67,13 @@ const observeHeight=(frame,doc)=>{
    animation=0;
    if(disposed||!frame.isConnected||!doc.body)return;
    let contentTop=0,contentBottom=0,hasContent=false;
-   for(const node of doc.body.children){
+   const nodes=[doc.body,...doc.body.querySelectorAll('*')];
+   for(const node of nodes){
     if(!node.getClientRects().length)continue;
     const rect=node.getBoundingClientRect(),style=doc.defaultView.getComputedStyle(node);
-    const marginTop=parseFloat(style.marginTop)||0,marginBottom=parseFloat(style.marginBottom)||0;
+    const isDirectChild=node.parentElement===doc.body;
+    const marginTop=isDirectChild?(parseFloat(style.marginTop)||0):0;
+    const marginBottom=isDirectChild?(parseFloat(style.marginBottom)||0):0;
     contentTop=Math.min(contentTop,rect.top-marginTop);
     contentBottom=Math.max(contentBottom,rect.bottom+marginBottom);
     hasContent=true;
@@ -80,8 +83,16 @@ const observeHeight=(frame,doc)=>{
   });
  };
  const observer=typeof view.ResizeObserver==='function'?new view.ResizeObserver(resize):null;
+ const observeNode=node=>{if(node?.nodeType===1)observer?.observe(node);};
  observer?.observe(doc.documentElement);observer?.observe(doc.body);
- const mutations=typeof view.MutationObserver==='function'?new view.MutationObserver(resize):null;
+ doc.body.querySelectorAll('*').forEach(observeNode);
+ const mutations=typeof view.MutationObserver==='function'?new view.MutationObserver(records=>{
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+   observeNode(node);
+   if(node?.querySelectorAll)node.querySelectorAll('*').forEach(observeNode);
+  }));
+  resize();
+ }):null;
  mutations?.observe(doc.body,{subtree:true,childList:true,attributes:true,characterData:true});
  doc.addEventListener('load',resize,true);
  doc.fonts?.ready.then(resize).catch(()=>{});
