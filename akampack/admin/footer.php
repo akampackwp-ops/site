@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/assets.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/ui.php';
@@ -23,6 +24,7 @@ $initialSiteName = is_array($initialConfig) && is_string($initialConfig['site_na
     ? $initialConfig['site_name'] : 'وب‌سایت شما';
 $error = '';
 $success = '';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $footerHtml = '';
 $footerTemplate = 'minimal';
 $footerMenuSlug = '';
@@ -74,6 +76,7 @@ $footerSourceText = json_encode(['sections' => [['type' => 'html', 'html' => $fo
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('footer_builder_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
@@ -83,6 +86,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!is_string($posted) || strlen($posted) > 524288
         || !is_string($postedMenu) || ($postedMenu !== '' && !preg_match('/\\A[a-z][a-z0-9_-]{2,63}\\z/D', $postedMenu))) {
         $error = 'کد فوتر باید متن HTML معتبر و حداکثر ۵۱۲ کیلوبایت باشد.';
+        if ($isAjax) cms_admin_json_response(false, $error, 422);
     } else {
         $footerHtml = $posted;
         $footerTemplate = $postedTemplate;
@@ -142,6 +146,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 }
+if ($isAjax) {
+    if ($error !== '') cms_admin_json_response(false, $error, 422);
+    if ($success !== '') cms_admin_json_response(true, 'فوتر ذخیره شد.');
+    cms_admin_json_response(false, 'ذخیره فوتر انجام نشد؛ دوباره تلاش کنید.', 500);
+}
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -152,10 +161,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css?v=visual-editor-tokens-2-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=save-width-1-20261223')) ?>">
 
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=save-width-1-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=save-width-2-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=2-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=footer-layout-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-1-20261222')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-topbar-1-20261222')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-save.js?v=footer-ajax-1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-8-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
@@ -171,7 +183,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <main class="footer-workspace">
 
 <?php if ($error !== ''): ?><p class="footer-message error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
-<?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
+<?php if ($success !== '' && !$isAjax): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 
