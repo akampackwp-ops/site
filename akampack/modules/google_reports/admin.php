@@ -90,7 +90,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     try{
         if($releaseSessionLock&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست پیش از عملیات طولانی ممکن نشد.');
         if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send'],true)&&!empty(google_reports_schedule()['enabled']))throw new RuntimeException('گزارش اتوماتیک روشن است؛ گزارش‌های اجراشده را از این بخش ببینید. برای دریافت دستی، ابتدا زمان‌بندی را خاموش کنید.');
-        if(in_array($action,['collect_ga4_report','collect_gsc_report','collect_report','retry_request'],true)&&function_exists('set_time_limit'))@set_time_limit(0);
+        // Manual collection and submission actions are queued; no unlimited PHP request time is needed.
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
@@ -178,13 +178,17 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             google_reports_disconnect();
             $notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='collect_ga4_report'){
-            $latestSnapshot=google_reports_collect_source_snapshot('ga4','manual_ga4');
-            $notice='گزارش کامل Google Analytics 4 دریافت و ذخیره شد.';
+            $job=google_reports_manual_job_create('collect_ga4_report',(int)$actor['id']);
+            $createdJobId=(string)$job['job_id'];
+            $notice='دریافت گزارش Google Analytics 4 در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='collect_gsc_report'){
-            $latestSnapshot=google_reports_collect_source_snapshot('gsc','manual_gsc');
-            $notice='گزارش Google Search Console دریافت و ذخیره شد.';
+            $job=google_reports_manual_job_create('collect_gsc_report',(int)$actor['id']);
+            $createdJobId=(string)$job['job_id'];
+            $notice='دریافت گزارش Search Console در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='collect_report'){
-            $latestSnapshot=google_reports_collect_snapshot('manual_report');$notice='گزارش تلفیقی گوگل با موفقیت دریافت و ذخیره شد.';
+            $job=google_reports_manual_job_create('collect_report',(int)$actor['id']);
+            $createdJobId=(string)$job['job_id'];
+            $notice='دریافت گزارش تلفیقی در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='send_analysis_order'){
             $snapshotId=$_POST['snapshot_id']??'';
             if(!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه گزارش برای ثبت سفارش معتبر نیست.');
@@ -192,15 +196,20 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $targetSnapshot=null;foreach(google_reports_snapshot_archive(5) as $candidate){if(($candidate['snapshot_id']??'')===$snapshotId){$targetSnapshot=$candidate;break;}}
             if(!is_array($targetSnapshot))throw new RuntimeException('گزارش انتخاب‌شده دیگر در آرشیو پنج‌گانه موجود نیست؛ گزارش را دوباره دریافت کنید.');
             foreach(google_reports_requests() as $existingRequest){if(($existingRequest['snapshot_id']??'')===$snapshotId&&!in_array((string)($existingRequest['status']??''),['send_failed'],true))throw new RuntimeException('برای این گزارش قبلاً سفارش تحلیل ثبت شده است. وضعیت همان سفارش را بررسی کنید.');}
-            $package=google_reports_create_analysis_package($targetSnapshot,'manual');
-            $latestSnapshot=$targetSnapshot;$notice='سفارش تحلیل گزارش در GitHub ثبت شد: '.$package['request_id'];
+            $job=google_reports_manual_job_create('send_analysis_order',(int)$actor['id'],['snapshot_id'=>$snapshotId]);
+            $createdJobId=(string)$job['job_id'];
+            $latestSnapshot=$targetSnapshot;$notice='ثبت سفارش تحلیل این گزارش در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='collect_and_send'){
             $cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('ابتدا اتصال گوگل و دسترسی هر دو منبع آماری را کامل کنید.');
             if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
             $job=google_reports_manual_job_create('collect_and_send',(int)$actor['id']);$createdJobId=(string)$job['job_id'];
             $notice='درخواست گزارش‌گیری ثبت شد و در صف پردازش پس‌زمینه قرار گرفت. شناسه پیگیری: '.$job['job_id'];
         }elseif($action==='retry_request'){
-            $id=$_POST['request_id']??'';if(!is_string($id))throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');$result=google_reports_retry_analysis_package($id);$notice='بسته تحلیل دوباره در GitHub ثبت شد: '.$result['request_id'];
+            $id=$_POST['request_id']??'';
+            if(!is_string($id)||preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
+            $job=google_reports_manual_job_create('retry_request',(int)$actor['id'],['request_id'=>$id]);
+            $createdJobId=(string)$job['job_id'];
+            $notice='ارسال مجدد بسته تحلیل در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='sync_analysis_status'){
             $sync=google_reports_sync_deliveries();
             $imported=count(is_array($sync['imported']??null)?$sync['imported']:[]);
