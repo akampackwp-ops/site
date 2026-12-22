@@ -62,6 +62,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csr
 $pdo = cms_auth_db();
 $navigationAppearanceReady = cms_menu_repository_appearance_ready($pdo);
 $error = '';
+$success = '';
 $selectedId = filter_var($_GET['id'] ?? 0, FILTER_VALIDATE_INT);
 $selectedId = is_int($selectedId) && $selectedId > 0 ? $selectedId : 0;
 
@@ -214,6 +215,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+if (isset($_GET['updated'])) { $success = 'وضعیت منو به‌روزرسانی شد.'; }
+elseif (isset($_GET['item_added'])) { $success = 'پیوند به منو اضافه شد.'; }
+elseif (isset($_GET['item_deleted'])) { $success = 'پیوند حذف شد.'; }
+elseif (isset($_GET['item_updated'])) { $success = 'تنظیمات پیوند ذخیره شد.'; }
+elseif (isset($_GET['html_saved'])) { $success = 'HTML منو ذخیره شد.'; }
+elseif (isset($_GET['appearance_saved'])) { $success = 'نحوه نمایش منو ذخیره شد.'; }
+
 $menus = cms_menu_repository_list($pdo);
 $selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : ($menus[0] ?? null);
 if ($selectedId === 0 && is_array($selected)) {
@@ -254,10 +262,9 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=menu-builder-7-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-1-20261222')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-icons-2-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=ajax-save-4-20261223')) ?>" defer></script>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-11-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
 </head>
 <body class="page-editor footer-builder-page menu-builder-page">
 <header class="page-workbar editor-workbar menu-topbar">
@@ -273,8 +280,9 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <main class="menu-workspace">
 
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
+<?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
 <section class="menu-editor">
-<form method="post" id="menu-html-form" class="menu-html-form" data-ajax-save>
+<form method="post" id="menu-html-form" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_html">
 <input type="hidden" name="menu_id" value="<?= is_array($selected) ? (int) $selected['id'] : 0 ?>">
