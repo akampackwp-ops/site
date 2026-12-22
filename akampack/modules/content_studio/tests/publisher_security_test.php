@@ -45,10 +45,16 @@ $throws(static fn()=>content_studio_social_caption(['telegram'=>str_repeat('ا',
 $throws(static fn()=>content_studio_social_caption(['telegram'=>['caption'=>"\xFF"]],'telegram'), 'invalid UTF-8 caption rejected');
 
 $assert(content_studio_social_api_ok(['ok'=>true],'telegram'), 'standard provider success accepted');
+content_studio_social_validate_idempotency_key('order-123:instagram');
+$assert(true, 'valid idempotency key accepted');
+$throws(static fn()=>content_studio_social_validate_idempotency_key(str_repeat('a',192)), 'oversized idempotency key rejected');
+$throws(static fn()=>content_studio_social_validate_idempotency_key('bad key'), 'idempotency key with whitespace rejected');
+$throws(static fn()=>content_studio_social_validate_idempotency_key("bad\\nkey"), 'idempotency key with newline rejected');
 $assert(!content_studio_social_api_ok(['ok'=>1],'telegram'), 'non-boolean success rejected');
 $assert(content_studio_social_api_ok(['status'=>'ok'],'rubika'), 'Rubika success status is case-insensitive');
 $assert(!content_studio_social_api_ok(['ok'=>true],'rubika'), 'Rubika requires its own success contract');
 $assert(content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'']) === ['ok'=>true], 'valid 2xx JSON decodes');
+$assert(content_studio_social_decode(['raw'=>'{"error":"denied"}','status'=>200,'error'=>'']) === ['error'=>'denied'], 'valid JSON error envelope is returned for provider-level validation');
 $throws(static fn()=>content_studio_social_decode(['raw'=>'{"error":"denied"}','status'=>403,'error'=>'']), 'provider 4xx response rejected');
 $throws(static fn()=>content_studio_social_decode(['raw'=>'','status'=>503,'error'=>'']), 'server error rejected as uncertain');
 $throws(static fn()=>content_studio_social_decode(['raw'=>'','status'=>0,'error'=>'timeout']), 'transport failure rejected as uncertain');
