@@ -194,3 +194,5 @@ body:is(.page-editor,.article-editor){background:#fff}
 .category-manage-arrow{font-size:15px;line-height:1}
 @media(max-width:850px){.category-panel{grid-template-columns:1fr}.category-form{max-width:none}.category-table-wrap{overflow-x:auto}}
 @media(max-width:650px){.category-admin{padding-top:20px!important}.category-page-header{align-items:flex-start;flex-direction:column}.category-panel{gap:15px;padding:13px}.category-manage-link{width:100%}}
+
+.category-panel>.notice{grid-column:1/-1;margin:0}
