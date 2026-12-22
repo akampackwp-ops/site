@@ -1,7 +1,7 @@
 
 const TELEGRAM_HOST = "api.telegram.org";
 const WEBHOOK_PATH = "/telegram-webhook";
-const BUILD_ID = "kavehai-google-proxy-v2";
+const BUILD_ID = "kavehai-shared-gateway-v3";
 
 async function createHmac(value, secret) {
   const encoder = new TextEncoder();
@@ -106,16 +106,16 @@ async function handleGoogleProxy(request, env, json, corsHeaders) {
   }
 
   if (
-    typeof env.GOOGLE_PROXY_KEY !== "string" ||
-    env.GOOGLE_PROXY_KEY.length === 0
+    typeof env.GATEWAY_KEY !== "string" ||
+    env.GATEWAY_KEY.length === 0
   ) {
     return json({
       ok: false,
-      error: "Google Proxy secret is missing."
+      error: "Gateway secret is missing."
     }, 503);
   }
 
-  if (!isAuthorized(request, env.GOOGLE_PROXY_KEY, "X-Google-Proxy-Key")) {
+  if (!isAuthorized(request, env.GATEWAY_KEY)) {
     return json({
       ok: false,
       error: "Unauthorized."
@@ -269,7 +269,7 @@ export default {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers":
-        "Content-Type, X-Gateway-Key, X-Google-Proxy-Key, X-Telegram-Bot-Api-Secret-Token, X-Webhook-Setup-Key"
+        "Content-Type, X-Gateway-Key, X-Telegram-Bot-Api-Secret-Token, X-Webhook-Setup-Key"
     };
 
     const json = (data, status = 200) =>
@@ -316,7 +316,7 @@ export default {
         ok: true,
         service: "kavehai",
         authenticated: true,
-        googleProxy: Boolean(env.GOOGLE_PROXY_KEY),
+        googleProxy: Boolean(env.GATEWAY_KEY),
         buildId: BUILD_ID,
         environment: env.DIAG_ENV || "production"
       });
