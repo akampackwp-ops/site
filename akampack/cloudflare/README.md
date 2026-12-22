@@ -5,7 +5,7 @@ This directory contains the shared Cloudflare integration layer for the CMS.
 ## Components
 
 - `api.php`: a small PHP client for the Cloudflare REST API. It can be reused by modules that need zone, DNS, cache, or other Cloudflare API operations.
-- `worker.js`: the shared `kavehai` Worker source. Telegram routes are active; a restricted Google reporting proxy route will be added to this same Worker.
+- `worker.js`: the shared `kavehai` Worker source. Telegram routes are active; a restricted Google reporting proxy route is implemented in this same Worker.
 - `services/telegram/gateway.php`: the single PHP interface for modules that send Telegram messages or images through the Worker. Modules must not know the Worker URL or Gateway header.
 - `wrangler.toml.example`: a deployment template. Replace the placeholder KV namespace ID with the namespace created in your Cloudflare account.
 
@@ -31,7 +31,7 @@ The CMS Connections tab stores one shared Worker URL for Telegram and Google. Th
 - `POST /send-channel-message`: sends a Telegram message; requires `X-Gateway-Key`.
 - `POST /send-channel-photo`: sends a Telegram image with an optional caption; requires `X-Gateway-Key`.
 
-The Google reporting proxy will only forward requests to explicitly allowlisted Google OAuth and Analytics/Search Console API hosts and paths. It must not become a general-purpose URL proxy. CDN configuration and cache operations should use the PHP Cloudflare API client.
+The `POST /google-proxy` route forwards only explicitly allowlisted Google OAuth token, Analytics Admin, Analytics Data, Search Console, and URL Inspection requests. It requires `X-Google-Proxy-Key` and `GOOGLE_PROXY_KEY`; it is not a general-purpose URL proxy. CDN configuration and cache operations should use the PHP Cloudflare API client.
 
 ## Migration note
 
