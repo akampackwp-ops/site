@@ -301,7 +301,6 @@ try {
         $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'removed',
         $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'article',
         $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR',
-        $tempRoot . DIRECTORY_SEPARATOR . 'published',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations',
