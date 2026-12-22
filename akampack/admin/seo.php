@@ -5,6 +5,8 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 require_once dirname(__DIR__) . '/modules/seo/review_service.php';
 require_once dirname(__DIR__) . '/modules/seo/editor_audit.php';
 
@@ -23,6 +25,7 @@ $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('seo_settings_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
@@ -71,10 +74,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } catch (InvalidArgumentException $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         $error = $exception->getMessage();
+        $ajaxStatus = 422;
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('SEO settings update failed: ' . get_class($exception));
         $error = 'ذخیره تنظیمات سئو انجام نشد.';
+        $ajaxStatus = 500;
     }
     } elseif ($action === 'save_review_settings') {
         try {
@@ -90,6 +95,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('SEO review settings update failed: ' . get_class($exception));
             $error = 'ذخیره تنظیمات بازنگری سئو انجام نشد.';
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
         }
     } elseif ($action === 'enqueue_editor_audits') {
         try {
@@ -148,6 +154,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $error = 'بررسی پیشنهاد اصلاح سئو انجام نشد. ممکن است نسخه محتوا تغییر کرده باشد یا مقصد لینک قابل تأیید نباشد.';
         }
     }
+    if ($isAjax && in_array($action, ['save_settings', 'save_review_settings'], true)) {
+        if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus ?? 422);
+        cms_admin_json_response(true, $notice !== '' ? $notice : 'تنظیمات سئو ذخیره شد.');
+    }
 }
 try {
     $seoSettings = cms_seo_settings_get();
@@ -185,6 +195,7 @@ try {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
 <style>
 .seo-page{width:min(1180px,100%);margin:0 auto;padding:30px 22px 56px}
 .seo-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
@@ -244,7 +255,7 @@ try {
 <textarea name="default_description" rows="3" maxlength="1000"><?= cms_escape((string) $seoSettings['default_description']) ?></textarea>
 </label>
 <label class="check wide"><input type="checkbox" name="sitemap_enabled" value="1" <?= !empty($seoSettings['sitemap_enabled']) ? 'checked' : '' ?>> تولید Sitemap برای محتوای منتشرشده</label>
-<button type="submit">ذخیره تنظیمات SEO</button>
+<button type="submit" data-save-indicator>ذخیره تنظیمات SEO</button>
 </form>
 <p class="seo-hint">برای فعال‌شدن Canonical و Sitemap، نشانی HTTPS اصلی سایت را وارد کنید. حالت Noindex روی صفحات عمومی با meta robots اعمال می‌شود.</p>
 </section>
@@ -336,7 +347,7 @@ try {
 <option value="20" <?= (int) ($reviewDashboard['settings']['batch_size'] ?? 10) === 20 ? 'selected' : '' ?>>۲۰ محتوای اخیر</option>
 </select>
 </label>
-<button type="submit">ذخیره تنظیمات بازنگری</button>
+<button type="submit" data-save-indicator>ذخیره تنظیمات بازنگری</button>
 </form>
 <p class="seo-hint">شمارش انتشارها همیشه بر اساس انتشار موفق و یکتای مقاله یا برگه انجام می‌شود؛ ویرایش یا انتشار مجدد همان محتوا شمارنده را افزایش نمی‌دهد.</p>
 <form method="post" class="seo-settings-form">
@@ -452,5 +463,7 @@ try {
 <p class="seo-hint">نشانی <a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">robots.txt</a> و <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">sitemap.xml</a> از تنظیمات بالا و محتوای منتشرشده ساخته می‌شوند.</p>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js')) ?>" defer></script>
 </body>
 </html>
