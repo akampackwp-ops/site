@@ -64,7 +64,7 @@ function google_reports_manual_job_claim(): ?array {
         return null;
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
-function google_reports_manual_job_update(string $jobId,string $stage,int $progress): void {
+function google_reports_manual_job_update(string $jobId,string $stage,int $progress,?string $snapshotId=null): void {
     if(!in_array($stage,['collecting','submitting'],true)||$progress<1||$progress>99)throw new InvalidArgumentException('مرحله پیشرفت کار گزارش معتبر نیست.');
     $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل صف گزارش‌گیری در دسترس نیست.');}
@@ -72,6 +72,7 @@ function google_reports_manual_job_update(string $jobId,string $stage,int $progr
         $path=google_reports_manual_job_path($jobId);$job=google_reports_json_read($path,[]);
         if(($job['job_id']??'')!==$jobId||($job['status']??'')!=='processing')throw new RuntimeException('وضعیت کار گزارش برای به‌روزرسانی معتبر نیست.');
         $job['stage']=$stage;$job['progress']=$progress;$job['updated_at']=gmdate(DATE_ATOM);
+        if($snapshotId!==null){if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه گزارش ذخیره‌شده معتبر نیست.');$job['snapshot_id']=$snapshotId;}
         google_reports_json_write($path,$job);
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
