@@ -213,10 +213,11 @@ function cms_seo_canonical_url(array $settings, string $type = 'home', string $s
     if ($type === 'home' || $type === 'homepage') {
         return $base . '/';
     }
-    if (!in_array($type, ['page', 'article'], true) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1) {
+    if (!in_array($type, ['page', 'article'], true) || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1) {
         return '';
     }
-    return $base . '/' . $type . '/' . rawurlencode($slug);
+    $path = $type === 'page' ? '/' . $slug : '/article/' . $slug;
+    return $base . $path;
 }
 
 function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): string
@@ -373,8 +374,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         $rows = [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = (string) ($row['slug'] ?? '');
-            if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) continue;
-            $row['loc'] = $base . '/article/' . rawurlencode($slug) . '/';
+            if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
+            $row['loc'] = $base . '/article/' . $slug . '/';
             $rows[] = $row;
         }
         return $renderUrlset($rows, 'post');
@@ -419,8 +420,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         ];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = (string) ($row['slug'] ?? '');
-            if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) continue;
-            $row['loc'] = $base . '/page/' . rawurlencode($slug) . '/';
+            if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
+            $row['loc'] = $base . '/' . $slug . '/';
             $rows[] = $row;
         }
         return $renderUrlset($rows, 'page');
