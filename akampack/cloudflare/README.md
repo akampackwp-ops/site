@@ -40,13 +40,12 @@ The Worker source has been centralized here. Legacy PHP modules call the shared 
 
 ## CMS connection settings
 
-The administrator can manage the Telegram Worker URL, Telegram bot username, and
-`GATEWAY_KEY` from **Admin → Settings → Connections**. The Google Proxy URL and
-its separate `GOOGLE_PROXY_KEY` can also be stored there in preparation for the
-dedicated Google reporting Worker. Secret values are encrypted in the private
+The administrator manages one shared Worker URL, the Telegram bot username,
+`GATEWAY_KEY`, and the separate `GOOGLE_PROXY_KEY` from
+**Admin → Settings → Connections**. Secret values are encrypted in the private
 CMS integrations directory and are never rendered back into the settings form.
 Leaving a secret field empty preserves its currently saved value.
 
-The Google Proxy fields are configuration storage only at this stage. The
-dedicated Google Worker endpoint and the Google Reports HTTP client have not
-yet been connected to them.
+The shared URL is already used by the Telegram gateway. The Google key is stored
+for the upcoming restricted Google proxy route in this same Worker; Google Reports
+requests are not routed through it yet.
