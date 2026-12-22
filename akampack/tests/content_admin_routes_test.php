@@ -66,7 +66,7 @@ $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list r
 $assert(str_contains($dashboard, "(\$item['target'] ?? 'pages') . '.php'") && !str_contains($dashboard, "'/admin/content.php')"), 'sidebar sends pages and articles to their independent routes');
 $assert(str_contains($list, "?status=' . rawurlencode") && !str_contains($list, ". '&status='"), 'pagination query string starts with a valid question mark');
 $assert(!str_contains($list, 'content-tabs') && !str_contains($list, 'name="type"'), 'page and article lists do not present a combined type switch');
-$assert(str_contains($list, "($type === 'page' ? 'page-edit.php' : 'article-edit.php')"), 'each content area opens its own type-specific create and edit entry point');
+$assert(str_contains($list, "(\$type === 'page' ? 'page-edit.php' : 'article-edit.php')"), 'each content area opens its own type-specific create and edit entry point');
 $assert(str_contains($list, 'page-edit.php') && str_contains($list, 'article-edit.php'), 'each content area opens its own edit route');
 $assert(str_contains($create, "cms_require_permission('content.manage')"), 'create route checks content permission');
 $assert(str_contains($pageEditRoute, "\$_GET['content_type'] = 'page'"), 'page creation and editing entry point pins content type server-side');
