@@ -34,6 +34,37 @@
         if (result.deleted === true) {
           form.closest('tr')?.remove();
         }
+        if (form.dataset.maintenanceAction) {
+          const status = document.querySelector('[data-maintenance-status]');
+          if (status) {
+            let message = result.message || 'عملیات نگهداری انجام شد.';
+            if (result.summary && typeof result.summary === 'object') {
+              const number = value => new Intl.NumberFormat('fa-IR').format(Number(value) || 0);
+              message += ' | پردازش: ' + number(result.summary.processed)
+                + '، فایل حذف‌شده: ' + number(result.summary.deleted_files)
+                + '، موارد قفل‌شده: ' + number(result.summary.skipped)
+                + '، باقی‌مانده: ' + number(result.summary.remaining);
+            } else if (Number.isInteger(result.tables_checked)) {
+              message += ' (' + new Intl.NumberFormat('fa-IR').format(result.tables_checked) + ' جدول)';
+            }
+            status.textContent = message;
+            status.hidden = false;
+          }
+          if (form.dataset.maintenanceAction === 'create_backup') {
+            try {
+              const page = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' });
+              if (page.ok) {
+                const markup = await page.text();
+                const parsed = new DOMParser().parseFromString(markup, 'text/html');
+                const current = document.querySelector('[data-backup-list], [data-backup-empty]');
+                const next = parsed.querySelector('[data-backup-list], [data-backup-empty]');
+                if (current && next) current.replaceWith(next);
+                else if (current && !next) current.remove();
+                else if (!current && next) form.closest('.maintenance-panel')?.append(next);
+              }
+            } catch (_) { /* The successful backup remains available even if list refresh fails. */ }
+          }
+        }
         if (typeof result.module_status === 'string' && form.hasAttribute('data-module-lifecycle')) {
           const card = form.closest('.card');
           const statusLine = card?.querySelector('[data-module-status]');
