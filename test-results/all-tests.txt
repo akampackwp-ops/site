@@ -180,34 +180,34 @@ PASS PHP LINT: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
 PASS PHP: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 Chatbot module checks passed: 67 assertions.
 FAIL PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Warning:  Undefined variable $bytes in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 115
+PHP Warning:  Undefined variable $platform in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 118
 
-Warning: Undefined variable $bytes in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 115
-PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Warning: Undefined variable $platform in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 118
+PHP Fatal error:  Uncaught RuntimeException: نسخه ساختار، شناسه مقاله یا نوع صف معتبر نیست: 20261220-120011-abcdef11-001-website.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1564
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(115): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'non-Instagram s...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
 #1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1564
 
-Fatal error: Uncaught RuntimeException: Content Studio test failed: non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Fatal error: Uncaught RuntimeException: نسخه ساختار، شناسه مقاله یا نوع صف معتبر نیست: 20261220-120011-abcdef11-001-website.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1564
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(115): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'non-Instagram s...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
 #1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1564
 PASS PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\publisher_security_test.php
 Content Studio publisher security tests passed (64 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
 Google Reports delivery behavior tests passed (63 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: GitHub admin never decrypts or embeds the stored access token in the HTML form in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(189): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub admin ne...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(197): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: GitHub admin never decrypts or embeds the stored access token in the HTML form in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught RuntimeException: Google Reports test failed: explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(189): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub admin ne...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(197): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\modules\multilingual\tests\module_test.php
@@ -232,13 +232,13 @@ Authentication version tests passed (26 cases).
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
 Content admin input tests passed (11 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: edit hash validity is computed once in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: edit hash validity is computed once and validates only a canonical SHA-256 hash in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
 #0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(125): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'edit hash valid...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 
-Fatal error: Uncaught RuntimeException: Content admin route contract failed: edit hash validity is computed once in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: edit hash validity is computed once and validates only a canonical SHA-256 hash in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
 #0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(125): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'edit hash valid...')
 #1 {main}
@@ -256,15 +256,15 @@ Editor workbar tests passed: 22 assertions
 PASS PHP: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 Installation preflight tests passed (97 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: only CSS section backgrounds can be converted to video while inline images and SVG flags stay image-only in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: video selection is limited to supported structured section types and enforces video MIME in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(245): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'only CSS sectio...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(246): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'video selection...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: only CSS section backgrounds can be converted to video while inline images and SVG flags stay image-only in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: video selection is limited to supported structured section types and enforces video MIME in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(245): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'only CSS sectio...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(246): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'video selection...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
