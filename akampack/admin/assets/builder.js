@@ -902,6 +902,10 @@ source.form.addEventListener('submit',event=>{
    data.sections=parsePageSections(htmlEditor.value);
    source.value=JSON.stringify(data,null,2);
   }
+  if(root.hasAttribute('data-builder-raw-html')){
+   const savedHtmlField=source.form.querySelector('[data-menu-html]');
+   if(savedHtmlField)savedHtmlField.value=htmlFromSections();
+  }
   if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
   data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');sync();
   if(event.submitter?.formTarget!=='_blank')formSubmitting=true;
