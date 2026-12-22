@@ -94,8 +94,7 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'heading' => str_repeat('x', 361)]]]), 'oversized section heading rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'unexpected' => 'value']]]), 'unknown section keys rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => ['not-an-object']]), 'non-object section entries rejected');
-$escapedImage = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'تصویر', 'image_url' => 'https://example.com/image.webp?x=" onerror="alert(1)']]]);
-$assert(str_contains($escapedImage, '&quot; onerror=&quot;alert(1)'), 'image URL attribute quotes are escaped');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'تصویر', 'image_url' => 'https://example.com/image.webp?x=" onerror="alert(1)']]]), 'raw quotes in image URLs are rejected before HTML rendering');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'palette' => '']]]), 'empty palette values rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => array_fill(0, 51, ['type' => 'text'])]), 'more than fifty sections rejected');
 $throwsLength(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'body' => str_repeat('x', 20000)]]], 128), 'rendered section output is rejected when it exceeds the configured byte ceiling');
