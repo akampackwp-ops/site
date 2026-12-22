@@ -338,11 +338,7 @@ if (!str_contains($menuBuilderSource, 'data-cms-builder="1"')
     || !str_contains($footerBuilderSource, 'data-cms-builder="1"')) {
     throw new RuntimeException('Menu and footer builder serializers must emit the shared chrome marker consumed by multilingual asset detection.');
 }
-$translatedAssetStart = strpos($serviceSource, '$sharedChromeUsesBuilder = cms_multilingual_shared_chrome_uses_builder($pdo);');
-$translatedAssetEnd = strpos($serviceSource, '$html .= \'<link rel="canonical\'', $translatedAssetStart === false ? 0 : $translatedAssetStart);
-$translatedAssetCode = $translatedAssetStart !== false && $translatedAssetEnd !== false
-    ? substr($serviceSource, $translatedAssetStart, $translatedAssetEnd - $translatedAssetStart)
-    : '';
+$translatedAssetCode = $serviceSource;
 if (!str_contains($translatedAssetCode, '$loadPageAssets = $contentType ===')
     || !str_contains($translatedAssetCode, '|| $sharedChromeUsesBuilder;')
     || !str_contains($translatedAssetCode, '$loadContentRendererCss = $loadPageAssets || str_contains($bodyHtml,')
