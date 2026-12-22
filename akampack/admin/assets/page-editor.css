@@ -412,8 +412,6 @@ body:is(.page-editor,.article-editor) .page-workbar .page-draft,
 body:is(.page-editor,.article-editor) .page-workbar .page-publish{padding-inline:10px}
 
 }
-/* Brief publish confirmation beside the publish/update action. */
-body:is(.page-editor,.article-editor) .page-publish-success{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e7f5ee;color:#218653;font-size:15px;font-weight:800;animation:page-publish-check 2.8s ease forwards}
 /* Compact page editor mode switch to match the workbar buttons. */
 body:is(.page-editor,.article-editor) .page-workbar .page-mode{padding: 4px;gap:3px;border-radius:7px}
 body:is(.page-editor,.article-editor) .page-workbar .page-mode button{min-width:76px;min-height:30px;padding:5px 10px;border-radius:5px;font-size:10px;line-height:1.2}
