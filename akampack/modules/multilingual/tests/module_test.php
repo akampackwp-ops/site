@@ -1,22 +1,77 @@
 <?php
 declare(strict_types=1);
 
-$schemaPath = dirname(__DIR__) . '/order.schema.json';
-$schema = json_decode((string) file_get_contents($schemaPath), true, 64, JSON_THROW_ON_ERROR);
+$root = dirname(__DIR__);
+$order = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 64, JSON_THROW_ON_ERROR);
+$delivery = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 64, JSON_THROW_ON_ERROR);
+$manifest = json_decode((string) file_get_contents($root . '/module.json'), true, 64, JSON_THROW_ON_ERROR);
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
     $assertions++;
     if (!$condition) {
-        fwrite(STDERR, "FAIL: {$message}\n");
-        exit(1);
+        throw new RuntimeException('Multilingual schema contract failed: ' . $message);
     }
 };
+$brandEntry = 'akampack/docs-brand/README.md';
+$brandFolder = 'akampack/docs-brand';
+$bundleRequired = ['format', 'schema', 'source_locale', 'content_packages', 'shared_packages'];
 
-$assert(($schema['properties']['module']['const'] ?? null) === 'multilingual', 'schema identifies multilingual orders');
-$assert(in_array('brand_reference', $schema['required'] ?? [], true), 'root brand reference is required');
-$assert(in_array('brand_reference', $schema['properties']['task']['required'] ?? [], true), 'task brand reference is required');
-$assert(($schema['properties']['brand_reference']['properties']['entrypoint']['const'] ?? null) === 'akampack/docs-brand/README.md', 'root brand entrypoint is the site-specific documentation');
-$assert(($schema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']['const'] ?? null) === 'akampack/docs-brand/README.md', 'task brand entrypoint is the site-specific documentation');
-$assert(isset($schema['properties']['bundle']['properties']['content_packages'], $schema['properties']['bundle']['properties']['shared_packages']), 'translation order preserves both content and shared-string packages');
+$assert(($order['$schema'] ?? null) === 'https://json-schema.org/draft/2020-12/schema', 'order schema uses JSON Schema 2020-12');
+$assert(($delivery['$schema'] ?? null) === 'https://json-schema.org/draft/2020-12/schema', 'delivery schema uses JSON Schema 2020-12');
+$assert(($order['type'] ?? null) === 'object' && ($delivery['type'] ?? null) === 'object', 'order and delivery roots are objects');
+$assert(($order['properties']['module']['const'] ?? null) === 'multilingual', 'order is bound to multilingual module');
+$assert(($delivery['properties']['module']['const'] ?? null) === 'multilingual', 'delivery is bound to multilingual module');
+$assert(($order['properties']['schema_version']['const'] ?? null) === 1, 'order schema version is fixed');
+$assert(($delivery['properties']['schema_version']['const'] ?? null) === 1, 'delivery schema version is fixed');
+foreach (['schema_version', 'module', 'order_id', 'package_type', 'order_system', 'queue_status', 'task', 'order_path', 'status_path', 'expected_delivery_path', 'status', 'bundle_sha256', 'bundle', 'brand_reference'] as $field) {
+    $assert(in_array($field, $order['required'] ?? [], true), 'order requires ' . $field);
+}
+foreach (['schema_version', 'module', 'order_id', 'package_type', 'delivery_type', 'status', 'source_bundle_sha256', 'bundle'] as $field) {
+    $assert(in_array($field, $delivery['required'] ?? [], true), 'delivery requires ' . $field);
+}
+$idPattern = '^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$';
+$assert(($order['properties']['order_id']['pattern'] ?? null) === $idPattern, 'order identifier follows the module order format');
+$assert(($delivery['properties']['order_id']['pattern'] ?? null) === $idPattern, 'delivery identifier follows the same order format');
+$assert(($order['properties']['package_type']['const'] ?? null) === 'translation_bundle_request', 'order package type is fixed');
+$assert(($order['properties']['order_system']['const'] ?? null) === 'kaveh-order-chatgpt', 'order uses the central order system');
+$assert(($delivery['properties']['package_type']['const'] ?? null) === 'delivery', 'delivery package type is fixed');
+$assert(($delivery['properties']['delivery_type']['const'] ?? null) === 'multilingual_translation_bundle', 'delivery type is fixed');
+$assert(($delivery['properties']['status']['const'] ?? null) === 'ready', 'only ready deliveries satisfy the delivery schema');
+$assert(($order['properties']['queue_status']['enum'] ?? []) === ['pending', 'processing', 'needs_revision', 'failed', 'completed'], 'order queue states match the worker lifecycle');
+$assert(($order['properties']['bundle_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}$', 'order bundle fingerprint is SHA-256');
+$assert(($delivery['properties']['source_bundle_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}$', 'delivery source fingerprint is SHA-256');
 
-fwrite(STDOUT, "PASS: {$assertions} multilingual order schema assertions\n");
+foreach ([$order, $delivery] as $index => $schema) {
+    $bundle = $schema['properties']['bundle'] ?? [];
+    $assert(array_diff($bundleRequired, $bundle['required'] ?? []) === [], ($index === 0 ? 'order' : 'delivery') . ' bundle requires all package collections');
+    $assert(($bundle['properties']['format']['const'] ?? null) === 'kaveh-translation-bundle', 'bundle format is stable');
+    $assert(($bundle['properties']['schema']['enum'] ?? []) === [1, 2], 'bundle supports only schema versions 1 and 2');
+    $assert(($bundle['properties']['source_locale']['const'] ?? null) === 'fa-IR', 'bundle source locale is Persian');
+    $contentItem = $bundle['properties']['content_packages']['items'] ?? [];
+    $assert(array_diff(['format', 'schema', 'source', 'target', 'segments'], $contentItem['required'] ?? []) === [], 'content package requires source, target and segments');
+    $assert(($contentItem['properties']['format']['const'] ?? null) === 'kaveh-translation-package', 'content package format is fixed');
+    $assert(in_array('metadata_sha256', $contentItem['properties']['source']['required'] ?? [], true), 'content package requires source metadata fingerprint');
+    $assert(($contentItem['properties']['source']['properties']['metadata_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}$', 'metadata fingerprint is SHA-256');
+}
+
+$rootBrand = $order['properties']['brand_reference'] ?? [];
+$taskBrand = $order['properties']['task']['properties']['brand_reference'] ?? [];
+$assert(in_array('brand_reference', $order['properties']['task']['required'] ?? [], true), 'task requires its brand reference');
+foreach ([$rootBrand, $taskBrand] as $brand) {
+    $assert(in_array('folder', $brand['required'] ?? [], true), 'brand reference requires its folder');
+    $assert(in_array('entrypoint', $brand['required'] ?? [], true), 'brand reference requires its entrypoint');
+    $assert(in_array('instructions', $brand['required'] ?? [], true), 'brand reference requires module instructions');
+    $assert(($brand['properties']['folder']['const'] ?? null) === $brandFolder, 'brand reference folder is site-specific');
+    $assert(($brand['properties']['entrypoint']['const'] ?? null) === $brandEntry, 'brand reference entrypoint is site-specific');
+    $assert(($brand['properties']['instructions']['minItems'] ?? 0) >= 1, 'brand reference has at least one instruction');
+    $assert(($brand['additionalProperties'] ?? null) === false, 'brand reference rejects unknown fields');
+}
+$assert(($manifest['slug'] ?? null) === 'multilingual', 'module manifest slug matches its directory');
+$assert(($manifest['entry'] ?? null) === 'module.php', 'module manifest points to its installable entry');
+foreach (['translation.export_package', 'translation.import_package', 'translation.languages', 'translation.save_language', 'translation.delete_language', 'translation.process_queue', 'translation.export_bundle', 'translation.import_bundle'] as $service) {
+    $assert(in_array($service, $manifest['services'] ?? [], true), 'manifest registers service ' . $service);
+}
+$assert(in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest registers translation job storage');
+$assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], true), 'manifest registers generated source output storage');
+
+fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
