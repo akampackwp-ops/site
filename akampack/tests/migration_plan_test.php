@@ -611,7 +611,7 @@ $categoryIndexSecond = array_merge($categoryIndex, ['SEQ_IN_INDEX' => '2', 'COLU
 $categoryIndexCases = [
     ['ordered composite index', [$categoryIndex, $categoryIndexSecond], ['category_id', 'content_item_id'], false, 'present'],
     ['missing index', [], ['category_id', 'content_item_id'], false, 'inconsistent'],
-    ['wrong order', [$categoryIndexSecond, $categoryIndex], ['category_id', 'content_item_id'], false, 'inconsistent'],
+    ['wrong order', [array_merge($categoryIndex, ['COLUMN_NAME' => 'content_item_id']), array_merge($categoryIndexSecond, ['COLUMN_NAME' => 'category_id'])], ['category_id', 'content_item_id'], false, 'inconsistent'],
     ['wrong uniqueness', [array_merge($categoryIndex, ['NON_UNIQUE' => '0']), $categoryIndexSecond], ['category_id', 'content_item_id'], false, 'inconsistent'],
     ['wrong type', [array_merge($categoryIndex, ['INDEX_TYPE' => 'HASH']), $categoryIndexSecond], ['category_id', 'content_item_id'], false, 'inconsistent'],
     ['unexpected extra column', [$categoryIndex, $categoryIndexSecond, array_merge($categoryIndex, ['SEQ_IN_INDEX' => '3', 'COLUMN_NAME' => 'extra'])], ['category_id', 'content_item_id'], false, 'inconsistent'],
