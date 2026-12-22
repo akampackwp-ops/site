@@ -311,12 +311,10 @@ if (($settings['updated_at'] ?? null) === null) {
 <label>آدرس Cloudflare
 <input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500">
 </label>
-<label class="connection-secret">کلید Gateway (مقدار Secret با نام GATEWAY_KEY در Cloudflare)
+<label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)
 <span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['telegram_gateway_key']) ?>" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید فعلی خالی بگذار؛ برای اصلاح، مقدار GATEWAY_KEY را وارد کن' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span>
 <small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '✓ کلید Gateway روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ کلید Gateway هنوز ذخیره نشده است.' ?></small></label>
-<label class="connection-secret">رمز Proxy گوگل (Secret با نام GOOGLE_PROXY_KEY)
-<span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_key']) ?>" placeholder="<?= $cloudflareConfig['google_proxy_key'] !== '' ? 'برای حفظ رمز فعلی خالی بگذار؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GOOGLE_PROXY_KEY را وارد کن' ?>"></span>
-<small><?= $cloudflareConfig['google_proxy_key'] !== '' ? '✓ رمز Proxy گوگل روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ رمز Proxy گوگل هنوز ذخیره نشده است.' ?></small></label>
+<p class="hint">همین کلید مشترک برای احراز هویت تلگرام و مسیر Google Proxy استفاده می‌شود؛ در Cloudflare فقط Secret با نام GATEWAY_KEY لازم است. مقدار محرمانه روی سرور رمزنگاری می‌شود و برای حفظ آن، کادر را خالی بگذار.</p>
 </div>
 <footer><span class="hint">پس از ذخیره، مقدار محرمانه دوباره از فضای خصوصی خوانده و صحت ذخیره‌سازی آن بررسی می‌شود؛ سپس اتصال خودکار آزمایش خواهد شد. اگر HTTP 401 دیدی، محیط فعال Worker و Secret متصل به همان Deployment را بررسی کن.</span><button type="submit">ذخیره و آزمایش اتصال</button></footer>
 </form>
