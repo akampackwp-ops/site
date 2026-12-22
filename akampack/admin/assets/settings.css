@@ -85,14 +85,3 @@
 @media(max-width:390px){.language-options{grid-template-columns:1fr}}
 
 
-/* Shared fixed-width save controls for general settings. */
-body form button[data-save-indicator]{
-  box-sizing:border-box;
-  width:148px;
-  min-width:148px;
-  max-width:148px;
-  padding-inline:12px 34px;
-  text-align:center;
-  white-space:nowrap;
-}
-.settings-page form button[data-save-indicator]>.save-indicator{inset-inline-end:10px}
