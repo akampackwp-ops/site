@@ -245,8 +245,23 @@ $selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : null
 if ($selectedId > 0 && $selected === null) {
     http_response_code(404);
 }
+$parentOptions = $selected['items'] ?? [];
+$publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'published');
+$menuPreviewHtml = '';
+if (is_array($selected)) {
+    $menuPreviewHtml = '<ul>';
+    foreach (($selected['items'] ?? []) as $previewItem) {
+        if (($previewItem['parent_id'] ?? null) !== null) continue;
+        $previewUrl = (string) $previewItem['url'];
+        if (str_starts_with($previewUrl, '/') && !str_starts_with($previewUrl, '//')) $previewUrl = rtrim(CMS_BASE_PATH, '/') . $previewUrl;
+        $target = ($previewItem['target'] ?? '_self') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+        $menuPreviewHtml .= '<li><a href="' . cms_escape($previewUrl) . '"' . $target . '>' . cms_escape((string) $previewItem['title']) . '</a></li>';
+    }
+    $menuPreviewHtml .= '</ul>';
+}
 $menuSourceHtml = is_array($selected) && is_string($selected['custom_html'] ?? null) && trim($selected['custom_html']) !== ''
-    ? (string) $selected['custom_html'] : '<ul><li><a href="/">خانه</a></li><li><a href="/about/">درباره ما</a></li><li><a href="/contact/">تماس با ما</a></li></ul>';
+    ? (string) $selected['custom_html'] : ($menuPreviewHtml !== '' ? $menuPreviewHtml : '<ul><li><a href="/">خانه</a></li><li><a href="/about/">درباره ما</a></li><li><a href="/contact/">تماس با ما</a></li></ul>');
+$menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' => 'html', 'html' => $menuSourceHtml]] : []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -260,6 +275,10 @@ $menuSourceHtml = is_array($selected) && is_string($selected['custom_html'] ?? n
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-display-icons-3-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=save-width-2-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=menu-builder-no-library-1-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=menu-builder-no-library-1-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menu-save.js?v=menu-ajax-1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
@@ -272,7 +291,7 @@ $menuSourceHtml = is_array($selected) && is_string($selected['custom_html'] ?? n
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت" title="بازگشت">←</a>
 <button type="submit" form="menu-html-form" class="primary page-publish menu-update-button" data-menu-update data-save-indicator>بروزرسانی</button>
 </div>
-
+<div class="page-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
 </div>
 </header>
 <main class="menu-workspace">
@@ -284,8 +303,11 @@ $menuSourceHtml = is_array($selected) && is_string($selected['custom_html'] ?? n
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_html">
 <input type="hidden" name="menu_id" value="<?= is_array($selected) ? (int) $selected['id'] : 0 ?>">
-<label class="menu-html-label" for="menu-html-source">کد HTML منو</label>
-<textarea id="menu-html-source" name="custom_html" class="menu-html-source" data-menu-html dir="ltr" spellcheck="false" autocapitalize="off"><?= cms_escape($menuSourceHtml) ?></textarea>
+<textarea name="custom_html" data-menu-html hidden><?= cms_escape($menuSourceHtml) ?></textarea>
+<div class="builder" data-content-builder data-builder-raw-html data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز منو">
+<label class="builder-html-label" hidden><textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" aria-label="ویرایش کد HTML منو"><?= cms_escape($menuSourceHtml) ?></textarea></label>
+<div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه منو" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
+</div>
 </form>
 </section>
 </main>
