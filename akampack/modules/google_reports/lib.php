@@ -78,7 +78,7 @@ function google_reports_manual_job_claim(): ?array {
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function google_reports_manual_job_update(string $jobId,string $stage,int $progress,?string $snapshotId=null): void {
-    if(!in_array($stage,['collecting','submitting'],true)||$progress<1||$progress>99)throw new InvalidArgumentException('مرحله پیشرفت کار گزارش معتبر نیست.');
+    if(!in_array($stage,['collecting','saving','submitting'],true)||$progress<1||$progress>99)throw new InvalidArgumentException('مرحله پیشرفت کار گزارش معتبر نیست.');
     $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل صف گزارش‌گیری در دسترس نیست.');}
     try{
@@ -94,7 +94,7 @@ function google_reports_manual_job_status(string $jobId,int $ownerUserId): ?arra
     $job=google_reports_json_read(google_reports_manual_job_path($jobId),[]);
     if(($job['job_id']??'')!==$jobId||(int)($job['owner_user_id']??0)!==$ownerUserId)return null;
     $stage=(string)($job['stage']??'queued');
-    $messages=['queued'=>'در صف انتظار برای شروع','collecting'=>'در حال دریافت آمار از گوگل','submitting'=>'گزارش آماده شد؛ در حال ثبت سفارش تحلیل','submitted'=>'سفارش تحلیل ثبت شد','failed'=>'پردازش با خطا متوقف شد','retry_limit'=>'تلاش مجدد به سقف مجاز رسید'];
+    $messages=['queued'=>'در صف انتظار برای شروع','collecting'=>'در حال دریافت آمار از گوگل','saving'=>'داده‌ها دریافت شد؛ در حال نهایی‌سازی گزارش','submitting'=>'گزارش آماده شد؛ در حال ثبت سفارش تحلیل','saved'=>'گزارش دریافت و ذخیره شد','submitted'=>'سفارش تحلیل ثبت شد','failed'=>'پردازش با خطا متوقف شد','retry_limit'=>'تلاش مجدد به سقف مجاز رسید'];
     return ['job_id'=>$jobId,'status'=>(string)($job['status']??'unknown'),'stage'=>$stage,'progress'=>max(0,min(100,(int)($job['progress']??0))),'message'=>$messages[$stage]??'وضعیت پردازش','created_at'=>(string)($job['created_at']??''),'updated_at'=>(string)($job['updated_at']??''),'completed_at'=>(string)($job['completed_at']??''),'request_id'=>(string)($job['request_id']??'')];
 }
 function google_reports_manual_job_finish(string $jobId,string $status,string $stage,?string $snapshotId=null,?string $requestId=null,?string $errorClass=null): void {
