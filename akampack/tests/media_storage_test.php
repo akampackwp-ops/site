@@ -94,7 +94,7 @@ $assert(str_contains($repository, 'function cms_media_repository_delete(PDO $pdo
     && $deleteBegin < $deleteTransaction && $deleteTransaction < $deleteGuard && $deleteGuard < $deleteWrite,
     'media deletion requires the actor id and revalidates permission inside its own transaction before delete');
 $referenceLockBegin = strpos($repository, 'function cms_media_repository_lock_references(');
-$referenceLockEnd = strpos($repository, '\nfunction ', $referenceLockBegin === false ? 0 : $referenceLockBegin + 10);
+$referenceLockEnd = strpos($repository, "\nfunction ", $referenceLockBegin === false ? 0 : $referenceLockBegin + 10);
 $referenceLockSource = $referenceLockBegin !== false && $referenceLockEnd !== false
     ? substr($repository, $referenceLockBegin, $referenceLockEnd - $referenceLockBegin) : '';
 $assert($referenceLockSource !== ''
