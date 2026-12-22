@@ -23,6 +23,14 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 
+$installer = (string) file_get_contents($root . '/bin/install-workers-task.ps1');
+$assert(str_contains($installer, 'Start-ScheduledTask -TaskName $worker.Name')
+    && str_contains($installer, 'Get-ScheduledTaskInfo -TaskName $worker.Name')
+    && str_contains($installer, 'did not confirm a new execution'),
+    'Worker installer starts each registered task immediately and fails unless Windows confirms a new execution');
+$assert(str_contains($installer, 'Kaveh-CMS-Google-Reports')
+    && str_contains($installer, 'ExecutionTimeLimit (New-TimeSpan -Minutes 60)'),
+    'Google Reports background task retains its dedicated 60-minute execution limit');
 $moduleWorkflow = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/php-module-check.yml');
 $assert(str_contains($moduleWorkflow, 'akampack/app/order_chatgpt.php')
     && str_contains($moduleWorkflow, 'akampack/app/github.php')
