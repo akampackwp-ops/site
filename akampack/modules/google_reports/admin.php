@@ -546,11 +546,11 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php if(($reportData['gsc']['status']??'')==='ok'):?>
 <section class="gr-card gr-report-section">
 <div class="gr-report-section-title"><div><span class="gr-section-index">02</span><div><h2>گزارش گوگل سرچ کنسول</h2><p>عملکرد صفحات و عبارت‌های جست‌وجو در نتایج گوگل</p></div></div></div>
-<div class="seo-checker-metrics gr-report-metrics">
-<article class="seo-metric-card is-good"><small>نمایش در گوگل</small><strong><?=$formatReportNumber($gscSummary['impressions']??0)?></strong></article>
-<article class="seo-metric-card is-info"><small>کلیک از گوگل</small><strong><?=$formatReportNumber($gscSummary['clicks']??0)?></strong></article>
-<article class="seo-metric-card <?=$gscCtrState?>"><small>درصد کلیک</small><strong><?=$formatReportNumber($gscCtr,1)?>٪</strong><em><?='نمایش‌هایی که به کلیک منجر شدند'?></em></article>
-<article class="seo-metric-card <?=$gscPositionState?>"><small>رتبه سایت در گوگل</small><strong><?=$formatReportNumber($gscPosition,1)?></strong><em><?='عدد کمتر یعنی رتبه بهتر در گوگل'?></em></article>
+<div class="seo-checker-metrics gr-report-metrics" id="gsc-summary">
+<article class="seo-metric-card is-good"><span class="seo-metric-symbol">◉</span><small>نمایش در گوگل</small><strong id="gsc-impressions"><?=$formatReportNumber($gscSummary['impressions']??0)?></strong><em id="gsc-impressions-status">تعداد دیده‌شدن سایت در گوگل</em></article>
+<article class="seo-metric-card is-info"><span class="seo-metric-symbol">↗</span><small>کلیک از گوگل</small><strong id="gsc-clicks"><?=$formatReportNumber($gscSummary['clicks']??0)?></strong><em id="gsc-clicks-status">تعداد کلیک کاربران از گوگل به سایت</em></article>
+<article class="seo-metric-card <?=$gscCtrState?>" id="gsc-ctr-card"><span class="seo-metric-symbol">％</span><small>درصد کلیک</small><strong id="gsc-ctr"><?=$formatReportNumber($gscCtr,1)?>٪</strong><em id="gsc-ctr-status">نمایش‌هایی که به کلیک منجر شدند</em></article>
+<article class="seo-metric-card <?=$gscPositionState?>" id="gsc-position-card"><span class="seo-metric-symbol">⌖</span><small>رتبه سایت در گوگل</small><strong id="gsc-position"><?=$formatReportNumber($gscPosition,1)?></strong><em id="gsc-position-status">عدد کمتر یعنی رتبه بهتر در گوگل</em></article>
 </div>
 <div class="gr-report-data-grid gr-gsc-grid seo-checker-data-grid">
 <?=$renderGscTable($gscReport['pages']['rows']??[],'صفحات برتر گوگل',true)?>
