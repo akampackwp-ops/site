@@ -279,7 +279,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
-<form method="post" autocomplete="off" data-site-url="<?= cms_escape($editorSiteUrl) ?>"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
+<form method="post" autocomplete="off" data-ajax-save data-site-url="<?= cms_escape($editorSiteUrl) ?>"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
