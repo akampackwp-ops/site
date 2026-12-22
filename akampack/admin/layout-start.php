@@ -40,6 +40,7 @@ $adminNavigation = [
 try {
     foreach (cms_modules_catalog() as $moduleItem) {
         if (($moduleItem['status'] ?? '') !== 'active') continue;
+        if (($moduleItem['manifest']['slug'] ?? '') === 'multilingual') continue;
         $moduleManifest = $moduleItem['manifest'] ?? [];
         $adminUrl = $moduleManifest['admin_url'] ?? null;
         if (!is_string($adminUrl) || !str_starts_with($adminUrl, '/admin/') || str_contains($adminUrl, '..')) continue;
