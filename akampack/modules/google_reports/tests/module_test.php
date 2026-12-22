@@ -106,7 +106,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
     $assert(str_contains($publishSource,'$currentAttempts = $current[\'send_attempts\'] ?? 0;')&&str_contains($publishSource,'$currentAttemptAt = strtotime')&&str_contains($publishSource,'$currentDelay = min(1800'),'publisher rechecks retry backoff using fresh order state while holding the per-order lock');
     $inventoryStart=strpos($orderSource,'function cms_order_chatgpt_local_orders(');
-    $inventoryEnd=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(',max(0,(int)$inventoryStart));
+    $inventoryEnd=$inventoryStart===false?false:strpos($orderSource,"\nfunction ",$inventoryStart+10);
     $inventorySource=is_int($inventoryStart)&&is_int($inventoryEnd)?substr($orderSource,$inventoryStart,$inventoryEnd-$inventoryStart):'';
     $assert(str_contains($inventorySource,'$moduleEntries = @scandir($base)')&&str_contains($inventorySource,'if (!is_array($moduleEntries))')&&str_contains($inventorySource,'$entryStat = @lstat($entryPath)'),'central order inventory uses checked directory enumeration and rejects unsafe module directories');
     $assert(str_contains($inventorySource,"preg_match('/\\\\A([a-zA-Z0-9][a-zA-Z0-9-]{5,95})\\\\.json\\\\z/D'")&&str_contains($inventorySource,"\$item['order_id'] ?? null")&&str_contains($inventorySource,'filename and order metadata mismatch')&&str_contains($inventorySource,'path is not a regular file'),'non-content order inventory validates filenames, file types and matching module/order metadata before inclusion');
