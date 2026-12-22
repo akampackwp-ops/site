@@ -158,14 +158,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-topbar-1-20261222')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-8-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-6-20261222')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-7-20261223')) ?>">
 </head>
 <body class="page-editor footer-builder-page">
 <header class="page-workbar editor-workbar">
-<a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت به مدیریت" title="بازگشت">←</a>
-<div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1><span>ساختار HTML مشترک در تمام صفحات سایت</span></div><?php if ($footerAppearanceReady): ?><label class="footer-menu-select">منوی فوتر<select name="footer_menu_slug" form="footer-form"><option value="">بدون منو</option><?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?></div>
+<div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1></div><?php if ($footerAppearanceReady): ?><label class="footer-menu-select">منوی فوتر<select name="footer_menu_slug" form="footer-form"><option value="">بدون منو</option><?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?></div>
 <div class="page-workbar-tools">
-<div class="page-workbar-actions"><button type="submit" form="footer-form" class="primary page-publish">بروزرسانی</button></div>
+<div class="page-workbar-actions"><a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت" title="بازگشت">←</a><button type="submit" form="footer-form" class="primary page-publish">بروزرسانی</button></div>
 <div class="page-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
 </div>
 </header>
