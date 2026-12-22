@@ -24,6 +24,7 @@ foreach ([
     '2026-12-22T10:20:30+00:00',
     '2026-12-22T10:20:30-05:30',
     '2026-12-22T10:20:30.123456+03:30',
+    '2026-12-22T10:20:30.123456789-23:59',
 ] as $date) {
     $assert(google_reports_delivery_datetime_is_valid($date), 'valid timezone-aware timestamp is accepted: ' . $date);
 }
@@ -34,6 +35,7 @@ foreach ([
     '2026-02-30T10:20:30Z',
     '2026-12-22T25:20:30Z',
     '2026-12-22T10:20:30+25:00',
+    '2026-12-22T10:20:30+24:00',
     '2026-12-22T10:20:30+03',
     '2026-12-22T10:20:30Z trailing',
 ] as $date) {
@@ -55,6 +57,12 @@ $valid = [
 ];
 $filename = 'google-reports-1.json';
 $assert(google_reports_delivery_is_valid($valid, $filename), 'minimal valid delivery passes');
+$withoutOptionalTimestamp = $valid;
+unset($withoutOptionalTimestamp['created_at']);
+$assert(google_reports_delivery_is_valid($withoutOptionalTimestamp, $filename), 'optional created_at may be omitted');
+$nullTimestamp = $valid;
+$nullTimestamp['created_at'] = null;
+$assert(!google_reports_delivery_is_valid($nullTimestamp, $filename), 'present created_at must be a valid timestamp string');
 $assert(google_reports_delivery_is_valid(array_replace($valid, ['request_id' => 'gr-20261222-102030-a1b2c3d4']), 'gr-20261222-102030-a1b2c3d4.json'), 'generated request identifier format passes');
 $assert(!google_reports_delivery_is_valid($valid, 'another-file.json'), 'delivery filename must match request identifier');
 
