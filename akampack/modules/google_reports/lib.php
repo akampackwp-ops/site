@@ -1005,7 +1005,11 @@ function google_reports_sync_deliveries_unlocked(): array {
     foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
         $centralId = (string) ($centralOrder['order_id'] ?? '');
         $filename=(string)($centralOrder['remote_order_filename']??$filenameByOrderId[$centralId]??'');if($filename===''&&preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$centralId)===1)$filename=$centralId.'.json';if(!preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D',$filename))continue;
-        if(($centralOrder['remote_order_filename']??null)!==$filename)cms_order_chatgpt_update_local_order('google_reports',$centralId,['remote_order_filename'=>$filename]);
+        // Legacy gr-*.json files are internal request IDs, not readable slot names.
+        // Keep them as local legacy paths; only persist validated google-reports-[1-5].json names.
+        if(($centralOrder['remote_order_filename']??null)!==$filename&&preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$filename)===1){
+            cms_order_chatgpt_update_local_order('google_reports',$centralId,['remote_order_filename'=>$filename]);
+        }
         $requestPath = google_reports_root() . '/requests/' . $filename;
         if (!is_file($requestPath) && preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$centralId)===1) {
             $legacyRequestPath=google_reports_root().'/requests/'.$centralId.'.json';
