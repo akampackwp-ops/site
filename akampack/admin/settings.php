@@ -303,7 +303,7 @@ $activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages'
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
-        : (in_array($_GET['tab'] ?? '', ['connections', 'maintenance'], true) ? (string) $_GET['tab'] : 'general')));
+        : (in_array($_GET['tab'] ?? '', ['connections', 'maintenance', 'languages'], true) ? (string) $_GET['tab'] : 'general')));
 if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'general';
 $socialConnections = [];
 if ($activeSettingsTab === 'connections') {
