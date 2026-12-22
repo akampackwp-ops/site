@@ -443,7 +443,8 @@ if($progressDone===1)$progressPercent=33;
 $progressFa=static fn(int $value):string=>strtr((string)$value,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
 $ga4MetricCards=[];
 foreach(['totalUsers','newUsers','sessions','bounceRate','screenPageViews'] as $metricKey){
-    if(array_key_exists($metricKey,$ga4Summary))$ga4MetricCards[$metricKey]=$ga4Summary[$metricKey];
+    // Always render the five headline GA4 metrics; show an em dash only if the API omitted a value.
+    $ga4MetricCards[$metricKey]=$ga4Summary[$metricKey]??null;
 }
 $gscCtr=(float)($gscSummary['ctr']??0)*100;
 $gscPosition=(float)($gscSummary['position']??0);
