@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/assets.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/menu_repository.php';
@@ -15,6 +16,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('menus.manage');
+$isAjaxRequest = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $allowedQueryKeys = ['id', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved', 'appearance_saved'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
@@ -49,12 +51,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $submittedAction = $_POST['action'] ?? null;
     if (!is_string($submittedAction) || !isset($actionFields[$submittedAction])
         || array_diff(array_keys($_POST), $actionFields[$submittedAction]) !== []) {
+        if ($isAjaxRequest) cms_admin_json_response(false, 'فیلدهای درخواست مدیریت منو معتبر نیستند.', 400);
         http_response_code(400);
         exit('فیلدهای درخواست مدیریت منو معتبر نیستند.');
     }
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('menu_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    if ($isAjaxRequest && ($_POST['action'] ?? '') === 'save_html') cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -191,6 +195,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             $pdo->commit();
             cms_security_audit_log('menu_html_and_appearance_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
+            if ($isAjaxRequest) cms_admin_json_response(true, 'منو ذخیره شد.', 200, ['menu_id' => $id, 'redirect' => CMS_BASE_PATH . '/admin/menus.php?id=' . $id]);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&html_saved=1', true, 303);
             exit;
         }
@@ -213,6 +218,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         error_log('CMS menu operation failed: ' . $exception->getCode());
         $error = 'عملیات منو انجام نشد.';
     }
+}
+if ($isAjaxRequest && ($_POST['action'] ?? '') === 'save_html' && $error !== '') {
+    $status = str_contains($error, 'معتبر') || str_contains($error, 'می‌توانید') ? 422 : 500;
+    cms_admin_json_response(false, $error, $status);
 }
 
 if (isset($_GET['updated'])) { $success = 'وضعیت منو به‌روزرسانی شد.'; }
@@ -258,12 +267,15 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=save-width-1-20261223')) ?>">
 
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-display-icons-2-20261223')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=save-width-1-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=save-width-2-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=2-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=menu-builder-7-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-1-20261222')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-icons-2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/menu-save.js?v=menu-ajax-1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
 </head>
 <body class="page-editor footer-builder-page menu-builder-page">
@@ -280,7 +292,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <main class="menu-workspace">
 
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
-<?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
+<?php if ($success !== '' && !$isAjaxRequest): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
 <section class="menu-editor">
 <form method="post" id="menu-html-form" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
