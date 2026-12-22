@@ -20,6 +20,30 @@ function google_reports_manual_job_path(string $jobId): string {
     if(preg_match('/\\Agrj-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$jobId)!==1)throw new InvalidArgumentException('شناسه کار گزارش معتبر نیست.');
     return google_reports_root().'/queue/manual-'.$jobId.'.json';
 }
+function google_reports_manual_job_prune_unlocked(int $retentionDays=30): int {
+    $retentionDays=max(7,min(365,$retentionDays));
+    $cutoff=time()-($retentionDays*86400);
+    $removed=0;
+    foreach(glob(google_reports_root().'/queue/manual-grj-*.json')?:[] as $file){
+        if(is_link($file)||!is_file($file))continue;
+        try{$job=google_reports_json_read($file,[]);}catch(Throwable $readError){
+            error_log('Google Reports terminal job cleanup skipped an unreadable record: '.basename($file));
+            continue;
+        }
+        if(!in_array((string)($job['status']??''),['completed','failed'],true))continue;
+        $finished=strtotime((string)($job['completed_at']??$job['updated_at']??''));
+        if($finished===false||$finished>=$cutoff)continue;
+        if(@unlink($file))$removed++;
+        elseif(is_file($file))error_log('Google Reports terminal job cleanup could not remove: '.basename($file));
+    }
+    return $removed;
+}
+function google_reports_manual_job_prune(int $retentionDays=30): int {
+    $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل صف گزارش‌گیری برای پاک‌سازی سوابق در دسترس نیست.');}
+    try{return google_reports_manual_job_prune_unlocked($retentionDays);}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
+}
 function google_reports_manual_job_create(string $action,int $ownerUserId,array $payload=[]): array {
     if($ownerUserId<1)throw new InvalidArgumentException('شناسه کاربر ثبت‌کننده معتبر نیست.');
     $allowedActions=['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','retry_request'];
@@ -40,6 +64,7 @@ function google_reports_manual_job_create(string $action,int $ownerUserId,array 
     $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('صف گزارش‌گیری در دسترس نیست.');}
     try{
+        google_reports_manual_job_prune_unlocked(30);
         $now=time();
         foreach(glob(google_reports_root().'/queue/manual-grj-*.json')?:[] as $file){
             if(is_link($file)||!is_file($file))continue;
@@ -62,6 +87,7 @@ function google_reports_manual_job_claim(): ?array {
     $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل صف گزارش‌گیری در دسترس نیست.');}
     try{
+        google_reports_manual_job_prune_unlocked(30);
         $files=glob(google_reports_root().'/queue/manual-grj-*.json')?:[];
         sort($files,SORT_STRING);
         foreach($files as $file){
