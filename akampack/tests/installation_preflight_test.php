@@ -291,7 +291,7 @@ $assert(str_contains($bootstrapSource, 'cms_installation_path_has_symlink_compon
 $assert(str_contains($bootstrapSource, 'cms_installation_path_is_root($privatePath)'), 'runtime bootstrap rejects a filesystem-root private path');
 $assert(str_contains($bootstrapSource, 'cms_installation_path_has_symlink_component($rootConfig)'), 'runtime bootstrap rejects a symlinked root config before requiring it');
 $assert(str_contains($bootstrapSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'runtime bootstrap enforces private root directory permissions');
-$assert(str_contains($bootstrapSource, "foreach (['json', 'security'] as $privateDirectoryName)"), 'runtime bootstrap validates both private subdirectories');
+$assert(str_contains($bootstrapSource, "foreach (['json', 'security'] as \$privateDirectoryName)"), 'runtime bootstrap validates both private subdirectories');
 $assert(str_contains($bootstrapSource, 'cms_installation_directory_permissions_safe($privateDirectory)'), 'runtime bootstrap enforces private subdirectory permissions');
 $assert(str_contains($installerSource, 'cms_installation_directory_permissions_safe($directory)'), 'installer verifies private subdirectory mode after chmod');
 $assert(str_contains($helperSource, '&& cms_installation_directory_permissions_safe($directory)'), 'preflight rejects existing private subdirectories with broad permissions');
