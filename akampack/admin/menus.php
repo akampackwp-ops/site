@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'add_item' => ['csrf', 'action', 'menu_id', 'title', 'url', 'target', 'parent_id', 'link_type', 'content_id'],
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
         'delete_item' => ['csrf', 'action', 'menu_id', 'item_id', 'confirm_delete'],
-        'save_html' => ['csrf', 'action', 'menu_id', 'custom_html', 'template_key', 'overlay_enabled', 'sticky_enabled'],
+        'save_html' => ['csrf', 'action', 'menu_id', 'custom_html', 'overlay_enabled', 'sticky_enabled'],
         'save_appearance' => ['csrf', 'action', 'menu_id', 'overlay_enabled', 'sticky_enabled'],
     ];
     $submittedAction = $_POST['action'] ?? null;
@@ -163,10 +163,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         if ($action === 'save_html') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
-            $templateKey = $_POST['template_key'] ?? 'classic';
-            if (!is_string($templateKey) || !in_array($templateKey, ['classic', 'dropdown', 'action'], true)) {
-                throw new InvalidArgumentException('قالب انتخاب‌شده برای منو معتبر نیست.');
-            }
             if (!$id) {
                 $id = cms_menu_repository_create($pdo, 'منوی اصلی', 'primary');
             }
@@ -177,8 +173,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $primaryMenuSetting = $pdo->prepare('UPDATE site_settings SET primary_menu_slug = :slug WHERE id = 1');
             $primaryMenuSetting->execute(['slug' => 'primary']);
             if ($navigationAppearanceReady) {
-                $saveTemplate = $pdo->prepare('UPDATE site_menus SET template_key = :template_key WHERE id = :id');
-                $saveTemplate->execute(['template_key' => $templateKey, 'id' => $id]);
                 $overlay = $_POST['overlay_enabled'] ?? '0';
                 $sticky = $_POST['sticky_enabled'] ?? '0';
                 if (!in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
@@ -250,16 +244,9 @@ if (is_array($selected)) {
     }
     $menuPreviewHtml .= '</ul>';
 }
-$menuTemplates = [
-    'classic' => ['name' => 'منوی ساده', 'html' => '<ul class="menu-template menu-template-classic"><li><a href="/">خانه</a></li><li><a href="/about/">درباره ما</a></li><li><a href="/contact/">تماس با ما</a></li></ul>'],
-    'dropdown' => ['name' => 'منوی دارای زیرمنو', 'html' => '<ul class="menu-template menu-template-dropdown"><li><a href="/">خانه</a></li><li><a href="/products/">محصولات</a><ul><li><a href="/products/category-one/">دسته اول</a></li><li><a href="/products/category-two/">دسته دوم</a></li></ul></li><li><a href="/contact/">تماس با ما</a></li></ul>'],
-    'action' => ['name' => 'منوی همراه دکمه', 'html' => '<ul class="menu-template menu-template-action"><li><a href="/">خانه</a></li><li><a href="/products/">محصولات</a></li><li><a href="/about/">درباره ما</a></li><li><a class="menu-action-link" href="/contact/">درخواست مشاوره</a></li></ul>'],
-];
 $menuSourceHtml = is_array($selected) && is_string($selected['custom_html'] ?? null) && trim($selected['custom_html']) !== ''
-    ? (string) $selected['custom_html'] : ($menuPreviewHtml !== '' ? $menuPreviewHtml : $menuTemplates['classic']['html']);
+    ? (string) $selected['custom_html'] : ($menuPreviewHtml !== '' ? $menuPreviewHtml : '<ul><li><a href="/">خانه</a></li><li><a href="/about/">درباره ما</a></li><li><a href="/contact/">تماس با ما</a></li></ul>');
 $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' => 'html', 'html' => $menuSourceHtml]] : []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-$menuTemplateKey = is_array($selected) && isset($menuTemplates[(string) ($selected['template_key'] ?? 'classic')])
-    ? (string) $selected['template_key'] : 'classic';
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -270,18 +257,18 @@ $menuTemplateKey = is_array($selected) && isset($menuTemplates[(string) ($select
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css?v=visual-editor-tokens-2-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=shared-editor-frame-1-20261222')) ?>">
 
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-builder-match-footer-1-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-display-icons-2-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-topbar-2-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=menu-builder-7-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-1-20261222')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-template-builder-1-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-icons-2-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
 </head>
 <body class="page-editor footer-builder-page menu-builder-page">
 <header class="page-workbar editor-workbar menu-topbar">
-<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><label class="menu-template-select"><span>قالب منو</span><select name="template_key" form="menu-html-form" data-menu-template aria-label="انتخاب قالب منو"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><?php foreach ($menuTemplates as $key => $template): ?><option value="<?= cms_escape($key) ?>" data-template-html="<?= cms_escape($template['html']) ?>"<?= $menuTemplateKey === $key ? ' selected' : '' ?>><?= cms_escape($template['name']) ?></option><?php endforeach; ?></select></label><fieldset class="menu-display-options menu-topbar-display"><legend>نمایش منو</legend><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= is_array($selected) && !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= is_array($selected) && !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label><?php if (!$navigationAppearanceReady): ?><small class="menu-display-notice">برای ذخیره قالب و حالت‌های نمایش، مهاجرت دیتابیس ۰۱۹ لازم است</small><?php endif; ?></fieldset></div>
+<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><div class="menu-display-controls"><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= is_array($selected) && !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= is_array($selected) && !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label></div></div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت" title="بازگشت">←</a>
@@ -299,7 +286,6 @@ $menuTemplateKey = is_array($selected) && isset($menuTemplates[(string) ($select
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_html">
 <input type="hidden" name="menu_id" value="<?= is_array($selected) ? (int) $selected['id'] : 0 ?>">
-<input type="hidden" name="template_key" value="<?= cms_escape($menuTemplateKey) ?>" data-menu-template-value>
 <textarea name="custom_html" data-menu-html hidden><?= cms_escape($menuSourceHtml) ?></textarea>
 <input type="hidden" name="source_json" value="<?= cms_escape($menuSourceText) ?>" disabled>
 <div class="builder" data-content-builder data-builder-raw-html data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز منو">
