@@ -215,6 +215,9 @@ function cms_cloudflare_connection_status(string $workerUrl, string $gatewayKey)
     if ($httpCode === 401) return ['connected' => false, 'message' => 'Worker در دسترس است، اما کلید Gateway مطابقت ندارد.'];
     if ($httpCode === 503) return ['connected' => false, 'message' => 'کلید Gateway در تنظیمات Worker تعریف نشده است.'];
     $curlMessage = curl_strerror($errorNumber);
+    if ($errorNumber === CURLE_COULDNT_RESOLVE_HOST) {
+        return ['connected' => false, 'message' => 'خطای DNS سرور میزبان: نام دامنه Worker resolve نشد. این خطا قبل از بررسی کلید رخ می‌دهد؛ DNS خروجی هاست یا تنظیمات resolver سرور باید توسط شرکت میزبانی بررسی شود.'];
+    }
     return ['connected' => false, 'message' => $errorNumber === CURLE_OPERATION_TIMEDOUT
         ? 'اتصال IPv4 به Worker در مهلت ۱۵ ثانیه پاسخ نداد؛ شبکه خروجی سرور یا مسیر Worker را بررسی کن.'
         : ($errorNumber !== CURLE_OK
