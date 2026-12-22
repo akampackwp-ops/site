@@ -40,8 +40,8 @@ body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page)>ma
 
 /* One consistent workbar frame across page, article, menu and footer editors. */
 body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page) .page-workbar{
-  position:relative;
-  top:auto;
+  position:sticky;
+  top:10px;
   width:calc(100% - 40px);
   max-width:1490px;
   min-height:82px;
