@@ -47,7 +47,7 @@ Options -Indexes
 
   # Persian and target-locale routes use prebuilt HTML when the module is active.
   RewriteRule ^$ static.php?locale=fa-IR&type=home [QSA,END]
-  RewriteRule ^page/([^/]+)/?$ static.php?locale=fa-IR&type=page&slug=$1 [B,QSA,END]
+  RewriteRule ^page/([^/]+)/?$ static.php?locale=fa-IR&type=page&slug=$1&legacy_page_route=1 [B,QSA,END]
   RewriteRule ^article/([^/]+)/?$ static.php?locale=fa-IR&type=article&slug=$1 [B,QSA,END]
 
   # Prefixed locale archive category and pagination routes.
