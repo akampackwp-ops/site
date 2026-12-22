@@ -1290,3 +1290,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] **P0 — اجرای مجدد lint:** گزارش قبلی شامل ۶ خطای lint است و پیش از commitهای اصلاحی تولید شده؛ باید پس از دریافت آخرین main، lint کامل ۱۷۴ فایل دوباره اجرا و نتیجه تازه ثبت شود.
 - [ ] **P0 — اجرای مجدد تست‌ها:** تست‌های PHP و Node پس از lint تازه اجرا شوند؛ نتایج قبلی (PHP 11/37، Node 1/4) هنوز معتبر برای نسخه اصلاح‌شده نیستند.
 - [ ] هیچ assertion ناموفقی حذف یا تضعیف نشده و هیچ تستی در این مرحله PASS اعلام نشده است.
+
+
+## پیگیری گزارش تازه lint از XAMPP
+
+- [x] چهار Parse Error باقیمانده در گزارش ۱۷۰/۱۷۴ بررسی شدند؛ علت هر چهار مورد interpolation متغیر آرایه‌ای در رشته double-quoted تست بود و escape لازم در تست‌های Chatbot، Content Studio، Google Reports و Content Admin Routes اعمال شد.
+- [ ] **P0 — lint کامل مجدد:** این اصلاحات هنوز روی PHP/XAMPP اجرا نشده‌اند؛ پس از pull، کل lint باید دوباره اجرا شود و نتیجه تازه از `test-results/summary.txt` و `lint-failures.txt` بررسی شود.
+- [ ] **P0 — اجرای مجدد تست‌ها:** گزارش فعلی PHP (۱۱/۳۷) و Node (۱/۴) پیش از این چهار اصلاح تولید شده و هنوز مبنای نهایی نیست.
