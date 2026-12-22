@@ -180,21 +180,15 @@ PASS PHP LINT: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
 PASS PHP: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 Chatbot module checks passed: 67 assertions.
 FAIL PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Warning:  Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
-
-Warning: Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
-PHP Warning:  Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
-
-Warning: Undefined variable $contentType in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 71
-PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: scheduled website publishing requires an explicit article content type and integer actor id in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: social worker rejects malformed retry counters before provider calls in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(71): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'scheduled websi...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(73): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'social worker r...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Content Studio test failed: scheduled website publishing requires an explicit article content type and integer actor id in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Fatal error: Uncaught RuntimeException: Content Studio test failed: social worker rejects malformed retry counters before provider calls in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(71): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'scheduled websi...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(73): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'social worker r...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 PASS PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\publisher_security_test.php
@@ -202,15 +196,15 @@ Content Studio publisher security tests passed (64 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
 Google Reports delivery behavior tests passed (63 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order sync preserves completed status on duplicate rejection and validates remote status timestamps in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order sync validates delivery snapshot before writing artifact files in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(137): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(142): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: central order sync preserves completed status on duplicate rejection and validates remote status timestamps in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught RuntimeException: Google Reports test failed: central order sync validates delivery snapshot before writing artifact files in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(137): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(142): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\modules\multilingual\tests\module_test.php
@@ -235,15 +229,15 @@ Authentication version tests passed (26 cases).
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
 Content admin input tests passed (11 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: dashboard exposes separate page and article destinations in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: create and edit workflows return to the correct content area in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(88): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'dashboard expos...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(97): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'create and edit...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 
-Fatal error: Uncaught RuntimeException: Content admin route contract failed: dashboard exposes separate page and article destinations in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: create and edit workflows return to the correct content area in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(88): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'dashboard expos...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(97): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'create and edit...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_test.php
@@ -259,15 +253,15 @@ Editor workbar tests passed: 22 assertions
 PASS PHP: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 Installation preflight tests passed (97 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: picker returns direct public URLs for image and video media in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: icon catalog is authenticated and reads only SVG files from the theme icon set in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(225): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker returns ...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(233): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'icon catalog is...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: picker returns direct public URLs for image and video media in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: icon catalog is authenticated and reads only SVG files from the theme icon set in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(225): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'picker returns ...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(233): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'icon catalog is...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
@@ -277,16 +271,8 @@ PASS PHP: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
 Migration plan tests passed (144 cases).
 PASS PHP: C:\xampp\htdocs\akampack\tests\module_manager_test.php
 Module manager tests passed.
-FAIL PHP: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Fatal error:  Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
-Stack trace:
-#0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
-
-Fatal error: Uncaught RuntimeException: Persian blog archive output must match the public /blog static route. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:470
-Stack trace:
-#0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 470
+PASS PHP: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
+Multilingual translation tests passed.
 PASS PHP: C:\xampp\htdocs\akampack\tests\password_change_security_test.php
 Password-change security source checks passed (13 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\tests\public_navigation_test.php
