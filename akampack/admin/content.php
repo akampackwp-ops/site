@@ -92,6 +92,8 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=3-20261223')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=4-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=2-20261223')) ?>" defer></script>
@@ -152,17 +154,17 @@ $displayDate = $item['status'] === 'published'
     ? ($item['published_at'] ?? $item['updated_at'])
     : ($item['updated_at'] ?? null);
 ?>
-<tr>
+<tr data-status-form="<?= cms_escape($statusFormId) ?>">
 <td class="content-select-cell"><input type="checkbox" name="selected_ids[]" value="<?= cms_escape((string) $item['public_id']) ?>" data-select-item aria-label="انتخاب <?= cms_escape((string) $item['title']) ?>"><input type="hidden" name="source_hash[<?= cms_escape((string) $item['public_id']) ?>]" value="<?= cms_escape((string) $item['source_hash']) ?>"></td>
 <th scope="row" class="content-title-cell">
 <a class="content-title-edit" href="<?= cms_escape($editUrl) ?>"><?= cms_escape((string) $item['title']) ?></a>
 <a class="content-title-view" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">نمایش</a>
 </th>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?>
-<?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action">انتشار</button><?php elseif ($item['status'] === 'published'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action">لغو انتشار</button><?php endif; ?>
+<?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action" data-save-indicator>انتشار</button><?php elseif ($item['status'] === 'published'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action" data-save-indicator>لغو انتشار</button><?php endif; ?>
 </td>
 <td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($displayDate)) ?></td>
-<td class="content-delete-cell"><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
+<td class="content-delete-cell"><button type="submit" class="content-delete-button" data-save-indicator name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
 </tr>
 <?php endforeach; ?>
 <?php if ($items === []): ?><tr><td colspan="5"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
@@ -171,7 +173,6 @@ $displayDate = $item['status'] === 'published'
 </div>
 </form>
 <?php foreach ($items as $statusItem): ?>
-<?php if (in_array($statusItem['status'], ['draft', 'published'], true)): ?>
 <?php $statusFormId = 'content-status-' . substr(hash('sha256', (string) $statusItem['public_id']), 0, 20); ?>
 <form id="<?= cms_escape($statusFormId) ?>" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>" hidden data-content-status-form>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -179,7 +180,6 @@ $displayDate = $item['status'] === 'published'
 <input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape((string) $statusItem['source_hash']) ?>">
 </form>
-<?php endif; ?>
 <?php endforeach; ?>
 <?php if ($totalPages > 1): ?>
 <nav class="pagination" aria-label="صفحه‌بندی">
