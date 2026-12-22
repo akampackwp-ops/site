@@ -15,6 +15,67 @@ function google_reports_base_root(): string {
 function google_reports_root(): string {
     return google_reports_base_root();
 }
+
+function google_reports_manual_job_path(string $jobId): string {
+    if(preg_match('/\\Agrj-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$jobId)!==1)throw new InvalidArgumentException('شناسه کار گزارش معتبر نیست.');
+    return google_reports_root().'/queue/manual-'.$jobId.'.json';
+}
+function google_reports_manual_job_create(string $action): array {
+    if(!in_array($action,['collect_and_send'],true))throw new InvalidArgumentException('نوع کار گزارش پشتیبانی نمی‌شود.');
+    google_reports_storage_bootstrap();
+    $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('صف گزارش‌گیری در دسترس نیست.');}
+    try{
+        $now=time();
+        foreach(glob(google_reports_root().'/queue/manual-grj-*.json')?:[] as $file){
+            if(is_link($file)||!is_file($file))continue;
+            $job=google_reports_json_read($file,[]);
+            if(in_array((string)($job['status']??''),['pending','processing'],true)){
+                $updated=strtotime((string)($job['updated_at']??$job['created_at']??''))?:0;
+                if(($job['status']??'')==='pending'||$updated>$now-1800)throw new RuntimeException('یک گزارش دستی در صف اجرا یا انتظار است؛ از ثبت سفارش تکراری خودداری شد.');
+            }
+        }
+        $jobId='grj-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
+        $job=['schema'=>1,'job_id'=>$jobId,'action'=>$action,'status'=>'pending','stage'=>'queued','created_at'=>gmdate(DATE_ATOM),'updated_at'=>gmdate(DATE_ATOM),'attempts'=>0];
+        google_reports_json_write(google_reports_manual_job_path($jobId),$job);
+        return $job;
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
+function google_reports_manual_job_claim(): ?array {
+    $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل صف گزارش‌گیری در دسترس نیست.');}
+    try{
+        $files=glob(google_reports_root().'/queue/manual-grj-*.json')?:[];
+        sort($files,SORT_STRING);
+        foreach($files as $file){
+            if(is_link($file)||!is_file($file))continue;
+            $job=google_reports_json_read($file,[]);
+            $status=(string)($job['status']??'');
+            $updated=strtotime((string)($job['updated_at']??$job['created_at']??''))?:0;
+            if($status==='processing'&&$updated>$now=time()-1800)continue;
+            if(!in_array($status,['pending','processing'],true))continue;
+            if(($job['attempts']??0)>=2){$job['status']='failed';$job['stage']='retry_limit';$job['updated_at']=gmdate(DATE_ATOM);google_reports_json_write($file,$job);continue;}
+            $job['status']='processing';$job['stage']='collecting';$job['attempts']=(int)($job['attempts']??0)+1;$job['updated_at']=gmdate(DATE_ATOM);
+            google_reports_json_write($file,$job);
+            return $job;
+        }
+        return null;
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
+function google_reports_manual_job_finish(string $jobId,string $status,string $stage,?string $snapshotId=null,?string $requestId=null,?string $errorClass=null): void {
+    if(!in_array($status,['completed','failed'],true))throw new InvalidArgumentException('وضعیت نهایی کار گزارش معتبر نیست.');
+    $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل صف گزارش‌گیری در دسترس نیست.');}
+    try{
+        $path=google_reports_manual_job_path($jobId);$job=google_reports_json_read($path,[]);
+        if(($job['job_id']??'')!==$jobId||($job['status']??'')!=='processing')throw new RuntimeException('وضعیت کار گزارش برای ثبت نتیجه معتبر نیست.');
+        $job['status']=$status;$job['stage']=$stage;$job['updated_at']=gmdate(DATE_ATOM);
+        if($snapshotId!==null)$job['snapshot_id']=$snapshotId;
+        if($requestId!==null)$job['request_id']=$requestId;
+        if($errorClass!==null)$job['error_class']=$errorClass;
+        google_reports_json_write($path,$job);
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
 function google_reports_storage_bootstrap(): void {
     $private=(string)CMS_PRIVATE_PATH;
     if(is_link($private)||!is_dir($private)||realpath($private)===false)throw new RuntimeException('مسیر فضای خصوصی CMS معتبر نیست.');
