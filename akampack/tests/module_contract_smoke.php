@@ -43,7 +43,7 @@ $assert(str_contains($completionSource, "cms_order_chatgpt_remote_order_path(\$m
 $assert(str_contains($orderService, 'function cms_order_chatgpt_sync_completed_markers(string $module): array')
     && str_contains($orderService, "'remote_completion_pending' => true")
     && str_contains($orderService, "'remote_completion_pending' => false")
-    && str_contains($orderService, "$result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module)"), 'remote completion markers remain recoverable through central order synchronization after interrupted GitHub writes');
+    && str_contains($orderService, "\$result['completion_markers'] = cms_order_chatgpt_sync_completed_markers(\$module)"), 'remote completion markers remain recoverable through central order synchronization after interrupted GitHub writes');
 foreach ([
     'content_studio' => 'content_studio/order.schema.json',
     'seo' => 'seo/order.schema.json',
