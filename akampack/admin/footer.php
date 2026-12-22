@@ -170,7 +170,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <main class="footer-workspace">
 
 <?php if ($error !== ''): ?><p class="footer-message error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
-<?php if ($success !== ''): ?><?php endif; ?>
 <form id="footer-form" method="post" data-ajax-save>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 
