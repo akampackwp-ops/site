@@ -31,6 +31,9 @@ try {
     $throws(static fn()=>google_reports_manual_job_create('send_analysis_order',101,['snapshot_id'=>'../invalid']),'manual job payload rejects invalid snapshot identifiers');
     $throws(static fn()=>google_reports_manual_job_create('retry_request',101,['request_id'=>'../invalid']),'manual job payload rejects invalid request identifiers');
 
+    $scriptSource=file_get_contents(dirname(__DIR__).'/script.js');
+    $assert(is_string($scriptSource)&&str_contains($scriptSource,'if(terminal.has(data.status))return;')&&!str_contains($scriptSource,'گزارش دریافت و سفارش تحلیل ثبت شد.'),'manual job terminal UI preserves action-specific server messages');
+
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $orderSource=file_get_contents(dirname(__DIR__,3).'/app/order_chatgpt.php');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
