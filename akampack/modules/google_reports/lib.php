@@ -20,9 +20,22 @@ function google_reports_manual_job_path(string $jobId): string {
     if(preg_match('/\\Agrj-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$jobId)!==1)throw new InvalidArgumentException('شناسه کار گزارش معتبر نیست.');
     return google_reports_root().'/queue/manual-'.$jobId.'.json';
 }
-function google_reports_manual_job_create(string $action,int $ownerUserId): array {
+function google_reports_manual_job_create(string $action,int $ownerUserId,array $payload=[]): array {
     if($ownerUserId<1)throw new InvalidArgumentException('شناسه کاربر ثبت‌کننده معتبر نیست.');
-    if(!in_array($action,['collect_and_send'],true))throw new InvalidArgumentException('نوع کار گزارش پشتیبانی نمی‌شود.');
+    $allowedActions=['collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','retry_request'];
+    if(!in_array($action,$allowedActions,true))throw new InvalidArgumentException('نوع کار گزارش پشتیبانی نمی‌شود.');
+    if($action==='send_analysis_order'){
+        $snapshotId=$payload['snapshot_id']??'';
+        if(!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه گزارش برای ثبت سفارش معتبر نیست.');
+        $payload=['snapshot_id'=>$snapshotId];
+    }elseif($action==='retry_request'){
+        $requestId=$payload['request_id']??'';
+        if(!is_string($requestId)||preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\z/D',$requestId)!==1)throw new InvalidArgumentException('شناسه درخواست برای ارسال مجدد معتبر نیست.');
+        $payload=['request_id'=>$requestId];
+    }else{
+        if($payload!==[])throw new InvalidArgumentException('اطلاعات اضافی برای این نوع کار مجاز نیست.');
+        $payload=[];
+    }
     google_reports_storage_bootstrap();
     $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
     if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('صف گزارش‌گیری در دسترس نیست.');}
@@ -37,7 +50,7 @@ function google_reports_manual_job_create(string $action,int $ownerUserId): arra
             }
         }
         $jobId='grj-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
-        $job=['schema'=>1,'job_id'=>$jobId,'action'=>$action,'owner_user_id'=>$ownerUserId,'status'=>'pending','stage'=>'queued','progress'=>0,'created_at'=>gmdate(DATE_ATOM),'updated_at'=>gmdate(DATE_ATOM),'started_at'=>null,'completed_at'=>null,'attempts'=>0];
+        $job=['schema'=>1,'job_id'=>$jobId,'action'=>$action,'owner_user_id'=>$ownerUserId,'payload'=>$payload,'status'=>'pending','stage'=>'queued','progress'=>0,'created_at'=>gmdate(DATE_ATOM),'updated_at'=>gmdate(DATE_ATOM),'started_at'=>null,'completed_at'=>null,'attempts'=>0];
         google_reports_json_write(google_reports_manual_job_path($jobId),$job);
         return $job;
     }finally{flock($lock,LOCK_UN);fclose($lock);}
