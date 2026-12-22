@@ -1599,3 +1599,17 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - Multilingual: آزمون مسیر آرشیو فارسی اکنون انتساب واقعی `$segments[] = 'articles';` در static route را بررسی می‌کند.
 
 **وضعیت تأیید:** فایل‌های اصلاح‌شده پس از ثبت دوباره از GitHub خوانده و markerها تأیید شده‌اند. اجرای Windows بعدی لازم است؛ PASS جدیدی از این اصلاحات اعلام نمی‌شود.
+
+
+## اصلاحات پس از اجرای Windows با شناسه 20261222-105552
+
+در این اجرا PHP lint برابر ۱۷۹/۱۷۹، تست PHP برابر ۳۶ موفق و ۵ ناموفق، JavaScript syntax برابر ۴/۴ و تست Node برابر ۴/۴ بود.
+
+### اصلاحات ثبت‌شده
+- Content Studio: assertion مربوط به اعتبارسنجی نوع محتوای worker اکنون متغیر `$contentType` را به‌صورت literal بررسی می‌کند و از interpolation و هشدار متغیر تعریف‌نشده جلوگیری می‌کند.
+- Google Reports: assertion همگام‌سازی سفارش با قرارداد واقعی حفظ وضعیت‌های نهایی `completed` و `superseded` و helper اعتبارسنجی timestamp هماهنگ شد.
+- Content Admin Routes: آزمون مقصدهای برگه و مقاله اکنون آیتم‌های واقعی سایدبار در `admin/layout-start.php` را بررسی می‌کند.
+- Media Storage: آزمون picker به فیلد MIME واقعی و URL عمومی تولیدشده از `cms_media_public_url()` متصل شد؛ پسوندهای رسانه تصویری و ویدئویی نیز در repository بررسی می‌شوند.
+- Multilingual: آزمون بازیابی journal شکل واقعی فراخوانی شرطی تابع را بررسی می‌کند؛ فراخوانی تابع داخل شرط `if` قرار دارد و پس از پرانتز تابع بلافاصله سمی‌کالن نمی‌آید.
+
+**وضعیت تأیید:** پنج اصلاح در `main` ثبت و محتوای هر فایل پس از ثبت دوباره از GitHub خوانده و تطبیق داده شده است. اجرای Windows پس از این اصلاحات هنوز انجام نشده و PASS جدیدی اعلام نمی‌شود.
