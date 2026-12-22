@@ -140,7 +140,6 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $snapshotCheckPos=strpos($syncSource,'$existingDeliveryStat');
     $artifactSavePos=strpos($syncSource,'cms_order_chatgpt_save_artifacts_unlocked($module, $id, $remote)');
     $assert(is_int($snapshotCheckPos)&&is_int($artifactSavePos)&&$snapshotCheckPos<$artifactSavePos,'central order sync validates delivery snapshot before writing artifact files');
-    $artifactSavePos=strpos($syncSource,'cms_order_chatgpt_save_artifacts_unlocked($module, $id, $remote)');
     $deliveryBranchStart=strpos($syncSource,"$"."syncLockPath = cms_order_chatgpt_storage_root()");
     $deliveryBranchEnd=strpos($syncSource,"$"."result['deliveries'][] = $"."id;",max(0,(int)$deliveryBranchStart));
     $deliveryBranchSource=is_int($deliveryBranchStart)&&is_int($deliveryBranchEnd)?substr($syncSource,$deliveryBranchStart,$deliveryBranchEnd-$deliveryBranchStart):'';
