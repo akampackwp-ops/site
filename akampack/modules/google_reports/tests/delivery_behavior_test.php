@@ -129,6 +129,12 @@ foreach ([
 $tooManyActions = $valid;
 $tooManyActions['actions'] = array_fill(0, 101, $validAction);
 $assert(!google_reports_delivery_is_valid($tooManyActions, $filename), 'top-level action count limit is enforced');
+$tooManyAnalysisActions = $valid;
+$tooManyAnalysisActions['analysis']['actions'] = array_fill(0, 101, $validAction);
+$assert(!google_reports_delivery_is_valid($tooManyAnalysisActions, $filename), 'analysis action count limit is enforced');
+$invalidEvidenceItem = $valid;
+$invalidEvidenceItem['evidence'] = [['unexpected', 'list']];
+$assert(!google_reports_delivery_is_valid($invalidEvidenceItem, $filename), 'evidence entries must be objects rather than lists');
 $tooManyEvidence = $valid;
 $tooManyEvidence['evidence'] = array_fill(0, 501, ['id' => 'row']);
 $assert(!google_reports_delivery_is_valid($tooManyEvidence, $filename), 'evidence count limit is enforced');
