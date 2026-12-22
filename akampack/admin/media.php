@@ -389,6 +389,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <main class="media-page">
 <header class="media-heading">
 <h1>کتابخانه رسانه</h1>
+<p class="notice success" data-media-operation-status role="status" hidden></p>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-scan-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="scan_import">
