@@ -1253,6 +1253,11 @@ function google_reports_sync_deliveries_unlocked(): array {
                 $orderId=(string)($local['internal_order_id']??$local['order_id']??'');if(!cms_order_chatgpt_id_valid($orderId))throw new RuntimeException('شناسه داخلی سفارش گزارش معتبر نیست.');
                 $readableOrderId=(string)($local['request_id']??'');if($readableOrderId!==$delivery['request_id'])throw new RuntimeException('شناسه قابل‌نمایش سفارش با فایل تحویل مطابقت ندارد.');
                 $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', $orderId));
+                $artifactMetadata = is_array($centralOrder['artifacts'] ?? null) ? $centralOrder['artifacts'] : [];
+                if (array_key_exists('artifacts', $delivery)) {
+                    $artifactMetadata = cms_order_chatgpt_save_artifacts('google_reports', $orderId, $delivery);
+                    cms_order_chatgpt_update_local_order('google_reports', $orderId, ['artifacts' => $artifactMetadata]);
+                }
                 $history = [
                     'schema_version' => 1,
                     'request_id' => $delivery['request_id'],
@@ -1266,7 +1271,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                     'analysis' => $delivery['analysis'],
                     'evidence' => is_array($delivery['evidence'] ?? null) ? $delivery['evidence'] : [],
                     'actions' => is_array($delivery['actions'] ?? null) ? $delivery['actions'] : [],
-                    'artifacts' => is_array($centralOrder['artifacts'] ?? null) ? $centralOrder['artifacts'] : [],
+                    'artifacts' => $artifactMetadata,
                     'source_file' => cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name,
                 ];
                 google_reports_json_write(google_reports_root() . '/history/' . $readableOrderId . '.json', $history);
