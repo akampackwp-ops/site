@@ -124,3 +124,16 @@ body.footer-builder-page .page-workbar-actions .page-tool-icon{display:inline-gr
 body.menu-builder-page .page-workbar-actions .page-publish,
 body.footer-builder-page .page-workbar-actions .page-publish{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 15px;border:1px solid #347e73;border-radius:8px;background:#347e73;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
 @media(max-width:700px){body.menu-builder-page .builder,body.footer-builder-page .builder{width:calc(100% - 20px);margin:10px auto 18px;padding:12px;border-radius:10px}}
+
+
+/* Shared menu/footer editor canvas: soft page background, white toolbar and a snug preview frame. */
+body.menu-builder-page,
+body.footer-builder-page{background:var(--admin-canvas)!important}
+body.menu-builder-page>.page-workbar,
+body.footer-builder-page>.page-workbar{background:#fff!important}
+body.menu-builder-page .builder-unified-preview,
+body.footer-builder-page .builder-unified-preview{margin:0;min-width:0;overflow:hidden}
+body.menu-builder-page .builder-unified-preview iframe,
+body.footer-builder-page .builder-unified-preview iframe{display:block;width:100%;min-height:0!important;height:auto;border:0;border-radius:0;background:#fff}
+body.menu-builder-page .builder,
+body.footer-builder-page .builder{margin-bottom:14px}
