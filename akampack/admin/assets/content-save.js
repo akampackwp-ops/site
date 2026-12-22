@@ -77,12 +77,19 @@
 
       if (typeof result.public_id !== 'string' || !result.public_id
         || typeof result.source_hash !== 'string'
-        || !/^[a-f0-9]{64}$/.test(result.source_hash)) {
+        || !/^[a-f0-9]{64}$/.test(result.source_hash)
+        || !['draft', 'published'].includes(result.status)) {
         throw new Error('اطلاعات نسخه ذخیره‌شده معتبر نیست؛ وضعیت ذخیره را بررسی کنید.');
       }
 
       idField.value = result.public_id;
       hashField.value = result.source_hash;
+
+      const publishButton = form.querySelector('button[name="target_status"][value="published"]');
+      if (publishButton && publishButton.firstChild) {
+        publishButton.firstChild.nodeValue = result.status === 'published' ? 'بروزرسانی' : 'انتشار';
+      }
+      form.dataset.contentStatus = result.status;
 
       const currentUrl = new URL(window.location.href);
       currentUrl.searchParams.set('id', result.public_id);
