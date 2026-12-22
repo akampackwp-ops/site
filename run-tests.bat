@@ -169,7 +169,8 @@ if "%NODE_AVAILABLE%"=="0" set "OVERALL_FAIL=1"
   echo Full logs and per-test output are in: %RUN_DIR%
 ) > "%RUN_DIR%\report.txt"
 
-for %%F in (summary.txt lint-failures.txt php-failures.txt node-failures.txt node-syntax-failures.txt environment.txt report.txt) do copy /y "%RUN_DIR%\%%F" "%LOGDIR%\%%F" >nul
+copy /y "%RUN_DIR%\all-tests.log" "%RUN_DIR%\all-tests.txt" >nul
+for %%F in (summary.txt report.txt environment.txt lint-failures.txt php-failures.txt php-results.txt node-failures.txt node-results.txt node-syntax-failures.txt node-syntax-results.txt all-tests.txt) do copy /y "%RUN_DIR%\%%F" "%LOGDIR%\%%F" >nul
 copy /y "%RUN_DIR%\all-tests.log" "%LOGDIR%\all-tests.log" >nul
 
 echo.
