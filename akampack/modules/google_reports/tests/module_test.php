@@ -730,6 +730,11 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $deliveryValidatorEnd=strpos($libSource,'function google_reports_mark_order_needs_revision',max(0,(int)$deliveryValidatorStart));
     $deliveryValidatorSource=is_int($deliveryValidatorStart)&&is_int($deliveryValidatorEnd)?substr($libSource,$deliveryValidatorStart,$deliveryValidatorEnd-$deliveryValidatorStart):'';
     $assert(str_contains($deliveryValidatorSource,"array_key_exists('metric',\$finding)")&&str_contains($deliveryValidatorSource,"array_key_exists('evidence',\$finding)")&&str_contains($deliveryValidatorSource,"array_key_exists('owner',\$action)"),'delivery validator checks optional typed fields declared in the JSON schema');
+    $deliverySyncStart=strpos($libSource,'function google_reports_sync_deliveries_unlocked(');
+    $deliverySyncEnd=strpos($libSource,'function google_reports_sync_deliveries()',max(0,(int)$deliverySyncStart));
+    $deliverySyncSource=is_int($deliverySyncStart)&&is_int($deliverySyncEnd)?substr($libSource,$deliverySyncStart,$deliverySyncEnd-$deliverySyncStart):'';
+    $assert(str_contains($deliverySyncSource,"cms_order_chatgpt_save_artifacts('google_reports', \$orderId, \$delivery)")&&str_contains($deliverySyncSource,"['artifacts' => \$artifactMetadata]")&&str_contains($deliverySyncSource,"'artifacts' => \$artifactMetadata"),'new delivery image artifacts are stored privately and their metadata is persisted for report rendering');
+
     $deliveryValidatorStart=strpos($libSource,'function google_reports_delivery_is_valid(');
     $deliveryValidatorEnd=strpos($libSource,'function google_reports_mark_order_needs_revision',max(0,(int)$deliveryValidatorStart));
     $deliveryValidatorSource=is_int($deliveryValidatorStart)&&is_int($deliveryValidatorEnd)?substr($libSource,$deliveryValidatorStart,$deliveryValidatorEnd-$deliveryValidatorStart):'';
