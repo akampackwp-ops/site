@@ -622,7 +622,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <div class="seo-ai-panel"><div class="seo-ai-result"><?=nl2br(cms_escape((string)($latestAnalysis['analysis']['overview']??'')))?></div></div>
 <?php $analysisArtifacts=is_array($latestAnalysis['artifacts']??null)?$latestAnalysis['artifacts']:[];if($analysisArtifacts):?>
 <div class="gr-chart-artifacts"><h3>نمودارهای تولیدشده برای این گزارش</h3><div class="gr-chart-artifact-grid">
-<?php foreach($analysisArtifacts as $artifact):if(!is_array($artifact)||!is_string($artifact['name']??null))continue;$artifactUrl=CMS_BASE_PATH.'/admin/order-artifact.php?module=google_reports&order_id='.rawurlencode((string)($latestAnalysis['request_id']??'')).'&name='.rawurlencode($artifact['name']);?>
+<?php foreach($analysisArtifacts as $artifact):if(!is_array($artifact)||!is_string($artifact['name']??null))continue;$artifactUrl=CMS_BASE_PATH.'/admin/order-artifact.php?module=google_reports&order_id='.rawurlencode((string)($latestAnalysis['internal_order_id']??'')).'&name='.rawurlencode($artifact['name']);?>
 <figure class="gr-chart-artifact"><img src="<?=cms_escape($artifactUrl)?>" alt="<?=cms_escape((string)($artifact['name']??'نمودار گزارش'))?>" loading="lazy"><figcaption><?=cms_escape((string)$artifact['name'])?></figcaption></figure>
 <?php endforeach;?>
 </div></div>
