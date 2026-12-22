@@ -268,7 +268,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
-<p class="hint">اطلاعات اتصال به فضای Cloudflare را وارد کن. کلید و رمز به‌صورت رمزنگاری‌شده در فضای خصوصی سرور نگهداری می‌شوند؛ برای حفظ مقادیر فعلی، فیلدها را خالی بگذار.</p>
+<p class="hint">اطلاعات اتصال Cloudflare در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده ذخیره می‌شوند. مقادیر ذخیره‌شده در فیلدها به‌صورت مخفی نمایش داده می‌شوند؛ برای جایگزینی، مقدار جدید را وارد کن.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_cloudflare">
@@ -283,7 +283,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_key']) ?>" placeholder="رمز اتصال Cloudflare"><button type="button" class="api-key-toggle" data-toggle-password="cloudflare-password" aria-label="نمایش رمز" title="نمایش یا مخفی کردن رمز">◉</button></span>
 <small><?= $cloudflareConfig['google_proxy_key'] !== '' ? 'رمز ذخیره شده است.' : 'هنوز رمزی ذخیره نشده است.' ?></small></label>
 </div>
-<footer><span class="hint">مقادیر محرمانه نمایش داده نمی‌شوند و فقط هنگام جایگزینی دریافت می‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
+<footer><span class="hint">کلید و رمز ذخیره‌شده پس از ذخیره در همین فیلدها باقی می‌مانند و به‌صورت مخفی قابل مشاهده و ویرایش هستند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
 </section>
 </section>
