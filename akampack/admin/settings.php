@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
+require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
 require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
@@ -77,6 +78,77 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } catch (Throwable $exception) {
             $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : $exception->getMessage();
             error_log('Social connection settings action failed: ' . get_class($exception));
+        }
+    } elseif ($action === 'save_languages') {
+        try {
+            $moduleState = cms_module_state_read();
+            if (($moduleState['multilingual']['status'] ?? null) !== 'active') {
+                http_response_code(404);
+                exit('ماژول چندزبانه فعال نیست.');
+            }
+            cms_require_permission('translations.manage');
+            require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+            $selectedLocales = $_POST['target_locales'] ?? [];
+            if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
+            $catalog = [
+                'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
+                'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+                'fr' => ['url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
+                'ru' => ['url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
+                'tr' => ['url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
+                'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => '简体中文', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
+            ];
+            $selected = [];
+            foreach ($selectedLocales as $locale) {
+                if (!is_string($locale) || !isset($catalog[$locale])) throw new InvalidArgumentException('یکی از زبان‌های انتخاب‌شده معتبر نیست.');
+                $selected[$locale] = true;
+            }
+            $currentByLocale = [];
+            foreach (cms_multilingual_languages($pdo) as $language) {
+                if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
+            }
+            $newlyEnabled = false;
+            foreach ($catalog as $locale => $defaults) {
+                $current = $currentByLocale[$locale] ?? [];
+                $enabled = isset($selected[$locale]);
+                $input = [
+                    'locale' => $locale,
+                    'url_prefix' => (string) ($current['url_prefix'] ?? $defaults['url_prefix']),
+                    'native_name' => (string) ($current['native_name'] ?? $defaults['native_name']),
+                    'english_name' => (string) ($current['english_name'] ?? $defaults['english_name']),
+                    'direction' => (string) ($current['direction'] ?? $defaults['direction']),
+                    'robots' => (string) ($current['robots'] ?? 'index,follow'),
+                    'enabled' => $enabled,
+                ];
+                if ($enabled && empty($current['is_enabled'])) $newlyEnabled = true;
+                if ($current !== [] && (bool) ($current['is_enabled'] ?? false) === $enabled) continue;
+                cms_multilingual_save_language($pdo, $input);
+            }
+            // Preserve legacy translation data while disabling unsupported language outputs.
+            foreach ($currentByLocale as $locale => $current) {
+                if (isset($catalog[$locale]) || empty($current['is_enabled'])) continue;
+                cms_multilingual_save_language($pdo, [
+                    'locale' => $locale,
+                    'url_prefix' => (string) $current['url_prefix'],
+                    'native_name' => (string) $current['native_name'],
+                    'english_name' => (string) $current['english_name'],
+                    'direction' => (string) $current['direction'],
+                    'robots' => (string) ($current['robots'] ?? 'index,follow'),
+                    'enabled' => false,
+                ]);
+            }
+            if ($newlyEnabled) {
+                require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
+                $ids = $pdo->query("SELECT public_id FROM content_items WHERE status = 'published' AND TRIM(COALESCE(seo_title, '')) <> '' AND TRIM(COALESCE(seo_description, '')) <> '' AND TRIM(COALESCE(seo_keyword, '')) <> '' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+                foreach ($ids as $contentId) if (is_string($contentId)) cms_order_chatgpt_enqueue_content_event($pdo, $contentId);
+            }
+            $notice = 'زبان‌های انتخاب‌شده ذخیره شدند.';
+            cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (InvalidArgumentException $exception) {
+            $error = $exception->getMessage();
+        } catch (Throwable $exception) {
+            error_log('Multilingual language update failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            $error = 'ذخیره زبان‌ها انجام نشد؛ گزارش خطای سرور را بررسی کنید.';
         }
     } elseif ($action === 'save_cloudflare') {
         try {
@@ -210,12 +282,29 @@ $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 if (!isset($cloudflareStatus) || !is_array($cloudflareStatus)) {
     $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
 }
+$moduleState = cms_module_state_read();
+$multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'active'
+    && cms_user_has_permission((int) $actor['id'], 'translations.manage');
+$languageCatalog = [
+    'en' => ['native_name' => 'English'],
+    'ar' => ['native_name' => 'العربية'],
+    'fr' => ['native_name' => 'Français'],
+    'ru' => ['native_name' => 'Русский'],
+    'tr' => ['native_name' => 'Türkçe'],
+    'zh-CN' => ['native_name' => '简体中文'],
+];
+$languageOptions = [];
+if ($multilingualEnabled) {
+    require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+    foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
+}
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions'];
-$activeSettingsTab = in_array($postedAction, ['save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts'], true)
+$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts'], true)
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
-        : (in_array($_GET['tab'] ?? '', ['connections', 'maintenance'], true) ? (string) $_GET['tab'] : 'general'));
+        : (in_array($_GET['tab'] ?? '', ['connections', 'maintenance'], true) ? (string) $_GET['tab'] : 'general')));
+if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'general';
 $socialConnections = [];
 if ($activeSettingsTab === 'connections') {
     content_studio_storage_bootstrap();
@@ -258,6 +347,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <nav class="settings-tabs" aria-label="دسته‌بندی تنظیمات">
 <a class="settings-tab <?= $activeSettingsTab === 'general' ? 'is-active' : '' ?>" href="?tab=general" <?= $activeSettingsTab === 'general' ? 'aria-current="page"' : '' ?>>تنظیمات عمومی</a>
+<?php if ($multilingualEnabled): ?><a class="settings-tab <?= $activeSettingsTab === 'languages' ? 'is-active' : '' ?>" href="?tab=languages" <?= $activeSettingsTab === 'languages' ? 'aria-current="page"' : '' ?>>زبان‌ها</a><?php endif; ?>
 <a class="settings-tab <?= $activeSettingsTab === 'connections' ? 'is-active' : '' ?>" href="?tab=connections" <?= $activeSettingsTab === 'connections' ? 'aria-current="page"' : '' ?>>اتصالات</a>
 <a class="settings-tab <?= $activeSettingsTab === 'maintenance' ? 'is-active' : '' ?>" href="?tab=maintenance" <?= $activeSettingsTab === 'maintenance' ? 'aria-current="page"' : '' ?>>پشتیبان‌گیری و نگهداری</a>
 </nav>
@@ -329,6 +419,26 @@ if (($settings['updated_at'] ?? null) === null) {
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
 </div>
+<?php if ($multilingualEnabled): ?>
+<section class="settings-tab-panel" data-settings-panel="languages" <?= $activeSettingsTab === 'languages' ? '' : 'hidden' ?>>
+<div class="language-settings-panel">
+<header><div><h2>زبان‌های سایت</h2><p class="hint">فارسی زبان اصلی است. زبان‌های موردنیاز را انتخاب کن؛ ترجمه محتواهای منتشرشده به‌صورت خودکار در صف قرار می‌گیرد.</p></div><span class="language-count">۶ زبان</span></header>
+<form method="post" class="language-settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_languages">
+<div class="language-options">
+<?php foreach ($languageCatalog as $locale => $defaults): $saved = $languageOptions[$locale] ?? []; ?>
+<label class="language-option">
+<input type="checkbox" name="target_locales[]" value="<?= cms_escape($locale) ?>" <?= !empty($saved['is_enabled']) ? 'checked' : '' ?>>
+<span><strong><?= cms_escape($defaults['native_name']) ?></strong><small dir="ltr"><?= cms_escape($locale) ?></small></span>
+</label>
+<?php endforeach; ?>
+</div>
+<footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit">ذخیره زبان‌ها</button></footer>
+</form>
+</div>
+</section>
+<?php endif; ?>
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
