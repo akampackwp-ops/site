@@ -91,12 +91,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $selectedLocales = $_POST['target_locales'] ?? [];
             if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
             $catalog = [
-                'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
+                'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => '简体中文', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
                 'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
                 'fr' => ['url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
+                'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
                 'ru' => ['url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
                 'tr' => ['url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
-                'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => '简体中文', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
             ];
             $selected = [];
             foreach ($selectedLocales as $locale) {
@@ -282,16 +282,21 @@ $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 if (!isset($cloudflareStatus) || !is_array($cloudflareStatus)) {
     $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
 }
-$moduleState = cms_module_state_read();
+$moduleState = [];
+try {
+    $moduleState = cms_module_state_read();
+} catch (Throwable $exception) {
+    error_log('Multilingual settings availability check failed: ' . get_class($exception));
+}
 $multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'active'
     && cms_user_has_permission((int) $actor['id'], 'translations.manage');
 $languageCatalog = [
-    'en' => ['native_name' => 'English'],
+    'zh-CN' => ['native_name' => '简体中文'],
     'ar' => ['native_name' => 'العربية'],
     'fr' => ['native_name' => 'Français'],
+    'en' => ['native_name' => 'English'],
     'ru' => ['native_name' => 'Русский'],
     'tr' => ['native_name' => 'Türkçe'],
-    'zh-CN' => ['native_name' => '简体中文'],
 ];
 $languageOptions = [];
 if ($multilingualEnabled) {
