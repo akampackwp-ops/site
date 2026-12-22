@@ -131,10 +131,22 @@ foreach ($existingByLocale as $locale => $language) {
 }
 
 $adminUser = $actor;
-$activeSection = 'modules';
+$activeSection = 'module-multilingual';
 $adminTitle = 'زبان‌های سایت';
-require dirname(__DIR__, 2) . '/admin/layout-start.php';
 ?>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= cms_escape($adminTitle) ?></title>
+    <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+    <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+    <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
+    <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
+</head>
+<body>
+<?php require dirname(__DIR__, 2) . '/admin/layout-start.php'; ?>
 <main class="settings-page">
     <header>
         <p class="eyebrow">ماژول چندزبانه</p>
@@ -162,3 +174,5 @@ require dirname(__DIR__, 2) . '/admin/layout-start.php';
     </section>
 </main>
 <?php require dirname(__DIR__, 2) . '/admin/layout-end.php'; ?>
+</body>
+</html>
