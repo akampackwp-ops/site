@@ -67,6 +67,7 @@ $pdo = cms_auth_db();
 $navigationAppearanceReady = cms_menu_repository_appearance_ready($pdo);
 $error = '';
 $success = '';
+$errorStatus = 500;
 $selectedId = filter_var($_GET['id'] ?? 0, FILTER_VALIDATE_INT);
 $selectedId = is_int($selectedId) && $selectedId > 0 ? $selectedId : 0;
 
@@ -205,6 +206,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->rollBack();
         }
         $error = $exception->getMessage();
+        $errorStatus = 422;
     } catch (PDOException $exception) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
@@ -220,8 +222,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 if ($isAjaxRequest && ($_POST['action'] ?? '') === 'save_html' && $error !== '') {
-    $status = str_contains($error, 'معتبر') || str_contains($error, 'می‌توانید') ? 422 : 500;
-    cms_admin_json_response(false, $error, $status);
+    cms_admin_json_response(false, $error, $errorStatus);
 }
 
 if (isset($_GET['updated'])) { $success = 'وضعیت منو به‌روزرسانی شد.'; }
