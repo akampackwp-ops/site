@@ -61,7 +61,7 @@ $assert(str_contains($list, 'value="publish"') && str_contains($list, 'value="un
 $assert(str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی'") && str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا slug'"), 'content list explains that article search is title-only while page search also includes slug');
 $assert(str_contains($list, "'published_at' ?? \$item['updated_at']") && str_contains($list, 'تاریخ</th>'), 'published rows display their publication date while drafts show last update');
 $assert(str_contains($contentAdmin, "'published', 'unpublished'"), 'flash notices include publishing transitions');
-$assert(str_contains($contentAdmin, "!in_array($notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash consumer accepts every notice code emitted by content status actions');
+$assert(str_contains($contentAdmin, "!in_array(\$notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash consumer accepts every notice code emitted by content status actions');
 $assert(str_contains($auditWriter, "'content_published'") && str_contains($auditWriter, "'content_unpublished'"), 'audit writer allow-lists publication events');
 $assert(str_contains($auditPage, "'content_published'") && str_contains($auditPage, "'content_unpublished'"), 'audit page labels publication events');
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
@@ -488,7 +488,7 @@ $assert(str_contains($statusRoute, "cms_require_permission('content.manage')") &
 $assert(str_contains($statusRoute, 'cms_content_repository_set_archive_state'), 'status route delegates transitions to repository');
 $assert(str_contains($statusRoute, 'catch (PDOException') && str_contains($statusRoute, 'http_response_code(409)'), 'status route separates database failures from stale state conflicts');
 $assert(str_contains($contentAdmin, "['created', 'updated', 'archived', 'restored', 'published', 'unpublished']"), 'flash writer accepts all content lifecycle notices');
-$assert(str_contains($contentAdmin, "!in_array($notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash reader accepts all content lifecycle notices');
+$assert(str_contains($contentAdmin, "!in_array(\$notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash reader accepts all content lifecycle notices');
 $assert(str_contains($repository, 'expectedStatus ===') && str_contains($repository, 'targetStatus ==='), 'repository restricts archive transition states');
 $assert(str_contains($statusRoute, "['archive', 'restore', 'publish', 'unpublish']"), 'status route allow-lists archive, restore, publish and unpublish actions');
 $assert(str_contains($auditWriter, "'content_archived'") && str_contains($auditWriter, "'content_restored'"), 'archive transitions are allow-listed for audit');
