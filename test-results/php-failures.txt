@@ -1,13 +1,50 @@
 FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 FAIL: README.md exists inside the chatbot module
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 264
+PHP Warning:  Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 264
+Warning: Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+PHP Warning:  Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+
+Warning: Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+PHP Warning:  Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+
+Warning: Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: each five-slot batch publishes readable JSON filenames and archives previous cycle order, status and delivery files before reusing those names in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(28): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'each five-slot ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Content Studio test failed: each five-slot batch publishes readable JSON filenames and archives previous cycle order, status and delivery files before reusing those names in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(28): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'each five-slot ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
+PHP Fatal error:  Uncaught RuntimeException: Google Reports delivery behavior failed: invalid timestamp is rejected: 2026-12-22T10:20:30+25:00 in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php(40): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:7}(false, 'invalid timesta...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Google Reports delivery behavior failed: invalid timestamp is rejected: 2026-12-22T10:20:30+25:00 in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php(40): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:7}(false, 'invalid timesta...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php on line 10
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 133
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: every direct and local-outbox order carries the same brand reference in task and package context in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(21): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'every direct an...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 133
+Fatal error: Uncaught RuntimeException: Google Reports test failed: every direct and local-outbox order carries the same brand reference in task and package context in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(21): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'every direct an...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
 PHP Warning:  Undefined variable $candidates in C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php on line 30
 
@@ -46,9 +83,20 @@ Stack trace:
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 279
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 163
+PHP Warning:  file_get_contents(C:\xampp\htdocs\akampack\admin\page-create.php): Failed to open stream: No such file or directory in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 7
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 163
+Warning: file_get_contents(C:\xampp\htdocs\akampack\admin\page-create.php): Failed to open stream: No such file or directory in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 7
+PHP Fatal error:  Uncaught RuntimeException: Could not read content admin route: admin/page-create.php in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:9
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(23): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:5}('admin/page-crea...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 9
+
+Fatal error: Uncaught RuntimeException: Could not read content admin route: admin/page-create.php in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:9
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(23): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:5}('admin/page-crea...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 9
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_test.php
 PHP Fatal error:  Uncaught InvalidArgumentException: Content notice code is not allowed. in C:\xampp\htdocs\akampack\app\content_admin.php:478
 Stack trace:
@@ -254,5 +302,6 @@ Stack trace:
 #0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(52): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Super-admin rol...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 16
-FAIL: module_contract_smoke.php
-FAIL: content_studio: root brand entrypoint is exact
+FAIL: C:\xampp\htdocs\akampack\tests\module_contract_smoke.php
+Broken module was emergency-deactivated without lifecycle code: broken_module
+FAIL: Google OAuth callback is derived server-side from the site URL

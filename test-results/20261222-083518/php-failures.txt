@@ -1,0 +1,307 @@
+FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
+FAIL: README.md exists inside the chatbot module
+FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
+PHP Warning:  Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+
+Warning: Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+PHP Warning:  Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+
+Warning: Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+PHP Warning:  Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+
+Warning: Undefined variable $remoteFilename in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 28
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: each five-slot batch publishes readable JSON filenames and archives previous cycle order, status and delivery files before reusing those names in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(28): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'each five-slot ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Content Studio test failed: each five-slot batch publishes readable JSON filenames and archives previous cycle order, status and delivery files before reusing those names in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(28): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'each five-slot ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
+PHP Fatal error:  Uncaught RuntimeException: Google Reports delivery behavior failed: invalid timestamp is rejected: 2026-12-22T10:20:30+25:00 in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php(40): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:7}(false, 'invalid timesta...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Google Reports delivery behavior failed: invalid timestamp is rejected: 2026-12-22T10:20:30+25:00 in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php(40): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php:7}(false, 'invalid timesta...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: every direct and local-outbox order carries the same brand reference in task and package context in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(21): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'every direct an...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Google Reports test failed: every direct and local-outbox order carries the same brand reference in task and package context in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(21): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'every direct an...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
+PHP Warning:  Undefined variable $candidates in C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php on line 30
+
+Warning: Undefined variable $candidates in C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php on line 30
+FAIL: SEO packages include bounded lexical topic-overlap candidates
+FAIL: C:\xampp\htdocs\akampack\tests\audit_record_test.php
+PHP Fatal error:  Uncaught RuntimeException: Audit writer events and admin labels must match exactly without duplicates. in C:\xampp\htdocs\akampack\tests\audit_record_test.php:65
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\audit_record_test.php on line 65
+
+Fatal error: Uncaught RuntimeException: Audit writer events and admin labels must match exactly without duplicates. in C:\xampp\htdocs\akampack\tests\audit_record_test.php:65
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\audit_record_test.php on line 65
+FAIL: C:\xampp\htdocs\akampack\tests\auth_session_validation_test.php
+PHP Fatal error:  Uncaught RuntimeException: Active-session validator boundaries are missing. in C:\xampp\htdocs\akampack\tests\auth_session_validation_test.php:12
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\auth_session_validation_test.php on line 12
+
+Fatal error: Uncaught RuntimeException: Active-session validator boundaries are missing. in C:\xampp\htdocs\akampack\tests\auth_session_validation_test.php:12
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\auth_session_validation_test.php on line 12
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
+PHP Fatal error:  Uncaught InvalidArgumentException: Content section structure is not supported. in C:\xampp\htdocs\akampack\app\content_admin.php:279
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_input_test.php(20): cms_content_admin_decode_source('{"title":"\xD8\xB9\xD9\x86\xD9...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 279
+
+Fatal error: Uncaught InvalidArgumentException: Content section structure is not supported. in C:\xampp\htdocs\akampack\app\content_admin.php:279
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_input_test.php(20): cms_content_admin_decode_source('{"title":"\xD8\xB9\xD9\x86\xD9...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 279
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
+PHP Warning:  file_get_contents(C:\xampp\htdocs\akampack\admin\page-create.php): Failed to open stream: No such file or directory in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 7
+
+Warning: file_get_contents(C:\xampp\htdocs\akampack\admin\page-create.php): Failed to open stream: No such file or directory in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 7
+PHP Fatal error:  Uncaught RuntimeException: Could not read content admin route: admin/page-create.php in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:9
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(23): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:5}('admin/page-crea...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 9
+
+Fatal error: Uncaught RuntimeException: Could not read content admin route: admin/page-create.php in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:9
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(23): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:5}('admin/page-crea...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 9
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_test.php
+PHP Fatal error:  Uncaught InvalidArgumentException: Content notice code is not allowed. in C:\xampp\htdocs\akampack\app\content_admin.php:478
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_test.php(29): cms_content_admin_flash_set(Array, 'unpublished', 1000)
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 478
+
+Fatal error: Uncaught InvalidArgumentException: Content notice code is not allowed. in C:\xampp\htdocs\akampack\app\content_admin.php:478
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_test.php(29): cms_content_admin_flash_set(Array, 'unpublished', 1000)
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 478
+FAIL: C:\xampp\htdocs\akampack\tests\content_renderer_test.php
+PHP Fatal error:  Uncaught InvalidArgumentException: Section image must use a local path or HTTPS URL. in C:\xampp\htdocs\akampack\app\content_renderer.php:384
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_renderer_test.php(97): cms_content_render_sections(Array)
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_renderer.php on line 384
+
+Fatal error: Uncaught InvalidArgumentException: Section image must use a local path or HTTPS URL. in C:\xampp\htdocs\akampack\app\content_renderer.php:384
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_renderer_test.php(97): cms_content_render_sections(Array)
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_renderer.php on line 384
+FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: create, update and delete revalidate content permission inside their mutation transactions before changing SQL or JSON in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(80): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'create, update ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
+
+Fatal error: Uncaught RuntimeException: Content repository test failed: create, update and delete revalidate content permission inside their mutation transactions before changing SQL or JSON in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(80): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'create, update ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
+FAIL: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
+PHP Fatal error:  Uncaught RuntimeException: Editor workbar test failed: all four editor routes request the current shared workbar stylesheet cache in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:17
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\editor_workbar_test.php(34): {closure:C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:14}(false, 'all four editor...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 17
+
+Fatal error: Uncaught RuntimeException: Editor workbar test failed: all four editor routes request the current shared workbar stylesheet cache in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:17
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\editor_workbar_test.php(34): {closure:C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:14}(false, 'all four editor...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 17
+FAIL: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
+PHP Fatal error:  Uncaught RuntimeException: Installation preflight test failed: CLI-only guard runs before loading the preflight helper in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\installation_preflight_test.php(281): {closure:C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:7}(false, 'CLI-only guard ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Installation preflight test failed: CLI-only guard runs before loading the preflight helper in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\installation_preflight_test.php(281): {closure:C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:7}(false, 'CLI-only guard ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
+PHP Warning:  Undefined variable $temporary in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 69
+
+Warning: Undefined variable $temporary in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 69
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: media deletion locks and identifies custom menu and footer HTML references before removing a media record in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(100): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'media deletion ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Media storage test failed: media deletion locks and identifies custom menu and footer HTML references before removing a media record in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(100): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'media deletion ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
+Menu appearance conflict detected; disabling both overlay and sticky modes.
+PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: menu visual edits sync continuously and before form submission in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(70): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu visual edi...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Menu repository test failed: menu visual edits sync continuously and before form submission in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(70): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu visual edi...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
+PHP Fatal error:  Uncaught RuntimeException: Migration runner must safely apply the reviewed content and media schema upgrades. in C:\xampp\htdocs\akampack\tests\migration_plan_test.php:85
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\migration_plan_test.php on line 85
+
+Fatal error: Uncaught RuntimeException: Migration runner must safely apply the reviewed content and media schema upgrades. in C:\xampp\htdocs\akampack\tests\migration_plan_test.php:85
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\migration_plan_test.php on line 85
+FAIL: C:\xampp\htdocs\akampack\tests\module_manager_test.php
+PHP Warning:  mkdir(): File exists in C:\xampp\htdocs\akampack\tests\module_manager_test.php on line 7
+
+Warning: mkdir(): File exists in C:\xampp\htdocs\akampack\tests\module_manager_test.php on line 7
+PHP Fatal error:  Uncaught RuntimeException: Could not create isolated module test directories. in C:\xampp\htdocs\akampack\tests\module_manager_test.php:8
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\module_manager_test.php on line 8
+
+Fatal error: Uncaught RuntimeException: Could not create isolated module test directories. in C:\xampp\htdocs\akampack\tests\module_manager_test.php:8
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\module_manager_test.php on line 8
+FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
+PHP Fatal error:  Uncaught RuntimeException: Non-translatable structural fields must not be replaceable. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:142
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 142
+
+Fatal error: Uncaught RuntimeException: Non-translatable structural fields must not be replaceable. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:142
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 142
+FAIL: C:\xampp\htdocs\akampack\tests\public_navigation_test.php
+PHP Fatal error:  Uncaught RuntimeException: Public navigation contract failed: dynamic menu destinations follow translated page routes in C:\xampp\htdocs\akampack\tests\public_navigation_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\public_navigation_test.php(24): {closure:C:\xampp\htdocs\akampack\tests\public_navigation_test.php:12}(false, 'dynamic menu de...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\public_navigation_test.php on line 15
+
+Fatal error: Uncaught RuntimeException: Public navigation contract failed: dynamic menu destinations follow translated page routes in C:\xampp\htdocs\akampack\tests\public_navigation_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\public_navigation_test.php(24): {closure:C:\xampp\htdocs\akampack\tests\public_navigation_test.php:12}(false, 'dynamic menu de...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\public_navigation_test.php on line 15
+FAIL: C:\xampp\htdocs\akampack\tests\public_routes_test.php
+PHP Fatal error:  Uncaught RuntimeException: Public route test failed: public failure diagnostics do not expose exception details in the response in C:\xampp\htdocs\akampack\tests\public_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\public_routes_test.php(60): {closure:C:\xampp\htdocs\akampack\tests\public_routes_test.php:12}(false, 'public failure ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\public_routes_test.php on line 15
+
+Fatal error: Uncaught RuntimeException: Public route test failed: public failure diagnostics do not expose exception details in the response in C:\xampp\htdocs\akampack\tests\public_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\public_routes_test.php(60): {closure:C:\xampp\htdocs\akampack\tests\public_routes_test.php:12}(false, 'public failure ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\public_routes_test.php on line 15
+FAIL: C:\xampp\htdocs\akampack\tests\section_library_test.php
+PHP Fatal error:  Uncaught RuntimeException: Section library test failed: Home manifest selector exists in approved Home HTML in C:\xampp\htdocs\akampack\tests\section_library_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\section_library_test.php(26): {closure:C:\xampp\htdocs\akampack\tests\section_library_test.php:9}(false, 'Home manifest s...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\section_library_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Section library test failed: Home manifest selector exists in approved Home HTML in C:\xampp\htdocs\akampack\tests\section_library_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\section_library_test.php(26): {closure:C:\xampp\htdocs\akampack\tests\section_library_test.php:9}(false, 'Home manifest s...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\section_library_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\settings_repository_test.php
+PHP Fatal error:  Uncaught RuntimeException: Settings test failed: settings update is CSRF-protected and uses repository validation in C:\xampp\htdocs\akampack\tests\settings_repository_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\settings_repository_test.php(35): {closure:C:\xampp\htdocs\akampack\tests\settings_repository_test.php:7}(false, 'settings update...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\settings_repository_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Settings test failed: settings update is CSRF-protected and uses repository validation in C:\xampp\htdocs\akampack\tests\settings_repository_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\settings_repository_test.php(35): {closure:C:\xampp\htdocs\akampack\tests\settings_repository_test.php:7}(false, 'settings update...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\settings_repository_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\tests\shared_assets_test.php
+PHP Fatal error:  Uncaught RuntimeException: Shared asset test failed: active theme page uses centrally versioned shared CSS and JavaScript: home.html in C:\xampp\htdocs\akampack\tests\shared_assets_test.php:9
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\shared_assets_test.php(50): {closure:C:\xampp\htdocs\akampack\tests\shared_assets_test.php:6}(false, 'active theme pa...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\shared_assets_test.php on line 9
+
+Fatal error: Uncaught RuntimeException: Shared asset test failed: active theme page uses centrally versioned shared CSS and JavaScript: home.html in C:\xampp\htdocs\akampack\tests\shared_assets_test.php:9
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\shared_assets_test.php(50): {closure:C:\xampp\htdocs\akampack\tests\shared_assets_test.php:6}(false, 'active theme pa...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\shared_assets_test.php on line 9
+FAIL: C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php
+PHP Fatal error:  Uncaught RuntimeException: Theme asset scope test failed: page script contains section and page-specific interactions in C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php:14
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php(19): {closure:C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php:12}(false, 'page script con...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php on line 14
+
+Fatal error: Uncaught RuntimeException: Theme asset scope test failed: page script contains section and page-specific interactions in C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php:14
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php(19): {closure:C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php:12}(false, 'page script con...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php on line 14
+FAIL: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
+PHP Fatal error:  Uncaught RuntimeException: Super-admin role must be hidden from non-super-admin role managers. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(52): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Super-admin rol...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 16
+
+Fatal error: Uncaught RuntimeException: Super-admin role must be hidden from non-super-admin role managers. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(52): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Super-admin rol...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 16
+FAIL: C:\xampp\htdocs\akampack\tests\module_contract_smoke.php
+Broken module was emergency-deactivated without lifecycle code: broken_module
+FAIL: Google OAuth callback is derived server-side from the site URL
