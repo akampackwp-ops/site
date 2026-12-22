@@ -1,0 +1,4 @@
+PASS: C:\xampp\htdocs\akampack\tests\article_editor_link_test.mjs
+PASS: C:\xampp\htdocs\akampack\tests\builder_interaction_test.mjs
+PASS: C:\xampp\htdocs\akampack\tests\menu_appearance_test.mjs
+PASS: C:\xampp\htdocs\akampack\tests\visual_preview_test.mjs

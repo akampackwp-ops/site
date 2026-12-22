@@ -1,28 +1,25 @@
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Warning:  Undefined variable $platform in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 118
-
-Warning: Undefined variable $platform in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 118
-PHP Fatal error:  Uncaught RuntimeException: نسخه ساختار، شناسه مقاله یا نوع صف معتبر نیست: 20261220-120011-abcdef11-001-website.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1564
+PHP Fatal error:  Uncaught RuntimeException: نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: 20261220-120011-abcdef11-website.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1561
 Stack trace:
 #0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
 #1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1564
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1561
 
-Fatal error: Uncaught RuntimeException: نسخه ساختار، شناسه مقاله یا نوع صف معتبر نیست: 20261220-120011-abcdef11-001-website.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1564
+Fatal error: Uncaught RuntimeException: نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: 20261220-120011-abcdef11-website.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1561
 Stack trace:
 #0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
 #1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1564
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1561
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
 PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(197): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(194): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
 Fatal error: Uncaught RuntimeException: Google Reports test failed: explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(197): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(194): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
@@ -38,14 +35,14 @@ Stack trace:
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: video selection is limited to supported structured section types and enforces video MIME in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: structured hero sections support video and separate cover fields in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(246): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'video selection...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(247): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'structured hero...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: video selection is limited to supported structured section types and enforces video MIME in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: structured hero sections support video and separate cover fields in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(246): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'video selection...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(247): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'structured hero...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
