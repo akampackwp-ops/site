@@ -179,7 +179,7 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                         foreach ($node->attributes as $attribute) {
                             $name = strtolower($attribute->name);
                             $value = trim($attribute->value);
-                            $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled'], true)
+                            $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','rx','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled'], true)
                                 || str_starts_with($name, 'aria-') || (str_starts_with($name, 'data-') && !in_array($name, ['data-page-section-id', 'data-cms-builder'], true))
                                 || ($preserveBuilderMarker && $name === 'data-cms-builder' && $tag === 'div'
                                     && $node->parentNode === $root && $value === '1');
