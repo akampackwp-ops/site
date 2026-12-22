@@ -19,10 +19,9 @@ function cms_cloudflare_settings_read(): array
         if (file_exists($path) || is_link($path)) throw new RuntimeException('مسیر تنظیمات Cloudflare قابل بررسی نیست.');
         return [
             'schema' => 1,
-            'telegram_worker_url' => '',
+            'worker_url' => '',
             'telegram_bot_username' => '',
             'telegram_gateway_key' => '',
-            'google_proxy_url' => '',
             'google_proxy_key' => '',
             'updated_at' => null,
         ];
@@ -55,15 +54,14 @@ function cms_cloudflare_settings_read(): array
         fclose($handle);
     }
     $data = json_decode($raw, true, 16);
-    if (!is_array($data) || array_is_list($data) || (int)($data['schema'] ?? 0) !== 1) {
+    if (!is_array($data) || array_is_list($data) || !in_array((int)($data['schema'] ?? 0), [1, 2], true)) {
         throw new RuntimeException('ساختار تنظیمات Cloudflare معتبر نیست.');
     }
     return [
-        'schema' => 1,
-        'telegram_worker_url' => (string)($data['telegram_worker_url'] ?? ''),
+        'schema' => 2,
+        'worker_url' => (string)($data['worker_url'] ?? $data['telegram_worker_url'] ?? $data['google_proxy_url'] ?? ''),
         'telegram_bot_username' => (string)($data['telegram_bot_username'] ?? ''),
         'telegram_gateway_key' => is_array($data['telegram_gateway_key'] ?? null) ? cms_github_decrypt_token($data['telegram_gateway_key']) : '',
-        'google_proxy_url' => (string)($data['google_proxy_url'] ?? ''),
         'google_proxy_key' => is_array($data['google_proxy_key'] ?? null) ? cms_github_decrypt_token($data['google_proxy_key']) : '',
         'updated_at' => is_string($data['updated_at'] ?? null) ? $data['updated_at'] : null,
     ];
@@ -89,8 +87,7 @@ function cms_cloudflare_validate_worker_url(mixed $value, string $label): string
 function cms_cloudflare_settings_save(array $input): void
 {
     $current = cms_cloudflare_settings_read();
-    $telegramUrl = cms_cloudflare_validate_worker_url($input['telegram_worker_url'] ?? '', 'آدرس Worker تلگرام');
-    $googleUrl = cms_cloudflare_validate_worker_url($input['google_proxy_url'] ?? '', 'آدرس Worker گوگل');
+    $workerUrl = cms_cloudflare_validate_worker_url($input['worker_url'] ?? $current['worker_url'], 'آدرس Worker مشترک');
     $username = trim(is_string($input['telegram_bot_username'] ?? null) ? $input['telegram_bot_username'] : '');
     if ($username !== '' && preg_match('/\\A[A-Za-z0-9_]{5,32}\\z/D', $username) !== 1) {
         throw new InvalidArgumentException('نام کاربری ربات تلگرام معتبر نیست؛ @ را وارد نکن.');
@@ -106,11 +103,10 @@ function cms_cloudflare_settings_save(array $input): void
     }
 
     $record = [
-        'schema' => 1,
-        'telegram_worker_url' => $telegramUrl,
+        'schema' => 2,
+        'worker_url' => $workerUrl,
         'telegram_bot_username' => $username,
         'telegram_gateway_key' => $telegramKey !== '' ? cms_github_encrypt_token($telegramKey) : ($current['telegram_gateway_key'] !== '' ? cms_github_encrypt_token($current['telegram_gateway_key']) : []),
-        'google_proxy_url' => $googleUrl,
         'google_proxy_key' => $googleKey !== '' ? cms_github_encrypt_token($googleKey) : ($current['google_proxy_key'] !== '' ? cms_github_encrypt_token($current['google_proxy_key']) : []),
         'updated_at' => gmdate(DATE_ATOM),
     ];
