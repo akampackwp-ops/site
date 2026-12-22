@@ -17,6 +17,9 @@ $svg = (string) file_get_contents($svgPath);
 $assert(is_array($catalog) && isset($catalog['sections']) && is_array($catalog['sections']), 'catalog JSON is readable');
 $assert(count($catalog['sections']) === 44, 'catalog contains all 44 extracted sections');
 
+preg_match_all('/<symbol id="([^"]+)"/i', $svg, $symbolMatches);
+$symbolIds = $symbolMatches[1] ?? [];
+
 $homeManifest = json_decode((string) file_get_contents(dirname($root) . '/sections/home.json'), true, 32, JSON_THROW_ON_ERROR);
 $homeHtml = (string) file_get_contents(dirname($root) . '/home.html');
 $assert(isset($homeManifest['sections']) && count($homeManifest['sections']) === 10, 'Home manifest lists its ten editable page sections');
@@ -30,9 +33,7 @@ foreach ($homeManifest['sections'] as $entry) {
 }
 
 preg_match_all('/<template data-section-template="([^"]+)">([\\s\\S]*?)<\\/template>/i', $html, $templateMatches, PREG_SET_ORDER);
-preg_match_all('/<symbol id="([^"]+)"/i', $svg, $symbolMatches);
 $templateIds = array_column($templateMatches, 1);
-$symbolIds = $symbolMatches[1] ?? [];
 $assert(count($templateMatches) === 44, 'HTML source contains 44 inert templates');
 $assert(count($symbolIds) === 54, 'SVG sprite contains 44 library and 10 Home symbols');
 $assert(count(array_unique($templateIds)) === 44, 'template identifiers are unique');
