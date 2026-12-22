@@ -55,7 +55,7 @@ function google_reports_worker_process(): string {
                 }
                 if(is_array($existingRequest)){
                     $requestId=(string)($existingRequest['request_id']??'');
-                    if(($existingRequest['status']??'')==='send_failed'){
+                    if(in_array((string)($existingRequest['status']??''),['send_failed','sending'],true)){
                         $retry=google_reports_retry_analysis_package($requestId);
                         $requestId=(string)($retry['request_id']??$requestId);
                     }
