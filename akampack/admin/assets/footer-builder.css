@@ -45,3 +45,8 @@
   padding-inline:12px 34px;
   text-align:center;
 }
+
+.footer-html-label{display:block;width:calc(100% - 40px);max-width:1490px;margin:0 auto 9px;color:var(--admin-muted);font-size:12px;font-weight:600}
+.footer-html-source{display:block;width:calc(100% - 40px);max-width:1490px;min-height:72vh;margin:0 auto;padding:18px;border:1px solid var(--admin-border);border-radius:10px;background:#fff;color:#243b49;font:13px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left;tab-size:2;resize:vertical}
+.footer-html-source:focus{outline:2px solid #9bbdb4;outline-offset:2px}
+@media(max-width:700px){.footer-html-label,.footer-html-source{width:calc(100% - 20px)}.footer-html-source{min-height:65vh;padding:12px;font-size:12px}}
