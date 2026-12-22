@@ -57,7 +57,7 @@ $assert(str_contains($index, "'Public site request failed: ' . json_encode([")
     && str_contains($index, "'trace' => \$exception->getTraceAsString()")
     && str_contains($index, 'JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES'),
     'public 503 failures log structured exception diagnostics as one JSON-encoded line');
-$assert(str_contains($index, 'public response stays generic') && str_contains($index, 'http_response_code(503)'), 'public failure diagnostics do not expose exception details in the response');
+$assert(str_contains($index, 'در حال حاضر نمایش سایت ممکن نیست. لطفاً بعداً دوباره تلاش کنید.') && str_contains($index, 'http_response_code(503)'), 'public failure diagnostics do not expose exception details in the response');
 $assert(str_contains($index, 'og:title') && str_contains($index, 'twitter:card'), 'public content emits social sharing metadata');
 $assert(str_contains($index, "\$featuredImage = \$sourceDocument['featured_image'] ?? null")
     && str_contains($index, "cms_media_repository_find(\$pdo, \$featuredImage['id'])")
