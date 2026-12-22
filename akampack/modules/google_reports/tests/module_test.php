@@ -496,7 +496,8 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $assert($schedule['report_days']===60,'report period is independent and defaults to 60 days');
     $requestSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/analysis-request.schema.json'),true,64,JSON_THROW_ON_ERROR);
     $assert(isset($requestSchema['properties']['brand_reference']['properties']['entrypoint']) && isset($requestSchema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']), 'Google Reports schema accepts central brand reference at root and inside task');
-    $assert(($requestSchema['properties']['order_id']['pattern']??'')==='^(google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$requestSchema['properties']['period']['properties']['days']??[];
+    $assert(($requestSchema['properties']['order_id']['pattern']??'')==='^(google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$'&&($requestSchema['properties']['internal_order_id']['pattern']??'')==='^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$', 'Google Reports order schema matches readable slot IDs and unique internal IDs');
+    $daysSchema=$requestSchema['properties']['period']['properties']['days']??[];
     $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
     foreach(['ga4','gsc'] as $sourceName)$assert(in_array('skipped',$requestSchema['properties']['data']['properties'][$sourceName]['properties']['status']['enum']??[],true),'analysis request schema supports skipped '.$sourceName.' source');
     $contractPackage=google_reports_analysis_package_build(['site'=>[],'period'=>['days'=>14],'data'=>['ga4'=>['status'=>'ok'],'gsc'=>['status'=>'skipped']]],'google-reports-1','manual');
