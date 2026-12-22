@@ -102,10 +102,9 @@ $assert($roleEditUserPermissionLock !== false && $roleEditTargetLock !== false &
 
 $createTransaction = strpos($usersSource, '$pdo->beginTransaction();');
 $createUserPermissionLock = strpos($usersSource, '$actorUsersPermissionLock = $pdo->prepare(');
+$createPermissionLock = strpos($usersSource, 'INNER JOIN role_permissions rp ON rp.role_id = ur.role_id');
 $assert($createTransaction !== false && $createPermissionLock !== false && $createTransaction < $createPermissionLock, 'Account creation must begin its transaction before checking role-assignment authority.');
 $assert($createPermissionLock !== false && $createUserPermissionLock !== false && $createPermissionLock < $createUserPermissionLock, 'Account creation must check role-assignment authority before user-management authority.');
-
-$createPermissionLock = strpos($usersSource, 'INNER JOIN role_permissions rp ON rp.role_id = ur.role_id');
 $createPermissionDenied = strpos($usersSource, 'Role-management permission was revoked.');
 $createInsert = strpos($usersSource, 'INSERT INTO users (username, password_hash, status)');
 $assert($createPermissionLock !== false && $createPermissionDenied !== false, 'Account creation must reject role assignment after roles.manage is revoked.');
