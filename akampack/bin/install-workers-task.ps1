@@ -40,7 +40,8 @@ $workers = @(
 )
 
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+$googleReportsSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 60) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 
 foreach ($worker in $workers) {
     if (-not (Test-Path -LiteralPath $worker.File -PathType Leaf)) {
@@ -48,7 +49,8 @@ foreach ($worker in $workers) {
     }
     $action = New-ScheduledTaskAction -Execute $PhpPath -Argument ('-f "' + $worker.File + '"') -WorkingDirectory $CmsPath
     $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $worker.IntervalMinutes) -RepetitionDuration (New-TimeSpan -Days 3650)
-    Register-ScheduledTask -TaskName $worker.Name -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description $worker.Description -Force | Out-Null
+    $taskSettings = if ($worker.Name -eq "Kaveh-CMS-Google-Reports") { $googleReportsSettings } else { $settings }
+    Register-ScheduledTask -TaskName $worker.Name -Action $action -Trigger $trigger -Settings $taskSettings -Principal $principal -Description $worker.Description -Force | Out-Null
     Write-Host "Registered: $($worker.Name)"
 }
 
