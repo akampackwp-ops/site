@@ -215,6 +215,10 @@ function cms_content_admin_decode_source(mixed $source): array
         throw new InvalidArgumentException('Content source root must be a non-empty JSON object.');
     }
 
+    if (property_exists($decoded, 'sections') && !is_array($decoded->sections)) {
+        throw new InvalidArgumentException('Content sections must be an ordered JSON array.');
+    }
+
     $convert = static function (mixed $value) use (&$convert): mixed {
         if ($value instanceof stdClass) {
             $properties = get_object_vars($value);
