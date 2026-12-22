@@ -297,7 +297,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
 <div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : 'is-disconnected' ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'متصل' : 'قطع' ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?><?php if (isset($cloudflareStatus['key_fingerprint'])): ?> · شناسه امن کلید: <bdi dir="ltr"><?= cms_escape($cloudflareStatus['key_fingerprint']) ?></bdi><?php endif; ?></span></div>
-<p class="hint">اطلاعات اتصال در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده ذخیره می‌شوند. برای امنیت، مقدار کلید و رمز قبلی در فرم بارگذاری نمی‌شود. اگر فیلدی را خالی بگذاری، مقدار ذخیره‌شده قبلی حفظ می‌شود؛ فقط برای جایگزینی، مقدار جدید را وارد کن.</p>
+<p class="hint">کلیدها پس از ذخیره عمداً در کادرها خالی نمایش داده می‌شوند؛ این به معنی حذف‌شدن آن‌ها نیست. وضعیت زیر هر کادر مشخص می‌کند که Secret روی سرور ذخیره شده است یا نه. برای حفظ کلید فعلی، کادر را خالی بگذار؛ فقط هنگام جایگزینی مقدار جدید را وارد کن.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_cloudflare">
@@ -307,10 +307,10 @@ if (($settings['updated_at'] ?? null) === null) {
 </label>
 <label class="connection-secret">کلید Gateway (مقدار Secret با نام GATEWAY_KEY در Cloudflare)
 <span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید فعلی خالی بگذار؛ برای اصلاح، مقدار GATEWAY_KEY را وارد کن' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"><button type="button" class="api-key-toggle" data-toggle-password="cloudflare-key" aria-label="نمایش کلید واردشده" title="نمایش یا مخفی کردن کلید واردشده">◉</button></span>
-<small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'یک کلید ذخیره شده است؛ مقدار آن نمایش داده نمی‌شود.' : 'هنوز کلیدی ذخیره نشده است.' ?></small></label>
+<small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '✓ کلید Gateway روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ کلید Gateway هنوز ذخیره نشده است.' ?></small></label>
 <label class="connection-secret">رمز Proxy گوگل (Secret با نام GOOGLE_PROXY_KEY)
 <span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['google_proxy_key'] !== '' ? 'برای حفظ رمز فعلی خالی بگذار؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GOOGLE_PROXY_KEY را وارد کن' ?>"><button type="button" class="api-key-toggle" data-toggle-password="cloudflare-password" aria-label="نمایش رمز واردشده" title="نمایش یا مخفی کردن رمز واردشده">◉</button></span>
-<small><?= $cloudflareConfig['google_proxy_key'] !== '' ? 'یک رمز ذخیره شده است؛ مقدار آن نمایش داده نمی‌شود.' : 'هنوز رمزی ذخیره نشده است.' ?></small></label>
+<small><?= $cloudflareConfig['google_proxy_key'] !== '' ? '✓ رمز Proxy گوگل روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ رمز Proxy گوگل هنوز ذخیره نشده است.' ?></small></label>
 </div>
 <footer><span class="hint">برای رفع خطای 401، مقدار واقعی GATEWAY_KEY را از Cloudflare در فیلد اول وارد و ذخیره کن؛ فیلد خالی مقدار قبلی را حفظ می‌کند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
