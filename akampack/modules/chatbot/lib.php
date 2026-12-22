@@ -26,6 +26,23 @@ function chatbot_storage_bootstrap(): void {
             if(!is_int($mode)||($mode&0777)!==0700)throw new RuntimeException('مجوز پوشه ذخیره‌سازی چت‌بات خصوصی نیست.');
         }
     }
+    $seedMarker=$root.DIRECTORY_SEPARATOR.'public-seed-v1';
+    clearstatcache(true,$seedMarker);$markerInfo=@lstat($seedMarker);
+    if($markerInfo===false){
+        if(is_link($seedMarker)||file_exists($seedMarker))throw new RuntimeException('نشانگر انتقال دانش عمومی معتبر نیست.');
+        $publicDirectory=$root.DIRECTORY_SEPARATOR.'knowledge'.DIRECTORY_SEPARATOR.'public';
+        $files=glob($publicDirectory.DIRECTORY_SEPARATOR.'*.txt');
+        if($files===false)throw new RuntimeException('فهرست دانش عمومی خوانده نشد.');
+        if($files===[]){
+            $source=__DIR__.DIRECTORY_SEPARATOR.'defaults'.DIRECTORY_SEPARATOR.'knowledge'.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR.'moarefi-panter.txt';
+            $content=chatbot_private_file_read($source,1048576);
+            $target=$publicDirectory.DIRECTORY_SEPARATOR.'legacy-public-knowledge.txt';
+            chatbot_private_file_write($target,$content);
+        }
+        chatbot_private_file_write($seedMarker,"1\n");
+    }elseif(!is_array($markerInfo)||(($markerInfo['mode']&0170000)!==0100000)||is_link($seedMarker)){
+        throw new RuntimeException('نشانگر انتقال دانش عمومی باید فایل عادی و خصوصی باشد.');
+    }
 }
 function chatbot_db(): PDO { return cms_auth_db(); }
 function chatbot_tables_install(): void {
@@ -278,8 +295,8 @@ function chatbot_handle_question(array $data): array {
     if (empty($openai['tested_at']) || cms_openai_api_key() === '') throw new RuntimeException('ابتدا کلید API مرکزی را در تنظیمات سایت ذخیره و اتصال را آزمایش کنید.');
     $level = (string)$context['level']; $rank = chatbot_level($level); $salutation = $context['gender'] === 'M' ? 'آقای ' : ($context['gender'] === 'F' ? 'خانم ' : '');
     $greeting = $salutation . (string)$context['name']; $kb = chatbot_knowledge_text($context); $language = chatbot_language($question);
-    $input = "You are a professional company assistant.\n\nUser greeting: {$greeting}\nUser access level: {$level} ({$rank})\nUser language: {$language}\n\nRULES:\n- Only answer information allowed for this access level.\n- If access is insufficient, reply with NOT_FOUND.\n- Keep answers short, friendly, and conversational.\n- Use emojis naturally 😊\n- Respond in the user's language.\n\nCOMPANY DATA:\n{$kb}\n\nUSER QUESTION:\n{$question}";
-    $model = (string)($openai['model'] ?? ''); if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل API مرکزی معتبر نیست.');
+    $template=chatbot_private_file_read(__DIR__.DIRECTORY_SEPARATOR.'prompts'.DIRECTORY_SEPARATOR.'company-assistant.txt',65536);
+    $input=strtr($template,['{{greeting}}'=>$greeting,'{{level}}'=>$level,'{{rank}}'=>(string)$rank,'{{language}}'=>$language,'{{knowledge}}'=>$kb,'{{question}}'=>$question]);    $model = (string)($openai['model'] ?? ''); if (!isset(cms_openai_models()[$model])) throw new RuntimeException('مدل API مرکزی معتبر نیست.');
     $response = cms_openai_http(cms_openai_api_key(), ['model' => $model, 'store' => false, 'input' => $input, 'max_output_tokens' => 900]);
     try { $answer = cms_openai_response_text($response); } catch (RuntimeException $emptyResponse) { $answer = ''; }
     $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
