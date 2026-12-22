@@ -17,7 +17,7 @@ $throws = static function (callable $callback, string $label) use ($assert): voi
     $assert(false, $label);
 };
 
-$document = cms_content_admin_decode_source('{"title":"عنوان فارسی","sections":[{"type":"text","text":"سلام"}]}');
+$document = cms_content_admin_decode_source('{"title":"عنوان فارسی","sections":[{"type":"text","body":"سلام"}]}');
 $assert($document['title'] === 'عنوان فارسی', 'Persian object decoded');
 $assert(array_is_list($document['sections']), 'JSON sections remain an ordered list');
 $assert($document['sections'][0]['body'] === 'سلام', 'nested object decoded');
