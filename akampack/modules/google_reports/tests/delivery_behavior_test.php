@@ -334,6 +334,20 @@ $importedRecoverySource = $importedRecoveryStart === false || $importedRecoveryE
 $assert($importedRecoverySource !== '' && str_contains($importedRecoverySource, "google_reports_root() . '/history/'")
     && str_contains($importedRecoverySource, 'internal_order_id'),
     'already-imported deliveries verify the matching history identity before finalization');
+
+$assert(str_contains($importedRecoverySource, "['schema_version'] ?? null) === 1")
+    && str_contains($importedRecoverySource, "['order_id'] ?? '') === $delivery['request_id']")
+    && str_contains($importedRecoverySource, 'google_reports_delivery_object_is_valid($existingHistory'),
+    'already-imported recovery requires the expected history schema, readable order ID, and valid site/period objects');
+$assert(str_contains($importedRecoverySource, "['overview'] ?? null")
+    && str_contains($importedRecoverySource, "['findings'] ?? null")
+    && str_contains($importedRecoverySource, "['evidence'] ?? null")
+    && str_contains($importedRecoverySource, "['actions'] ?? null"),
+    'already-imported recovery refuses histories missing the analysis, evidence, or action collections');
+$assert(str_contains($importedRecoverySource, '$expectedSourceFile')
+    && str_contains($importedRecoverySource, "['source_file'] ?? '') === $expectedSourceFile"),
+    'already-imported recovery checks that history points to the exact delivery source file');
+
 $assert(str_contains($importedRecoverySource, 'cms_order_chatgpt_save_artifacts(')
     && str_contains($importedRecoverySource, 'cms_order_chatgpt_artifact_path('),
     'already-imported deliveries revalidate and recover artifact files before cleanup');
