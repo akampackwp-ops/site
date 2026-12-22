@@ -474,7 +474,7 @@ function cms_content_admin_validate_featured_image(PDO $pdo, array $document): v
  */
 function cms_content_admin_flash_set(array &$session, string $code, ?int $now = null): void
 {
-    if (!in_array($code, ['created', 'updated', 'archived', 'restored', 'published', 'deleted', 'bulk_completed', 'bulk_partial'], true)) {
+    if (!in_array($code, ['created', 'updated', 'archived', 'restored', 'published', 'unpublished', 'deleted', 'bulk_completed', 'bulk_partial'], true)) {
         throw new InvalidArgumentException('Content notice code is not allowed.');
     }
     $session['cms_content_notice'] = [
@@ -493,7 +493,7 @@ function cms_content_admin_flash_take(array &$session, ?int $now = null): ?strin
     if (!is_array($notice)
         || !isset($notice['code'], $notice['expires_at'])
         || !is_string($notice['code'])
-        || !in_array($notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'deleted', 'bulk_completed', 'bulk_partial'], true)
+        || !in_array($notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished', 'deleted', 'bulk_completed', 'bulk_partial'], true)
         || !is_int($notice['expires_at'])
         || $notice['expires_at'] <= ($now ?? time())) {
         return null;
