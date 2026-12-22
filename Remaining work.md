@@ -1327,3 +1327,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [ ] تست Google Reports نیز تا اجرای واقعی PHP 8.5/XAMPP و بررسی log باز می‌ماند؛ تست artifact به‌ویژه باید روی GD/تصویر محیط هدف اجرا شود.
 - [ ] **CI پس از گسترش تست‌ها:** workflowهای commitهای تست جدید اجرا شدند اما هر دو نتیجه `failure` دارند: PHP suite run `50964935578` / job `157336154106` و PHP module check run `50964935566` / job `157336153328`. هر دو job فاقد `steps` و `logs_url` هستند؛ دریافت log نیز با `BlobNotFound`/404 شکست خورد. بنابراین نه اجرای تست‌ها قابل اثبات است و نه می‌توان این failure را به خطای تست یا زیرساخت نسبت داد. اجرای محلی XAMPP برای تعیین نتیجه واقعی لازم است.
 - [x] تست schema ماژول چندزبانه از چند assertion محدود به کنترل قرارداد کامل‌تر ارتقا یافت: requiredهای ریشه سفارش/تحویل، شناسه و وضعیت صف، typeهای بسته، locale مبدأ، اجزای بسته، fingerprint فراداده، مرجع برند در ریشه/task، manifest و سرویس‌ها/جدول‌های ثبت‌شده بررسی می‌شوند.
+
+
+## گسترش تست امنیت انتشار شبکه‌های اجتماعی — ۱۴۰۵/۱۰/۰۱
+
+- [x] تست رفتاری مستقل `akampack/modules/content_studio/tests/publisher_security_test.php` اضافه شد و runner به‌صورت خودکار آن را از الگوی `*_test.php` پیدا می‌کند. تست مستقیماً توابع publisher را اجرا می‌کند: طبقه‌بندی IP عمومی/خصوصی/رزروشده IPv4 و IPv6، تطبیق CIDR، ساخت resolve pinning و رد DNS غیرعمومی/نامعتبر/بزرگ، رد URLهای HTTP و مقصدهای localhost/private/numeric-obfuscated و URL دارای credential/fragment/port نامجاز، ترکیب و محدودیت کپشن، اعتبارسنجی پاسخ پلتفرم و تفکیک پاسخ نامطمئن انتشار.
+- [ ] **P0 — اجرای واقعی تست جدید:** تست روی PHP 8.5 ویندوز/XAMPP اجرا و خروجی آن بررسی شود؛ در این مرحله فقط از روی کد نوشته شده و هیچ PASS اجرایی ادعا نمی‌شود.
+- [ ] **P0 — پوشش باقیمانده انتشار اجتماعی:** تست یکپارچگی با cURL mock/local HTTP server برای جلوگیری از redirect، pin شدن DNS، سقف پاسخ، هدرها، idempotency و رفتار retry/needs-review در صف اضافه و اجرا شود؛ به سرویس زنده شبکه اجتماعی متصل نشود.
