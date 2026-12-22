@@ -676,3 +676,29 @@ body.article-editor .category-popover .category-options label{display:flex;align
 body.article-editor .category-popover .category-options input{width:15px;height:15px;margin:0;accent-color:#315c70}
 body.article-editor .category-popover .category-manage-link{justify-self:start;color:#286c68;font-size:11px;text-decoration:none}
 body.article-editor .category-popover .category-manage-link:hover{text-decoration:underline}
+
+
+/* Shared fixed-width save actions with reserved room for the status indicator. */
+body:is(.page-editor,.article-editor) .page-workbar .page-draft,
+body:is(.page-editor,.article-editor) .page-workbar .page-publish,
+.menu-topbar .menu-update-button,
+.footer-topbar .page-workbar-actions .page-publish{
+  box-sizing:border-box;
+  width:124px;
+  min-width:124px;
+  max-width:124px;
+  padding-inline-start:12px;
+  padding-inline-end:34px;
+  text-align:center;
+}
+body:is(.page-editor,.article-editor) .page-workbar .page-draft{
+  width:108px;
+  min-width:108px;
+  max-width:108px;
+}
+body:is(.page-editor,.article-editor) .page-workbar .page-draft>.save-indicator,
+body:is(.page-editor,.article-editor) .page-workbar .page-publish>.save-indicator,
+.menu-topbar .menu-update-button>.save-indicator,
+.footer-topbar .page-workbar-actions .page-publish>.save-indicator{
+  inset-inline-end:10px;
+}
