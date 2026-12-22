@@ -88,7 +88,8 @@ const setMode=mode=>{
  codeButton?.setAttribute('aria-pressed',visual?'false':'true');
 };
 document.addEventListener('click',event=>{
- const button=event.target.closest('button[data-mode-visual],button[data-mode-code]');
+ const target=event.target instanceof Element ? event.target : event.target?.parentElement;
+ const button=target?.closest('button[data-mode-visual],button[data-mode-code]');
  if(!button)return;
  event.preventDefault();
  event.stopPropagation();
