@@ -84,11 +84,6 @@ function cms_menu_repository_normalize_appearance(array $menu): array
 {
     $overlay = (int) ($menu['overlay_enabled'] ?? 0) === 1;
     $sticky = (int) ($menu['sticky_enabled'] ?? 0) === 1;
-    if ($overlay && $sticky) {
-        error_log('Menu appearance conflict detected; disabling both overlay and sticky modes.');
-        $overlay = false;
-        $sticky = false;
-    }
     $menu['overlay_enabled'] = $overlay ? 1 : 0;
     $menu['sticky_enabled'] = $sticky ? 1 : 0;
     return $menu;
