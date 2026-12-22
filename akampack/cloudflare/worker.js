@@ -237,7 +237,7 @@ async function handleGoogleProxy(request, env, json, corsHeaders) {
       headers,
       body,
       redirect: "manual",
-      signal: AbortSignal.timeout(45000)
+      signal: AbortSignal.timeout(90000)
     });
 
     // Never follow redirects to an unverified destination.
