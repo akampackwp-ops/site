@@ -150,11 +150,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <title>ویرایش فوتر</title>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css?v=visual-editor-tokens-2-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-tokens-8-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-topbar-1-20261222')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=footer-layout-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=editor-builder-8-20261221')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-builder-7-20261221')) ?>" defer></script>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-3-20261221')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-topbar-1-20261222')) ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-4-20261222')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-8-20261221')) ?>">
 </head>
 <body class="footer-builder-page">
