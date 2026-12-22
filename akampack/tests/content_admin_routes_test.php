@@ -56,8 +56,8 @@ $assert(str_contains($statusRoute, 'cms_content_repository_set_publish_state'), 
 $assert(str_contains($statusRoute, "cms_content_repository_set_publish_state(\n            \$pdo,\n            (int) \$actor['id']"), 'single-item publishing passes the authenticated actor to the transactional permission guard');
 $assert(str_contains($statusRoute, "cms_content_repository_set_archive_state(\n            \$pdo,\n            (int) \$actor['id']"), 'single-item archive and restore pass the authenticated actor to the transactional permission guard');
 $assert(str_contains($list, 'value="publish"') && str_contains($list, 'value="unpublish"'), 'content list exposes publish and withdraw actions for the correct states');
-$assert(str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی'") && str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا slug'"), 'content list explains that article search is title-only while page search also includes slug');
-$assert(str_contains($list, "'published_at' ?? \$item['updated_at']") && str_contains($list, 'تاریخ</th>'), 'published rows display their publication date while drafts show last update');
+$assert(str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی برگه'") && str_contains($repository, 'INSTR(slug, :slug_search)'), 'content list explains that article search is title-only while page search also includes slug');
+$assert(str_contains($list, "\$item['published_at'] ?? \$item['updated_at']") && str_contains($list, 'تاریخ و ساعت</th>'), 'published rows display their publication date while drafts show last update');
 $assert(str_contains($contentAdmin, "'published', 'unpublished'"), 'flash notices include publishing transitions');
 $assert(str_contains($contentAdmin, "!in_array(\$notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash consumer accepts every notice code emitted by content status actions');
 $assert(str_contains($auditWriter, "'content_published'") && str_contains($auditWriter, "'content_unpublished'"), 'audit writer allow-lists publication events');
