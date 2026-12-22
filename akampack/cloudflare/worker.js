@@ -53,6 +53,24 @@ export default {
 
     const incoming = new URL(request.url);
 
+    // Authenticated health check used by the CMS connection indicator.
+    if (incoming.pathname === "/health") {
+      if (request.method !== "GET") {
+        return json({ ok: false, error: "Method not allowed." }, 405);
+      }
+
+      if (!env.GATEWAY_KEY) {
+        return json({ ok: false, error: "Gateway key is not configured." }, 503);
+      }
+
+      const suppliedKey = request.headers.get("X-Gateway-Key") || "";
+      if (!safeEqual(suppliedKey, env.GATEWAY_KEY)) {
+        return json({ ok: false, error: "Unauthorized." }, 401);
+      }
+
+      return json({ ok: true, service: "kavehai", authenticated: true });
+    }
+
     // Register Telegram webhook
     if (incoming.pathname === "/setup-webhook") {
       if (request.method !== "POST") {
