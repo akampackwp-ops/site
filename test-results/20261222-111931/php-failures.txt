@@ -1,0 +1,51 @@
+FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
+PHP Warning:  Undefined variable $bytes in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 115
+
+Warning: Undefined variable $bytes in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 115
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(115): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'non-Instagram s...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Content Studio test failed: non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(115): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'non-Instagram s...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: GitHub admin never decrypts or embeds the stored access token in the HTML form in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(189): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub admin ne...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Google Reports test failed: GitHub admin never decrypts or embeds the stored access token in the HTML form in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(189): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub admin ne...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: edit hash validity is computed once in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(125): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'edit hash valid...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: edit hash validity is computed once in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(125): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'edit hash valid...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: only CSS section backgrounds can be converted to video while inline images and SVG flags stay image-only in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(245): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'only CSS sectio...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Media storage test failed: only CSS section backgrounds can be converted to video while inline images and SVG flags stay image-only in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(245): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'only CSS sectio...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
