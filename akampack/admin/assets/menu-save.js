@@ -1,0 +1,39 @@
+(()=>{'use strict';
+const form=document.getElementById('menu-html-form');
+const button=document.querySelector('[form="menu-html-form"][data-save-indicator]');
+if(!form||!button)return;
+let pending=false;
+form.addEventListener('submit',async event=>{
+ if(pending)return;
+ event.preventDefault();
+ pending=true;
+ button.disabled=true;
+ window.cmsAdminSaveState?.(button,'saving');
+ try{
+  const data=new FormData(form);
+  const response=await fetch(form.action||window.location.href,{
+   method:'POST',
+   body:data,
+   credentials:'same-origin',
+   headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}
+  });
+  let result;
+  try{result=await response.json();}catch{throw new Error('پاسخ سرور قابل پردازش نیست.');}
+  if(!response.ok||!result||result.ok!==true)throw new Error(result?.message||'ذخیره منو انجام نشد.');
+  if(Number.isInteger(result.menu_id)&&result.menu_id>0){
+   const idField=form.querySelector('[name="menu_id"]');
+   if(idField)idField.value=String(result.menu_id);
+  }
+  if(typeof result.redirect==='string'){
+   const nextUrl=new URL(result.redirect,window.location.href);
+   window.history.replaceState({},'',nextUrl.pathname+nextUrl.search);
+  }
+  window.cmsAdminSaveState?.(button,'success');
+ }catch(error){
+  window.cmsAdminSaveState?.(button,'error');
+ }finally{
+  pending=false;
+  button.disabled=false;
+ }
+});
+})();
