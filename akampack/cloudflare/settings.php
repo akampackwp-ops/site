@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/app/github.php';
+require_once dirname(__DIR__) . '/app/github.php';
 
 /** Cloudflare connection settings; secrets are encrypted in the private integrations directory. */
 function cms_cloudflare_settings_path(): string
