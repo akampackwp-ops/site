@@ -158,7 +158,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.js?v=footer-topbar-1-20261222')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=editor-builder-8-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-8-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
 </head>
 <body class="page-editor footer-builder-page">
 <header class="page-workbar editor-workbar">
@@ -174,7 +174,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<?php if (!$footerAppearanceReady): ?><p class="hint">انتخاب منوی فوتر پس از اجرای مهاجرت دیتابیس ۰۱۹ فعال می‌شود.</p><?php endif; ?>
+
 <textarea name="footer_html" data-footer-html hidden><?= cms_escape($footerSourceHtml) ?></textarea>
 <input type="hidden" name="source_json" value="<?= cms_escape($footerSourceText) ?>" disabled>
 <div class="builder" data-content-builder data-builder-raw-html data-preview-tail="<?= cms_escape($footerMenuPreviewHtml !== '' ? '<div class="public-footer-nav">' . $footerMenuPreviewHtml . '</div>' : '') ?>" data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز فوتر">
