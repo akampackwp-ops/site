@@ -412,7 +412,7 @@ $mediaSchemaCases = [
     ['wrong visibility default', $mediaTableInfo, array_merge($validMediaColumns, [array_merge($visibilityColumn, ['COLUMN_DEFAULT' => 'public'])]), 1, 1, 1, 'inconsistent'],
 
     ['valid media schema', $mediaTableInfo, $validMediaColumns, 1, 1, 1, 'present'],
-    ['media schema after filename widening', $mediaTableInfo, array_replace($validMediaColumns, [2 => array_merge($validMediaColumns[2], ['COLUMN_TYPE' => 'varchar(255)'])]), 1, 1, 1, 'present'],
+    ['media schema after filename widening', $mediaTableInfo, array_replace($validMediaColumns, [array_search('stored_name', array_column($validMediaColumns, 'COLUMN_NAME'), true) => array_merge($validMediaColumns[array_search('stored_name', array_column($validMediaColumns, 'COLUMN_NAME'), true)], ['COLUMN_TYPE' => 'varchar(255)'])]), 1, 1, 1, 'present'],
     ['MariaDB integer display widths', $mediaTableInfo, array_replace(
         $validMediaColumns,
         [0 => array_merge($validMediaColumns[0], ['COLUMN_TYPE' => 'bigint(20) unsigned']),
