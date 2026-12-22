@@ -466,7 +466,7 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     || !str_contains($rewriteSource, 'blog/page/')
     || !str_contains($rewriteSource, '/articles/category/')
     || !str_contains($rewriteSource, '/articles/page/')
-    || !str_contains($staticSource, "'articles';")) {
+    || !str_contains($staticSource, "\$segments[] = 'articles';")) {
     throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
 }
 
