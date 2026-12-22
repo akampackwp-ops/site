@@ -293,7 +293,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <main class="menu-workspace">
 
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
-<?php if ($success !== '' && !$isAjaxRequest): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
+
 <section class="menu-editor">
 <form method="post" id="menu-html-form" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
