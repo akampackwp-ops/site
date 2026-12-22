@@ -80,7 +80,7 @@ $assert(str_contains($admin, 'data-open-dialog') && str_contains($admin, 'data-l
 $assert(str_contains($admin, 'cms_content_repository_list($pdo, \'page\', 100, 0, \'\', \'published\')'), 'dynamic menu links offer only published pages');
 $assert(str_contains($repository, 'cms_menu_repository_update_html') && str_contains($repository, 'site_menus SET custom_html'), 'menu HTML source can be saved safely');
 $assert(str_contains($repository, "require_once __DIR__ . '/media_repository.php';")
-    && str_contains($repository, "cms_media_repository_lock_content_references(\$pdo, ['next_source' => ['custom_html' => $html]])")
+    && str_contains($repository, "cms_media_repository_lock_content_references(\$pdo, ['next_source' => ['custom_html' => \$html]])")
     && str_contains($repository, 'if (!$pdo->inTransaction())'),
     'custom menu HTML saves lock newly referenced media inside the same transaction as the menu update');
 $assert(str_contains($footer, "cms_media_repository_lock_content_references(\$pdo, ['next_source' => ['footer_html' => $clean]])"),
