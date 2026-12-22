@@ -231,9 +231,12 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 
 </head>
 <body class="public-site<?= $escape($menuDisplayClass) ?>">
+<?php if ($customMenuHtml !== ''): ?>
+<?= $customMenuHtml ?>
+<?php else: ?>
 <header class="public-header">
   <a class="public-brand" href="<?= $escape($basePath . '/') ?>"><?= $escape($siteName) ?></a>
-  <?php if (is_array($primaryMenu) && ($primaryMenu['items'] !== [] || $customMenuHtml !== '')): ?>
+  <?php if (is_array($primaryMenu) && $primaryMenu['items'] !== []): ?>
   <?php
     $menuItemsByParent = [];
     foreach ($primaryMenu['items'] as $menuItem) {
@@ -258,11 +261,12 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         return $html . '</ul>';
     };
     echo '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">فهرست سایت</button>';
-    echo '<nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">' . ($customMenuHtml !== '' ? $customMenuHtml : $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent)) . '</nav>';
+    echo '<nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">' . $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent) . '</nav>';
   ?>
   <?php endif; ?>
   <?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?>
 </header>
+<?php endif; ?>
 <main>
 <?php if (is_array($item)): ?>
   <article class="public-content"><?= $rendered ?></article>
