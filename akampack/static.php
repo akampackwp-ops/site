@@ -106,7 +106,7 @@ if (!is_string($locale)
 
 if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     if (($type === 'page' || $type === 'article')
-        && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) {
+        && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
@@ -125,7 +125,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
             }
             if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
                 && is_string($slugRedirect['slug'] ?? null)
-                && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slugRedirect['slug']) === 1) {
+                && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slugRedirect['slug']) === 1) {
                 $slug = $slugRedirect['slug'];
                 $prefixRedirectStatus = (int) $slugRedirect['status'];
             }
