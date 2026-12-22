@@ -17,6 +17,16 @@ try {
     $queuedStatus=google_reports_manual_job_status((string)$queuedJob['job_id'],101);
     $assert(($queuedJob['status']??'')==='pending'&&is_array($queuedStatus)&&($queuedStatus['status']??'')==='pending','manual report jobs are stored privately and readable by their owner');
     $assert(google_reports_manual_job_status((string)$queuedJob['job_id'],102)===null,'manual report job status is isolated to its creating user');
+    $waitingWorkerJob=google_reports_manual_job_create('collect_gsc_report',107);
+    $waitingWorkerJob['created_at']=gmdate(DATE_ATOM,time()-720);
+    $waitingWorkerJob['updated_at']=$waitingWorkerJob['created_at'];
+    google_reports_json_write(google_reports_manual_job_path((string)$waitingWorkerJob['job_id']),$waitingWorkerJob);
+    $waitingWorkerStatus=google_reports_manual_job_status((string)$waitingWorkerJob['job_id'],107);
+    $assert(is_array($waitingWorkerStatus)&&($waitingWorkerStatus['worker_check_required']??false)===true
+        &&str_contains((string)($waitingWorkerStatus['message']??''),'Task Scheduler')
+        &&($waitingWorkerStatus['queued_seconds']??0)>=600,
+        'manual jobs left queued for ten minutes explicitly report that the Windows worker task needs inspection');
+
     $throws(static fn()=>google_reports_manual_job_create('collect_report',101),'duplicate active manual jobs are rejected');
     $staleDuplicateJob=google_reports_manual_job_create('collect_gsc_report',105);
     $staleDuplicateJob['status']='processing';
