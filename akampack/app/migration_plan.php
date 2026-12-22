@@ -503,14 +503,13 @@ function cms_migration_category_column_state(?array $row, string $table, string 
     $type = strtolower((string) $row['COLUMN_TYPE']);
     $type = preg_replace('/^(bigint|int|smallint|mediumint|tinyint)\\(\\d+\\)/', '$1', $type);
     $nullable = strtoupper((string) $row['IS_NULLABLE']);
-    $default = $row['COLUMN_DEFAULT'];
-    $default = $default === null ? null : strtolower(preg_replace('/\\(\\)$/', '', (string) $default));
     $extra = strtolower(trim((string) $row['EXTRA']));
     $extra = preg_replace('/\\(\\)/', '', $extra);
     $expectedDefault = $expected[2];
     $expectedExtra = $expected[3];
     if ($type !== $expected[0] || $nullable !== $expected[1]
-        || $default !== $expectedDefault || $extra !== $expectedExtra
+        || !cms_migration_default_matches($row['COLUMN_DEFAULT'], $expectedDefault)
+        || $extra !== $expectedExtra
         || (int) $row['ORDINAL_POSITION'] !== $expected[4]) return 'inconsistent';
     return 'present';
 }
