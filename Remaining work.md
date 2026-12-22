@@ -1297,3 +1297,9 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] چهار Parse Error باقیمانده در گزارش ۱۷۰/۱۷۴ بررسی شدند؛ علت هر چهار مورد interpolation متغیر آرایه‌ای در رشته double-quoted تست بود و escape لازم در تست‌های Chatbot، Content Studio، Google Reports و Content Admin Routes اعمال شد.
 - [ ] **P0 — lint کامل مجدد:** این اصلاحات هنوز روی PHP/XAMPP اجرا نشده‌اند؛ پس از pull، کل lint باید دوباره اجرا شود و نتیجه تازه از `test-results/summary.txt` و `lint-failures.txt` بررسی شود.
 - [ ] **P0 — اجرای مجدد تست‌ها:** گزارش فعلی PHP (۱۱/۳۷) و Node (۱/۴) پیش از این چهار اصلاح تولید شده و هنوز مبنای نهایی نیست.
+
+
+## پیگیری lint پس از گزارش جدید XAMPP — ۱۴۰۵/۱۰/۰۱
+- [x] سه خطای Parse Error گزارش‌شده در نسخه قبلی `main` در تست‌های Content Studio، Google Reports و Content Admin Routes بازبینی و اصلاح شدند؛ فقط رشته‌های assertion در فایل تست تغییر کردند.
+- [ ] **P0 — تأیید نهایی lint و اجرای تست‌ها:** اصلاحات هنوز با PHP/XAMPP اجرا نشده‌اند. پس از pull، `run-tests.bat` اجرا و گزارش تازه بررسی شود؛ تا آن زمان هیچ مورد lint یا تست رفتاری بسته نمی‌شود.
+- [ ] **P0 — شکست‌های رفتاری PHP و Node:** گزارش فعلی ۲۶ شکست PHP و ۳ شکست Node دارد و باید بر اساس خروجی تازه، خطاهای واقعی از assertionهای منسوخ/ناهماهنگ تفکیک شوند؛ هیچ assertion حذف یا تضعیف نشود.
