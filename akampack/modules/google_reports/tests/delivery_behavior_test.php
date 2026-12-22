@@ -138,6 +138,22 @@ $artifact = ['name' => 'chart.png', 'mime_type' => 'image/png', 'content_base64'
 $withArtifact = $valid;
 $withArtifact['artifacts'] = [$artifact];
 $assert(google_reports_delivery_is_valid($withArtifact, $filename), 'valid bounded PNG artifact passes');
+
+$pngWithDimensions = static function (string $encoded, int $width, int $height): string {
+    $binary = base64_decode($encoded, true);
+    if (!is_string($binary) || strlen($binary) < 33) {
+        throw new RuntimeException('PNG fixture could not be decoded.');
+    }
+    $ihdr = 'IHDR' . pack('N', $width) . pack('N', $height) . substr($binary, 24, 5);
+    $crc = hash('crc32b', $ihdr, true);
+    return substr($binary, 0, 8) . pack('N', 13) . $ihdr . $crc . substr($binary, 33);
+};
+$wideArtifact = $valid;
+$wideArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 10001, 1))])];
+$assert(!google_reports_delivery_is_valid($wideArtifact, $filename), 'artifact width limit is enforced from decoded image dimensions');
+$largePixelArtifact = $valid;
+$largePixelArtifact['artifacts'] = [array_replace($artifact, ['content_base64' => base64_encode($pngWithDimensions($png, 5000, 5000))])];
+$assert(!google_reports_delivery_is_valid($largePixelArtifact, $filename), 'artifact total pixel limit is enforced');
 foreach ([
     ['name' => '../chart.png', 'mime_type' => 'image/png', 'content_base64' => $png],
     ['name' => 'chart.svg', 'mime_type' => 'image/svg+xml', 'content_base64' => $png],
