@@ -52,7 +52,7 @@ $assert(str_contains($sharedBuilderCode, 'cms_content_render_html_has_builder_ma
     && str_contains($contentRenderer, '$element->parentNode !== $root')
     && str_contains($contentRenderer, "getAttribute('id') === 'cms-builder-detection-root'")
     && str_contains($contentRenderer, 'LIBXML_NONET')
-    && !str_contains($contentRenderer, "str_contains($source, 'data-cms-builder')"),
+    && !str_contains($contentRenderer, "str_contains(\$source, 'data-cms-builder')"),
     'shared chrome uses the common DOM parser and recognizes only a real builder wrapper attribute');
 $assert(str_contains($index, 'cms_content_render_html_has_builder_marker($customMenuHtml)')
     && str_contains($index, 'cms_content_render_html_has_builder_marker($customFooterHtml)')
