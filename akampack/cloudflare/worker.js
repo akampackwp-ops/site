@@ -201,7 +201,7 @@ export default {
 
         const replyText = connected
           ? "اتصال حساب تلگرام شما به پنل شما با موفقیت انجام شد. می‌توانید به پنل برگردید."
-          : "ربات Kaveh AI فعال است. برای اتصال حساب، از دکمه اتصال داخل پنل استفاده کنید.";
+          : "ربات فعال است. برای اتصال حساب، از دکمه اتصال داخل پنل استفاده کنید.";
 
         await fetch(
           `https://${TELEGRAM_HOST}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
