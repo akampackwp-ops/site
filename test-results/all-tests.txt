@@ -181,45 +181,31 @@ PASS PHP: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 Chatbot module checks passed: 67 assertions.
 FAIL PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
 Content Studio quarantined malformed queue file; queue planning stopped for manual review: 20261220-120012-abcdef12-001-social.json
-PHP Fatal error:  Uncaught JsonException: Syntax error in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:48
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: queue scanner logs suspicious links, malformed names, and transient read failures without quarantining them in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\lib.php(48): json_decode('{"queue_type":', true, 48, 4194304)
-#1 C:\xampp\htdocs\akampack\modules\content_studio\lib.php(1563): content_studio_json_read('C:\\Users\\ali\\Ap...')
-#2 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
-#3 {main}
-
-Next RuntimeException: یکی از فایل‌های صف خراب بود و به قرنطینه منتقل شد؛ برای جلوگیری از زمان‌بندی اشتباه، برنامه‌ریزی صف تا بررسی دستی متوقف شد: 20261220-120012-abcdef12-001-social.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1588
-Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(269): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'queue scanner l...')
 #1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1588
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 
-Fatal error: Uncaught JsonException: Syntax error in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:48
+Fatal error: Uncaught RuntimeException: Content Studio test failed: queue scanner logs suspicious links, malformed names, and transient read failures without quarantining them in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\lib.php(48): json_decode('{"queue_type":', true, 48, 4194304)
-#1 C:\xampp\htdocs\akampack\modules\content_studio\lib.php(1563): content_studio_json_read('C:\\Users\\ali\\Ap...')
-#2 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
-#3 {main}
-
-Next RuntimeException: یکی از فایل‌های صف خراب بود و به قرنطینه منتقل شد؛ برای جلوگیری از زمان‌بندی اشتباه، برنامه‌ریزی صف تا بررسی دستی متوقف شد: 20261220-120012-abcdef12-001-social.json in C:\xampp\htdocs\akampack\modules\content_studio\lib.php:1588
-Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(250): content_studio_queue_items()
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(269): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'queue scanner l...')
 #1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\content_studio\lib.php on line 1588
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 PASS PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\publisher_security_test.php
 Content Studio publisher security tests passed (64 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
 Google Reports delivery behavior tests passed (63 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: GitHub writes reject a payload branch that differs from the fixed configured branch in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(194): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(199): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub writes r...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught RuntimeException: Google Reports test failed: GitHub writes reject a payload branch that differs from the fixed configured branch in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(194): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'explicit GitHub...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(199): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'GitHub writes r...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\modules\multilingual\tests\module_test.php
@@ -244,15 +230,15 @@ Authentication version tests passed (26 cases).
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
 Content admin input tests passed (11 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: invalid submitted hash is not reflected into the form in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: dashboard route declares read-only HTTP methods in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(126): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'invalid submitt...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(169): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'dashboard route...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 
-Fatal error: Uncaught RuntimeException: Content admin route contract failed: invalid submitted hash is not reflected into the form in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: dashboard route declares read-only HTTP methods in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(126): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'invalid submitt...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(169): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'dashboard route...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_test.php
@@ -268,15 +254,18 @@ Editor workbar tests passed: 22 assertions
 PASS PHP: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 Installation preflight tests passed (97 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: gallery uses masonry columns and natural image proportions in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Warning:  Undefined variable $iconRelativePath in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 258
+
+Warning: Undefined variable $iconRelativePath in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 258
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: icon picker prefers the CMS assets fonts directory and falls back to the shared theme icon pack in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(253): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'gallery uses ma...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(258): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'icon picker pre...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: gallery uses masonry columns and natural image proportions in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: icon picker prefers the CMS assets fonts directory and falls back to the shared theme icon pack in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(253): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'gallery uses ma...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(258): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'icon picker pre...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
