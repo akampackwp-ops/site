@@ -83,7 +83,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         cms_content_category_delete($pdo, (int) $actor['id'], (int) $rawId);
         cms_security_audit_log('content_category_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'category:' . $rawId);
-        if ($isAjax) cms_admin_json_response(true, 'دسته‌بندی حذف شد.');
+        if ($isAjax) cms_admin_json_response(true, 'دسته‌بندی حذف شد.', 200, ['deleted' => true]);
         header('Location: ' . CMS_BASE_PATH . '/admin/categories.php?deleted=1', true, 303);
         exit;
     } catch (Throwable $exception) {
