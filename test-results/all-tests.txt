@@ -180,18 +180,15 @@ PASS PHP LINT: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
 PASS PHP: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 Chatbot module checks passed: 67 assertions.
 FAIL PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Warning:  Undefined variable $temp in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 87
-
-Warning: Undefined variable $temp in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 87
-PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: temporary image snapshots enforce POSIX 0600 checks only on non-Windows systems in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: social HTTP accepts only correctly typed payload options and forcibly pins the validated URL and DNS resolution in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(87): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'temporary image...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(89): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'social HTTP acc...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Content Studio test failed: temporary image snapshots enforce POSIX 0600 checks only on non-Windows systems in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Fatal error: Uncaught RuntimeException: Content Studio test failed: social HTTP accepts only correctly typed payload options and forcibly pins the validated URL and DNS resolution in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(87): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'temporary image...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(89): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'social HTTP acc...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 PASS PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\publisher_security_test.php
@@ -199,15 +196,15 @@ Content Studio publisher security tests passed (64 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
 Google Reports delivery behavior tests passed (63 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central remote status sync is serialized and rejects stale status timestamps in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central delivery artifacts are immutable on repeat sync and existing file identity, timestamps and private mode are verified in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(150): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central remote ...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(160): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central deliver...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: central remote status sync is serialized and rejects stale status timestamps in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught RuntimeException: Google Reports test failed: central delivery artifacts are immutable on repeat sync and existing file identity, timestamps and private mode are verified in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(150): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central remote ...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(160): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central deliver...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\modules\multilingual\tests\module_test.php
@@ -232,15 +229,15 @@ Authentication version tests passed (26 cases).
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
 Content admin input tests passed (11 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: create JSON editor preserves exact source text in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: create type source follows request method in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(114): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'create JSON edi...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(118): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'create type sou...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 
-Fatal error: Uncaught RuntimeException: Content admin route contract failed: create JSON editor preserves exact source text in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: create type source follows request method in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(114): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'create JSON edi...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(118): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'create type sou...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_admin_test.php
@@ -256,15 +253,15 @@ Editor workbar tests passed: 22 assertions
 PASS PHP: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 Installation preflight tests passed (97 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: clicking a 24px SVG icon opens the dedicated Lucide icon picker in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: choosing an icon replaces only the clicked SVG and saves the section in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(234): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'clicking a 24px...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(235): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'choosing an ico...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: clicking a 24px SVG icon opens the dedicated Lucide icon picker in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: choosing an icon replaces only the clicked SVG and saves the section in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(234): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'clicking a 24px...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(235): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'choosing an ico...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
