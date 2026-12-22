@@ -222,6 +222,7 @@ if errorlevel 1 (
   set /a PHP_PASS+=1
   >> "%RUN_DIR%\php-results.txt" echo PASS: !FILE!
   >> "%RUN_DIR%\all-tests.log" echo PASS PHP: !FILE!
+  type "!LOG!" >> "%RUN_DIR%\all-tests.log"
   type "!LOG!"
   echo   PASS
 )
@@ -264,6 +265,7 @@ if errorlevel 1 (
   set /a NODE_PASS+=1
   >> "%RUN_DIR%\node-results.txt" echo PASS: !FILE!
   >> "%RUN_DIR%\all-tests.log" echo PASS NODE: !FILE!
+  type "!LOG!" >> "%RUN_DIR%\all-tests.log"
   type "!LOG!"
   echo   PASS
 )
