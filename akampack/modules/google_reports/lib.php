@@ -756,6 +756,7 @@ function google_reports_delivery_object_is_valid($value): bool {
 function google_reports_delivery_datetime_is_valid(string $value): bool {
     if(preg_match('/\\A([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\\.([0-9]+))?(Z|[+-][0-9]{2}:[0-9]{2})\\z/D',$value,$matches)!==1)return false;
     $zone=$matches[3]==='Z'?'+00:00':$matches[3];
+    if($matches[3]!=='Z'&&((int)substr($zone,1,2)>23||(int)substr($zone,4,2)>59))return false;
     try{$date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP',$matches[1].$zone);$errors=DateTimeImmutable::getLastErrors();}
     catch(Throwable){return false;}
     if(!$date instanceof DateTimeImmutable||($errors!==false&&($errors['warning_count']>0||$errors['error_count']>0)))return false;
