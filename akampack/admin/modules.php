@@ -195,10 +195,10 @@ try {
 <?php endif; ?>
 </form>
 <?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
-<form method="post" onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
+<form method="post" data-module-lifecycle onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
-<button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
+<button type="submit" name="action" value="deactivate_broken" data-save-indicator>غیرفعال‌سازی اضطراری</button>
 </form>
 <?php endif; ?>
 </article>
