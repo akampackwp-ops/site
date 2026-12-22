@@ -60,7 +60,7 @@ $featuredSource = json_encode([
 ], JSON_THROW_ON_ERROR);
 $featuredDocument = cms_content_admin_decode_source($featuredSource);
 $mediaPdo = new PDO('sqlite::memory:');
-$mediaPdo->exec('CREATE TABLE media_items (public_id TEXT PRIMARY KEY, stored_name TEXT NOT NULL DEFAULT '', mime_type TEXT NOT NULL)');
+$mediaPdo->exec("CREATE TABLE media_items (public_id TEXT PRIMARY KEY, stored_name TEXT NOT NULL DEFAULT '', mime_type TEXT NOT NULL)");
 $mediaInsert = $mediaPdo->prepare('INSERT INTO media_items (public_id, mime_type) VALUES (:id, :mime)');
 $mediaInsert->execute(['id' => $featuredId, 'mime' => 'image/webp']);
 cms_content_admin_validate_featured_image($mediaPdo, $featuredDocument);
