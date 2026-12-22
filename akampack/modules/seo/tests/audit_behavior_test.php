@@ -89,4 +89,4 @@ $throws(static function (): void {
     cms_seo_external_link_check_batch([], 'https://example.com', 0);
 }, 'external link check batch rejects a zero limit');
 
-fwrite(STDOUT, 'SEO audit behavior tests passed (' . $assertions . " assertions).\\n");
+fwrite(STDOUT, 'SEO audit behavior tests passed (' . $assertions . " assertions).\n");
