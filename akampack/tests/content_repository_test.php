@@ -132,7 +132,7 @@ foreach ([
     ['content_type' => 'article', 'title' => 'x', 'slug' => 'x', 'category_ids' => [1, 1]],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'category_ids' => [1]],
     ['content_type' => 'article', 'title' => 'x', 'slug' => 'x', 'category_ids' => ['unexpected' => 1]],
-]) as $invalid) {
+] as $invalid) {
     $throws(static fn () => cms_content_metadata_validate($invalid), 'invalid metadata rejected');
     $tests++;
 }
