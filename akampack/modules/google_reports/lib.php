@@ -714,7 +714,7 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         // One global allocator prevents different snapshots from reserving the same
         // reusable google-reports-N slot at the same time.
         $slotLock=google_reports_open_private_lock($root.'/request-slots.lock');
-        if(!flock($slotLock,LOCK_EX|LOCK_NB))throw new RuntimeException('جایگاه‌های سفارش در حال تخصیص هستند؛ کمی بعد دوباره تلاش کنید.');
+        if(!flock($slotLock,LOCK_EX|LOCK_NB)){fclose($slotLock);$slotLock=null;throw new RuntimeException('جایگاه‌های سفارش در حال تخصیص هستند؛ کمی بعد دوباره تلاش کنید.');}
         $slotLockHeld=true;
         $slot=0;
         for($candidate=1;$candidate<=5;$candidate++){
@@ -731,7 +731,7 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         // The per-request lock is shared with delivery import and retry. Hold it
         // until the new durable reservation has been submitted and reconciled.
         $requestLock=google_reports_open_private_lock($root.'/request-'.$requestId.'.lock');
-        if(!flock($requestLock,LOCK_EX|LOCK_NB))throw new RuntimeException('جایگاه انتخاب‌شده هم‌زمان در حال همگام‌سازی است؛ کمی بعد دوباره تلاش کنید.');
+        if(!flock($requestLock,LOCK_EX|LOCK_NB)){fclose($requestLock);$requestLock=null;throw new RuntimeException('جایگاه انتخاب‌شده هم‌زمان در حال همگام‌سازی است؛ کمی بعد دوباره تلاش کنید.');}
         $requestLockHeld=true;
         if(is_file($local)){
             $oldRequest=google_reports_json_read($local);
