@@ -38,7 +38,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $queueLocalStart=strpos($orderSource,'function cms_order_chatgpt_queue_local(');
     $queueLocalEnd=strpos($orderSource,'function cms_order_chatgpt_queue_local_unlocked(',max(0,(int)$queueLocalStart));
     $queueLocalSource=is_int($queueLocalStart)&&is_int($queueLocalEnd)?substr($orderSource,$queueLocalStart,$queueLocalEnd-$queueLocalStart):'';
-    $assert(str_contains($queueLocalSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($queueLocalSource,'LOCK_EX | LOCK_NB')&&str_contains($queueLocalSource,'cms_order_chatgpt_queue_local_unlocked('),'local outbox creation shares the per-order lock with direct submission');
+    $assert(str_contains($queueLocalSource,"'/locks/' . \$module . '-' . \$orderId . '.lock'")&&str_contains($queueLocalSource,'LOCK_EX | LOCK_NB')&&str_contains($queueLocalSource,'cms_order_chatgpt_queue_local_unlocked('),'local outbox creation shares the per-order lock with direct submission');
     $queueUnlockedStart=strpos($orderSource,'function cms_order_chatgpt_queue_local_unlocked(');
     $queueUnlockedEnd=strpos($orderSource,'function cms_order_chatgpt_publish_queued(',max(0,(int)$queueUnlockedStart));
     $queueUnlockedSource=is_int($queueUnlockedStart)&&is_int($queueUnlockedEnd)?substr($orderSource,$queueUnlockedStart,$queueUnlockedEnd-$queueUnlockedStart):'';
@@ -51,11 +51,11 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
-    $assert(str_contains($publishSource,'$publishLock = null;')&&str_contains($publishSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($publishSource,'finally {')&&str_contains($publishSource,'LOCK_UN'),'outbox publishing holds the same per-order lock through GitHub and local reconciliation');
+    $assert(str_contains($publishSource,'$publishLock = null;')&&str_contains($publishSource,"'/locks/' . \$module . '-' . \$orderId . '.lock'")&&str_contains($publishSource,'finally {')&&str_contains($publishSource,'LOCK_UN'),'outbox publishing holds the same per-order lock through GitHub and local reconciliation');
     $updateStart=strpos($orderSource,'function cms_order_chatgpt_update_local_order(');
     $updateEnd=strpos($orderSource,'function cms_order_chatgpt_update_local_order_unlocked(',max(0,(int)$updateStart));
     $updateSource=is_int($updateStart)&&is_int($updateEnd)?substr($orderSource,$updateStart,$updateEnd-$updateStart):'';
-    $assert(str_contains($updateSource,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($updateSource,'LOCK_EX | LOCK_NB')&&str_contains($updateSource,'cms_order_chatgpt_update_local_order_unlocked('),'local order status mutations use the same per-order lock as submission and publishing');
+    $assert(str_contains($updateSource,"'/locks/' . \$module . '-' . \$orderId . '.lock'")&&str_contains($updateSource,'LOCK_EX | LOCK_NB')&&str_contains($updateSource,'cms_order_chatgpt_update_local_order_unlocked('),'local order status mutations use the same per-order lock as submission and publishing');
     $assert(str_contains($publishSource,'$publishLockHeld = false;')&&str_contains($publishSource,'$publishLockHeld = true;')&&str_contains($publishSource,'if ($publishLockHeld)')&&str_contains($publishSource,'cms_order_chatgpt_update_local_order_unlocked('),'outbox failure handling updates state without recursively acquiring its already-held order lock');
     $assert(substr_count($orderSource,'<?php')===1&&substr_count($orderSource,'function cms_order_chatgpt_publish_queued(')===1,'central order contract has one PHP entry point and one outbox publisher definition');
     $jsonWriteStart=strpos($orderSource,'function cms_order_chatgpt_json_write(');
@@ -116,7 +116,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $artifactSaveStart=strpos($orderSource,'function cms_order_chatgpt_save_artifacts(');
     $artifactSaveEnd=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(',max(0,(int)$artifactSaveStart));
     $artifactSaveWrapper=is_int($artifactSaveStart)&&is_int($artifactSaveEnd)?substr($orderSource,$artifactSaveStart,$artifactSaveEnd-$artifactSaveStart):'';
-    $assert(str_contains($artifactSaveWrapper,"'/locks/' . $module . '-' . $orderId . '.lock'")&&str_contains($artifactSaveWrapper,'LOCK_EX | LOCK_NB')&&str_contains($artifactSaveWrapper,'cms_order_chatgpt_save_artifacts_unlocked($module, $orderId, $delivery)'),'central order artifact writes are serialized with the same per-order lock used by order mutations');
+    $assert(str_contains($artifactSaveWrapper,"'/locks/' . \$module . '-' . \$orderId . '.lock'")&&str_contains($artifactSaveWrapper,'LOCK_EX | LOCK_NB')&&str_contains($artifactSaveWrapper,'cms_order_chatgpt_save_artifacts_unlocked($module, $orderId, $delivery)'),'central order artifact writes are serialized with the same per-order lock used by order mutations');
     $artifactUnlockedStart=strpos($orderSource,'function cms_order_chatgpt_save_artifacts_unlocked(');
     $artifactUnlockedEnd=strpos($orderSource,'function cms_order_chatgpt_artifact_path(',max(0,(int)$artifactUnlockedStart));
     $artifactUnlocked=is_int($artifactUnlockedStart)&&is_int($artifactUnlockedEnd)?substr($orderSource,$artifactUnlockedStart,$artifactUnlockedEnd-$artifactUnlockedStart):'';
