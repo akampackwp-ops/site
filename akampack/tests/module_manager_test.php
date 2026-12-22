@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 $private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-module-test-' . bin2hex(random_bytes(6));
 $security = $private . DIRECTORY_SEPARATOR . 'security';
-$moduleDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'test_fixture';
+$fixtureSlug = 'test_fixture_' . bin2hex(random_bytes(6));
+$moduleDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . $fixtureSlug;
 if (!mkdir($security, 0700, true) || !mkdir($moduleDirectory, 0700, true)) {
     throw new RuntimeException('Could not create isolated module test directories.');
 }
@@ -37,7 +38,7 @@ if (!is_string($adminSource)
 $counterPath = $private . DIRECTORY_SEPARATOR . 'loads.txt';
 $eventsPath = $private . DIRECTORY_SEPARATOR . 'events.txt';
 $manifest = [
-    'slug' => 'test_fixture',
+    'slug' => $fixtureSlug,
     'name' => 'Fixture',
     'version' => '1.0.0',
     'api' => CMS_MODULE_API_VERSION,
@@ -82,7 +83,7 @@ try {
     file_put_contents($statePath, json_encode([
         'schema' => 1,
         'modules' => [
-            'test_fixture' => [
+            $fixtureSlug => [
                 'version' => '1.0.0',
                 'status' => 'enabled',
                 'installed_at' => gmdate('c'),
@@ -109,8 +110,8 @@ try {
     if (count($multilingual) !== 1 || ($multilingual[0]['status'] ?? null) !== 'not_installed') {
         throw new RuntimeException('The multilingual manifest must be discoverable without loading its PHP code.');
     }
-    cms_module_install('test_fixture');
-    if ((cms_module_state_read()['test_fixture']['status'] ?? null) !== 'inactive') {
+    cms_module_install($fixtureSlug);
+    if ((cms_module_state_read()[$fixtureSlug]['status'] ?? null) !== 'inactive') {
         throw new RuntimeException('Newly installed modules must remain inactive.');
     }
     $loads = (int) file_get_contents($counterPath);
@@ -119,21 +120,21 @@ try {
         throw new RuntimeException('Inactive module code was loaded during bootstrap.');
     }
 
-    cms_module_activate('test_fixture');
+    cms_module_activate($fixtureSlug);
     cms_modules_boot();
     if (!is_callable($GLOBALS['cms_module_routes']['test_fixture.items.index'] ?? null)
         || ($GLOBALS['cms_module_services']['test_fixture.stock'] ?? null) === null
-        || ($GLOBALS['cms_module_tables']['test_fixture'][0] ?? null) !== 'mod_test_fixture_items') {
+        || ($GLOBALS['cms_module_tables'][$fixtureSlug][0] ?? null) !== 'mod_test_fixture_items') {
         throw new RuntimeException('Active module registrations were not namespaced and exposed.');
     }
 
     $beforeDeactivateBoot = (int) file_get_contents($counterPath);
-    cms_module_deactivate('test_fixture');
+    cms_module_deactivate($fixtureSlug);
     $afterDeactivate = (int) file_get_contents($counterPath);
     cms_modules_boot();
     if ($afterDeactivate <= $beforeDeactivateBoot
         || (int) file_get_contents($counterPath) !== $afterDeactivate
-        || (cms_module_state_read()['test_fixture']['status'] ?? null) !== 'inactive') {
+        || (cms_module_state_read()[$fixtureSlug]['status'] ?? null) !== 'inactive') {
         throw new RuntimeException('Deactivation must stop runtime loading while preserving installed state.');
     }
     if (!str_contains((string) file_get_contents($eventsPath), "install\n")
