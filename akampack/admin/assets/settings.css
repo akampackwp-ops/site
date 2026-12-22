@@ -63,3 +63,9 @@
 .settings-social-form button:disabled{opacity:.5;cursor:not-allowed}
 .settings-social-refresh{display:flex;justify-content:flex-start}
 @media(max-width:650px){.settings-social-grid{grid-template-columns:1fr}.settings-social-form footer{align-items:flex-start;flex-direction:column}}
+
+/* Language selection controls used by the multilingual module. */
+.settings-form .fields label.check{display:flex;align-items:center;gap:11px;min-height:48px;padding:11px 13px;border:1px solid #e1e8ec;border-radius:8px;background:#fbfcfd;color:#425763}
+.settings-form .fields label.check input[type="checkbox"]{width:17px;height:17px;flex:0 0 17px;margin:0;accent-color:#287c78}
+.settings-form .fields label.check span{display:flex;align-items:center;gap:8px;min-width:0}
+.settings-form .fields label.check small{color:#71808a;font-size:10px}
