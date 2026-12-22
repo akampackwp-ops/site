@@ -5,13 +5,19 @@ setlocal EnableExtensions EnableDelayedExpansion
 set "ROOT=C:\xampp\htdocs"
 set "PHP=C:\xampp\php\php.exe"
 set "LOGDIR=%ROOT%\test-results"
-set /a PASS=0
-set /a FAIL=0
+
+set /a PHP_PASS=0
+set /a PHP_FAIL=0
+set /a PHP_TOTAL=0
+set /a NODE_PASS=0
+set /a NODE_FAIL=0
+set /a NODE_TOTAL=0
 set /a LINT_PASS=0
 set /a LINT_FAIL=0
+set /a LINT_TOTAL=0
 
 if not exist "%PHP%" (
-  echo PHP NOT FOUND: %PHP%
+  echo PHP NOT FOUND
   pause
   exit /b 1
 )
@@ -26,16 +32,18 @@ if not exist "%LOGDIR%" mkdir "%LOGDIR%"
 
 cd /d "%ROOT%"
 
+type nul > "%LOGDIR%\lint-failures.txt"
+type nul > "%LOGDIR%\php-failures.txt"
+type nul > "%LOGDIR%\node-failures.txt"
+
 echo ==========================================
 echo PROJECT STATUS
 echo ==========================================
 git status -sb
-git status --short > "%LOGDIR%\git-status.txt"
-git remote -v > "%LOGDIR%\git-remote.txt"
 
 echo.
 echo ==========================================
-echo PHP VERSION AND EXTENSIONS
+echo PHP VERSION
 echo ==========================================
 "%PHP%" -v
 "%PHP%" -m > "%LOGDIR%\php-modules.txt"
@@ -44,12 +52,14 @@ echo.
 echo ==========================================
 echo PHP SYNTAX CHECK
 echo ==========================================
+
 for /r "%ROOT%\akampack" %%F in (*.php) do (
-  "%PHP%" -l "%%F" > "%LOGDIR%\lint-!LINT_PASS!-!LINT_FAIL!.txt" 2>&1
+  set /a LINT_TOTAL+=1
+  "%PHP%" -l "%%F" > "%LOGDIR%\lint-!LINT_TOTAL!.log" 2>&1
   if errorlevel 1 (
     set /a LINT_FAIL+=1
-    echo FAIL: %%F
-    type "%LOGDIR%\lint-!LINT_PASS!-!LINT_FAIL!.txt"
+    >> "%LOGDIR%\lint-failures.txt" echo FAIL: %%F
+    type "%LOGDIR%\lint-!LINT_TOTAL!.log" >> "%LOGDIR%\lint-failures.txt"
   ) else (
     set /a LINT_PASS+=1
   )
@@ -59,18 +69,18 @@ echo.
 echo ==========================================
 echo PHP TESTS
 echo ==========================================
+
 for /r "%ROOT%\akampack" %%F in (*_test.php) do (
-  set /a TOTAL+=1
+  set /a PHP_TOTAL+=1
   echo RUN: %%F
-  "%PHP%" "%%F" > "%LOGDIR%\php-!TOTAL!.log" 2>&1
+  "%PHP%" "%%F" > "%LOGDIR%\php-!PHP_TOTAL!.log" 2>&1
   if errorlevel 1 (
-    set /a FAIL+=1
-    echo FAIL: %%F
-    type "%LOGDIR%\php-!TOTAL!.log"
+    set /a PHP_FAIL+=1
+    >> "%LOGDIR%\php-failures.txt" echo FAIL: %%F
+    type "%LOGDIR%\php-!PHP_TOTAL!.log" >> "%LOGDIR%\php-failures.txt"
   ) else (
-    set /a PASS+=1
+    set /a PHP_PASS+=1
     echo PASS: %%F
-    type "%LOGDIR%\php-!TOTAL!.log"
   )
 )
 
@@ -78,21 +88,24 @@ echo.
 echo ==========================================
 echo CENTRAL MODULE CONTRACT TEST
 echo ==========================================
-"%PHP%" "%ROOT%\akampack\tests\module_contract_smoke.php" > "%LOGDIR%\module-contract.log" 2>&1
+
+set /a PHP_TOTAL+=1
+"%PHP%" "%ROOT%\akampack\tests\module_contract_smoke.php" > "%LOGDIR%\php-!PHP_TOTAL!.log" 2>&1
+
 if errorlevel 1 (
-  set /a FAIL+=1
-  echo FAIL: module_contract_smoke.php
-  type "%LOGDIR%\module-contract.log"
+  set /a PHP_FAIL+=1
+  >> "%LOGDIR%\php-failures.txt" echo FAIL: module_contract_smoke.php
+  type "%LOGDIR%\php-!PHP_TOTAL!.log" >> "%LOGDIR%\php-failures.txt"
 ) else (
-  set /a PASS+=1
+  set /a PHP_PASS+=1
   echo PASS: module_contract_smoke.php
-  type "%LOGDIR%\module-contract.log"
 )
 
 echo.
 echo ==========================================
 echo NODE TESTS
 echo ==========================================
+
 for %%F in (
   akampack\tests\article_editor_link_test.mjs
   akampack\tests\builder_interaction_test.mjs
@@ -100,17 +113,16 @@ for %%F in (
   akampack\tests\visual_preview_test.mjs
 ) do (
   if exist "%ROOT%\%%F" (
-    set /a TOTAL_NODE+=1
+    set /a NODE_TOTAL+=1
     echo RUN: %%F
-    node "%ROOT%\%%F" > "%LOGDIR%\node-!TOTAL_NODE!.log" 2>&1
+    node "%ROOT%\%%F" > "%LOGDIR%\node-!NODE_TOTAL!.log" 2>&1
     if errorlevel 1 (
       set /a NODE_FAIL+=1
-      echo FAIL: %%F
-      type "%LOGDIR%\node-!TOTAL_NODE!.log"
+      >> "%LOGDIR%\node-failures.txt" echo FAIL: %%F
+      type "%LOGDIR%\node-!NODE_TOTAL!.log" >> "%LOGDIR%\node-failures.txt"
     ) else (
       set /a NODE_PASS+=1
       echo PASS: %%F
-      type "%LOGDIR%\node-!TOTAL_NODE!.log"
     )
   )
 )
@@ -119,23 +131,22 @@ echo.
 echo ==========================================
 echo FINAL SUMMARY
 echo ==========================================
-echo PHP TEST PASS: %PASS%
-echo PHP TEST FAIL: %FAIL%
-echo NODE TEST PASS: %NODE_PASS%
-echo NODE TEST FAIL: %NODE_FAIL%
-echo PHP LINT PASS: %LINT_PASS%
-echo PHP LINT FAIL: %LINT_FAIL%
+
+(
+  echo PHP_TEST_TOTAL=!PHP_TOTAL!
+  echo PHP_TEST_PASS=!PHP_PASS!
+  echo PHP_TEST_FAIL=!PHP_FAIL!
+  echo NODE_TEST_TOTAL=!NODE_TOTAL!
+  echo NODE_TEST_PASS=!NODE_PASS!
+  echo NODE_TEST_FAIL=!NODE_FAIL!
+  echo PHP_LINT_TOTAL=!LINT_TOTAL!
+  echo PHP_LINT_PASS=!LINT_PASS!
+  echo PHP_LINT_FAIL=!LINT_FAIL!
+) > "%LOGDIR%\summary.txt"
+
+type "%LOGDIR%\summary.txt"
+
 echo.
 echo LOG DIRECTORY: %LOGDIR%
 echo ==========================================
-
-(
- echo PHP_TEST_PASS=%PASS%
- echo PHP_TEST_FAIL=%FAIL%
- echo NODE_TEST_PASS=%NODE_PASS%
- echo NODE_TEST_FAIL=%NODE_FAIL%
- echo PHP_LINT_PASS=%LINT_PASS%
- echo PHP_LINT_FAIL=%LINT_FAIL%
-) > "%LOGDIR%\summary.txt"
-
 pause
