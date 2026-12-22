@@ -100,7 +100,7 @@ $assert(is_int($footerTransactionBegin) && is_int($footerMediaLock) && is_int($f
     'footer media references are locked inside the transaction before either settings upsert path');
 
 
-$assert(!str_contains($admin, 'data-menu-template') && !str_contains($menuEditorJs, 'nav-template-') && str_contains($menuEditorJs, 'data-menu-content'), 'menu preview edits the operator-authored HTML instead of a generated layout preset');
+$assert(!str_contains($admin, 'data-menu-template') && !str_contains($menuEditorJs, 'nav-template-') && str_contains($admin, 'data-builder-raw-html') && str_contains($admin, 'data-menu-html') && str_contains($menuEditorJs, 'menu-html-form'), 'menu preview edits the operator-authored HTML through the unified raw-HTML builder instead of a generated layout preset');
 $assert(str_contains($admin, "'save_appearance'") && str_contains($admin, 'overlay_enabled') && str_contains($admin, 'sticky_enabled') && !str_contains($admin, 'name="template_key"'), 'menu editor persists only overlay and sticky positioning settings');
 $assert(str_contains($admin, '($overlay === \'1\' && $sticky === \'1\')') && str_contains($admin, 'حالت پوششی و چسبان را هم‌زمان فعال نکنید'), 'server rejects mutually enabled overlay and sticky modes even if client-side controls are bypassed');
 $assert(substr_count($admin, '<input type="hidden" name="overlay_enabled" value="0">') >= 1 && substr_count($admin, '<input type="hidden" name="sticky_enabled" value="0">') >= 1, 'unchecked appearance controls submit an explicit disabled value');
