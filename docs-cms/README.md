@@ -8,7 +8,9 @@
 3. [تصمیم‌های جاری](./website-development/php-managed-website/DECISIONS.md)
 4. [کارهای واقعاً باقی‌مانده](../Remaining%20work.md)
 5. [نقشه راه سطح‌بالا](./website-development/php-managed-website/ROADMAP.md)
-6. [نمایه مستندات](./DOCUMENT_INDEX.md)
+6. [تاریخچه توسعه](./history/WORK_TODAY_ARCHIVE.md)
+7. [تاریخچه آزمون‌ها](./history/TEST_HISTORY.md)
+8. [نمایه مستندات](./DOCUMENT_INDEX.md)
 
 ## اصول غیرقابل‌چشم‌پوشی
 - پنل خلوت و قابل فهم باشد؛ هر قابلیت یک مسیر اصلی و هر تنظیم یک محل مرجع داشته باشد.
