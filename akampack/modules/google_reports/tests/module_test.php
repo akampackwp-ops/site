@@ -607,7 +607,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $archiveSource=is_int($archiveStart)&&is_int($archiveEnd)?substr($libSource,$archiveStart,$archiveEnd-$archiveStart):'';
     $assert(str_contains($archiveSource,'($request[\'imported\']??false)!==true')&&str_contains($archiveSource,"'/snapshot-'")&&str_contains($archiveSource,'LOCK_EX|LOCK_NB')&&str_contains($archiveSource,'$stillReferenced'),'snapshot pruning preserves unimported request dependencies and coordinates with package creation under the same lock');
     $assert(str_contains((string)$workerSource,'$pending[\'retry_started_at\']??$pending[\'created_at\']??\'\''),'worker stale-send recovery measures from the most recent retry start');
-    $assert(substr_count((string)$workerSource,"elseif($existingStatus!=='sent')")===3&&substr_count((string)$workerSource,"if($requestId==='')")===3,'manual job recovery accepts only sent requests or explicitly retryable states and rejects missing request IDs');
+    $assert(substr_count((string)$workerSource,"elseif($existingStatus!=='sent')")===2&&substr_count((string)$workerSource,"if($requestId==='')")===3&&str_contains((string)$workerSource,"ارسال مجدد فقط برای درخواست ناموفق یا ارسال نیمه‌تمام مجاز است"),'manual recovery accepts known sent orders while retry actions reject already-sent or unknown states');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
     $retryStart=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package(string $id):array {'):false;
     $retryEnd=is_string($libSource)?strpos($libSource,'function google_reports_json_files',max(0,(int)$retryStart)):false;
