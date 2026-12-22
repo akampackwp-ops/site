@@ -209,16 +209,16 @@ function cms_cloudflare_connection_status(string $workerUrl, string $gatewayKey)
         if (is_array($result) && ($result['ok'] ?? false) === true
             && ($result['authenticated'] ?? false) === true
             && ($result['service'] ?? '') === 'kavehai') {
-            return ['connected' => true, 'message' => 'Worker در دسترس است و کلید Gateway تأیید شد.'];
+            return ['connected' => true, 'reachable' => true, 'message' => 'Worker در دسترس است و کلید Gateway تأیید شد.'];
         }
     }
-    if ($httpCode === 401) return ['connected' => false, 'message' => 'Worker در دسترس است، اما کلید Gateway مطابقت ندارد.'];
-    if ($httpCode === 503) return ['connected' => false, 'message' => 'کلید Gateway در تنظیمات Worker تعریف نشده است.'];
+    if ($httpCode === 401) return ['connected' => false, 'reachable' => true, 'message' => 'پاسخ HTTP 401 دریافت شد؛ ارتباط شبکه با Worker برقرار است، اما کلید ذخیره‌شده در CMS با GATEWAY_KEY در Cloudflare یکسان نیست.'];
+    if ($httpCode === 503) return ['connected' => false, 'reachable' => true, 'message' => 'Worker پاسخ داده، اما Secret با نام GATEWAY_KEY در تنظیمات Worker تعریف نشده است.'];
     $curlMessage = curl_strerror($errorNumber);
     if ($errorNumber === CURLE_COULDNT_RESOLVE_HOST) {
         return ['connected' => false, 'message' => 'خطای DNS سرور میزبان: نام دامنه Worker resolve نشد. این خطا قبل از بررسی کلید رخ می‌دهد؛ DNS خروجی هاست یا تنظیمات resolver سرور باید توسط شرکت میزبانی بررسی شود.'];
     }
-    return ['connected' => false, 'message' => $errorNumber === CURLE_OPERATION_TIMEDOUT
+    return ['connected' => false, 'reachable' => $errorNumber === CURLE_OK, 'message' => $errorNumber === CURLE_OPERATION_TIMEDOUT
         ? 'اتصال IPv4 به Worker در مهلت ۱۵ ثانیه پاسخ نداد؛ شبکه خروجی سرور یا مسیر Worker را بررسی کن.'
         : ($errorNumber !== CURLE_OK
             ? 'خطای ارتباط cURL (' . $errorNumber . '): ' . $curlMessage
