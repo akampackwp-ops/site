@@ -181,7 +181,7 @@ $notice = $action === 'delete' && $singleId !== null
 if ($isAjax) {
     cms_admin_json_response(true, 'عملیات محتوا انجام شد.', 200, ['action' => $action, 'completed' => $completed, 'skipped' => $skipped, 'ids' => array_keys($uniqueIds), 'deleted' => $action === 'delete']);
 }
-cms_content_admin_flash_set($_SESSION, $notice);
+if (!$isAjax) cms_content_admin_flash_set($_SESSION, $notice);
 if ($isAjax) {
     cms_admin_json_response(true, $action === 'delete' ? 'حذف انجام شد.' : 'عملیات محتوا انجام شد.', 200, [
         'action' => $action,
