@@ -61,7 +61,6 @@ function cms_cloudflare_settings_read(): array
             'worker_url' => '',
             'telegram_bot_username' => '',
             'telegram_gateway_key' => '',
-            'google_proxy_key' => '',
             'updated_at' => null,
         ];
     }
@@ -101,7 +100,6 @@ function cms_cloudflare_settings_read(): array
         'worker_url' => (string)($data['worker_url'] ?? $data['telegram_worker_url'] ?? $data['google_proxy_url'] ?? ''),
         'telegram_bot_username' => (string)($data['telegram_bot_username'] ?? ''),
         'telegram_gateway_key' => cms_cloudflare_decrypt_secret($data['telegram_gateway_key'] ?? []),
-        'google_proxy_key' => cms_cloudflare_decrypt_secret($data['google_proxy_key'] ?? []),
         'updated_at' => is_string($data['updated_at'] ?? null) ? $data['updated_at'] : null,
     ];
 }
@@ -133,12 +131,8 @@ function cms_cloudflare_settings_save(array $input): void
     }
 
     $telegramKey = $input['telegram_gateway_key'] ?? '';
-    $googleKey = $input['google_proxy_key'] ?? '';
     if (!is_string($telegramKey) || strlen($telegramKey) > 4096 || ($telegramKey !== '' && preg_match('/[\\x00-\\x20\\x7f]/', $telegramKey))) {
         throw new InvalidArgumentException('کلید Gateway تلگرام معتبر نیست.');
-    }
-    if (!is_string($googleKey) || strlen($googleKey) > 4096 || ($googleKey !== '' && preg_match('/[\\x00-\\x20\\x7f]/', $googleKey))) {
-        throw new InvalidArgumentException('کلید Proxy گوگل معتبر نیست.');
     }
 
     $record = [
@@ -146,7 +140,6 @@ function cms_cloudflare_settings_save(array $input): void
         'worker_url' => $workerUrl,
         'telegram_bot_username' => $username,
         'telegram_gateway_key' => $telegramKey !== '' ? cms_cloudflare_encrypt_secret($telegramKey) : ($current['telegram_gateway_key'] !== '' ? cms_cloudflare_encrypt_secret($current['telegram_gateway_key']) : []),
-        'google_proxy_key' => $googleKey !== '' ? cms_cloudflare_encrypt_secret($googleKey) : ($current['google_proxy_key'] !== '' ? cms_cloudflare_encrypt_secret($current['google_proxy_key']) : []),
         'updated_at' => gmdate(DATE_ATOM),
     ];
 
@@ -174,13 +167,13 @@ function cms_cloudflare_settings_save(array $input): void
         throw new RuntimeException('مجوز فایل تنظیمات خصوصی Cloudflare معتبر نیست.');
     }
 
-    // Read the committed file back and verify that both encrypted secrets decrypt
-    // to the exact values accepted by this save operation.
+    // Read the committed file back and verify that the shared Gateway secret decrypts
+    // to the exact value accepted by this save operation.
     $verified = cms_cloudflare_settings_read();
     if (!hash_equals($workerUrl, (string) $verified['worker_url'])
         || !hash_equals($username, (string) $verified['telegram_bot_username'])
         || !hash_equals($telegramKey !== '' ? $telegramKey : (string) $current['telegram_gateway_key'], (string) $verified['telegram_gateway_key'])
-        || !hash_equals($googleKey !== '' ? $googleKey : (string) $current['google_proxy_key'], (string) $verified['google_proxy_key'])) {
+) {
         throw new RuntimeException('تأیید اطلاعات ذخیره‌شده Cloudflare ناموفق بود؛ مقدار ذخیره‌شده با اطلاعات ارسالی یکسان نیست.');
     }
 }
