@@ -138,7 +138,8 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $assert(str_contains($syncSource,"!is_array($"."entries) || !array_is_list($"."entries) || count($"."entries) > 1000")&&str_contains($syncSource,'فهرست فایل‌های وضعیت یا تحویل از GitHub ساختار معتبری ندارد یا بیش از حد بزرگ است.')&&str_contains($syncSource,"!is_string($"."type) || !in_array($"."type, ['file', 'dir'], true)")&&str_contains($syncSource,"$"."type === 'dir'")&&str_contains($syncSource,"'[invalid-entry]'"),'central order sync bounds remote inventory size and validates every GitHub directory entry');
     $assert(str_contains($syncSource,'$existingDeliveryStat')&&str_contains($syncSource,'$existingDelivery !== $remote')&&str_contains($syncSource,'تحویل محلی قبلی با نسخه جدید GitHub متفاوت است و قابل بازنویسی نیست.'),'central order sync preserves immutable local delivery snapshots on repeated synchronization');
     $snapshotCheckPos=strpos($syncSource,'$existingDeliveryStat');
-    $artifactSavePos=strpos($syncSource,'cms_order_chatgpt_save_artifacts($module, $id, $remote)');
+    $artifactSavePos=strpos($syncSource,'cms_order_chatgpt_save_artifacts_unlocked($module, $id, $remote)');
+    $assert(is_int($snapshotCheckPos)&&is_int($artifactSavePos)&&$snapshotCheckPos<$artifactSavePos,'central order sync validates delivery snapshot before writing artifact files');
     $artifactSavePos=strpos($syncSource,'cms_order_chatgpt_save_artifacts_unlocked($module, $id, $remote)');
     $deliveryBranchStart=strpos($syncSource,"$"."syncLockPath = cms_order_chatgpt_storage_root()");
     $deliveryBranchEnd=strpos($syncSource,"$"."result['deliveries'][] = $"."id;",max(0,(int)$deliveryBranchStart));
