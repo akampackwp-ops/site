@@ -30,8 +30,7 @@ $workers = @(
         File = Join-Path $CmsPath "modules\content_studio\worker.php"
         Description = "Run scheduled website and social publishing jobs for Content Studio."
         IntervalMinutes = 1
-    }
-,
+    },
     @{
         Name = "Kaveh-CMS-Google-Reports"
         File = Join-Path $CmsPath "modules\google_reports\worker.php"
