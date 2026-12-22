@@ -96,8 +96,9 @@ export default {
           && method === "GET" && path === "/v1beta/accountSummaries";
         const isAnalyticsData = host === "analyticsdata.googleapis.com"
           && method === "POST" && /^\/v1beta\/properties\/[0-9]{5,20}:runReport$/.test(path);
-        const isSearchConsole = host === "www.googleapis.com" && method === "GET"
-          && (/^\/webmasters\/v3\/sites$/.test(path) || /^\/webmasters\/v3\/sites\/[^/]+\/sitemaps$/.test(path));
+        const isSearchConsole = host === "www.googleapis.com"
+          && ((method === "GET" && (/^\/webmasters\/v3\/sites$/.test(path) || /^\/webmasters\/v3\/sites\/[^/]+\/sitemaps$/.test(path)))
+            || (method === "POST" && /^\/webmasters\/v3\/sites\/[^/]+\/searchAnalytics\/query$/.test(path)));
         const isUrlInspection = host === "searchconsole.googleapis.com" && method === "POST"
           && path === "/v1/urlInspection/index:inspect";
         if (!(isOAuth || isAnalyticsAdmin || isAnalyticsData || isSearchConsole || isUrlInspection)) {
