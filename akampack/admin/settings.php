@@ -297,7 +297,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
 <div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : 'is-disconnected' ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'متصل' : 'قطع' ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?><?php if (isset($cloudflareStatus['key_fingerprint'])): ?> · شناسه امن کلید: <bdi dir="ltr"><?= cms_escape($cloudflareStatus['key_fingerprint']) ?></bdi><?php endif; ?></span></div>
-<p class="hint">کلیدها پس از ذخیره عمداً در کادرها خالی نمایش داده می‌شوند؛ این به معنی حذف‌شدن آن‌ها نیست. وضعیت زیر هر کادر مشخص می‌کند که Secret روی سرور ذخیره شده است یا نه. برای حفظ کلید فعلی، کادر را خالی بگذار؛ فقط هنگام جایگزینی مقدار جدید را وارد کن.</p>
+<p class="hint">مقدارهای ذخیره‌شده در کادرها به‌صورت رمز نمایش داده می‌شوند. برای تغییر هر مقدار، متن جدید را جایگزین کن؛ اگر تغییری نمی‌خواهی، همان مقدار پوشیده‌شده را دست‌نخورده نگه دار.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_cloudflare">
@@ -306,13 +306,13 @@ if (($settings['updated_at'] ?? null) === null) {
 <input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500">
 </label>
 <label class="connection-secret">کلید Gateway (مقدار Secret با نام GATEWAY_KEY در Cloudflare)
-<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید فعلی خالی بگذار؛ برای اصلاح، مقدار GATEWAY_KEY را وارد کن' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span>
+<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['telegram_gateway_key']) ?>" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید فعلی خالی بگذار؛ برای اصلاح، مقدار GATEWAY_KEY را وارد کن' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span>
 <small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '✓ کلید Gateway روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ کلید Gateway هنوز ذخیره نشده است.' ?></small></label>
 <label class="connection-secret">رمز Proxy گوگل (Secret با نام GOOGLE_PROXY_KEY)
-<span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['google_proxy_key'] !== '' ? 'برای حفظ رمز فعلی خالی بگذار؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GOOGLE_PROXY_KEY را وارد کن' ?>"></span>
+<span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_key']) ?>" placeholder="<?= $cloudflareConfig['google_proxy_key'] !== '' ? 'برای حفظ رمز فعلی خالی بگذار؛ برای جایگزینی وارد کن' : 'مقدار Secret با نام GOOGLE_PROXY_KEY را وارد کن' ?>"></span>
 <small><?= $cloudflareConfig['google_proxy_key'] !== '' ? '✓ رمز Proxy گوگل روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ رمز Proxy گوگل هنوز ذخیره نشده است.' ?></small></label>
 </div>
-<footer><span class="hint">برای رفع خطای 401، مقدار واقعی GATEWAY_KEY را از Cloudflare در فیلد اول وارد و ذخیره کن؛ فیلد خالی مقدار قبلی را حفظ می‌کند.</span><button type="submit">ذخیره تنظیمات</button></footer>
+<footer><span class="hint">برای رفع خطای 401، مقدار واقعی GATEWAY_KEY را از Cloudflare در فیلد اول جایگزین کن و ذخیره بزن.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
 <form method="post" class="actions">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
