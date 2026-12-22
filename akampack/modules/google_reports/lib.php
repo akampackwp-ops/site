@@ -570,6 +570,9 @@ function google_reports_analysis_package_build(array $snapshot,string $id,string
 function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {
     $snapshotId=$snapshot['snapshot_id']??'';
     if(($snapshot['module']??'')!=='google_reports'||!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه یا مالکیت Snapshot برای ثبت سفارش معتبر نیست.');
+    // Refresh remote order statuses and import any completed deliveries before
+    // deciding whether one of the five reusable request slots is still occupied.
+    google_reports_sync_deliveries();
     $root=google_reports_root();
     $lock=google_reports_open_private_lock($root.'/snapshot-'.$snapshotId.'.lock');
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('برای این گزارش سفارش دیگری در حال ثبت است؛ کمی بعد دوباره تلاش کنید.');}
