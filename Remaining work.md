@@ -1340,4 +1340,6 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 
 - [x] تست انتشار اجتماعی بازبینی شد؛ یک assertion نادرست درباره پاسخ JSON معتبر با بدنه `error` اصلاح شد: تابع decoder پاسخ JSON معتبر را decode می‌کند و اعتبار معنایی envelope در لایه بالاتر انجام می‌شود. اعتبارسنجی کلید idempotency نیز برای کلید معتبر، طول بیش‌ازحد، فاصله و نویسه خط جدید افزوده شد.
 - [ ] **P0 — نتیجه GitHub Actions هنوز نامشخص:** اجرای commit `b29a373` با run `50965518467` و اجرای commit `3d5b061` با run `50965711163` هر دو `failure` شدند، اما GitHub برای هر job فهرست steps خالی برگرداند و دانلود logs با `BlobNotFound/404` شکست خورد. بنابراین شکست تست PHP اثبات نشده و PASS هم نداریم؛ باید اجرای قابل‌مشاهده با steps/logs/artifact به دست آید.
-- [ ] **P0 — اجرای واقعی تست publisher:** تست امنیت انتشار تا دریافت خروجی قابل‌ممیزی از PHP 8.5 (GitHub Actions یا XAMPP) باز است.
+- [x] **اجرای واقعی تست publisher:** روی PHP 8.5.13 ویندوز/XAMPP اجرا شد؛ Syntax فایل `publisher.php` بدون خطا بود و `publisher_security_test.php` با موفقیت و ۶۴ assertion پاس شد.
+
+- [ ] **P0 — بازآزمایی قرارداد Content Studio پس از اصلاح schema:** اجرای محلی `module_contract_smoke.php` خطای `content_studio: root brand entrypoint is exact` را نشان داد. علت، آزاد بودن مقدار `entrypoint` در دو بخش `brand_reference` ریشه و `task` در `modules/content_studio/order.schema.json` بود؛ هر دو اکنون به `akampack/docs-brand/README.md` مقید شده‌اند. پس از دریافت commit اصلاحی، تست قرارداد باید دوباره روی PHP 8.5/XAMPP اجرا شود و نتیجه ثبت گردد.
