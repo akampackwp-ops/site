@@ -83,7 +83,7 @@ $assert(str_contains($repository, "require_once __DIR__ . '/media_repository.php
     && str_contains($repository, "cms_media_repository_lock_content_references(\$pdo, ['next_source' => ['custom_html' => \$html]])")
     && str_contains($repository, 'if (!$pdo->inTransaction())'),
     'custom menu HTML saves lock newly referenced media inside the same transaction as the menu update');
-$assert(str_contains($footer, "cms_media_repository_lock_content_references(\$pdo, ['next_source' => ['footer_html' => $clean]])"),
+$assert(str_contains($footer, "cms_media_repository_lock_content_references(\$pdo, ['next_source' => ['footer_html' => \$clean]])"),
     'custom footer HTML saves lock newly referenced media inside the settings transaction');
 
 $menuHtmlBegin = strpos($repository, 'function cms_menu_repository_update_html');
