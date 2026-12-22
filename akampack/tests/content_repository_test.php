@@ -453,7 +453,7 @@ try {
         7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     );
     $assert($published['status'] === 'published', 'draft can be published with its current source hash');
-    $publicItem = cms_content_repository_find_published_by_slug($pdo, 'page', 'about');
+    $publicItem = cms_content_repository_find_published_by_slug($pdo, 'page', 'published-edit');
     $assert(is_array($publicItem) && $publicItem['public_id'] === $created['public_id'], 'public lookup returns only the published page with matching slug');
     $assert(cms_content_repository_find_published_by_slug($pdo, 'article', 'about') === null, 'public lookup does not cross content types');
     $assert(cms_content_repository_find_published_by_slug($pdo, 'page', 'missing-page') === null, 'unknown published slug returns no item');
