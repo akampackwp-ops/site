@@ -183,8 +183,10 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $package=google_reports_create_analysis_package($targetSnapshot,'manual');
             $latestSnapshot=$targetSnapshot;$notice='سفارش تحلیل گزارش در GitHub ثبت شد: '.$package['request_id'];
         }elseif($action==='collect_and_send'){
-            $cfg=google_reports_config();if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
-            $latestSnapshot=google_reports_collect_snapshot('manual');$package=google_reports_create_analysis_package($latestSnapshot,'manual');$notice='بسته داده برای ChatGPT در GitHub ثبت شد: '.$package['request_id'];
+            $cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('ابتدا اتصال گوگل و دسترسی هر دو منبع آماری را کامل کنید.');
+            if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
+            $job=google_reports_manual_job_create('collect_and_send');
+            $notice='درخواست گزارش‌گیری ثبت شد و در صف پردازش پس‌زمینه قرار گرفت. شناسه پیگیری: '.$job['job_id'];
         }elseif($action==='retry_request'){
             $id=$_POST['request_id']??'';if(!is_string($id))throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');$result=google_reports_retry_analysis_package($id);$notice='بسته تحلیل دوباره در GitHub ثبت شد: '.$result['request_id'];
         }elseif($action==='sync_analysis_status'){
