@@ -40,6 +40,7 @@ $repository = file_get_contents($root . '/app/media_repository.php');
 $contentRepository = file_get_contents($root . '/app/content_repository.php');
 $page = file_get_contents($root . '/admin/media.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
+$adminLayout = file_get_contents($root . '/admin/layout-start.php');
 $publicRoute = file_get_contents($root . '/media.php');
 $pickerRoute = file_get_contents($root . '/admin/media-picker.php');
 $iconPickerRoute = file_get_contents($root . '/admin/icon-picker.php');
@@ -131,7 +132,7 @@ $assert(str_contains($page, '<video src=') && str_contains($page, "str_starts_wi
 $assert(str_contains($page, 'placeholder="نام تصویر (متن جایگزین)"') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
 $assert(!str_contains($page, 'visibility') && str_contains($page, "pathinfo((string) \$item['original_name'], PATHINFO_FILENAME)"), 'gallery has no public/private controls and uses original names only to seed editable ALT text');
 $assert(str_contains($page, 'cms_media_public_url($item)'), 'gallery images use direct readable public media URLs');
-$assert(str_contains($dashboard, "'/admin/media.php'"), 'dashboard media route remains connected');
+$assert(is_string($dashboard) && is_string($adminLayout) && str_contains($adminLayout, "'/admin/media.php'"), 'shared admin navigation keeps the media route connected');
 $assert(str_contains($audit, "'media_upload_success'"), 'media upload audit event remains available');
 
 $normalizedFilters = cms_media_repository_filters('  landscape  ', 'image/webp');
