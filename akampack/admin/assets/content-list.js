@@ -26,13 +26,12 @@
     }
   };
 
-  const updateSummary = () => {
+  const updateSummary = removed => {
     const summary = document.querySelector('.content-summary');
     if (!summary) return;
     const match = summary.textContent.match(/تعداد\s+([۰-۹0-9]+)/);
     const previous = match ? Number(toLatin(match[1])) : 0;
-    const visible = document.querySelectorAll('.content-bulk-form tbody tr[data-status-form]').length;
-    const next = Math.min(previous, visible);
+    const next = Math.max(0, previous - (Number(removed) || 0));
     summary.textContent = summary.textContent.replace(/تعداد\s+[۰-۹0-9]+/, 'تعداد ' + number(next) + ' مورد');
     const body = document.querySelector('.content-bulk-form tbody');
     if (body && visible === 0) {
@@ -124,9 +123,9 @@
             return;
           }
           const labels = { publish: 'منتشرشده', archive: 'بایگانی', restore: 'پیش‌نویس' };
-          if (labels[action]) updateRow(row, labels[action], action === 'publish' || action === 'restore' ? 'unpublish' : null);
+          if (labels[action]) updateRow(row, labels[action], action === 'publish' ? 'unpublish' : action === 'restore' ? 'publish' : null);
         });
-        if (action === 'delete') updateSummary();
+        if (action === 'delete') updateSummary(result.completed || ids.length);
         const selectAll = form.querySelector('[data-select-all]');
         if (selectAll) { selectAll.checked = false; selectAll.indeterminate = false; }
         form.querySelectorAll('[data-select-item]').forEach(item => { item.checked = false; });
