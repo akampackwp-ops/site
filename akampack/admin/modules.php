@@ -116,9 +116,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } elseif ($action === 'deactivate_broken') {
             cms_module_force_deactivate($slug);
             cms_security_audit_log('module_emergency_deactivated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } elseif ($action === 'update') {
-            cms_module_update($slug);
-            cms_security_audit_log('module_updated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'repair_schema') {
             if ($slug !== 'multilingual') {
                 throw new RuntimeException('این عملیات فقط برای ماژول مدیریت چندزبانه تعریف شده است.');
@@ -159,7 +156,7 @@ try {
 <body>
 <?php $adminUser = $user; $activeSection = 'modules'; $adminTitle = 'ماژول‌ها'; require __DIR__ . '/layout-start.php'; ?>
 <main>
-<div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h1>مدیریت ماژول‌ها</h1><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p></div></div>
+<div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h1>مدیریت ماژول‌ها</h1><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p><p class="hint">به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.</p></div></div>
 <?php if ($success !== ''): ?><div class="empty"><?= cms_escape($success) ?></div><?php endif; ?>
 <?php if ($catalogError !== ''): ?><div class="empty" role="alert"><?= cms_escape($catalogError) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="empty"><?= cms_escape($error) ?></div><?php endif; ?>
@@ -182,8 +179,6 @@ try {
 <?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
 <?php if ($item['installed'] && $manifest['slug'] === 'multilingual' && $item['status'] !== 'invalid'): ?>
 <button type="submit" name="action" value="repair_schema">بررسی و ترمیم ساختار دیتابیس</button>
-<?php elseif ($item['installed'] && $item['status'] !== 'invalid' && ($item['installed_version'] ?? '') !== ($manifest['version'] ?? '')): ?>
-<button type="submit" name="action" value="update">به‌روزرسانی</button>
 <?php endif; ?>
 </form>
 <?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
