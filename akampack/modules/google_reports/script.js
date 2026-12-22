@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 
   document.querySelectorAll('.google-reports form').forEach(form=>{
-    form.addEventListener('submit',()=>{
+    form.addEventListener('submit',event=>{
       // OAuth must perform a normal top-level POST followed by Google's redirect.
       if(form.querySelector('input[name="operation"][value="connect_google"]'))return;
       const button=event.submitter instanceof HTMLButtonElement
