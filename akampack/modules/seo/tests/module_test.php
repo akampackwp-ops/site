@@ -96,6 +96,21 @@ $chunks = cms_seo_order_split_package([
 $assert(count($chunks) >= 2, 'SEO package splitter creates multiple bounded chunks');
 $assert(array_sum(array_map(static fn(array $chunk): int => count($chunk['items']), $chunks)) === 3, 'SEO package splitter preserves every content item exactly once');
 
+$seoPrivateRoot = sys_get_temp_dir() . '/seo-private-test-' . bin2hex(random_bytes(6));
+if (!mkdir($seoPrivateRoot, 0700, true)) throw new RuntimeException('Could not create isolated SEO private storage.');
+define('CMS_PRIVATE_PATH', $seoPrivateRoot);
+register_shutdown_function(static function () use ($seoPrivateRoot): void {
+    $remove = static function (string $path) use (&$remove): void {
+        if (!file_exists($path) && !is_link($path)) return;
+        if (is_dir($path) && !is_link($path)) {
+            foreach (scandir($path) ?: [] as $name) if ($name !== '.' && $name !== '..') $remove($path . DIRECTORY_SEPARATOR . $name);
+            @rmdir($path);
+        } else {
+            @unlink($path);
+        }
+    };
+    $remove($seoPrivateRoot);
+});
 require_once $root . '/review_service.php';
 $archiveTestDirectory = sys_get_temp_dir() . '/seo-archive-test-' . bin2hex(random_bytes(5));
 if (!mkdir($archiveTestDirectory, 0700, true)) throw new RuntimeException('Could not create SEO archive test directory.');
