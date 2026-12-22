@@ -83,3 +83,16 @@
 .language-settings-form footer button{padding:9px 16px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 @media(max-width:650px){.language-settings-panel{padding:16px}.language-options{grid-template-columns:repeat(2,minmax(0,1fr))}.language-settings-form footer{align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.language-options{grid-template-columns:1fr}}
+
+
+/* Shared fixed-width save controls for general settings. */
+.settings-page form button[data-save-indicator]{
+  box-sizing:border-box;
+  width:148px;
+  min-width:148px;
+  max-width:148px;
+  padding-inline:12px 34px;
+  text-align:center;
+  white-space:nowrap;
+}
+.settings-page form button[data-save-indicator]>.save-indicator{inset-inline-end:10px}
