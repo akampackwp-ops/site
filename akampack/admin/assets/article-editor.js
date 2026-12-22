@@ -66,10 +66,8 @@ const command=(name,value=null)=>{
  try{if(name==='foreColor')document.execCommand('styleWithCSS',false,true);document.execCommand(name,false,value);}catch(_){}
  rememberSelection();sync();
 };
-let editorMode='visual';
 const setMode=mode=>{
  const visual=mode==='visual';
- if(visual=== (editorMode==='visual')) return;
  if(visual){
   const html=sanitizeVisualHtml(code.value);
   editor.innerHTML=html;
@@ -77,7 +75,6 @@ const setMode=mode=>{
   editor.hidden=false;
   code.setAttribute('hidden','');
   code.hidden=true;
-  editorMode='visual';
   sync();
  }else{
   code.value=editor.innerHTML;
@@ -85,14 +82,12 @@ const setMode=mode=>{
   editor.hidden=true;
   code.removeAttribute('hidden');
   code.hidden=false;
-  editorMode='code';
   code.focus();
  }
  visualButton?.setAttribute('aria-pressed',visual?'true':'false');
  codeButton?.setAttribute('aria-pressed',visual?'false':'true');
 };
-const modeSwitch=document.querySelector('.page-mode.article-mode');
-modeSwitch?.addEventListener('click',event=>{
+document.addEventListener('click',event=>{
  const button=event.target.closest('button[data-mode-visual],button[data-mode-code]');
  if(!button)return;
  event.preventDefault();
