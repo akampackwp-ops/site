@@ -1389,3 +1389,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] برای هر فایل PHP در lint و هر فایل MJS در syntax check، پیشرفت در کنسول چاپ می‌شود؛ بنابراین اجرای طولانی دیگر در این دو مرحله بی‌صدا به نظر نمی‌رسد.
 - [x] اگر هر دسته ضروری تست صفر فایل کشف کند، Runner نتیجه را Failure می‌کند؛ کشف صفر دیگر PASS کاذب تولید نمی‌کند.
 - [ ] **P0 — اجرای کامل Runner اصلاح‌شده در Windows/XAMPP:** این تغییر فقط از طریق GitHub ثبت و محتوای آن بازبینی شده؛ اجرای واقعی هنوز انجام نشده است. باید تا نمایش FINAL RESULT صبر کرد و سپس summary/report/progress و لاگ‌ها بررسی شوند.
+
+
+## اصلاح خطاهای نحوی سه فایل تست — ۱۴۰۵/۱۰/۰۱
+
+- [x] اصلاح literalهای رشته‌ای تست Content Studio و Google Reports که آرایه‌های PHP را ناخواسته interpolate می‌کردند.
+- [x] اصلاح دو assertion مسیر logout در تست Content Admin Routes تا متغیر `$_SERVER` داخل رشته جست‌وجو interpolate نشود.
+- [ ] **بازبینی محلی پس از pull:** اجرای `php -l` روی هر سه فایل و اجرای تست‌های مستقل مربوطه در Windows/XAMPP؛ این اصلاحات تا دریافت خروجی واقعی lint و تست، PASS محسوب نمی‌شوند.
