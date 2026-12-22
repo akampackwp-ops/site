@@ -115,7 +115,7 @@ $assert(str_contains($publisherSource,'CURLOPT_FOLLOWLOCATION=>false')&&str_cont
 $assert(str_contains($publisherSource,'function content_studio_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,'(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)')&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
 $assert(str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&(((\$secured['mode']??0)&0777)!==0600||((\$securedPath['mode']??0)&0777)!==0600)"),'social upload image snapshot applies POSIX mode checks only outside Windows');
 $assert(!str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&((PHP_OS_FAMILY!=='Windows'"),'social upload image snapshot avoids redundant nested Windows platform checks');
-$assert(strpos($publisherSource,"if(!in_array($platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
+$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
 
 
 $assert(str_contains($publisherSource,'return ($data[\'ok\']??null)===true;'),'Telegram, Bale and Eitaa provider success flags must be strict JSON booleans');
@@ -243,9 +243,9 @@ try{
         }
     }
     $queueRoot=content_studio_storage_root().'/queue';
-    $validQueueName='20261220-120011-abcdef11-001-website.json';
-    $brokenQueueName='20261220-120012-abcdef12-002-social.json';
-    content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
+    $validQueueName='20261220-120011-abcdef11-website.json';
+    $brokenQueueName='20261220-120012-abcdef12-social.json';
+    content_studio_json_write($queueRoot.'/'.$validQueueName,['schema_version'=>1,'article_file'=>'20261220-120011-abcdef11.json','queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','retry_count'=>0,'status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
     $queueItems=content_studio_queue_items();
     $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available when a separate queue JSON is malformed');
@@ -830,7 +830,7 @@ $assert(str_contains($publisherSource,'CURLOPT_FOLLOWLOCATION=>false')&&str_cont
 $assert(str_contains($publisherSource,'function content_studio_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,"(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)")&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
 $assert(str_contains($publisherSource,'PHP_OS_FAMILY!==\'Windows\'&&((($secured[\'mode\']??0)&0777)!==0600||(($securedPath[\'mode\']??0)&0777)!==0600)'),'social upload image snapshot applies POSIX mode checks only outside Windows');
 $assert(!str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&((PHP_OS_FAMILY!=='Windows'"),'social upload image snapshot avoids redundant nested Windows platform checks');
-$assert(strpos($publisherSource,"if(!in_array($platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
+$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
 
 
 $assert(str_contains($publisherSource,'return ($data[\'ok\']??null)===true;'),'Telegram, Bale and Eitaa provider success flags must be strict JSON booleans');
@@ -958,8 +958,8 @@ try{
         }
     }
     $queueRoot=content_studio_storage_root().'/queue';
-    $validQueueName='20261220-120011-abcdef11-001-website.json';
-    $brokenQueueName='20261220-120012-abcdef12-002-social.json';
+    $validQueueName='20261220-120011-abcdef11-website.json';
+    $brokenQueueName='20261220-120012-abcdef12-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
     $queueItems=content_studio_queue_items();
@@ -1526,7 +1526,7 @@ $assert(str_contains($publisherSource,'CURLOPT_FOLLOWLOCATION=>false')&&str_cont
 $assert(str_contains($publisherSource,'function content_studio_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,"(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)")&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
 $assert(str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&(((\$secured['mode']??0)&0777)!==0600||((\$securedPath['mode']??0)&0777)!==0600)"),'social upload image snapshot applies POSIX mode checks only outside Windows');
 $assert(!str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&((PHP_OS_FAMILY!=='Windows'"),'social upload image snapshot avoids redundant nested Windows platform checks');
-$assert(strpos($publisherSource,"if(!in_array($platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
+$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
 
 
 $assert(str_contains($publisherSource,'return ($data[\'ok\']??null)===true;'),'Telegram, Bale and Eitaa provider success flags must be strict JSON booleans');
@@ -1654,8 +1654,8 @@ try{
         }
     }
     $queueRoot=content_studio_storage_root().'/queue';
-    $validQueueName='20261220-120011-abcdef11-001-website.json';
-    $brokenQueueName='20261220-120012-abcdef12-002-social.json';
+    $validQueueName='20261220-120011-abcdef11-website.json';
+    $brokenQueueName='20261220-120012-abcdef12-social.json';
     content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
     $queueItems=content_studio_queue_items();
