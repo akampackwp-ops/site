@@ -1,0 +1,69 @@
+FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+
+Fatal error: Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
+FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order inventory uses checked directory enumeration and rejects unsafe module directories in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(111): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order i...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Google Reports test failed: central order inventory uses checked directory enumeration and rejects unsafe module directories in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(111): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order i...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: sidebar sends pages and articles to their independent routes in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(66): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'sidebar sends p...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: sidebar sends pages and articles to their independent routes in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(66): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'sidebar sends p...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
+FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
+PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 near "FOR": syntax error in C:\xampp\htdocs\akampack\app\content_repository.php:729
+Stack trace:
+#0 C:\xampp\htdocs\akampack\app\content_repository.php(729): PDO->prepare('SELECT content_...')
+#1 C:\xampp\htdocs\akampack\tests\content_repository_test.php(533): cms_content_repository_delete(Object(PDO), 7, '01MAE9N95JT8D8Y...', 'page', 'a4366f2ef6af84b...')
+#2 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_repository.php on line 729
+
+Fatal error: Uncaught PDOException: SQLSTATE[HY000]: General error: 1 near "FOR": syntax error in C:\xampp\htdocs\akampack\app\content_repository.php:729
+Stack trace:
+#0 C:\xampp\htdocs\akampack\app\content_repository.php(729): PDO->prepare('SELECT content_...')
+#1 C:\xampp\htdocs\akampack\tests\content_repository_test.php(533): cms_content_repository_delete(Object(PDO), 7, '01MAE9N95JT8D8Y...', 'page', 'a4366f2ef6af84b...')
+#2 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_repository.php on line 729
+FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
+PHP Warning:  Undefined variable $exception in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 222
+
+Warning: Undefined variable $exception in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 222
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: media picker logs one structured diagnostic record with exception context and UTF-8-safe JSON encoding in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(222): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'media picker lo...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+
+Fatal error: Uncaught RuntimeException: Media storage test failed: media picker logs one structured diagnostic record with exception context and UTF-8-safe JSON encoding in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(222): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'media picker lo...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
+
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 446
