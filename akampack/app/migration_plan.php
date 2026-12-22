@@ -909,7 +909,7 @@ function cms_migration_content_column_state(
         [$type, $nullable, $default, $extra] = $expected[$column['COLUMN_NAME']];
         $actualType = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
         $typeMatches = $actualType === $type
-            || ($name === 'stored_name' && $actualType === 'varchar(255)')
+            || (($column['COLUMN_NAME'] ?? null) === 'stored_name' && $actualType === 'varchar(255)')
             || ($type === 'bigint unsigned' && $actualType === 'bigint(20) unsigned');
         $actualDefault = $column['COLUMN_DEFAULT'] ?? null;
         $defaultMatches = cms_migration_default_matches($actualDefault, $default);
