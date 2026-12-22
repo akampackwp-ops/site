@@ -1,4 +1,12 @@
 /* Shared top-level editor frame used by pages, articles, menus and footer. */
+.save-indicator-button{position:relative!important;box-sizing:border-box!important;width:140px!important;min-width:140px!important;max-width:140px!important;padding-inline-start:34px!important;padding-inline-end:12px!important;justify-content:center!important;text-align:center!important}
+.save-indicator{position:absolute;inset-inline-start:10px;top:50%;display:inline-grid;width:17px;height:17px;place-items:center;transform:translateY(-50%);border-radius:50%;font:700 15px/1 Arial,sans-serif;pointer-events:none}
+.save-indicator[data-state=saving]{width:14px;height:14px;border:2px solid currentColor;border-inline-start-color:transparent;animation:save-indicator-spin .7s linear infinite}
+.save-indicator[data-state=success]{color:#eafff6;background:#247b5d}
+.save-indicator[data-state=success]::before{content:"✓"}
+.save-indicator[data-state=error]{color:#fff;background:#b94343}
+.save-indicator[data-state=error]::before{content:"×"}
+@keyframes save-indicator-spin{to{transform:translateY(-50%) rotate(360deg)}}
 :root{
   --admin-ink:#1d2b35;
   --admin-text:#43535d;
