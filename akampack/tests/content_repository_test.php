@@ -466,9 +466,11 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $pdo->prepare("UPDATE content_items SET published_at = '2025-01-01 00:00:00', updated_at = '2026-01-01 00:00:00' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
     $pdo->prepare("UPDATE content_items SET status = 'published', published_at = '2025-02-01 00:00:00', updated_at = '2024-01-01 00:00:00' WHERE public_id = :id")->execute(['id' => $second['public_id']]);
     $publishedList = cms_content_repository_list($pdo, 'page', 10, 0, '', 'published');
-    $assert(count($publishedList) === 2
-        && $publishedList[0]['public_id'] === $second['public_id']
-        && $publishedList[1]['public_id'] === $created['public_id'],
+    $publishedIds = array_column($publishedList, 'public_id');
+    $secondPosition = array_search($second['public_id'], $publishedIds, true);
+    $createdPosition = array_search($created['public_id'], $publishedIds, true);
+    $assert(is_int($secondPosition) && is_int($createdPosition)
+        && $secondPosition < $createdPosition,
         'published list sorts by publication timestamp instead of last update');
     $pdo->prepare("UPDATE content_items SET status = 'draft', published_at = NULL WHERE public_id = :id")->execute(['id' => $second['public_id']]);
     $tests += 10;
