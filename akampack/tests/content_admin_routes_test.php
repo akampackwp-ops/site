@@ -59,7 +59,7 @@ $assert(str_contains($list, 'value="publish"') && str_contains($list, 'value="un
 $assert(str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی برگه'") && str_contains($repository, 'INSTR(slug, :slug_search)'), 'content list explains that article search is title-only while page search also includes slug');
 $assert(str_contains($list, "\$item['published_at'] ?? \$item['updated_at']") && str_contains($list, 'تاریخ و ساعت</th>'), 'published rows display their publication date while drafts show last update');
 $assert(str_contains($contentAdmin, "'published', 'unpublished'"), 'flash notices include publishing transitions');
-$assert(str_contains($contentAdmin, "!in_array(\$notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash consumer accepts every notice code emitted by content status actions');
+$assert(str_contains($contentAdmin, "!in_array(\$notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished', 'deleted', 'bulk_completed', 'bulk_partial'], true)"), 'flash consumer accepts every notice code emitted by content status actions');
 $assert(str_contains($auditWriter, "'content_published'") && str_contains($auditWriter, "'content_unpublished'"), 'audit writer allow-lists publication events');
 $assert(str_contains($auditPage, "'content_published'") && str_contains($auditPage, "'content_unpublished'"), 'audit page labels publication events');
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
