@@ -240,10 +240,8 @@ if ($menus === []) {
     }
     $menus = cms_menu_repository_list($pdo);
 }
-$selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : ($menus[0] ?? null);
-if ($selectedId === 0 && is_array($selected)) {
-    $selectedId = (int) $selected['id'];
-}
+$selectedId = $selectedId > 0 ? $selectedId : (int) ($menus[0]['id'] ?? 0);
+$selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : null;
 if ($selectedId > 0 && $selected === null) {
     http_response_code(404);
 }
@@ -252,7 +250,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 $menuPreviewHtml = '';
 if (is_array($selected)) {
     $menuPreviewHtml = '<ul>';
-    foreach ($selected['items'] as $previewItem) {
+    foreach (($selected['items'] ?? []) as $previewItem) {
         if (($previewItem['parent_id'] ?? null) !== null) continue;
         $previewUrl = (string) $previewItem['url'];
         if (str_starts_with($previewUrl, '/') && !str_starts_with($previewUrl, '//')) $previewUrl = rtrim(CMS_BASE_PATH, '/') . $previewUrl;
