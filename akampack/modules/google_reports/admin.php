@@ -10,7 +10,19 @@ cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
 $actor=cms_require_permission('settings.manage');
 google_reports_storage_bootstrap();
-$notice=(string)($_SESSION['google_reports_notice']??'');unset($_SESSION['google_reports_notice']);$error='';$latestSnapshot=null;$diagnosticStage='آماده‌سازی صفحه';
+if(array_key_exists('job_status',$_GET)){
+    if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET'){header('Allow: GET');http_response_code(405);exit;}
+    $jobId=$_GET['job_status'];
+    if(!is_string($jobId)){http_response_code(404);exit;}
+    try{$jobStatus=google_reports_manual_job_status($jobId,(int)$actor['id']);}
+    catch(Throwable $statusError){$jobStatus=null;}
+    if($jobStatus===null){http_response_code(404);exit;}
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, private');
+    echo json_encode($jobStatus,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    exit;
+}
+$notice=(string)($_SESSION['google_reports_notice']??'');unset($_SESSION['google_reports_notice']);$error='';$latestSnapshot=null;$createdJobId='';$diagnosticStage='آماده‌سازی صفحه';
 if(isset($_GET['oauth_callback'])){
     try{
         if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET')throw new RuntimeException('درخواست بازگشت گوگل معتبر نیست.');
@@ -185,7 +197,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         }elseif($action==='collect_and_send'){
             $cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('ابتدا اتصال گوگل و دسترسی هر دو منبع آماری را کامل کنید.');
             if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
-            $job=google_reports_manual_job_create('collect_and_send');
+            $job=google_reports_manual_job_create('collect_and_send',(int)$actor['id']);$createdJobId=(string)$job['job_id'];
             $notice='درخواست گزارش‌گیری ثبت شد و در صف پردازش پس‌زمینه قرار گرفت. شناسه پیگیری: '.$job['job_id'];
         }elseif($action==='retry_request'){
             $id=$_POST['request_id']??'';if(!is_string($id))throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');$result=google_reports_retry_analysis_package($id);$notice='بسته تحلیل دوباره در GitHub ثبت شد: '.$result['request_id'];
@@ -212,6 +224,12 @@ $transientActions=['collect_ga4_report','collect_gsc_report','collect_report','c
 // Use POST/Redirect/GET and a one-time session marker. Refreshing the result
 // page therefore cannot resubmit a collection or restore its transient analysis.
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedAction,$transientActions,true)){
+    if($createdJobId!==''){
+        if($notice!=='')$_SESSION['google_reports_notice']=$notice;
+        $_SESSION['google_reports_flash_job_id']=$createdJobId;
+        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&flash_job=1',true,303);
+        exit;
+    }
     if($latestSnapshot===null&&$postedAction==='sync_analysis_status')$latestSnapshot=$snapshotArchive[0]??null;
     $flashSnapshotId=(string)($latestSnapshot['snapshot_id']??'');
     if($flashSnapshotId!==''){
@@ -221,10 +239,21 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedActio
         exit;
     }
 }
-$flashReportId='';
-if(($_SERVER['REQUEST_METHOD']??'')==='GET'&&($_GET['flash_report']??'')==='1'){
-    $flashReportId=is_string($_SESSION['google_reports_flash_snapshot_id']??null)?(string)$_SESSION['google_reports_flash_snapshot_id']:'';
-    unset($_SESSION['google_reports_flash_snapshot_id']);
+$flashReportId='';$flashJobId='';
+if(($_SERVER['REQUEST_METHOD']??'')==='GET'){
+    if(($_GET['flash_report']??'')==='1'){
+        $flashReportId=is_string($_SESSION['google_reports_flash_snapshot_id']??null)?(string)$_SESSION['google_reports_flash_snapshot_id']:'';
+        unset($_SESSION['google_reports_flash_snapshot_id']);
+    }
+    if(($_GET['flash_job']??'')==='1'){
+        $flashJobId=is_string($_SESSION['google_reports_flash_job_id']??null)?(string)$_SESSION['google_reports_flash_job_id']:'';
+        unset($_SESSION['google_reports_flash_job_id']);
+    }
+}
+$manualJobStatus=null;
+if($flashJobId!==''){
+    try{$manualJobStatus=google_reports_manual_job_status($flashJobId,(int)$actor['id']);}
+    catch(Throwable $statusError){$manualJobStatus=null;}
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
 $defaultTab='reports';$requestedTab=(string)($_GET['tab']??$defaultTab);$requestedTab=in_array($requestedTab,['archive','reports','settings'],true)?$requestedTab:$defaultTab;
@@ -521,6 +550,13 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </article>
 
 <section class="gr-card gr-progress-card">
+<?php if(is_array($manualJobStatus)):?>
+<div class="gr-manual-job" data-job-status-url="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&job_status='.$manualJobStatus['job_id'])?>" data-job-status="<?=cms_escape($manualJobStatus['status'])?>">
+<div class="seo-report-progress-head"><div><strong>گزارش‌گیری در پس‌زمینه</strong><small class="gr-job-message" role="status" aria-live="polite"><?=cms_escape($manualJobStatus['message'])?></small></div><b class="gr-job-percent"><?=$progressFa($manualJobStatus['progress'])?>٪</b></div>
+<div class="seo-report-progress-track" role="progressbar" aria-label="پیشرفت گزارش‌گیری" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?=$manualJobStatus['progress']?>"><span class="gr-job-progress" style="width:<?=$manualJobStatus['progress']?>%"></span></div>
+<p class="gr-progress-note">شناسه پیگیری: <b dir="ltr"><?=cms_escape($manualJobStatus['job_id'])?></b> · وضعیت به‌صورت خودکار به‌روز می‌شود.</p>
+</div>
+<?php endif;?>
 <div class="seo-report-progress-head"><div><strong>آماده‌سازی گزارش‌های سایت</strong><small><?= $progressStarted ? 'وضعیت سفارش تحلیل گزارش' : 'هنوز فرایند تازه‌ای شروع نشده است.' ?></small></div><b><?=$progressFa($progressPercent)?>٪</b></div>
 <div class="seo-report-progress-track"><span style="width:<?=$progressPercent?>%"></span></div>
 <div class="seo-report-progress-steps">
