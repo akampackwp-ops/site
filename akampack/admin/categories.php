@@ -103,11 +103,23 @@ if ($editingId > 0 && $editing === null) {
 $adminUser = $actor;
 $activeSection = 'articles';
 $adminTitle = 'دسته‌بندی مقالات';
-require __DIR__ . '/layout-start.php';
 ?>
-<main>
-<section class="panel">
-<header class="panel-header"><div><h1>دسته‌بندی مقالات</h1><p class="hint">هر مقاله می‌تواند هم‌زمان در چند دسته قرار بگیرد. حذف دسته‌ای که مقاله دارد مجاز نیست.</p></div><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت به مقالات</a></header>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دسته‌بندی مقالات</title>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
+</head>
+<body>
+<?php require __DIR__ . '/layout-start.php'; ?>
+<main class="category-admin">
+<header class="category-page-header"><div><h1>دسته‌بندی مقالات</h1><p>دسته‌ها را مدیریت کن و آن‌ها را برای مرتب‌سازی مقاله‌ها به‌کار ببر.</p></div><a class="category-back-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت به مقالات</a></header>
+<section class="category-panel">
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if (isset($_GET['saved'])): ?><div class="notice" role="status">دسته‌بندی ذخیره شد.</div><?php endif; ?>
 <?php if (isset($_GET['deleted'])): ?><div class="notice" role="status">دسته‌بندی حذف شد.</div><?php endif; ?>
@@ -115,13 +127,13 @@ require __DIR__ . '/layout-start.php';
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
 <input type="hidden" name="category_id" value="<?= $editing ? (int) $editing['id'] : '' ?>">
-<h2><?= $editing ? 'ویرایش دسته‌بندی' : 'افزودن دسته‌بندی' ?></h2>
+<h2><?= $editing ? 'ویرایش دسته‌بندی' : 'افزودن دسته‌بندی' ?></h2><p class="category-form-help">نام دسته را وارد کن؛ نشانی انگلیسی برای آدرس صفحه دسته استفاده می‌شود.</p>
 <label class="field">نام دسته‌بندی<input name="name" maxlength="190" required value="<?= cms_escape((string) ($editing['name'] ?? '')) ?>"></label>
 <label class="field">نشانی انگلیسی<input name="slug" maxlength="190" required dir="ltr" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" value="<?= cms_escape((string) ($editing['slug'] ?? '')) ?>"></label>
 <label class="field">توضیحات<textarea name="description" maxlength="5000"><?= cms_escape((string) ($editing['description'] ?? '')) ?></textarea></label>
 <div class="form-actions"><button class="primary" type="submit"><?= $editing ? 'ذخیره تغییرات' : 'ایجاد دسته‌بندی' ?></button><?php if ($editing): ?><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">انصراف</a><?php endif; ?></div>
 </form>
-<div class="table-wrap">
+<div class="table-wrap category-table-wrap">
 <table><thead><tr><th>نام</th><th>نشانی</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>
 <?php foreach ($categories as $category): ?>
 <tr><th scope="row"><?= cms_escape((string) $category['name']) ?></th><td dir="ltr"><?= cms_escape((string) $category['slug']) ?></td><td><?= cms_escape((string) ($category['description'] ?? '')) ?></td><td><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php?edit=' . (int) $category['id']) ?>">ویرایش</a><form method="post" class="inline-form"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="<?= (int) $category['id'] ?>"><button class="secondary" type="submit">حذف</button></form></td></tr>
@@ -132,3 +144,5 @@ require __DIR__ . '/layout-start.php';
 </section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+</body>
+</html>
