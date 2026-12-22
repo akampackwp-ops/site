@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 cms_admin_security_headers();
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -13,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 $actor = cms_require_permission('content.manage');
+$isAjax = cms_admin_is_ajax_request();
 if ($_GET !== []) {
     http_response_code(400);
     exit('درخواست تغییر وضعیت محتوا نباید پارامتر نشانی داشته باشد.');
@@ -23,6 +25,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         (string) $actor['username'],
         filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
     );
+    if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -119,6 +122,13 @@ cms_security_audit_log(
     filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
 );
 cms_content_admin_flash_set($_SESSION, $notice);
+if ($isAjax) {
+    cms_admin_json_response(true, 'وضعیت محتوا تغییر کرد.', 200, [
+        'id' => $id,
+        'action' => $action,
+        'status' => $targetStatus,
+    ]);
+}
 $listPath = $type === 'page' ? 'pages.php' : 'articles.php';
 header('Location: ' . CMS_BASE_PATH . '/admin/' . $listPath, true, 303);
 exit;
