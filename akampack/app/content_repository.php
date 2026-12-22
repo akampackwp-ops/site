@@ -14,6 +14,15 @@ function cms_content_slug_is_valid(string $slug): bool
         && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1;
 }
 
+function cms_content_slug_from_title(string $title): string
+{
+    $slug = trim($title);
+    $slug = preg_replace('/\\s+/u', '-', $slug) ?? $slug;
+    $slug = preg_replace('/[^\\p{L}\\p{N}-]+/u', '-', $slug) ?? $slug;
+    $slug = preg_replace('/-+/u', '-', $slug) ?? $slug;
+    return trim($slug, '-');
+}
+
 function cms_content_metadata_validate(array $input): array
 {
     $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description', 'category_ids'];
@@ -42,10 +51,16 @@ function cms_content_metadata_validate(array $input): array
     }
 
     $title = trim($title);
-    $slug = strtolower(trim($slug));
-    $slug = preg_replace('/\\s+/u', '-', $slug) ?? $slug;
-    $slug = preg_replace('/-+/u', '-', $slug) ?? $slug;
-    $slug = trim($slug, '-');
+    $slug = trim($slug);
+    if ($slug === '') {
+        $slug = cms_content_slug_from_title($title);
+    } else {
+        $slug = strtolower($slug);
+        $slug = preg_replace('/\\s+/u', '-', $slug) ?? $slug;
+        $slug = preg_replace('/[^\\p{L}\\p{N}-]+/u', '-', $slug) ?? $slug;
+        $slug = preg_replace('/-+/u', '-', $slug) ?? $slug;
+        $slug = trim($slug, '-');
+    }
     $excerpt = $excerpt === null ? null : trim($excerpt);
     $seoKeyword = $seoKeyword === null ? null : trim($seoKeyword);
     $seoTitle = $seoTitle === null ? null : trim($seoTitle);
