@@ -163,6 +163,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postedPublicationDate = $_POST['published_at'] ?? null;
     if (!is_string($postedPublicationDate)) {
         $error = 'تاریخ و ساعت انتشار معتبر نیست.';
+    } elseif ($item['content_type'] === 'article' && $formStatus === 'draft') {
+        // Draft articles do not carry a publication date.
+        $publishedAtLocal = '';
+        $publishedAtUtc = '';
+    } elseif ($item['content_type'] === 'article' && trim($postedPublicationDate) === '') {
+        // An empty date means publish immediately (or preserve an existing publication date).
+        $publishedAtLocal = '';
+        $publishedAtUtc = '';
     } else {
         $publishedAtLocal = $postedPublicationDate;
         try {
@@ -361,7 +369,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions article-publish-actions">
-<label class="article-publication-date"><input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" aria-label="تاریخ و ساعت انتشار" value="<?= cms_escape($publishedAtLocal) ?>" required>
+<label class="article-publication-date"><input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" aria-label="تاریخ و ساعت انتشار" value="<?= cms_escape($publishedAtLocal) ?>">
 </label>
 <button class="page-draft" type="submit" name="target_status" value="draft" data-save-indicator>پیش‌نویس</button>
 <button class="primary page-publish" type="submit" name="target_status" value="published" data-save-indicator><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
