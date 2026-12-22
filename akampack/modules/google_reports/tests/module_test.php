@@ -49,10 +49,10 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $unlinkEnd=strpos($orderSource,'function cms_order_chatgpt_publish_queued(',max(0,(int)$unlinkStart));
     $unlinkSource=is_int($unlinkStart)&&is_int($unlinkEnd)?substr($orderSource,$unlinkStart,$unlinkEnd-$unlinkStart):'';
     $assert(str_contains($unlinkSource,'lstat($path)')&&str_contains($unlinkSource,"$"."current['ino']")&&str_contains($unlinkSource,'@unlink($path)'),'outbox cleanup verifies the exact regular-file identity before unlinking');
-    $assert(str_contains($publishSource,'$outboxIdentity =')&&substr_count($publishSource,'cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)')===2,'publisher cleanup checks the captured outbox identity after remote operations');
     $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
+    $assert(str_contains($publishSource,'$outboxIdentity =')&&substr_count($publishSource,'cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)')===2,'publisher cleanup checks the captured outbox identity after remote operations');
     $assert(str_contains($publishSource,'$publishLock = null;')&&str_contains($publishSource,"'/locks/' . \$module . '-' . \$orderId . '.lock'")&&str_contains($publishSource,'finally {')&&str_contains($publishSource,'LOCK_UN'),'outbox publishing holds the same per-order lock through GitHub and local reconciliation');
     $updateStart=strpos($orderSource,'function cms_order_chatgpt_update_local_order(');
     $updateEnd=strpos($orderSource,'function cms_order_chatgpt_update_local_order_unlocked(',max(0,(int)$updateStart));
