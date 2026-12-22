@@ -288,6 +288,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'purge_revisions'], true)) {
     if ($maintenanceError !== '') cms_admin_json_response(false, $maintenanceError, $ajaxStatus);
     $extra = [];
+    if ($action === 'optimize_database') $extra['tables_checked'] = count($maintenanceDetails);
     if (is_array($maintenanceSummary)) {
         $extra['summary'] = [
             'processed' => (int) ($maintenanceSummary['processed'] ?? 0),
