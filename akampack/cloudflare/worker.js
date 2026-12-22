@@ -285,6 +285,62 @@ export default {
       }
     }
 
+    // Send an article image through the shared Telegram bot.
+    if (incoming.pathname === "/send-channel-photo") {
+      if (request.method !== "POST") {
+        return json({ ok: false, error: "Method not allowed." }, 405);
+      }
+      if (
+        !env.GATEWAY_KEY ||
+        request.headers.get("X-Gateway-Key") !== env.GATEWAY_KEY
+      ) {
+        return json({ ok: false, error: "Unauthorized." }, 401);
+      }
+      if (!env.TELEGRAM_BOT_TOKEN) {
+        return json({ ok: false, error: "Telegram bot token is missing." }, 503);
+      }
+
+      const contentLength = Number(request.headers.get("Content-Length") || 0);
+      if (contentLength > 10 * 1024 * 1024) {
+        return json({ ok: false, error: "Upload is too large." }, 413);
+      }
+
+      try {
+        const form = await request.formData();
+        const channelId = String(form.get("channel_id") || "").trim();
+        const caption = String(form.get("caption") || "");
+        const photo = form.get("photo");
+        if (!channelId || channelId.length > 200 || !(photo instanceof File)) {
+          return json({ ok: false, error: "Channel or image is missing." }, 400);
+        }
+        if (!photo.type.startsWith("image/") || photo.size > 8 * 1024 * 1024) {
+          return json({ ok: false, error: "Image type or size is not allowed." }, 400);
+        }
+        if (caption.length > 1024) {
+          return json({ ok: false, error: "Caption is too long." }, 400);
+        }
+
+        const telegramForm = new FormData();
+        telegramForm.set("chat_id", channelId);
+        telegramForm.set("caption", caption);
+        telegramForm.set("photo", photo, photo.name || "article-image");
+        const telegramResponse = await fetch(
+          `https://${TELEGRAM_HOST}/bot${env.TELEGRAM_BOT_TOKEN}/sendPhoto`,
+          { method: "POST", body: telegramForm }
+        );
+        const telegramResult = await telegramResponse.json();
+        if (!telegramResponse.ok || !telegramResult.ok) {
+          return json(
+            { ok: false, error: telegramResult.description || "Telegram photo send failed." },
+            502
+          );
+        }
+        return json({ ok: true, sent: true });
+      } catch {
+        return json({ ok: false, error: "Image upload processing failed." }, 400);
+      }
+    }
+
     return json({ ok: false, error: "Not found." }, 404);
   },
 };
