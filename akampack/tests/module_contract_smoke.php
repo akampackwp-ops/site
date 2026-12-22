@@ -24,7 +24,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 
 $orderService = (string) file_get_contents($root . '/app/order_chatgpt.php');
 $orderServiceForChecks = preg_replace_callback(
-    "/\\$docs\\s*\\.\\s*'([^']*)'/",
+    '~\\$docs\\s*\\.\\s*\'([^\']*)\'~',
     static fn (array $match): string => "'docs-cms/website-development/php-managed-website/" . $match[1] . "'",
     $orderService
 ) ?? $orderService;
