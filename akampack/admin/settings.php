@@ -385,7 +385,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <main class="settings-page">
 <header><div><p class="eyebrow">پیکربندی عمومی</p><h1>تنظیمات سایت</h1></div></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
-<?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
+
 <nav class="settings-tabs" aria-label="دسته‌بندی تنظیمات">
 <a class="settings-tab <?= $activeSettingsTab === 'general' ? 'is-active' : '' ?>" href="?tab=general" <?= $activeSettingsTab === 'general' ? 'aria-current="page"' : '' ?>>تنظیمات عمومی</a>
 <?php if ($multilingualEnabled): ?><a class="settings-tab <?= $activeSettingsTab === 'languages' ? 'is-active' : '' ?>" href="?tab=languages" <?= $activeSettingsTab === 'languages' ? 'aria-current="page"' : '' ?>>زبان‌ها</a><?php endif; ?>
@@ -533,7 +533,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <header><div><p class="eyebrow">ابزارهای مدیریتی</p><h2>پشتیبان‌گیری و نگهداری</h2><p class="hint">امکانات حفاظتی و بهینه‌سازی سایت در همین صفحه تنظیمات.</p></div></header>
 <p data-maintenance-status role="status" hidden></p>
 <?php if ($maintenanceError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($maintenanceError) ?></p><?php endif; ?>
-<?php if ($maintenanceNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($maintenanceNotice) ?></p><?php endif; ?>
+
 <section class="maintenance-panel"><div><h2>پشتیبان‌گیری کامل سایت</h2><p>فایل‌های سایت، فضای خصوصی و دیتابیس در یک فایل ZIP قرار می‌گیرند. فایل پیکربندی هم داخل بسته است؛ بکاپ را محرمانه نگه دار.</p>
 <?php if (!class_exists(ZipArchive::class)): ?><p class="maintenance-warning">افزونه ZIP در PHP فعال نیست؛ برای ساخت بکاپ باید ZipArchive را در php.ini فعال کنی.</p><?php endif; ?></div>
 <form method="post" data-maintenance-action="create_backup"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="create_backup"><button type="submit" data-save-indicator <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>ساخت بکاپ کامل</button></form>
