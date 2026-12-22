@@ -1,136 +1,113 @@
 FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 FAIL: chatbot CSV export streams chronological keyset batches instead of loading the complete history into memory
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Warning:  Undefined variable $translationTargets in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 39
-
-Warning: Undefined variable $translationTargets in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 39
-PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: order schema requires one canonical root brand object and does not duplicate its path inside the task in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(51): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'order schema re...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Content Studio test failed: order schema requires one canonical root brand object and does not duplicate its path inside the task in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Fatal error: Uncaught RuntimeException: Content Studio test failed: GitHub dashboard can manually publish queued orders and renders Google Reports and Content Studio links in the same order-side layout in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(51): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'order schema re...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(60): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'GitHub dashboar...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Warning:  Undefined variable $module in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 35
+PHP Warning:  Undefined variable $publishSource in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 52
 
-Warning: Undefined variable $module in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 35
-PHP Warning:  Undefined variable $orderId in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 35
-
-Warning: Undefined variable $orderId in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 35
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: central order submission uses a private exclusive per-order lock in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Warning: Undefined variable $publishSource in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 52
+PHP Fatal error:  Uncaught TypeError: str_contains(): Argument #1 ($haystack) must be of type string, null given in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:52
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(35): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 52
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: central order submission uses a private exclusive per-order lock in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught TypeError: str_contains(): Argument #1 ($haystack) must be of type string, null given in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:52
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(35): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'central order s...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 52
 FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
-FAIL: single and batch SEO orders use the shared package builder with structured heading, image and link context
-FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: content list exposes publish and withdraw actions for the correct states in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+PHP Fatal error:  Uncaught Error: Undefined constant "CMS_PRIVATE_PATH" in C:\xampp\htdocs\akampack\app\order_chatgpt.php:29
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(58): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'content list ex...')
+#0 C:\xampp\htdocs\akampack\modules\seo\review_service.php(9): cms_order_chatgpt_storage_bootstrap()
+#1 C:\xampp\htdocs\akampack\modules\seo\review_service.php(548): cms_seo_review_storage()
+#2 C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php(99): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+  thrown in C:\xampp\htdocs\akampack\app\order_chatgpt.php on line 29
+
+Fatal error: Uncaught Error: Undefined constant "CMS_PRIVATE_PATH" in C:\xampp\htdocs\akampack\app\order_chatgpt.php:29
+Stack trace:
+#0 C:\xampp\htdocs\akampack\modules\seo\review_service.php(9): cms_order_chatgpt_storage_bootstrap()
+#1 C:\xampp\htdocs\akampack\modules\seo\review_service.php(548): cms_seo_review_storage()
+#2 C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php(99): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+  thrown in C:\xampp\htdocs\akampack\app\order_chatgpt.php on line 29
+FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
+PHP Fatal error:  Uncaught RuntimeException: Content admin route contract failed: flash consumer accepts every notice code emitted by content status actions in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(62): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'flash consumer ...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 
-Fatal error: Uncaught RuntimeException: Content admin route contract failed: content list exposes publish and withdraw actions for the correct states in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
+Fatal error: Uncaught RuntimeException: Content admin route contract failed: flash consumer accepts every notice code emitted by content status actions in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:15
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(58): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'content list ex...')
+#0 C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php(62): {closure:C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php:13}(false, 'flash consumer ...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 15
 FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: failed update restores previous JSON content in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: public lookup returns only the published page with matching slug in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(394): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'failed update r...')
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(457): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'public lookup r...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
 
-Fatal error: Uncaught RuntimeException: Content repository test failed: failed update restores previous JSON content in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Fatal error: Uncaught RuntimeException: Content repository test failed: public lookup returns only the published page with matching slug in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(394): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'failed update r...')
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(457): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'public lookup r...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
-FAIL: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
-PHP Fatal error:  Uncaught RuntimeException: Editor workbar test failed: article rich editor paste strips active media, inline styles and unsafe link targets in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:17
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\editor_workbar_test.php(61): {closure:C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:14}(false, 'article rich ed...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 17
-
-Fatal error: Uncaught RuntimeException: Editor workbar test failed: article rich editor paste strips active media, inline styles and unsafe link targets in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:17
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\editor_workbar_test.php(61): {closure:C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:14}(false, 'article rich ed...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 17
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: content writes call the shared HTML and percent-decoding normalizer before matching media references in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(160): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'content writes ...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+PHP Warning:  Undefined variable $pageUrl in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 188
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: content writes call the shared HTML and percent-decoding normalizer before matching media references in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Warning: Undefined variable $pageUrl in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 188
+PHP Fatal error:  Uncaught TypeError: str_contains(): Argument #1 ($haystack) must be of type string, null given in C:\xampp\htdocs\akampack\tests\media_storage_test.php:188
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(160): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'content writes ...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 188
+
+Fatal error: Uncaught TypeError: str_contains(): Argument #1 ($haystack) must be of type string, null given in C:\xampp\htdocs\akampack\tests\media_storage_test.php:188
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 188
 FAIL: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
 Menu appearance conflict detected; disabling both overlay and sticky modes.
-PHP Warning:  Undefined variable $clean in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 86
-
-Warning: Undefined variable $clean in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 86
-PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: custom footer HTML saves lock newly referenced media inside the settings transaction in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: menu preview edits the operator-authored HTML instead of a generated layout preset in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(86): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'custom footer H...')
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(103): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu preview ed...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Menu repository test failed: custom footer HTML saves lock newly referenced media inside the settings transaction in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+Fatal error: Uncaught RuntimeException: Menu repository test failed: menu preview edits the operator-authored HTML instead of a generated layout preset in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(86): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'custom footer H...')
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(103): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu preview ed...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
 FAIL: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
-PHP Fatal error:  Uncaught RuntimeException: Migration 018 index test failed: wrong order in C:\xampp\htdocs\akampack\tests\migration_plan_test.php:621
+PHP Fatal error:  Uncaught RuntimeException: Navigation appearance foreign key test failed: exact footer menu foreign key in C:\xampp\htdocs\akampack\tests\migration_plan_test.php:721
 Stack trace:
 #0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\migration_plan_test.php on line 621
+  thrown in C:\xampp\htdocs\akampack\tests\migration_plan_test.php on line 721
 
-Fatal error: Uncaught RuntimeException: Migration 018 index test failed: wrong order in C:\xampp\htdocs\akampack\tests\migration_plan_test.php:621
+Fatal error: Uncaught RuntimeException: Navigation appearance foreign key test failed: exact footer menu foreign key in C:\xampp\htdocs\akampack\tests\migration_plan_test.php:721
 Stack trace:
 #0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\migration_plan_test.php on line 621
+  thrown in C:\xampp\htdocs\akampack\tests\migration_plan_test.php on line 721
 FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Fatal error:  Uncaught RuntimeException: Publication recovery must be locked, journaled and Windows-safe. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:411
+PHP Fatal error:  Uncaught RuntimeException: Publication recovery must be locked, journaled and Windows-safe. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:412
 Stack trace:
 #0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 411
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 412
 
-Fatal error: Uncaught RuntimeException: Publication recovery must be locked, journaled and Windows-safe. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:411
+Fatal error: Uncaught RuntimeException: Publication recovery must be locked, journaled and Windows-safe. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:412
 Stack trace:
 #0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 411
-FAIL: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
-PHP Fatal error:  Uncaught RuntimeException: Only users with role-management permission may submit role changes. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(123): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Only users with...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 16
-
-Fatal error: Uncaught RuntimeException: Only users with role-management permission may submit role changes. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(123): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Only users with...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 16
-FAIL: C:\xampp\htdocs\akampack\tests\module_contract_smoke.php
-Broken module was emergency-deactivated without lifecycle code: broken_module
-FAIL: SEO delivery remains valid when a draft is published while its order is processing
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 412
