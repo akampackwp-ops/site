@@ -160,7 +160,7 @@ $assert(!str_contains($audit, "\$_SERVER['REQUEST_METHOD'] === 'POST'"), 'audit 
 $assert(str_contains($users, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)') && str_contains($roles, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'user and role mutations retain CSRF validation');
 
 $assert(str_contains($logout, "header('Allow: POST')") && str_contains($logout, 'http_response_code(405);'), 'logout route permits POST only');
-$assert(strpos($logout, 'if ((\$_SERVER[\'REQUEST_METHOD\'] ?? \'\') !== \'POST\')') < strpos($logout, 'cms_auth_start();'), 'logout route rejects unsupported methods before session startup');
+$assert(strpos($logout, 'if (($_SERVER[\'REQUEST_METHOD\'] ?? \'\') !== \'POST\')') < strpos($logout, 'cms_auth_start();'), 'logout route rejects unsupported methods before session startup');
 $assert(strpos($logout, 'cms_auth_start();') < strpos($logout, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'logout route starts session before validating its CSRF token');
 $assert(strpos($logout, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)') < strpos($logout, 'cms_auth_clear_session();'), 'logout route validates CSRF before clearing the session');
 
