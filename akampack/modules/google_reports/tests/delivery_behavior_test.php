@@ -344,4 +344,17 @@ $assert(str_contains($importedRecoverySource, "'imported'] = false;")
     && str_contains($importedRecoverySource, '// Do not discard the delivery: rebuild missing or inconsistent history below.'),
     'missing or inconsistent history falls back to the full delivery import instead of deleting the delivery');
 
+$artifactCommitGuardStart = strpos($deliverySource, "if (!is_array($artifactMetadata) || !array_is_list($artifactMetadata))");
+$artifactCommitGuardEnd = $artifactCommitGuardStart === false
+    ? false
+    : strpos($deliverySource, "                $history = [", $artifactCommitGuardStart);
+$artifactCommitGuard = $artifactCommitGuardStart === false || $artifactCommitGuardEnd === false
+    ? ''
+    : substr($deliverySource, $artifactCommitGuardStart, $artifactCommitGuardEnd - $artifactCommitGuardStart);
+$assert($artifactCommitGuard !== '' && str_contains($artifactCommitGuard, 'cms_order_chatgpt_artifact_path(')
+    && str_contains($artifactCommitGuard, 'lstat($artifactPath)')
+    && str_contains($artifactCommitGuard, 'تحویل برای بازیابی نگه داشته شد'),
+    'the normal import path also refuses to finalize or delete a delivery while a referenced artifact is missing or incomplete');
+
+
 fwrite(STDOUT, 'Google Reports delivery behavior tests passed (' . $assertions . " assertions).\n");
