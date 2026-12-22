@@ -171,7 +171,7 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
 }
 
 if ($moduleActive && ($type === 'page' || $type === 'article')
-    && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) === 1) {
+    && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1) {
     $redirectFile = $root !== false
         ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html'
         : '';
@@ -205,7 +205,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
         }
         if (is_array($redirect) && in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
             && is_string($redirect['slug'] ?? null)
-            && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $redirect['slug']) === 1
+            && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $redirect['slug']) === 1
             && $redirect['slug'] !== $slug) {
             $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
             $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
@@ -247,7 +247,7 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
                 $landingQuery->execute(['id' => (int) $landingId]);
                 $landingSlug = $landingQuery->fetchColumn();
                 if (is_string($landingSlug)
-                    && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $landingSlug) === 1) {
+                    && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1) {
                     $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
                     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
                     $prefix = '';
