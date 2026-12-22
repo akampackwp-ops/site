@@ -1,30 +1,20 @@
 FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 86
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 86
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
 Errors parsing C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 84
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 84
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
 Errors parsing C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 32
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 32
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
 Errors parsing C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 68
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 68
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
 Errors parsing C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\content_admin_test.php
-PHP Parse error:  Unclosed '[' does not match ')' in C:\xampp\htdocs\akampack\tests\content_admin_test.php on line 139
-
-Parse error: Unclosed '[' does not match ')' in C:\xampp\htdocs\akampack\tests\content_admin_test.php on line 139
-Errors parsing C:\xampp\htdocs\akampack\tests\content_admin_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
-PHP Parse error:  syntax error, unexpected token "\", expecting ")" in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 35
-
-Parse error: syntax error, unexpected token "\", expecting ")" in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 35
-Errors parsing C:\xampp\htdocs\akampack\tests\editor_workbar_test.php

@@ -1,15 +1,15 @@
 FAIL: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 86
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 86
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 89
 FAIL: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 84
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 84
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 113
 FAIL: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 32
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 32
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 37
 FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
 PHP Warning:  Undefined variable $candidates in C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php on line 30
 
@@ -48,13 +48,21 @@ Stack trace:
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 279
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 68
+PHP Parse error:  syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
 
-Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 68
+Parse error: syntax error, unexpected string content "", expecting "-" or identifier or variable or number in C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php on line 90
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_test.php
-PHP Parse error:  Unclosed '[' does not match ')' in C:\xampp\htdocs\akampack\tests\content_admin_test.php on line 139
+PHP Fatal error:  Uncaught InvalidArgumentException: Content notice code is not allowed. in C:\xampp\htdocs\akampack\app\content_admin.php:478
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_test.php(29): cms_content_admin_flash_set(Array, 'unpublished', 1000)
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 478
 
-Parse error: Unclosed '[' does not match ')' in C:\xampp\htdocs\akampack\tests\content_admin_test.php on line 139
+Fatal error: Uncaught InvalidArgumentException: Content notice code is not allowed. in C:\xampp\htdocs\akampack\app\content_admin.php:478
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\content_admin_test.php(29): cms_content_admin_flash_set(Array, 'unpublished', 1000)
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\app\content_admin.php on line 478
 FAIL: C:\xampp\htdocs\akampack\tests\content_renderer_test.php
 PHP Fatal error:  Uncaught InvalidArgumentException: Section image must use a local path or HTTPS URL. in C:\xampp\htdocs\akampack\app\content_renderer.php:384
 Stack trace:
@@ -80,9 +88,17 @@ Stack trace:
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
 FAIL: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
-PHP Parse error:  syntax error, unexpected token "\", expecting ")" in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 35
+PHP Fatal error:  Uncaught RuntimeException: Editor workbar test failed: all four editor routes request the current shared workbar stylesheet cache in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:17
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\editor_workbar_test.php(34): {closure:C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:14}(false, 'all four editor...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 17
 
-Parse error: syntax error, unexpected token "\", expecting ")" in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 35
+Fatal error: Uncaught RuntimeException: Editor workbar test failed: all four editor routes request the current shared workbar stylesheet cache in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:17
+Stack trace:
+#0 C:\xampp\htdocs\akampack\tests\editor_workbar_test.php(34): {closure:C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:14}(false, 'all four editor...')
+#1 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 17
 FAIL: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 PHP Fatal error:  Uncaught RuntimeException: Installation preflight test failed: CLI-only guard runs before loading the preflight helper in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:10
 Stack trace:
