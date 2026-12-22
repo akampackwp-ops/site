@@ -220,7 +220,9 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
                 }
             }
             $target = $prefix === ''
-                ? $basePath . '/' . $type . '/' . $redirect['slug'] . '/'
+                ? ($type === 'page'
+                    ? $basePath . '/' . $redirect['slug'] . '/'
+                    : $basePath . '/article/' . $redirect['slug'] . '/')
                 : $basePath . '/' . $prefix . '/' . $type . '/' . $redirect['slug'] . '/';
             header('Location: ' . $target, true, (int) $redirect['status']);
             exit;
