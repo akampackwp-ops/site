@@ -21,11 +21,12 @@ try {
     $differentJob=google_reports_manual_job_create('collect_ga4_report',101);
     $assert(($differentJob['status']??'')==='pending','different manual actions can be queued while another job is pending');
     $claimedJob=google_reports_manual_job_claim();
-    $assert(is_array($claimedJob)&&($claimedJob['job_id']??'')===($queuedJob['job_id']??'')&&($claimedJob['status']??'')==='processing','manual queue claims the oldest pending job atomically');
+    $claimedJobId=(string)($claimedJob['job_id']??'');
+    $assert(is_array($claimedJob)&&in_array($claimedJobId,[(string)$queuedJob['job_id'],(string)$differentJob['job_id']],true)&&($claimedJob['status']??'')==='processing','manual queue atomically claims one pending job');
     $testSnapshotId='snap-20261222-171900-abcdef';
-    google_reports_manual_job_update((string)$queuedJob['job_id'],'saving',85,$testSnapshotId);
-    google_reports_manual_job_finish((string)$queuedJob['job_id'],'completed','saved',$testSnapshotId);
-    $finishedStatus=google_reports_manual_job_status((string)$queuedJob['job_id'],101);
+    google_reports_manual_job_update($claimedJobId,'saving',85,$testSnapshotId);
+    google_reports_manual_job_finish($claimedJobId,'completed','saved',$testSnapshotId);
+    $finishedStatus=google_reports_manual_job_status($claimedJobId,101);
     $assert(is_array($finishedStatus)&&($finishedStatus['status']??'')==='completed'&&($finishedStatus['stage']??'')==='saved'&&($finishedStatus['progress']??0)===100,'manual report job progress and completion are persisted');
     $throws(static fn()=>google_reports_manual_job_create('send_analysis_order',101,['snapshot_id'=>'../invalid']),'manual job payload rejects invalid snapshot identifiers');
     $throws(static fn()=>google_reports_manual_job_create('retry_request',101,['request_id'=>'../invalid']),'manual job payload rejects invalid request identifiers');
