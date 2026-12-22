@@ -426,7 +426,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه برگه" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-workbar-2-20261221')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-persian-hyphen-1-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-65-20261222')) ?>" defer></script>
 <?php else: ?>
