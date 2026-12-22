@@ -9,13 +9,13 @@ PASS: C:\xampp\htdocs\akampack\modules\seo\tests\audit_behavior_test.php
 FAIL: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
 PASS: C:\xampp\htdocs\akampack\tests\admin_css_tokens_test.php
 PASS: C:\xampp\htdocs\akampack\tests\asset_version_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\audit_record_test.php
+PASS: C:\xampp\htdocs\akampack\tests\audit_record_test.php
 PASS: C:\xampp\htdocs\akampack\tests\auth_login_session_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\auth_session_validation_test.php
+PASS: C:\xampp\htdocs\akampack\tests\auth_session_validation_test.php
 PASS: C:\xampp\htdocs\akampack\tests\auth_version_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
+PASS: C:\xampp\htdocs\akampack\tests\content_admin_input_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\content_admin_routes_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\content_admin_test.php
+PASS: C:\xampp\htdocs\akampack\tests\content_admin_test.php
 PASS: C:\xampp\htdocs\akampack\tests\content_json_test.php
 PASS: C:\xampp\htdocs\akampack\tests\content_renderer_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
@@ -24,7 +24,7 @@ FAIL: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\module_manager_test.php
+PASS: C:\xampp\htdocs\akampack\tests\module_manager_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
 PASS: C:\xampp\htdocs\akampack\tests\password_change_security_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\public_navigation_test.php
@@ -36,6 +36,6 @@ PASS: C:\xampp\htdocs\akampack\tests\seo_metadata_fingerprint_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\settings_repository_test.php
 PASS: C:\xampp\htdocs\akampack\tests\shared_assets_test.php
 PASS: C:\xampp\htdocs\akampack\tests\site_maintenance_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php
+PASS: C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\module_contract_smoke.php
