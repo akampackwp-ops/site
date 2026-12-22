@@ -678,23 +678,19 @@ body.article-editor .category-popover .category-manage-link{justify-self:start;c
 body.article-editor .category-popover .category-manage-link:hover{text-decoration:underline}
 
 
-/* Shared fixed-width save actions with reserved room for the status indicator. */
+/* Page editor save actions: equal widths and genuinely centered labels. */
 body:is(.page-editor,.article-editor) .page-workbar .page-draft,
-body:is(.page-editor,.article-editor) .page-workbar .page-publish,
-.menu-topbar .menu-update-button,
-.footer-topbar .page-workbar-actions .page-publish{
+body:is(.page-editor,.article-editor) .page-workbar .page-publish{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   box-sizing:border-box;
-  width:124px;
-  min-width:124px;
-  max-width:124px;
-  padding-inline-start:12px;
-  padding-inline-end:34px;
+  width:148px;
+  min-width:148px;
+  max-width:148px;
+  padding:0;
   text-align:center;
-}
-body:is(.page-editor,.article-editor) .page-workbar .page-draft{
-  width:108px;
-  min-width:108px;
-  max-width:108px;
+  white-space:nowrap;
 }
 body:is(.page-editor,.article-editor) .page-workbar .page-draft>.save-indicator,
 body:is(.page-editor,.article-editor) .page-workbar .page-publish>.save-indicator,
