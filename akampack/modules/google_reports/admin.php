@@ -226,8 +226,7 @@ $transientActions=['collect_ga4_report','collect_gsc_report','collect_report','c
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedAction,$transientActions,true)){
     if($createdJobId!==''){
         if($notice!=='')$_SESSION['google_reports_notice']=$notice;
-        $_SESSION['google_reports_flash_job_id']=$createdJobId;
-        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&flash_job=1',true,303);
+        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&job='.rawurlencode($createdJobId),true,303);
         exit;
     }
     if($latestSnapshot===null&&$postedAction==='sync_analysis_status')$latestSnapshot=$snapshotArchive[0]??null;
@@ -245,10 +244,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='GET'){
         $flashReportId=is_string($_SESSION['google_reports_flash_snapshot_id']??null)?(string)$_SESSION['google_reports_flash_snapshot_id']:'';
         unset($_SESSION['google_reports_flash_snapshot_id']);
     }
-    if(($_GET['flash_job']??'')==='1'){
-        $flashJobId=is_string($_SESSION['google_reports_flash_job_id']??null)?(string)$_SESSION['google_reports_flash_job_id']:'';
-        unset($_SESSION['google_reports_flash_job_id']);
-    }
+    if(is_string($_GET['job']??null))$flashJobId=(string)$_GET['job'];
 }
 $manualJobStatus=null;
 if($flashJobId!==''){
