@@ -139,10 +139,15 @@ if (!is_string($tempPath)) {
 }
 try {
     $handle = fopen($tempPath, 'c+b');
-    if (!is_resource($handle) || !flock($handle, LOCK_SH)) {
+    if (!is_resource($handle)) {
+        throw new RuntimeException('Could not prepare shared audit cleanup handle.');
+    }
+    if (fwrite($handle, 'preserve-this-record') !== strlen('preserve-this-record') || !fflush($handle)) {
+        throw new RuntimeException('Could not prepare audit cleanup file contents.');
+    }
+    if (!flock($handle, LOCK_SH)) {
         throw new RuntimeException('Could not prepare shared audit cleanup lock.');
     }
-    fwrite($handle, 'preserve-this-record');
     $cleanupAssert(cms_audit_record_close_handle($handle), 'shared lock and file handle close successfully');
     $cleanupAssert(!is_resource($handle), 'successful cleanup closes the original handle');
     $cleanupAssert(file_get_contents($tempPath) === 'preserve-this-record', 'cleanup does not alter audit file contents');
