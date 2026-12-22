@@ -46,7 +46,7 @@ $manifest = [
     'routes' => ['items.index'],
     'services' => ['stock'],
     'permissions' => [],
-    'tables' => ['mod_test_fixture_items'],
+    'tables' => ['mod_' . $fixtureSlug . '_items'],
 ];
 file_put_contents($moduleDirectory . DIRECTORY_SEPARATOR . 'module.json', json_encode($manifest, JSON_THROW_ON_ERROR));
 $moduleCode = <<<'MODULE'
@@ -122,9 +122,9 @@ try {
 
     cms_module_activate($fixtureSlug);
     cms_modules_boot();
-    if (!is_callable($GLOBALS['cms_module_routes']['test_fixture.items.index'] ?? null)
-        || ($GLOBALS['cms_module_services']['test_fixture.stock'] ?? null) === null
-        || ($GLOBALS['cms_module_tables'][$fixtureSlug][0] ?? null) !== 'mod_test_fixture_items') {
+    if (!is_callable($GLOBALS['cms_module_routes'][$fixtureSlug . '.items.index'] ?? null)
+        || ($GLOBALS['cms_module_services'][$fixtureSlug . '.stock'] ?? null) === null
+        || ($GLOBALS['cms_module_tables'][$fixtureSlug][0] ?? null) !== 'mod_' . $fixtureSlug . '_items') {
         throw new RuntimeException('Active module registrations were not namespaced and exposed.');
     }
 
