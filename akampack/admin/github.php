@@ -157,7 +157,7 @@ $moduleLabels = [
 ];
 $moduleDefinitions = [
     // Card order follows the RTL dashboard from right to left.
-    'content_studio' => ['label' => 'تولید مقاله', 'always' => true],
+    'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
     'seo' => ['label' => 'سئو', 'always' => true],
     'multilingual' => ['label' => 'ترجمه', 'always' => false],
     'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
