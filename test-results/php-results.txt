@@ -20,7 +20,7 @@ PASS: C:\xampp\htdocs\akampack\tests\content_json_test.php
 PASS: C:\xampp\htdocs\akampack\tests\content_renderer_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\content_repository_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
+PASS: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\media_storage_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
 FAIL: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
@@ -33,7 +33,7 @@ PASS: C:\xampp\htdocs\akampack\tests\rate_limit_security_test.php
 PASS: C:\xampp\htdocs\akampack\tests\section_library_test.php
 PASS: C:\xampp\htdocs\akampack\tests\seo_editor_audit_test.php
 PASS: C:\xampp\htdocs\akampack\tests\seo_metadata_fingerprint_test.php
-FAIL: C:\xampp\htdocs\akampack\tests\settings_repository_test.php
+PASS: C:\xampp\htdocs\akampack\tests\settings_repository_test.php
 PASS: C:\xampp\htdocs\akampack\tests\shared_assets_test.php
 PASS: C:\xampp\htdocs\akampack\tests\site_maintenance_test.php
 PASS: C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php

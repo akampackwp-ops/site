@@ -178,17 +178,20 @@ PASS PHP LINT: C:\xampp\htdocs\akampack\tests\site_maintenance_test.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php
 PASS PHP LINT: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
 FAIL PHP: C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php
-FAIL: chatbot endpoint rejects cross-site fetches and validates origin scheme, host and effective port
+PHP Warning:  Undefined variable $ipHash in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 95
+
+Warning: Undefined variable $ipHash in C:\xampp\htdocs\akampack\modules\chatbot\tests\module_test.php on line 95
+FAIL: chatbot rate-limit storage performs sampled, bounded cleanup without weakening the per-minute threshold
 FAIL PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: every new Content Studio order references writing rules and the staged production workflow in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+PHP Fatal error:  Uncaught RuntimeException: Content Studio test failed: production workflow points directly to canonical brand docs and protects confidential internal information in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(35): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'every new Conte...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(38): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'production work...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Content Studio test failed: every new Content Studio order references writing rules and the staged production workflow in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
+Fatal error: Uncaught RuntimeException: Content Studio test failed: production workflow points directly to canonical brand docs and protects confidential internal information in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(35): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'every new Conte...')
+#0 C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php(38): {closure:C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php:10}(false, 'production work...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\content_studio\tests\module_test.php on line 10
 PASS PHP: C:\xampp\htdocs\akampack\modules\content_studio\tests\publisher_security_test.php
@@ -196,15 +199,18 @@ Content Studio publisher security tests passed (64 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\delivery_behavior_test.php
 Google Reports delivery behavior tests passed (63 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php
-PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: Google Reports delivery import is serialized across workers and releases its global sync lock on every exit in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+PHP Warning:  Undefined variable $filename in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 32
+
+Warning: Undefined variable $filename in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 32
+PHP Fatal error:  Uncaught RuntimeException: Google Reports test failed: Google Reports status refresh and delivery import share the per-request lock used by retry, preventing stale request-state overwrites in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(28): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'Google Reports ...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(32): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'Google Reports ...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Google Reports test failed: Google Reports delivery import is serialized across workers and releases its global sync lock on every exit in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
+Fatal error: Uncaught RuntimeException: Google Reports test failed: Google Reports status refresh and delivery import share the per-request lock used by retry, preventing stale request-state overwrites in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(28): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'Google Reports ...')
+#0 C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php(32): {closure:C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php:11}(false, 'Google Reports ...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\modules\google_reports\tests\module_test.php on line 11
 PASS PHP: C:\xampp\htdocs\akampack\modules\multilingual\tests\module_test.php
@@ -214,7 +220,7 @@ Multilingual translation contract tests passed (51 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\modules\seo\tests\audit_behavior_test.php
 SEO audit behavior tests passed (40 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\modules\seo\tests\module_test.php
-FAIL: older SEO audit reports are archived instead of deleted
+FAIL: single and batch SEO packages include structured heading, image and link context
 PASS PHP: C:\xampp\htdocs\akampack\tests\admin_css_tokens_test.php
 Admin CSS token tests passed (103 assertions).\nPASS PHP: C:\xampp\htdocs\akampack\tests\asset_version_test.php
 Asset version tests passed (86 assertions).
@@ -247,15 +253,15 @@ Content JSON tests passed (72 assertions).
 PASS PHP: C:\xampp\htdocs\akampack\tests\content_renderer_test.php
 OK: 76 assertions
 FAIL PHP: C:\xampp\htdocs\akampack\tests\content_repository_test.php
-PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: list returns metadata row in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+PHP Fatal error:  Uncaught RuntimeException: Content repository test failed: page count search includes slug text in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(300): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'list returns me...')
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(308): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'page count sear...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
 
-Fatal error: Uncaught RuntimeException: Content repository test failed: list returns metadata row in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
+Fatal error: Uncaught RuntimeException: Content repository test failed: page count search includes slug text in C:\xampp\htdocs\akampack\tests\content_repository_test.php:50
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(300): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'list returns me...')
+#0 C:\xampp\htdocs\akampack\tests\content_repository_test.php(308): {closure:C:\xampp\htdocs\akampack\tests\content_repository_test.php:48}(false, 'page count sear...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\content_repository_test.php on line 50
 FAIL PHP: C:\xampp\htdocs\akampack\tests\editor_workbar_test.php
@@ -270,44 +276,34 @@ Stack trace:
 #0 C:\xampp\htdocs\akampack\tests\editor_workbar_test.php(50): {closure:C:\xampp\htdocs\akampack\tests\editor_workbar_test.php:14}(false, 'all page builde...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\editor_workbar_test.php on line 17
-FAIL PHP: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
-PHP Warning:  Undefined variable $privateDirectoryName in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php on line 294
-
-Warning: Undefined variable $privateDirectoryName in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php on line 294
-PHP Fatal error:  Uncaught RuntimeException: Installation preflight test failed: runtime bootstrap validates both private subdirectories in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:10
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\installation_preflight_test.php(294): {closure:C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:7}(false, 'runtime bootstr...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php on line 10
-
-Fatal error: Uncaught RuntimeException: Installation preflight test failed: runtime bootstrap validates both private subdirectories in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:10
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\installation_preflight_test.php(294): {closure:C:\xampp\htdocs\akampack\tests\installation_preflight_test.php:7}(false, 'runtime bootstr...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\installation_preflight_test.php on line 10
+PASS PHP: C:\xampp\htdocs\akampack\tests\installation_preflight_test.php
+Installation preflight tests passed (97 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\media_storage_test.php
-PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: each image has an editable alternative text field in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+PHP Fatal error:  Uncaught RuntimeException: Media storage test failed: dashboard media route remains connected in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(131): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'each image has ...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(134): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'dashboard media...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 
-Fatal error: Uncaught RuntimeException: Media storage test failed: each image has an editable alternative text field in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
+Fatal error: Uncaught RuntimeException: Media storage test failed: dashboard media route remains connected in C:\xampp\htdocs\akampack\tests\media_storage_test.php:11
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(131): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'each image has ...')
+#0 C:\xampp\htdocs\akampack\tests\media_storage_test.php(134): {closure:C:\xampp\htdocs\akampack\tests\media_storage_test.php:8}(false, 'dashboard media...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\media_storage_test.php on line 11
 FAIL PHP: C:\xampp\htdocs\akampack\tests\menu_repository_test.php
 Menu appearance conflict detected; disabling both overlay and sticky modes.
-PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: menu mutations require CSRF and explicit delete confirmation in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+PHP Warning:  Undefined variable $html in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 83
+
+Warning: Undefined variable $html in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 83
+PHP Fatal error:  Uncaught RuntimeException: Menu repository test failed: custom menu HTML saves lock newly referenced media inside the same transaction as the menu update in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(77): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu mutations ...')
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(82): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'custom menu HTM...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
 
-Fatal error: Uncaught RuntimeException: Menu repository test failed: menu mutations require CSRF and explicit delete confirmation in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
+Fatal error: Uncaught RuntimeException: Menu repository test failed: custom menu HTML saves lock newly referenced media inside the same transaction as the menu update in C:\xampp\htdocs\akampack\tests\menu_repository_test.php:10
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(77): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'menu mutations ...')
+#0 C:\xampp\htdocs\akampack\tests\menu_repository_test.php(82): {closure:C:\xampp\htdocs\akampack\tests\menu_repository_test.php:7}(false, 'custom menu HTM...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\menu_repository_test.php on line 10
 FAIL PHP: C:\xampp\htdocs\akampack\tests\migration_plan_test.php
@@ -323,15 +319,18 @@ Stack trace:
 PASS PHP: C:\xampp\htdocs\akampack\tests\module_manager_test.php
 Module manager tests passed.
 FAIL PHP: C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php
-PHP Fatal error:  Uncaught RuntimeException: Translated output must scope page assets to pages or builder-authored shared chrome and retain renderer CSS for structured content. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:355
-Stack trace:
-#0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 355
+PHP Warning:  Undefined variable $assert in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 370
 
-Fatal error: Uncaught RuntimeException: Translated output must scope page assets to pages or builder-authored shared chrome and retain renderer CSS for structured content. in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:355
+Warning: Undefined variable $assert in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 370
+PHP Fatal error:  Uncaught Error: Value of type null is not callable in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:370
 Stack trace:
 #0 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 355
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 370
+
+Fatal error: Uncaught Error: Value of type null is not callable in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php:370
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\akampack\tests\multilingual_translation_test.php on line 370
 PASS PHP: C:\xampp\htdocs\akampack\tests\password_change_security_test.php
 Password-change security source checks passed (13 assertions).
 FAIL PHP: C:\xampp\htdocs\akampack\tests\public_navigation_test.php
@@ -354,70 +353,47 @@ OK: section library — 44 templates, 54 previews, 10 Home sections
 PASS PHP: C:\xampp\htdocs\akampack\tests\seo_editor_audit_test.php
 SEO editor audit UTF-8 keyword checks passed.
 PASS PHP: C:\xampp\htdocs\akampack\tests\seo_metadata_fingerprint_test.php
-SEO metadata fingerprint tests passed.\nFAIL PHP: C:\xampp\htdocs\akampack\tests\settings_repository_test.php
-PHP Fatal error:  Uncaught RuntimeException: Settings test failed: settings permission is revalidated and locked before the settings write commits in C:\xampp\htdocs\akampack\tests\settings_repository_test.php:10
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\settings_repository_test.php(52): {closure:C:\xampp\htdocs\akampack\tests\settings_repository_test.php:7}(false, 'settings permis...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\settings_repository_test.php on line 10
-
-Fatal error: Uncaught RuntimeException: Settings test failed: settings permission is revalidated and locked before the settings write commits in C:\xampp\htdocs\akampack\tests\settings_repository_test.php:10
-Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\settings_repository_test.php(52): {closure:C:\xampp\htdocs\akampack\tests\settings_repository_test.php:7}(false, 'settings permis...')
-#1 {main}
-  thrown in C:\xampp\htdocs\akampack\tests\settings_repository_test.php on line 10
+SEO metadata fingerprint tests passed.\nPASS PHP: C:\xampp\htdocs\akampack\tests\settings_repository_test.php
+Settings tests passed: 22 assertions
 PASS PHP: C:\xampp\htdocs\akampack\tests\shared_assets_test.php
 Shared asset tests passed (21 assertions).\nPASS PHP: C:\xampp\htdocs\akampack\tests\site_maintenance_test.php
 Site maintenance tests passed: 7
 PASS PHP: C:\xampp\htdocs\akampack\tests\theme_asset_scope_test.php
 Theme asset scope tests passed: 9 assertions
 FAIL PHP: C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php
-PHP Warning:  Undefined variable $action in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 90
+PHP Warning:  Undefined variable $createPermissionLock in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 105
 
-Warning: Undefined variable $action in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 90
-PHP Fatal error:  Uncaught RuntimeException: Account status changes must revalidate users.manage before locking and mutating the target account. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
+Warning: Undefined variable $createPermissionLock in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 105
+PHP Warning:  Undefined variable $createPermissionLock in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 105
+
+Warning: Undefined variable $createPermissionLock in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 105
+PHP Fatal error:  Uncaught RuntimeException: Account creation must begin its transaction before checking role-assignment authority. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(92): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Account status ...')
+#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(105): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Account creatio...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 16
 
-Fatal error: Uncaught RuntimeException: Account status changes must revalidate users.manage before locking and mutating the target account. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
+Fatal error: Uncaught RuntimeException: Account creation must begin its transaction before checking role-assignment authority. in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:16
 Stack trace:
-#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(92): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Account status ...')
+#0 C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php(105): {closure:C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php:13}(false, 'Account creatio...')
 #1 {main}
   thrown in C:\xampp\htdocs\akampack\tests\user_role_concurrency_test.php on line 16
 FAIL PHP: C:\xampp\htdocs\akampack\tests\module_contract_smoke.php
 Broken module was emergency-deactivated without lifecycle code: broken_module
-FAIL: Automatic SEO events accept saved drafts and published content
+FAIL: Completed historical SEO orders do not block a future request for missing SEO
 PASS NODE SYNTAX: C:\xampp\htdocs\akampack\tests\article_editor_link_test.mjs
 PASS NODE SYNTAX: C:\xampp\htdocs\akampack\tests\builder_interaction_test.mjs
 PASS NODE SYNTAX: C:\xampp\htdocs\akampack\tests\menu_appearance_test.mjs
 PASS NODE SYNTAX: C:\xampp\htdocs\akampack\tests\visual_preview_test.mjs
-FAIL NODE: C:\xampp\htdocs\akampack\tests\article_editor_link_test.mjs
-node:internal/modules/run_main:111
-    triggerUncaughtException(
-    ^
-
-AssertionError [ERR_ASSERTION]: switching from HTML source to visual mode must sanitize active markup and event attributes before preview
-    at file:///C:/xampp/htdocs/akampack/tests/article_editor_link_test.mjs:34:8
-    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
-    at async node:internal/modules/esm/loader:650:26
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
-  generatedMessage: false,
-  code: 'ERR_ASSERTION',
-  actual: false,
-  expected: true,
-  operator: '==',
-  diff: 'simple'
-}
-
-Node.js v26.13.1
+PASS NODE: C:\xampp\htdocs\akampack\tests\article_editor_link_test.mjs
+Article editor link and paste validation passed: 13 URL cases plus paste policy checks
 FAIL NODE: C:\xampp\htdocs\akampack\tests\builder_interaction_test.mjs
 node:internal/modules/run_main:111
     triggerUncaughtException(
     ^
 
-AssertionError [ERR_ASSERTION]: Missing current builder lifecycle contract: const insertionPoints=new Map()
+AssertionError [ERR_ASSERTION]: Missing current builder lifecycle contract: const renderOutline=()=>{
+ if(!outline)return;
     at file:///C:/xampp/htdocs/akampack/tests/builder_interaction_test.mjs:98:11
     at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
     at async node:internal/modules/esm/loader:650:26
@@ -438,8 +414,8 @@ node:internal/modules/run_main:111
     triggerUncaughtException(
     ^
 
-AssertionError [ERR_ASSERTION]: page editor must load the current shared preview engine
-    at file:///C:/xampp/htdocs/akampack/tests/visual_preview_test.mjs:121:8
+AssertionError [ERR_ASSERTION]: custom menu HTML must pass through the server-side sanitizer
+    at file:///C:/xampp/htdocs/akampack/tests/visual_preview_test.mjs:124:8
     at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
     at async node:internal/modules/esm/loader:650:26
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
