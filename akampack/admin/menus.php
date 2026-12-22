@@ -150,8 +150,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $overlay = $_POST['overlay_enabled'] ?? '0';
             $sticky = $_POST['sticky_enabled'] ?? '0';
             if (!$id || !in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
-                || ($overlay === '1' && $sticky === '1')) {
-                throw new InvalidArgumentException('تنظیمات نمایش منو معتبر نیست؛ حالت پوششی و چسبان را هم‌زمان فعال نکنید.');
+                ) {
+                throw new InvalidArgumentException('تنظیمات نمایش منو معتبر نیست.');
             }
             $saveAppearance = $pdo->prepare(
                 'UPDATE site_menus SET overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
@@ -181,8 +181,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $overlay = $_POST['overlay_enabled'] ?? '0';
                 $sticky = $_POST['sticky_enabled'] ?? '0';
                 if (!in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
-                    || ($overlay === '1' && $sticky === '1')) {
-                    throw new InvalidArgumentException('فقط یکی از حالت‌های منوی پوششی یا چسبان را می‌توانید فعال کنید.');
+                    ) {
+                    throw new InvalidArgumentException('تنظیمات نمایش منو معتبر نیست.');
                 }
                 $saveAppearance = $pdo->prepare(
                     'UPDATE site_menus SET overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
