@@ -110,7 +110,7 @@ $assert(str_contains($repository, 'CASE WHEN i.link_type = \'dynamic\'') && str_
 $assert(str_contains($repository, 'SELECT COUNT(*) FROM site_menu_items WHERE parent_id') && str_contains($repository, 'ابتدا زیرپیوندهای این مورد را حذف'), 'parent links cannot be deleted while child links remain');
 $assert(str_contains($installer, '010_create_site_menus') && str_contains($installer, '009_add_media_visibility'), 'fresh installation applies all media and menu migrations');
 $assert(str_contains($runner, 'cms_migration_menus_schema_state'), 'upgrade runner verifies the exact menu schema');
-$assert(str_contains($dashboard, '/admin/menus.php'), 'dashboard menu navigation opens the real menu manager');
+$assert(str_contains($layout, '/admin/menus.php'), 'sidebar menu navigation opens the real menu manager');
 $assert(!str_contains($dashboard, 'بخش‌های مدیریتی به‌تدریج'), 'obsolete sidebar permission notice is removed');
 $assert(str_contains($layout, '/admin/modules.php') && !str_contains($layout, '/admin/translations.php'), 'module children stay inside the module manager, not in the sidebar');
 $assert(str_contains($layout, "'label' => 'فوتر'") && str_contains($footer, "cms_require_permission('menus.manage')"), 'footer has a permission-protected dedicated editor');
