@@ -313,6 +313,7 @@ try {
 }
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+if (is_string($serviceSource)) $serviceSource = str_replace("\r\n", "\n", $serviceSource);
 $sharedChromeGateStart = strpos($serviceSource, 'function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool');
 $sharedChromeGateEnd = strpos($serviceSource, 'function cms_multilingual_build_document(', $sharedChromeGateStart === false ? 0 : $sharedChromeGateStart);
 $sharedChromeGateCode = $sharedChromeGateStart !== false && $sharedChromeGateEnd !== false
