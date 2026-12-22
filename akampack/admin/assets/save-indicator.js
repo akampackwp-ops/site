@@ -12,7 +12,6 @@ const indicatorFor=button=>{
   indicator.className='save-indicator';
   indicator.setAttribute('role','status');
   indicator.setAttribute('aria-live','polite');
-  indicator.setAttribute('aria-hidden','true');
   button.append(indicator);
  }
  return indicator;
