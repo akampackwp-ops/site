@@ -36,7 +36,7 @@ $assert(str_contains($automationSource, "'published_content'"), 'publication eve
 $assert(str_contains($repositorySource, "'publication:' . (string) \$source['hash']"), 'publishing from the editor emits a first-publication event');
 $assert(str_contains($repositorySource, "'publication:' . \$expectedHash"), 'publishing through the publish-state action emits a first-publication event');
 $assert(str_contains($reviewSource, 'intdiv($count, 10)'), 'every tenth unique publication queues a batch review');
-$assert(str_contains($reviewSource, 'function cms_seo_review_schedule_periodic') && str_contains($reviewSource, "cms_seo_review_enqueue(1, 'all')") && str_contains($reviewSource, "modify('+' . $intervalDays . ' days')") && str_contains($workerSource, 'cms_seo_review_schedule_periodic(14)'), 'the worker queues a full-site SEO review every fourteen days even when publication-count triggers are not reached');
+$assert(str_contains($reviewSource, 'function cms_seo_review_schedule_periodic') && str_contains($reviewSource, "cms_seo_review_enqueue(1, 'all')") && str_contains($reviewSource, "modify('+' . \$intervalDays . ' days')") && str_contains($workerSource, 'cms_seo_review_schedule_periodic(14)'), 'the worker queues a full-site SEO review every fourteen days even when publication-count triggers are not reached');
 $assert(str_contains($reviewSource, 'flock($lock, LOCK_EX)'), 'publication counting waits for its lock instead of silently losing a successful publish event');
 $assert(str_contains($reviewSource, "'recent_10'"), 'automatic batch review targets ten recent publications');
 $assert(str_contains($reviewSource, 'array_slice($targetIds, $offset, 10)'), 'full-site reviews are processed in bounded ten-content batches');
