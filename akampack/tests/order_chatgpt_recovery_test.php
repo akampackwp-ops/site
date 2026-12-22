@@ -147,6 +147,22 @@ try {
     $assert($retryArtifactMetadata === $firstArtifactMetadata, 'replaying the same delivery reuses identical artifact metadata');
     $assert(file_get_contents($artifactPath) === $pngBytes, 'artifact retry preserves the original bytes without rewriting or truncating them');
 
+    $differentPngBytes = "\\x89PNG\\r\\n\\x1a\\n"
+        . $pngChunk('IHDR', pack('NNCCCCC', 1, 1, 8, 6, 0, 0, 0))
+        . $pngChunk('IDAT', gzcompress("\\x00\\xaa\\xbb\\xcc\\xff"))
+        . $pngChunk('IEND', '');
+    $conflictingArtifact = $artifactDelivery;
+    $conflictingArtifact['artifacts'][0]['content_base64'] = base64_encode($differentPngBytes);
+    $artifactConflictRejected = false;
+    try {
+        cms_order_chatgpt_save_artifacts('google_reports', $orderId, $conflictingArtifact);
+    } catch (RuntimeException $exception) {
+        $artifactConflictRejected = str_contains($exception->getMessage(), 'متفاوت');
+    }
+    $assert($artifactConflictRejected, 'a repeated artifact name with different bytes is rejected');
+    $assert(file_get_contents($artifactPath) === $pngBytes, 'a conflicting retry cannot overwrite the previously stored artifact');
+
+
 
     $collisionId = 'collision-order-20261222';
     $collisionPackage = [
