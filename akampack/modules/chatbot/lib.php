@@ -26,23 +26,7 @@ function chatbot_storage_bootstrap(): void {
             if(!is_int($mode)||($mode&0777)!==0700)throw new RuntimeException('مجوز پوشه ذخیره‌سازی چت‌بات خصوصی نیست.');
         }
     }
-    $seedMarker=$root.DIRECTORY_SEPARATOR.'public-seed-v1';
-    clearstatcache(true,$seedMarker);$markerInfo=@lstat($seedMarker);
-    if($markerInfo===false){
-        if(is_link($seedMarker)||file_exists($seedMarker))throw new RuntimeException('نشانگر انتقال دانش عمومی معتبر نیست.');
-        $publicDirectory=$root.DIRECTORY_SEPARATOR.'knowledge'.DIRECTORY_SEPARATOR.'public';
-        $files=glob($publicDirectory.DIRECTORY_SEPARATOR.'*.txt');
-        if($files===false)throw new RuntimeException('فهرست دانش عمومی خوانده نشد.');
-        if($files===[]){
-            $source=__DIR__.DIRECTORY_SEPARATOR.'defaults'.DIRECTORY_SEPARATOR.'knowledge'.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR.'moarefi-panter.txt';
-            $content=chatbot_private_file_read($source,1048576);
-            $target=$publicDirectory.DIRECTORY_SEPARATOR.'legacy-public-knowledge.txt';
-            chatbot_private_file_write($target,$content);
-        }
-        chatbot_private_file_write($seedMarker,"1\n");
-    }elseif(!is_array($markerInfo)||(($markerInfo['mode']&0170000)!==0100000)||is_link($seedMarker)){
-        throw new RuntimeException('نشانگر انتقال دانش عمومی باید فایل عادی و خصوصی باشد.');
-    }
+
 }
 function chatbot_db(): PDO { return cms_auth_db(); }
 function chatbot_tables_install(): void {
