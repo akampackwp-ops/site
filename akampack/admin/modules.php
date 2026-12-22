@@ -6,6 +6,8 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -83,12 +85,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $csrf = $_POST['csrf'] ?? null;
     if (!cms_csrf_valid($csrf)) {
         cms_security_audit_log('module_management_csrf_rejected', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
     $slug = $_POST['module'] ?? null;
     $action = $_POST['action'] ?? null;
     if (!is_string($slug) || !is_string($action)) {
+        if ($isAjax) cms_admin_json_response(false, 'درخواست ماژول معتبر نیست.', 422);
         http_response_code(400);
         exit('درخواست معتبر نیست.');
     }
@@ -126,12 +130,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             throw new RuntimeException('عملیات ماژول معتبر نیست.');
         }
         $success = 'عملیات ماژول با موفقیت انجام شد.';
+        if ($isAjax) {
+            $updatedState = cms_module_state_read();
+            $updatedStatus = (string) ($updatedState[$slug]['status'] ?? 'not_installed');
+            cms_admin_json_response(true, $success, 200, ['module' => $slug, 'module_status' => $updatedStatus, 'installed' => isset($updatedState[$slug])]);
+        }
     } catch (Throwable $exception) {
         cms_security_audit_log('module_lifecycle_failed', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         // Lifecycle exceptions may contain private paths or database details.
         // Keep diagnostics server-side and show only a generic panel message.
         error_log('CMS module lifecycle operation failed (' . get_class($exception) . ').');
         $error = 'عملیات ماژول انجام نشد. گزارش خطای سرور را بررسی کنید.';
+        if ($isAjax) cms_admin_json_response(false, $error, $exception instanceof InvalidArgumentException ? 422 : 500);
     }
 }
 $catalogError = '';
@@ -152,6 +162,9 @@ try {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $user; $activeSection = 'modules'; $adminTitle = 'ماژول‌ها'; require __DIR__ . '/layout-start.php'; ?>
@@ -165,20 +178,20 @@ try {
 <article class="card">
 <h3><?= cms_escape((string) $manifest['name']) ?></h3>
 <p>شناسه: <?= cms_escape((string) $manifest['slug']) ?> · نسخه: <?= cms_escape((string) $manifest['version']) ?></p>
-<p>وضعیت: <?= !empty($item['boot_error']) ? 'خطای راه‌اندازی' : ($item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر'))) ?></p>
+<p data-module-status>وضعیت: <?= !empty($item['boot_error']) ? 'خطای راه‌اندازی' : ($item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر'))) ?></p>
 <?php if (!empty($item['boot_error'])): ?><p class="empty" role="alert">ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است. برای جلوگیری از اختلال، می‌توانید آن را غیرفعال کنید؛ جزئیات فنی در گزارش خطای سرور ثبت شده است.</p><?php endif; ?>
 <?php if (isset($item['error']) && is_string($item['error']) && $item['error'] !== ''): ?><p class="empty" role="alert"><?= cms_escape($item['error']) ?></p><?php endif; ?>
 <?php if ($item['installed'] && $item['status'] === 'active' && is_string($manifest['admin_url'] ?? null) && $manifest['admin_url'] !== ''): ?><p><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . $manifest['admin_url']) ?>">مدیریت ماژول</a></p><?php endif; ?>
 <?php if ($item['status'] !== 'invalid'): ?>
-<form method="post">
+<form method="post" data-module-lifecycle>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
-<?php if (!$item['installed']): ?><button type="submit" name="action" value="install">نصب</button>
-<?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
-<?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
-<?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
+<?php if (!$item['installed']): ?><button type="submit" name="action" value="install" data-save-indicator>نصب</button>
+<?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken" data-save-indicator>غیرفعال‌سازی اضطراری</button>
+<?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate" data-save-indicator>غیرفعال‌سازی</button>
+<?php else: ?><button type="submit" name="action" value="activate" data-save-indicator>فعال‌سازی</button><?php endif; ?>
 <?php if ($item['installed'] && $manifest['slug'] === 'multilingual' && $item['status'] !== 'invalid'): ?>
-<button type="submit" name="action" value="repair_schema">بررسی و ترمیم ساختار دیتابیس</button>
+<button type="submit" name="action" value="repair_schema" data-save-indicator>بررسی و ترمیم ساختار دیتابیس</button>
 <?php endif; ?>
 </form>
 <?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
