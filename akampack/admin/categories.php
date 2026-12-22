@@ -6,6 +6,9 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$ajaxStatus = 422;
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -34,6 +37,7 @@ foreach ($_GET as $key => $value) {
     }
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
+    if ($isAjax) cms_admin_json_response(false, 'نشست امنیتی معتبر نیست؛ صفحه را تازه‌سازی کنید.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -69,6 +73,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $_POST['description'] ?? null
             );
             cms_security_audit_log($categoryId === null ? 'content_category_created' : 'content_category_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'category:' . $savedId);
+            if ($isAjax) cms_admin_json_response(true, 'دسته‌بندی ذخیره شد.', 200, ['category_id' => $savedId]);
             header('Location: ' . CMS_BASE_PATH . '/admin/categories.php?saved=1', true, 303);
             exit;
         }
@@ -78,13 +83,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         cms_content_category_delete($pdo, (int) $actor['id'], (int) $rawId);
         cms_security_audit_log('content_category_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'category:' . $rawId);
+        if ($isAjax) cms_admin_json_response(true, 'دسته‌بندی حذف شد.');
         header('Location: ' . CMS_BASE_PATH . '/admin/categories.php?deleted=1', true, 303);
         exit;
     } catch (Throwable $exception) {
         $error = $exception instanceof InvalidArgumentException || $exception instanceof RuntimeException
             ? $exception->getMessage()
             : 'عملیات دسته‌بندی انجام نشد؛ نشانی تکراری یا ارتباط فعال با مقاله‌ها را بررسی کنید.';
+        $ajaxStatus = $exception instanceof InvalidArgumentException || $exception instanceof RuntimeException ? 422 : 500;
     }
+}
+if ($isAjax) {
+    if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
+    cms_admin_json_response(false, 'درخواست دسته‌بندی کامل نشد.', 500);
 }
 $categories = cms_content_category_list($pdo);
 $editingId = filter_var($_GET['edit'] ?? 0, FILTER_VALIDATE_INT);
@@ -114,6 +125,7 @@ $adminTitle = 'دسته‌بندی مقالات';
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
 </head>
 <body>
 <?php require __DIR__ . '/layout-start.php'; ?>
@@ -131,12 +143,12 @@ $adminTitle = 'دسته‌بندی مقالات';
 <label class="field">نام دسته‌بندی<input name="name" maxlength="190" required value="<?= cms_escape((string) ($editing['name'] ?? '')) ?>"></label>
 <label class="field">نشانی انگلیسی<input name="slug" maxlength="190" required dir="ltr" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" value="<?= cms_escape((string) ($editing['slug'] ?? '')) ?>"></label>
 <label class="field">توضیحات<textarea name="description" maxlength="5000"><?= cms_escape((string) ($editing['description'] ?? '')) ?></textarea></label>
-<div class="form-actions"><button class="primary" type="submit"><?= $editing ? 'ذخیره تغییرات' : 'ایجاد دسته‌بندی' ?></button><?php if ($editing): ?><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">انصراف</a><?php endif; ?></div>
+<div class="form-actions"><button class="primary" type="submit" data-save-indicator><?= $editing ? 'ذخیره تغییرات' : 'ایجاد دسته‌بندی' ?></button><?php if ($editing): ?><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">انصراف</a><?php endif; ?></div>
 </form>
 <div class="table-wrap category-table-wrap">
 <table><thead><tr><th>نام</th><th>نشانی</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>
 <?php foreach ($categories as $category): ?>
-<tr><th scope="row"><?= cms_escape((string) $category['name']) ?></th><td dir="ltr"><?= cms_escape((string) $category['slug']) ?></td><td><?= cms_escape((string) ($category['description'] ?? '')) ?></td><td><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php?edit=' . (int) $category['id']) ?>">ویرایش</a><form method="post" class="inline-form"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="<?= (int) $category['id'] ?>"><button class="secondary" type="submit">حذف</button></form></td></tr>
+<tr><th scope="row"><?= cms_escape((string) $category['name']) ?></th><td dir="ltr"><?= cms_escape((string) $category['slug']) ?></td><td><?= cms_escape((string) ($category['description'] ?? '')) ?></td><td><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php?edit=' . (int) $category['id']) ?>">ویرایش</a><form method="post" class="inline-form" data-ajax-save><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="<?= (int) $category['id'] ?>"><button class="secondary" type="submit" data-save-indicator>حذف</button></form></td></tr>
 <?php endforeach; ?>
 <?php if ($categories === []): ?><tr><td colspan="4">هنوز دسته‌بندی‌ای ساخته نشده است.</td></tr><?php endif; ?>
 </tbody></table>
@@ -144,5 +156,7 @@ $adminTitle = 'دسته‌بندی مقالات';
 </section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js')) ?>" defer></script>
 </body>
 </html>
