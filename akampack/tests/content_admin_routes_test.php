@@ -8,7 +8,7 @@ $read = static function (string $relative) use ($root): string {
     if (!is_string($contents)) {
         throw new RuntimeException('Could not read content admin route: ' . $relative);
     }
-    return $contents;
+    return str_replace("\r\n", "\n", $contents);
 };
 $assert = static function (bool $condition, string $label): void {
     if (!$condition) {
