@@ -147,11 +147,11 @@ $assert($searchWhere['parameters']['search_name'] === 'a%_b' && $searchWhere['pa
 $assert(str_contains($repository, 'function cms_media_repository_count') && str_contains($repository, 'LIMIT :limit OFFSET :offset'), 'filtered results have bounded pagination');
 $assert(str_contains($repository, 'function cms_media_repository_lock_references') && str_contains($repository, 'cms_content_json_load') === false && str_contains($repository, 'cms_content_json_read_path') && str_contains($repository, 'cms_content_json_validate_document'), 'media deletion must verify current content JSON and every retained revision before unlinking');
 $lockContentBegin = strpos($repository, 'function cms_media_repository_lock_content_references(');
-$lockContentEnd = strpos($repository, '\nfunction ', $lockContentBegin === false ? 0 : $lockContentBegin + 10);
+$lockContentEnd = strpos($repository, "\nfunction ", $lockContentBegin === false ? 0 : $lockContentBegin + 10);
 $lockContentSource = $lockContentBegin !== false && $lockContentEnd !== false
     ? substr($repository, $lockContentBegin, $lockContentEnd - $lockContentBegin) : '';
 $normalizerBegin = strpos($repository, 'function cms_media_repository_normalize_reference_value(');
-$normalizerEnd = strpos($repository, '\nfunction ', $normalizerBegin === false ? 0 : $normalizerBegin + 10);
+$normalizerEnd = strpos($repository, "\nfunction ", $normalizerBegin === false ? 0 : $normalizerBegin + 10);
 $normalizerSource = $normalizerBegin !== false && $normalizerEnd !== false
     ? substr($repository, $normalizerBegin, $normalizerEnd - $normalizerBegin) : '';
 $lockNormalizePosition = strpos($lockContentSource, 'cms_media_repository_normalize_reference_value($value)');
