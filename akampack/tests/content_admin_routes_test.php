@@ -115,9 +115,8 @@ $assert(str_contains($create, '<input type="hidden" name="source_json" value="<?
 $assert(str_contains($edit, '<input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">'), 'edit JSON source is preserved in the escaped hidden form field');
 $assert(str_contains($create, 'cms_escape($error)'), 'create error output remains escaped');
 $assert(str_contains($edit, 'cms_escape($error)'), 'edit error output remains escaped');
-$assert(str_contains($create, "\$typeSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'create type source follows request method');
-$assert(str_contains($create, "? (\$_POST['content_type'] ?? 'page')"), 'POST type is taken only from submitted form');
-$assert(str_contains($create, ": (\$_GET['type'] ?? 'page')"), 'GET and HEAD type is taken only from query');
+$assert(str_contains($create, "$"."expectedType = $_GET['content_type'] ?? null") && str_contains($create, "!in_array($"."expectedType, ['page', 'article'], true)"), 'content type is selected only by the trusted page or article route');
+$assert(str_contains($create, "!isset($_POST['content_type']) || !is_string($_POST['content_type'])") && str_contains($create, "$"."_POST['content_type'] !== $"."item['content_type']"), 'POST content type must match the route-selected content type and cannot switch the editor route');
 $assert(str_contains($edit, "\$idSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'edit identifier source follows request method');
 $assert(str_contains($edit, "? (\$_POST['public_id'] ?? '')"), 'POST edit identifier comes only from form body');
 $assert(str_contains($edit, ": (\$_GET['id'] ?? '')"), 'GET and HEAD edit identifier comes only from query');
