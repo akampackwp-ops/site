@@ -9,27 +9,15 @@
   const popover = area.querySelector('[data-page-slug-popover]');
   if (!input || !preview || !toggle || !popover) return;
 
-  const letters = {
-    'ا':'a','آ':'a','أ':'a','إ':'e','ب':'b','پ':'p','ت':'t','ث':'s','ج':'j',
-    'چ':'ch','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh',
-    'س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'a','غ':'gh',
-    'ف':'f','ق':'gh','ک':'k','ك':'k','گ':'g','ل':'l','م':'m','ن':'n',
-    'و':'v','ؤ':'o','ه':'h','ة':'h','ی':'i','ي':'i','ئ':'i'
-  };
-  const digits = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9',
-    '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
-
-  const makeSlug = (value) => {
-    let result = '';
-    for (const char of value.normalize('NFKD').toLowerCase()) {
-      if (/\p{M}/u.test(char)) continue;
-      if (letters[char]) result += letters[char];
-      else if (digits[char]) result += digits[char];
-      else if (/[a-z0-9]/.test(char)) result += char;
-      else result += '-';
-    }
-    return result.replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 190).replace(/-+$/g, '');
-  };
+  const makeSlug = (value) => value
+    .normalize('NFC')
+    .trim()
+    .replace(/[\\s\\u00a0]+/gu, '-')
+    .replace(/[^\\p{L}\\p{N}-]/gu, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 190)
+    .replace(/-+$/g, '');
 
   let manualAddress = false;
   let editing = false;
@@ -51,6 +39,13 @@
 
   input.addEventListener('input', () => {
     manualAddress = true;
+    const cursor = input.selectionStart;
+    const normalized = makeSlug(input.value);
+    if (normalized !== input.value) {
+      input.value = normalized;
+      const nextCursor = Math.min(normalized.length, cursor ?? normalized.length);
+      input.setSelectionRange(nextCursor, nextCursor);
+    }
     showPreview();
   });
 
