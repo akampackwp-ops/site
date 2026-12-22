@@ -24,7 +24,7 @@ $orderSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/order.sche
 $assert(($orderSchema['properties']['order_id']['pattern']??'')==='^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$', 'Content Studio order IDs accept readable slots and unique internal IDs');
 $githubAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/github.php');
 foreach (['workerSource', 'orderSource', 'githubCoreSource', 'publisherSource', 'adminSource', 'bootstrapSource', 'configExampleSource', 'librarySource', 'contentRepositorySource', 'workflowSource', 'githubAdminSource'] as $sourceName) {
-    if (is_string($sourceName)) $sourceName = str_replace("\r\n", "\n", $sourceName);
+    if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $sourceName);
 }
 $assert(str_contains($orderSource,'\'status_path\' => $package[\'status_path\']')&&str_contains($orderSource,'\'remote_order_filename\' => $package[\'remote_order_filename\'] ?? null'),'queued local orders retain the readable remote order, delivery and status identity for later synchronization');
 $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_order_filename')&&str_contains($orderSource,'cms_order_chatgpt_remote_order_path($module,\'orders\',$orderId,$package)')&&str_contains($orderSource,'remote_order_filename')&&str_contains($githubCoreSource,"['GET', 'PUT', 'DELETE']")&&str_contains($githubCoreSource,"$".'method === \'DELETE\''),'Content Studio readable slot filenames are validated and used for remote order, status and delivery paths while legacy internal IDs remain unique');
