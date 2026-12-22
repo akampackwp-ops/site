@@ -1083,7 +1083,11 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
     }
     $remoteFilename=$changes['remote_order_filename']??$order['remote_order_filename']??null;
     if(array_key_exists('remote_order_filename',$changes)||array_key_exists('order_path',$changes)||array_key_exists('delivery_path',$changes)){
-        if($module!=='content_studio'||!is_string($remoteFilename)||preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$remoteFilename)!==1)throw new InvalidArgumentException('مسیر خوانای سفارش معتبر نیست.');
+        $validReadableFilename = is_string($remoteFilename) && (
+            ($module === 'content_studio' && preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D', $remoteFilename) === 1)
+            || ($module === 'google_reports' && preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D', $remoteFilename) === 1)
+        );
+        if (!$validReadableFilename) throw new InvalidArgumentException('مسیر خوانای سفارش معتبر نیست.');
         $expectedOrder=cms_order_chatgpt_remote_directory($module,'orders').'/'.$remoteFilename;
         $expectedDelivery=cms_order_chatgpt_remote_directory($module,'deliveries').'/'.$remoteFilename;
         if(isset($changes['order_path'])&&$changes['order_path']!==$expectedOrder)throw new InvalidArgumentException('مسیر سفارش با نام فایل خوانا همخوانی ندارد.');
