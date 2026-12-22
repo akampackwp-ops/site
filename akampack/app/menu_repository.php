@@ -140,8 +140,14 @@ function cms_menu_repository_create(PDO $pdo, mixed $name, mixed $slug): int
         "INSERT INTO site_menus (name, slug, status) VALUES (:name, :slug, 'draft')"
     );
     $statement->execute(['name' => $name, 'slug' => $slug]);
+    $lookup = $pdo->prepare('SELECT id FROM site_menus WHERE slug = :slug LIMIT 1');
+    $lookup->execute(['slug' => $slug]);
+    $menuId = filter_var($lookup->fetchColumn(), FILTER_VALIDATE_INT);
+    if (!is_int($menuId) || $menuId < 1) {
+        throw new RuntimeException('منو ایجاد شد اما شناسه آن از پایگاه داده قابل بازیابی نیست.');
+    }
     cms_menu_repository_notify_multilingual($pdo);
-    return (int) $pdo->lastInsertId();
+    return $menuId;
 }
 
 /** Publish or return a menu to draft state. */
