@@ -40,17 +40,17 @@ $action = $_POST['action'] ?? null;
 if (!is_string($id) || !cms_content_json_id_is_valid($id)
     || !is_string($type) || !cms_content_json_type_is_valid($type)
     || !is_string($hash) || preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1
-    || !is_string($action) || !in_array($action, ['archive', 'restore', 'publish'], true)) {
+    || !is_string($action) || !in_array($action, ['archive', 'restore', 'publish', 'unpublish'], true)) {
     http_response_code(400);
     exit('اطلاعات تغییر وضعیت محتوا معتبر نیست.');
 }
 
 $pdo = cms_auth_db();
 try {
-    if ($action === 'publish') {
+    if (in_array($action, ['publish', 'unpublish'], true)) {
         $item = cms_content_repository_find($pdo, $id);
-        $expectedStatus = 'draft';
-        $targetStatus = 'published';
+        $expectedStatus = $action === 'publish' ? 'draft' : 'published';
+        $targetStatus = $action === 'publish' ? 'published' : 'draft';
         if (!is_array($item) || $item['content_type'] !== $type
             || $item['status'] !== $expectedStatus
             || !hash_equals((string) $item['source_hash'], $hash)) {
@@ -105,11 +105,13 @@ $event = match ($action) {
     'archive' => 'content_archived',
     'restore' => 'content_restored',
     'publish' => 'content_published',
+    'unpublish' => 'content_unpublished',
 };
 $notice = match ($action) {
     'archive' => 'archived',
     'restore' => 'restored',
     'publish' => 'published',
+    'unpublish' => 'unpublished',
 };
 cms_security_audit_log(
     $event,
