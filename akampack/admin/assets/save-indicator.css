@@ -9,7 +9,7 @@ button[data-save-indicator]{
   width:148px;
   min-width:148px;
   max-width:148px;
-  padding-inline:12px;
+  padding:0;
   text-align:center;
   white-space:nowrap;
 }
