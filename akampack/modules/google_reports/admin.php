@@ -365,9 +365,10 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     return $html.'</div></section>';
 };
 $renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber):string{
-    if(!$rows)return '<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
+    $heading=$isPages?'صفحات برتر دیده شده در گوگل':$title;
+    if(!$rows)return '<section class="gr-data-block"><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
     $rows=array_slice($rows,0,35);
-    $html='<section class="gr-data-block"><h4>'.cms_escape($title).'</h4><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>صفحه یا عبارت</th><th>تعداد بازدید</th><th>نمایش در گوگل</th><th>درصد کلیک</th><th>رتبه گوگل</th></tr></thead><tbody>';
+    $html='<section class="gr-data-block"><div class="gr-expandable-table"><div class="gr-table-wrap"><table class="gr-table"><thead><tr><th>'.cms_escape($heading).'</th><th>تعداد بازدید</th><th>نمایش در گوگل</th><th>درصد کلیک</th><th>رتبه گوگل</th></tr></thead><tbody>';
     foreach($rows as $index=>$row){
         if(!is_array($row))continue;
         $keyParts=is_array($row['keys']??null)?array_values(array_filter(array_map(static fn($value):string=>is_scalar($value)?(string)$value:'',$row['keys']))):[];
