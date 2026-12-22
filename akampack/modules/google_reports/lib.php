@@ -20,7 +20,8 @@ function google_reports_manual_job_path(string $jobId): string {
     if(preg_match('/\\Agrj-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$jobId)!==1)throw new InvalidArgumentException('شناسه کار گزارش معتبر نیست.');
     return google_reports_root().'/queue/manual-'.$jobId.'.json';
 }
-function google_reports_manual_job_create(string $action): array {
+function google_reports_manual_job_create(string $action,int $ownerUserId): array {
+    if($ownerUserId<1)throw new InvalidArgumentException('شناسه کاربر ثبت‌کننده معتبر نیست.');
     if(!in_array($action,['collect_and_send'],true))throw new InvalidArgumentException('نوع کار گزارش پشتیبانی نمی‌شود.');
     google_reports_storage_bootstrap();
     $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
@@ -36,7 +37,7 @@ function google_reports_manual_job_create(string $action): array {
             }
         }
         $jobId='grj-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
-        $job=['schema'=>1,'job_id'=>$jobId,'action'=>$action,'status'=>'pending','stage'=>'queued','created_at'=>gmdate(DATE_ATOM),'updated_at'=>gmdate(DATE_ATOM),'attempts'=>0];
+        $job=['schema'=>1,'job_id'=>$jobId,'action'=>$action,'owner_user_id'=>$ownerUserId,'status'=>'pending','stage'=>'queued','progress'=>0,'created_at'=>gmdate(DATE_ATOM),'updated_at'=>gmdate(DATE_ATOM),'started_at'=>null,'completed_at'=>null,'attempts'=>0];
         google_reports_json_write(google_reports_manual_job_path($jobId),$job);
         return $job;
     }finally{flock($lock,LOCK_UN);fclose($lock);}
@@ -56,12 +57,31 @@ function google_reports_manual_job_claim(): ?array {
             if($status==='processing'&&$updated>$staleBefore)continue;
             if(!in_array($status,['pending','processing'],true))continue;
             if(($job['attempts']??0)>=2){$job['status']='failed';$job['stage']='retry_limit';$job['updated_at']=gmdate(DATE_ATOM);google_reports_json_write($file,$job);continue;}
-            $job['status']='processing';$job['stage']='collecting';$job['attempts']=(int)($job['attempts']??0)+1;$job['updated_at']=gmdate(DATE_ATOM);
+            $job['status']='processing';$job['stage']='collecting';$job['progress']=10;$job['started_at']=$job['started_at']??gmdate(DATE_ATOM);$job['attempts']=(int)($job['attempts']??0)+1;$job['updated_at']=gmdate(DATE_ATOM);
             google_reports_json_write($file,$job);
             return $job;
         }
         return null;
     }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
+function google_reports_manual_job_update(string $jobId,string $stage,int $progress): void {
+    if(!in_array($stage,['collecting','submitting'],true)||$progress<1||$progress>99)throw new InvalidArgumentException('مرحله پیشرفت کار گزارش معتبر نیست.');
+    $lock=google_reports_open_private_lock(google_reports_root().'/queue/manual-jobs.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل صف گزارش‌گیری در دسترس نیست.');}
+    try{
+        $path=google_reports_manual_job_path($jobId);$job=google_reports_json_read($path,[]);
+        if(($job['job_id']??'')!==$jobId||($job['status']??'')!=='processing')throw new RuntimeException('وضعیت کار گزارش برای به‌روزرسانی معتبر نیست.');
+        $job['stage']=$stage;$job['progress']=$progress;$job['updated_at']=gmdate(DATE_ATOM);
+        google_reports_json_write($path,$job);
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}
+function google_reports_manual_job_status(string $jobId,int $ownerUserId): ?array {
+    if($ownerUserId<1)throw new InvalidArgumentException('شناسه کاربر معتبر نیست.');
+    $job=google_reports_json_read(google_reports_manual_job_path($jobId),[]);
+    if(($job['job_id']??'')!==$jobId||(int)($job['owner_user_id']??0)!==$ownerUserId)return null;
+    $stage=(string)($job['stage']??'queued');
+    $messages=['queued'=>'در صف انتظار برای شروع','collecting'=>'در حال دریافت آمار از گوگل','submitting'=>'گزارش آماده شد؛ در حال ثبت سفارش تحلیل','submitted'=>'سفارش تحلیل ثبت شد','failed'=>'پردازش با خطا متوقف شد','retry_limit'=>'تلاش مجدد به سقف مجاز رسید'];
+    return ['job_id'=>$jobId,'status'=>(string)($job['status']??'unknown'),'stage'=>$stage,'progress'=>max(0,min(100,(int)($job['progress']??0))),'message'=>$messages[$stage]??'وضعیت پردازش','created_at'=>(string)($job['created_at']??''),'updated_at'=>(string)($job['updated_at']??''),'completed_at'=>(string)($job['completed_at']??''),'request_id'=>(string)($job['request_id']??'')];
 }
 function google_reports_manual_job_finish(string $jobId,string $status,string $stage,?string $snapshotId=null,?string $requestId=null,?string $errorClass=null): void {
     if(!in_array($status,['completed','failed'],true))throw new InvalidArgumentException('وضعیت نهایی کار گزارش معتبر نیست.');
@@ -70,7 +90,7 @@ function google_reports_manual_job_finish(string $jobId,string $status,string $s
     try{
         $path=google_reports_manual_job_path($jobId);$job=google_reports_json_read($path,[]);
         if(($job['job_id']??'')!==$jobId||($job['status']??'')!=='processing')throw new RuntimeException('وضعیت کار گزارش برای ثبت نتیجه معتبر نیست.');
-        $job['status']=$status;$job['stage']=$stage;$job['updated_at']=gmdate(DATE_ATOM);
+        $job['status']=$status;$job['stage']=$stage;$job['progress']=$status==='completed'?100:(int)($job['progress']??0);$job['completed_at']=gmdate(DATE_ATOM);$job['updated_at']=gmdate(DATE_ATOM);
         if($snapshotId!==null)$job['snapshot_id']=$snapshotId;
         if($requestId!==null)$job['request_id']=$requestId;
         if($errorClass!==null)$job['error_class']=$errorClass;
