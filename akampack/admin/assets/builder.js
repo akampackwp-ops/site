@@ -12,7 +12,7 @@ const sectionKeys=new WeakMap();let sectionKeySequence=0;
 const sectionRegistry=window.CMSVisualPreview.createSectionRegistry();
 const sectionKey=section=>{if(!section||typeof section!=='object')return '';let key=sectionKeys.get(section);if(!key){key='section-'+(++sectionKeySequence);sectionKeys.set(section,key);}return key;};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
-status.classList.add('builder-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');if(!status.isConnected)root.prepend(status);
+status.classList.add('builder-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');status.remove();
 const collectHeadStyles=doc=>Array.from(doc.head.querySelectorAll('link[rel="stylesheet"][href],style')).map(node=>node.outerHTML).join('\n');
 const previewMarkup=raw=>{
  const parsed=new DOMParser().parseFromString('<!doctype html><html><head></head><body>'+raw+'</body></html>','text/html');
@@ -964,7 +964,7 @@ const setMode=mode=>{
   return;
  }
  status.classList.remove('is-error');
- status.textContent='کد HTML با موفقیت به '+parsedSections.length+' سکشن تبدیل شد.';
+ status.textContent='';
 };
 visualMode?.addEventListener('click',event=>{event.preventDefault();setMode('visual');});
 codeMode?.addEventListener('click',event=>{event.preventDefault();setMode('code');});
