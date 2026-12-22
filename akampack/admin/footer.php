@@ -161,6 +161,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <header class="page-workbar editor-workbar">
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت به مدیریت" title="بازگشت">←</a>
 <div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1><span>ساختار HTML مشترک در تمام صفحات سایت</span></div></div>
+<?php if ($footerAppearanceReady): ?><label class="footer-menu-select">منوی فوتر<select name="footer_menu_slug" form="footer-form"><option value="">بدون منو</option><?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions"><button type="submit" form="footer-form" class="primary save-footer">ذخیره تغییرات</button></div>
 <div class="page-mode footer-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode="visual" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode="code" data-mode-code aria-pressed="false">کد HTML</button></div>
@@ -172,9 +173,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <?php if ($success !== ''): ?><p class="footer-message success" role="status"><?= cms_escape($success) ?></p><?php endif; ?>
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<?php if ($footerAppearanceReady): ?><div class="footer-menu-tools"><label>انتخاب منوی HTML برای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option>
-<?php foreach ($footerMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>" data-preview-html="<?= cms_escape($footerMenuPreviewBySlug[(string) $menu['slug']] ?? '') ?>"<?= $footerMenuSlug === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?>
-</select></label></div><?php else: ?><p class="hint">انتخاب منوی فوتر پس از اجرای مهاجرت دیتابیس ۰۱۹ فعال می‌شود.</p><?php endif; ?>
+<?php if (!$footerAppearanceReady): ?><p class="hint">انتخاب منوی فوتر پس از اجرای مهاجرت دیتابیس ۰۱۹ فعال می‌شود.</p><?php endif; ?>
 <textarea name="footer_html" data-footer-html hidden><?= cms_escape($footerSourceHtml) ?></textarea>
 <input type="hidden" name="source_json" value="<?= cms_escape($footerSourceText) ?>" disabled>
 <div class="builder" data-content-builder data-builder-raw-html data-preview-tail="<?= cms_escape($footerMenuPreviewHtml !== '' ? '<div class="public-footer-nav">' . $footerMenuPreviewHtml . '</div>' : '') ?>" data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز فوتر">
