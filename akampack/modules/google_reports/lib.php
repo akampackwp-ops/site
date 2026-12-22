@@ -56,7 +56,7 @@ function google_reports_manual_job_claim(): ?array {
             $staleBefore=time()-1800;
             if($status==='processing'&&$updated>$staleBefore)continue;
             if(!in_array($status,['pending','processing'],true))continue;
-            if(($job['attempts']??0)>=2){$job['status']='failed';$job['stage']='retry_limit';$job['updated_at']=gmdate(DATE_ATOM);google_reports_json_write($file,$job);continue;}
+            if(($job['attempts']??0)>=2){$job['status']='failed';$job['stage']='retry_limit';$job['completed_at']=gmdate(DATE_ATOM);$job['updated_at']=gmdate(DATE_ATOM);google_reports_json_write($file,$job);continue;}
             $job['status']='processing';$job['stage']='collecting';$job['progress']=10;$job['started_at']=$job['started_at']??gmdate(DATE_ATOM);$job['attempts']=(int)($job['attempts']??0)+1;$job['updated_at']=gmdate(DATE_ATOM);
             google_reports_json_write($file,$job);
             return $job;
