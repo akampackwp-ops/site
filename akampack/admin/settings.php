@@ -277,10 +277,10 @@ if (($settings['updated_at'] ?? null) === null) {
 <input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500">
 </label>
 <label class="connection-secret">کلید Cloudflare
-<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="off" data-form-type="other" spellcheck="false" maxlength="4096" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' : 'کلید اتصال Cloudflare' ?>"><button type="button" class="api-key-toggle" data-toggle-password="cloudflare-key" aria-label="نمایش کلید" title="نمایش یا مخفی کردن کلید">◉</button></span>
+<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['telegram_gateway_key']) ?>" placeholder="کلید اتصال Cloudflare"><button type="button" class="api-key-toggle" data-toggle-password="cloudflare-key" aria-label="نمایش کلید" title="نمایش یا مخفی کردن کلید">◉</button></span>
 <small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'کلید ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?></small></label>
 <label class="connection-secret">رمز Cloudflare
-<span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_key']) ?>" placeholder="رمز اتصال Cloudflare"><button type="button" class="api-key-toggle" data-toggle-password="cloudflare-password" aria-label="نمایش رمز" title="نمایش یا مخفی کردن رمز">◉</button></span>
+<span class="secret-input-wrap"><input id="cloudflare-password" name="google_proxy_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="<?= cms_escape((string)$cloudflareConfig['google_proxy_key']) ?>" placeholder="رمز اتصال Cloudflare"><button type="button" class="api-key-toggle" data-toggle-password="cloudflare-password" aria-label="نمایش رمز" title="نمایش یا مخفی کردن رمز">◉</button></span>
 <small><?= $cloudflareConfig['google_proxy_key'] !== '' ? 'رمز ذخیره شده است.' : 'هنوز رمزی ذخیره نشده است.' ?></small></label>
 </div>
 <footer><span class="hint">مقادیر محرمانه نمایش داده نمی‌شوند و فقط هنگام جایگزینی دریافت می‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
@@ -304,9 +304,6 @@ if (($settings['updated_at'] ?? null) === null) {
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
 <script>
-document.querySelectorAll('#cloudflare-key').forEach(function (input) {
-    input.value = '';
-});
 document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
     button.addEventListener('click', function () {
         const input = document.getElementById(button.getAttribute('data-toggle-password'));
