@@ -31,6 +31,8 @@
 
   if (!input.value && title.value.trim()) setAddress(makeSlug(title.value));
 
+  document.addEventListener('cms:content-saved', () => { manualAddress = true; });
+
   title.addEventListener('input', () => {
     if (manualAddress) return;
     setAddress(makeSlug(title.value));
