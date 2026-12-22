@@ -64,7 +64,7 @@ $assert(str_contains($reviewSource, 'min(10000, $limit)'), 'SEO report retrieval
 $assert(str_contains($adminSource, 'آخرین گزارش‌های بازنگری') && str_contains($adminSource, 'finding_count'), 'SEO admin displays recent audit findings');
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');
-$assert(str_contains($packageSource, "'audit_context' =>") && str_contains($orderSource, 'cms_seo_build_package($pdo, true, $targetIds)'), 'single and batch SEO orders use the shared package builder with structured heading, image and link context');
+$assert(str_contains($packageSource, "\$entry['audit_context'] = [") && str_contains($orderSource, 'cms_seo_build_package($pdo, true, $targetIds)'), 'single and batch SEO orders use the shared package builder with structured heading, image and link context');
 $assert(str_contains($automationSource, 'seo_delivery_applied'), 'SEO delivery events do not recursively generate SEO orders');
 
 $assert(str_contains($reviewSource, 'cms_content_json_save($type, $contentId, $updatedContent, $expectedHash)'), 'approved changes save a new immutable content revision');
