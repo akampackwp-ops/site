@@ -94,6 +94,12 @@ $articleDocument = $item['source_document']['content'];
 $articleHasBody = is_array($articleDocument['sections'] ?? null) && $articleDocument['sections'] !== [];
 $articleHasBody = $articleHasBody || (is_string($articleDocument['body'] ?? null) && trim($articleDocument['body']) !== '');
 $articleEditorHtml = $item['content_type'] === 'article' && $articleHasBody ? cms_content_render_document($articleDocument) : '';
+if ($item['content_type'] === 'article') {
+    $articleBuilderDocument = $articleDocument;
+    unset($articleBuilderDocument['body']);
+    $articleBuilderDocument['sections'] = $articleHasBody ? [['type' => 'html', 'html' => $articleEditorHtml]] : [];
+    $sourceText = json_encode($articleBuilderDocument, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+}
 $editorSiteUrl = '';
 try { $editorSiteUrl = (string) (cms_seo_settings_get()['site_url'] ?? ''); } catch (Throwable) {}
 $viewUrl = $isNew ? null : ($item['status'] === 'published'
@@ -386,42 +392,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 </div>
 <?php endif; ?>
-<?php if ($item['content_type'] === 'page'): ?>
-<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز">
-<label class="builder-html-label" hidden><textarea data-html-source class="builder-html-source" dir="rtl" spellcheck="false" autocapitalize="off" aria-label="ویرایش کد HTML برگه" placeholder="کد HTML برگه را اینجا وارد کنید…"></textarea></label>
-
-<div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه برگه" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
-
+<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="<?= $item['content_type'] === 'page' ? 'صفحه‌ساز برگه' : 'صفحه‌ساز مقاله' ?>">
+<label class="builder-html-label" hidden><textarea data-html-source class="builder-html-source" dir="rtl" spellcheck="false" autocapitalize="off" aria-label="ویرایش کد HTML محتوا" placeholder="کد HTML را اینجا وارد کنید…"></textarea></label>
+<div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه محتوا" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-workbar-2-20261221')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-64-20261221')) ?>" defer></script>
-<?php else: ?>
-<section class="article-rich-editor" aria-label="متن مقاله">
-<div class="article-editor-toolbar" role="toolbar" aria-label="ابزارهای ویرایش متن">
-<label class="article-editor-style">نوع متن<select data-rich-format aria-label="نوع پاراگراف یا تیتر"><option value="p">پاراگراف</option><option value="h1">عنوان ۱</option><option value="h2">عنوان ۲</option><option value="h3">عنوان ۳</option><option value="h4">عنوان ۴</option><option value="h5">عنوان ۵</option><option value="h6">عنوان ۶</option><option value="blockquote">نقل‌قول</option></select></label>
-<button type="button" data-rich-command="bold" title="توپر" aria-label="توپر"><strong>B</strong></button>
-<button type="button" data-rich-command="italic" title="مورب" aria-label="مورب"><em>I</em></button>
-<button type="button" data-rich-command="underline" title="زیرخط" aria-label="زیرخط"><u>U</u></button>
-<span class="article-editor-divider" aria-hidden="true"></span>
-<button type="button" data-rich-command="insertUnorderedList" title="فهرست نشانه‌دار" aria-label="فهرست نشانه‌دار">• فهرست</button>
-<button type="button" data-rich-command="insertOrderedList" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار">۱. فهرست</button>
-<button type="button" data-rich-link title="افزودن پیوند">پیوند</button>
-<button type="button" data-rich-image title="افزودن تصویر از کتابخانه رسانه">تصویر</button>
-<button type="button" data-rich-command="unlink" title="حذف پیوند">حذف پیوند</button>
-<label class="article-editor-color" title="رنگ متن">رنگ<input type="color" data-rich-color value="#294653" aria-label="رنگ متن"></label>
-</div>
-<div class="article-rich-canvas" data-rich-editor contenteditable="true" role="textbox" aria-multiline="true" aria-label="متن مقاله"><?= $articleEditorHtml ?></div>
-<textarea class="article-html-source" data-html-source hidden spellcheck="false" dir="ltr" aria-label="کد HTML مقاله"></textarea>
-<p class="article-editor-help">برای ویرایش، روی متن کلیک کن. عنوان‌ها، پاراگراف‌ها، پیوندها و فهرست‌ها در خروجی مقاله حفظ می‌شوند.</p>
-</section>
-<input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-workbar-2-20261221')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=1-20261221')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.js?v=article-rich-7-20261221')) ?>" defer></script>
-<?php endif; ?>
+<?php if ($item['content_type'] === 'article'): ?><script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=1')) ?>" defer></script><?php endif; ?>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-9-20261221')) ?>" defer></script>
 
 </form>
