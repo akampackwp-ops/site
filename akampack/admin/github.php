@@ -10,6 +10,7 @@ require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
+require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -19,6 +20,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('settings.manage');
+$isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $notice = '';
 $error = '';
 $repositorySettings = cms_github_repository_settings();
@@ -26,6 +28,7 @@ $githubConfig = cms_github_config_read();
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('github_admin_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
@@ -105,6 +108,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'عملیات GitHub انجام نشد؛ گزارش خطای سرور را بررسی کنید.';
     }
 }
+if ($isAjax) {
+    if ($error !== '') cms_admin_json_response(false, $error, 422);
+    cms_admin_json_response(true, $notice !== '' ? $notice : 'عملیات انجام شد.');
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (isset($_GET['seo_orders_created']) || isset($_GET['seo_orders_failed']))) {
     $created = max(0, (int) ($_GET['seo_orders_created'] ?? 0));
     $failed = max(0, (int) ($_GET['seo_orders_failed'] ?? 0));
@@ -232,6 +240,9 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=3-20261223')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=1-20261223')) ?>" defer></script>
 <style>
 .github-page{max-width:1180px;margin:0 auto}
 .github-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 22px}
@@ -315,7 +326,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button" data-save-indicator>ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" data-save-indicator <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
@@ -363,7 +374,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <option value="manual" <?= $executionMode === 'manual' ? 'selected' : '' ?>>دستی؛ ارسال بسته به ChatGPT و دریافت خروجی از GitHub</option>
 <option value="openai" <?= $executionMode === 'openai' ? 'selected' : '' ?>>خودکار؛ انجام سفارش با OpenAI API و ثبت نتیجه در GitHub</option>
 </select></label>
-<div class="github-actions field-wide"><button type="submit">ذخیره روش اجرا</button></div>
+<div class="github-actions field-wide"><button type="submit" data-save-indicator>ذخیره روش اجرا</button></div>
 </form>
 <p class="hint">وضعیت OpenAI: <?= !empty(($aiConfig = cms_openai_config_read())['enabled']) && !empty($aiConfig['tested_at']) ? 'فعال و آزمایش‌شده' : 'برای حالت خودکار آماده نیست؛ تنظیمات OpenAI را در تنظیمات اصلی تکمیل کن.' ?></p>
 </section>
@@ -376,10 +387,10 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <?php if ($status['updated_at'] !== ''): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string) $status['updated_at']) ?></p><?php endif; ?>
 <?php if ($status['last_checked_at'] !== ''): ?><p class="hint">آخرین بررسی موفق: <?= cms_escape((string) $status['last_checked_at']) ?></p><?php endif; ?>
 <?php if ((int) $status['api_retry_after'] > time()): ?><p class="hint">به‌دلیل خطای اخیر ارتباط GitHub، تلاش خودکار تا <?= cms_escape(date('H:i:s', (int) $status['api_retry_after'])) ?> متوقف است تا پنل کند نشود. برای بررسی مجدد از دکمه «تست اتصال» استفاده کنید.</p><?php endif; ?>
-<form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="test_github"><button type="submit">بررسی اتصال</button></form>
-<form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="disconnect_github"><label class="hint"><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button">قطع اتصال</button></form>
+<form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="test_github"><button type="submit" data-save-indicator>بررسی اتصال</button></form>
+<form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="disconnect_github"><label class="hint"><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button" data-save-indicator>قطع اتصال</button></form>
 <?php endif; ?>
-<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_github"><label style="grid-column:1/-1">توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= $status['connected'] ? 'توکن جدید را فقط برای جایگزینی وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label><div class="github-actions" style="grid-column:1/-1"><button type="submit"><?= $status['connected'] ? 'ذخیره / جایگزینی توکن' : 'اتصال GitHub' ?></button></div></form>
+<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_github"><label style="grid-column:1/-1">توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= $status['connected'] ? 'توکن جدید را فقط برای جایگزینی وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label><div class="github-actions" style="grid-column:1/-1"><button type="submit" data-save-indicator><?= $status['connected'] ? 'ذخیره / جایگزینی توکن' : 'اتصال GitHub' ?></button></div></form>
 </section>
 
 </section>
