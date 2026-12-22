@@ -1396,3 +1396,10 @@ C:\xampp\php\php.exe -f C:\xampp\htdocs\akampack\modules\content_studio\tests\mo
 - [x] اصلاح literalهای رشته‌ای تست Content Studio و Google Reports که آرایه‌های PHP را ناخواسته interpolate می‌کردند.
 - [x] اصلاح دو assertion مسیر logout در تست Content Admin Routes تا متغیر `$_SERVER` داخل رشته جست‌وجو interpolate نشود.
 - [ ] **بازبینی محلی پس از pull:** اجرای `php -l` روی هر سه فایل و اجرای تست‌های مستقل مربوطه در Windows/XAMPP؛ این اصلاحات تا دریافت خروجی واقعی lint و تست، PASS محسوب نمی‌شوند.
+
+
+## تکمیل اصلاح خطاهای نحوی تست‌ها — ۱۴۰۵/۱۰/۰۱
+
+- [x] پس از اصلاح literalهای اولیه، lint خطاهای نحوی پنهان دیگری را آشکار کرد: assertionهای ناقص الگوی شناسه سفارش در دو تست Content Studio و Google Reports و interpolation متغیر `$_SERVER` در assertion تست CSRF.
+- [x] assertionهای شناسه سفارش با الگوهای واقعی schema بازسازی شدند؛ assertionهای CSRF نیز با escape صحیح متغیر اصلاح شدند.
+- [ ] **تأیید نهایی محلی:** پس از pull، اجرای `php -l` برای هر سه فایل و سپس اجرای مستقل سه تست ماژول/مسیر؛ تا دریافت خروجی، PASS اعلام نشود.
