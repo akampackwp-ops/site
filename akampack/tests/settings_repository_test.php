@@ -23,7 +23,7 @@ $clean = cms_settings_validate($valid);
 $assert($clean['site_name'] === $valid['site_name'], 'Persian site names are retained');
 
 $assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site_name' => '']))), 'empty site name is rejected');
-$assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site_name' => str_repeat('x', 641)])), 'oversized site name is rejected');
+$assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site_name' => str_repeat('x', 641)]))), 'oversized site name is rejected');
 $assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site_tagline' => "bad\0value"]))), 'control characters are rejected');
 
 $root = dirname(__DIR__);
