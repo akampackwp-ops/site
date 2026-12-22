@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'add_item' => ['csrf', 'action', 'menu_id', 'title', 'url', 'target', 'parent_id', 'link_type', 'content_id'],
         'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
         'delete_item' => ['csrf', 'action', 'menu_id', 'item_id', 'confirm_delete'],
-        'save_html' => ['csrf', 'action', 'menu_id', 'custom_html', 'overlay_enabled', 'sticky_enabled'],
+        'save_html' => ['csrf', 'action', 'menu_id', 'custom_html', 'template_key', 'overlay_enabled', 'sticky_enabled'],
         'save_appearance' => ['csrf', 'action', 'menu_id', 'overlay_enabled', 'sticky_enabled'],
     ];
     $submittedAction = $_POST['action'] ?? null;
@@ -163,10 +163,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         if ($action === 'save_html') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
+            $templateKey = $_POST['template_key'] ?? 'classic';
+            if (!is_string($templateKey) || !in_array($templateKey, ['classic', 'dropdown', 'action'], true)) {
+                throw new InvalidArgumentException('قالب انتخاب‌شده برای منو معتبر نیست.');
+            }
             if (!$id || !cms_menu_repository_update_html($pdo, $id, $_POST['custom_html'] ?? null)) {
                 throw new InvalidArgumentException('HTML منو ذخیره نشد یا منوی موردنظر پیدا نشد.');
             }
             if ($navigationAppearanceReady) {
+                $saveTemplate = $pdo->prepare('UPDATE site_menus SET template_key = :template_key WHERE id = :id');
+                $saveTemplate->execute(['template_key' => $templateKey, 'id' => $id]);
                 $overlay = $_POST['overlay_enabled'] ?? '0';
                 $sticky = $_POST['sticky_enabled'] ?? '0';
                 if (!in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
@@ -241,6 +247,13 @@ if (is_array($selected)) {
 $menuSourceHtml = is_array($selected) && is_string($selected['custom_html'] ?? null) && trim($selected['custom_html']) !== ''
     ? (string) $selected['custom_html'] : ($menuPreviewHtml !== '' ? $menuPreviewHtml : '<ul></ul>');
 $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' => 'html', 'html' => $menuSourceHtml]] : []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+$menuTemplates = [
+    'classic' => ['name' => 'منوی ساده', 'html' => '<ul class="menu-template menu-template-classic"><li><a href="/">خانه</a></li><li><a href="/about-us/">درباره ما</a></li><li><a href="/contact-us/">تماس با ما</a></li></ul>'],
+    'dropdown' => ['name' => 'منوی دارای زیرمنو', 'html' => '<ul class="menu-template menu-template-dropdown"><li><a href="/">خانه</a></li><li><a href="/products/">محصولات</a><ul><li><a href="/stretch-film/">فیلم استرچ</a></li><li><a href="/shrink-film/">فیلم شیرینگ</a></li></ul></li><li><a href="/contact-us/">تماس با ما</a></li></ul>'],
+    'action' => ['name' => 'منوی همراه دکمه', 'html' => '<ul class="menu-template menu-template-action"><li><a href="/">خانه</a></li><li><a href="/products/">محصولات</a></li><li><a href="/about-us/">درباره ما</a></li><li><a class="menu-action-link" href="/contact-us/">درخواست مشاوره</a></li></ul>'],
+];
+$menuTemplateKey = is_array($selected) && isset($menuTemplates[(string) ($selected['template_key'] ?? 'classic')])
+    ? (string) $selected['template_key'] : 'classic';
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -251,17 +264,18 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css?v=visual-editor-tokens-2-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=shared-editor-frame-1-20261222')) ?>">
 
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-display-controls-2-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-builder-match-footer-1-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-topbar-2-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=menu-builder-7-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=page-builder-shared-1-20261222')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-display-save-2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/menus.js?v=menu-template-builder-1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-8-20261223')) ?>">
 </head>
-<body class="page-editor menu-builder-page">
-<header class="page-workbar menu-topbar">
-<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><form class="menu-select-tool" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><select id="menu-select" name="id" aria-label="انتخاب منو"><option value="">انتخاب منو</option><?php foreach ($menus as $menu): ?><option value="<?= (int) $menu['id'] ?>"<?= (int) $menu['id'] === $selectedId ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></form><?php if (is_array($selected)): ?><fieldset class="menu-display-options menu-topbar-display"><legend>نمایش منو</legend><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label><?php if (!$navigationAppearanceReady): ?><small class="menu-display-notice">نیازمند اجرای مهاجرت دیتابیس ۰۱۹</small><?php endif; ?></fieldset><?php endif; ?></div>
+<body class="page-editor footer-builder-page menu-builder-page">
+<header class="page-workbar editor-workbar menu-topbar">
+<div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><label class="menu-template-select"><span>قالب منو</span><select name="template_key" form="menu-html-form" data-menu-template aria-label="انتخاب قالب منو"><?php foreach ($menuTemplates as $key => $template): ?><option value="<?= cms_escape($key) ?>" data-template-html="<?= cms_escape($template['html']) ?>"<?= $menuTemplateKey === $key ? ' selected' : '' ?>><?= cms_escape($template['name']) ?></option><?php endforeach; ?></select></label><?php if (is_array($selected)): ?><fieldset class="menu-display-options menu-topbar-display"><legend>نمایش منو</legend><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label><?php if (!$navigationAppearanceReady): ?><small class="menu-display-notice">نیازمند اجرای مهاجرت دیتابیس ۰۱۹</small><?php endif; ?></fieldset><?php endif; ?></div>
 <div class="page-workbar-tools">
 <?php if (is_array($selected)): ?>
 <div class="page-workbar-actions">
@@ -289,47 +303,6 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 </dialog>
 <?php if (is_array($selected)): ?>
 <section class="menu-editor">
-<div class="menu-items">
-<div class="items-heading"><h3>نوشته‌های منو</h3><button type="button" class="primary" data-open-dialog="add-menu-item">افزودن نوشته</button></div>
-<?php if ($selected['items'] === []): ?><p class="hint">هنوز نوشته‌ای به این منو اضافه نشده است.</p><?php else: ?>
-<div class="menu-item-cards">
-<?php foreach ($selected['items'] as $item): ?>
-<article class="menu-item-card">
-<div><strong><?= cms_escape((string) $item['title']) ?></strong><small><?= ($item['link_type'] ?? 'static') === 'dynamic' ? 'پیوند پویا به برگه' : 'پیوند ثابت' ?></small></div>
-<code dir="ltr"><?= cms_escape((string) $item['url']) ?></code>
-<button type="button" data-open-dialog="edit-menu-item-<?= (int) $item['id'] ?>">ویرایش</button>
-</article>
-<dialog class="menu-dialog" id="edit-menu-item-<?= (int) $item['id'] ?>">
-<form method="post" class="menu-form dialog-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="update_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>">
-<div class="dialog-heading"><div><p class="eyebrow">ویرایش نوشته منو</p><h3><?= cms_escape((string) $item['title']) ?></h3></div><button type="button" class="dialog-close" data-close-dialog>×</button></div>
-<label>متن نمایشی<input name="title" maxlength="120" value="<?= cms_escape((string) $item['title']) ?>" required></label>
-<label>نوع پیوند<select name="link_type" data-link-type><option value="static"<?= ($item['link_type'] ?? 'static') === 'static' ? ' selected' : '' ?>>ثابت</option><option value="dynamic"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' selected' : '' ?>>پویا؛ انتخاب برگه</option></select></label>
-<label data-static-url>نشانی پیوند ثابت<input name="url" maxlength="2048" dir="ltr" value="<?= cms_escape((string) $item['url']) ?>"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' disabled' : '' ?>></label>
-<label data-dynamic-page>انتخاب برگه<select name="content_id"<?= ($item['link_type'] ?? 'static') === 'dynamic' ? ' required' : ' disabled' ?>><option value="">انتخاب برگه منتشرشده</option><?php foreach ($publishedPages as $page): ?><option value="<?= (int) $page['id'] ?>"<?= (int) ($item['content_id'] ?? 0) === (int) $page['id'] ? ' selected' : '' ?>><?= cms_escape((string) $page['title']) ?></option><?php endforeach; ?></select></label>
-
-<div class="dialog-grid"><label>ترتیب<input type="number" name="sort_order" min="0" max="1000000" value="<?= (int) $item['sort_order'] ?>" required></label><label>باز شدن<select name="target"><option value="_self"<?= $item['target'] === '_self' ? ' selected' : '' ?>>همان پنجره</option><option value="_blank"<?= $item['target'] === '_blank' ? ' selected' : '' ?>>پنجره جدید</option></select></label><label>وضعیت<select name="status"><option value="active"<?= $item['status'] === 'active' ? ' selected' : '' ?>>نمایش</option><option value="disabled"<?= $item['status'] === 'disabled' ? ' selected' : '' ?>>مخفی</option></select></label></div>
-<div class="dialog-actions"><button type="submit" class="primary">ذخیره نوشته</button></div>
-</form>
-<form method="post" class="dialog-delete"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>"><input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>"><label><input type="checkbox" name="confirm_delete" value="yes" required> حذف این پیوند را تأیید می‌کنم.</label><button class="danger" type="submit">حذف نوشته</button></form>
-</dialog>
-<?php endforeach; ?>
-</div>
-<?php endif; ?>
-<dialog class="menu-dialog" id="add-menu-item">
-<form method="post" class="menu-form dialog-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="add_item"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
-<div class="dialog-heading"><div><p class="eyebrow">افزودن به منو</p><h3>نوشته جدید</h3></div><button type="button" class="dialog-close" data-close-dialog>×</button></div>
-<label>متن نمایشی<input name="title" maxlength="120" required></label>
-<label>نوع پیوند<select name="link_type" data-link-type><option value="static">ثابت</option><option value="dynamic">پویا؛ انتخاب برگه</option></select></label>
-<label data-static-url>نشانی پیوند<input name="url" maxlength="2048" dir="ltr" placeholder="/about-us/" required></label>
-<label data-dynamic-page>انتخاب برگه<select name="content_id" disabled><option value="">انتخاب برگه منتشرشده</option><?php foreach ($publishedPages as $page): ?><option value="<?= (int) $page['id'] ?>"><?= cms_escape((string) $page['title']) ?></option><?php endforeach; ?></select></label>
-<label>زیرمجموعه<select name="parent_id"><option value="">پیوند اصلی</option><?php foreach ($parentOptions as $option): ?><option value="<?= (int) $option['id'] ?>"><?= cms_escape((string) $option['title']) ?></option><?php endforeach; ?></select></label>
-<label>باز شدن پیوند<select name="target"><option value="_self">همان پنجره</option><option value="_blank">پنجره جدید</option></select></label>
-<div class="dialog-actions"><button class="primary" type="submit">افزودن به منو</button></div>
-</form>
-</dialog>
-</div>
 <form method="post" id="menu-html-form" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <?php if ($navigationAppearanceReady): ?>
