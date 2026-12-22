@@ -16,7 +16,7 @@ The shared Worker uses these secrets:
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_WEBHOOK_SECRET`
 - `WEBHOOK_SETUP_KEY`
-- `GATEWAY_KEY` (Telegram requests only)\n- `GOOGLE_PROXY_KEY` (Google proxy requests only; add this when the Google route is deployed)
+- `GATEWAY_KEY` (shared authentication for Telegram and Google Proxy)
 
 It also expects a KV namespace binding named `TELEGRAM_USERS`.
 
@@ -31,7 +31,7 @@ The CMS Connections tab stores one shared Worker URL for Telegram and Google. Th
 - `POST /send-channel-message`: sends a Telegram message; requires `X-Gateway-Key`.
 - `POST /send-channel-photo`: sends a Telegram image with an optional caption; requires `X-Gateway-Key`.
 
-The `POST /google-proxy` route forwards only explicitly allowlisted Google OAuth token, Analytics Admin, Analytics Data, Search Console, and URL Inspection requests. It requires `X-Google-Proxy-Key` and `GOOGLE_PROXY_KEY`; it is not a general-purpose URL proxy. CDN configuration and cache operations should use the PHP Cloudflare API client.
+The `POST /google-proxy` route forwards only explicitly allowlisted Google OAuth token, Analytics Admin, Analytics Data, Search Console, and URL Inspection requests. It requires the shared `X-Gateway-Key` header and `GATEWAY_KEY` secret; it is not a general-purpose URL proxy. CDN configuration and cache operations should use the PHP Cloudflare API client.
 
 ## Migration note
 
@@ -41,10 +41,10 @@ The Worker source has been centralized here. Legacy PHP modules call the shared 
 ## CMS connection settings
 
 The administrator manages one shared Worker URL, the Telegram bot username,
-`GATEWAY_KEY`, and the separate `GOOGLE_PROXY_KEY` from
+the shared `GATEWAY_KEY` from
 **Admin → Settings → Connections**. Secret values are encrypted in the private
 CMS integrations directory and are never rendered back into the settings form.
-Leaving a secret field empty preserves its currently saved value.
+Leaving the shared Gateway secret field empty preserves its currently saved value.
 
 The shared URL is already used by the Telegram gateway. The Google key is stored
 for the upcoming restricted Google proxy route in this same Worker; Google Reports
