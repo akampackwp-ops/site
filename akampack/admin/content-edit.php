@@ -296,7 +296,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-slug-tool">
 <button type="button" class="page-slug-edit" data-page-slug-edit aria-expanded="false">ویرایش آدرس</button>
 <div class="page-slug-popover" data-page-slug-popover hidden>
-<input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" dir="ltr" value="<?= cms_escape($values['slug']) ?>">
+<input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" dir="ltr" value="<?= cms_escape($values['slug']) ?>">
 </div>
 </div>
 <?php if ($viewUrl !== null): ?><a class="page-tool-icon page-slug-view" href="<?= cms_escape($viewUrl) ?>" target="_blank" rel="noopener" aria-label="مشاهده برگه" title="مشاهده برگه"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg></a><?php endif; ?>
