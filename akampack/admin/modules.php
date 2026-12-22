@@ -171,6 +171,7 @@ try {
 <p>وضعیت: <?= !empty($item['boot_error']) ? 'خطای راه‌اندازی' : ($item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر'))) ?></p>
 <?php if (!empty($item['boot_error'])): ?><p class="empty" role="alert">ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است. برای جلوگیری از اختلال، می‌توانید آن را غیرفعال کنید؛ جزئیات فنی در گزارش خطای سرور ثبت شده است.</p><?php endif; ?>
 <?php if (isset($item['error']) && is_string($item['error']) && $item['error'] !== ''): ?><p class="empty" role="alert"><?= cms_escape($item['error']) ?></p><?php endif; ?>
+<?php if ($item['installed'] && $item['status'] === 'active' && is_string($manifest['admin_url'] ?? null) && $manifest['admin_url'] !== ''): ?><p><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . $manifest['admin_url']) ?>">مدیریت ماژول</a></p><?php endif; ?>
 <?php if ($item['status'] !== 'invalid'): ?>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
