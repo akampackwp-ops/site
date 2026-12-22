@@ -17,7 +17,7 @@
     return indicator;
   }
 
-  function setState(button, state) {
+  function setState(button, state, message = '') {
     if (!(button instanceof HTMLButtonElement) || !states.includes(state)) return;
     ensureIndicator(button);
     button.dataset.saveState = state;
@@ -32,6 +32,8 @@
     };
     button.setAttribute('aria-label', labels[state] || button.textContent.trim());
     if (state === 'idle') button.removeAttribute('aria-label');
+    if (message) button.title = message;
+    else button.removeAttribute('title');
   }
 
   function scan(root) {
@@ -54,6 +56,6 @@
 
   document.addEventListener('cms:save-state', (event) => {
     const detail = event.detail || {};
-    setState(detail.button, detail.state);
+    setState(detail.button, detail.state, detail.message || '');
   });
 })();
