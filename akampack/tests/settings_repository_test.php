@@ -43,10 +43,10 @@ $assert(is_string($navigation) && str_contains($navigation, "'url' => '/admin/se
 $assert(str_contains($audit, 'site_settings_updated'), 'settings updates are included in security audit allowlist');
 
 $authorization = file_get_contents($root . '/app/authorization.php');
-$beginAt = strpos($page, '$pdo->beginTransaction();');
+$beginAt = strrpos($page, '$pdo->beginTransaction();');
 $permissionAt = strpos($page, "cms_authorization_lock_permission(\$pdo, (int) \$actor['id'], 'settings.manage')");
 $writeAt = strpos($page, 'cms_settings_repository_update($pdo, $_POST, (int) $actor[\'id\'])');
-$commitAt = strpos($page, '$pdo->commit();');
+$commitAt = is_int($writeAt) ? strpos($page, '$pdo->commit();', $writeAt) : false;
 $assert(is_string($authorization) && str_contains($authorization, 'function cms_authorization_lock_permission'), 'shared transaction-scoped permission guard exists');
 $assert(str_contains($authorization, 'if ($userId < 1 || !$pdo->inTransaction()') && str_contains($authorization, 'LIMIT 1' . PHP_EOL . '         FOR UPDATE'), 'permission guard requires a transaction and performs a locking read');
 $assert(is_int($beginAt) && is_int($permissionAt) && is_int($writeAt) && is_int($commitAt)
