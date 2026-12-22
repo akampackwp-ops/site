@@ -67,9 +67,10 @@ $footerRenderCode = $footerRenderStart !== false && $footerRenderEnd !== false
 $assert(str_contains($footerRenderCode, 'cms_multilingual_shared_value($pdo, $locale, $key')
     && str_contains($footerRenderCode, "'menu:' . (string) \$footerMenu['slug'] . ':item:'"),
     'fallback footer menu item labels resolve translations using the selected footer menu stable key');
-$assert(str_contains($multilingual, '$footerMenuCustomHtml !== \'\' ? cms_content_render_sanitize_html($footerMenu[\'custom_html\'], true)')
-    && str_contains($multilingual, '$customFooterHtml !== \'\''),
-    'custom footer HTML remains authored and sanitized rather than being replaced by generated menu markup');
+$assert(str_contains($multilingual, '$footerMenuCustomHtml =') && str_contains($multilingual, 'cms_content_render_sanitize_html($footerMenu[\\'custom_html\\'], true)')
+    && str_contains($multilingual, 'if ($customFooterHtml !== \\'\\')')
+    && str_contains($multilingual, 'if ($footerMenuCustomHtml !== \\'\\')'),
+    'custom footer HTML remains authored, sanitized and rendered ahead of generated menu markup');
 $assert(str_contains($css, '.public-site.menu-overlay .public-header{position:absolute') && str_contains($css, '.public-site.menu-sticky .public-header{position:sticky'), 'overlay navigation sits over content while sticky navigation follows scrolling');
 $assert(str_contains($index, 'target="_blank" rel="noopener noreferrer"'), 'external new-tab links retain safe relationship attributes');
 $assert(is_string($css) && str_contains($css, '.js .public-nav{display:none'), 'mobile navigation collapses only after JavaScript enhancement is active');
