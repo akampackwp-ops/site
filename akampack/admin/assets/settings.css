@@ -13,3 +13,23 @@
 .settings-form footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;border-top:1px solid #edf0f2}
 .settings-form button{padding:10px 18px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer}
 @media(max-width:650px){.settings-page{padding:22px 14px 40px}.settings-page>header{align-items:flex-start;flex-direction:column}.fields{grid-template-columns:1fr}.settings-form{padding:18px}.settings-form footer{align-items:flex-start;flex-direction:column}}
+
+.settings-tabs{display:flex;gap:8px;margin:0 0 18px;padding:5px;border:1px solid #e1e8ec;border-radius:10px;background:#f5f8fa}
+.settings-tab{padding:10px 22px;border:0;border-radius:7px;background:transparent;color:#526773;font:inherit;font-size:12px;cursor:pointer}
+.settings-tab.is-active{background:#244b60;color:#fff}
+.settings-tab-panel[hidden]{display:none!important}
+.connection-panel{display:grid;gap:18px;padding:24px;background:#fff;border:1px solid #e1e8ec;border-radius:11px}
+.connection-panel h2{margin:0 0 7px;font-size:16px}
+.connection-panel>.hint{margin:0;color:#71808a;font-size:11px;line-height:1.9}
+.connection-panel .settings-form{padding:0;border:0;border-radius:0}
+.connection-panel hr{width:100%;height:1px;margin:2px 0;border:0;background:#edf0f2}
+.connection-panel .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.connection-panel .fields label{display:grid;gap:7px;color:#425763;font-size:12px}
+.connection-panel .fields input{width:100%;min-width:0;padding:11px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:inherit}
+.connection-panel .fields small{color:#71808a;font-size:10px;line-height:1.8}
+.secret-input-wrap{display:flex;align-items:stretch;gap:0}
+.secret-input-wrap input{flex:1;min-width:0;border-radius:7px 0 0 7px!important}
+.api-key-toggle{width:44px;flex:0 0 44px;border:1px solid #d5dfe4;border-right:0;border-radius:0 7px 7px 0;background:#f5f8fa;color:#526773;font-size:19px;cursor:pointer}
+.connection-panel .settings-form footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;border-top:1px solid #edf0f2}
+.connection-panel .settings-form footer button{padding:10px 18px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+@media(max-width:650px){.settings-tabs{width:100%}.settings-tab{flex:1;padding:10px 12px}.connection-panel{padding:18px}.connection-panel .fields{grid-template-columns:1fr}.connection-panel .settings-form footer{align-items:flex-start;flex-direction:column}}
