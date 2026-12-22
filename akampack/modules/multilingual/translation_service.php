@@ -170,6 +170,11 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
         static fn (string $token): string => str_replace(['~1', '~0'], ['/', '~'], $token),
         explode('/', substr($pointer, 1))
     );
+    $translatableFields = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption'];
+    $targetField = $tokens === [] ? '' : $tokens[count($tokens) - 1];
+    if (!in_array($targetField, $translatableFields, true)) {
+        throw new InvalidArgumentException('این فیلد ساختاری یا غیرقابل‌ترجمه است.');
+    }
     $cursor =& $document;
     foreach ($tokens as $index => $token) {
         if ($index === count($tokens) - 1) {
