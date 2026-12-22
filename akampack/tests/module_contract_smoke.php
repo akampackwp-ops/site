@@ -371,7 +371,9 @@ $assert(google_reports_expected_redirect_uri('https://localhost') === '', 'Googl
 
 $googleAdmin = (string) file_get_contents($root . '/modules/google_reports/admin.php');
 $assert(str_contains($googleAdmin, "cms_require_permission('settings.manage')"), 'Google Reports checks settings permission inside its entrypoint');
-$assert(str_contains($googleAdmin, 'google_reports_expected_redirect_uri'), 'Google Reports callback is checked before OAuth begins');
+$redirectValidationPosition = strpos($googleAdmin, 'google_reports_redirect_uri_is_valid($redirect)');
+$oauthTransactionPosition = strpos($googleAdmin, 'google_reports_oauth_transaction_store($state, $verifier)');
+$assert($redirectValidationPosition !== false && $oauthTransactionPosition !== false && $redirectValidationPosition < $oauthTransactionPosition, 'Google Reports validates the configured OAuth callback before creating the OAuth transaction');
 $assert(str_contains($googleAdmin, 'readonly>'), 'Google Reports callback URI cannot be edited to another host in the UI');
 $googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php');
 $assert(str_contains($googleLib, '$redirect = google_reports_expected_redirect_uri($siteUrl);'), 'Google OAuth callback is derived server-side from the site URL');
