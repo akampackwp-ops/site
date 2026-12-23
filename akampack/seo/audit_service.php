@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/app/content_json.php';
-require_once dirname(__DIR__, 2) . '/app/seo.php';
+require_once dirname(__DIR__) . '/app/content_json.php';
+require_once dirname(__DIR__) . '/app/seo.php';
 
 /**
  * Read-only, site-wide SEO audit. It never writes content or follows external URLs.
