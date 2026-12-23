@@ -1,13 +1,32 @@
-.CodeMirror{height:min(76vh,900px);min-height:65vh;width:100%;direction:ltr;text-align:left;border:1px solid #d9e3e8;border-radius:10px;background:#fff;color:#263e4b;font:13px/1.7 ui-monospace,"Cascadia Code",Consolas,monospace;box-shadow:none}
-.CodeMirror-scroll{min-height:65vh;padding:8px 0}
+/* CodeMirror 5: keep its internal sizing and scrolling rules intact. */
+.CodeMirror{
+ box-sizing:border-box;
+ width:100%;
+ height:min(76vh,900px);
+ min-height:65vh;
+ border:1px solid #d9e3e8;
+ border-radius:10px;
+ background:#fff;
+ color:#263e4b;
+ direction:ltr!important;
+ text-align:left!important;
+ font:13px/1.7 ui-monospace,"Cascadia Code",Consolas,monospace;
+ box-shadow:none;
+}
+.CodeMirror-scroll{
+ min-height:65vh;
+ padding:8px 18px 8px 0!important;
+ overflow:scroll!important;
+}
+.CodeMirror-lines{padding:12px 0 18px!important}
 .CodeMirror-gutters{border-right:1px solid #e6ecef;background:#f6f8f9}
-.CodeMirror-linenumber{padding:0 10px 0 7px;color:#91a0a8}
-.CodeMirror-foldgutter{width:16px}
+.CodeMirror-linenumber{padding:0 8px 0 5px;color:#91a0a8}
+.CodeMirror-foldgutter{width:18px}
 .CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{color:#71838b;cursor:pointer}
 .CodeMirror-cursor{border-left:1px solid #245f78}
 .CodeMirror-selected{background:#dcebf4!important}
 .CodeMirror-focused{border-color:#a9c1cb}
-.CodeMirror pre{padding:0 8px}
+.CodeMirror pre{direction:ltr!important;text-align:left!important}
 .CodeMirror .cm-tag{color:#176b9b}
 .CodeMirror .cm-bracket{color:#647782}
 .CodeMirror .cm-attribute{color:#8a5c19}
@@ -15,18 +34,6 @@
 .CodeMirror .cm-comment{color:#89949a}
 .CodeMirror .cm-atom,.CodeMirror .cm-number{color:#8056a3}
 .CodeMirror-foldmarker{color:#fff;background:#718b98;border:0;border-radius:4px;padding:0 5px;text-shadow:none;font:11px/1.5 sans-serif}
-@media(max-width:700px){.CodeMirror{min-height:55vh;height:65vh;font-size:12px}.CodeMirror-scroll{min-height:55vh}}
-
-.CodeMirror .CodeMirror-matchingtag{background:rgba(47,112,151,.14);outline:1px solid rgba(47,112,151,.24);border-radius:2px}
-
-.CodeMirror{box-sizing:border-box;min-width:0;max-width:100%;direction:ltr!important;text-align:left!important;overflow:hidden}
-.CodeMirror-scroll{padding:0 18px 0 0!important;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important}
-.CodeMirror-sizer{min-width:0!important}
-.CodeMirror-lines{padding:12px 0 18px!important}
-.CodeMirror pre{padding:0!important;direction:ltr!important;text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important}
-.CodeMirror-gutters{left:0!important;right:auto!important}
-.CodeMirror-gutter-wrapper{left:0!important;right:auto!important}
-.CodeMirror-linenumber{padding:0 8px 0 5px!important}
-.CodeMirror-foldgutter{width:18px!important}
 .CodeMirror .CodeMirror-matchingtag{background:#d9edf7!important;outline:1px solid #78a9c2!important;border-radius:3px;color:#123f57!important}
 .CodeMirror-focused .CodeMirror-selected{background:#dcebf4!important}
+@media(max-width:700px){.CodeMirror{min-height:55vh;height:65vh;font-size:12px}.CodeMirror-scroll{min-height:55vh}}
