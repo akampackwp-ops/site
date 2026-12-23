@@ -337,7 +337,7 @@ $assert(str_contains($builderScript, "if(sourceInvalid){status.textContent='اب
 $assert(str_contains($builderScript, "data=normalize(JSON.parse(source.value))"), 'every form submission revalidates the current JSON source');
 
 
-$assert(str_contains($read('app/content_admin.php'), "['hero', 'text', 'image_text']"), 'server validates an explicit allowlist of section types');
+$assert(str_contains($read('app/content_admin.php'), "['hero', 'text', 'image_text', 'cards', 'html']"), 'server validates an explicit allowlist of section types');
 $assert(str_contains($read('app/content_admin.php'), "['light', 'muted', 'dark']"), 'server validates section palette options');
 $assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'server validates image placement options');
 $preview = $read('admin/content-preview.php');
