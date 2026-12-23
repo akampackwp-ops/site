@@ -337,7 +337,7 @@ function content_studio_social_destination_test():array {
 }
 function content_studio_social_destination_enabled_channels():array {
     $config=content_studio_social_destination_config();
-    return $config['url']!==''&&$config['token']!==''?$config['channels']:cms_social_enabled_channels();
+    return $config['url']!==''&&$config['token']!==''?$config['channels']:[];
 }
 function content_studio_social_destination_deliver(PDO $pdo,array $article,string $articleFile,array $queueItem):array {
     $config=content_studio_social_destination_config();
