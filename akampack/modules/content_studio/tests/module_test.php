@@ -675,13 +675,13 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     foreach(['فیلم-شیرینگ','stretch-film','film-pe-2026','AkamPack'] as $validSlug){
         $assert(cms_content_slug_is_valid($validSlug),'CMS slug validator accepts canonical Unicode or alphanumeric hyphen slug: '.$validSlug);
     }
-    foreach(['','-leading','trailing-','double--dash','under_score','slash/name','space name',str_repeat('a',191),"\\xFF"] as $invalidSlug){
+    foreach(['','-leading','trailing-','double--dash','under_score','slash/name','space name',str_repeat('a',191),"\xFF"] as $invalidSlug){
         $assert(!cms_content_slug_is_valid($invalidSlug),'CMS slug validator rejects malformed or oversized slug: '.(strlen($invalidSlug)>30?'long-or-invalid':$invalidSlug));
     }
     $normalizedList=content_studio_delivery_string_list_validate([' alpha ','beta'],5,20,'کلیدواژه');
     $assert($normalizedList===['alpha','beta'],'delivery string list trims surrounding whitespace without changing order');
     $assert(content_studio_delivery_string_list_validate([],5,20,'کلیدواژه')===[],'delivery string list accepts an empty optional list');
-    foreach(['not-an-array',['a'=>'alpha'],[''],['   '],['alpha','alpha'],array_fill(0,4,'x'),[str_repeat('x',21)],["\\xFF"]] as $invalidList){
+    foreach(['not-an-array',['a'=>'alpha'],[''],['   '],['alpha','alpha'],array_fill(0,4,'x'),[str_repeat('x',21)],["\xFF"]] as $invalidList){
         $throws(static fn()=>content_studio_delivery_string_list_validate($invalidList,3,20,'کلیدواژه'),'delivery string list rejects wrong shape, blank, duplicate, oversized or invalid UTF-8 values');
     }
     $assert(content_studio_translation_targets_validate([])===[],'translation target validator accepts no optional locales');
