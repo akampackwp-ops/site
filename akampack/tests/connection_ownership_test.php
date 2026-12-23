@@ -36,6 +36,8 @@ $assert(str_contains($settings, 'if (!$contentStudioAvailable || !function_exist
     'destination actions require a ready Content Studio library');
 $assert(str_contains($settings, 'disconnect_social_destination') && str_contains($contentStudio, 'function content_studio_social_destination_disconnect()'),
     'the local producer can explicitly remove only its destination credential');
+$assert(strpos($settings, '<h2>اتصال GitHub</h2>') !== false && strpos($settings, '<section class="panel connection-panel google-connection-panel">') !== false && strpos($settings, '<h2>اتصال GitHub</h2>') < strpos($settings, '<section class="panel connection-panel google-connection-panel">'),
+    'the core GitHub connection remains visible independently of Google Reports');
 $assert(str_contains($settings, 'disconnect_openai') && str_contains($openai, 'function cms_openai_disconnect()'),
     'OpenAI credentials have an explicit core disconnect operation');
 $assert(str_contains($settings, 'disconnect_cloudflare') && str_contains($cloudflare, 'function cms_cloudflare_settings_disconnect()'),
