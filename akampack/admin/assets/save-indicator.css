@@ -1,4 +1,4 @@
-/* Shared save-state indicator. Keep the label centered and reserve a fixed control width. */
+/* Shared save-state indicator. Preserve each control's own dimensions and label layout. */
 button[data-save-indicator]{
   position:relative;
   isolation:isolate;
@@ -6,10 +6,6 @@ button[data-save-indicator]{
   align-items:center;
   justify-content:center;
   box-sizing:border-box;
-  width:148px;
-  min-width:148px;
-  max-width:148px;
-  padding:0;
   text-align:center;
   white-space:nowrap;
 }
