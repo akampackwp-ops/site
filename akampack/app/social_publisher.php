@@ -95,7 +95,7 @@ function cms_social_http(string $url,array $options=[],int $timeout=60,int $maxB
     if($tooLarge)$error='حجم پاسخ سرویس بیش از حد مجاز است.';elseif($ok!==true&&$error==='')$error='ارتباط با سرویس انتشار ناموفق بود.';
     return['raw'=>$raw,'status'=>$status,'error'=>$error];
 }
-class ContentStudioDeliveryUncertainException extends RuntimeException {}
+class CmsSocialDeliveryUncertainException extends RuntimeException {}
 
 function cms_social_validate_idempotency_key(string $key):void {
     if($key!==''&&(strlen($key)>191||preg_match('/\\A[A-Za-z0-9._:-]+\\z/D',$key)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
@@ -109,7 +109,7 @@ function cms_social_decode(array $response):array {
         // response can happen after the provider accepted a post. Never offer
         // an ordinary retry for these ambiguous outcomes.
         if((string)$response['error']!==''||(int)$response['status']===0||(int)$response['status']>=500||((int)$response['status']>=200&&(int)$response['status']<300&&(!is_array($data)||$data===[]))){
-            throw new ContentStudioDeliveryUncertainException($message);
+            throw new CmsSocialDeliveryUncertainException($message);
         }
         throw new RuntimeException($message);
     }
@@ -235,12 +235,12 @@ function cms_social_chirpie_post_result(array $response):array {
     $data=$response['data']??null;
     $postId=is_array($data)?($data['id']??null):null;
     if(!is_array($data)||!is_string($postId)||trim($postId)===''||strlen($postId)>255||preg_match('/[\\x00-\\x20\\x7F]/',$postId)===1||!is_string($data['status']??null)){
-        throw new ContentStudioDeliveryUncertainException('پاسخ Chirpie شناسه و وضعیت معتبر پست را ندارد؛ نتیجه انتشار باید دستی بررسی شود.');
+        throw new CmsSocialDeliveryUncertainException('پاسخ Chirpie شناسه و وضعیت معتبر پست را ندارد؛ نتیجه انتشار باید دستی بررسی شود.');
     }
     $status=$data['status'];
     if($status==='failed')throw new RuntimeException((string)($data['error_message']??'Chirpie انتشار پست را ناموفق اعلام کرد.'));
     if(!in_array($status,['published','processing'],true)){
-        throw new ContentStudioDeliveryUncertainException('وضعیت بازگشتی Chirpie برای انتشار قابل تشخیص نیست؛ نتیجه باید دستی بررسی شود.');
+        throw new CmsSocialDeliveryUncertainException('وضعیت بازگشتی Chirpie برای انتشار قابل تشخیص نیست؛ نتیجه باید دستی بررسی شود.');
     }
     return$data;
 }
@@ -325,7 +325,7 @@ function cms_social_send_platform(string $platform,array $connection,string $ima
         $data=cms_social_decode($response);
         if(!cms_social_api_ok($data,$platform))throw new RuntimeException((string)($data['description']??$data['message']??'ارسال تصویر ناموفق بود.'));
         $messageId=$data['result']['message_id']??null;
-        if((!is_string($messageId)&&!is_int($messageId))||trim((string)$messageId)===''||strlen((string)$messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',(string)$messageId)===1)throw new ContentStudioDeliveryUncertainException('شناسه پیام بازگشتی سرویس معتبر نیست؛ نتیجه ارسال باید دستی بررسی شود.');
+        if((!is_string($messageId)&&!is_int($messageId))||trim((string)$messageId)===''||strlen((string)$messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',(string)$messageId)===1)throw new CmsSocialDeliveryUncertainException('شناسه پیام بازگشتی سرویس معتبر نیست؛ نتیجه ارسال باید دستی بررسی شود.');
         return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)$messageId];
     }
     if($platform==='eitaa'){
@@ -333,7 +333,7 @@ function cms_social_send_platform(string $platform,array $connection,string $ima
         $data=cms_social_decode($response);
         if(!cms_social_api_ok($data,$platform))throw new RuntimeException((string)($data['description']??$data['message']??$data['error']??'ارسال ایتا ناموفق بود.'));
         $messageId=$data['result']['message_id']??$data['result']['message']['message_id']??null;
-        if((!is_string($messageId)&&!is_int($messageId))||trim((string)$messageId)===''||strlen((string)$messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',(string)$messageId)===1)throw new ContentStudioDeliveryUncertainException('شناسه پیام بازگشتی ایتا معتبر نیست؛ نتیجه ارسال باید دستی بررسی شود.');
+        if((!is_string($messageId)&&!is_int($messageId))||trim((string)$messageId)===''||strlen((string)$messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',(string)$messageId)===1)throw new CmsSocialDeliveryUncertainException('شناسه پیام بازگشتی ایتا معتبر نیست؛ نتیجه ارسال باید دستی بررسی شود.');
         return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)$messageId];
     }
     if($platform==='rubika'){
@@ -347,7 +347,7 @@ function cms_social_send_platform(string $platform,array $connection,string $ima
         $send=cms_social_api_json($base.'sendFile',['Accept: application/json'],['chat_id'=>$target,'file_id'=>$fileId,'text'=>$caption]);
         if(!cms_social_api_ok($send,$platform))throw new RuntimeException((string)($send['status_det']??$send['message']??'ارسال روبیکا ناموفق بود.'));
         $messageId=$send['data']['message_id']??null;
-        if(!is_string($messageId)||trim($messageId)===''||strlen($messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',$messageId)===1)throw new ContentStudioDeliveryUncertainException('شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست؛ نتیجه ارسال باید بررسی شود.');
+        if(!is_string($messageId)||trim($messageId)===''||strlen($messageId)>255||preg_match('/[\\x00-\\x20\\x7f]/',$messageId)===1)throw new CmsSocialDeliveryUncertainException('شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست؛ نتیجه ارسال باید بررسی شود.');
         return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>$messageId];
     }
     throw new InvalidArgumentException('شبکه اجتماعی پشتیبانی نمی‌شود.');
