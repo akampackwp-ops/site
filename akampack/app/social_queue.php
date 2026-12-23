@@ -174,9 +174,16 @@ function cms_social_queue_retry(string $file): array
         $all = $item['all_channels'] ?? $item['channels'] ?? null;
         $results = $item['results'] ?? null;
         if (!is_array($all) || !array_is_list($all) || $all === [] || !is_array($results)) throw new RuntimeException('سوابق شبکه‌های صف برای تلاش مجدد کامل نیست.');
+        $seenChannels = [];
         foreach ($all as $channel) {
-            if (!is_string($channel) || !isset(cms_social_platforms()[$channel])
-                || !isset($results[$channel]) || !is_array($results[$channel])
+            if (!is_string($channel) || !isset(cms_social_platforms()[$channel])) {
+                throw new RuntimeException('فهرست شبکه‌های صف معتبر نیست؛ تلاش مجدد خودکار مجاز نیست.');
+            }
+            if (isset($seenChannels[$channel])) {
+                throw new RuntimeException('فهرست شبکه‌های صف تکراری است؛ تلاش مجدد خودکار مجاز نیست.');
+            }
+            $seenChannels[$channel] = true;
+            if (!isset($results[$channel]) || !is_array($results[$channel])
                 || !is_bool($results[$channel]['ok'] ?? null) || !empty($results[$channel]['uncertain'])) {
                 throw new RuntimeException('نتیجه یک یا چند شبکه ناقص یا نامطمئن است؛ تلاش مجدد خودکار مجاز نیست.');
             }
