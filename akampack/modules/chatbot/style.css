@@ -158,7 +158,7 @@
   margin-right:auto;
   margin-left:0;
   color:#fff;
-  background:linear-gradient(135deg,#1769c2,#c7221c);
+  background:linear-gradient(135deg,#1769c2,#3b91e8);
   border:0;
   border-bottom-right-radius:5px;
   text-align:right;
@@ -218,13 +218,13 @@
   padding:10px 16px;
   border:0;
   border-radius:12px;
-  background:linear-gradient(120deg,#1769c2,#bd211b);
+  background:linear-gradient(120deg,#1769c2,#124f96);
   color:#fff;
   font:inherit;
   font-size:13px;
   font-weight:700;
   cursor:pointer;
-  box-shadow:0 5px 12px rgba(217,42,35,.16);
+  box-shadow:0 5px 12px rgba(23,105,194,.16);
   transition:transform .18s ease,filter .18s ease;
 }
 #kaveh-chat-user button:hover{filter:brightness(1.05);transform:translateY(-1px)}
@@ -266,11 +266,11 @@
   padding:0 2px 2px 0;
   border:0;
   border-radius:14px;
-  background:linear-gradient(145deg,#e33b32,#bd211b);
+  background:linear-gradient(145deg,#2784df,#124f96);
   color:#fff;
   font-size:21px;
   cursor:pointer;
-  box-shadow:0 5px 13px rgba(217,42,35,.2);
+  box-shadow:0 5px 13px rgba(23,105,194,.2);
   transition:transform .18s ease,filter .18s ease,opacity .18s ease;
 }
 #kaveh-chat-form button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
