@@ -96,6 +96,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             $results = [];
             $totalImported = 0;
+            $totalDownloaded = 0;
             $totalIgnored = 0;
             $failedModules = [];
             foreach ($modulesToSync as $moduleName => $adapterPath) {
@@ -103,17 +104,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     require_once $adapterPath;
                     $handler = 'cms_order_chatgpt_import_' . $moduleName;
                     if (function_exists($handler)) {
-                        $moduleResult = $handler();
-                        $imported = count($moduleResult['imported'] ?? []);
-                        $ignored = count($moduleResult['ignored'] ?? []);
+                        $syncResult = $handler();
+                        $imported = count($syncResult['imported'] ?? []);
+                        $downloadedCount = count($syncResult['downloaded_deliveries'] ?? []);
+                        if ($downloadedCount === 0 && isset($syncResult['deliveries'])) $downloadedCount = count($syncResult['deliveries']);
+                        $ignored = count($syncResult['ignored'] ?? []);
                     } else {
-                        $moduleResult = cms_order_chatgpt_sync_module($moduleName);
-                        $imported = count($moduleResult['deliveries'] ?? []);
-                        $ignored = count($moduleResult['ignored'] ?? []);
+                        $syncResult = cms_order_chatgpt_sync_module($moduleName);
+                        $imported = 0;
+                        $downloadedCount = count($syncResult['deliveries'] ?? []);
+                        $ignored = count($syncResult['ignored'] ?? []);
                     }
                     $totalImported += $imported;
+                    $totalDownloaded += $downloadedCount;
                     $totalIgnored += $ignored;
-                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $imported . ' دریافت‌شده، ' . $ignored . ' رد یا تکراری';
+                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مقاله واردشده، ' . $ignored . ' رد یا تکراری';
                 } catch (Throwable $moduleError) {
                     $failedModules[] = $moduleName . ' (' . get_class($moduleError) . ')';
                     $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': خطا';
@@ -121,7 +126,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            $notice = 'بروزرسانی سفارش‌ها انجام شد. مجموعاً ' . $totalImported . ' مورد دریافت/وارد شد و ' . $totalIgnored . ' مورد تکراری یا غیرقابل‌ورود بود. ' . implode('؛ ', $results);
+            $notice = 'بروزرسانی سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد رد یا تکراری بود. ' . implode('؛ ', $results);
             if ($failedModules !== []) $error = 'بروزرسانی بعضی بخش‌ها ناموفق بود: ' . implode('، ', $failedModules) . '. جزئیات در گزارش خطای سرور ثبت شد.';
         } elseif ($action === 'save_execution_mode') {
             $mode = is_string($_POST['execution_mode'] ?? null) ? $_POST['execution_mode'] : 'manual';
