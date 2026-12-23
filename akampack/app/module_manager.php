@@ -91,6 +91,8 @@ function cms_modules_public_boot(): bool
     if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) return false;
     try { cms_modules_sync(); }
     catch (Throwable $exception) { error_log('CMS module synchronization failed before public boot: ' . get_class($exception)); return false; }
+    try { $activeModules = cms_module_state_read(); }
+    catch (Throwable $exception) { error_log('CMS public module state could not be read: ' . get_class($exception)); return false; }
     $loaded = false;
     $root = cms_module_root();
     if (!is_dir($root) || is_link($root)) return false;
@@ -98,7 +100,8 @@ function cms_modules_public_boot(): bool
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
         $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
-        if (!cms_module_slug_valid($slug) || is_link($manifestPath) || !is_file($manifestPath)) continue;
+        if (!cms_module_slug_valid($slug) || is_link($manifestPath) || !is_file($manifestPath)
+            || (($activeModules[$slug]['status'] ?? null) !== 'active')) continue;
         try {
             $manifest = cms_module_manifest($slug);
             $entryName = $manifest['public_entry'] ?? null;
@@ -528,13 +531,16 @@ function cms_modules_boot(): void
         error_log('CMS module synchronization could not be completed: ' . get_class($exception));
         return;
     }
+    try { $activeModules = cms_module_state_read(); }
+    catch (Throwable $exception) { $GLOBALS['cms_module_state_error'] = get_class($exception); return; }
     $root = cms_module_root();
     if (!is_dir($root) || is_link($root)) return;
     foreach (new DirectoryIterator($root) as $entry) {
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
         $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
-        if (!cms_module_slug_valid($slug) || is_link($manifestPath) || !is_file($manifestPath)) continue;
+        if (!cms_module_slug_valid($slug) || is_link($manifestPath) || !is_file($manifestPath)
+            || (($activeModules[$slug]['status'] ?? null) !== 'active')) continue;
         try {
             [$manifest, $definition] = cms_module_code($slug);
             $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
