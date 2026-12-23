@@ -62,5 +62,5 @@
     "blog:previous_page"
   ],
   "admin_permission": "translations.manage",
-  "admin_url": "/admin/modules.php?module=multilingual"
+  "admin_url": "/admin/module.php?module=multilingual"
 }
