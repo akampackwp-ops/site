@@ -291,7 +291,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
   </section>
 <?php endif; ?>
 </main>
-<footer class="public-footer">
+
 <?php if ($customFooterHtml !== ''): ?><?= $customFooterHtml ?><?php else: ?><span><?= $escape($siteName) ?></span>
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?><?php endif; ?>
@@ -318,7 +318,6 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 ?>
 <nav class="public-footer-nav" aria-label="پیوندهای فوتر"><?= $renderFooterItems($footerItemsByParent['root'] ?? []) ?></nav>
 <?php endif; ?>
-</footer>
 <script src="<?= $escape(cms_asset_url('/assets/script.js?v=global-page-split-2')) ?>" defer></script>
 <?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=page-interactions-1')) ?>" defer></script><?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/public.js')) ?>" defer></script>
