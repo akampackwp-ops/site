@@ -14,10 +14,12 @@ try {
 $endpoint = (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/public.php';
 $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنلاین'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $endpoint = htmlspecialchars($endpoint, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$chatbotCss = file_get_contents(__DIR__ . '/style.css');
+if (!is_string($chatbotCss)) $chatbotCss = '';
 
-ob_start(static function (string $html) use ($endpoint, $title): string {
+ob_start(static function (string $html) use ($endpoint, $title, $chatbotCss): string {
     if (http_response_code() >= 400) return $html;
-    $widget = '<link rel="stylesheet" href="' . $endpoint . '?asset=css">'
+    $widget = '<style id="kaveh-chat-styles">' . $chatbotCss . '</style>'
         . '<div id="kaveh-chat-root" data-endpoint="' . $endpoint . '">'
         . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی"><img src="' . $endpoint . '?asset=icon" alt=""></button>'
         . '<section id="kaveh-chat" class="closed" aria-label="پشتیبانی آنلاین">'
