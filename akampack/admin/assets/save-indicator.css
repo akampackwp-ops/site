@@ -3,6 +3,15 @@ button[data-save-indicator]{
   position:relative;
   isolation:isolate;
 }
+
+/* Fixed width is exclusive to the four content-builder publish/update actions. */
+body:is(.page-editor,.article-editor) .page-workbar .page-publish,
+body.menu-builder-page .menu-update-button,
+body.footer-builder-page .page-workbar .page-publish{
+  width:124px;
+  min-width:124px;
+  max-width:124px;
+}
 button[data-save-indicator]>.save-indicator{
   position:static;
   display:inline-grid;
