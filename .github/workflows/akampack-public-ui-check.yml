@@ -38,7 +38,7 @@ permissions:
 jobs:
   public-ui:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,3 +52,24 @@ jobs:
           node --check akampack/modules/chatbot/script.js
       - name: Check public interaction contracts
         run: node akampack/tests/public_interactions_test.mjs
+
+      - name: Set up Python for browser tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip playwright
+          python -m playwright install --with-deps chromium
+      - name: Start local static test server
+        shell: bash
+        run: |
+          python -m http.server 8765 --directory . > "$RUNNER_TEMP/public-ui-http.log" 2>&1 &
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:8765/theme/home.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/public-ui-http.log"
+          exit 1
+      - name: Run real browser interaction checks
+        run: python akampack/tests/public_interactions_browser_test.py
