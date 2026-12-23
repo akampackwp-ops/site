@@ -7,6 +7,8 @@ if (PHP_SAPI !== 'cli') {
 }
 if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
+// CLI workers need the shared database accessor; auth.php defines cms_auth_db().
+require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
