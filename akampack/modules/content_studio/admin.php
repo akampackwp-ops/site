@@ -11,12 +11,12 @@ if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header(
 $actor=cms_require_permission('content.manage');content_studio_storage_bootstrap();
 $activeTab=$_POST['tab']??$_GET['tab']??'orders';if(!in_array($activeTab,['orders','settings'],true))$activeTab='orders';
 $notice='';$error='';
-content_studio_config();
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
  try{
   $action=$_POST['action']??'';
   if($action==='sync_deliveries'){
+   content_studio_config();
    if(function_exists('set_time_limit'))@set_time_limit(180);
    $deliverySync=content_studio_sync();
    $importedCount=count($deliverySync['imported']??[]);
@@ -73,6 +73,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
+content_studio_config();
 $slotSettings=content_studio_slot_settings();$slotStatus=content_studio_batch_state_read();
 $allArticles=content_studio_articles();
 $allActiveArticles=array_values(array_filter($allArticles,static fn(array $article):bool=>empty($article['state']['completed_at'])&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted'])));
