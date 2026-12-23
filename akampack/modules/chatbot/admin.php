@@ -175,16 +175,16 @@ $base = CMS_BASE_PATH;
 </div>
 <div class="chatbot-conversation-list">
 <?php foreach ($chats as $chat): ?>
-<article class="chatbot-conversation">
-<span class="chatbot-conversation-icon" aria-hidden="true">☏</span>
-<div class="chatbot-conversation-copy">
+<article class="chatbot-github-order">
+<span class="chatbot-github-order-icon" aria-hidden="true">☏</span>
+<div class="chatbot-github-order-copy">
 <strong>مکالمه شماره <?= (int)$chat['conversation_number'] ?></strong>
 <small><?= cms_escape(implode(' · ', array_filter([(string)$chat['visitor_name'], (string)$chat['visitor_phone'], (string)$chat['visitor_email']]))) ?: 'بدون اطلاعات تماس' ?></small>
-<div class="chatbot-conversation-meta"><span><?= (int)$chat['message_count'] ?> پیام</span><span><?= cms_escape($chat['last_time']) ?></span></div>
+<small><?= (int)$chat['message_count'] ?> پیام · <?= cms_escape($chat['last_time']) ?></small>
 </div>
-<div class="chatbot-conversation-side">
-<a class="chatbot-view-conversation" href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=chats&session=' . rawurlencode((string)$chat['session_id'])) ?>">مشاهده گفتگو</a>
-<form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_phone"><input type="hidden" name="phone" value="<?= cms_escape($chat['visitor_phone']) ?>"><button type="submit" class="chatbot-delete-conversation">حذف</button></form>
+<div class="chatbot-github-order-side">
+<a class="chatbot-github-order-view" href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=chats&session=' . rawurlencode((string)$chat['session_id'])) ?>">مشاهده گفتگو</a>
+<form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_phone"><input type="hidden" name="phone" value="<?= cms_escape($chat['visitor_phone']) ?>"><button type="submit" class="chatbot-github-order-delete">حذف</button></form>
 </div>
 </article>
 <?php endforeach; ?>
@@ -192,7 +192,7 @@ $base = CMS_BASE_PATH;
 </div>
 </section>
 <?php if (isset($_GET['session']) && is_string($_GET['session']) && preg_match('/\\A[a-f0-9]{24,96}\\z/D', $_GET['session']) === 1): $stmt=$pdo->prepare('SELECT visitor_name, visitor_phone, visitor_email, visitor_details, question, answer, created_at FROM mod_chatbot_chats WHERE session_id=:session ORDER BY created_at DESC, id DESC LIMIT 500'); $stmt->execute(['session'=>$_GET['session']]); $messages=array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)); $contact = $messages[0] ?? []; $contactDetails = json_decode((string)($contact['visitor_details'] ?? '{}'), true); ?>
-<section class="panel connection-panel chatbot-panel chatbot-conversation-detail"><h2>متن گفتگو</h2><?php if (!empty($contact['visitor_name']) || !empty($contact['visitor_phone']) || !empty($contact['visitor_email']) || (is_array($contactDetails) && $contactDetails)): ?><div class="panel connection-panel chatbot-panel"><strong>اطلاعات ثبت‌شده کاربر</strong><p><?php foreach (['نام'=>'visitor_name','موبایل'=>'visitor_phone','ایمیل'=>'visitor_email'] as $label=>$field): if (!empty($contact[$field])): ?><span><?= cms_escape($label) ?>: <?= cms_escape($contact[$field]) ?>　</span><?php endif; endforeach; ?><?php if (is_array($contactDetails)): foreach ($contactDetails as $key=>$value): if (!in_array($key,['name','phone','email'],true) && is_string($value) && $value!==''): $detailLabels=['company'=>'شرکت','city'=>'شهر','address'=>'آدرس']; ?><span><?= cms_escape($detailLabels[$key] ?? $key) ?>: <?= cms_escape($value) ?>　</span><?php endif; endforeach; endif; ?></p></div><?php endif; ?><?php foreach ($messages as $message): ?><article class="chatbot-message is-user"><strong>کاربر</strong><p><?= nl2br(cms_escape($message['question'])) ?></p><small><?= cms_escape($message['created_at']) ?></small></article><article class="chatbot-message is-bot"><strong>چت‌بات</strong><p><?= nl2br(cms_escape($message['answer'])) ?></p></article><?php endforeach; ?></section>
+<section class="panel connection-panel chatbot-panel chatbot-conversation-detail"><div class="chatbot-conversation-detail-head"><h2>متن گفتگو</h2><a href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=chats') ?>">بازگشت به گفتگوها</a></div><?php if (!empty($contact['visitor_name']) || !empty($contact['visitor_phone']) || !empty($contact['visitor_email']) || (is_array($contactDetails) && $contactDetails)): ?><div class="panel connection-panel chatbot-panel"><strong>اطلاعات ثبت‌شده کاربر</strong><p><?php foreach (['نام'=>'visitor_name','موبایل'=>'visitor_phone','ایمیل'=>'visitor_email'] as $label=>$field): if (!empty($contact[$field])): ?><span><?= cms_escape($label) ?>: <?= cms_escape($contact[$field]) ?>　</span><?php endif; endforeach; ?><?php if (is_array($contactDetails)): foreach ($contactDetails as $key=>$value): if (!in_array($key,['name','phone','email'],true) && is_string($value) && $value!==''): $detailLabels=['company'=>'شرکت','city'=>'شهر','address'=>'آدرس']; ?><span><?= cms_escape($detailLabels[$key] ?? $key) ?>: <?= cms_escape($value) ?>　</span><?php endif; endforeach; endif; ?></p></div><?php endif; ?><?php foreach ($messages as $message): ?><article class="chatbot-message is-user"><strong>کاربر</strong><p><?= nl2br(cms_escape($message['question'])) ?></p><small><?= cms_escape($message['created_at']) ?></small></article><article class="chatbot-message is-bot"><strong>چت‌بات</strong><p><?= nl2br(cms_escape($message['answer'])) ?></p></article><?php endforeach; ?></section>
 <?php endif; ?>
 <?php endif; ?>
 </main>
