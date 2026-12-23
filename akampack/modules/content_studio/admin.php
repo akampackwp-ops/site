@@ -76,6 +76,13 @@ if(in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)&&$activeTab==='o
    $failureOrder=is_string($firstFailure['order_id']??null)?$firstFailure['order_id']:'نامشخص';
    $error='سفارش '.$failureOrder.' از GitHub دریافت شد، اما اعتبارسنجی/ورود مقاله ناموفق بود: '.$failureMessage;
   }
+  $syncErrors=is_array($deliverySync['sync_errors']??null)?$deliverySync['sync_errors']:[];
+  if($error===''&&$syncErrors!==[]){
+   $firstSyncError=$syncErrors[0];
+   $syncFile=is_string($firstSyncError['file']??null)?$firstSyncError['file']:'فایل نامشخص';
+   $syncMessage=is_string($firstSyncError['message']??null)?substr($firstSyncError['message'],0,500):'علت نامشخص';
+   $error='همگام‌سازی فایل '.$syncFile.' با سفارش محلی انجام نشد: '.$syncMessage;
+  }
  }catch(Throwable $syncError){
   error_log('Content Studio admin delivery synchronization failed: '.get_class($syncError).' / '.$syncError->getMessage());
   $safeMessage=$syncError instanceof InvalidArgumentException||$syncError instanceof RuntimeException?substr($syncError->getMessage(),0,500):'خطای داخلی سرور';
