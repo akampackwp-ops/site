@@ -1590,13 +1590,12 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         $state=$article['state']??[];
         if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null)||!is_array($state['cms_draft']??null))throw new RuntimeException('اطلاعات تصاویر یا پیش‌نویس مقاله کامل نیست.');
         $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('ابتدا اتصال مرکز عملیات به سایت آنلاین را در تنظیمات اتصالات تکمیل و آزمایش کن.');
-        $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
-        $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=cms_social_queue_directory().'/'.$socialName;
+        $websiteName=str_replace('.json','',$file).'-website.json';
+        $websitePath=content_studio_storage_root().'/queue/'.$websiteName;
         foreach([$websitePath] as $queuePath){
             if(is_link($queuePath)||(file_exists($queuePath)&&!is_file($queuePath)))throw new RuntimeException('مسیر یکی از صف‌های انتشار معتبر یا امن نیست.');
         }
         $existingWebsite=is_file($websitePath)?content_studio_json_read($websitePath):null;
-        if(is_file($socialPath))throw new RuntimeException('برای این مقاله صف اجتماعی محلی قدیمی وجود دارد؛ ابتدا آن را در سایت مقصد بررسی و پاک‌سازی کن تا ارسال تکراری نشود.');
         $remoteState=is_array($state['social_destination_queue']??null)?$state['social_destination_queue']:[];
         $existingSocial=$remoteState!==[]?['article_file'=>$file,'queue_type'=>'social','schedule_policy'=>'daily_content','schedule_at'=>(string)($remoteState['schedule_at']??''),'status'=>(string)($remoteState['status']??'queued'),'retry_count'=>0]:null;
         if(!is_array($existingWebsite)&&($state['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً منتشر شده و صف وب‌سایت فعالی برای تکمیل ندارد.');
