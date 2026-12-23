@@ -29,3 +29,15 @@
 .social-notice.is-success{background:#f0f8f3;color:#187343}
 .social-notice.is-error{background:#fff4f2;border-color:#f1d8d4;color:#a33e37}
 @media(max-width:650px){.social-page{padding:22px 16px 38px}.social-head{align-items:flex-start;flex-direction:column}.social-queue-heading{align-items:flex-start;flex-direction:column}.social-queue-row{align-items:flex-start;flex-direction:column}.social-queue-side{width:100%;justify-items:start}.social-queue-side form,.social-queue-side button{width:100%}}
+
+.social-schedule-form{display:grid;gap:16px;padding:20px}
+.social-schedule-toggle{display:flex;align-items:center;gap:9px;color:#405762;font-size:12px}
+.social-schedule-toggle input{width:16px;height:16px;accent-color:#287c78}
+.social-schedule-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.social-schedule-fields label{display:grid;gap:7px;color:#425763;font-size:12px}
+.social-schedule-fields input{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid #d5dfe4;border-radius:8px;background:#fff;color:#243b49;font:inherit}
+.social-schedule-times{grid-column:1/-1}
+.social-schedule-form footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;border-top:1px solid #edf0f2}
+.social-schedule-form footer .hint{margin:0;color:#71808a;font-size:11px}
+.social-schedule-form footer button{min-height:40px;padding:8px 15px;border:1px solid #244b60;border-radius:8px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+@media(max-width:650px){.social-schedule-form{padding:16px}.social-schedule-fields{grid-template-columns:1fr}.social-schedule-times{grid-column:auto}.social-schedule-form footer{align-items:flex-start;flex-direction:column}}
