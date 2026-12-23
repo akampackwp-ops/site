@@ -340,9 +340,9 @@ $assert(str_contains($socialWorkerSource, '$retryCount < 0 || $retryCount > 3') 
 $assert(str_contains($socialWorkerSource, '$expected !== $channels') && str_contains($socialWorkerSource, '!empty($priorResults[$channel][\'uncertain\'])') && str_contains($socialWorkerSource, 'empty($priorResults[$channel][\'ok\'])'), 'core Social worker retries only conclusively failed channels');
 $assert(str_contains($socialWorkerSource, '$known = is_array($result[\'channels\'] ?? null)') && str_contains($socialWorkerSource, 'array_merge($priorResults, $known)') && str_contains($socialWorkerSource, "'needs_review'"), 'core Social worker preserves known outcomes and requires review after unexpected failures');
     $assert(is_string($adminSource)&&!str_contains($adminSource,'schedule_social')&&!str_contains($libSource,'function content_studio_schedule_save('),'legacy user-selected schedule endpoint is removed; daily completion owns fixed scheduling');
-    $assert(is_string($adminSource)&&str_contains($adminSource,'تلاش مجدد شبکه‌های ناموفق')&&str_contains($adminSource,"\$queueStatus==='needs_review'")&&str_contains($adminSource,"\$queueStatus,['failed','partial_failed']"),'social queue exposes retries only for definite failures and warns on uncertain delivery');
+    $assert(is_string($adminSource)&&str_contains($adminSource,'data-cs-tab-panel="publishing"')&&str_contains($adminSource,'retry_website_queue')&&!str_contains($adminSource,'retry_social_queue')&&!str_contains($adminSource,'تلاش مجدد شبکه‌های ناموفق'),'Content Studio exposes only website queue recovery; Social retry belongs to the destination CMS');
     $cancelOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_cancel('):false;
-    $cancelEnd=$cancelOffset!==false?strpos($libSource,'function cms_social_queue_retry(',$cancelOffset):false;
+    $cancelEnd=$cancelOffset!==false?strpos($libSource,"\nfunction ",$cancelOffset+10):false;
     $cancelSource=$cancelOffset!==false&&$cancelEnd!==false?substr($libSource,$cancelOffset,$cancelEnd-$cancelOffset):'';
     $deleteOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_delete('):false;
     $deleteEnd=$deleteOffset!==false?strpos($libSource,'function content_studio_queue_retry_datetime_is_valid(',$deleteOffset):false;
