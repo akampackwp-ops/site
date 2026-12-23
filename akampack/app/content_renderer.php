@@ -169,6 +169,28 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
         if (!$root instanceof DOMElement) {
             throw new InvalidArgumentException('HTML root could not be found.');
         }
+        // The legacy public-footer wrapper is not a real footer. Unwrap it
+        // while sanitizing saved custom HTML so only the inner semantic footer remains.
+        $legacyWrappers = [];
+        foreach ($root->getElementsByTagName('footer') as $footerNode) {
+            if (!$footerNode instanceof DOMElement) continue;
+            $classes = preg_split('/\\s+/', trim($footerNode->getAttribute('class')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            if (!in_array('public-footer', $classes, true)) continue;
+            foreach ($footerNode->childNodes as $child) {
+                if ($child instanceof DOMElement && strtolower($child->tagName) === 'footer') {
+                    $legacyWrappers[] = $footerNode;
+                    break;
+                }
+            }
+        }
+        foreach ($legacyWrappers as $wrapper) {
+            $parent = $wrapper->parentNode;
+            if (!$parent) continue;
+            while ($wrapper->firstChild) {
+                $parent->insertBefore($wrapper->firstChild, $wrapper);
+            }
+            $parent->removeChild($wrapper);
+        }
         $allowed = ['section','div','header','footer','main','article','aside','nav','link','style','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
         $drop = ['script','iframe','object','embed','form','input','textarea','select','option','meta','base','template','math'];
         $walk = static function (DOMNode $parent) use (&$walk, $allowed, $drop, $root, $preserveBuilderMarker): void {
