@@ -441,49 +441,61 @@ function cms_module_clear_openai_usage(string $slug): int
     $directory = cms_github_storage_directory();
     if (is_link($directory) || !is_dir($directory)) return 0;
     $path = $directory . DIRECTORY_SEPARATOR . 'openai-usage.jsonl';
-    if (is_link($path)) throw new RuntimeException('گزارش مصرف OpenAI شامل symlink است و پاک‌سازی متوقف شد.');
-    if (!is_file($path)) return 0;
-    $raw = file_get_contents($path);
-    if (!is_string($raw)) throw new RuntimeException('خواندن گزارش مصرف OpenAI ممکن نیست.');
-    $kept = [];
-    $removed = 0;
-    foreach (preg_split('/\r\n|\n|\r/', $raw) ?: [] as $line) {
-        if ($line === '') continue;
-        $entry = json_decode($line, true);
-        if (is_array($entry) && ($entry['module'] ?? null) === $slug) {
-            $removed++;
-            continue;
-        }
-        $kept[] = $line;
-    }
-    if ($removed === 0) return 0;
-    $temporary = $path . '.tmp.' . bin2hex(random_bytes(8));
-    $handle = @fopen($temporary, 'x+b');
-    if (!is_resource($handle)) throw new RuntimeException('فایل موقت گزارش مصرف OpenAI ساخته نشد.');
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'openai-usage.lock';
+    if (is_link($path) || is_link($lockPath)) throw new RuntimeException('گزارش یا قفل مصرف OpenAI امن نیست.');
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) throw new RuntimeException('قفل گزارش مصرف OpenAI در دسترس نیست.');
     try {
-        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
-            throw new RuntimeException('مجوز فایل موقت گزارش مصرف OpenAI تنظیم نشد.');
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل گزارش مصرف OpenAI دریافت نشد.');
+        if (is_link($path)) throw new RuntimeException('فایل گزارش مصرف OpenAI هنگام پاک‌سازی تغییر کرد.');
+        if (!is_file($path)) return 0;
+        $raw = file_get_contents($path);
+        if (!is_string($raw)) throw new RuntimeException('خواندن گزارش مصرف OpenAI ممکن نیست.');
+        $kept = [];
+        $removed = 0;
+        foreach (preg_split('/\r\n|\n|\r/', $raw) ?: [] as $line) {
+            if ($line === '') continue;
+            $entry = json_decode($line, true);
+            if (is_array($entry) && ($entry['module'] ?? null) === $slug) {
+                $removed++;
+                continue;
+            }
+            $kept[] = $line;
         }
-        $output = $kept === [] ? '' : implode("\n", $kept) . "\n";
-        $offset = 0;
-        while ($offset < strlen($output)) {
-            $written = fwrite($handle, substr($output, $offset));
-            if (!is_int($written) || $written < 1) throw new RuntimeException('بازنویسی گزارش مصرف OpenAI کامل نشد.');
-            $offset += $written;
+        if ($removed === 0) return 0;
+        $temporary = $path . '.tmp.' . bin2hex(random_bytes(8));
+        $handle = @fopen($temporary, 'x+b');
+        if (!is_resource($handle)) throw new RuntimeException('فایل موقت گزارش مصرف OpenAI ساخته نشد.');
+        try {
+            if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+                throw new RuntimeException('مجوز فایل موقت گزارش مصرف OpenAI تنظیم نشد.');
+            }
+            $output = $kept === [] ? '' : implode("\n", $kept) . "\n";
+            $offset = 0;
+            while ($offset < strlen($output)) {
+                $written = fwrite($handle, substr($output, $offset));
+                if (!is_int($written) || $written < 1) throw new RuntimeException('بازنویسی گزارش مصرف OpenAI کامل نشد.');
+                $offset += $written;
+            }
+            if (!fflush($handle)) throw new RuntimeException('بازنویسی گزارش مصرف OpenAI کامل نشد.');
+            if (function_exists('fsync') && !@fsync($handle)) throw new RuntimeException('پایدارسازی گزارش مصرف OpenAI ناموفق بود.');
+        } catch (Throwable $exception) {
+            fclose($handle);
+            @unlink($temporary);
+            throw $exception;
         }
-        if (!fflush($handle)) throw new RuntimeException('بازنویسی گزارش مصرف OpenAI کامل نشد.');
-    } catch (Throwable $exception) {
         fclose($handle);
-        @unlink($temporary);
-        throw $exception;
+        if (is_link($path) || !@rename($temporary, $path)) {
+            @unlink($temporary);
+            throw new RuntimeException('جایگزینی امن گزارش مصرف OpenAI ناموفق بود.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+        return $removed;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
-    fclose($handle);
-    if (is_link($path) || !@rename($temporary, $path)) {
-        @unlink($temporary);
-        throw new RuntimeException('جایگزینی امن گزارش مصرف OpenAI ناموفق بود.');
-    }
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
-    return $removed;
 }
 
 /**
