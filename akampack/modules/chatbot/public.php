@@ -1,5 +1,27 @@
 <?php
 declare(strict_types=1);
+
+// Public, fixed-name assets must not depend on database availability or module runtime boot.
+$asset = $_GET['asset'] ?? '';
+if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
+    $assets = [
+        'css' => [__DIR__ . '/style.css', 'text/css; charset=utf-8', 3600],
+        'js' => [__DIR__ . '/script.js', 'application/javascript; charset=utf-8', 3600],
+        'icon' => [__DIR__ . '/img/icon.webp', 'image/webp', 86400],
+    ];
+    [$assetPath, $contentType, $maxAge] = $assets[$asset];
+    if (!is_file($assetPath) || !is_readable($assetPath)) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: ' . $contentType);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=' . $maxAge);
+    header('Content-Length: ' . (string) filesize($assetPath));
+    readfile($assetPath);
+    exit;
+}
+
 if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) { http_response_code(503); exit; }
@@ -9,12 +31,11 @@ require_once __DIR__ . '/lib.php';
 require_once dirname(__DIR__, 2) . '/app/rate_limit.php';
 $moduleState = cms_module_state_read();
 if (($moduleState['chatbot']['status'] ?? '') !== 'active') { http_response_code(404); exit; }
-$asset = $_GET['asset'] ?? '';
-if ($asset === 'version') { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode(['version' => (string)(chatbot_config()['history_version'] ?? 1)]); exit; }
-if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
-    if ($asset === 'css') { header('Content-Type: text/css; charset=utf-8'); readfile(__DIR__ . '/style.css'); exit; }
-    if ($asset === 'js') { header('Content-Type: application/javascript; charset=utf-8'); readfile(__DIR__ . '/script.js'); exit; }
-    header('Content-Type: image/webp'); header('Cache-Control: public, max-age=86400'); readfile(__DIR__ . '/img/icon.webp'); exit;
+if ($asset === 'version') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['version' => (string) (chatbot_config()['history_version'] ?? 1)]);
+    exit;
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { header('Allow: POST'); http_response_code(405); exit; }
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
