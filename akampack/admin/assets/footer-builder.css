@@ -75,3 +75,5 @@ html body.footer-builder-page .builder{
     border-radius:10px;
   }
 }
+
+.footer-menu-select{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface);color:var(--admin-text);font-size:12px;font-weight:600}.footer-menu-select select{min-width:190px;max-width:100%;min-height:36px;padding:6px 10px;border:1px solid var(--admin-control-border);border-radius:7px;background:#fff;color:var(--admin-control-text);font:inherit}
