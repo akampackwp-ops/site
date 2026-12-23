@@ -734,7 +734,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 </section>
 <?php endif; ?>
 <section class="panel settings-social-panel">
-<?php $socialProducerTokenStatus = cms_social_producer_token_read(); ?>
+<?php try { $socialProducerTokenStatus = cms_social_producer_token_read(); } catch (Throwable $exception) { $socialProducerTokenStatus = []; $error = $error !== '' ? $error : 'خواندن وضعیت کلید دریافت صف ناموفق بود.'; error_log('Social producer token status read failed: ' . get_class($exception)); } ?>
 <?php if (!$contentStudioAvailable): ?>
 <div class="social-producer-token">
     <div><strong>کلید دریافت پست از مرکز عملیات</strong><p class="hint">این کلید را فقط در نصب آنلاین بساز و یک‌بار در تنظیمات اتصال مقصدِ Content Studio محلی وارد کن. با ساخت کلید جدید، کلید قبلی فوراً باطل می‌شود.</p></div>
