@@ -12,6 +12,7 @@ require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/openai.php';
+require_once dirname(__DIR__) . '/app/social.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
 
 $contentStudioRoot = dirname(__DIR__) . '/modules/content_studio';
@@ -81,11 +82,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $ajaxStatus = 500;
     if (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
-            if (!$contentStudioAvailable || !function_exists('content_studio_storage_bootstrap')) {
-                throw new RuntimeException('ماژول استودیو محتوا برای مدیریت اتصال شبکه‌های اجتماعی نصب نیست.');
-            }
-            content_studio_storage_bootstrap();
+            cms_social_storage_bootstrap();
             if ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
+                if (!$contentStudioAvailable) throw new RuntimeException('آزمایش ارسال این شبکه هنوز به سرویس انتشار مستقل منتقل نشده است؛ اطلاعات اتصال حفظ می‌شود.');
+                require_once $contentStudioRoot . '/lib.php';
+                $publisherPath = $contentStudioRoot . '/publisher.php';
+                if (is_link($publisherPath) || !is_file($publisherPath)) throw new RuntimeException('سرویس آزمایش شبکه اجتماعی در دسترس نیست.');
+                require_once $publisherPath;
                 $platform = is_string($_POST['test_platform']) ? $_POST['test_platform'] : '';
                 content_studio_social_test_connection($platform);
                 $notice = 'پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
@@ -93,17 +96,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             } elseif ($action === 'save_social_connections') {
                 $channels = $_POST['channels'] ?? [];
                 if (!is_array($channels)) throw new InvalidArgumentException('تنظیمات شبکه‌ها معتبر نیست.');
-                content_studio_social_connections_save($channels);
-                $notice = 'تنظیمات اتصال شبکه‌های اجتماعی به‌صورت امن ذخیره شد.';
+                cms_social_connections_save($channels);
+                $notice = 'تنظیمات اتصال شبکه‌های اجتماعی در فضای مستقل هسته ذخیره شد.';
                 cms_security_audit_log('social_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             } else {
+                if (!$contentStudioAvailable) throw new RuntimeException('دریافت حساب‌های Chirpie در نسخه فعلی هنوز به سرویس مستقل منتقل نشده است؛ اتصال ذخیره‌شده باقی است.');
+                require_once $contentStudioRoot . '/lib.php';
                 $accounts = content_studio_social_refresh_instagram_accounts();
                 $notice = 'حساب‌های فعال اینستاگرام دریافت شد: ' . count($accounts) . ' حساب.';
                 cms_security_audit_log('social_instagram_accounts_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             }
         } catch (Throwable $exception) {
             $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات اتصال شبکه‌های اجتماعی انجام نشد.';
-            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : (!$contentStudioAvailable ? 404 : 500);
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
             error_log('Social connection settings action failed: ' . get_class($exception));
         }
     } elseif ($action === 'save_languages') {
@@ -397,11 +402,13 @@ $activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages'
         : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages'], true) ? (string) $_GET['tab'] : 'status')));
 if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'status';
 $socialConnections = [];
-if ($activeSettingsTab === 'connections' && $contentStudioAvailable
-    && function_exists('content_studio_storage_bootstrap')
-    && function_exists('content_studio_social_connections_summary')) {
-    content_studio_storage_bootstrap();
-    $socialConnections = content_studio_social_connections_summary();
+if ($activeSettingsTab === 'connections') {
+    try {
+        cms_social_storage_bootstrap();
+        $socialConnections = cms_social_connections_summary();
+    } catch (Throwable $exception) {
+        error_log('Core social connection summary could not be loaded: ' . get_class($exception));
+    }
 }
 $formatBytes = static function (int $bytes): string {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -588,14 +595,13 @@ if (($settings['updated_at'] ?? null) === null) {
 <button type="submit" class="secondary-button">بررسی اتصال</button>
 </form>
 </section>
-<?php if ($contentStudioAvailable): ?>
 <section class="panel settings-social-panel">
 <div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_social_connections">
 <div class="settings-social-grid">
-<?php foreach (content_studio_social_platforms() as $platform => $meta): $saved = $socialConnections[$platform] ?? []; $instagram = $platform === 'instagram'; ?>
+<?php foreach (cms_social_platforms() as $platform => $meta): $saved = $socialConnections[$platform] ?? []; $instagram = $platform === 'instagram'; ?>
 <article class="settings-social-card">
 <div class="settings-social-card-head"><strong><?= cms_escape($meta['label']) ?></strong><span class="<?= !empty($saved['configured']) ? 'is-configured' : '' ?>"><?= !empty($saved['configured']) ? 'اطلاعات اتصال ذخیره شده' : 'هنوز متصل نشده' ?></span></div>
 <label class="settings-social-toggle"><input type="checkbox" name="channels[<?= cms_escape($platform) ?>][enabled]" value="1" <?= !empty($saved['enabled']) ? 'checked' : '' ?>><span>فعال‌سازی انتشار در این شبکه</span></label>
@@ -611,7 +617,6 @@ if (($settings['updated_at'] ?? null) === null) {
 </form>
 <form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
 </section>
-<?php endif; ?>
 </section>
 
 <section id="maintenance" class="settings-tab-panel maintenance-page settings-maintenance" data-settings-panel="maintenance" <?= $activeSettingsTab === 'maintenance' ? '' : 'hidden' ?>>
