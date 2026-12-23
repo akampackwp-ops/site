@@ -2,34 +2,30 @@
 button[data-save-indicator]{
   position:relative;
   isolation:isolate;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  box-sizing:border-box;
-  text-align:center;
-  white-space:nowrap;
 }
 button[data-save-indicator]>.save-indicator{
-  position:absolute;
-  right:11px;
-  top:50%;
-  display:grid;
+  position:static;
+  display:inline-grid;
   place-items:center;
-  width:18px;
+  flex:0 0 auto;
+  width:0;
   height:18px;
-  transform:translateY(-50%);
+  margin-inline-start:0;
+  transform:none;
   pointer-events:none;
-  color:#fff;
+  color:currentColor;
   opacity:0;
-  transition:opacity .14s ease;
+  overflow:hidden;
+  vertical-align:middle;
+  transition:width .14s ease,margin .14s ease,opacity .14s ease;
 }
 button[data-save-indicator][data-save-state="saving"]>.save-indicator,
 button[data-save-indicator][data-save-state="success"]>.save-indicator,
-button[data-save-indicator][data-save-state="error"]>.save-indicator{opacity:1}
+button[data-save-indicator][data-save-state="error"]>.save-indicator{width:18px;margin-inline-start:8px;opacity:1}
 button[data-save-indicator][data-save-state="saving"]>.save-indicator::before{
   width:13px;
   height:13px;
-  border:2px solid #fff;
+  border:2px solid currentColor;
   border-left-color:transparent;
   border-radius:50%;
   content:"";
@@ -38,14 +34,14 @@ button[data-save-indicator][data-save-state="saving"]>.save-indicator::before{
 button[data-save-indicator][data-save-state="success"]>.save-indicator::before{
   width:8px;
   height:13px;
-  border-right:2px solid #fff;
-  border-bottom:2px solid #fff;
+  border-right:2px solid currentColor;
+  border-bottom:2px solid currentColor;
   content:"";
   transform:rotate(42deg) translate(-1px,-1px);
 }
 button[data-save-indicator][data-save-state="error"]>.save-indicator::before{
   content:"×";
-  color:#ff626b;
+  color:#d94848;
   font-size:25px;
   font-weight:600;
   line-height:1;
