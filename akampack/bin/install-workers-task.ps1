@@ -38,6 +38,7 @@ $workers = @(
         File = Join-Path $CmsPath "bin\social-worker.php"
         Description = "Publish destination-owned social queue items using the CMS core connections."
         IntervalMinutes = 1
+        SkipWhenContentStudio = $true
     },
     @{
         Name = "Kaveh-CMS-Google-Reports"
@@ -54,6 +55,13 @@ $googleReportsSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -Execu
 
 $registeredCount = 0
 foreach ($worker in $workers) {
+    if ($worker.SkipWhenContentStudio -and (Test-Path -LiteralPath (Join-Path $CmsPath "modules\content_studio\module.json") -PathType Leaf)) {
+        if (Get-ScheduledTask -TaskName $worker.Name -ErrorAction SilentlyContinue) {
+            Unregister-ScheduledTask -TaskName $worker.Name -Confirm:$false
+        }
+        Write-Host "Skipped destination Social worker on the local Content Studio installation."
+        continue
+    }
     if (-not (Test-Path -LiteralPath $worker.File -PathType Leaf)) {
         if ($worker.Optional) {
             if (Get-ScheduledTask -TaskName $worker.Name -ErrorAction SilentlyContinue) {
