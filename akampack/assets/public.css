@@ -82,3 +82,10 @@
 .public-nav .menu-template-action>li:last-child>a{padding:8px 14px;border:1px solid #294f63;border-radius:7px;background:#294f63;color:#fff;text-decoration:none}
 .public-nav .menu-template-action>li:last-child>a:hover{background:#203f50;color:#fff}
 .public-site.menu-overlay .public-nav .menu-template-action>li:last-child>a{border-color:#ffffffa8;background:#ffffff20;color:#fff}
+
+
+/* Compact shortcuts for authenticated content editors. */
+.public-admin-tools{position:fixed;z-index:10000;inset-block-start:12px;inset-inline-start:12px;display:flex;align-items:center;gap:5px;padding:4px;background:rgba(255,255,255,.94);border:1px solid #e2e9ed;border-radius:7px;direction:rtl}
+.public-admin-tools a{display:inline-flex;align-items:center;justify-content:center;min-height:29px;padding:4px 9px;border-radius:5px;color:#365363;text-decoration:none;font:600 11px/1.5 Dana,Tahoma,Arial,sans-serif;white-space:nowrap}
+.public-admin-tools a:hover{background:#edf4f8;color:#1769a0}
+@media(max-width:600px){.public-admin-tools{inset-block-start:8px;inset-inline-start:8px}.public-admin-tools a{min-height:28px;padding-inline:8px}}
