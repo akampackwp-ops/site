@@ -126,6 +126,9 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     if (!is_array($row) || ($row['status'] ?? '') !== 'published') {
         return ['status' => 'not-published'];
     }
+    if (($row['content_type'] ?? '') !== 'article') {
+        return ['status' => 'ignored-page'];
+    }
     $loaded = cms_content_json_load((string) $row['content_type'], $contentId);
     if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
         throw new RuntimeException('فایل منبع محتوا با نسخه پایگاه داده همگام نیست.');
