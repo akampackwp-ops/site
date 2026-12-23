@@ -157,6 +157,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'menu_item_deleted',
         'menu_deleted',
         'menu_html_updated',
+        'menu_html_and_appearance_updated',
         'settings_management_csrf_rejected',
         'github_connection_csrf_rejected',
         'github_connection_updated',
