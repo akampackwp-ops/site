@@ -108,7 +108,7 @@ $sharedTokens = ['--admin-ink:', '--admin-text:', '--admin-muted:', '--admin-lin
 foreach ($sharedTokens as $token) {
     $assert(str_contains($editorWorkspace, $token), 'shared editor workspace defines token: ' . $token);
 }
-$assert(str_contains($menuCss, 'color:var(--admin-muted)') && str_contains($menuCss, 'border:1px solid var(--admin-line)'), 'menu workspace uses shared text and border tokens');
+$assert(str_contains($menuCss, 'color:var(--admin-muted)') && str_contains($menuCss, 'border:1px solid var(--admin-border)'), 'menu workspace uses shared text and border tokens');
 $assert(str_contains($menuCss, 'background:var(--admin-canvas);color:var(--admin-ink)'), 'menu editor canvas and text use shared tokens');
 $assert(str_contains($menuCss, 'background:var(--admin-surface);border:1px solid var(--admin-line)'), 'menu panels use shared surface and line tokens');
 $assert(str_contains($footerCss, 'background:var(--admin-canvas);color:var(--admin-ink)'), 'footer editor canvas and text use shared tokens');
