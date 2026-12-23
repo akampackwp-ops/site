@@ -1288,6 +1288,7 @@ function content_studio_sync_unlocked():array {
             $imported[]=$id;
         }catch(Throwable $importError){
             $note=substr($importError->getMessage(),0,1500);
+            $failures[]=['order_id'=>$id,'type'=>get_class($importError),'message'=>$note];
             $duplicateRejected=$importError instanceof ContentStudioDuplicateDeliveryException;
             if($duplicateRejected&&isset($delivery)&&is_array($delivery)){
                 $delivery['status']='duplicate_rejected';$delivery['revision_note']=$note;
@@ -1299,7 +1300,6 @@ function content_studio_sync_unlocked():array {
                 }
             }else{
                 error_log('Content Studio delivery import deferred: '.get_class($importError).' / '.$note);
-                $failures[]=['order_id'=>$id,'type'=>get_class($importError),'message'=>$note];
             }
             if($duplicateRejected){
                 try{
