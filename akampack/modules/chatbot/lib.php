@@ -337,7 +337,7 @@ function chatbot_log(string $sessionId, array $context, string $question, string
     $previousDetails = is_array($existing) ? json_decode((string)($existing['visitor_details'] ?? '{}'), true) : [];
     if (!is_array($previousDetails)) $previousDetails = [];
     $details = array_merge($previousDetails, $details);
-    $name = mb_substr((string)($details['name'] ?? $context['name'] ?? ($existing['visitor_name'] ?? '')), 0, 120);
+    $name = mb_substr((string)($details['name'] ?? ($existing['visitor_name'] ?? '')), 0, 120);
     $phone = mb_substr((string)($details['phone'] ?? $context['phone'] ?? ($existing['visitor_phone'] ?? '')), 0, 40);
     $email = mb_substr((string)($details['email'] ?? $context['email'] ?? ($existing['visitor_email'] ?? '')), 0, 254);
     $encodedDetails = json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
