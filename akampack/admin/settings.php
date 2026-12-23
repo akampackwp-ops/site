@@ -13,18 +13,8 @@ require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/app/social.php';
+require_once dirname(__DIR__) . '/app/social_publisher.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
-
-$contentStudioRoot = dirname(__DIR__) . '/modules/content_studio';
-$contentStudioAvailable = !is_link($contentStudioRoot)
-    && is_dir($contentStudioRoot)
-    && !is_link($contentStudioRoot . '/module.json')
-    && is_file($contentStudioRoot . '/module.json')
-    && !is_link($contentStudioRoot . '/lib.php')
-    && is_file($contentStudioRoot . '/lib.php');
-if ($contentStudioAvailable) {
-    require_once $contentStudioRoot . '/lib.php';
-}
 
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
@@ -84,13 +74,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         try {
             cms_social_storage_bootstrap();
             if ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
-                if (!$contentStudioAvailable) throw new RuntimeException('آزمایش ارسال این شبکه هنوز به سرویس انتشار مستقل منتقل نشده است؛ اطلاعات اتصال حفظ می‌شود.');
-                require_once $contentStudioRoot . '/lib.php';
-                $publisherPath = $contentStudioRoot . '/publisher.php';
-                if (is_link($publisherPath) || !is_file($publisherPath)) throw new RuntimeException('سرویس آزمایش شبکه اجتماعی در دسترس نیست.');
-                require_once $publisherPath;
                 $platform = is_string($_POST['test_platform']) ? $_POST['test_platform'] : '';
-                content_studio_social_test_connection($platform);
+                cms_social_test_connection($platform);
                 $notice = 'پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
                 cms_security_audit_log('social_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             } elseif ($action === 'save_social_connections') {
@@ -100,9 +85,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $notice = 'تنظیمات اتصال شبکه‌های اجتماعی در فضای مستقل هسته ذخیره شد.';
                 cms_security_audit_log('social_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             } else {
-                if (!$contentStudioAvailable) throw new RuntimeException('دریافت حساب‌های Chirpie در نسخه فعلی هنوز به سرویس مستقل منتقل نشده است؛ اتصال ذخیره‌شده باقی است.');
-                require_once $contentStudioRoot . '/lib.php';
-                $accounts = content_studio_social_refresh_instagram_accounts();
+                $accounts = cms_social_refresh_instagram_accounts();
                 $notice = 'حساب‌های فعال اینستاگرام دریافت شد: ' . count($accounts) . ' حساب.';
                 cms_security_audit_log('social_instagram_accounts_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             }
