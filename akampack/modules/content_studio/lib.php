@@ -318,6 +318,21 @@ function content_studio_social_destination_save(array $input):array {
     content_studio_json_write(content_studio_social_destination_path(),$record);
     return ['url'=>$url,'channels'=>$normalized,'last_four'=>$record['last_four'],'updated_at'=>$record['updated_at']];
 }
+function content_studio_social_destination_test():array {
+    $config=content_studio_social_destination_config();
+    if($config['url']===''||$config['token']==='')throw new RuntimeException('ابتدا آدرس و کلید سایت مقصد را ذخیره کن.');
+    $handle=curl_init(rtrim($config['url'],'/').'/api/social-queue.php');
+    if($handle===false)throw new RuntimeException('راه‌اندازی آزمایش اتصال سایت مقصد ناموفق بود.');
+    curl_setopt_array($handle,[CURLOPT_HTTPGET=>true,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$config['token'],'Accept: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>30,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2]);
+    $raw=curl_exec($handle);$status=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);$error=curl_error($handle);curl_close($handle);
+    if(!is_string($raw)||$raw===''||strlen($raw)>16384)throw new RuntimeException('پاسخ آزمایش سایت مقصد قابل خواندن نیست: '.substr($error,0,180));
+    $response=json_decode($raw,true);
+    if(!is_array($response)||empty($response['ok'])||$status!==200)throw new RuntimeException('اتصال به سایت مقصد تأیید نشد (HTTP '.$status.').');
+    $available=is_array($response['available_channels']??null)?$response['available_channels']:[];
+    $missing=array_values(array_diff($config['channels'],$available));
+    if($missing!==[])throw new RuntimeException('سایت مقصد برای این شبکه‌ها اتصال فعال ندارد: '.implode('،',$missing));
+    return ['connected'=>true,'available_channels'=>$available,'checked_at'=>(string)($response['checked_at']??gmdate(DATE_ATOM))];
+}
 function content_studio_social_destination_enabled_channels():array {
     $config=content_studio_social_destination_config();
     return $config['url']!==''&&$config['token']!==''?$config['channels']:cms_social_enabled_channels();
