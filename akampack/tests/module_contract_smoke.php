@@ -119,7 +119,7 @@ $moduleReferenceSets = [
     'seo' => [
         'akampack/order-chatgpt/seo/README.md',
         'docs-cms/website-development/php-managed-website/order-chatgpt/seo/README.md',
-        'akampack/modules/seo/order.schema.json',
+        'akampack/seo/order.schema.json',
         'akampack/modules/seo/delivery.schema.json',
         'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
         'akampack/docs-brand/company-info/knowledge/README.md',
@@ -432,7 +432,7 @@ $assert(str_contains($seoPackageService, 'function cms_seo_source_metadata_hash'
 $assert(str_contains($seoPackageService, 'cms_seo_source_metadata_hash($current)'), 'SEO import rejects deliveries created against changed metadata');
 $assert(str_contains($seoPackageService, "'schema' => 2"), 'New SEO package exports use schema version 2');
 $assert(str_contains($seoOrders, "(\$delivery['seo_package']['schema'] ?? null) !== 2"), 'SEO delivery importer accepts only compatible package schemas');
-$seoOrderSchema = json_decode((string) file_get_contents($root . '/modules/seo/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
+$seoOrderSchema = json_decode((string) file_get_contents($root . '/seo/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $seoDeliverySchema = json_decode((string) file_get_contents($root . '/modules/seo/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $assert(($seoOrderSchema['properties']['seo_package']['properties']['schema']['const'] ?? null) === 2, 'SEO order contract requires metadata-aware package schema version 2');
 $assert(($seoDeliverySchema['properties']['seo_package']['properties']['schema']['const'] ?? null) === 2, 'SEO delivery contract requires metadata-aware package schema version 2');
