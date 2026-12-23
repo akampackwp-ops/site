@@ -32,7 +32,6 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
     );
     if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
-    if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -52,6 +51,7 @@ $hashes = $_POST['source_hash'] ?? [];
 if (!is_string($type) || !cms_content_json_type_is_valid($type)
     || !is_array($hashes) || count($hashes) > 100
     || !is_array($selectedIds) || !array_is_list($selectedIds)) {
+    if ($isAjax) cms_admin_json_response(false, 'اطلاعات عملیات محتوا معتبر نیست.', 400);
     http_response_code(400);
     exit('اطلاعات عملیات محتوا معتبر نیست.');
 }
@@ -122,7 +122,13 @@ if (!is_string($returnCategoryValue)
 }
 $returnCategory = (int) $returnCategoryValue;
 
-$pdo = cms_auth_db();
+try {
+    $pdo = cms_auth_db();
+} catch (Throwable $exception) {
+    error_log('CMS content list database connection failed: ' . get_class($exception));
+    if ($isAjax) cms_admin_json_response(false, 'ارتباط با پایگاه داده برقرار نشد.', 500);
+    throw $exception;
+}
 $completed = 0;
 $completedIds = [];
 $skipped = 0;
