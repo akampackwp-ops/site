@@ -1584,7 +1584,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
         $state=$article['state']??[];
         if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null)||!is_array($state['cms_draft']??null))throw new RuntimeException('اطلاعات تصاویر یا پیش‌نویس مقاله کامل نیست.');
-        $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
+        $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('ابتدا اتصال مرکز عملیات به سایت آنلاین را در تنظیمات اتصالات تکمیل و آزمایش کن.');
         $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
         $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=cms_social_queue_directory().'/'.$socialName;
         foreach($remoteSocial?[$websitePath]:[$websitePath,$socialPath] as $queuePath){
