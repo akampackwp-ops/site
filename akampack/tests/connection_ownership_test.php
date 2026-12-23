@@ -6,7 +6,7 @@ $read = static function (string $relative) use ($root): string {
     $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
     $source = file_get_contents($path);
     if (!is_string($source)) throw new RuntimeException('Unable to read test source: ' . $relative);
-    return $source;
+    return str_replace("\r\n", "\n", $source);
 };
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
