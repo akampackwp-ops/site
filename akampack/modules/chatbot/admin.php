@@ -139,6 +139,16 @@ $base = CMS_BASE_PATH;
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/modules/chatbot/admin.css?v=chat-settings-layout-20261223-3')) ?>">
 <style>
+
+/* Guaranteed layout for the chat settings controls. */
+body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important}
+body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-enable-switch{display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;grid-template-rows:auto!important;direction:rtl!important;align-items:center!important;justify-content:initial!important;gap:10px!important;width:100%!important;min-height:44px!important;margin:0!important;padding:10px 14px!important;box-sizing:border-box!important}
+body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-enable-title{grid-column:2!important;grid-row:1!important;text-align:right!important}
+body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-enable-switch input{grid-column:1!important;grid-row:1!important;position:static!important;display:block!important;justify-self:center!important;align-self:center!important;width:17px!important;height:17px!important;margin:0!important;opacity:1!important;pointer-events:auto!important;accent-color:#287c78!important}
+body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-switch-track,
+body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-switch-state{display:none!important}
+body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"])>button[type="submit"]{display:block!important;align-self:flex-start!important;order:10!important;min-width:120px!important;margin:4px 0 0!important}
+
 /* Inline fallback: keep the conversations panel styled even if the module CSS is cached or unavailable. */
 .chatbot-page .chatbot-conversations{display:block;width:100%;margin:0 0 18px;overflow:hidden;border:1px solid #e1e9ec;border-radius:14px;background:#fff;box-sizing:border-box}
 .chatbot-page .chatbot-conversations-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0;padding:20px 24px 16px;border-bottom:1px solid #edf1f2;background:#fff;box-sizing:border-box}
