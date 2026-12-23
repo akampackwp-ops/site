@@ -288,8 +288,18 @@ function cms_cloudflare_connection_status_cached(): array
 {
     $config = cms_cloudflare_settings_read();
     $path = cms_cloudflare_connection_status_path();
-    if (is_link($path) || !is_file($path)) {
-        return ['connected' => false, 'reachable' => false, 'message' => 'برای تأیید اولیه، یک‌بار «بررسی اتصال» را بزن.'];
+    if (is_link($path)) {
+        return ['connected' => false, 'reachable' => false, 'message' => 'فایل وضعیت ذخیره‌شده Cloudflare معتبر نیست.'];
+    }
+    if (!is_file($path)) {
+        if (trim((string)$config['worker_url']) === '' || trim((string)$config['telegram_gateway_key']) === '') {
+            return ['connected' => false, 'reachable' => false, 'message' => 'ابتدا آدرس Worker و کلید Gateway را ذخیره کن.'];
+        }
+        $initial = cms_cloudflare_connection_status((string)$config['worker_url'], (string)$config['telegram_gateway_key']);
+        cms_cloudflare_connection_status_store($initial);
+        $initial['checked_at'] = gmdate(DATE_ATOM);
+        $initial['message'] .= ' (بررسی اولیه خودکار)';
+        return $initial;
     }
     $size = @filesize($path);
     if (!is_int($size) || $size < 2 || $size > 8192) {
