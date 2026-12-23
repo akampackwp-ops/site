@@ -94,6 +94,13 @@ async def main() -> None:
             "document.documentElement.dataset.pageInteractionsReady === '1'",
             timeout=10000,
         )
+        recovered_sources = await fallback.locator(
+            ".events-video .video-list video source"
+        ).evaluate_all("(nodes) => nodes.map(node => node.getAttribute('src'))")
+        assert recovered_sources == [
+            "/eraee/img/shahrivar-1403.mp4",
+            "/eraee/img/dey-1403.mp4",
+        ], f"Stale exhibition sources were not repaired: {recovered_sources}"
 
         await fallback.locator(".cert-grid figure button").click()
         await fallback.locator(".certificate-lightbox.is-open").wait_for()
