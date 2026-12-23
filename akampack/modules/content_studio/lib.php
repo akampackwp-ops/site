@@ -1772,16 +1772,16 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
 }
 
 function content_studio_queue_cancel(string $queueFile):array {
-    $socialQueue=str_ends_with($queueFile,'-social.json');$lock=$socialQueue?cms_social_queue_lock():content_studio_queue_control_lock();if($lock===false)throw new RuntimeException('صف انتشار در حال پردازش است؛ دوباره تلاش کنید.');
+    $lock=content_studio_queue_control_lock();
     try{
-        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف معتبر نیست.');
-        $path=$socialQueue?cms_social_queue_directory().'/'.$queueFile:content_studio_storage_root().'/queue/'.$queueFile;
+        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-website\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف وب‌سایت معتبر نیست.');
+        $path=content_studio_storage_root().'/queue/'.$queueFile;
         if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-        $item=$socialQueue?cms_social_queue_read($queueFile):content_studio_json_read($path);
+        $item=content_studio_json_read($path);
         if(($item['status']??'')!=='queued')throw new InvalidArgumentException('فقط موردی که هنوز پردازش نشده است قابل لغو است.');
         $type=(string)($item['queue_type']??'');
-        $suffix=$type==='social'?'-social.json':($type==='website'?'-website.json':'');
-        if($suffix===''||!str_ends_with($queueFile,$suffix))throw new InvalidArgumentException('نوع صف با شناسه فایل آن مطابقت ندارد.');
+        $suffix='-website.json';
+        if($type!=='website'||!str_ends_with($queueFile,$suffix))throw new InvalidArgumentException('نوع صف با شناسه فایل آن مطابقت ندارد.');
         $articleFile=(string)($item['article_file']??'');
         $expectedArticleFile=substr($queueFile,0,-strlen($suffix)).'.json';
         if($articleFile!==$expectedArticleFile)throw new RuntimeException('شناسه مقاله با نام فایل صف مطابقت ندارد؛ لغو متوقف شد.');
@@ -1799,9 +1799,9 @@ function content_studio_queue_cancel(string $queueFile):array {
         $item['cancelled_at']=gmdate(DATE_ATOM);
         $item['updated_at']=$item['cancelled_at'];
         try{
-            $socialQueue?cms_social_queue_write($queueFile,$item):content_studio_json_write($path,$item);
+            content_studio_json_write($path,$item);
         }catch(Throwable $e){
-            try{$socialQueue?cms_social_queue_write($queueFile,$originalItem):content_studio_json_write($path,$originalItem);}
+            try{content_studio_json_write($path,$originalItem);}
             catch(Throwable $rollbackError){throw new RuntimeException('ثبت لغو صف ناموفق بود و بازگردانی وضعیت اولیه صف تأیید نشد؛ پردازش این مورد نیازمند بررسی دستی است.',0,$rollbackError);}
             throw $e;
         }
@@ -1812,13 +1812,13 @@ function content_studio_queue_cancel(string $queueFile):array {
             }catch(Throwable $e){
                 $rollbackErrors=[];
                 try{content_studio_json_write($articlePath,$originalArticle);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
-                try{$socialQueue?cms_social_queue_write($queueFile,$originalItem):content_studio_json_write($path,$originalItem);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
+                try{content_studio_json_write($path,$originalItem);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
                 if($rollbackErrors!==[])throw new RuntimeException('لغو صف با خطا روبه‌رو شد و بازگردانی کامل مقاله و صف تأیید نشد؛ انتشار متوقف می‌ماند و بررسی دستی لازم است.',0,$rollbackErrors[0]);
                 throw $e;
             }
         }
         return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
-    }finally{if($socialQueue)cms_social_queue_unlock($lock);else content_studio_queue_control_unlock($lock);}
+    }finally{content_studio_queue_control_unlock($lock);}
 }
 
 function content_studio_internal_link_target(string $url):array {
