@@ -167,14 +167,53 @@ try {
     $error = $error !== '' ? $error : 'فایل تنظیمات عمومی سئو قابل خواندن نیست.';
 }
 
-$items = $pdo->query(
-    "SELECT public_id, content_type, title, slug, status, seo_title, seo_description, seo_keyword, updated_at
+$contentRows = $pdo->query(
+    "SELECT public_id, content_type, title, slug, excerpt, source_hash, status,
+            seo_title, seo_description, seo_keyword, updated_at
      FROM content_items
-     WHERE TRIM(COALESCE(seo_title, '')) = ''
-        OR TRIM(COALESCE(seo_description, '')) = ''
-        OR TRIM(COALESCE(seo_keyword, '')) = ''
+     WHERE content_type IN ('page', 'article')
      ORDER BY CASE WHEN status = 'published' THEN 0 ELSE 1 END, updated_at DESC, id DESC"
 )->fetchAll(PDO::FETCH_ASSOC);
+
+$latestAudits = [];
+try {
+    foreach (cms_seo_editor_audit_list(10000) as $audit) {
+        $auditId = (string) ($audit['content_id'] ?? '');
+        if ($auditId !== '' && !isset($latestAudits[$auditId])) $latestAudits[$auditId] = $audit;
+    }
+} catch (Throwable $exception) {
+    error_log('SEO editor audit summary unavailable: ' . get_class($exception));
+}
+
+$seoCounts = ['not_done' => 0, 'weak' => 0, 'correction' => 0, 'good' => 0];
+$items = [];
+foreach ($contentRows as $contentRow) {
+    $metadataValues = [
+        trim((string) ($contentRow['seo_title'] ?? '')),
+        trim((string) ($contentRow['seo_description'] ?? '')),
+        trim((string) ($contentRow['seo_keyword'] ?? '')),
+    ];
+    $filledMetadata = count(array_filter($metadataValues, static fn(string $value): bool => $value !== ''));
+    $audit = $latestAudits[(string) $contentRow['public_id']] ?? null;
+    $auditIsCurrent = is_array($audit)
+        && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''));
+    if ($filledMetadata === 0) {
+        $seoCategory = 'not_done';
+    } elseif ($filledMetadata < 3) {
+        $seoCategory = 'weak';
+    } elseif ($auditIsCurrent && ((int) ($audit['score'] ?? 0) < 50)) {
+        $seoCategory = 'weak';
+    } elseif ($auditIsCurrent && (!empty($audit['findings']) || (int) ($audit['score'] ?? 0) < 80)) {
+        $seoCategory = 'correction';
+    } else {
+        $seoCategory = 'good';
+    }
+    $seoCounts[$seoCategory]++;
+    if ($seoCategory !== 'good') {
+        $contentRow['seo_category'] = $seoCategory;
+        $items[] = $contentRow;
+    }
+}
 $seoIssueCount = count($items);
 
 ?><!doctype html>
@@ -195,9 +234,17 @@ $seoIssueCount = count($items);
 .seo-panel{margin-top:18px;padding:20px;border:1px solid #e5ecef;border-radius:12px;background:#fff}
 .seo-panel h2{margin:0;font-size:16px}
 .seo-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
-.seo-issue-count{display:flex;align-items:center;gap:10px;min-width:132px;padding:10px 14px;border:1px solid #dce8e7;border-radius:10px;background:#f5faf9;color:#2b6966}
-.seo-issue-count strong{font-size:23px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
-.seo-issue-count span{font-size:11px;line-height:1.7;color:#557673}
+.seo-score-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 18px}
+.seo-score-card{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:13px 15px;border:1px solid #e5ecef;border-radius:10px;background:#f8fafb;color:#52636d}
+.seo-score-card strong{font-size:24px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:#354b58}
+.seo-score-card span{font-size:12px;line-height:1.7}
+.seo-score-card.not-done{background:#f5f6f7;border-color:#e4e7e9}
+.seo-score-card.weak{background:#fff8ed;border-color:#f0dfc2;color:#8a642c}
+.seo-score-card.weak strong{color:#986b25}
+.seo-score-card.correction{background:#fff3f0;border-color:#f0d7d1;color:#995247}
+.seo-score-card.correction strong{color:#a64e42}
+.seo-score-card.good{background:#eff8f1;border-color:#d2e8d7;color:#367348}
+.seo-score-card.good strong{color:#28713f}
 .seo-table-wrap{overflow:auto}
 .seo-table{width:100%;border-collapse:collapse;font-size:12px}
 .seo-table th,.seo-table td{padding:12px 9px;border-bottom:1px solid #edf0f2;text-align:right;vertical-align:top}
@@ -216,7 +263,8 @@ $seoIssueCount = count($items);
 .seo-settings-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}
 .seo-error{margin:12px 0;padding:11px 14px;border-radius:8px;background:#fff0ef;color:#9b3530;font-size:12px}
 .seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}.seo-proposal-list{padding-right:18px;margin:0}.seo-proposal-list li{margin:0 0 8px}.seo-proposal-value{max-width:360px;max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#657780}
-@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-issue-count{min-width:0}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
+@media(max-width:900px){.seo-score-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -228,9 +276,14 @@ $seoIssueCount = count($items);
 <section class="seo-panel">
 <div class="seo-section-head">
 <h2>بررسی سئوی محتوا</h2>
-<div class="seo-issue-count"><strong><?= number_format($seoIssueCount) ?></strong><span>محتوای دارای ایراد<br>نیازمند تکمیل اطلاعات سئو</span></div>
 </div>
-<p class="seo-hint">فقط برگه‌ها و مقاله‌هایی نمایش داده می‌شوند که عنوان سئو، توضیحات یا کلیدواژه آن‌ها ناقص است. برای اصلاح، وارد ویرایش همان محتوا شوید.</p>
+<div class="seo-score-cards" aria-label="آمار وضعیت سئوی محتوا">
+<div class="seo-score-card not-done"><span>سئو نشده</span><strong><?= number_format($seoCounts['not_done']) ?></strong></div>
+<div class="seo-score-card weak"><span>سئو ضعیف</span><strong><?= number_format($seoCounts['weak']) ?></strong></div>
+<div class="seo-score-card correction"><span>نیاز به اصلاح</span><strong><?= number_format($seoCounts['correction']) ?></strong></div>
+<div class="seo-score-card good"><span>سئو خوب</span><strong><?= number_format($seoCounts['good']) ?></strong></div>
+</div>
+<p class="seo-hint">جدول فقط محتواهای نیازمند تکمیل یا اصلاح را نشان می‌دهد؛ موارد دارای سئوی خوب در جدول نمایش داده نمی‌شوند.</p>
 <div class="seo-table-wrap">
 <table class="seo-table">
 <thead><tr><th>عنوان محتوا</th><th>نوع</th><th>وضعیت انتشار</th><th>عنوان سئو</th><th>توضیحات سئو</th><th>کلیدواژه</th><th>عملیات</th></tr></thead>
