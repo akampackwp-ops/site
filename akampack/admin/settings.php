@@ -112,6 +112,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $ajaxStatus = 500;
     if ($action === 'rotate_social_producer_token') {
         try {
+            if ($contentStudioAvailable) throw new RuntimeException('کلید دریافت صف فقط روی سایت آنلاینِ مقصد ساخته می‌شود.');
             cms_social_storage_bootstrap();
             $socialProducerTokenOnce = cms_social_producer_token_rotate((int)$actor['id']);
             $_SESSION['social_producer_token_once'] = $socialProducerTokenOnce;
@@ -147,6 +148,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     } elseif (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
+            if ($contentStudioAvailable) throw new RuntimeException('اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.');
             cms_social_storage_bootstrap();
             if ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
                 $platform = is_string($_POST['test_platform']) ? $_POST['test_platform'] : '';
