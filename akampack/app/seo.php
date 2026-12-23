@@ -84,6 +84,7 @@ function cms_seo_detect_request_site_url(): string
     $host = strtolower(trim((string) $parts['host'], ".[]"));
     if ($host === '' || $host !== $serverName) return '';
     if (filter_var($host, FILTER_VALIDATE_IP) === false
+        && !cms_seo_host_is_nonproduction($host)
         && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) return '';
     $local = cms_seo_host_is_nonproduction($host);
     $scheme = $local ? 'http' : 'https';
@@ -92,7 +93,8 @@ function cms_seo_detect_request_site_url(): string
     $portSuffix = $local && $port !== null && !(($scheme === 'http' && $port === 80)) ? ':' . $port : '';
     $basePath = defined('CMS_BASE_PATH') ? rtrim((string) CMS_BASE_PATH, '/') : '';
     if ($basePath !== '' && ($basePath[0] !== '/' || str_contains($basePath, '..'))) return '';
-    return $scheme . '://' . $host . $portSuffix . $basePath;
+    $hostForUrl = str_contains($host, ':') ? '[' . $host . ']' : $host;
+    return $scheme . '://' . $hostForUrl . $portSuffix . $basePath;
 }
 
 function cms_seo_site_url_validate(string $value): string
@@ -111,7 +113,8 @@ function cms_seo_site_url_validate(string $value): string
         throw new InvalidArgumentException('نشانی canonical سایت معتبر نیست.');
     }
     $host = strtolower(trim((string) $parts['host'], '[]'));
-    if (!filter_var($host, FILTER_VALIDATE_IP) && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+    if (!filter_var($host, FILTER_VALIDATE_IP) && !cms_seo_host_is_nonproduction($host)
+        && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
         throw new InvalidArgumentException('نام دامنه canonical معتبر نیست.');
     }
     $scheme = strtolower((string) $parts['scheme']);
