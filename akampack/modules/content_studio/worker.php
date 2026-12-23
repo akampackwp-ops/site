@@ -42,7 +42,7 @@ function content_studio_worker_process(int $limit=10):array {
         $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$now=new DateTimeImmutable('now',$zone);
         $staleBefore=$now->modify('-30 minutes');
         foreach(content_studio_queue_items() as $stale){
-            if(!in_array(($stale['queue_type']??''),['social','website'],true)||($stale['status']??'')!=='processing')continue;
+            if(($stale['queue_type']??'')==='social'||!in_array(($stale['queue_type']??''),['social','website'],true)||($stale['status']??'')!=='processing')continue;
             $startedAt=$stale['started_at']??null;
             try{
                 if(!is_string($startedAt)||preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}\\z/D',$startedAt)!==1)throw new RuntimeException('زمان شروع پردازش ثبت نشده یا قالب آن معتبر نیست.');
@@ -77,6 +77,7 @@ function content_studio_worker_process(int $limit=10):array {
         foreach(content_studio_queue_items()as$item){
             if($processed>=$limit)break;
             $type=(string)($item['queue_type']??'');
+            if($type==='social')continue; // Social publishing runs in the independent core worker.
             if(!in_array($type,['social','website'],true)||($item['status']??'queued')!=='queued')continue;
             if($type==='social'&&!$socialEnabled&&($item['schedule_policy']??'')!=='daily_content')continue;
             if($type==='social'&&($item['schedule_policy']??'')!=='daily_content'&&$start&&$now<$start->setTime(0,0))continue;
