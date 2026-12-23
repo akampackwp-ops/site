@@ -28,9 +28,13 @@ $contentStudio = $read('modules/content_studio/lib.php');
 $google = $read('modules/google_reports/lib.php');
 $googleAlias = $read('admin/modules.php');
 
-$assert(str_contains($integrations, "if ((\$entry['scope'] ?? '') === 'hosted') return !cms_integration_is_available('content_studio');"),
+$assert(str_contains($integrations, "if ((\$entry['scope'] ?? '') === 'hosted') return !cms_integration_module_package_present('content_studio');"),
     'hosted Social integration is unavailable when the local producer module is installed');
-$assert(str_contains($settings, '$contentStudioInstalled = cms_integration_is_available(\'content_studio\');'),
+
+$assert(str_contains($integrations, 'function cms_integration_module_package_present(string $slug): bool')
+    && str_contains($integrations, "manifest['slug'] ?? null"),
+    'producer package presence is validated from its manifest independently of lifecycle status');
+$assert(str_contains($settings, '$contentStudioInstalled = cms_integration_module_package_present(\'content_studio\');'),
     'Content Studio package presence is tracked separately from library readiness');
 $assert(str_contains($settings, 'if ($activeSettingsTab === \'connections\' && !$contentStudioInstalled)'),
     'destination social credentials are loaded only when Content Studio is absent');
@@ -62,13 +66,13 @@ $assert(str_contains($cloudflare, '$refresh = static function () use ($config)')
     'invalid or stale Cloudflare cache entries are refreshed and persisted');
 $assert(str_contains($settings, 'Cache-Control: no-store, private, max-age=0, must-revalidate'),
     'the connections page does not restore stale browser-cached status');
-$assert(str_contains($socialApi, 'cms_integration_is_available(\'content_studio\')')
+$assert(str_contains($socialApi, 'cms_integration_module_package_present(\'content_studio\')')
     && str_contains($socialApi, 'درگاه دریافت صف فقط روی سایت آنلاین مقصد فعال است'),
     'the queue ingestion API is disabled on local Content Studio installations');
-$assert(str_contains($socialWorker, 'cms_integration_is_available(\'content_studio\')')
+$assert(str_contains($socialWorker, 'cms_integration_module_package_present(\'content_studio\')')
     && str_contains($socialWorker, 'Social publishing worker is disabled on local Content Studio installations'),
     'the Social worker is disabled at runtime on local producer installations');
-$assert(str_contains($socialAdmin, 'cms_integration_is_available(\'content_studio\')')
+$assert(str_contains($socialAdmin, 'cms_integration_module_package_present(\'content_studio\')')
     && str_contains($socialAdmin, 'صف انتشار شبکه‌های اجتماعی فقط روی سایت آنلاین مقصد'),
     'the Social queue admin page is disabled on local producer installations');
 $assert(str_contains($google, 'admin/modules.php?module=google_reports&oauth_callback=1')
