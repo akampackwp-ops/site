@@ -29,6 +29,20 @@ function cms_admin_json_response(
     int $status = 200,
     array $extra = []
 ): never {
+    // AJAX endpoints must never mix PHP warnings, notices or accidental template output
+    // into the JSON contract. Keep the discarded output in the server log for diagnosis.
+    $discardedOutput = '';
+    while (ob_get_level() > 0) {
+        $chunk = ob_get_clean();
+        if (is_string($chunk) && $chunk !== '') $discardedOutput = $chunk . $discardedOutput;
+    }
+    if ($discardedOutput !== '' && trim($discardedOutput) !== '') {
+        try {
+            error_log('CMS AJAX response discarded unexpected output: ' . substr(strip_tags($discardedOutput), 0, 1200));
+        } catch (Throwable) {
+            // Diagnostics must not interfere with the JSON response.
+        }
+    }
     if (headers_sent()) {
         exit;
     }
