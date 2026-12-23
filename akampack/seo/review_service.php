@@ -344,6 +344,24 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                 $targetIds = array_values(array_filter(array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
                 $job['target_ids'] = $targetIds;
             }
+            $targetIds = array_values(array_unique(array_filter($targetIds, 'cms_content_json_id_is_valid')));
+            if ($targetIds !== []) {
+                $placeholders = [];
+                $parameters = [];
+                foreach ($targetIds as $targetIndex => $targetId) {
+                    $placeholder = ':article_target_' . $targetIndex;
+                    $placeholders[] = $placeholder;
+                    $parameters[$placeholder] = $targetId;
+                }
+                $articleLookup = $pdo->prepare(
+                    "SELECT public_id FROM content_items
+                     WHERE content_type = 'article' AND status = 'published'
+                       AND public_id IN (" . implode(', ', $placeholders) . ")"
+                );
+                $articleLookup->execute($parameters);
+                $allowedArticleIds = array_fill_keys(array_map('strval', $articleLookup->fetchAll(PDO::FETCH_COLUMN)), true);
+                $targetIds = array_values(array_filter($targetIds, static fn(string $id): bool => isset($allowedArticleIds[$id])));
+            }
             if ($targetIds === []) throw new RuntimeException('محتوای منتشرشده‌ای برای این دامنه بازنگری وجود ندارد.');
             $job['target_count'] = count($targetIds);
             $job['status'] = 'processing';
