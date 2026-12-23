@@ -99,6 +99,7 @@ function cms_social_json_write(string $path, array $value): void
 }
 
 function cms_social_secret_key(): string {
+    cms_social_storage_bootstrap();
     $path=cms_social_storage_root().'/social-secret.key';
     if(is_link($path))throw new RuntimeException('فایل کلید رمزنگاری شبکه‌ها معتبر نیست.');
     if(!file_exists($path)){
