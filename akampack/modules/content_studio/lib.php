@@ -766,12 +766,12 @@ function content_studio_batch_state_read():array {
     }
     return $state;
 }
-function content_studio_batch_assert_article_mutable(string $file):void {
+function content_studio_batch_assert_article_mutable(string $file,bool $allowActiveBatch=false):void {
     $path=content_studio_article_path($file);
     if(is_link($path)||!is_file($path))return;
     $article=content_studio_json_read($path);
     $batch=content_studio_batch_state_read();
-    if(in_array($batch['status']??'',['active','finalizing'],true)&&in_array((string)($article['order_id']??''),$batch['order_ids']??[],true))throw new RuntimeException('مقاله متعلق به چرخه پنج‌تایی فعال است؛ تا ثبت نهایی هر پنج مقاله، حذف یا بایگانی آن مجاز نیست.');
+    if(!$allowActiveBatch&&in_array($batch['status']??'',['active','finalizing'],true)&&in_array((string)($article['order_id']??''),$batch['order_ids']??[],true))throw new RuntimeException('مقاله متعلق به چرخه پنج‌تایی فعال است؛ حذف آن فقط از مسیر «حذف و سفارش مجدد» مجاز است.');
 }
 function content_studio_batch_state_write(array $state):void {
     $state['schema_version']=1;$state['updated_at']=gmdate(DATE_ATOM);
@@ -863,7 +863,10 @@ function content_studio_batch_start():array {
     try{
         $state=content_studio_batch_state_read();
         if(($state['status']??'idle')==='active'){
-            if(($state['github_failed']??[])!==[])return ['state'=>$state,'github'=>content_studio_batch_publish_orders($state),'already_started'=>true];
+            $localIds=[];foreach(cms_order_chatgpt_local_orders('content_studio') as $local){$id=$local['order_id']??null;if(is_string($id))$localIds[$id]=true;}
+            $missing=false;
+            foreach($state['order_ids'] as $slot=>$id){if(isset($localIds[$id]))continue;content_studio_create_order(1,'both','',[],$id,$slot+1);$missing=true;}
+            if(($state['github_failed']??[])!==[]||$missing)return ['state'=>$state,'github'=>content_studio_batch_publish_orders($state),'already_started'=>true];
             return ['state'=>$state,'github'=>['published'=>[],'failed'=>[]],'already_started'=>true];
         }
         if(!in_array($state['status'],['idle','creating','publishing'],true))throw new RuntimeException('چرخه فعلی هنوز نهایی نشده است.');
@@ -885,6 +888,70 @@ function content_studio_batch_start():array {
         return content_studio_batch_generate_locked($state);
     }finally{content_studio_batch_unlock($lock);}
 }
+/**
+ * Replace one active production slot without reusing its previous order identity.
+ * Previous GitHub packages are archived before the readable slot filename is reused.
+ */
+function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):array {
+    if($slot<1||$slot>5)throw new InvalidArgumentException('شماره جایگاه باید بین ۱ تا ۵ باشد.');
+    $batchLock=content_studio_batch_lock();$queueLock=null;$orderLock=null;
+    try{
+        $queueLock=content_studio_queue_control_lock();
+        $state=content_studio_batch_state_read();
+        if(($state['status']??'')!=='active'||count($state['order_ids']??[])!==5)throw new RuntimeException('فقط جایگاه‌های چرخه فعال پنج‌تایی قابل جایگزینی هستند.');
+        $oldId=$state['order_ids'][$slot-1];
+        $orderPath=cms_order_chatgpt_local_path('orders','content_studio',$oldId);
+        if(is_link($orderPath)||!is_file($orderPath))throw new RuntimeException('سفارش فعلی این جایگاه پیدا نشد.');
+        $local=cms_order_chatgpt_json_read($orderPath);
+        if(in_array(($local['status']??''),['completed','cancelled','rejected'],true))throw new RuntimeException('سفارش تکمیل‌شده یا بسته‌شده قابل جایگزینی نیست.');
+        if($articleFile!==null&&$articleFile!==''){
+            $articlePath=content_studio_article_path($articleFile);
+            if(is_link($articlePath)||!is_file($articlePath))throw new InvalidArgumentException('مقاله این جایگاه پیدا نشد.');
+            $article=content_studio_json_read($articlePath);
+            if(($article['order_id']??null)!==$oldId)throw new InvalidArgumentException('مقاله انتخاب‌شده متعلق به سفارش این جایگاه نیست.');
+            $articleState=is_array($article['state']??null)?$article['state']:[];
+            if(is_array($articleState['cms_draft']??null)||trim((string)($articleState['website_schedule_at']??''))!==''||trim((string)($articleState['social_schedule_at']??''))!=='')throw new InvalidArgumentException('این مقاله پیش‌نویس یا زمان‌بندی انتشار دارد؛ ابتدا وضعیت انتشار آن را تعیین تکلیف کنید.');
+            $base=substr($articleFile,0,-5);
+            foreach(['website','social'] as $type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';if(@lstat($queuePath)!==false)throw new InvalidArgumentException('این مقاله سابقه صف انتشار دارد؛ ابتدا وضعیت صف را تعیین تکلیف کنید.');}
+        }else{
+            foreach(content_studio_articles() as $candidate){
+                if(($candidate['order_id']??null)===$oldId&&empty($candidate['feedback']['deleted'])&&empty($candidate['feedback']['archived']))throw new InvalidArgumentException('برای جایگزینی این جایگاه، شناسه مقاله را نیز ارسال کنید.');
+            }
+        }
+        $orderLock=cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root().'/locks/content_studio-'.$oldId.'.lock');
+        if(!flock($orderLock,LOCK_EX|LOCK_NB))throw new RuntimeException('این سفارش هم‌اکنون در حال همگام‌سازی است؛ کمی بعد دوباره تلاش کنید.');
+        $fresh=cms_order_chatgpt_json_read($orderPath);
+        if(in_array(($fresh['status']??''),['completed','cancelled','rejected'],true))throw new RuntimeException('وضعیت سفارش تغییر کرده و جایگزینی آن ایمن نیست.');
+        $filename='content-studio-'.$slot.'.json';
+        foreach(['orders','status','deliveries'] as $kind){
+            $source=cms_order_chatgpt_remote_directory('content_studio',$kind).'/'.$filename;
+            $archive='archive-'.$oldId.'-slot-'.$slot.'-'.$kind.'.json';
+            cms_order_chatgpt_archive_remote_file($source,$archive);
+        }
+        if($articleFile!==null&&$articleFile!=='')content_studio_article_delete($articleFile,true,true);
+        if(($fresh['status']??'')!=='superseded'){
+            cms_order_chatgpt_update_local_order_unlocked('content_studio',$oldId,['status'=>'superseded','status_note'=>'این سفارش با درخواست مدیر حذف و با شناسه جدید جایگزین شد.','superseded_at'=>gmdate(DATE_ATOM)]);
+        }
+        $known=[];foreach(cms_order_chatgpt_local_orders('content_studio') as $item){$id=$item['order_id']??null;if(is_string($id))$known[$id]=true;}
+        $newId='';
+        for($attempt=0;$attempt<10;$attempt++){$candidate=gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));if(!isset($known[$candidate])){$newId=$candidate;break;}}
+        if($newId==='')throw new RuntimeException('ساخت شناسه مستقل برای سفارش جایگزین ممکن نشد.');
+        $state['order_ids'][$slot-1]=$newId;
+        $state['github_published']=array_values(array_filter($state['github_published']??[],static fn($id)=>$id!==$oldId));
+        $state['github_failed']=array_values(array_unique(array_merge(array_values(array_filter($state['github_failed']??[],static fn($id)=>$id!==$oldId)),[$newId])));
+        content_studio_batch_state_write($state);
+        content_studio_create_order(1,'both','',[],$newId,$slot);
+        $state=content_studio_batch_state_read();$state['status']='publishing';content_studio_batch_state_write($state);
+        $github=content_studio_batch_publish_orders($state);
+        $state=content_studio_batch_state_read();$state['status']='active';content_studio_batch_state_write($state);
+        return ['slot'=>$slot,'old_order_id'=>$oldId,'new_order_id'=>$newId,'github'=>$github];
+    }finally{
+        if(is_resource($orderLock)){flock($orderLock,LOCK_UN);fclose($orderLock);}
+        if(is_resource($queueLock))content_studio_queue_control_unlock($queueLock);
+        content_studio_batch_unlock($batchLock);
+    }
+}
+
 function content_studio_batch_orders_published(array $state):bool {
     if(count($state['order_ids']??[])!==5)return false;
     $byId=[];
@@ -1571,10 +1638,10 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     }finally{content_studio_queue_control_unlock($lock);}
     return $article;
 }
-function content_studio_article_delete(string $file):array {
-    $lock=content_studio_queue_control_lock();
+function content_studio_article_delete(string $file,bool $allowActiveBatch=false,bool $queueLockHeld=false):array {
+    $lock=$queueLockHeld?null:content_studio_queue_control_lock();
     try{
-    content_studio_batch_assert_article_mutable($file);
+    content_studio_batch_assert_article_mutable($file,$allowActiveBatch);
     $path=content_studio_article_path($file);$sourceStat=@lstat($path);$tombstonePath=content_studio_deleted_article_path($file);
     if($sourceStat===false){
         $tombstoneStat=@lstat($tombstonePath);
@@ -1612,7 +1679,7 @@ function content_studio_article_delete(string $file):array {
     if(is_link($path)||!is_file($path)||!@unlink($path))throw new RuntimeException('ثبت حذف مقاله کامل نشد؛ عملیات را دوباره بررسی کنید.');
     content_studio_topic_index_remove($file);
     return ['article_file'=>$file,'title'=>(string)($article['title']??''),'deleted'=>true];
-    }finally{content_studio_queue_control_unlock($lock);}
+    }finally{if(!$queueLockHeld)content_studio_queue_control_unlock($lock);}
 }
 function content_studio_queue_retry_datetime_is_valid(mixed $value):bool {
     if(!is_string($value)||strlen($value)!==25)return false;
