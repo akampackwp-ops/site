@@ -1799,12 +1799,12 @@ function content_studio_queue_items():array {
     if(!is_array($paths))throw new RuntimeException('فهرست فایل‌های صف انتشار قابل خواندن نیست؛ زمان‌بندی متوقف شد.');
     foreach($paths as$p){
         $name=basename($p);$queueFileStat=@lstat($p);
-        if(!is_array($queueFileStat)||(($queueFileStat['mode']??0)&0170000)!==0100000||is_link($p))throw new RuntimeException('یکی از ورودی‌های صف فایل عادی و امن نیست؛ پردازش صف متوقف شد: '.$name);
+        if(!is_array($queueFileStat)||(($queueFileStat['mode']??0)&0170000)!==0100000||is_link($p)){error_log('Content Studio ignored symbolic link in queue directory: '.$name);throw new RuntimeException('یکی از ورودی‌های صف فایل عادی و امن نیست؛ پردازش صف متوقف شد: '.$name);}
         $match=[];
-        if(preg_match('/\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3})-(social|website)\.json\z/D',$name,$match)!==1)throw new RuntimeException('نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: '.$name);
+        if(preg_match('/\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3})-(social|website)\.json\z/D',$name,$match)!==1){error_log('Content Studio found malformed queue JSON filename and left it untouched: '.$name);throw new RuntimeException('نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: '.$name);}
         if($match[2]==='social')continue; // Social queue is owned and read by core.
         try{
-            $item=content_studio_json_read($p);
+            try{$item=content_studio_json_read($p);}catch(JsonException $error){throw $error;}catch(Throwable $error){error_log('Content Studio could not safely read queue file; left it untouched: '.$name);throw $error;}
             if(!is_array($item)||array_is_list($item)||($item['schema_version']??null)!==1||($item['article_file']??null)!==$match[1].'.json'||($item['queue_type']??null)!==$match[2])throw new RuntimeException('نسخه ساختار، شناسه مقاله یا نوع صف معتبر نیست: '.$name);
             if(($item['schedule_policy']??null)!=='daily_content'||($item['timezone']??null)!=='Asia/Tehran'||!is_string($item['schedule_at']??null))throw new RuntimeException('سیاست، منطقه زمانی یا زمان انتشار صف معتبر نیست: '.$name);
             $retryCount=$item['retry_count']??0;
