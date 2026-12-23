@@ -1383,7 +1383,7 @@ function cms_order_chatgpt_sync_module(string $module): array
     if (in_array($module, ['content_studio','google_reports'], true)) {
         $prefix = $module === 'content_studio' ? 'content-studio' : 'google-reports';
         foreach (cms_order_chatgpt_local_orders($module) as $localOrder) {
-            if (in_array(($localOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected'], true)) continue;
+            if (in_array(($localOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) continue;
             $filename = $localOrder['remote_order_filename'] ?? null;
             $localId = $localOrder['order_id'] ?? null;
             if (!is_string($filename) || preg_match('/\\A'.$prefix.'-[1-5]\\.json\\z/D', $filename) !== 1
@@ -1489,12 +1489,16 @@ function cms_order_chatgpt_sync_module(string $module): array
                 }
                 // Superseded Content Studio orders are terminal locally. Ignore any
                 // late status or delivery files so synchronization cannot revive them.
+                if (($currentOrder['status'] ?? '') === 'completed') {
+                    $result['ignored'][] = $name;
+                    continue;
+                }
                 if (($currentOrder['status'] ?? '') === 'superseded') {
                     $result['ignored'][] = $name;
                     continue;
                 }
                 if ($kind === 'deliveries' && ($remote['status'] ?? '') === 'duplicate_rejected') {
-                    $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
+                    $syncLockPath = cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $id . '.lock';
                     $syncLock = cms_order_chatgpt_open_submit_lock($syncLockPath);
                     if (!flock($syncLock, LOCK_EX | LOCK_NB)) {
                         fclose($syncLock);
@@ -1537,7 +1541,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['errors'][] = ['file' => $name, 'type' => 'InvalidRemoteStatus', 'message' => 'وضعیت فایل GitHub برای همگام‌سازی معتبر نیست.'];
                         continue;
                     }
-                    $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
+                    $syncLockPath = cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $id . '.lock';
                     $syncLock = cms_order_chatgpt_open_submit_lock($syncLockPath);
                     if (!flock($syncLock, LOCK_EX | LOCK_NB)) {
                         fclose($syncLock);
@@ -1579,7 +1583,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $result['errors'][] = ['file' => $name, 'type' => 'InvalidDeliveryPackageType', 'message' => 'نوع بسته تحویل در فایل GitHub معتبر نیست.'];
                         continue;
                     }
-                    $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
+                    $syncLockPath = cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $id . '.lock';
                     $syncLock = cms_order_chatgpt_open_submit_lock($syncLockPath);
                     if (!flock($syncLock, LOCK_EX | LOCK_NB)) {
                         fclose($syncLock);
@@ -1643,6 +1647,43 @@ function cms_order_chatgpt_sync_module(string $module): array
     return $result;
 }
 
+/**
+ * Move a successfully imported Content Studio order out of the open orders folder.
+ * The immutable copy is kept in shared/ so the order history is not destroyed.
+ */
+function cms_order_chatgpt_archive_completed_content_studio_order(string $orderId, array $localOrder): void
+{
+    if (!cms_order_chatgpt_id_valid($orderId) || ($localOrder['module'] ?? null) !== 'content_studio'
+        || ($localOrder['order_id'] ?? null) !== $orderId || ($localOrder['status'] ?? null) !== 'completed') {
+        throw new InvalidArgumentException('هویت سفارش تکمیل‌شده برای آرشیو معتبر نیست.');
+    }
+    $sourcePath = cms_order_chatgpt_remote_order_path('content_studio', 'orders', $orderId, $localOrder);
+    $archiveFilename = 'archive-' . $orderId . '.json';
+    $archivePath = cms_order_chatgpt_remote_directory('content_studio', 'shared') . '/' . $archiveFilename;
+    $remoteOrder = cms_order_chatgpt_github_read_if_exists($sourcePath);
+    if ($remoteOrder !== null) {
+        $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+        if (($remoteOrder['module'] ?? null) !== 'content_studio' || $remoteId !== $orderId) {
+            throw new RuntimeException('هویت سفارش GitHub برای انتقال به بایگانی مطابقت ندارد.');
+        }
+        if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
+            if (!in_array(($remoteOrder['queue_status'] ?? null), ['pending', 'processing'], true)) {
+                throw new RuntimeException('وضعیت سفارش GitHub برای انتقال به بایگانی مجاز نیست.');
+            }
+            $remoteOrder['queue_status'] = 'completed';
+            $remoteOrder['completed_at'] = (string) ($localOrder['completed_at'] ?? gmdate(DATE_ATOM));
+            cms_order_chatgpt_github_write($sourcePath, $remoteOrder, 'Complete Content Studio order ' . $orderId);
+        }
+        cms_order_chatgpt_archive_remote_file($sourcePath, $archiveFilename);
+    }
+    $archivedOrder = cms_order_chatgpt_github_read_if_exists($archivePath);
+    $archivedId = is_array($archivedOrder) ? ($archivedOrder['internal_order_id'] ?? $archivedOrder['order_id'] ?? null) : null;
+    if (!is_array($archivedOrder) || ($archivedOrder['module'] ?? null) !== 'content_studio'
+        || $archivedId !== $orderId || ($archivedOrder['queue_status'] ?? null) !== 'completed') {
+        throw new RuntimeException('نسخه بایگانی‌شده سفارش در GitHub تأیید نشد؛ وضعیت تکمیل برای بازیابی حفظ شد.');
+    }
+}
+
 function cms_order_chatgpt_sync_completed_markers(string $module): array
 {
     if (!cms_order_chatgpt_module_valid($module)) {
@@ -1658,7 +1699,7 @@ function cms_order_chatgpt_sync_completed_markers(string $module): array
             error_log('ChatGPT completed order marker deferred: invalid local order identity for ' . $module);
             continue;
         }
-        $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+        $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
         if (!flock($lock, LOCK_EX | LOCK_NB)) {
             fclose($lock);
             continue;
@@ -1668,21 +1709,25 @@ function cms_order_chatgpt_sync_completed_markers(string $module): array
             if (($local['status'] ?? '') !== 'completed' || ($local['remote_completion_pending'] ?? false) !== true) {
                 continue;
             }
-            $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
-            $remoteOrder = cms_order_chatgpt_github_read($remotePath);
-            $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-            if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
-                throw new RuntimeException('Remote order identity does not match the completed local order.');
-            }
-            if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
-                if (!in_array(($remoteOrder['queue_status'] ?? null), ['pending', 'processing'], true)) {
-                    throw new RuntimeException('Remote order state cannot safely be advanced to completed.');
+            if ($module === 'content_studio') {
+                cms_order_chatgpt_archive_completed_content_studio_order($orderId, $local);
+            } else {
+                $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
+                $remoteOrder = cms_order_chatgpt_github_read($remotePath);
+                $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+                if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
+                    throw new RuntimeException('Remote order identity does not match the completed local order.');
                 }
-                $remoteOrder['queue_status'] = 'completed';
-                $remoteOrder['completed_at'] = (string) ($local['completed_at'] ?? gmdate(DATE_ATOM));
-                cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Retry completion marker for ' . $module . ' ' . $orderId);
+                if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
+                    if (!in_array(($remoteOrder['queue_status'] ?? null), ['pending', 'processing'], true)) {
+                        throw new RuntimeException('Remote order state cannot safely be advanced to completed.');
+                    }
+                    $remoteOrder['queue_status'] = 'completed';
+                    $remoteOrder['completed_at'] = (string) ($local['completed_at'] ?? gmdate(DATE_ATOM));
+                    cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Retry completion marker for ' . $module . ' ' . $orderId);
+                }
             }
-            cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM)]);
+            cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM), 'remote_order_archived_at' => $module === 'content_studio' ? gmdate(DATE_ATOM) : null]);
             $synced[] = $orderId;
         } catch (Throwable $remoteError) {
             error_log('ChatGPT order remote completion marker remains pending for ' . $module . '/' . $orderId . ': ' . get_class($remoteError));
@@ -1699,7 +1744,7 @@ function cms_order_chatgpt_mark_completed(string $module, string $orderId, array
     if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
         throw new InvalidArgumentException('شناسه سفارش برای تکمیل معتبر نیست.');
     }
-    $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $orderId . '.lock');
+    $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock');
     if (!flock($lock, LOCK_EX | LOCK_NB)) {
         fclose($lock);
         throw new RuntimeException('سفارش هنگام ثبت تکمیل در حال تغییر است؛ عملیات بعداً بازیابی می‌شود.');
@@ -1710,21 +1755,26 @@ function cms_order_chatgpt_mark_completed(string $module, string $orderId, array
         if ($metadata !== []) $changes['completion'] = $metadata;
         $local = cms_order_chatgpt_update_local_order_unlocked($module, $orderId, $changes);
         try {
-            $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
-            $remoteOrder = cms_order_chatgpt_github_read($remotePath);
-            $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-            if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
-                throw new RuntimeException('Remote order identity does not match the completed local order.');
-            }
-            if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
-                if (!in_array(($remoteOrder['queue_status'] ?? null), ['pending', 'processing'], true)) {
-                    throw new RuntimeException('Remote order state cannot safely be advanced to completed.');
+            if ($module === 'content_studio') {
+                cms_order_chatgpt_archive_completed_content_studio_order($orderId, $local);
+                $local = cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM), 'remote_order_archived_at' => gmdate(DATE_ATOM)]);
+            } else {
+                $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
+                $remoteOrder = cms_order_chatgpt_github_read($remotePath);
+                $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+                if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
+                    throw new RuntimeException('Remote order identity does not match the completed local order.');
                 }
-                $remoteOrder['queue_status'] = 'completed';
-                $remoteOrder['completed_at'] = $completedAt;
-                cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Complete Kaveh ChatGPT order ' . $module . ' ' . $orderId);
+                if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
+                    if (!in_array(($remoteOrder['queue_status'] ?? null), ['pending', 'processing'], true)) {
+                        throw new RuntimeException('Remote order state cannot safely be advanced to completed.');
+                    }
+                    $remoteOrder['queue_status'] = 'completed';
+                    $remoteOrder['completed_at'] = $completedAt;
+                    cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Complete Kaveh ChatGPT order ' . $module . ' ' . $orderId);
+                }
+                $local = cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM)]);
             }
-            $local = cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM)]);
         } catch (Throwable $remoteError) {
             error_log('ChatGPT order remote completion marker deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteError));
             $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
