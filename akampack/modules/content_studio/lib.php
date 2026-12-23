@@ -341,7 +341,7 @@ function content_studio_social_destination_deliver(PDO $pdo,array $article,strin
     $imageHash=hash_file('sha256',$imagePath);
     if(!is_string($imageHash))throw new RuntimeException('محاسبه شناسه تصویر برای ارسال مقصد ناموفق بود.');
     $sourceHash=hash('sha256',json_encode(['article_file'=>$articleFile,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image_sha256'=>$imageHash,'image_alt'=>(string)($image['alt_text']??'')],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-    $payload=['schema_version'=>1,'source_id'=>'content-studio:'.$articleFile.':'.substr($sourceHash,0,12),'source_hash'=>$sourceHash,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image'=>['filename'=>$filename,'mime_type'=>$mime,'alt_text'=>(string)($image['alt_text']??'')]];
+    $payload=['schema_version'=>1,'source_id'=>'content-studio:'.$articleFile.':'.substr($sourceHash,0,12),'source_hash'=>$sourceHash,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image'=>['filename'=>$filename,'mime_type'=>$mime,'alt_text'=>(string)($image['alt_text']??''),'sha256'=>$imageHash]];
     $endpoint=rtrim($config['url'],'/').'/api/social-queue.php';
     $curlFile=curl_file_create($imagePath,$mime,$filename);
     $handle=curl_init($endpoint);
