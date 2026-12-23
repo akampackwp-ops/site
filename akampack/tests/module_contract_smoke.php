@@ -189,7 +189,7 @@ foreach ($pendingOrderFiles as $orderFile) {
 
 $allModuleManifests = [
     'chatbot' => ['admin.php', 'frontend.php', 'lib.php', 'module.php', 'public.php'],
-    'content_studio' => ['admin.php', 'lib.php', 'module.php', 'publisher.php', 'worker.php'],
+    'content_studio' => ['admin.php', 'lib.php', 'module.php', 'worker.php'],
     'google_reports' => ['admin.php', 'google.php', 'lib.php', 'module.php', 'worker.php'],
     'multilingual' => ['module.php', 'translation_service.php', 'provider_adapter.php'],
 ];
@@ -347,29 +347,7 @@ foreach (['full_site_backup_created', 'database_tables_optimized', 'content_revi
     $assert(str_contains($settings, "'" . $maintenanceEvent . "'"), $maintenanceEvent . ' is emitted by the settings maintenance workflow');
 }
 $assert(str_contains($userEdit, "'profile_and_password_updated' : 'profile_updated'"), 'profile update actions emit their corresponding audit events');
-$publisher = (string) file_get_contents($root . '/modules/content_studio/publisher.php');
 $worker = (string) file_get_contents($root . '/modules/content_studio/worker.php');
-require_once $root . '/modules/content_studio/publisher.php';
-$uncertainCaught = false;
-try {
-    content_studio_social_decode(['raw' => '', 'status' => 0, 'error' => 'timeout']);
-} catch (ContentStudioDeliveryUncertainException $exception) {
-    $uncertainCaught = true;
-}
-$assert($uncertainCaught, 'social delivery timeout is classified as uncertain');
-$definiteFailureCaught = false;
-try {
-    content_studio_social_decode(['raw' => '{"error":"bad request"}', 'status' => 400, 'error' => '']);
-} catch (ContentStudioDeliveryUncertainException $exception) {
-    $definiteFailureCaught = false;
-} catch (RuntimeException $exception) {
-    $definiteFailureCaught = true;
-}
-$assert($definiteFailureCaught, 'definite client errors remain eligible for deliberate manual retry');
-
-$assert(str_contains($publisher, 'class ContentStudioDeliveryUncertainException'), 'ambiguous social API responses have a distinct error type');
-$assert(str_contains($publisher, '(int)$response[\'status\']===0||(int)$response[\'status\']>=500'), 'timeouts and server errors are treated as uncertain delivery outcomes');
-$assert(str_contains($worker, "\$result['status']=\$uncertainOutcome?'needs_review'"), 'uncertain social posts require manual review instead of retry');
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
 $assert(str_contains($contentLib, "(\$order['delivery_file']??null)!==\$deliveryPath") && str_contains($orderService, "cms_order_chatgpt_remote_order_filename(\$module,\$orderId,\$package)"), 'Content Studio verifies the resolved delivery path against the order and its approved filename');
 $assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio serializes concurrent delivery imports');
