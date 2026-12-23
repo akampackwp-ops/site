@@ -16,7 +16,7 @@ $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنل�
 $endpoint = htmlspecialchars($endpointPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $styleUrl = htmlspecialchars($endpointPath . '?asset=css&v=blue-chat-13', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $iconUrl = htmlspecialchars($endpointPath . '?asset=icon&v=chat-icon-4', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-12', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-13', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 ob_start(static function (string $html) use ($endpoint, $styleUrl, $iconUrl, $scriptUrl, $title): string {
     if (http_response_code() >= 400) return $html;
@@ -25,7 +25,7 @@ ob_start(static function (string $html) use ($endpoint, $styleUrl, $iconUrl, $sc
         . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی" aria-controls="kaveh-chat" aria-expanded="false"><img src="' . $iconUrl . '" alt=""></button>'
         . '<section id="kaveh-chat" class="closed" role="dialog" aria-modal="false" aria-label="پشتیبانی آنلاین">'
         . '<header id="kaveh-chat-header"><strong>' . $title . '</strong><button type="button" id="kaveh-chat-close" aria-label="بستن">×</button></header>'
-        . '<div id="kaveh-chat-body" aria-live="polite"></div>'
+         . '<div id="kaveh-chat-body" aria-live="polite"><div class="kaveh-chat-message bot">چطور می‌تونم کمکتون کنم؟ 😊</div></div>'
         . '<form id="kaveh-chat-form"><input name="question" maxlength="3000" placeholder="پیام خود را بنویسید..." aria-label="پیام خود را بنویسید" autocomplete="off" required><button type="submit" aria-label="ارسال">➤</button></form>'
         . '</section></div><script src="' . $scriptUrl . '" defer></script>';
     $headPosition = stripos($html, '</head>');
