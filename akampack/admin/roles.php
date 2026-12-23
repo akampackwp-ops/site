@@ -214,7 +214,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/roles.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=1-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=2-20261223')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'نقش‌ها و مجوزها'; require __DIR__ . '/layout-start.php'; ?>
