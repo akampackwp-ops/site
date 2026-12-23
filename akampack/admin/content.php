@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/ui.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/settings_repository.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
@@ -75,6 +76,8 @@ $totalItems = cms_content_repository_count($pdo, $type, $search, $status, $categ
 $totalPages = max(1, (int) ceil($totalItems / $limit));
 $page = min($page, $totalPages);
 $items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status, $categoryId);
+$homepageSettings = $type === 'page' ? cms_settings_repository_get($pdo) : [];
+$homepagePageId = (int) ($homepageSettings['homepage_page_id'] ?? 0);
 $listPath = $type === 'page' ? 'pages.php' : 'articles.php';
 $listUrl = CMS_BASE_PATH . '/admin/' . $listPath
     . '?status=' . rawurlencode($status) . '&q=' . rawurlencode($search)
@@ -144,8 +147,12 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <?php foreach ($items as $item): ?>
 <?php
 $editUrl = CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id']);
+$isSelectedHomepage = $type === 'page' && $homepagePageId > 0
+    && (int) ($item['id'] ?? 0) === $homepagePageId;
 $viewUrl = $item['status'] === 'published'
-    ? CMS_BASE_PATH . '/' . ($type === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
+    ? ($isSelectedHomepage
+        ? CMS_BASE_PATH . '/'
+        : CMS_BASE_PATH . '/' . ($type === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/')
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode((string) $item['public_id']);
 $statusFormId = 'content-status-' . substr(hash('sha256', (string) $item['public_id']), 0, 20);
 $displayDate = $item['status'] === 'published'
