@@ -96,6 +96,10 @@ function cms_content_render_image_url_is_valid(string $url): bool
         }
         $decoded = $path;
         for ($decodePass = 0; $decodePass < 8; $decodePass++) {
+            // Encoded path separators can be normalized differently by proxies and servers.
+            if (preg_match('/%(?:2f|5c)/i', $decoded) === 1) {
+                return false;
+            }
             $nextDecoded = rawurldecode($decoded);
             if ($nextDecoded === $decoded) {
                 break;
