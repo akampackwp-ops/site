@@ -1499,7 +1499,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 }
                 if ($kind === 'status') {
                     $status = $remote['status'] ?? null;
-                    if (!is_string($status) || !in_array($status, ['processing', 'needs_revision', 'failed'], true)) {
+                    if (!is_string($status) || !in_array($status, ['processing', 'delivery_received', 'needs_revision', 'failed'], true)) {
                         $result['ignored'][] = $name;
                         continue;
                     }
