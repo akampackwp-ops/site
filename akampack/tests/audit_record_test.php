@@ -29,6 +29,7 @@ $recentEvents = [
     'menu_item_updated',
     'menu_item_deleted',
     'menu_deleted',
+    'menu_html_and_appearance_updated',
     'settings_management_csrf_rejected',
     'site_settings_updated',
 ];
