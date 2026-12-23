@@ -116,6 +116,7 @@ $returnCategoryValue = $_POST['return_category'] ?? '0';
 if (!is_string($returnCategoryValue)
     || preg_match('/\\A(?:0|[1-9][0-9]{0,18})\\z/D', $returnCategoryValue) !== 1
     || ($type !== 'article' && $returnCategoryValue !== '0')) {
+    if ($isAjax) cms_admin_json_response(false, 'دسته‌بندی بازگشت معتبر نیست.', 400);
     http_response_code(400);
     exit('دسته‌بندی بازگشت معتبر نیست.');
 }
@@ -123,6 +124,7 @@ $returnCategory = (int) $returnCategoryValue;
 
 $pdo = cms_auth_db();
 $completed = 0;
+$completedIds = [];
 $skipped = 0;
 $remoteIp = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null;
 
@@ -170,6 +172,7 @@ foreach (array_keys($uniqueIds) as $id) {
             cms_security_audit_log('content_bulk_action', (string) $actor['username'], $remoteIp);
         }
         $completed++;
+        $completedIds[] = $id;
     } catch (Throwable $exception) {
         $skipped++;
         error_log('CMS content list action failed: ' . $exception->getMessage());
@@ -186,7 +189,7 @@ $notice = $action === 'delete' && $singleId !== null
     ? 'deleted'
     : ($skipped > 0 ? 'bulk_partial' : ($action === 'delete' ? 'deleted' : 'bulk_completed'));
 if ($isAjax) {
-    cms_admin_json_response(true, 'عملیات محتوا انجام شد.', 200, ['action' => $action, 'completed' => $completed, 'skipped' => $skipped, 'ids' => array_keys($uniqueIds), 'deleted' => $action === 'delete']);
+    cms_admin_json_response(true, 'عملیات محتوا انجام شد.', 200, ['action' => $action, 'completed' => $completed, 'skipped' => $skipped, 'ids' => $completedIds, 'deleted' => $action === 'delete']);
 }
 if (!$isAjax) cms_content_admin_flash_set($_SESSION, $notice);
 if ($isAjax) {
