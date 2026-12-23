@@ -292,6 +292,7 @@ function cms_social_producer_token_read(): array
 function cms_social_producer_token_rotate(int $actorId): string
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای ساخت کلید ارسال معتبر نیست.');
+    if (function_exists('cms_user_has_permission') && !cms_user_has_permission($actorId, 'media.manage')) throw new InvalidArgumentException('برای دریافت تصویر از مرکز عملیات، حساب سازنده کلید باید مجوز مدیریت رسانه داشته باشد.');
     cms_social_storage_bootstrap();
     $token = bin2hex(random_bytes(32));
     cms_social_json_write(cms_social_producer_token_path(), [
