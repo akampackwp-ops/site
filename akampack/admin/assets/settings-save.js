@@ -26,7 +26,13 @@
       try {
         const data = new FormData(form);
         if (submitter.name) data.set(submitter.name, submitter.value);
-        const response = await fetch(form.action || window.location.href, {
+        // Do not use the form.action property when the form has no explicit action:
+        // it can resolve against a <base> URL and post outside the CMS subdirectory.
+        const explicitAction = form.getAttribute('action');
+        const requestUrl = explicitAction && explicitAction.trim() !== ''
+          ? new URL(explicitAction, window.location.href).href
+          : window.location.pathname + window.location.search;
+        const response = await fetch(requestUrl, {
           method: 'POST',
           body: data,
           credentials: 'same-origin',
