@@ -1402,6 +1402,7 @@ function cms_order_chatgpt_sync_module(string $module): array
         foreach ($entries as $entry) {
             if (!is_array($entry)) {
                 $result['ignored'][] = '[invalid-entry]';
+                $result['errors'][] = ['file' => '[invalid-entry]', 'type' => 'MalformedDirectoryEntry', 'message' => 'یکی از ورودی‌های پوشه GitHub ساختار معتبری ندارد.'];
                 error_log('ChatGPT order synchronization ignored a malformed GitHub directory entry for ' . $module . '/' . $kind);
                 continue;
             }
@@ -1411,6 +1412,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 || !is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
                 || !is_string($entry['path'] ?? null) || $entry['path'] !== $directory . '/' . $name) {
                 $result['ignored'][] = is_string($name) ? $name : '[invalid-name]';
+                $result['errors'][] = ['file' => is_string($name) ? $name : '[invalid-name]', 'type' => 'InvalidDirectoryEntry', 'message' => 'نام یا مسیر فایل GitHub با قرارداد همگام‌سازی سازگار نیست.'];
                 error_log('ChatGPT order synchronization ignored an invalid GitHub directory entry for ' . $module . '/' . $kind);
                 continue;
             }
@@ -1525,6 +1527,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $remoteUpdatedAt = $remote['updated_at'] ?? null;
                         if (!is_string($remoteUpdatedAt) || !cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)) {
                             $result['ignored'][] = $name;
+                            $result['errors'][] = ['file' => $name, 'type' => 'InvalidStatusTimestamp', 'message' => 'زمان به‌روزرسانی فایل وضعیت GitHub معتبر نیست.'];
                             error_log('ChatGPT remote status ignored: invalid timestamp for ' . $module . '/' . $id);
                             continue;
                         }
@@ -1548,6 +1551,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $packageType = $remote['package_type'] ?? null;
                     if ($packageType !== null && (!is_string($packageType) || !in_array($packageType, ['analysis_delivery', 'delivery'], true))) {
                         $result['ignored'][] = $name;
+                        $result['errors'][] = ['file' => $name, 'type' => 'InvalidDeliveryPackageType', 'message' => 'نوع بسته تحویل در فایل GitHub معتبر نیست.'];
                         continue;
                     }
                     $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
