@@ -39,20 +39,17 @@ function cms_social_queue_migrate_legacy(): int
 {
     $legacy = rtrim((string)CMS_PRIVATE_PATH, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'content_studio' . DIRECTORY_SEPARATOR . 'queue';
     if (is_link($legacy) || !is_dir($legacy)) return 0;
+    $directory = cms_social_queue_directory();
+    $markerPath = $directory . DIRECTORY_SEPARATOR . '.legacy-migration.json';
+    $marker = cms_social_json_read($markerPath, ['schema' => 1, 'files' => []]);
+    if (($marker['schema'] ?? null) !== 1 || !is_array($marker['files'] ?? null)) throw new RuntimeException('نشانگر مهاجرت صف قدیمی معتبر نیست.');
     $paths = glob($legacy . DIRECTORY_SEPARATOR . '*-social.json');
     if (!is_array($paths)) throw new RuntimeException('فهرست صف اجتماعی قدیمی قابل خواندن نیست.');
     $migrated = 0;
+    $changed = false;
     foreach ($paths as $source) {
         $file = basename($source);
         if (!cms_social_queue_file_valid($file) || is_link($source) || !is_file($source)) continue;
-        $target = cms_social_queue_directory() . DIRECTORY_SEPARATOR . $file;
-        if (is_link($target)) throw new RuntimeException('مسیر صف مقصد معتبر نیست.');
-        if (is_file($target)) {
-            $oldHash = @hash_file('sha256', $source);
-            $newHash = @hash_file('sha256', $target);
-            if (!is_string($oldHash) || !is_string($newHash) || !hash_equals($oldHash, $newHash)) throw new RuntimeException('تعارض میان صف اجتماعی قدیمی و جدید؛ هیچ‌کدام بازنویسی نشدند.');
-            continue;
-        }
         $size = @filesize($source);
         if (!is_int($size) || $size < 2 || $size > 8388608) throw new RuntimeException('اندازه یکی از فایل‌های صف قدیمی معتبر نیست.');
         $raw = @file_get_contents($source);
@@ -60,10 +57,28 @@ function cms_social_queue_migrate_legacy(): int
         $decoded = json_decode($raw, true, 64);
         if (!is_array($decoded) || array_is_list($decoded) || ($decoded['queue_type'] ?? null) !== 'social'
             || ($decoded['schema_version'] ?? null) !== 1) throw new RuntimeException('ساختار یکی از صف‌های قدیمی معتبر نیست.');
-        cms_social_write_raw($target, $raw);
-        $targetHash = @hash_file('sha256', $target);
-        if (!is_string($targetHash) || !hash_equals(hash('sha256', $raw), $targetHash)) throw new RuntimeException('تأیید کپی صف قدیمی ناموفق بود.');
-        $migrated++;
+        $sourceHash = hash('sha256', $raw);
+        $target = $directory . DIRECTORY_SEPARATOR . $file;
+        if (is_link($target)) throw new RuntimeException('مسیر صف مقصد معتبر نیست.');
+        if (isset($marker['files'][$file])) {
+            if (!is_string($marker['files'][$file]) || !hash_equals($marker['files'][$file], $sourceHash)) throw new RuntimeException('فایل صف قدیمی پس از مهاجرت تغییر کرده است؛ بررسی دستی لازم است.');
+            continue;
+        }
+        if (is_file($target)) {
+            $targetHash = @hash_file('sha256', $target);
+            if (!is_string($targetHash) || !hash_equals($sourceHash, $targetHash)) throw new RuntimeException('تعارض میان صف اجتماعی قدیمی و جدید؛ هیچ‌کدام بازنویسی نشدند.');
+        } else {
+            cms_social_write_raw($target, $raw);
+            $targetHash = @hash_file('sha256', $target);
+            if (!is_string($targetHash) || !hash_equals($sourceHash, $targetHash)) throw new RuntimeException('تأیید کپی صف قدیمی ناموفق بود.');
+            $migrated++;
+        }
+        $marker['files'][$file] = $sourceHash;
+        $changed = true;
+    }
+    if ($changed) {
+        $marker['updated_at'] = gmdate(DATE_ATOM);
+        cms_social_json_write($markerPath, $marker);
     }
     return $migrated;
 }
