@@ -386,6 +386,13 @@ if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element(\
 }
 
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
+
+if (!str_contains($staticSource, '$sharedFooterForDelivery')
+    || !str_contains($staticSource, '$nestedCustomFooterPattern')
+    || !str_contains($staticSource, 'preg_match($nestedCustomFooterPattern, $html) === 1')) {
+    throw new RuntimeException('Static delivery must normalize and replace a legacy public-footer wrapper containing a custom footer root.');
+}
+
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
