@@ -1477,5 +1477,6 @@ $draftSource=['content_studio_source'=>['module'=>'content_studio','article_file
 $hashArticle['order_id']='order-test';$changedHashArticle['order_id']='order-test';
 $assert(content_studio_draft_source_matches($draftSource,$hashArticle,'test-article.json')&&!content_studio_draft_source_matches($draftSource,$changedHashArticle,'test-article.json'),'CMS draft reuse is allowed only while the current article fingerprint still matches');
 $assert(str_contains($librarySource,'function content_studio_legacy_delivery_is_current')&&str_contains($librarySource,'content_studio_legacy_delivery_is_current($oldDelivery,$id)')&&str_contains($librarySource,'array_key_exists')&&str_contains($librarySource,'tags')&&str_contains($librarySource,'categories'),'legacy delivery migration accepts only the current article contract and refuses obsolete free-form taxonomy');
+    }
                                 echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
