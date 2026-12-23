@@ -54,7 +54,8 @@ if ($googleReportsAvailable) {
     try { $googleReportsConfig = google_reports_config(); }
     catch (Throwable $exception) { error_log('Google Reports connection settings could not be read: ' . get_class($exception)); }
 }
-$contentStudioAvailable = cms_integration_is_available('content_studio');
+$contentStudioInstalled = cms_integration_is_available('content_studio');
+$contentStudioAvailable = $contentStudioInstalled;
 $contentStudioDestinationConfig = [];
 if ($contentStudioAvailable) {
     $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
@@ -112,7 +113,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $ajaxStatus = 500;
     if ($action === 'rotate_social_producer_token') {
         try {
-            if ($contentStudioAvailable) throw new RuntimeException('کلید دریافت صف فقط روی سایت آنلاینِ مقصد ساخته می‌شود.');
+            if ($contentStudioInstalled) throw new RuntimeException('کلید دریافت صف فقط روی سایت آنلاینِ مقصد ساخته می‌شود.');
             cms_social_storage_bootstrap();
             $socialProducerTokenOnce = cms_social_producer_token_rotate((int)$actor['id']);
             $_SESSION['social_producer_token_once'] = $socialProducerTokenOnce;
@@ -160,7 +161,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     } elseif (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
-            if ($contentStudioAvailable) throw new RuntimeException('اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.');
+            if ($contentStudioInstalled) throw new RuntimeException('اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.');
             cms_social_storage_bootstrap();
             $disconnectPlatform = is_string($_POST['disconnect_platform'] ?? null) ? $_POST['disconnect_platform'] : '';
             if ($action === 'save_social_connections' && $disconnectPlatform !== '') {
@@ -513,7 +514,7 @@ $activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages'
         : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages'], true) ? (string) $_GET['tab'] : 'status')));
 if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'status';
 $socialConnections = [];
-if ($activeSettingsTab === 'connections' && !$contentStudioAvailable) {
+if ($activeSettingsTab === 'connections' && !$contentStudioInstalled) {
     try {
         cms_social_storage_bootstrap();
         $socialConnections = cms_social_connections_summary();
@@ -807,8 +808,10 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 </section>
 <?php endif; ?>
 <section class="panel settings-social-panel">
-<?php $socialProducerTokenStatus = []; if (!$contentStudioAvailable) { try { $socialProducerTokenStatus = cms_social_producer_token_read(); } catch (Throwable $exception) { $error = $error !== '' ? $error : 'خواندن وضعیت کلید دریافت صف ناموفق بود.'; error_log('Social producer token status read failed: ' . get_class($exception)); } } ?>
-<?php if (!$contentStudioAvailable): ?>
+<?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><p class="notice error">پوشه Content Studio فعال است، اما فایل اجرایی ماژول در دسترس نیست. برای جلوگیری از نمایش یا مدیریت اشتباه حساب‌های شبکه‌های اجتماعی، اتصال‌های مقصد در این نصب پنهان نگه داشته شده‌اند.</p><?php endif; ?>
+
+<?php $socialProducerTokenStatus = []; if (!$contentStudioInstalled) { try { $socialProducerTokenStatus = cms_social_producer_token_read(); } catch (Throwable $exception) { $error = $error !== '' ? $error : 'خواندن وضعیت کلید دریافت صف ناموفق بود.'; error_log('Social producer token status read failed: ' . get_class($exception)); } } ?>
+<?php if (!$contentStudioInstalled): ?>
 <div class="social-producer-token">
     <div><strong>کلید دریافت پست از مرکز عملیات</strong><p class="hint">این کلید را فقط در نصب آنلاین بساز و یک‌بار در تنظیمات اتصال مقصدِ Content Studio محلی وارد کن. با ساخت کلید جدید، کلید قبلی فوراً باطل می‌شود.</p></div>
     <?php if (!empty($socialProducerTokenStatus['last_four'])): ?><span class="hint">کلید فعال ····<?= cms_escape((string)$socialProducerTokenStatus['last_four']) ?></span><?php else: ?><span class="hint">هنوز کلیدی ساخته نشده است.</span><?php endif; ?>
@@ -816,7 +819,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
     <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="rotate_social_producer_token"><button type="submit" class="secondary-button"><?= !empty($socialProducerTokenStatus['last_four']) ? 'ساخت و جایگزینی کلید دریافت' : 'ساخت کلید دریافت' ?></button></form>
 </div>
 <?php endif; ?>
-<?php if (!$contentStudioAvailable): ?>
+<?php if (!$contentStudioInstalled): ?>
 <div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
