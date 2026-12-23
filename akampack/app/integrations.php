@@ -61,7 +61,10 @@ function cms_integration_is_available(string $integration): bool
     $entry = $registry[$integration] ?? null;
     if (!is_array($entry)) return false;
     $owner = (string)($entry['owner'] ?? '');
-    if ($owner === 'core') return true;
+    if ($owner === 'core') {
+        if (($entry['scope'] ?? '') === 'hosted') return !cms_integration_is_available('content_studio');
+        return true;
+    }
     if (!str_starts_with($owner, 'module:')) return false;
     $slug = substr($owner, 7);
     if (!function_exists('cms_module_state_read') || !function_exists('cms_module_slug_valid')
