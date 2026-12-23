@@ -18,7 +18,16 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   if($action==='sync_deliveries'){
    content_studio_config();
    if(function_exists('set_time_limit'))@set_time_limit(180);
-   $deliverySync=content_studio_sync();
+   try{
+    $deliverySync=content_studio_sync();
+   }catch(Throwable $syncError){
+    $safeMessage=trim((string)$syncError->getMessage());
+    $safeMessage=preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i','[REDACTED]',$safeMessage)??'خطای نامشخص';
+    $safeMessage=substr($safeMessage,0,500);
+    error_log('Content Studio synchronization failed: '.get_class($syncError).' / '.$safeMessage);
+    $error='همگام‌سازی GitHub ناموفق بود ('.get_class($syncError).'): '.$safeMessage;
+    $deliverySync=['imported'=>[],'downloaded_deliveries'=>[],'failures'=>[],'sync_errors'=>[['message'=>$safeMessage]],'local_order_statuses'=>[],'local_order_count'=>0,'remote_order_count'=>0];
+   }
    $importedCount=count($deliverySync['imported']??[]);$downloadedCount=count($deliverySync['downloaded_deliveries']??[]);
    $syncFailures=is_array($deliverySync['failures']??null)?$deliverySync['failures']:[];
    $syncErrors=is_array($deliverySync['sync_errors']??null)?$deliverySync['sync_errors']:[];
