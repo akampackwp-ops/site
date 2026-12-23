@@ -145,6 +145,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             ];
         }
         if ($targetSet !== null && !isset($targetSet[$id])) continue;
+        if ($aiReady && $type !== 'article') continue;
         $entry = [
             'content_id' => $id,
             'content_type' => $type,
