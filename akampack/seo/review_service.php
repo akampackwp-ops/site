@@ -27,37 +27,22 @@ function cms_seo_review_storage(): array
 
 function cms_seo_review_settings_defaults(): array
 {
-    return ['auto_batch_enabled' => true, 'batch_size' => 10, 'trigger_every' => 10];
+    return ['auto_batch_enabled' => false, 'batch_size' => 10, 'trigger_every' => 10];
 }
 
 function cms_seo_review_settings_get(): array
 {
-    $storage = cms_seo_review_storage();
-    $settings = cms_seo_review_settings_defaults();
-    $path = $storage['root'] . '/settings.json';
-    if (is_link($path)) throw new RuntimeException('فایل تنظیمات بازنگری سئو معتبر نیست.');
-    if (!is_file($path)) return $settings;
-    $saved = cms_order_chatgpt_json_read($path);
-    if (($saved['schema_version'] ?? null) !== 1) throw new RuntimeException('ساختار تنظیمات بازنگری سئو معتبر نیست.');
-    $settings['auto_batch_enabled'] = ($saved['auto_batch_enabled'] ?? true) === true;
-    $batchSize = (int) ($saved['batch_size'] ?? 10);
-    $settings['batch_size'] = in_array($batchSize, [10, 20], true) ? $batchSize : 10;
-    return $settings;
+    // Site-wide automatic reviews are intentionally disabled; only explicit editor-audit batches are queued.
+    return cms_seo_review_settings_defaults();
 }
 
 function cms_seo_review_settings_save(array $input): array
 {
-    $enabled = ($input['auto_batch_enabled'] ?? '') === '1';
-    $batchSize = filter_var($input['batch_size'] ?? 10, FILTER_VALIDATE_INT);
-    if (!in_array($batchSize, [10, 20], true)) throw new InvalidArgumentException('تعداد محتوای بازنگری خودکار باید ۱۰ یا ۲۰ باشد.');
-    $storage = cms_seo_review_storage();
-    $settings = [
+    $settings = cms_seo_review_settings_defaults() + [
         'schema_version' => 1,
-        'auto_batch_enabled' => $enabled,
-        'batch_size' => $batchSize,
-        'trigger_every' => 10,
         'updated_at' => gmdate(DATE_ATOM),
     ];
+    $storage = cms_seo_review_storage();
     cms_order_chatgpt_json_write($storage['root'] . '/settings.json', $settings);
     return $settings;
 }
@@ -111,45 +96,7 @@ function cms_seo_review_enqueue(int $actorId, string $scope = 'all'): array
  */
 function cms_seo_review_schedule_periodic(int $intervalDays = 14): array
 {
-    if ($intervalDays < 7 || $intervalDays > 90) throw new InvalidArgumentException('فاصله بازبینی دوره‌ای سئو معتبر نیست.');
-    $storage = cms_seo_review_storage();
-    $lock = @fopen($storage['lock'], 'c+b');
-    if (!is_resource($lock)) throw new RuntimeException('قفل زمان‌بندی بازبینی دوره‌ای سئو باز نشد.');
-    try {
-        if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل زمان‌بندی بازبینی دوره‌ای سئو دریافت نشد.');
-        $state = ['schema_version' => 1, 'published' => [], 'periods' => []];
-        if (is_file($storage['state']) && !is_link($storage['state'])) {
-            $saved = cms_order_chatgpt_json_read($storage['state']);
-            if (($saved['schema_version'] ?? null) !== 1 || !is_array($saved['published'] ?? null) || !is_array($saved['periods'] ?? null)) {
-                throw new RuntimeException('ساختار شمارنده انتشار سئو برای زمان‌بندی دوره‌ای معتبر نیست.');
-            }
-            $state = $saved;
-        }
-        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        $lastValue = $state['periodic_last_queued_at'] ?? null;
-        if ($lastValue === null) {
-            $state['periodic_last_queued_at'] = $now->format(DATE_ATOM);
-            $state['periodic_interval_days'] = $intervalDays;
-            cms_order_chatgpt_json_write($storage['state'], $state);
-            return ['status' => 'initialized', 'due' => false];
-        }
-        if (!is_string($lastValue)) throw new RuntimeException('زمان آخرین بازبینی دوره‌ای سئو معتبر نیست.');
-        try { $last = new DateTimeImmutable($lastValue); }
-        catch (Throwable $exception) { throw new RuntimeException('زمان آخرین بازبینی دوره‌ای سئو قابل‌خواندن نیست.', 0, $exception); }
-        if ($last > $now) throw new RuntimeException('زمان آخرین بازبینی دوره‌ای سئو در آینده ثبت شده است.');
-        if ($last->modify('+' . $intervalDays . ' days') > $now) {
-            return ['status' => 'not-due', 'due' => false, 'next_at' => $last->modify('+' . $intervalDays . ' days')->format(DATE_ATOM)];
-        }
-        $queued = cms_seo_review_enqueue(1, 'all');
-        $state['periodic_last_queued_at'] = $now->format(DATE_ATOM);
-        $state['periodic_interval_days'] = $intervalDays;
-        $state['periodic_run_id'] = (string) ($queued['run_id'] ?? '');
-        cms_order_chatgpt_json_write($storage['state'], $state);
-        return ['status' => (string) ($queued['status'] ?? 'queued'), 'due' => true, 'run_id' => (string) ($queued['run_id'] ?? '')];
-    } finally {
-        flock($lock, LOCK_UN);
-        fclose($lock);
-    }
+    return ['status' => 'disabled', 'due' => false];
 }
 
 /**
@@ -351,7 +298,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                 foreach ($targetIds as $targetIndex => $targetId) {
                     $placeholder = ':article_target_' . $targetIndex;
                     $placeholders[] = $placeholder;
-                    $parameters[$placeholder] = $targetId;
+                    $parameters['article_target_' . $targetIndex] = $targetId;
                 }
                 $articleLookup = $pdo->prepare(
                     "SELECT public_id FROM content_items
