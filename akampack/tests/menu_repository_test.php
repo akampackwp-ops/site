@@ -72,7 +72,7 @@ $assert(str_contains($previewEngineJs, 'bindEditable') && str_contains($previewE
 $assert(is_string($admin) && str_contains($admin, "cms_require_permission('menus.manage')"), 'menu management requires its dedicated permission');
 $assert(str_contains($admin, 'cms_csrf_valid') && str_contains($admin, 'confirm_delete'), 'menu mutations require CSRF and explicit delete confirmation');
 $assert(str_contains($admin, 'cms_menu_repository_add_item') && str_contains($admin, 'cms_menu_repository_set_status') && str_contains($admin, 'cms_menu_repository_update_item'), 'menu editor supports adding, editing, ordering and publication state');
-$assert(str_contains($admin, 'data-open-dialog') && str_contains($admin, 'data-link-type'), 'menu entries are edited in dialogs with static or dynamic link types');
+$assert(str_contains($admin, 'data-content-builder') && str_contains($admin, 'data-builder-raw-html') && str_contains($admin, 'data-menu-html') && str_contains($admin, 'data-unified-preview-frame'), 'menu HTML is edited through the unified visual builder and saved as authored markup');
 $assert(str_contains($admin, 'cms_content_repository_list($pdo, \'page\', 100, 0, \'\', \'published\')'), 'dynamic menu links offer only published pages');
 $assert(str_contains($repository, 'cms_menu_repository_update_html') && str_contains($repository, 'site_menus SET custom_html'), 'menu HTML source can be saved safely');
 $assert(str_contains($repository, "require_once __DIR__ . '/media_repository.php';")
