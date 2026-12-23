@@ -109,7 +109,7 @@ assert.match(files.frontend, /\$html = substr\(\$html, 0, \$headPosition\) \. \$
 assert.match(files.frontend, /'<link rel="stylesheet" href="' \. \$styleUrl \. '">'/);
 assert.doesNotMatch(files.frontend, /file_get_contents\(__DIR__ \. '\/style\.css'\)/);
 assert.match(files.frontend, /\$iconUrl = htmlspecialchars\(\$endpointPath \. '\?asset=icon&v=chat-icon-4'/);
-assert.match(files.frontend, /blue-chat-11/);
+assert.match(files.frontend, /blue-chat-13/);
 assert.match(files.frontend, /aria-controls="kaveh-chat" aria-expanded="false"/);
 assert.match(files.frontend, /role="dialog" aria-modal="false"/);
 assert.match(files.frontend, /aria-label="شماره موبایل"/);
