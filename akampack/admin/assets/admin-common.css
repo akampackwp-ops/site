@@ -137,34 +137,3 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .admin-layout::-webkit-scrollbar-track{background:var(--admin-shell-scroll-track)}
 .admin-layout::-webkit-scrollbar-thumb{background:var(--admin-shell-scroll-thumb);border:1px solid var(--admin-shell-scroll-track);border-radius:8px}
 .admin-layout::-webkit-scrollbar-thumb:hover{background:var(--admin-shell-scroll-hover)}
-
-/* Unified admin controls: shared dimensions for every actionable button. */
-:where(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],a.button,a[class*="button"]){
-  box-sizing:border-box;
-  min-width:124px!important;
-  width:124px!important;
-  max-width:124px!important;
-  min-height:40px!important;
-  height:40px!important;
-  padding:0 12px!important;
-  border-radius:7px!important;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  white-space:normal;
-}
-:where(.password-visibility,.page-tool-icon,.page-slug-edit,.page-mode button,.article-editor-toolbar button,.featured-image-actions button,.article-inline-media-actions button,.article-inline-media-item){
-  width:auto!important;
-  min-width:0!important;
-  max-width:none!important;
-  height:auto!important;
-  min-height:0!important;
-  padding:revert!important;
-}
-.password-visibility{width:36px!important;height:100%!important;min-height:0!important;padding:0!important}
-.page-tool-icon{width:38px!important;height:38px!important;min-height:38px!important;padding:0!important}
-.page-mode button{min-width:76px!important;min-height:30px!important;height:30px!important;padding:5px 10px!important}
-
-/* Status badges and button-like labels use the same corner radius. */
-:where(.github-tabs a,.github-order-view,.github-status,.github-order-state,.system-state,.version-update,.state){border-radius:7px!important}
