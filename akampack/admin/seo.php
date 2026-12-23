@@ -229,7 +229,7 @@ try {
 
 <section class="seo-panel">
 <h2>هویت سایت و وضعیت سئو</h2>
-<p class="seo-hint">نام سایت و شعار مستقیماً از بخش هویت سایت خوانده می‌شوند و در عنوان صفحات و توضیحات پیش‌فرض به کار می‌روند.</p>
+<p class="seo-hint">نام سایت در عنوان سئوی صفحات و شعار سایت در توضیح متای پیش‌فرض استفاده می‌شود؛ هر دو از بخش هویت سایت خوانده می‌شوند.</p>
 <div class="seo-audit-stats">
 <div><strong><?= cms_escape((string) ($siteIdentity['site_name'] ?? '')) ?></strong><span>نام سایت</span></div>
 <div><strong><?= trim((string) ($siteIdentity['site_tagline'] ?? '')) !== '' ? cms_escape((string) $siteIdentity['site_tagline']) : '—' ?></strong><span>شعار سایت</span></div>
@@ -240,7 +240,7 @@ try {
 </section>
 <section class="seo-panel">
 <h2>بررسی سئوی محتوا</h2>
-<p class="seo-hint">برای تکمیل عنوان، توضیحات و کلیدواژه، وارد ویرایش همان برگه یا مقاله شوید. این فهرست حداکثر ۱۰۰ مورد آخر را نشان می‌دهد.</p>
+<p class="seo-hint">برای تکمیل عنوان، توضیحات و کلیدواژه، وارد ویرایش همان برگه یا مقاله شوید. این فهرست فقط وضعیت متادیتا را نشان می‌دهد؛ برگه‌ها به صف ارسال اصلاحات هوشمند وارد نمی‌شوند.</p>
 <div class="seo-table-wrap">
 <table class="seo-table">
 <thead><tr><th>عنوان محتوا</th><th>نوع</th><th>وضعیت انتشار</th><th>عنوان سئو</th><th>توضیحات سئو</th><th>کلیدواژه</th><th>عملیات</th></tr></thead>
