@@ -95,7 +95,7 @@ $assert(str_contains($adminCommon, 'accent-color:var(--admin-check)'), 'checkbox
 $assert(str_contains($adminCommon, 'background:var(--admin-button)') && str_contains($adminCommon, 'background:var(--admin-danger)'), 'form actions use shared action color tokens');
 
 $assert(str_contains($contentCss, 'border:1px solid var(--admin-line)') && str_contains($contentCss, 'color:var(--admin-muted)'), 'content surfaces and metadata use shared line and muted tokens');
-$assert(str_contains($contentCss, 'background:var(--admin-surface);border:1px solid var(--admin-border)'), 'content panels use the shared surface token');
+$assert(str_contains($contentCss, 'background:var(--admin-surface);border:1px solid var(--admin-line)'), 'content panels use the shared surface token');
 $assert(str_contains($contentCss, 'border:1px solid var(--admin-control-border)') && str_contains($contentCss, 'background:var(--admin-surface);color:var(--admin-ink)'), 'content form fields reuse shared control and surface tokens');
 $assert(str_contains($contentCss, 'accent-color:var(--admin-accent-link)'), 'content selection controls use the shared accent token');
 $assert(str_contains($contentCss, 'color:var(--admin-accent-link);font-size:11px;font-weight:500'), 'content view links use the shared link token');
