@@ -5,7 +5,7 @@ $root = dirname(__DIR__);
 
 $modules = [
     'content_studio' => [
-        'admin.php', 'asset.php', 'lib.php', 'module.php', 'publisher.php',
+        'admin.php', 'asset.php', 'lib.php', 'module.php', 'order-chatgpt.php',
         'social.php', 'worker.php', 'style.css', 'script.js',
     ],
     'google_reports' => [
@@ -170,6 +170,7 @@ $contentStudioOrders = glob($root . '/order-chatgpt/content_studio/orders/conten
 $googleReportOrders = glob($root . '/order-chatgpt/google_reports/orders/google-reports-*.json') ?: [];
 $assert(is_dir($root . '/order-chatgpt/content_studio/orders') && is_file($root . '/order-chatgpt/content_studio/orders/.gitkeep') && count($contentStudioOrders) === 0, 'live Content Studio orders remain in private CMS storage and are not fabricated as repository fixtures');
 $assert(count($googleReportOrders) === 5, 'all five existing pending Google Reports order fixtures remain present');
+$pendingOrderFiles = $googleReportOrders;
 foreach ($pendingOrderFiles as $orderFile) {
     $order = json_decode((string) file_get_contents($orderFile), true, 64, JSON_THROW_ON_ERROR);
     $instructions = (string) ($order['task']['instructions'] ?? '');
