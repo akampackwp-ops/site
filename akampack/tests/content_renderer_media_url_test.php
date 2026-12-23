@@ -13,6 +13,7 @@ $cases = [
     '/eraee/../private/video.mp4' => false,
     '/eraee/%2e%2e/private/video.mp4' => false,
     '/eraee/%2f%2fevil/video.mp4' => false,
+    '/eraee/%252f%252fevil/video.mp4' => false,
 ];
 
 foreach ($cases as $url => $expected) {
