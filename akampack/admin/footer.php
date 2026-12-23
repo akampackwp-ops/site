@@ -47,6 +47,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } else {
         $footerHtml = $posted;
         try {
+            if (!class_exists(DOMDocument::class)) {
+                throw new RuntimeException('PHP DOM extension is not enabled.');
+            }
             $clean = cms_content_render_sanitize_html($posted, true);
             if (strlen($clean) > 524288) {
                 $error = 'حجم HTML فوتر از حد مجاز بیشتر است.';
@@ -85,6 +88,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } catch (InvalidArgumentException $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             $error = 'HTML فوتر شامل ساختار یا ویژگی غیرمجاز است؛ کد را بررسی کنید.';
+        } catch (RuntimeException $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            if ($exception->getMessage() === 'PHP DOM extension is not enabled.') {
+                $error = 'افزونه DOM در PHP فعال نیست؛ در php.ini گزینه extension=dom را فعال و Apache را راه‌اندازی مجدد کنید.';
+            } else {
+                error_log('CMS footer runtime validation failed.');
+                $error = 'ذخیره فوتر انجام نشد؛ دوباره تلاش کنید.';
+            }
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('CMS footer save failed: ' . $exception->getCode());
