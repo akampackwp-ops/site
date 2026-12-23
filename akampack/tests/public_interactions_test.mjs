@@ -53,7 +53,7 @@ for (const [name, source] of Object.entries({
 assert.match(files.global, /^\s*\(\(\) => \{/);
 assert.match(files.page, /^\s*\(\(\) => \{/);
 assert.match(files.public, /^\s*\(\(\) => \{/);
-assert.match(files.page.trimEnd(), /\}\)\(\);\s*\}\)\(\);$/);
+assert.match(files.page.trimEnd(), /\}\)\(\);\s*document\.documentElement\.dataset\.pageInteractionsReady = '1';\s*\}\)\(\);$/);
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /global-isolated-5/);
