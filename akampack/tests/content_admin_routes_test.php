@@ -269,7 +269,7 @@ $assert(str_contains($auditPage, '($opened[\'mode\'] & 0170000) !== 0100000') &&
 $assert(str_contains($auditPage, 'flock($handle, LOCK_SH)') && str_contains($auditPage, '$locked[\'dev\'] !== $lockedPath[\'dev\']'), 'audit reader obtains a shared lock and rechecks file identity');
 $assert(str_contains($auditPage, 'stream_get_contents($handle, 8388609)') && str_contains($auditPage, 'strlen($contents) > 8388608'), 'audit reader applies a bounded read with an overflow sentinel byte');
 $assert(str_contains($auditPage, 'json_decode($line, true, 8, JSON_THROW_ON_ERROR)') && str_contains($auditPage, 'cms_audit_record_normalize('), 'audit reader bounds JSON nesting and normalizes records before display');
-$assert(str_contains($auditPage, 'array_slice(array_reverse($records), 0, 100)') && str_contains($auditPage, 'flock($handle, LOCK_UN)') && str_contains($auditPage, 'fclose($handle)'), 'audit reader limits display to the latest 100 records and releases resources');
+$assert(str_contains($auditPage, 'array_slice(array_reverse($records), 0, 100)') && str_contains($auditPage, 'cms_audit_record_close_handle($handle)'), 'audit reader limits display to the latest 100 records and releases resources');
 
 
 $assert(str_contains($auditPage, '@stat($securityDirectory)') && str_contains($auditPage, '@stat($directory)'), 'audit reader inspects private directory permission metadata');
