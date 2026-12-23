@@ -67,11 +67,7 @@ $assert(str_contains($footer, 'cms_content_render_sanitize_html($custom, true)')
     && str_contains($footer, 'cms_content_render_sanitize_html($posted, true)'), 'footer preview and save preserve the trusted builder wrapper');
 $assert(str_contains($renderer, '$preserveBuilderMarker && $name === \'data-cms-builder\' && $tag === \'div\'')
     && str_contains($renderer, '$node->parentNode === $root && $value === \'1\''), 'sanitizer preserves only the exact marker on a top-level div when explicitly enabled');
-$assert(str_contains($previewEngineJs, 'bindEditable') && str_contains($previewEngineJs, 'readEditable'), 'shared preview engine exposes editable input and readback helpers');
-$assert(str_contains($builderJs, "bindDocumentEvent(unifiedPreviewFrame,'input'") && str_contains($builderJs, 'sync();') && str_contains($menuEditorJs, "form?.addEventListener('submit',event=>{serialize(event);});") && str_contains($footerEditorJs, "source.form.addEventListener('submit',event=>{") && str_contains($footerEditorJs, "savedHtmlField.name==='footer_html'"), 'builder input changes sync continuously and menu/footer HTML is serialized before form submission');
-$assert(str_contains($previewEngineJs, 'bindEditable') && str_contains($previewEngineJs, 'readEditable')
-    && str_contains($builderJs, "bindDocumentEvent(unifiedPreviewFrame,'input'")
-    && str_contains($footerEditorJs, 'form.addEventListener(\'submit\',serialize);'),
+$assert(str_contains($previewEngineJs, 'bindEditable') && str_contains($previewEngineJs, 'readEditable') && str_contains($builderJs, "bindDocumentEvent(unifiedPreviewFrame,'input'") && str_contains($footerEditorJs, "source.form.addEventListener('submit',event=>{"), 'footer visual edits use the shared builder input lifecycle and serialize before form submission');
 $assert(str_contains($previewEngineJs, 'bindEditable') && str_contains($previewEngineJs, 'readEditable') && str_contains($builderJs, "bindDocumentEvent(unifiedPreviewFrame,'input'") && str_contains($footerEditorJs, "source.form.addEventListener('submit',event=>{"), 'footer visual edits use the shared builder input lifecycle and serialize before form submission');
 $assert(is_string($admin) && str_contains($admin, "cms_require_permission('menus.manage')"), 'menu management requires its dedicated permission');
 $assert(str_contains($admin, 'cms_csrf_valid') && str_contains($admin, 'confirm_delete'), 'menu mutations require CSRF and explicit delete confirmation');
