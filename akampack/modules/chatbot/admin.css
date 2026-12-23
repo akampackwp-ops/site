@@ -84,3 +84,34 @@
 .chatbot-page .chatbot-conversation-actions{width:100%}
 .chatbot-page .chatbot-conversation-actions .chatbot-delete-all{align-items:flex-start;flex-wrap:wrap}
 }
+
+/* Conversation rows follow the GitHub orders list layout. */
+.chatbot-page .chatbot-conversations{width:100%;overflow:hidden;border:1px solid #e1e9ec;border-radius:14px;background:#fff}
+.chatbot-page .chatbot-conversations-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0;padding:20px 24px 14px;border:0}
+.chatbot-page .chatbot-conversations-head h2{margin:0;color:#203e4a;font-size:16px}
+.chatbot-page .chatbot-conversations-head p{margin:8px 0 0;color:#687386;font-size:11px}
+.chatbot-page .chatbot-conversation-list{padding:0 20px}
+.chatbot-page .chatbot-github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
+.chatbot-page .chatbot-github-order:hover{padding-inline:10px;background:#f8fbfb}
+.chatbot-page .chatbot-github-order-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
+.chatbot-page .chatbot-github-order-copy{display:grid;gap:6px;min-width:0}
+.chatbot-page .chatbot-github-order-copy strong{display:block;overflow-wrap:anywhere;color:#2c414b;font-size:13px;font-weight:700}
+.chatbot-page .chatbot-github-order-copy small{display:block;color:#7a8990;font-size:11px;line-height:1.8}
+.chatbot-page .chatbot-github-order-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+.chatbot-page .chatbot-github-order-side form{margin:0}
+.chatbot-page .chatbot-github-order-view{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 10px;border:1px solid #dce8e7;border-radius:7px;background:#fff;color:#245f5b;text-decoration:none;font-size:10px;font-weight:700;transition:background .15s ease,border-color .15s ease}
+.chatbot-page .chatbot-github-order-view:hover{background:#edf7f5;border-color:#b9d8d2}
+.chatbot-page .chatbot-github-order-delete{min-height:30px;padding:5px 10px;border:1px solid #f0d7d3;border-radius:7px;background:#fff7f6;color:#a52a22;font-size:10px}
+.chatbot-page .chatbot-conversations-empty{padding:28px;text-align:center;color:#71818a;font-size:12px}
+.chatbot-page .chatbot-conversation-detail{gap:14px}
+.chatbot-page .chatbot-conversation-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chatbot-page .chatbot-conversation-detail-head h2{margin:0}
+.chatbot-page .chatbot-conversation-detail-head a{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 10px;border:1px solid #dce8e7;border-radius:7px;background:#fff;color:#245f5b;text-decoration:none;font-size:10px;font-weight:700}
+@media(max-width:650px){
+.chatbot-page .chatbot-conversations-head{align-items:flex-start;flex-direction:column;padding:18px}
+.chatbot-page .chatbot-conversation-list{padding:0 12px}
+.chatbot-page .chatbot-github-order{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:14px 2px}
+.chatbot-page .chatbot-github-order-icon{width:32px;height:32px}
+.chatbot-page .chatbot-github-order-side{grid-column:2;justify-self:start;flex-wrap:wrap}
+.chatbot-page .chatbot-conversation-actions{width:100%}
+}
