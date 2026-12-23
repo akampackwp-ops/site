@@ -233,7 +233,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     && ($_POST['return_to_settings'] ?? '') === '1'
-    && ($action ?? '') !== 'connect_google') {
+    && (($action ?? '') !== 'connect_google' || $error !== '')) {
     $_SESSION['google_reports_notice'] = $error !== '' ? $error : ($notice !== '' ? $notice : 'اتصال گوگل به‌روزرسانی شد.');
     header('Location: '.CMS_BASE_PATH.'/admin/settings.php?tab=connections', true, 303);
     exit;
