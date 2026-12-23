@@ -125,7 +125,7 @@ try {
         if (($rate['schema'] ?? null) !== 1 || !is_array($rate['windows'] ?? null)) throw new RuntimeException('ساختار محدودیت نرخ دریافت معتبر نیست.');
         $minute = gmdate('YmdHi');
         $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
-        $rateKey = $minute . ':' . hash('sha256', (string)$producer['owner_user_id'] . ':' . $ip);
+        $rateKey = $minute . ':' . hash('sha256', (string)$producer['producer_id'] . ':' . $ip);
         $count = (int)($rate['windows'][$rateKey] ?? 0);
         if ($count >= 30) cms_social_ingest_response(429, ['ok' => false, 'message' => 'تعداد درخواست‌های مرکز عملیات در این دقیقه بیش از حد مجاز است.']);
         $rate['windows'] = array_filter($rate['windows'], static fn($value, $key): bool => str_starts_with((string)$key, $minute . ':'), ARRAY_FILTER_USE_BOTH);
@@ -133,7 +133,7 @@ try {
         if (count($rate['windows']) > 120) $rate['windows'] = array_slice($rate['windows'], -120, null, true);
         cms_social_json_write($ratePath, $rate);
         foreach (cms_social_queue_items() as $existing) {
-            if ((int)($existing['producer_id'] ?? 0) !== (int)$producer['owner_user_id']
+            if ((string)($existing['producer_id'] ?? '') !== (string)$producer['producer_id']
                 || ($existing['producer_source_id'] ?? '') !== $sourceId) continue;
             if (!is_string($existing['producer_source_hash'] ?? null) || !hash_equals($existing['producer_source_hash'], $sourceHash)) {
                 cms_social_ingest_response(409, ['ok' => false, 'message' => 'شناسه منبع قبلاً با محتوای متفاوت ثبت شده است.']);
@@ -158,7 +158,7 @@ try {
             'queue_type' => 'social',
             'title' => trim($title),
             'article_file' => 'remote-' . substr(hash('sha256', $sourceId), 0, 24) . '.json',
-            'producer_id' => (int)$producer['owner_user_id'],
+            'producer_id' => (string)$producer['producer_id'],
             'producer_source_id' => $sourceId,
             'producer_source_hash' => $sourceHash,
             'created_at' => gmdate(DATE_ATOM),
