@@ -78,6 +78,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 . ($remainingCount > 0 ? ' ' . $remainingCount . ' سفارش هنوز ناموفق است؛ می‌توانید دوباره تلاش کنید.' : '');
             if ($remainingCount > 0 && $sentCount === 0) $notice = $remainingCount . ' سفارش همچنان ناموفق است؛ جزئیات خطا را در هر سفارش ببینید.';
             cms_security_audit_log('github_failed_orders_retried', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'sync_content_studio_deliveries') {
+            $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
+            if (!is_file($contentStudioLib) || is_link($contentStudioLib)) {
+                throw new RuntimeException('ماژول استودیو محتوا در این سایت فعال نیست.');
+            }
+            require_once $contentStudioLib;
+            if (!function_exists('content_studio_sync')) throw new RuntimeException('سرویس همگام‌سازی استودیو محتوا در دسترس نیست.');
+            if (function_exists('set_time_limit')) @set_time_limit(180);
+            $syncResult = content_studio_sync();
+            $importedCount = count($syncResult['imported'] ?? []);
+            $failureCount = count($syncResult['failures'] ?? []);
+            $syncErrorCount = count($syncResult['sync_errors'] ?? []);
+            $notice = 'همگام‌سازی سفارش‌های مقاله از GitHub انجام شد؛ ' . $importedCount . ' مقاله وارد CMS شد.';
+            if ($failureCount > 0 || $syncErrorCount > 0) {
+                $first = ($syncResult['failures'][0] ?? $syncResult['sync_errors'][0] ?? []);
+                $detail = is_array($first) ? (string) ($first['message'] ?? 'خطای نامشخص') : 'خطای نامشخص';
+                $notice .= ' خطا: ' . substr($detail, 0, 500);
+            } elseif ($importedCount === 0) {
+                $notice .= ' تحویل جدیدی برای ورود وجود نداشت.';
+            }
+            cms_security_audit_log('content_studio_github_deliveries_synced', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'save_execution_mode') {
             $mode = is_string($_POST['execution_mode'] ?? null) ? $_POST['execution_mode'] : 'manual';
             if (!in_array($mode, ['manual', 'openai'], true)) throw new InvalidArgumentException('روش اجرای سفارش معتبر نیست.');
@@ -342,7 +363,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button" data-save-indicator>ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" data-save-indicator <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="sync_content_studio_deliveries"><button type="submit" class="github-retry-button" data-save-indicator>دریافت تحویل مقاله‌ها از GitHub</button></form><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button" data-save-indicator>ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" data-save-indicator <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
