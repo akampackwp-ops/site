@@ -146,7 +146,7 @@ $base = CMS_BASE_PATH;
 <?php if ($error !== ''): ?><div class="chat-error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($newCode !== ''): ?><div class="chat-notice">کد دسترسی جدید؛ آن را ذخیره کنید، بعداً فقط هش آن نگهداری می‌شود: <span class="chat-code"><?= cms_escape($newCode) ?></span></div><?php endif; ?>
 <nav class="settings-tabs" aria-label="بخش‌های چت هوشمند">
-<?php foreach (['settings'=>'تنظیمات','chats'=>'گفتگوها','knowledge'=>'پایگاه دانش','access'=>'سطح دسترسی'] as $key=>$label): ?>
+<?php foreach (['settings'=>'تنظیمات','chats'=>'گفتگوها','access'=>'سطح دسترسی'] as $key=>$label): ?>
 <a class="settings-tab <?= $tab === $key ? 'is-active' : '' ?>" href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=' . $key) ?>" <?= $tab === $key ? 'aria-current="page"' : '' ?>><?= cms_escape($label) ?></a>
 <?php endforeach; ?>
 </nav>
