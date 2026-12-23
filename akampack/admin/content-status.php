@@ -110,6 +110,7 @@ try {
     exit('وضعیت یا نسخه محتوا تغییر کرده است؛ فهرست را دوباره بارگذاری کنید.');
 } catch (Throwable $exception) {
     error_log('CMS content status transition failed: ' . $exception->getCode());
+    if ($isAjax) cms_admin_json_response(false, 'تغییر وضعیت محتوا انجام نشد.', 500);
     http_response_code(500);
     exit('تغییر وضعیت محتوا انجام نشد.');
 }
