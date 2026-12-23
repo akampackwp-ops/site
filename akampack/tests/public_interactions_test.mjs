@@ -43,6 +43,8 @@ assert.match(files.page, /\.events-list article button/);
 assert.match(files.page, /eventVideoSourceTriggers/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/final\.mp4"/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/shahrivar-1403\.mp4"/);
+assert.match(files.home, /script\.js\?v=global-isolated-4/);
+assert.match(files.home, /page\.js\?v=page-isolated-8/);
 assert.match(files.page, /videoTriggers\[0\]\.dataset\.videoSrc/);
 assert.match(files.page, /\[data-open\]/);
 assert.match(files.page, /modalTarget\.startsWith\('\.'\)/);
