@@ -1016,7 +1016,8 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     $localOrder=cms_order_chatgpt_json_read($localOrderPath);
     if(!content_studio_order_accepts_delivery($localOrder))throw new RuntimeException('سفارش بسته شده یا از چرخه فعال خارج شده است و تحویل آن قابل ورود نیست.');
     $orderPath=cms_order_chatgpt_remote_order_path('content_studio','orders',$orderId,$localOrder);$deliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$orderId,$localOrder);$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
-    if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==$deliveryPath||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
+     $registeredOrderId=$order['internal_order_id']??$order['order_id']??null;
+    if(($order['module']??null)!=='content_studio'||$registeredOrderId!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==$deliveryPath||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=array_key_exists('translation_targets',$order)?$order['translation_targets']:[];
     if(!is_array($defaultTargets))throw new InvalidArgumentException('فهرست زبان‌های ترجمه سفارش معتبر نیست.');
     $defaultTargets=content_studio_translation_targets_validate($defaultTargets);
