@@ -151,6 +151,26 @@ if ('IntersectionObserver' in window) {
 runPageFeature('certificate-lightbox', () => {
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button, .cert-grid figure > a, .cert-grid figure > img, .trophy-grid figure > button, .trophy-grid figure > a, .trophy-grid figure > img, .trophies figure > button, .trophies figure > a, .trophies figure > img, .awards-grid figure > button, .awards-grid figure > a, .awards-grid figure > img, [data-lightbox] img, img[data-lightbox]')];
 let lightbox = document.querySelector('.certificate-lightbox');
+if (!lightbox && certificateButtons.length) {
+  const template = document.createElement('template');
+  template.innerHTML = `<div class="lightbox certificate-lightbox" aria-hidden="true">
+  <button class="lightbox-close" type="button">
+    <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+  </button>
+  <button class="lightbox-prev" type="button">
+    <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg>
+  </button>
+  <figure class="lightbox-body">
+    <img alt="" src="">
+  </figure>
+  <button class="lightbox-next" type="button">
+    <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+  </button>
+  <span class="lightbox-count"></span>
+</div>`;
+  lightbox = template.content.firstElementChild;
+  document.body.append(lightbox);
+}
 if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-body img') && lightbox.querySelector('.lightbox-body')) {
   const lightboxImage = lightbox.querySelector('.lightbox-body img');
   const lightboxContent = lightbox.querySelector('.lightbox-body');
