@@ -1723,54 +1723,7 @@ function content_studio_queue_cancel(string $queueFile):array {
 }
 
 function content_studio_queue_retry(string $queueFile):array {
-    $lock=content_studio_queue_control_lock();
-    try{
-        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
-        $settings=content_studio_social_schedule_read();
-        $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-        $item=content_studio_json_read($path);
-        if(($item['queue_type']??'')!=='social'||!in_array(($item['status']??''),['failed','partial_failed'],true))throw new InvalidArgumentException('فقط ارسال اجتماعی ناموفق یا ناقص قابل تلاش مجدد است.');
-        $articleFile=$item['article_file']??null;
-        $expectedArticleFile=substr($queueFile,0,-strlen('-social.json')).'.json';
-        if(!is_string($articleFile)||$articleFile!==$expectedArticleFile||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\\.json\\z/D',$articleFile)!==1||content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله مبدأ صف اجتماعی معتبر نیست یا حذف شده است.');
-        $articlePath=content_studio_article_path($articleFile);
-        if(is_link($articlePath)||!is_file($articlePath))throw new RuntimeException('فایل مقاله مبدأ صف اجتماعی پیدا نشد.');
-        $article=content_studio_json_read($articlePath);
-        if(!empty($article['feedback']['archived']))throw new RuntimeException('مقاله بایگانی شده و قابل ارسال مجدد نیست.');
-        $queueDraft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
-        $articleDraft=is_array($article['state']['cms_draft']??null)?$article['state']['cms_draft']:[];
-        $queuePublicId=$queueDraft['public_id']??null;$articlePublicId=$articleDraft['public_id']??null;
-        $queueSourceHash=$queueDraft['source_hash']??null;$articleSourceHash=$articleDraft['source_hash']??null;
-        if(!is_string($queuePublicId)||$queuePublicId===''||!is_string($articlePublicId)||$articlePublicId!==$queuePublicId
-            ||!is_string($queueSourceHash)||preg_match('/\\A[a-f0-9]{64}\\z/D',$queueSourceHash)!==1
-            ||!is_string($articleSourceHash)||!hash_equals($queueSourceHash,$articleSourceHash)
-            ||!is_string($queueDraft['content_type']??null)||$queueDraft['content_type']!=='article'||!is_string($articleDraft['content_type']??null)||$articleDraft['content_type']!=='article'){
-            throw new RuntimeException('هویت پیش‌نویس صف اجتماعی با پیش‌نویس ثبت‌شده در مقاله مطابقت ندارد؛ ارسال مجدد متوقف شد.');
-        }
-        if(empty($settings['enabled'])&&($item['schedule_policy']??'')!=='daily_content')throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
-        $retryCount=$item['retry_count']??0;if(!is_int($retryCount)||$retryCount<0)throw new RuntimeException('شمارنده تلاش مجدد صف اجتماعی معتبر نیست.');if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
-        $rawAll=$item['all_channels']??$item['channels']??null;
-        $all=is_array($rawAll)&&array_is_list($rawAll)?$rawAll:[];
-        $results=$item['results']??null;
-        if($all===[]||!is_array($results))throw new RuntimeException('سوابق شبکه‌های صف برای تلاش مجدد کامل نیست.');
-        foreach($all as$channel)if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel]))throw new RuntimeException('فهرست شبکه‌های صف دارای مقدار نامعتبر است.');
-        if(count(array_unique($all))!==count($all))throw new RuntimeException('فهرست شبکه‌های صف دارای مقدار تکراری است.');
-        foreach($all as$channel){
-            if(!isset($results[$channel])||!is_array($results[$channel])||!is_bool($results[$channel]['ok']??null)||!empty($results[$channel]['uncertain']))throw new RuntimeException('نتیجه یکی از شبکه‌ها ناقص یا نامطمئن است؛ تلاش مجدد خودکار مجاز نیست.');
-        }
-        foreach($results as$resultChannel=>$channelResult){
-            if(!is_string($resultChannel)||!in_array($resultChannel,$all,true)||!is_array($channelResult)||!is_bool($channelResult['ok']??null)||!empty($channelResult['uncertain']))throw new RuntimeException('سوابق شبکه‌های صف با فهرست کانال‌ها مطابقت ندارد.');
-        }
-        $failed=[];foreach($all as$channel)if($results[$channel]['ok']===false)$failed[]=$channel;
-        if($failed===[])throw new RuntimeException('شبکه ناموفقی برای ارسال مجدد باقی نمانده است.');
-        $history=is_array($item['retry_history']??null)?$item['retry_history']:[];$history[]=['at'=>gmdate(DATE_ATOM),'status'=>(string)$item['status'],'results'=>$results];$item['retry_history']=array_slice($history,-5);
-        $item['all_channels']=$all;$item['channels']=$failed;$item['previous_results']=$results;$item['retry_count']=$retryCount+1;$item['status']='queued';
-        $retryTimezone=($item['schedule_policy']??'')==='daily_content'?'Asia/Tehran':(string)($settings['timezone']??'Asia/Tehran');
-        $zone=new DateTimeZone($retryTimezone);$item['schedule_at']=(new DateTimeImmutable('now',$zone))->modify('+2 minutes')->format(DATE_ATOM);
-        unset($item['started_at'],$item['completed_at'],$item['last_error'],$item['review_required_at']);
-        $item['manual_retry_at']=gmdate(DATE_ATOM);content_studio_json_write($path,$item);
-        return ['file'=>$queueFile,'channels'=>$failed,'retry_count'=>$item['retry_count'],'schedule_at'=>$item['schedule_at']];
-    }finally{content_studio_queue_control_unlock($lock);}
+    return cms_social_queue_retry($queueFile);
 }
 
 function content_studio_internal_link_target(string $url):array {
