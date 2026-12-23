@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/modules/seo/package_service.php';
+require_once dirname(__DIR__) . '/seo/package_service.php';
 
 $source = [
     'title' => 'عنوان فارسی',
