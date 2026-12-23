@@ -382,7 +382,7 @@ function google_reports_redirect_uri_is_valid(string $redirectUri): bool {
         || $parts['host'] === ''
         || isset($parts['user']) || isset($parts['pass'])
         || isset($parts['fragment'])
-        || !in_array((string)($parts['path'] ?? ''), [CMS_BASE_PATH.'/admin/modules.php'], true)) return false;
+        || !in_array((string)($parts['path'] ?? ''), [CMS_BASE_PATH.'/admin/module.php'], true)) return false;
     $scheme = strtolower((string)($parts['scheme'] ?? ''));
     $host = strtolower((string)$parts['host']);
     $isLocalhost = $host === 'localhost';
@@ -420,7 +420,7 @@ function google_reports_expected_redirect_uri(string $siteUrl): string {
     $port = isset($parts['port']) ? (int) $parts['port'] : 443;
     if ($port < 1 || $port > 65535) return '';
     $origin = 'https://' . $host . ($port !== 443 ? ':' . $port : '');
-    return $origin . CMS_BASE_PATH . '/admin/modules.php?module=google_reports&oauth_callback=1';
+    return $origin . CMS_BASE_PATH . '/admin/module.php?module=google_reports&oauth_callback=1';
 }
 function google_reports_config_path(): string { return google_reports_root().'/config.json'; }
 function google_reports_config_migrate_legacy_unlocked(array $config): array {
@@ -445,6 +445,17 @@ function google_reports_config(): array {
                 $config=google_reports_config_migrate_legacy_unlocked($config);
             }
         } finally {flock($lock,LOCK_UN);fclose($lock);}
+    }
+    $legacyRedirect = CMS_BASE_PATH . '/admin/modules.php';
+    $currentRedirect = CMS_BASE_PATH . '/admin/module.php';
+    $storedRedirect = is_string($config['redirect_uri'] ?? null) ? $config['redirect_uri'] : '';
+    if ($storedRedirect !== '' && str_contains($storedRedirect, $legacyRedirect)) {
+        $migratedRedirect = str_replace($legacyRedirect, $currentRedirect, $storedRedirect);
+        google_reports_config_update(static function (array $current) use ($migratedRedirect): array {
+            $current['redirect_uri'] = $migratedRedirect;
+            return $current;
+        });
+        $config['redirect_uri'] = $migratedRedirect;
     }
     $config['oauth_client_secret'] = google_reports_decrypt(is_array($config['oauth_client_secret'] ?? null) ? $config['oauth_client_secret'] : []);
     return $config;
