@@ -19,7 +19,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('content.manage');
-$allowedQueryKeys = ['id', 'content_type'];
+$allowedQueryKeys = ['id', 'slug', 'content_type'];
 if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
     http_response_code(400);
     exit('پارامترهای نشانی ویرایش محتوا معتبر نیستند.');
@@ -46,6 +46,11 @@ if (!is_string($expectedType) || !in_array($expectedType, ['page', 'article'], t
 $idSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     ? ($_POST['public_id'] ?? '')
     : ($_GET['id'] ?? '');
+$slugSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' ? ($_GET['slug'] ?? '') : '';
+if (!is_string($slugSource) || ($slugSource !== '' && !cms_content_slug_is_valid($slugSource))) {
+    http_response_code(400);
+    exit('نشانی محتوای درخواستی معتبر نیست.');
+}
 if (!is_string($idSource)) {
     http_response_code(400);
     exit('شناسه محتوا معتبر نیست.');
@@ -57,7 +62,13 @@ if (!$isNew && !cms_content_json_id_is_valid($id)) {
     exit('شناسه محتوا معتبر نیست.');
 }
 $pdo = cms_auth_db();
-$item = $isNew ? null : cms_content_repository_find($pdo, $id);
+$item = $isNew
+    ? ($slugSource !== '' ? cms_content_repository_find_published_by_slug($pdo, $expectedType, $slugSource) : null)
+    : cms_content_repository_find($pdo, $id);
+if ($slugSource !== '' && $item !== null) {
+    $id = (string) $item['public_id'];
+    $isNew = false;
+}
 if (!$isNew && $item === null) {
     http_response_code(404);
     exit('محتوا پیدا نشد.');
