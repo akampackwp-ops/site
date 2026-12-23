@@ -1724,9 +1724,9 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
     $lock=content_studio_queue_control_lock();
     try{
         if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-website\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف وب‌سایت معتبر نیست.');
-        $path=cms_social_queue_directory().'/'.$queueFile;
+        $path=content_studio_storage_root().'/queue/'.$queueFile;
         if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-        $item=cms_social_queue_read($queueFile);
+        $item=content_studio_json_read($path);
         if(($item['queue_type']??'')!=='website'||!in_array(($item['status']??''),['failed','needs_review'],true))throw new InvalidArgumentException('فقط انتشار ناموفق یا نیازمند بررسی قابل بازیابی است.');
         $retryCount=$item['retry_count']??0;
         if(!is_int($retryCount)||$retryCount<0)throw new RuntimeException('شمارنده تلاش بازیابی صف وب‌سایت معتبر نیست.');
@@ -1754,7 +1754,7 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
             $article['state']['website_publish']=$result;
             if(is_array($article['state']['cms_draft']??null)){$article['state']['cms_draft']['status']='published';$article['state']['cms_draft']['published_at']=$result['published_at'];}
             content_studio_json_write($articlePath,$article);
-            cms_social_queue_write($queueFile,$item);
+            content_studio_json_write($path,$item);
             return ['file'=>$queueFile,'status'=>'published','reconciled'=>true,'retry_count'=>$retryCount];
         }
         if(($content['status']??'')!=='draft')throw new RuntimeException('وضعیت فعلی محتوا اجازه انتشار مجدد امن نمی‌دهد.');
