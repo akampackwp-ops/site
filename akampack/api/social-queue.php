@@ -106,6 +106,18 @@ try {
     $lock = cms_social_queue_lock();
     if ($lock === false) cms_social_ingest_response(409, ['ok' => false, 'message' => 'صف مقصد در حال پردازش است؛ کمی بعد دوباره ارسال کن.']);
     try {
+        $ratePath = cms_social_storage_root() . DIRECTORY_SEPARATOR . 'ingest-rate.json';
+        $rate = cms_social_json_read($ratePath, ['schema' => 1, 'windows' => []]);
+        if (($rate['schema'] ?? null) !== 1 || !is_array($rate['windows'] ?? null)) throw new RuntimeException('ساختار محدودیت نرخ دریافت معتبر نیست.');
+        $minute = gmdate('YmdHi');
+        $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
+        $rateKey = hash('sha256', (string)$producer['owner_user_id'] . ':' . $ip . ':' . $minute);
+        $count = (int)($rate['windows'][$rateKey] ?? 0);
+        if ($count >= 30) cms_social_ingest_response(429, ['ok' => false, 'message' => 'تعداد درخواست‌های مرکز عملیات در این دقیقه بیش از حد مجاز است.']);
+        $rate['windows'] = array_filter($rate['windows'], static fn($key): bool => str_contains((string)$key, ':' ) === false, ARRAY_FILTER_USE_KEY);
+        $rate['windows'][$rateKey] = $count + 1;
+        if (count($rate['windows']) > 120) $rate['windows'] = array_slice($rate['windows'], -120, null, true);
+        cms_social_json_write($ratePath, $rate);
         foreach (cms_social_queue_items() as $existing) {
             if ((int)($existing['producer_id'] ?? 0) !== (int)$producer['owner_user_id']
                 || ($existing['producer_source_id'] ?? '') !== $sourceId) continue;
