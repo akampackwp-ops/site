@@ -90,3 +90,11 @@
 .producer-destination-channels>div{display:flex;flex-wrap:wrap;gap:10px 18px}
 .producer-destination-channels label{display:flex;align-items:center;gap:7px;color:#52656f;font-size:12px}
 .producer-destination-channels input{width:15px;height:15px;accent-color:#287c78}
+
+.social-producer-token{display:grid;gap:12px;padding:16px;margin:0 0 18px;border:1px solid #dce8e7;border-radius:10px;background:#f8fbfb}
+.social-producer-token>div{display:grid;gap:5px}
+.social-producer-token strong{font-size:13px;color:#294653}
+.social-producer-token .hint{margin:0;font-size:11px;color:#71808a}
+.social-producer-token label{display:grid;gap:7px;color:#405762;font-size:11px}
+.social-producer-token input{width:100%;min-height:40px;padding:8px 10px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#203744;font:inherit}
+.social-producer-token form{display:flex;justify-content:flex-start}
