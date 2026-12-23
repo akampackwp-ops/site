@@ -53,7 +53,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $notice='پیش‌نویس مقاله در بخش مقالات CMS ساخته شد: '.$created['public_id'];
   }elseif($action==='finalize_batch'){
    if(function_exists('set_time_limit'))@set_time_limit(180);
-   $completed=content_studio_batch_finalize((int)$actor['id']);$notice='پنج مقاله در CMS و صف‌های وب‌سایت و سوشال ثبت شدند؛ پنج سفارش جدید نیز ساخته و برای ارسال به GitHub در صف قرار گرفتند.';
+   $completed=content_studio_batch_finalize((int)$actor['id']);$notice='پنج مقاله در CMS و صف انتشار وب‌سایت ثبت شدند و محتوای سوشال به صف مستقل سایت مقصد تحویل شد؛ پنج سفارش جدید نیز برای ارسال به GitHub در صف قرار گرفتند.';
    if(!empty($completed['github']['failed'])||!empty($completed['github']['pending']))$notice.=' ارسال '.count(array_unique(array_merge($completed['github']['failed']??[],$completed['github']['pending']??[]))).' سفارش هنوز در GitHub تأیید نشده است و از همان دکمه قابل تلاش مجدد است.';
   }elseif($action==='retry_website_queue'){
    $queueFile=$_POST['queue_file']??'';if(!is_string($queueFile))throw new InvalidArgumentException('شناسه صف معتبر نیست.');$retried=content_studio_queue_website_retry(cms_auth_db(),$queueFile);$notice=!empty($retried['reconciled'])?'انتشار قبلی در CMS تأیید شد و صف با نتیجه منتشرشده همگام شد.':'انتشار وب‌سایت پس از بررسی وضعیت CMS دوباره در صف قرار گرفت.';
@@ -106,6 +106,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=content_st
 </section>
 <section class="cs-slot-channel cs-slot-social"><div class="cs-slot-channel-head"><span class="cs-channel-mark social">S</span><strong>محتوای شبکه اجتماعی</strong></div><details class="cs-slot-tools"><summary class="cs-icon-action">مشاهده متن سوشال</summary><pre><?=cms_escape((string)json_encode($article['social']??[],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT))?></pre></details>
 <?php if(is_array($state['social_image']??null)):?><p class="cs-image-ready">تصویر شبکه اجتماعی بارگذاری شده است.</p><?php endif;?>
+<?php $socialDestinationQueue=is_array($state['social_destination_queue']??null)?$state['social_destination_queue']:[];if($socialDestinationQueue!==[]):?><p class="cs-image-ready">تحویل به سایت مقصد: <?=cms_escape((string)($socialDestinationQueue['status']??'queued'))?> · زمان صف: <?=cms_escape((string)($socialDestinationQueue['schedule_at']??''))?></p><small>مدیریت ارسال، لغو و تلاش مجدد این پست در بخش «شبکه‌های اجتماعی» سایت مقصد انجام می‌شود.</small><?php endif;?>
 <form method="post" enctype="multipart/form-data" class="cs-image-upload"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="upload_image"><input type="hidden" name="article_file" value="<?=cms_escape($file)?>"><input type="hidden" name="image_slot" value="social_image"><label>تصویر شبکه اجتماعی<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label><label>متن جایگزین تصویر<input name="alt_text" maxlength="500" value="<?=cms_escape((string)($article['title']??''))?>"></label><button class="cs-secondary" type="submit">بارگذاری تصویر سوشال</button></form>
 </section></div>
 <p class="cs-image-ready">این مقاله پس از آماده‌شدن هر پنج مقاله، همراه با بقیه در مرحله ثبت نهایی وارد CMS و صف‌های انتشار می‌شود.</p>
