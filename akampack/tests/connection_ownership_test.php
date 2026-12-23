@@ -1,0 +1,68 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$read = static function (string $relative) use ($root): string {
+    $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+    $source = file_get_contents($path);
+    if (!is_string($source)) throw new RuntimeException('Unable to read test source: ' . $relative);
+    return $source;
+};
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) throw new RuntimeException('Connection ownership test failed: ' . $message);
+};
+
+$settings = $read('admin/settings.php');
+$settingsJs = $read('admin/assets/settings-save.js');
+$cloudflare = $read('cloudflare/settings.php');
+$openai = $read('app/openai.php');
+$social = $read('app/social.php');
+$socialApi = $read('api/social-queue.php');
+$socialWorker = $read('bin/social-worker.php');
+$socialAdmin = $read('admin/social.php');
+$contentStudio = $read('modules/content_studio/lib.php');
+$google = $read('modules/google_reports/lib.php');
+$googleAlias = $read('admin/modules.php');
+
+$assert(str_contains($settings, '$contentStudioInstalled = cms_integration_is_available(\'content_studio\');'),
+    'Content Studio package presence is tracked separately from library readiness');
+$assert(str_contains($settings, 'if ($activeSettingsTab === \'connections\' && !$contentStudioInstalled)'),
+    'destination social credentials are loaded only when Content Studio is absent');
+$assert(str_contains($settings, 'if ($contentStudioInstalled) throw new RuntimeException(\'اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.\');'),
+    'server-side connection updates are blocked on the local producer');
+$assert(str_contains($settings, 'if ($contentStudioAvailable && !function_exists(\'content_studio_social_destination_save\'))') === false,
+    'destination actions do not rely on an inverted readiness check');
+$assert(str_contains($settings, 'disconnect_social_destination') && str_contains($contentStudio, 'function content_studio_social_destination_disconnect()'),
+    'the local producer can explicitly remove only its destination credential');
+$assert(str_contains($settings, 'disconnect_openai') && str_contains($openai, 'function cms_openai_disconnect()'),
+    'OpenAI credentials have an explicit core disconnect operation');
+$assert(str_contains($settings, 'disconnect_cloudflare') && str_contains($cloudflare, 'function cms_cloudflare_settings_disconnect()'),
+    'Cloudflare credentials have an explicit core disconnect operation');
+$assert(str_contains($settings, 'disconnect_platform') && str_contains($social, 'function cms_social_connection_disconnect('),
+    'each hosted social account can be disconnected independently');
+$assert(str_contains($settings, 'result.cloudflare_status') === false,
+    'Cloudflare response rendering stays in the shared settings script');
+$assert(str_contains($settingsJs, 'result.cloudflare_status') && str_contains($settingsJs, '[data-cloudflare-status]'),
+    'AJAX Cloudflare checks update the connection badge without a page reload');
+$assert(str_contains($cloudflare, 'if (!$data[\'connected\']) return $refresh();'),
+    'failed cached Cloudflare checks automatically retry');
+$assert(str_contains($cloudflare, '$refresh = static function () use ($config)'),
+    'invalid or stale Cloudflare cache entries are refreshed and persisted');
+$assert(str_contains($settings, 'Cache-Control: no-store, private, max-age=0, must-revalidate'),
+    'the connections page does not restore stale browser-cached status');
+$assert(str_contains($socialApi, 'cms_integration_is_available(\'content_studio\')')
+    && str_contains($socialApi, 'درگاه دریافت صف فقط روی سایت آنلاین مقصد فعال است'),
+    'the queue ingestion API is disabled on local Content Studio installations');
+$assert(str_contains($socialWorker, 'cms_integration_is_available(\'content_studio\')')
+    && str_contains($socialWorker, 'Social publishing worker is disabled on local Content Studio installations'),
+    'the Social worker is disabled at runtime on local producer installations');
+$assert(str_contains($socialAdmin, 'cms_integration_is_available(\'content_studio\')')
+    && str_contains($socialAdmin, 'صف انتشار شبکه‌های اجتماعی فقط روی سایت آنلاین مقصد'),
+    'the Social queue admin page is disabled on local producer installations');
+$assert(str_contains($google, 'admin/modules.php?module=google_reports&oauth_callback=1')
+    && str_contains($googleAlias, 'OAuth-only compatibility route'),
+    'Google OAuth keeps its registered callback URL without restoring a module manager page');
+
+fwrite(STDOUT, 'Connection ownership tests passed (' . $assertions . " assertions).\\n");
