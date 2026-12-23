@@ -7,7 +7,7 @@ const canvas=root.querySelector('[data-builder-canvas]')||document.createElement
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
-let data={},selected=-1,importedStyles='';
+let data={},selected=-1,importedStyles='',codeEditor=null;
 const sectionKeys=new WeakMap();let sectionKeySequence=0;
 const sectionRegistry=window.CMSVisualPreview.createSectionRegistry();
 const sectionKey=section=>{if(!section||typeof section!=='object')return '';let key=sectionKeys.get(section);if(!key){key='section-'+(++sectionKeySequence);sectionKeys.set(section,key);}return key;};
@@ -843,6 +843,8 @@ source.form.addEventListener('submit',event=>{
   if(source.value!==lastSyncedValue){try{data=normalize(JSON.parse(source.value));sourceInvalid=false;}catch(error){sourceInvalid=true;throw error;}}
   flushSync();
   if(htmlEditor&&!htmlEditor.closest('.builder-html-label').hidden){
+   htmlEditor.value=window.CMSHtmlCodeEditor?.beautify(codeEditor?.getValue()??htmlEditor.value)??(codeEditor?.getValue()??htmlEditor.value);
+   codeEditor?.setValue(htmlEditor.value);
    data.sections=parsePageSections(htmlEditor.value);
    source.value=JSON.stringify(data,null,2);
   }
@@ -877,29 +879,36 @@ const htmlFromSections=()=>{
   return markup;
  }).filter(Boolean).join('\\n\\n');
 };
-const setMode=mode=>{
+const setMode=async mode=>{
  const code=mode==='code';
  const htmlLabel=htmlEditor?.closest('.builder-html-label');
  if(!htmlEditor||!htmlLabel){status.textContent='ویرایشگر HTML در دسترس نیست.';return;}
  if(code){
   setUnifiedPreview(false);if(unifiedPreviewButton)unifiedPreviewButton.hidden=true;
-  htmlEditor.value=htmlFromSections();
+  const formatted=window.CMSHtmlCodeEditor?.beautify(htmlFromSections())??htmlFromSections();
+  htmlEditor.value=formatted;
   canvas.hidden=true;if(outline)outline.hidden=true;if(structure)structure.hidden=true;
   const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=true;
   htmlLabel.hidden=false;htmlEditor.hidden=false;
   visualMode?.setAttribute('aria-pressed','false');codeMode?.setAttribute('aria-pressed','true');
-  status.classList.remove('is-error');
-  status.textContent='فقط کد سکشن‌ها را وارد کنید؛ برای برگشت، «دیداری» را بزنید.';
-  htmlEditor.focus();
+  status.classList.remove('is-error');status.textContent='در حال آماده‌سازی ویرایشگر کد…';
+  try{
+   if(window.CMSHtmlCodeEditor){codeEditor=await window.CMSHtmlCodeEditor.mount(htmlEditor);codeEditor.setValue(formatted);codeEditor.refresh();codeEditor.focus();}
+   else htmlEditor.focus();
+   status.textContent='برای جمع‌کردن تگ‌ها از فلش کنار شماره خط استفاده کن.';
+  }catch(error){htmlEditor.focus();status.classList.add('is-error');status.textContent='ویرایشگر پیشرفته بارگذاری نشد؛ ویرایش متن همچنان فعال است.';}
   return;
  }
  let parsedSections;
  try{
+  const currentCode=codeEditor?.getValue()??htmlEditor.value;
+  htmlEditor.value=window.CMSHtmlCodeEditor?.beautify(currentCode)??currentCode;
+  codeEditor?.setValue(htmlEditor.value);
   parsedSections=parsePageSections(htmlEditor.value);
  }catch(error){
   status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'HTML معتبر نیست؛ کد را اصلاح کنید و دوباره «دیداری» را بزنید.';
-  htmlEditor.focus();
+  codeEditor?.focus();if(!codeEditor)htmlEditor.focus();
   return;
  }
  data.sections=parsedSections;
