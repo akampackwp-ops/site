@@ -6,6 +6,12 @@ const form=document.getElementById('menu-html-form');
 const htmlField=form?.querySelector('[data-menu-html]');
 const source=form?.querySelector('[name="source_json"]');
 const appearanceInputs=document.querySelectorAll('.menu-display-controls input[type="checkbox"]');
+appearanceInputs.forEach(input=>input.addEventListener('change',()=>{
+ if(!input.checked)return;
+ const otherName=input.name==='overlay_enabled'?'sticky_enabled':'overlay_enabled';
+ const other=document.querySelector('.menu-display-controls input[type="checkbox"][name="'+otherName+'"]');
+ if(other)other.checked=false;
+}));
 
 const serialize=event=>{
  if(!form||!htmlField||!source||!window.CMSVisualPreview?.renderStructuredSection)return;
