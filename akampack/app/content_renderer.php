@@ -148,6 +148,18 @@ function cms_content_render_safe_inline_style(mixed $value): string
 
 function cms_content_render_sanitize_html(string $source, bool $preserveBuilderMarker = false): string
 {
+    // Normalize legacy footer shells before DOM parsing so old database values
+    // are corrected on every render path that uses this sanitizer.
+    if ($source !== '' && strlen($source) <= 1048576) {
+        do {
+            $previousSource = $source;
+            $source = preg_replace(
+                '~<footer\\s+class=(["\\x27])public-footer\\1\\s*>\\s*(<footer\\b[^>]*>.*?</footer>)\\s*</footer>~is',
+                '$2',
+                $source
+            ) ?? $source;
+        } while ($source !== $previousSource);
+    }
     if ($source === '' || strlen($source) > 1048576 || preg_match('//u', $source) !== 1
         || !class_exists(DOMDocument::class)) {
         throw new InvalidArgumentException('HTML source is invalid, oversized or DOM support is unavailable.');
