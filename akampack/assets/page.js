@@ -1,4 +1,46 @@
 /* Page-only interactions. Loaded only for published pages. */
+/* Keep lightboxes operational even if the global site script fails to initialize. */
+const pageOpenDialog = (dialog, focusTarget) => {
+  const previous = document.activeElement;
+  if (!dialog) return previous;
+  dialog.classList.add('is-open');
+  document.documentElement.classList.add('lightbox-open');
+  const target = focusTarget || dialog.querySelector('button, a[href], video[controls], [tabindex]');
+  target?.focus?.();
+  return previous;
+};
+const pageCloseDialog = (dialog, previous) => {
+  if (!dialog) return;
+  dialog.classList.remove('is-open');
+  document.documentElement.classList.remove('lightbox-open');
+  if (previous?.isConnected) previous.focus?.();
+};
+const pageResetVideo = video => {
+  if (!video) return;
+  video.pause();
+  try { video.currentTime = 0; } catch (_) {}
+};
+const pagePlayVideo = video => {
+  if (!video) return;
+  try {
+    const playback = video.play();
+    playback?.catch?.(() => { video.controls = true; });
+  } catch (_) { video.controls = true; }
+};
+const pageBindDialogKeys = (dialog, close, onArrow) => {
+  if (!dialog) return;
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); close(); }
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') onArrow?.(event);
+  });
+};
+const pageBindBackdropClose = (dialog, close) => {
+  if (!dialog) return;
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) close();
+  });
+};
+
 /* Native mobile navigation used by the element library. */
 document.querySelectorAll('details.mobilenav').forEach(menu => {
   menu.addEventListener('click', event => {
@@ -103,10 +145,10 @@ if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-b
 
   const openLightbox = index => {
     showCertificate(index);
-    previousFocus = openDialog(lightbox, closeButton || lightbox.querySelector('button') || lightbox);
+    previousFocus = pageOpenDialog(lightbox, closeButton || lightbox.querySelector('button') || lightbox);
   };
 
-  const closeLightbox = () => closeDialog(lightbox, previousFocus);
+  const closeLightbox = () => pageCloseDialog(lightbox, previousFocus);
 
   certificateButtons.forEach((button, index) => {
     button.addEventListener('click', () => openLightbox(index));
@@ -161,7 +203,7 @@ if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-b
     if (event.target === lightbox || event.target === lightboxContent) closeLightbox();
   });
 
-  bindDialogKeys(lightbox, closeLightbox, event => {
+  pageBindDialogKeys(lightbox, closeLightbox, event => {
     if (event.key === 'ArrowLeft') showCertificate(activeCertificate - 1, -1);
     if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1, 1);
   });
@@ -177,22 +219,22 @@ if (videoTriggers.length && video && closeVideoButton) {
   let videoPreviousFocus = null;
 
   const closeVideo = () => {
-    resetVideo(video);
-    closeDialog(videoLightbox, videoPreviousFocus);
+    pageResetVideo(video);
+    pageCloseDialog(videoLightbox, videoPreviousFocus);
   };
 
   videoTriggers.forEach(videoTrigger => videoTrigger.addEventListener('click', event => {
     event.preventDefault();
-    videoPreviousFocus = openDialog(videoLightbox, closeVideoButton);
+    videoPreviousFocus = pageOpenDialog(videoLightbox, closeVideoButton);
     video.muted = false;
     video.volume = 1;
-    playVideo(video);
+    pagePlayVideo(video);
   }));
 
   closeVideoButton.addEventListener('click', closeVideo);
-  bindBackdropClose(videoLightbox, closeVideo);
+  pageBindBackdropClose(videoLightbox, closeVideo);
 
-  bindDialogKeys(videoLightbox, closeVideo);
+  pageBindDialogKeys(videoLightbox, closeVideo);
 }
 
 // Process feature image slider
@@ -345,30 +387,30 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
       if (i === activeEventVideo) {
         video.classList.add('is-active');
       } else {
-        resetVideo(video);
+        pageResetVideo(video);
         video.classList.remove('is-active');
       }
     });
     const activeVideo = eventVideos[activeEventVideo];
-    playVideo(activeVideo);
+    pagePlayVideo(activeVideo);
   };
 
   const closeEventVideo = () => {
     eventVideos.forEach(resetVideo);
-    closeDialog(eventVideoPopup, eventVideoPreviousFocus);
+    pageCloseDialog(eventVideoPopup, eventVideoPreviousFocus);
   };
 
   eventVideoTriggers.forEach((trigger, index) => trigger.addEventListener('click', event => {
     event.preventDefault();
-    eventVideoPreviousFocus = openDialog(eventVideoPopup, eventVideoClose);
+    eventVideoPreviousFocus = pageOpenDialog(eventVideoPopup, eventVideoClose);
     showEventVideo(Number(trigger.dataset.videoIndex ?? index));
   }));
 
   eventVideoPrev.addEventListener('click', () => showEventVideo(activeEventVideo - 1));
   eventVideoNext.addEventListener('click', () => showEventVideo(activeEventVideo + 1));
   eventVideoClose.addEventListener('click', closeEventVideo);
-  bindBackdropClose(eventVideoPopup, closeEventVideo);
-  bindDialogKeys(eventVideoPopup, closeEventVideo, event => {
+  pageBindBackdropClose(eventVideoPopup, closeEventVideo);
+  pageBindDialogKeys(eventVideoPopup, closeEventVideo, event => {
     if (event.key === 'ArrowLeft') showEventVideo(activeEventVideo - 1);
     if (event.key === 'ArrowRight') showEventVideo(activeEventVideo + 1);
   });
@@ -381,21 +423,21 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
 
   const closeModal = modal => {
     if (!modal) return;
-    closeDialog(modal, modalPreviousFocus);
+    pageCloseDialog(modal, modalPreviousFocus);
     modalPreviousFocus = null;
     const video = getModalVideo(modal);
-    if (video) resetVideo(video);
+    if (video) pageResetVideo(video);
   };
 
   const openModal = modal => {
-    modalPreviousFocus = openDialog(modal, modal.querySelector('.lightbox-close'));
+    modalPreviousFocus = pageOpenDialog(modal, modal.querySelector('.lightbox-close'));
     const video = getModalVideo(modal);
-    if (video) playVideo(video);
+    if (video) pagePlayVideo(video);
   };
 
   document.querySelectorAll('.video-lightbox').forEach(modal => {
-    bindDialogKeys(modal, () => closeModal(modal));
-    bindBackdropClose(modal, () => closeModal(modal));
+    pageBindDialogKeys(modal, () => closeModal(modal));
+    pageBindBackdropClose(modal, () => closeModal(modal));
   });
 
   document.addEventListener('click', event => {
