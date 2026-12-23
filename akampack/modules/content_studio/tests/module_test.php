@@ -256,6 +256,7 @@ try{
     $assert(str_contains($librarySource,'$candidate=$now->setTime($timeParts[0],$timeParts[1])')&&str_contains($librarySource,'$candidate=$at->modify(\'+1 day\')->setTime($timeParts[0],$timeParts[1])')&&str_contains($adminSource,"'save_publish_schedule'")&&str_contains($adminSource,'type="time" name="publish_time"'),'website and social daily queues use the configured publish time for new scheduled articles');
     $secretKey=cms_social_secret_key();
     $secretPath=cms_social_storage_root().'/social-secret.key';
+    clearstatcache(true,$secretPath);
     $assert(strlen($secretKey)===32&&is_file($secretPath)&&filesize($secretPath)===32,'social provider encryption key is created as exactly 32 bytes');
     $assert(hash_equals($secretKey,cms_social_secret_key()),'social provider encryption key remains stable across reads');
     if(PHP_OS_FAMILY!=='Windows'){$assert((fileperms($secretPath)&0777)===0600,'social provider encryption key has verified 0600 permissions');}
@@ -1098,7 +1099,7 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
     $assert($savedSlotSettings['publish_time']==='09:45'&&content_studio_slot_settings()['publish_time']==='09:45','daily publishing time is persisted and read back');
     $assert(str_contains($librarySource,'$candidate=$now->setTime($timeParts[0],$timeParts[1])')&&str_contains($librarySource,'$candidate=$at->modify(\'+1 day\')->setTime($timeParts[0],$timeParts[1])')&&str_contains($adminSource,"'save_publish_schedule'")&&str_contains($adminSource,'type="time" name="publish_time"'),'website and social daily queues use the configured publish time for new scheduled articles');
     $secretKey=cms_social_secret_key();
-    $secretPath=content_studio_storage_root().'/social-secret.key';
+    $secretPath=cms_social_storage_root().'/social-secret.key';
     clearstatcache(true,$secretPath);$assert(strlen($secretKey)===32&&is_file($secretPath)&&filesize($secretPath)===32,'social provider encryption key is created as exactly 32 bytes');
     $assert(hash_equals($secretKey,cms_social_secret_key()),'social provider encryption key remains stable across reads');
     if(PHP_OS_FAMILY!=='Windows'){$assert((fileperms($secretPath)&0777)===0600,'social provider encryption key has verified 0600 permissions');}
