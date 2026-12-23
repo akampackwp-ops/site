@@ -320,6 +320,6 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/script.js?v=global-isolated-4')) ?>" defer></script>
 <?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=page-isolated-6')) ?>" defer></script><?php endif; ?>
-<script src="<?= $escape(cms_asset_url('/assets/public.js')) ?>" defer></script>
+<script src="<?= $escape(cms_asset_url('/assets/public.js?v=public-isolated-2')) ?>" defer></script>
 </body>
 </html>
