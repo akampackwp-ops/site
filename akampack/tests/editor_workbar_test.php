@@ -46,7 +46,7 @@ $pageBuilderAssetCode = $pageBuilderAssetMarker !== false && $pageBuilderAssetEn
 $pageBuilderAssetBranch = str_contains($pageBuilderAssetCode, 'builder.css?v=unified-only-20261221-4')
     && str_contains($pageBuilderAssetCode, 'page-builder-workspace.css?v=page-builder-workspace-1-20261221')
     && str_contains($pageBuilderAssetCode, 'content-renderer.css');
-$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=unified-only-64-20261221[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
+$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=unified-only-66-20261224[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
 $assert($pageBuilderAssetBranch && $pageBuilderScriptBranch, 'all page builder CSS and JavaScript assets stay inside the page-only branch');
 $assert(str_contains($contentEditor, 'page-editor.css?v=save-width-2-20261223') && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
 $articleCssBranchStart = strpos($contentEditor, '<?php if ($item[\'content_type\'] === \'article\'): ?>');
