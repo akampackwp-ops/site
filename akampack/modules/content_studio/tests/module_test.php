@@ -5,7 +5,7 @@ $root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'content-studio-module-'.bin2hex(ra
 if(!mkdir($root,0700))throw new RuntimeException('Cannot create Content Studio test root.');
 define('CMS_PRIVATE_PATH',$root);
 require_once dirname(__DIR__).'/lib.php';
-require_once dirname(__DIR__).'/publisher.php';
+require_once dirname(__DIR__,3).'/app/social_publisher.php';
 $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Content Studio test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
@@ -13,7 +13,7 @@ $workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
 $socialWorkerSource=(string)file_get_contents(dirname(__DIR__,3).'/app/social_worker.php');
 $orderSource=(string)file_get_contents(dirname(__DIR__,3).'/app/order_chatgpt.php');
 $githubCoreSource=(string)file_get_contents(dirname(__DIR__,3).'/app/github.php');
-$publisherSource=(string)file_get_contents(dirname(__DIR__).'/publisher.php');
+$publisherSource=(string)file_get_contents(dirname(__DIR__,3).'/app/social_publisher.php');
 $adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php');
 $bootstrapSource=(string)file_get_contents(dirname(__DIR__,3).'/app/bootstrap.php');
 $configExampleSource=(string)file_get_contents(dirname(__DIR__,3).'/config.example.php');
@@ -92,31 +92,31 @@ $assert(str_contains($publisherSource,'if($ch===false)throw new RuntimeException
 $assert(str_contains($publisherSource,'try{' . "\n" . '        if(!curl_setopt_array($ch,array_replace($options,$safe)))throw new RuntimeException')&&str_contains($publisherSource,'}finally{curl_close($ch);}'),'social HTTP closes its cURL handle even if applying options throws');
 $assert(substr_count($publisherSource,'curl_exec(')===1&&substr_count($publisherSource,'curl_init(')===1&&substr_count($publisherSource,'curl_setopt_array(')===1&&!preg_match('/\\b(?:file_get_contents|fopen|fsockopen|stream_socket_client)\\s*\\(\\s*[\'\"]https?:/i',$publisherSource),'all outbound social HTTP requests are centralized in the single validated cURL transport');
 $assert(str_contains($publisherSource,'count($resolve)>32'),'social HTTP resolver caps unique pinned DNS addresses to prevent oversized resolver option sets');
-$assert(str_contains($publisherSource,'count($records)>64')&&str_contains($publisherSource,'content_studio_social_build_resolve_entries($host,$records)'),'social HTTP resolver bounds raw DNS records and validates each record before building pinned address options');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'AAAA','ipv6'=>'2606:4700:4700::1111']])===['api.example.com:443:1.1.1.1','api.example.com:443:[2606:4700:4700::1111]'],'social DNS resolver converts validated A and AAAA records into pinned HTTPS entries');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver tolerates a well-formed CNAME alongside its resolved address');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A']]),'social DNS resolver rejects address records with missing IP data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'fd00::1']]),'social DNS resolver rejects private IPv6 answers');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'TXT','txt'=>'unexpected']]),'social DNS resolver rejects unexpected DNS record types');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME']]),'social DNS resolver rejects incomplete CNAME records');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'2606:4700:4700::1111']]),'social DNS resolver rejects IPv6 data in an A record');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'1.1.1.1']]),'social DNS resolver rejects IPv4 data in an AAAA record');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'-bad.example']]),'social DNS resolver rejects malformed CNAME targets');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net..'],['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects multiple trailing CNAME root dots');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net.'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver accepts a valid fully qualified CNAME target');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',array_fill(0,65,['type'=>'A','ip'=>'1.1.1.1'])),'social DNS resolver rejects more than 64 raw DNS records');
-$throws(static fn()=>content_studio_social_build_resolve_entries('bad_host.example',[['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects malformed lookup hostnames');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv4 address data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv6 address data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',array_map(static fn($n)=>['type'=>'A','ip'=>'8.8.'.intdiv($n,256).'.'.($n%256)],range(1,33))),'social DNS resolver rejects more than 32 unique pinned addresses');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver deduplicates repeated public address records');
+$assert(str_contains($publisherSource,'count($records)>64')&&str_contains($publisherSource,'cms_social_build_resolve_entries($host,$records)'),'social HTTP resolver bounds raw DNS records and validates each record before building pinned address options');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'AAAA','ipv6'=>'2606:4700:4700::1111']])===['api.example.com:443:1.1.1.1','api.example.com:443:[2606:4700:4700::1111]'],'social DNS resolver converts validated A and AAAA records into pinned HTTPS entries');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver tolerates a well-formed CNAME alongside its resolved address');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A']]),'social DNS resolver rejects address records with missing IP data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'fd00::1']]),'social DNS resolver rejects private IPv6 answers');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'TXT','txt'=>'unexpected']]),'social DNS resolver rejects unexpected DNS record types');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME']]),'social DNS resolver rejects incomplete CNAME records');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'2606:4700:4700::1111']]),'social DNS resolver rejects IPv6 data in an A record');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'1.1.1.1']]),'social DNS resolver rejects IPv4 data in an AAAA record');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'-bad.example']]),'social DNS resolver rejects malformed CNAME targets');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net..'],['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects multiple trailing CNAME root dots');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net.'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver accepts a valid fully qualified CNAME target');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',array_fill(0,65,['type'=>'A','ip'=>'1.1.1.1'])),'social DNS resolver rejects more than 64 raw DNS records');
+$throws(static fn()=>cms_social_build_resolve_entries('bad_host.example',[['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects malformed lookup hostnames');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv4 address data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv6 address data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',array_map(static fn($n)=>['type'=>'A','ip'=>'8.8.'.intdiv($n,256).'.'.($n%256)],range(1,33))),'social DNS resolver rejects more than 32 unique pinned addresses');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver deduplicates repeated public address records');
 $assert(str_contains($publisherSource,'$received=0')&&str_contains($publisherSource,'$received+$len>$maxBytes')&&str_contains($publisherSource,'finally{curl_close($ch);}'),'social HTTP bounds response accumulation in linear time and always closes the cURL handle');
 $assert(str_contains($publisherSource,'if($maxBytes<1||$maxBytes>16777216)'),'social HTTP rejects invalid response-size limits');
 $assert(str_contains($publisherSource,'CURLOPT_FOLLOWLOCATION=>false')&&str_contains($publisherSource,'CURLOPT_SSL_VERIFYPEER=>true')&&str_contains($publisherSource,'CURLOPT_SSL_VERIFYHOST=>2')&&str_contains($publisherSource,'CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS')&&str_contains($publisherSource,'CURLOPT_CONNECTTIMEOUT=>15')&&str_contains($publisherSource,'CURLOPT_TIMEOUT=>max(5,min($timeout,90))'),'social HTTP enforces HTTPS-only transport, certificate and hostname verification, no redirects, and bounded connection/overall timeouts');
-$assert(str_contains($publisherSource,'function content_studio_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,'(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)')&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
+$assert(str_contains($publisherSource,'function cms_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,'(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)')&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
 $assert(str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&(((\$secured['mode']??0)&0777)!==0600||((\$securedPath['mode']??0)&0777)!==0600)"),'social upload image snapshot applies POSIX mode checks only outside Windows');
 $assert(!str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&((PHP_OS_FAMILY!=='Windows'"),'social upload image snapshot avoids redundant nested Windows platform checks');
-$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
+$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=cms_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
 
 
 $assert(str_contains($publisherSource,'return ($data[\'ok\']??null)===true;'),'Telegram, Bale and Eitaa provider success flags must be strict JSON booleans');
@@ -124,11 +124,11 @@ $assert(str_contains($publisherSource,"\$messageId=\$data['result']['message_id'
 $assert(str_contains($publisherSource,"\$messageId=\$data['result']['message_id']??\$data['result']['message']['message_id']??null")&&str_contains($publisherSource,'شناسه پیام بازگشتی ایتا معتبر نیست'),'Eitaa successful API responses require a valid provider message ID before delivery is confirmed');
 $assert(str_contains($publisherSource,"\$uploadUrl=\$request['data']['upload_url']??\$request['upload_url']??null")&&str_contains($publisherSource,"!is_string(\$uploadUrl)||trim(\$uploadUrl)===''||strlen(\$uploadUrl)>2048"),'Rubika dynamic upload URL must be a bounded non-empty string before guarded HTTPS request');
 $assert(str_contains($publisherSource,"\$fileId=\$uploadData['data']['file_id']??\$uploadData['file_id']??null")&&str_contains($publisherSource,"!is_string(\$fileId)||trim(\$fileId)===''||strlen(\$fileId)>512"),'Rubika uploaded file identity must be a bounded non-empty string');
-$assert(str_contains($publisherSource,"\$messageId=\$send['data']['message_id']??null")&&str_contains($publisherSource,"!is_string(\$messageId)||trim(\$messageId)===''||strlen(\$messageId)>255")&&str_contains($publisherSource,'ContentStudioDeliveryUncertainException(\'شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست'),'Rubika sendFile requires a valid returned message ID and treats missing or malformed success metadata as uncertain delivery');
+$assert(str_contains($publisherSource,"\$messageId=\$send['data']['message_id']??null")&&str_contains($publisherSource,"!is_string(\$messageId)||trim(\$messageId)===''||strlen(\$messageId)>255")&&str_contains($publisherSource,'CmsSocialDeliveryUncertainException(\'شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست'),'Rubika sendFile requires a valid returned message ID and treats missing or malformed success metadata as uncertain delivery');
 $assert(str_contains($publisherSource,'new CURLFile($preparedPath,$prepared[\'mime\']')&&str_contains($publisherSource,'finally{')&&str_contains($publisherSource,'$current=@lstat($preparedPath)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($preparedIdentity[\'ino\']??null)'),'social provider requests upload a verified private snapshot and clean it up only when file identity still matches');
 $invalidImagePath=$root.DIRECTORY_SEPARATOR.'invalid-social-image.bin';
 file_put_contents($invalidImagePath,str_repeat('not-an-image-',20));
-$throws(static fn()=>content_studio_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
+$throws(static fn()=>cms_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
 $pngChunk=static fn(string $type,string $data):string=>pack('N',strlen($data)).$type.$data.pack('N',crc32($type.$data));
 $png="\x89PNG\r\n\x1a\n";
 $png.=$pngChunk('IHDR',pack('NNCCCCC',1,1,8,2,0,0,0));
@@ -137,7 +137,7 @@ $png.=$pngChunk('IDAT',gzcompress("\0\0\0\0"));
 $png.=$pngChunk('IEND','');
 $validImagePath=$root.DIRECTORY_SEPARATOR.'valid-social-image.png';
 file_put_contents($validImagePath,$png);
-$snapshot=content_studio_social_prepare_upload_image($validImagePath);
+$snapshot=cms_social_prepare_upload_image($validImagePath);
 try{
     $assert($snapshot['mime']==='image/png'&&$snapshot['extension']==='png'&&is_file($snapshot['path'])&&filesize($snapshot['path'])===strlen($png),'valid PNG upload snapshot preserves detected MIME, extension, and exact bytes');
     if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($snapshot['path'])&0777)===0600,'valid social upload snapshot has private 0600 permissions');
@@ -146,80 +146,80 @@ try{
     if(is_array($snapshotStat)&&($snapshotStat['dev']??null)===($snapshot['identity']['dev']??null)&&($snapshotStat['ino']??null)===($snapshot['identity']['ino']??null))@unlink($snapshot['path']);
     @unlink($validImagePath);
 }
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\r\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_POST=>'yes']),'social HTTP rejects a non-boolean POST option before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['valid',"bad\r\nInjected: yes"]]),'social HTTP rejects CRLF in a later header before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['X-Test: '.str_repeat('a',8193)]]),'social HTTP rejects oversized individual headers before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>array_fill(0,101,'X-Test: value')]),'social HTTP rejects excessive header counts before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['Invalid Header: value']]),'social HTTP rejects invalid header field names before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: bad\x01value"]]),'social HTTP rejects control characters in header values before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>'X-Test: invalid']),'social HTTP rejects a non-array header option before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_POSTFIELDS=>new stdClass()]),'social HTTP rejects an unsupported request-body type before DNS or network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
-$throws(static fn()=>content_studio_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
-$throws(static fn()=>content_studio_social_validate_idempotency_key(str_repeat('a',192)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
-$assert(content_studio_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
-$assert(content_studio_social_validate_idempotency_key(str_repeat('a',191))===null&&strlen('cs-media-'.str_repeat('a',191))===200,'maximum social idempotency key remains within the provider-prefixed HTTP header limit');
-$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_instagram'))<strpos($publisherSource,'$temp=content_studio_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
-$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\r\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_POST=>'yes']),'social HTTP rejects a non-boolean POST option before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['valid',"bad\r\nInjected: yes"]]),'social HTTP rejects CRLF in a later header before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['X-Test: '.str_repeat('a',8193)]]),'social HTTP rejects oversized individual headers before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>array_fill(0,101,'X-Test: value')]),'social HTTP rejects excessive header counts before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['Invalid Header: value']]),'social HTTP rejects invalid header field names before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: bad\x01value"]]),'social HTTP rejects control characters in header values before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>'X-Test: invalid']),'social HTTP rejects a non-array header option before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_POSTFIELDS=>new stdClass()]),'social HTTP rejects an unsupported request-body type before DNS or network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
+$throws(static fn()=>cms_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
+$throws(static fn()=>cms_social_validate_idempotency_key(str_repeat('a',192)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
+$assert(cms_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
+$assert(cms_social_validate_idempotency_key(str_repeat('a',191))===null&&strlen('cs-media-'.str_repeat('a',191))===200,'maximum social idempotency key remains within the provider-prefixed HTTP header limit');
+$assert(strpos($publisherSource,'cms_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function cms_social_send_instagram'))<strpos($publisherSource,'$temp=cms_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
+$assert(strpos($publisherSource,'cms_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function cms_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
 
 @unlink($invalidImagePath);
 
 $assert(str_contains($publisherSource,'$white===false||!@imagefill($dest,0,0,$white)')&&str_contains($publisherSource,'!@imagecopyresampled('),'Instagram image processing rejects background allocation/fill and resampling failures');
 
-$assert(str_contains($publisherSource,'content_studio_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
+$assert(str_contains($publisherSource,'cms_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
 
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'published']])['id']==='post_123','Chirpie published response returns a validated post record');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'processing']])['status']==='processing','Chirpie processing response is treated as accepted without resubmission');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'queued']]),'Chirpie unknown post status is marked as an uncertain delivery outcome');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post 123','status'=>'published']]),'Chirpie post identity containing whitespace is rejected as uncertain');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('p',256),'status'=>'published']]),'Chirpie post identity exceeding 255 bytes is rejected as uncertain');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>['nested'],'status'=>'published']]),'Chirpie non-string post identity is rejected as uncertain');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'published']])['id']==='post_123','Chirpie published response returns a validated post record');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'processing']])['status']==='processing','Chirpie processing response is treated as accepted without resubmission');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'queued']]),'Chirpie unknown post status is marked as an uncertain delivery outcome');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>'post 123','status'=>'published']]),'Chirpie post identity containing whitespace is rejected as uncertain');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>str_repeat('p',256),'status'=>'published']]),'Chirpie post identity exceeding 255 bytes is rejected as uncertain');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>['nested'],'status'=>'published']]),'Chirpie non-string post identity is rejected as uncertain');
 $failedPostIsDefinitive=false;
-try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'failed','error_message'=>'provider rejected']]);}catch(ContentStudioDeliveryUncertainException){$failedPostIsDefinitive=false;}catch(RuntimeException){$failedPostIsDefinitive=true;}
+try{cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'failed','error_message'=>'provider rejected']]);}catch(CmsSocialDeliveryUncertainException){$failedPostIsDefinitive=false;}catch(RuntimeException){$failedPostIsDefinitive=true;}
 $assert($failedPostIsDefinitive,'Chirpie explicit failed status remains a definitive failure eligible for controlled retry');
 $assert(str_contains($publisherSource,"\$idempotencyKey!==''?'cs-post-'.\$idempotencyKey:''")&&!str_contains($publisherSource,"'cs-post-'.\$idempotencyKey)"),'Instagram post requests omit the idempotency header when no key is supplied instead of sharing a constant key');
 $assert(str_contains($publisherSource,'$tempCreated=@lstat($temp)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($tempCreated[\'ino\']??null)'),'failed Instagram temporary-handle opens clean up only the original tempnam file');
 $assert(str_contains($publisherSource,'$tempIdentity=null;')&&str_contains($publisherSource,'try{' . "\n" . '        $tempIdentity=@lstat($temp)')&&str_contains($publisherSource,'if(is_array($tempIdentity)&&is_array($current)'),'Instagram temporary image identity validation is inside try/finally and cleanup is conditional on a successfully captured identity');
-$assert(!content_studio_social_safe_ip('127.0.0.1')&&!content_studio_social_safe_ip('10.0.0.1')&&!content_studio_social_safe_ip('::1')&&!content_studio_social_safe_ip('::ffff:127.0.0.1'),'social HTTP rejects loopback, private IPv4, loopback IPv6, and IPv4-mapped loopback addresses');
-$assert(!content_studio_social_safe_ip('100.64.0.1')&&!content_studio_social_safe_ip('192.0.0.1')&&!content_studio_social_safe_ip('198.18.0.1')&&!content_studio_social_safe_ip('203.0.113.1')&&!content_studio_social_safe_ip('240.0.0.1'),'social HTTP rejects shared, special-purpose, benchmarking, documentation, and reserved IPv4 ranges');
-$assert(!content_studio_social_safe_ip('100.127.255.255')&&content_studio_social_safe_ip('100.63.255.255')&&content_studio_social_safe_ip('100.128.0.1'),'social HTTP enforces both boundaries of the shared CGNAT /10 range');
-$assert(!content_studio_social_safe_ip('172.31.255.255')&&content_studio_social_safe_ip('172.32.0.1'),'social HTTP enforces the non-octet /12 private IPv4 boundary');
-$assert(content_studio_social_ip_in_cidr('192.0.1.1','192.0.0.0',23)&&!content_studio_social_ip_in_cidr('192.0.2.1','192.0.0.0',23),'CIDR matcher handles partial-byte prefixes and rejects addresses outside the prefix');
-$assert(!content_studio_social_safe_ip('fc00::1')&&!content_studio_social_safe_ip('fe80::1')&&!content_studio_social_safe_ip('ff02::1'),'social HTTP rejects IPv6 ULA, link-local, and multicast destinations');
-$assert(!content_studio_social_safe_ip('2001:db8::1')&&!content_studio_social_safe_ip('2001:1::1')&&!content_studio_social_safe_ip('2001:2::1')&&!content_studio_social_safe_ip('2001:10::1')&&!content_studio_social_safe_ip('2001:20::1')&&!content_studio_social_safe_ip('2002:0808:0808::1')&&!content_studio_social_safe_ip('2001:0::1')&&!content_studio_social_safe_ip('64:ff9b::808:808')&&!content_studio_social_safe_ip('64:ff9b:1::1'),'social HTTP rejects IPv6 documentation, benchmarking, ORCHID, 6to4, Teredo, and NAT64 translation ranges');
-$assert(content_studio_social_safe_ip('1.1.1.1')&&content_studio_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
-$throws(static fn()=>content_studio_social_resolve_url('https://0177.0.0.1/api'),'social HTTP URL resolver rejects octal-looking IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://0x7f.0.0.1/api'),'social HTTP URL resolver rejects hexadecimal IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://127.1/api'),'social HTTP URL resolver rejects ambiguous numeric IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://bad_host.example/api'),'social HTTP URL resolver rejects underscores in DNS hostnames before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://-bad.example/api'),'social HTTP URL resolver rejects DNS labels beginning with a hyphen before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://bad-.example/api'),'social HTTP URL resolver rejects DNS labels ending with a hyphen before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://singlelabel/api'),'social HTTP URL resolver rejects single-label hostnames before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\n"),'social HTTP URL resolver rejects raw control characters before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\t"),'social HTTP URL resolver rejects horizontal tabs before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\r"),'social HTTP URL resolver rejects carriage returns before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\x7f"),'social HTTP URL resolver rejects DEL control characters before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('https://user:pass@1.1.1.1/api'),'social HTTP URL resolver rejects URLs containing both username and password');
-$throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1%25eth0]/api'),'social HTTP URL resolver rejects scoped IPv6 literals before any network access');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1\\@evil.example/api"),'social HTTP URL resolver rejects backslashes before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/'.str_repeat('a',2048)),'social HTTP URL resolver rejects overlong URLs before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('http://1.1.1.1/api'),'social HTTP URL resolver rejects plaintext HTTP');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1:444/api'),'social HTTP URL resolver rejects nonstandard ports');
-$throws(static fn()=>content_studio_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
-$assert(content_studio_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
-$assert(content_studio_social_resolve_url('https://1.1.1.1:443/api')===[],'social HTTP URL resolver accepts an explicit standard HTTPS port');
-$assert(content_studio_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://'.str_repeat('a',64).'.example/api'),'social HTTP URL resolver rejects DNS labels longer than 63 characters before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://'.implode('.',array_fill(0,4,str_repeat('a',63))).'/api'),'social HTTP URL resolver rejects DNS hostnames longer than 253 characters before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://example.com./api'),'social HTTP URL resolver rejects a trailing-dot hostname before DNS lookup');
+$assert(!cms_social_safe_ip('127.0.0.1')&&!cms_social_safe_ip('10.0.0.1')&&!cms_social_safe_ip('::1')&&!cms_social_safe_ip('::ffff:127.0.0.1'),'social HTTP rejects loopback, private IPv4, loopback IPv6, and IPv4-mapped loopback addresses');
+$assert(!cms_social_safe_ip('100.64.0.1')&&!cms_social_safe_ip('192.0.0.1')&&!cms_social_safe_ip('198.18.0.1')&&!cms_social_safe_ip('203.0.113.1')&&!cms_social_safe_ip('240.0.0.1'),'social HTTP rejects shared, special-purpose, benchmarking, documentation, and reserved IPv4 ranges');
+$assert(!cms_social_safe_ip('100.127.255.255')&&cms_social_safe_ip('100.63.255.255')&&cms_social_safe_ip('100.128.0.1'),'social HTTP enforces both boundaries of the shared CGNAT /10 range');
+$assert(!cms_social_safe_ip('172.31.255.255')&&cms_social_safe_ip('172.32.0.1'),'social HTTP enforces the non-octet /12 private IPv4 boundary');
+$assert(cms_social_ip_in_cidr('192.0.1.1','192.0.0.0',23)&&!cms_social_ip_in_cidr('192.0.2.1','192.0.0.0',23),'CIDR matcher handles partial-byte prefixes and rejects addresses outside the prefix');
+$assert(!cms_social_safe_ip('fc00::1')&&!cms_social_safe_ip('fe80::1')&&!cms_social_safe_ip('ff02::1'),'social HTTP rejects IPv6 ULA, link-local, and multicast destinations');
+$assert(!cms_social_safe_ip('2001:db8::1')&&!cms_social_safe_ip('2001:1::1')&&!cms_social_safe_ip('2001:2::1')&&!cms_social_safe_ip('2001:10::1')&&!cms_social_safe_ip('2001:20::1')&&!cms_social_safe_ip('2002:0808:0808::1')&&!cms_social_safe_ip('2001:0::1')&&!cms_social_safe_ip('64:ff9b::808:808')&&!cms_social_safe_ip('64:ff9b:1::1'),'social HTTP rejects IPv6 documentation, benchmarking, ORCHID, 6to4, Teredo, and NAT64 translation ranges');
+$assert(cms_social_safe_ip('1.1.1.1')&&cms_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
+$throws(static fn()=>cms_social_resolve_url('https://0177.0.0.1/api'),'social HTTP URL resolver rejects octal-looking IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://0x7f.0.0.1/api'),'social HTTP URL resolver rejects hexadecimal IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://127.1/api'),'social HTTP URL resolver rejects ambiguous numeric IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://bad_host.example/api'),'social HTTP URL resolver rejects underscores in DNS hostnames before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://-bad.example/api'),'social HTTP URL resolver rejects DNS labels beginning with a hyphen before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://bad-.example/api'),'social HTTP URL resolver rejects DNS labels ending with a hyphen before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://singlelabel/api'),'social HTTP URL resolver rejects single-label hostnames before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
+$throws(static fn()=>cms_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\n"),'social HTTP URL resolver rejects raw control characters before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\t"),'social HTTP URL resolver rejects horizontal tabs before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\r"),'social HTTP URL resolver rejects carriage returns before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\x7f"),'social HTTP URL resolver rejects DEL control characters before parsing');
+$throws(static fn()=>cms_social_resolve_url('https://user:pass@1.1.1.1/api'),'social HTTP URL resolver rejects URLs containing both username and password');
+$throws(static fn()=>cms_social_resolve_url('https://[fe80::1%25eth0]/api'),'social HTTP URL resolver rejects scoped IPv6 literals before any network access');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1\\@evil.example/api"),'social HTTP URL resolver rejects backslashes before parsing');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1/'.str_repeat('a',2048)),'social HTTP URL resolver rejects overlong URLs before parsing');
+$throws(static fn()=>cms_social_resolve_url('http://1.1.1.1/api'),'social HTTP URL resolver rejects plaintext HTTP');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1:444/api'),'social HTTP URL resolver rejects nonstandard ports');
+$throws(static fn()=>cms_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
+$assert(cms_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
+$assert(cms_social_resolve_url('https://1.1.1.1:443/api')===[],'social HTTP URL resolver accepts an explicit standard HTTPS port');
+$assert(cms_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://'.str_repeat('a',64).'.example/api'),'social HTTP URL resolver rejects DNS labels longer than 63 characters before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://'.implode('.',array_fill(0,4,str_repeat('a',63))).'/api'),'social HTTP URL resolver rejects DNS hostnames longer than 253 characters before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
+$throws(static fn()=>cms_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
+$throws(static fn()=>cms_social_resolve_url('https://example.com./api'),'social HTTP URL resolver rejects a trailing-dot hostname before DNS lookup');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
@@ -299,36 +299,36 @@ $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path)
 $assert(str_contains($socialWorkerSource, '!array_is_list($channels) || $channels === []') && str_contains($socialWorkerSource, 'array_unique($allChannels)') && str_contains($socialWorkerSource, 'array_unique($channels)'), 'core Social worker rejects malformed or duplicate channel lists before provider calls');
 $assert(str_contains($socialWorkerSource, 'array_diff($channels, $allChannels)') && str_contains($socialWorkerSource, '$priorResults') && str_contains($socialWorkerSource, '!empty($priorResults[$channel][\'uncertain\'])') && str_contains($socialWorkerSource, '$expected !== $channels'), 'core Social worker validates retry subsets and prior channel outcomes');
     $assert(is_string($libSource)&&str_contains($libSource,'array_is_list($rawAll)')&&str_contains($libSource,'count(array_unique($all))!==count($all)')&&str_contains($libSource,"!is_bool($"."results[$"."channel]['ok']??null)")&&str_contains($libSource,"!empty($"."results[$"."channel]['uncertain'])"),'manual social retry validates complete, unique and conclusive channel history before requeueing');
-    $assert(is_string($publisherSource)&&str_contains($publisherSource,'||!is_array($data)||$data===[]')&&str_contains($publisherSource,'&&(!is_array($data)||$data===[])')&&str_contains($publisherSource,"(string)\u0024response['error']!==''")&&str_contains($publisherSource,'ContentStudioDeliveryUncertainException'),'social provider empty JSON objects/arrays are classified as uncertain delivery and cannot be retried automatically');
-$uncertainEmptyObject=false;try{content_studio_social_decode(['raw'=>'{}','status'=>200,'error'=>'']);}catch(ContentStudioDeliveryUncertainException){$uncertainEmptyObject=true;}catch(Throwable){}
+    $assert(is_string($publisherSource)&&str_contains($publisherSource,'||!is_array($data)||$data===[]')&&str_contains($publisherSource,'&&(!is_array($data)||$data===[])')&&str_contains($publisherSource,"(string)\u0024response['error']!==''")&&str_contains($publisherSource,'CmsSocialDeliveryUncertainException'),'social provider empty JSON objects/arrays are classified as uncertain delivery and cannot be retried automatically');
+$uncertainEmptyObject=false;try{cms_social_decode(['raw'=>'{}','status'=>200,'error'=>'']);}catch(CmsSocialDeliveryUncertainException){$uncertainEmptyObject=true;}catch(Throwable){}
 $assert($uncertainEmptyObject,'social provider empty JSON object on HTTP success is classified as uncertain delivery');
-$uncertainEmptyArray=false;try{content_studio_social_decode(['raw'=>'[]','status'=>200,'error'=>'']);}catch(ContentStudioDeliveryUncertainException){$uncertainEmptyArray=true;}catch(Throwable){}
+$uncertainEmptyArray=false;try{cms_social_decode(['raw'=>'[]','status'=>200,'error'=>'']);}catch(CmsSocialDeliveryUncertainException){$uncertainEmptyArray=true;}catch(Throwable){}
 $assert($uncertainEmptyArray,'social provider empty JSON array on HTTP success is classified as uncertain delivery');
-$assert(content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>''])===['ok'=>true],'social provider non-empty successful JSON object remains accepted by the response decoder');
-$uncertainTransportError=false;try{content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'connection closed after response']);}catch(ContentStudioDeliveryUncertainException){$uncertainTransportError=true;}catch(Throwable){}
+$assert(cms_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>''])===['ok'=>true],'social provider non-empty successful JSON object remains accepted by the response decoder');
+$uncertainTransportError=false;try{cms_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'connection closed after response']);}catch(CmsSocialDeliveryUncertainException){$uncertainTransportError=true;}catch(Throwable){}
 $assert($uncertainTransportError,'social provider transport error remains uncertain even when an HTTP success body was received');
 
-$assert(content_studio_social_chirpie_media_id(['data'=>['id'=>'media-123']])==='media-123','Chirpie media upload accepts a valid direct media identifier');
-$assert(content_studio_social_chirpie_media_id(['data'=>['data'=>['id'=>'media-456']]])==='media-456','Chirpie media upload accepts the documented nested data envelope');
-$chirpieArrayMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>['unexpected']]]);}catch(RuntimeException){$chirpieArrayMediaIdRejected=true;}catch(Throwable){}
+$assert(cms_social_chirpie_media_id(['data'=>['id'=>'media-123']])==='media-123','Chirpie media upload accepts a valid direct media identifier');
+$assert(cms_social_chirpie_media_id(['data'=>['data'=>['id'=>'media-456']]])==='media-456','Chirpie media upload accepts the documented nested data envelope');
+$chirpieArrayMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>['id'=>['unexpected']]]);}catch(RuntimeException){$chirpieArrayMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieArrayMediaIdRejected,'Chirpie media upload rejects array-shaped identifiers rather than coercing them to the string Array');
-$chirpieControlMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>"media-123\\nInjected"]]);}catch(RuntimeException){$chirpieControlMediaIdRejected=true;}catch(Throwable){}
+$chirpieControlMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>['id'=>"media-123\\nInjected"]]);}catch(RuntimeException){$chirpieControlMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieControlMediaIdRejected,'Chirpie media upload rejects identifiers containing whitespace or control characters');
-$chirpieMissingMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>[]]);}catch(RuntimeException){$chirpieMissingMediaIdRejected=true;}catch(Throwable){}
+$chirpieMissingMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>[]]);}catch(RuntimeException){$chirpieMissingMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieMissingMediaIdRejected,'Chirpie media upload rejects missing identifiers before constructing a post request');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
-$chirpieArrayPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>['bad'],'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieArrayPostIdUncertain=true;}catch(Throwable){}
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
+$chirpieArrayPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>['bad'],'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieArrayPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieArrayPostIdUncertain,'Chirpie post response with a non-string identifier requires manual review');
-$chirpieControlPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>"post-123\\nInjected",'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieControlPostIdUncertain=true;}catch(Throwable){}
+$chirpieControlPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>"post-123\\nInjected",'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieControlPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieControlPostIdUncertain,'Chirpie post response with whitespace or control characters in its identifier requires manual review');
-$chirpieOversizedPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('x',256),'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieOversizedPostIdUncertain=true;}catch(Throwable){}
+$chirpieOversizedPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>str_repeat('x',256),'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieOversizedPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieOversizedPostIdUncertain,'Chirpie post response with an oversized identifier requires manual review');
-$chirpieMissingIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
+$chirpieMissingIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
 $assert($chirpieMissingIdUncertain,'Chirpie success-shaped response without a post ID requires manual review');
-$chirpieUnknownStatusUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post-789','status'=>'queued']]);}catch(ContentStudioDeliveryUncertainException){$chirpieUnknownStatusUncertain=true;}catch(Throwable){}
+$chirpieUnknownStatusUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>'post-789','status'=>'queued']]);}catch(CmsSocialDeliveryUncertainException){$chirpieUnknownStatusUncertain=true;}catch(Throwable){}
 $assert($chirpieUnknownStatusUncertain,'Chirpie unknown post status requires manual review');
-$chirpieFailed=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post-failed','status'=>'failed','error_message'=>'provider refused']]);}catch(RuntimeException $e){$chirpieFailed=$e->getMessage()==='provider refused';}catch(Throwable){}
+$chirpieFailed=false;try{cms_social_chirpie_post_result(['data'=>['id'=>'post-failed','status'=>'failed','error_message'=>'provider refused']]);}catch(RuntimeException $e){$chirpieFailed=$e->getMessage()==='provider refused';}catch(Throwable){}
 $assert($chirpieFailed,'Chirpie explicit failed post response is treated as a definite provider failure');
 
 $assert(str_contains($socialWorkerSource, "hash('sha256', 'kaveh-social:'") && str_contains($socialWorkerSource, '$retryCount') && str_contains($socialWorkerSource, 'cms_social_send_platform('), 'core Social worker uses a stable idempotency key for each controlled attempt');
@@ -809,31 +809,31 @@ $assert(str_contains($publisherSource,'if($ch===false)throw new RuntimeException
 $assert(str_contains($publisherSource,'try{' . "\n" . '        if(!curl_setopt_array($ch,array_replace($options,$safe)))throw new RuntimeException')&&str_contains($publisherSource,'}finally{curl_close($ch);}'),'social HTTP closes its cURL handle even if applying options throws');
 $assert(substr_count($publisherSource,'curl_exec(')===1&&substr_count($publisherSource,'curl_init(')===1&&substr_count($publisherSource,'curl_setopt_array(')===1&&!preg_match('/\\b(?:file_get_contents|fopen|fsockopen|stream_socket_client)\\s*\\(\\s*[\'\"]https?:/i',$publisherSource),'all outbound social HTTP requests are centralized in the single validated cURL transport');
 $assert(str_contains($publisherSource,'count($resolve)>32'),'social HTTP resolver caps unique pinned DNS addresses to prevent oversized resolver option sets');
-$assert(str_contains($publisherSource,'count($records)>64')&&str_contains($publisherSource,'content_studio_social_build_resolve_entries($host,$records)'),'social HTTP resolver bounds raw DNS records and validates each record before building pinned address options');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'AAAA','ipv6'=>'2606:4700:4700::1111']])===['api.example.com:443:1.1.1.1','api.example.com:443:[2606:4700:4700::1111]'],'social DNS resolver converts validated A and AAAA records into pinned HTTPS entries');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver tolerates a well-formed CNAME alongside its resolved address');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A']]),'social DNS resolver rejects address records with missing IP data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'fd00::1']]),'social DNS resolver rejects private IPv6 answers');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'TXT','txt'=>'unexpected']]),'social DNS resolver rejects unexpected DNS record types');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME']]),'social DNS resolver rejects incomplete CNAME records');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'2606:4700:4700::1111']]),'social DNS resolver rejects IPv6 data in an A record');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'1.1.1.1']]),'social DNS resolver rejects IPv4 data in an AAAA record');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'-bad.example']]),'social DNS resolver rejects malformed CNAME targets');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net..'],['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects multiple trailing CNAME root dots');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net.'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver accepts a valid fully qualified CNAME target');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',array_fill(0,65,['type'=>'A','ip'=>'1.1.1.1'])),'social DNS resolver rejects more than 64 raw DNS records');
-$throws(static fn()=>content_studio_social_build_resolve_entries('bad_host.example',[['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects malformed lookup hostnames');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv4 address data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv6 address data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',array_map(static fn($n)=>['type'=>'A','ip'=>'8.8.'.intdiv($n,256).'.'.($n%256)],range(1,33))),'social DNS resolver rejects more than 32 unique pinned addresses');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver deduplicates repeated public address records');
+$assert(str_contains($publisherSource,'count($records)>64')&&str_contains($publisherSource,'cms_social_build_resolve_entries($host,$records)'),'social HTTP resolver bounds raw DNS records and validates each record before building pinned address options');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'AAAA','ipv6'=>'2606:4700:4700::1111']])===['api.example.com:443:1.1.1.1','api.example.com:443:[2606:4700:4700::1111]'],'social DNS resolver converts validated A and AAAA records into pinned HTTPS entries');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver tolerates a well-formed CNAME alongside its resolved address');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A']]),'social DNS resolver rejects address records with missing IP data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'fd00::1']]),'social DNS resolver rejects private IPv6 answers');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'TXT','txt'=>'unexpected']]),'social DNS resolver rejects unexpected DNS record types');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME']]),'social DNS resolver rejects incomplete CNAME records');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'2606:4700:4700::1111']]),'social DNS resolver rejects IPv6 data in an A record');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'1.1.1.1']]),'social DNS resolver rejects IPv4 data in an AAAA record');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'-bad.example']]),'social DNS resolver rejects malformed CNAME targets');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net..'],['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects multiple trailing CNAME root dots');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net.'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver accepts a valid fully qualified CNAME target');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',array_fill(0,65,['type'=>'A','ip'=>'1.1.1.1'])),'social DNS resolver rejects more than 64 raw DNS records');
+$throws(static fn()=>cms_social_build_resolve_entries('bad_host.example',[['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects malformed lookup hostnames');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv4 address data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv6 address data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',array_map(static fn($n)=>['type'=>'A','ip'=>'8.8.'.intdiv($n,256).'.'.($n%256)],range(1,33))),'social DNS resolver rejects more than 32 unique pinned addresses');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver deduplicates repeated public address records');
 $assert(str_contains($publisherSource,'$received=0')&&str_contains($publisherSource,'$received+$len>$maxBytes')&&str_contains($publisherSource,'finally{curl_close($ch);}'),'social HTTP bounds response accumulation in linear time and always closes the cURL handle');
 $assert(str_contains($publisherSource,'if($maxBytes<1||$maxBytes>16777216)'),'social HTTP rejects invalid response-size limits');
 $assert(str_contains($publisherSource,'CURLOPT_FOLLOWLOCATION=>false')&&str_contains($publisherSource,'CURLOPT_SSL_VERIFYPEER=>true')&&str_contains($publisherSource,'CURLOPT_SSL_VERIFYHOST=>2')&&str_contains($publisherSource,'CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS')&&str_contains($publisherSource,'CURLOPT_CONNECTTIMEOUT=>15')&&str_contains($publisherSource,'CURLOPT_TIMEOUT=>max(5,min($timeout,90))'),'social HTTP enforces HTTPS-only transport, certificate and hostname verification, no redirects, and bounded connection/overall timeouts');
-$assert(str_contains($publisherSource,'function content_studio_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,"(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)")&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
+$assert(str_contains($publisherSource,'function cms_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,"(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)")&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
 $assert(str_contains($publisherSource,'PHP_OS_FAMILY!==\'Windows\'&&((($secured[\'mode\']??0)&0777)!==0600||(($securedPath[\'mode\']??0)&0777)!==0600)'),'social upload image snapshot applies POSIX mode checks only outside Windows');
 $assert(!str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&((PHP_OS_FAMILY!=='Windows'"),'social upload image snapshot avoids redundant nested Windows platform checks');
-$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
+$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=cms_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
 
 
 $assert(str_contains($publisherSource,'return ($data[\'ok\']??null)===true;'),'Telegram, Bale and Eitaa provider success flags must be strict JSON booleans');
@@ -841,11 +841,11 @@ $assert(str_contains($publisherSource,"\$messageId=\$data['result']['message_id'
 $assert(str_contains($publisherSource,"\$messageId=\$data['result']['message_id']??\$data['result']['message']['message_id']??null")&&str_contains($publisherSource,'شناسه پیام بازگشتی ایتا معتبر نیست'),'Eitaa successful API responses require a valid provider message ID before delivery is confirmed');
 $assert(str_contains($publisherSource,"\$uploadUrl=\$request['data']['upload_url']??\$request['upload_url']??null")&&str_contains($publisherSource,"!is_string(\$uploadUrl)||trim(\$uploadUrl)===''||strlen(\$uploadUrl)>2048"),'Rubika dynamic upload URL must be a bounded non-empty string before guarded HTTPS request');
 $assert(str_contains($publisherSource,"\$fileId=\$uploadData['data']['file_id']??\$uploadData['file_id']??null")&&str_contains($publisherSource,"!is_string(\$fileId)||trim(\$fileId)===''||strlen(\$fileId)>512"),'Rubika uploaded file identity must be a bounded non-empty string');
-$assert(str_contains($publisherSource,"\$messageId=\$send['data']['message_id']??null")&&str_contains($publisherSource,"!is_string(\$messageId)||trim(\$messageId)===''||strlen(\$messageId)>255")&&str_contains($publisherSource,'ContentStudioDeliveryUncertainException(\'شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست'),'Rubika sendFile requires a valid returned message ID and treats missing or malformed success metadata as uncertain delivery');
+$assert(str_contains($publisherSource,"\$messageId=\$send['data']['message_id']??null")&&str_contains($publisherSource,"!is_string(\$messageId)||trim(\$messageId)===''||strlen(\$messageId)>255")&&str_contains($publisherSource,'CmsSocialDeliveryUncertainException(\'شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست'),'Rubika sendFile requires a valid returned message ID and treats missing or malformed success metadata as uncertain delivery');
 $assert(str_contains($publisherSource,'new CURLFile($preparedPath,$prepared[\'mime\']')&&str_contains($publisherSource,'finally{')&&str_contains($publisherSource,'$current=@lstat($preparedPath)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($preparedIdentity[\'ino\']??null)'),'social provider requests upload a verified private snapshot and clean it up only when file identity still matches');
 $invalidImagePath=$root.DIRECTORY_SEPARATOR.'invalid-social-image.bin';
 file_put_contents($invalidImagePath,str_repeat('not-an-image-',20));
-$throws(static fn()=>content_studio_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
+$throws(static fn()=>cms_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
 $pngChunk=static fn(string $type,string $data):string=>pack('N',strlen($data)).$type.$data.pack('N',crc32($type.$data));
 $png="\x89PNG\r\n\x1a\n";
 $png.=$pngChunk('IHDR',pack('NNCCCCC',1,1,8,2,0,0,0));
@@ -854,7 +854,7 @@ $png.=$pngChunk('IDAT',gzcompress("\0\0\0\0"));
 $png.=$pngChunk('IEND','');
 $validImagePath=$root.DIRECTORY_SEPARATOR.'valid-social-image.png';
 file_put_contents($validImagePath,$png);
-$snapshot=content_studio_social_prepare_upload_image($validImagePath);
+$snapshot=cms_social_prepare_upload_image($validImagePath);
 try{
     $assert($snapshot['mime']==='image/png'&&$snapshot['extension']==='png'&&is_file($snapshot['path'])&&filesize($snapshot['path'])===strlen($png),'valid PNG upload snapshot preserves detected MIME, extension, and exact bytes');
     if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($snapshot['path'])&0777)===0600,'valid social upload snapshot has private 0600 permissions');
@@ -863,80 +863,80 @@ try{
     if(is_array($snapshotStat)&&($snapshotStat['dev']??null)===($snapshot['identity']['dev']??null)&&($snapshotStat['ino']??null)===($snapshot['identity']['ino']??null))@unlink($snapshot['path']);
     @unlink($validImagePath);
 }
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\r\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_POST=>'yes']),'social HTTP rejects a non-boolean POST option before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['valid',"bad\r\nInjected: yes"]]),'social HTTP rejects CRLF in a later header before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['X-Test: '.str_repeat('a',8193)]]),'social HTTP rejects oversized individual headers before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>array_fill(0,101,'X-Test: value')]),'social HTTP rejects excessive header counts before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['Invalid Header: value']]),'social HTTP rejects invalid header field names before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: bad\x01value"]]),'social HTTP rejects control characters in header values before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>'X-Test: invalid']),'social HTTP rejects a non-array header option before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_POSTFIELDS=>new stdClass()]),'social HTTP rejects an unsupported request-body type before DNS or network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
-$throws(static fn()=>content_studio_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
-$throws(static fn()=>content_studio_social_validate_idempotency_key(str_repeat('a',192)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
-$assert(content_studio_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
-$assert(content_studio_social_validate_idempotency_key(str_repeat('a',191))===null&&strlen('cs-media-'.str_repeat('a',191))===200,'maximum social idempotency key remains within the provider-prefixed HTTP header limit');
-$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_instagram'))<strpos($publisherSource,'$temp=content_studio_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
-$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\r\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_POST=>'yes']),'social HTTP rejects a non-boolean POST option before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['valid',"bad\r\nInjected: yes"]]),'social HTTP rejects CRLF in a later header before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['X-Test: '.str_repeat('a',8193)]]),'social HTTP rejects oversized individual headers before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>array_fill(0,101,'X-Test: value')]),'social HTTP rejects excessive header counts before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['Invalid Header: value']]),'social HTTP rejects invalid header field names before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: bad\x01value"]]),'social HTTP rejects control characters in header values before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>'X-Test: invalid']),'social HTTP rejects a non-array header option before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_POSTFIELDS=>new stdClass()]),'social HTTP rejects an unsupported request-body type before DNS or network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
+$throws(static fn()=>cms_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
+$throws(static fn()=>cms_social_validate_idempotency_key(str_repeat('a',192)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
+$assert(cms_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
+$assert(cms_social_validate_idempotency_key(str_repeat('a',191))===null&&strlen('cs-media-'.str_repeat('a',191))===200,'maximum social idempotency key remains within the provider-prefixed HTTP header limit');
+$assert(strpos($publisherSource,'cms_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function cms_social_send_instagram'))<strpos($publisherSource,'$temp=cms_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
+$assert(strpos($publisherSource,'cms_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function cms_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
 
 @unlink($invalidImagePath);
 
 $assert(str_contains($publisherSource,'$white===false||!@imagefill($dest,0,0,$white)')&&str_contains($publisherSource,'!@imagecopyresampled('),'Instagram image processing rejects background allocation/fill and resampling failures');
 
-$assert(str_contains($publisherSource,'content_studio_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
+$assert(str_contains($publisherSource,'cms_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
 
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'published']])['id']==='post_123','Chirpie published response returns a validated post record');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'processing']])['status']==='processing','Chirpie processing response is treated as accepted without resubmission');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'queued']]),'Chirpie unknown post status is marked as an uncertain delivery outcome');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post 123','status'=>'published']]),'Chirpie post identity containing whitespace is rejected as uncertain');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('p',256),'status'=>'published']]),'Chirpie post identity exceeding 255 bytes is rejected as uncertain');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>['nested'],'status'=>'published']]),'Chirpie non-string post identity is rejected as uncertain');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'published']])['id']==='post_123','Chirpie published response returns a validated post record');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'processing']])['status']==='processing','Chirpie processing response is treated as accepted without resubmission');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'queued']]),'Chirpie unknown post status is marked as an uncertain delivery outcome');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>'post 123','status'=>'published']]),'Chirpie post identity containing whitespace is rejected as uncertain');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>str_repeat('p',256),'status'=>'published']]),'Chirpie post identity exceeding 255 bytes is rejected as uncertain');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>['nested'],'status'=>'published']]),'Chirpie non-string post identity is rejected as uncertain');
 $failedPostIsDefinitive=false;
-try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'failed','error_message'=>'provider rejected']]);}catch(ContentStudioDeliveryUncertainException){$failedPostIsDefinitive=false;}catch(RuntimeException){$failedPostIsDefinitive=true;}
+try{cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'failed','error_message'=>'provider rejected']]);}catch(CmsSocialDeliveryUncertainException){$failedPostIsDefinitive=false;}catch(RuntimeException){$failedPostIsDefinitive=true;}
 $assert($failedPostIsDefinitive,'Chirpie explicit failed status remains a definitive failure eligible for controlled retry');
 $assert(str_contains($publisherSource,"\$idempotencyKey!==''?'cs-post-'.\$idempotencyKey:''")&&!str_contains($publisherSource,"'cs-post-'.\$idempotencyKey)"),'Instagram post requests omit the idempotency header when no key is supplied instead of sharing a constant key');
 $assert(str_contains($publisherSource,'$tempCreated=@lstat($temp)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($tempCreated[\'ino\']??null)'),'failed Instagram temporary-handle opens clean up only the original tempnam file');
 $assert(str_contains($publisherSource,'$tempIdentity=null;')&&str_contains($publisherSource,'try{' . "\n" . '        $tempIdentity=@lstat($temp)')&&str_contains($publisherSource,'if(is_array($tempIdentity)&&is_array($current)'),'Instagram temporary image identity validation is inside try/finally and cleanup is conditional on a successfully captured identity');
-$assert(!content_studio_social_safe_ip('127.0.0.1')&&!content_studio_social_safe_ip('10.0.0.1')&&!content_studio_social_safe_ip('::1')&&!content_studio_social_safe_ip('::ffff:127.0.0.1'),'social HTTP rejects loopback, private IPv4, loopback IPv6, and IPv4-mapped loopback addresses');
-$assert(!content_studio_social_safe_ip('100.64.0.1')&&!content_studio_social_safe_ip('192.0.0.1')&&!content_studio_social_safe_ip('198.18.0.1')&&!content_studio_social_safe_ip('203.0.113.1')&&!content_studio_social_safe_ip('240.0.0.1'),'social HTTP rejects shared, special-purpose, benchmarking, documentation, and reserved IPv4 ranges');
-$assert(!content_studio_social_safe_ip('100.127.255.255')&&content_studio_social_safe_ip('100.63.255.255')&&content_studio_social_safe_ip('100.128.0.1'),'social HTTP enforces both boundaries of the shared CGNAT /10 range');
-$assert(!content_studio_social_safe_ip('172.31.255.255')&&content_studio_social_safe_ip('172.32.0.1'),'social HTTP enforces the non-octet /12 private IPv4 boundary');
-$assert(content_studio_social_ip_in_cidr('192.0.1.1','192.0.0.0',23)&&!content_studio_social_ip_in_cidr('192.0.2.1','192.0.0.0',23),'CIDR matcher handles partial-byte prefixes and rejects addresses outside the prefix');
-$assert(!content_studio_social_safe_ip('fc00::1')&&!content_studio_social_safe_ip('fe80::1')&&!content_studio_social_safe_ip('ff02::1'),'social HTTP rejects IPv6 ULA, link-local, and multicast destinations');
-$assert(!content_studio_social_safe_ip('2001:db8::1')&&!content_studio_social_safe_ip('2001:1::1')&&!content_studio_social_safe_ip('2001:2::1')&&!content_studio_social_safe_ip('2001:10::1')&&!content_studio_social_safe_ip('2001:20::1')&&!content_studio_social_safe_ip('2002:0808:0808::1')&&!content_studio_social_safe_ip('2001:0::1')&&!content_studio_social_safe_ip('64:ff9b::808:808')&&!content_studio_social_safe_ip('64:ff9b:1::1'),'social HTTP rejects IPv6 documentation, benchmarking, ORCHID, 6to4, Teredo, and NAT64 translation ranges');
-$assert(content_studio_social_safe_ip('1.1.1.1')&&content_studio_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
-$throws(static fn()=>content_studio_social_resolve_url('https://0177.0.0.1/api'),'social HTTP URL resolver rejects octal-looking IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://0x7f.0.0.1/api'),'social HTTP URL resolver rejects hexadecimal IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://127.1/api'),'social HTTP URL resolver rejects ambiguous numeric IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://bad_host.example/api'),'social HTTP URL resolver rejects underscores in DNS hostnames before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://-bad.example/api'),'social HTTP URL resolver rejects DNS labels beginning with a hyphen before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://bad-.example/api'),'social HTTP URL resolver rejects DNS labels ending with a hyphen before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://singlelabel/api'),'social HTTP URL resolver rejects single-label hostnames before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\n"),'social HTTP URL resolver rejects raw control characters before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\t"),'social HTTP URL resolver rejects horizontal tabs before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\r"),'social HTTP URL resolver rejects carriage returns before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\x7f"),'social HTTP URL resolver rejects DEL control characters before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('https://user:pass@1.1.1.1/api'),'social HTTP URL resolver rejects URLs containing both username and password');
-$throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1%25eth0]/api'),'social HTTP URL resolver rejects scoped IPv6 literals before any network access');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1\\@evil.example/api"),'social HTTP URL resolver rejects backslashes before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/'.str_repeat('a',2048)),'social HTTP URL resolver rejects overlong URLs before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('http://1.1.1.1/api'),'social HTTP URL resolver rejects plaintext HTTP');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1:444/api'),'social HTTP URL resolver rejects nonstandard ports');
-$throws(static fn()=>content_studio_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
-$assert(content_studio_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
-$assert(content_studio_social_resolve_url('https://1.1.1.1:443/api')===[],'social HTTP URL resolver accepts an explicit standard HTTPS port');
-$assert(content_studio_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://'.str_repeat('a',64).'.example/api'),'social HTTP URL resolver rejects DNS labels longer than 63 characters before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://'.implode('.',array_fill(0,4,str_repeat('a',63))).'/api'),'social HTTP URL resolver rejects DNS hostnames longer than 253 characters before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://example.com./api'),'social HTTP URL resolver rejects a trailing-dot hostname before DNS lookup');
+$assert(!cms_social_safe_ip('127.0.0.1')&&!cms_social_safe_ip('10.0.0.1')&&!cms_social_safe_ip('::1')&&!cms_social_safe_ip('::ffff:127.0.0.1'),'social HTTP rejects loopback, private IPv4, loopback IPv6, and IPv4-mapped loopback addresses');
+$assert(!cms_social_safe_ip('100.64.0.1')&&!cms_social_safe_ip('192.0.0.1')&&!cms_social_safe_ip('198.18.0.1')&&!cms_social_safe_ip('203.0.113.1')&&!cms_social_safe_ip('240.0.0.1'),'social HTTP rejects shared, special-purpose, benchmarking, documentation, and reserved IPv4 ranges');
+$assert(!cms_social_safe_ip('100.127.255.255')&&cms_social_safe_ip('100.63.255.255')&&cms_social_safe_ip('100.128.0.1'),'social HTTP enforces both boundaries of the shared CGNAT /10 range');
+$assert(!cms_social_safe_ip('172.31.255.255')&&cms_social_safe_ip('172.32.0.1'),'social HTTP enforces the non-octet /12 private IPv4 boundary');
+$assert(cms_social_ip_in_cidr('192.0.1.1','192.0.0.0',23)&&!cms_social_ip_in_cidr('192.0.2.1','192.0.0.0',23),'CIDR matcher handles partial-byte prefixes and rejects addresses outside the prefix');
+$assert(!cms_social_safe_ip('fc00::1')&&!cms_social_safe_ip('fe80::1')&&!cms_social_safe_ip('ff02::1'),'social HTTP rejects IPv6 ULA, link-local, and multicast destinations');
+$assert(!cms_social_safe_ip('2001:db8::1')&&!cms_social_safe_ip('2001:1::1')&&!cms_social_safe_ip('2001:2::1')&&!cms_social_safe_ip('2001:10::1')&&!cms_social_safe_ip('2001:20::1')&&!cms_social_safe_ip('2002:0808:0808::1')&&!cms_social_safe_ip('2001:0::1')&&!cms_social_safe_ip('64:ff9b::808:808')&&!cms_social_safe_ip('64:ff9b:1::1'),'social HTTP rejects IPv6 documentation, benchmarking, ORCHID, 6to4, Teredo, and NAT64 translation ranges');
+$assert(cms_social_safe_ip('1.1.1.1')&&cms_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
+$throws(static fn()=>cms_social_resolve_url('https://0177.0.0.1/api'),'social HTTP URL resolver rejects octal-looking IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://0x7f.0.0.1/api'),'social HTTP URL resolver rejects hexadecimal IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://127.1/api'),'social HTTP URL resolver rejects ambiguous numeric IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://bad_host.example/api'),'social HTTP URL resolver rejects underscores in DNS hostnames before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://-bad.example/api'),'social HTTP URL resolver rejects DNS labels beginning with a hyphen before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://bad-.example/api'),'social HTTP URL resolver rejects DNS labels ending with a hyphen before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://singlelabel/api'),'social HTTP URL resolver rejects single-label hostnames before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
+$throws(static fn()=>cms_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\n"),'social HTTP URL resolver rejects raw control characters before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\t"),'social HTTP URL resolver rejects horizontal tabs before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\r"),'social HTTP URL resolver rejects carriage returns before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\x7f"),'social HTTP URL resolver rejects DEL control characters before parsing');
+$throws(static fn()=>cms_social_resolve_url('https://user:pass@1.1.1.1/api'),'social HTTP URL resolver rejects URLs containing both username and password');
+$throws(static fn()=>cms_social_resolve_url('https://[fe80::1%25eth0]/api'),'social HTTP URL resolver rejects scoped IPv6 literals before any network access');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1\\@evil.example/api"),'social HTTP URL resolver rejects backslashes before parsing');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1/'.str_repeat('a',2048)),'social HTTP URL resolver rejects overlong URLs before parsing');
+$throws(static fn()=>cms_social_resolve_url('http://1.1.1.1/api'),'social HTTP URL resolver rejects plaintext HTTP');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1:444/api'),'social HTTP URL resolver rejects nonstandard ports');
+$throws(static fn()=>cms_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
+$assert(cms_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
+$assert(cms_social_resolve_url('https://1.1.1.1:443/api')===[],'social HTTP URL resolver accepts an explicit standard HTTPS port');
+$assert(cms_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://'.str_repeat('a',64).'.example/api'),'social HTTP URL resolver rejects DNS labels longer than 63 characters before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://'.implode('.',array_fill(0,4,str_repeat('a',63))).'/api'),'social HTTP URL resolver rejects DNS hostnames longer than 253 characters before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
+$throws(static fn()=>cms_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
+$throws(static fn()=>cms_social_resolve_url('https://example.com./api'),'social HTTP URL resolver rejects a trailing-dot hostname before DNS lookup');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
@@ -1013,36 +1013,36 @@ $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path)
 $assert(str_contains($socialWorkerSource, '!array_is_list($channels) || $channels === []') && str_contains($socialWorkerSource, 'array_unique($allChannels)') && str_contains($socialWorkerSource, 'array_unique($channels)'), 'core Social worker rejects malformed or duplicate channel lists before provider calls');
 $assert(str_contains($socialWorkerSource, 'array_diff($channels, $allChannels)') && str_contains($socialWorkerSource, '$priorResults') && str_contains($socialWorkerSource, '!empty($priorResults[$channel][\'uncertain\'])') && str_contains($socialWorkerSource, '$expected !== $channels'), 'core Social worker validates retry subsets and prior channel outcomes');
     $assert(is_string($libSource)&&str_contains($libSource,'array_is_list($rawAll)')&&str_contains($libSource,'count(array_unique($all))!==count($all)')&&str_contains($libSource,"!is_bool($"."results[$"."channel]['ok']??null)")&&str_contains($libSource,"!empty($"."results[$"."channel]['uncertain'])"),'manual social retry validates complete, unique and conclusive channel history before requeueing');
-    $assert(is_string($publisherSource)&&str_contains($publisherSource,'||!is_array($data)||$data===[]')&&str_contains($publisherSource,'&&(!is_array($data)||$data===[])')&&str_contains($publisherSource,"(string)\u0024response['error']!==''")&&str_contains($publisherSource,'ContentStudioDeliveryUncertainException'),'social provider empty JSON objects/arrays are classified as uncertain delivery and cannot be retried automatically');
-$uncertainEmptyObject=false;try{content_studio_social_decode(['raw'=>'{}','status'=>200,'error'=>'']);}catch(ContentStudioDeliveryUncertainException){$uncertainEmptyObject=true;}catch(Throwable){}
+    $assert(is_string($publisherSource)&&str_contains($publisherSource,'||!is_array($data)||$data===[]')&&str_contains($publisherSource,'&&(!is_array($data)||$data===[])')&&str_contains($publisherSource,"(string)\u0024response['error']!==''")&&str_contains($publisherSource,'CmsSocialDeliveryUncertainException'),'social provider empty JSON objects/arrays are classified as uncertain delivery and cannot be retried automatically');
+$uncertainEmptyObject=false;try{cms_social_decode(['raw'=>'{}','status'=>200,'error'=>'']);}catch(CmsSocialDeliveryUncertainException){$uncertainEmptyObject=true;}catch(Throwable){}
 $assert($uncertainEmptyObject,'social provider empty JSON object on HTTP success is classified as uncertain delivery');
-$uncertainEmptyArray=false;try{content_studio_social_decode(['raw'=>'[]','status'=>200,'error'=>'']);}catch(ContentStudioDeliveryUncertainException){$uncertainEmptyArray=true;}catch(Throwable){}
+$uncertainEmptyArray=false;try{cms_social_decode(['raw'=>'[]','status'=>200,'error'=>'']);}catch(CmsSocialDeliveryUncertainException){$uncertainEmptyArray=true;}catch(Throwable){}
 $assert($uncertainEmptyArray,'social provider empty JSON array on HTTP success is classified as uncertain delivery');
-$assert(content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>''])===['ok'=>true],'social provider non-empty successful JSON object remains accepted by the response decoder');
-$uncertainTransportError=false;try{content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'connection closed after response']);}catch(ContentStudioDeliveryUncertainException){$uncertainTransportError=true;}catch(Throwable){}
+$assert(cms_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>''])===['ok'=>true],'social provider non-empty successful JSON object remains accepted by the response decoder');
+$uncertainTransportError=false;try{cms_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'connection closed after response']);}catch(CmsSocialDeliveryUncertainException){$uncertainTransportError=true;}catch(Throwable){}
 $assert($uncertainTransportError,'social provider transport error remains uncertain even when an HTTP success body was received');
 
-$assert(content_studio_social_chirpie_media_id(['data'=>['id'=>'media-123']])==='media-123','Chirpie media upload accepts a valid direct media identifier');
-$assert(content_studio_social_chirpie_media_id(['data'=>['data'=>['id'=>'media-456']]])==='media-456','Chirpie media upload accepts the documented nested data envelope');
-$chirpieArrayMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>['unexpected']]]);}catch(RuntimeException){$chirpieArrayMediaIdRejected=true;}catch(Throwable){}
+$assert(cms_social_chirpie_media_id(['data'=>['id'=>'media-123']])==='media-123','Chirpie media upload accepts a valid direct media identifier');
+$assert(cms_social_chirpie_media_id(['data'=>['data'=>['id'=>'media-456']]])==='media-456','Chirpie media upload accepts the documented nested data envelope');
+$chirpieArrayMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>['id'=>['unexpected']]]);}catch(RuntimeException){$chirpieArrayMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieArrayMediaIdRejected,'Chirpie media upload rejects array-shaped identifiers rather than coercing them to the string Array');
-$chirpieControlMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>"media-123\\nInjected"]]);}catch(RuntimeException){$chirpieControlMediaIdRejected=true;}catch(Throwable){}
+$chirpieControlMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>['id'=>"media-123\\nInjected"]]);}catch(RuntimeException){$chirpieControlMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieControlMediaIdRejected,'Chirpie media upload rejects identifiers containing whitespace or control characters');
-$chirpieMissingMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>[]]);}catch(RuntimeException){$chirpieMissingMediaIdRejected=true;}catch(Throwable){}
+$chirpieMissingMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>[]]);}catch(RuntimeException){$chirpieMissingMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieMissingMediaIdRejected,'Chirpie media upload rejects missing identifiers before constructing a post request');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
-$chirpieArrayPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>['bad'],'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieArrayPostIdUncertain=true;}catch(Throwable){}
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
+$chirpieArrayPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>['bad'],'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieArrayPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieArrayPostIdUncertain,'Chirpie post response with a non-string identifier requires manual review');
-$chirpieControlPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>"post-123\\nInjected",'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieControlPostIdUncertain=true;}catch(Throwable){}
+$chirpieControlPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>"post-123\\nInjected",'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieControlPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieControlPostIdUncertain,'Chirpie post response with whitespace or control characters in its identifier requires manual review');
-$chirpieOversizedPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('x',256),'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieOversizedPostIdUncertain=true;}catch(Throwable){}
+$chirpieOversizedPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>str_repeat('x',256),'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieOversizedPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieOversizedPostIdUncertain,'Chirpie post response with an oversized identifier requires manual review');
-$chirpieMissingIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
+$chirpieMissingIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
 $assert($chirpieMissingIdUncertain,'Chirpie success-shaped response without a post ID requires manual review');
-$chirpieUnknownStatusUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post-789','status'=>'queued']]);}catch(ContentStudioDeliveryUncertainException){$chirpieUnknownStatusUncertain=true;}catch(Throwable){}
+$chirpieUnknownStatusUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>'post-789','status'=>'queued']]);}catch(CmsSocialDeliveryUncertainException){$chirpieUnknownStatusUncertain=true;}catch(Throwable){}
 $assert($chirpieUnknownStatusUncertain,'Chirpie unknown post status requires manual review');
-$chirpieFailed=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post-failed','status'=>'failed','error_message'=>'provider refused']]);}catch(RuntimeException $e){$chirpieFailed=$e->getMessage()==='provider refused';}catch(Throwable){}
+$chirpieFailed=false;try{cms_social_chirpie_post_result(['data'=>['id'=>'post-failed','status'=>'failed','error_message'=>'provider refused']]);}catch(RuntimeException $e){$chirpieFailed=$e->getMessage()==='provider refused';}catch(Throwable){}
 $assert($chirpieFailed,'Chirpie explicit failed post response is treated as a definite provider failure');
 
 $assert(str_contains($socialWorkerSource, "hash('sha256', 'kaveh-social:'") && str_contains($socialWorkerSource, '$retryCount') && str_contains($socialWorkerSource, 'cms_social_send_platform('), 'core Social worker uses a stable idempotency key for each controlled attempt');
@@ -1505,31 +1505,31 @@ $assert(str_contains($publisherSource,'if($ch===false)throw new RuntimeException
 $assert(str_contains($publisherSource,'try{' . "\n" . '        if(!curl_setopt_array($ch,array_replace($options,$safe)))throw new RuntimeException')&&str_contains($publisherSource,'}finally{curl_close($ch);}'),'social HTTP closes its cURL handle even if applying options throws');
 $assert(substr_count($publisherSource,'curl_exec(')===1&&substr_count($publisherSource,'curl_init(')===1&&substr_count($publisherSource,'curl_setopt_array(')===1&&!preg_match('/\\b(?:file_get_contents|fopen|fsockopen|stream_socket_client)\\s*\\(\\s*[\'\"]https?:/i',$publisherSource),'all outbound social HTTP requests are centralized in the single validated cURL transport');
 $assert(str_contains($publisherSource,'count($resolve)>32'),'social HTTP resolver caps unique pinned DNS addresses to prevent oversized resolver option sets');
-$assert(str_contains($publisherSource,'count($records)>64')&&str_contains($publisherSource,'content_studio_social_build_resolve_entries($host,$records)'),'social HTTP resolver bounds raw DNS records and validates each record before building pinned address options');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'AAAA','ipv6'=>'2606:4700:4700::1111']])===['api.example.com:443:1.1.1.1','api.example.com:443:[2606:4700:4700::1111]'],'social DNS resolver converts validated A and AAAA records into pinned HTTPS entries');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver tolerates a well-formed CNAME alongside its resolved address');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A']]),'social DNS resolver rejects address records with missing IP data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'fd00::1']]),'social DNS resolver rejects private IPv6 answers');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'TXT','txt'=>'unexpected']]),'social DNS resolver rejects unexpected DNS record types');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME']]),'social DNS resolver rejects incomplete CNAME records');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'2606:4700:4700::1111']]),'social DNS resolver rejects IPv6 data in an A record');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'1.1.1.1']]),'social DNS resolver rejects IPv4 data in an AAAA record');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'-bad.example']]),'social DNS resolver rejects malformed CNAME targets');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net..'],['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects multiple trailing CNAME root dots');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net.'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver accepts a valid fully qualified CNAME target');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',array_fill(0,65,['type'=>'A','ip'=>'1.1.1.1'])),'social DNS resolver rejects more than 64 raw DNS records');
-$throws(static fn()=>content_studio_social_build_resolve_entries('bad_host.example',[['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects malformed lookup hostnames');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv4 address data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv6 address data');
-$throws(static fn()=>content_studio_social_build_resolve_entries('api.example.com',array_map(static fn($n)=>['type'=>'A','ip'=>'8.8.'.intdiv($n,256).'.'.($n%256)],range(1,33))),'social DNS resolver rejects more than 32 unique pinned addresses');
-$assert(content_studio_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver deduplicates repeated public address records');
+$assert(str_contains($publisherSource,'count($records)>64')&&str_contains($publisherSource,'cms_social_build_resolve_entries($host,$records)'),'social HTTP resolver bounds raw DNS records and validates each record before building pinned address options');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'AAAA','ipv6'=>'2606:4700:4700::1111']])===['api.example.com:443:1.1.1.1','api.example.com:443:[2606:4700:4700::1111]'],'social DNS resolver converts validated A and AAAA records into pinned HTTPS entries');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver tolerates a well-formed CNAME alongside its resolved address');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A']]),'social DNS resolver rejects address records with missing IP data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'fd00::1']]),'social DNS resolver rejects private IPv6 answers');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'TXT','txt'=>'unexpected']]),'social DNS resolver rejects unexpected DNS record types');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME']]),'social DNS resolver rejects incomplete CNAME records');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'2606:4700:4700::1111']]),'social DNS resolver rejects IPv6 data in an A record');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'1.1.1.1']]),'social DNS resolver rejects IPv4 data in an AAAA record');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'-bad.example']]),'social DNS resolver rejects malformed CNAME targets');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net..'],['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects multiple trailing CNAME root dots');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'CNAME','target'=>'edge.example.net.'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver accepts a valid fully qualified CNAME target');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',array_fill(0,65,['type'=>'A','ip'=>'1.1.1.1'])),'social DNS resolver rejects more than 64 raw DNS records');
+$throws(static fn()=>cms_social_build_resolve_entries('bad_host.example',[['type'=>'A','ip'=>'1.1.1.1']]),'social DNS resolver rejects malformed lookup hostnames');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv4 address data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',[['type'=>'AAAA','ipv6'=>'not-an-ip']]),'social DNS resolver rejects malformed IPv6 address data');
+$throws(static fn()=>cms_social_build_resolve_entries('api.example.com',array_map(static fn($n)=>['type'=>'A','ip'=>'8.8.'.intdiv($n,256).'.'.($n%256)],range(1,33))),'social DNS resolver rejects more than 32 unique pinned addresses');
+$assert(cms_social_build_resolve_entries('api.example.com',[['type'=>'A','ip'=>'1.1.1.1'],['type'=>'A','ip'=>'1.1.1.1']])===['api.example.com:443:1.1.1.1'],'social DNS resolver deduplicates repeated public address records');
 $assert(str_contains($publisherSource,'$received=0')&&str_contains($publisherSource,'$received+$len>$maxBytes')&&str_contains($publisherSource,'finally{curl_close($ch);}'),'social HTTP bounds response accumulation in linear time and always closes the cURL handle');
 $assert(str_contains($publisherSource,'if($maxBytes<1||$maxBytes>16777216)'),'social HTTP rejects invalid response-size limits');
 $assert(str_contains($publisherSource,'CURLOPT_FOLLOWLOCATION=>false')&&str_contains($publisherSource,'CURLOPT_SSL_VERIFYPEER=>true')&&str_contains($publisherSource,'CURLOPT_SSL_VERIFYHOST=>2')&&str_contains($publisherSource,'CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS')&&str_contains($publisherSource,'CURLOPT_CONNECTTIMEOUT=>15')&&str_contains($publisherSource,'CURLOPT_TIMEOUT=>max(5,min($timeout,90))'),'social HTTP enforces HTTPS-only transport, certificate and hostname verification, no redirects, and bounded connection/overall timeouts');
-$assert(str_contains($publisherSource,'function content_studio_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,"(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)")&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
+$assert(str_contains($publisherSource,'function cms_social_prepare_upload_image(string $imagePath):array')&&str_contains($publisherSource,'stream_get_contents($source,20971521)')&&str_contains($publisherSource,"(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)")&&str_contains($publisherSource,'$dimensions=@getimagesizefromstring($bytes)'),'non-Instagram social uploads are size-bounded and validate image MIME and dimensions from the same byte snapshot');
 $assert(str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&(((\$secured['mode']??0)&0777)!==0600||((\$securedPath['mode']??0)&0777)!==0600)"),'social upload image snapshot applies POSIX mode checks only outside Windows');
 $assert(!str_contains($publisherSource,"PHP_OS_FAMILY!=='Windows'&&((PHP_OS_FAMILY!=='Windows'"),'social upload image snapshot avoids redundant nested Windows platform checks');
-$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=content_studio_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
+$assert(strpos($publisherSource,"if(!in_array(\$platform,['telegram','bale','eitaa','rubika'],true))")<strpos($publisherSource,'$prepared=cms_social_prepare_upload_image($imagePath);'),'unsupported social platforms are rejected before creating temporary upload snapshots');
 
 
 $assert(str_contains($publisherSource,'return ($data[\'ok\']??null)===true;'),'Telegram, Bale and Eitaa provider success flags must be strict JSON booleans');
@@ -1537,11 +1537,11 @@ $assert(str_contains($publisherSource,"\$messageId=\$data['result']['message_id'
 $assert(str_contains($publisherSource,"\$messageId=\$data['result']['message_id']??\$data['result']['message']['message_id']??null")&&str_contains($publisherSource,'شناسه پیام بازگشتی ایتا معتبر نیست'),'Eitaa successful API responses require a valid provider message ID before delivery is confirmed');
 $assert(str_contains($publisherSource,"\$uploadUrl=\$request['data']['upload_url']??\$request['upload_url']??null")&&str_contains($publisherSource,"!is_string(\$uploadUrl)||trim(\$uploadUrl)===''||strlen(\$uploadUrl)>2048"),'Rubika dynamic upload URL must be a bounded non-empty string before guarded HTTPS request');
 $assert(str_contains($publisherSource,"\$fileId=\$uploadData['data']['file_id']??\$uploadData['file_id']??null")&&str_contains($publisherSource,"!is_string(\$fileId)||trim(\$fileId)===''||strlen(\$fileId)>512"),'Rubika uploaded file identity must be a bounded non-empty string');
-$assert(str_contains($publisherSource,"\$messageId=\$send['data']['message_id']??null")&&str_contains($publisherSource,"!is_string(\$messageId)||trim(\$messageId)===''||strlen(\$messageId)>255")&&str_contains($publisherSource,'ContentStudioDeliveryUncertainException(\'شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست'),'Rubika sendFile requires a valid returned message ID and treats missing or malformed success metadata as uncertain delivery');
+$assert(str_contains($publisherSource,"\$messageId=\$send['data']['message_id']??null")&&str_contains($publisherSource,"!is_string(\$messageId)||trim(\$messageId)===''||strlen(\$messageId)>255")&&str_contains($publisherSource,'CmsSocialDeliveryUncertainException(\'شناسه پیام بازگشتی روبیکا موجود یا معتبر نیست'),'Rubika sendFile requires a valid returned message ID and treats missing or malformed success metadata as uncertain delivery');
 $assert(str_contains($publisherSource,'new CURLFile($preparedPath,$prepared[\'mime\']')&&str_contains($publisherSource,'finally{')&&str_contains($publisherSource,'$current=@lstat($preparedPath)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($preparedIdentity[\'ino\']??null)'),'social provider requests upload a verified private snapshot and clean it up only when file identity still matches');
 $invalidImagePath=$root.DIRECTORY_SEPARATOR.'invalid-social-image.bin';
 file_put_contents($invalidImagePath,str_repeat('not-an-image-',20));
-$throws(static fn()=>content_studio_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
+$throws(static fn()=>cms_social_prepare_upload_image($invalidImagePath),'non-Instagram social image preparation rejects non-image file contents');
 $pngChunk=static fn(string $type,string $data):string=>pack('N',strlen($data)).$type.$data.pack('N',crc32($type.$data));
 $png="\x89PNG\r\n\x1a\n";
 $png.=$pngChunk('IHDR',pack('NNCCCCC',1,1,8,2,0,0,0));
@@ -1550,7 +1550,7 @@ $png.=$pngChunk('IDAT',gzcompress("\0\0\0\0"));
 $png.=$pngChunk('IEND','');
 $validImagePath=$root.DIRECTORY_SEPARATOR.'valid-social-image.png';
 file_put_contents($validImagePath,$png);
-$snapshot=content_studio_social_prepare_upload_image($validImagePath);
+$snapshot=cms_social_prepare_upload_image($validImagePath);
 try{
     $assert($snapshot['mime']==='image/png'&&$snapshot['extension']==='png'&&is_file($snapshot['path'])&&filesize($snapshot['path'])===strlen($png),'valid PNG upload snapshot preserves detected MIME, extension, and exact bytes');
     if(PHP_OS_FAMILY!=='Windows')$assert((fileperms($snapshot['path'])&0777)===0600,'valid social upload snapshot has private 0600 permissions');
@@ -1559,80 +1559,80 @@ try{
     if(is_array($snapshotStat)&&($snapshotStat['dev']??null)===($snapshot['identity']['dev']??null)&&($snapshotStat['ino']??null)===($snapshot['identity']['ino']??null))@unlink($snapshot['path']);
     @unlink($validImagePath);
 }
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\r\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_POST=>'yes']),'social HTTP rejects a non-boolean POST option before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['valid',"bad\r\nInjected: yes"]]),'social HTTP rejects CRLF in a later header before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['X-Test: '.str_repeat('a',8193)]]),'social HTTP rejects oversized individual headers before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>array_fill(0,101,'X-Test: value')]),'social HTTP rejects excessive header counts before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['Invalid Header: value']]),'social HTTP rejects invalid header field names before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: bad\x01value"]]),'social HTTP rejects control characters in header values before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>'X-Test: invalid']),'social HTTP rejects a non-array header option before DNS or network access');
-$throws(static fn()=>content_studio_social_http('https://127.0.0.1/api',[CURLOPT_POSTFIELDS=>new stdClass()]),'social HTTP rejects an unsupported request-body type before DNS or network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
-$throws(static fn()=>content_studio_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
-$throws(static fn()=>content_studio_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
-$throws(static fn()=>content_studio_social_validate_idempotency_key(str_repeat('a',192)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
-$assert(content_studio_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
-$assert(content_studio_social_validate_idempotency_key(str_repeat('a',191))===null&&strlen('cs-media-'.str_repeat('a',191))===200,'maximum social idempotency key remains within the provider-prefixed HTTP header limit');
-$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_instagram'))<strpos($publisherSource,'$temp=content_studio_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
-$assert(strpos($publisherSource,'content_studio_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function content_studio_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: safe\r\nInjected: yes"]]),'social HTTP rejects literal CRLF header injection before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_POST=>'yes']),'social HTTP rejects a non-boolean POST option before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['valid',"bad\r\nInjected: yes"]]),'social HTTP rejects CRLF in a later header before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['X-Test: '.str_repeat('a',8193)]]),'social HTTP rejects oversized individual headers before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>array_fill(0,101,'X-Test: value')]),'social HTTP rejects excessive header counts before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>['Invalid Header: value']]),'social HTTP rejects invalid header field names before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>["X-Test: bad\x01value"]]),'social HTTP rejects control characters in header values before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_HTTPHEADER=>'X-Test: invalid']),'social HTTP rejects a non-array header option before DNS or network access');
+$throws(static fn()=>cms_social_http('https://127.0.0.1/api',[CURLOPT_POSTFIELDS=>new stdClass()]),'social HTTP rejects an unsupported request-body type before DNS or network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',["X-Test: safe\r\nInjected: yes"],[]),'social HTTP JSON helper rejects CRLF header injection before network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',[],[],"bad\r\nInjected: yes"),'social HTTP JSON helper rejects CRLF in idempotency keys before network access');
+$throws(static fn()=>cms_social_api_json('https://example.com',[],[],str_repeat('a',201)),'social HTTP JSON helper rejects overlong idempotency keys before network access');
+$throws(static fn()=>cms_social_validate_idempotency_key("bad\r\nInjected: yes"),'social delivery rejects CRLF in idempotency keys before image preparation');
+$throws(static fn()=>cms_social_validate_idempotency_key(str_repeat('a',192)),'social delivery rejects keys whose provider-prefixed value would exceed the API limit');
+$assert(cms_social_validate_idempotency_key('worker-key_123')===null,'valid social idempotency keys pass validation');
+$assert(cms_social_validate_idempotency_key(str_repeat('a',191))===null&&strlen('cs-media-'.str_repeat('a',191))===200,'maximum social idempotency key remains within the provider-prefixed HTTP header limit');
+$assert(strpos($publisherSource,'cms_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function cms_social_send_instagram'))<strpos($publisherSource,'$temp=cms_social_temp_instagram_image($imagePath);'),'Instagram idempotency keys are validated before image conversion or provider upload');
+$assert(strpos($publisherSource,'cms_social_validate_idempotency_key($idempotencyKey);',strpos($publisherSource,'function cms_social_send_platform'))<strpos($publisherSource,'$secret=is_array($connection[\'secret\']??null)'),'all social delivery entry points validate idempotency keys before decryption, image preparation, or network activity');
 
 @unlink($invalidImagePath);
 
 $assert(str_contains($publisherSource,'$white===false||!@imagefill($dest,0,0,$white)')&&str_contains($publisherSource,'!@imagecopyresampled('),'Instagram image processing rejects background allocation/fill and resampling failures');
 
-$assert(str_contains($publisherSource,'content_studio_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
+$assert(str_contains($publisherSource,'cms_social_chirpie_post_result($posted)')&&str_contains($publisherSource,"in_array(\$status,['published','processing'],true)"),'Instagram delivery validates Chirpie response status and post identity before reporting success');
 
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'published']])['id']==='post_123','Chirpie published response returns a validated post record');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'processing']])['status']==='processing','Chirpie processing response is treated as accepted without resubmission');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'queued']]),'Chirpie unknown post status is marked as an uncertain delivery outcome');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>'post 123','status'=>'published']]),'Chirpie post identity containing whitespace is rejected as uncertain');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('p',256),'status'=>'published']]),'Chirpie post identity exceeding 255 bytes is rejected as uncertain');
-$throws(static fn()=>content_studio_social_chirpie_post_result(['data'=>['id'=>['nested'],'status'=>'published']]),'Chirpie non-string post identity is rejected as uncertain');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'published']])['id']==='post_123','Chirpie published response returns a validated post record');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'processing']])['status']==='processing','Chirpie processing response is treated as accepted without resubmission');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'queued']]),'Chirpie unknown post status is marked as an uncertain delivery outcome');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>'post 123','status'=>'published']]),'Chirpie post identity containing whitespace is rejected as uncertain');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>str_repeat('p',256),'status'=>'published']]),'Chirpie post identity exceeding 255 bytes is rejected as uncertain');
+$throws(static fn()=>cms_social_chirpie_post_result(['data'=>['id'=>['nested'],'status'=>'published']]),'Chirpie non-string post identity is rejected as uncertain');
 $failedPostIsDefinitive=false;
-try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'failed','error_message'=>'provider rejected']]);}catch(ContentStudioDeliveryUncertainException){$failedPostIsDefinitive=false;}catch(RuntimeException){$failedPostIsDefinitive=true;}
+try{cms_social_chirpie_post_result(['data'=>['id'=>'post_123','status'=>'failed','error_message'=>'provider rejected']]);}catch(CmsSocialDeliveryUncertainException){$failedPostIsDefinitive=false;}catch(RuntimeException){$failedPostIsDefinitive=true;}
 $assert($failedPostIsDefinitive,'Chirpie explicit failed status remains a definitive failure eligible for controlled retry');
 $assert(str_contains($publisherSource,"\$idempotencyKey!==''?'cs-post-'.\$idempotencyKey:''")&&!str_contains($publisherSource,"'cs-post-'.\$idempotencyKey)"),'Instagram post requests omit the idempotency header when no key is supplied instead of sharing a constant key');
 $assert(str_contains($publisherSource,'$tempCreated=@lstat($temp)')&&str_contains($publisherSource,'($current[\'ino\']??null)===($tempCreated[\'ino\']??null)'),'failed Instagram temporary-handle opens clean up only the original tempnam file');
 $assert(str_contains($publisherSource,'$tempIdentity=null;')&&str_contains($publisherSource,'try{' . "\n" . '        $tempIdentity=@lstat($temp)')&&str_contains($publisherSource,'if(is_array($tempIdentity)&&is_array($current)'),'Instagram temporary image identity validation is inside try/finally and cleanup is conditional on a successfully captured identity');
-$assert(!content_studio_social_safe_ip('127.0.0.1')&&!content_studio_social_safe_ip('10.0.0.1')&&!content_studio_social_safe_ip('::1')&&!content_studio_social_safe_ip('::ffff:127.0.0.1'),'social HTTP rejects loopback, private IPv4, loopback IPv6, and IPv4-mapped loopback addresses');
-$assert(!content_studio_social_safe_ip('100.64.0.1')&&!content_studio_social_safe_ip('192.0.0.1')&&!content_studio_social_safe_ip('198.18.0.1')&&!content_studio_social_safe_ip('203.0.113.1')&&!content_studio_social_safe_ip('240.0.0.1'),'social HTTP rejects shared, special-purpose, benchmarking, documentation, and reserved IPv4 ranges');
-$assert(!content_studio_social_safe_ip('100.127.255.255')&&content_studio_social_safe_ip('100.63.255.255')&&content_studio_social_safe_ip('100.128.0.1'),'social HTTP enforces both boundaries of the shared CGNAT /10 range');
-$assert(!content_studio_social_safe_ip('172.31.255.255')&&content_studio_social_safe_ip('172.32.0.1'),'social HTTP enforces the non-octet /12 private IPv4 boundary');
-$assert(content_studio_social_ip_in_cidr('192.0.1.1','192.0.0.0',23)&&!content_studio_social_ip_in_cidr('192.0.2.1','192.0.0.0',23),'CIDR matcher handles partial-byte prefixes and rejects addresses outside the prefix');
-$assert(!content_studio_social_safe_ip('fc00::1')&&!content_studio_social_safe_ip('fe80::1')&&!content_studio_social_safe_ip('ff02::1'),'social HTTP rejects IPv6 ULA, link-local, and multicast destinations');
-$assert(!content_studio_social_safe_ip('2001:db8::1')&&!content_studio_social_safe_ip('2001:1::1')&&!content_studio_social_safe_ip('2001:2::1')&&!content_studio_social_safe_ip('2001:10::1')&&!content_studio_social_safe_ip('2001:20::1')&&!content_studio_social_safe_ip('2002:0808:0808::1')&&!content_studio_social_safe_ip('2001:0::1')&&!content_studio_social_safe_ip('64:ff9b::808:808')&&!content_studio_social_safe_ip('64:ff9b:1::1'),'social HTTP rejects IPv6 documentation, benchmarking, ORCHID, 6to4, Teredo, and NAT64 translation ranges');
-$assert(content_studio_social_safe_ip('1.1.1.1')&&content_studio_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
-$throws(static fn()=>content_studio_social_resolve_url('https://0177.0.0.1/api'),'social HTTP URL resolver rejects octal-looking IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://0x7f.0.0.1/api'),'social HTTP URL resolver rejects hexadecimal IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://127.1/api'),'social HTTP URL resolver rejects ambiguous numeric IPv4 host forms before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://bad_host.example/api'),'social HTTP URL resolver rejects underscores in DNS hostnames before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://-bad.example/api'),'social HTTP URL resolver rejects DNS labels beginning with a hyphen before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://bad-.example/api'),'social HTTP URL resolver rejects DNS labels ending with a hyphen before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://singlelabel/api'),'social HTTP URL resolver rejects single-label hostnames before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\n"),'social HTTP URL resolver rejects raw control characters before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\t"),'social HTTP URL resolver rejects horizontal tabs before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\r"),'social HTTP URL resolver rejects carriage returns before parsing');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1/api\x7f"),'social HTTP URL resolver rejects DEL control characters before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('https://user:pass@1.1.1.1/api'),'social HTTP URL resolver rejects URLs containing both username and password');
-$throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1%25eth0]/api'),'social HTTP URL resolver rejects scoped IPv6 literals before any network access');
-$throws(static fn()=>content_studio_social_resolve_url("https://1.1.1.1\\@evil.example/api"),'social HTTP URL resolver rejects backslashes before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/'.str_repeat('a',2048)),'social HTTP URL resolver rejects overlong URLs before parsing');
-$throws(static fn()=>content_studio_social_resolve_url('http://1.1.1.1/api'),'social HTTP URL resolver rejects plaintext HTTP');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1:444/api'),'social HTTP URL resolver rejects nonstandard ports');
-$throws(static fn()=>content_studio_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
-$throws(static fn()=>content_studio_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
-$assert(content_studio_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
-$assert(content_studio_social_resolve_url('https://1.1.1.1:443/api')===[],'social HTTP URL resolver accepts an explicit standard HTTPS port');
-$assert(content_studio_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://'.str_repeat('a',64).'.example/api'),'social HTTP URL resolver rejects DNS labels longer than 63 characters before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://'.implode('.',array_fill(0,4,str_repeat('a',63))).'/api'),'social HTTP URL resolver rejects DNS hostnames longer than 253 characters before DNS lookup');
-$throws(static fn()=>content_studio_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
-$throws(static fn()=>content_studio_social_resolve_url('https://example.com./api'),'social HTTP URL resolver rejects a trailing-dot hostname before DNS lookup');
+$assert(!cms_social_safe_ip('127.0.0.1')&&!cms_social_safe_ip('10.0.0.1')&&!cms_social_safe_ip('::1')&&!cms_social_safe_ip('::ffff:127.0.0.1'),'social HTTP rejects loopback, private IPv4, loopback IPv6, and IPv4-mapped loopback addresses');
+$assert(!cms_social_safe_ip('100.64.0.1')&&!cms_social_safe_ip('192.0.0.1')&&!cms_social_safe_ip('198.18.0.1')&&!cms_social_safe_ip('203.0.113.1')&&!cms_social_safe_ip('240.0.0.1'),'social HTTP rejects shared, special-purpose, benchmarking, documentation, and reserved IPv4 ranges');
+$assert(!cms_social_safe_ip('100.127.255.255')&&cms_social_safe_ip('100.63.255.255')&&cms_social_safe_ip('100.128.0.1'),'social HTTP enforces both boundaries of the shared CGNAT /10 range');
+$assert(!cms_social_safe_ip('172.31.255.255')&&cms_social_safe_ip('172.32.0.1'),'social HTTP enforces the non-octet /12 private IPv4 boundary');
+$assert(cms_social_ip_in_cidr('192.0.1.1','192.0.0.0',23)&&!cms_social_ip_in_cidr('192.0.2.1','192.0.0.0',23),'CIDR matcher handles partial-byte prefixes and rejects addresses outside the prefix');
+$assert(!cms_social_safe_ip('fc00::1')&&!cms_social_safe_ip('fe80::1')&&!cms_social_safe_ip('ff02::1'),'social HTTP rejects IPv6 ULA, link-local, and multicast destinations');
+$assert(!cms_social_safe_ip('2001:db8::1')&&!cms_social_safe_ip('2001:1::1')&&!cms_social_safe_ip('2001:2::1')&&!cms_social_safe_ip('2001:10::1')&&!cms_social_safe_ip('2001:20::1')&&!cms_social_safe_ip('2002:0808:0808::1')&&!cms_social_safe_ip('2001:0::1')&&!cms_social_safe_ip('64:ff9b::808:808')&&!cms_social_safe_ip('64:ff9b:1::1'),'social HTTP rejects IPv6 documentation, benchmarking, ORCHID, 6to4, Teredo, and NAT64 translation ranges');
+$assert(cms_social_safe_ip('1.1.1.1')&&cms_social_safe_ip('2606:4700:4700::1111'),'social HTTP accepts representative public IPv4 and IPv6 addresses');
+$throws(static fn()=>cms_social_resolve_url('https://0177.0.0.1/api'),'social HTTP URL resolver rejects octal-looking IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://0x7f.0.0.1/api'),'social HTTP URL resolver rejects hexadecimal IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://127.1/api'),'social HTTP URL resolver rejects ambiguous numeric IPv4 host forms before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://bad_host.example/api'),'social HTTP URL resolver rejects underscores in DNS hostnames before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://-bad.example/api'),'social HTTP URL resolver rejects DNS labels beginning with a hyphen before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://bad-.example/api'),'social HTTP URL resolver rejects DNS labels ending with a hyphen before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://singlelabel/api'),'social HTTP URL resolver rejects single-label hostnames before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://127.0.0.1/api'),'social HTTP URL resolver rejects a loopback IPv4 literal');
+$throws(static fn()=>cms_social_resolve_url('https://service.localhost/api'),'social HTTP URL resolver rejects localhost subdomains');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\n"),'social HTTP URL resolver rejects raw control characters before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\t"),'social HTTP URL resolver rejects horizontal tabs before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\r"),'social HTTP URL resolver rejects carriage returns before parsing');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1/api\x7f"),'social HTTP URL resolver rejects DEL control characters before parsing');
+$throws(static fn()=>cms_social_resolve_url('https://user:pass@1.1.1.1/api'),'social HTTP URL resolver rejects URLs containing both username and password');
+$throws(static fn()=>cms_social_resolve_url('https://[fe80::1%25eth0]/api'),'social HTTP URL resolver rejects scoped IPv6 literals before any network access');
+$throws(static fn()=>cms_social_resolve_url("https://1.1.1.1\\@evil.example/api"),'social HTTP URL resolver rejects backslashes before parsing');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1/'.str_repeat('a',2048)),'social HTTP URL resolver rejects overlong URLs before parsing');
+$throws(static fn()=>cms_social_resolve_url('http://1.1.1.1/api'),'social HTTP URL resolver rejects plaintext HTTP');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1:444/api'),'social HTTP URL resolver rejects nonstandard ports');
+$throws(static fn()=>cms_social_resolve_url('https://user@1.1.1.1/api'),'social HTTP URL resolver rejects URL user information');
+$throws(static fn()=>cms_social_resolve_url('https://1.1.1.1/api#fragment'),'social HTTP URL resolver rejects URL fragments');
+$assert(cms_social_resolve_url('https://1.1.1.1/api')===[],'social HTTP URL resolver accepts a public IPv4 literal without DNS lookup');
+$assert(cms_social_resolve_url('https://1.1.1.1:443/api')===[],'social HTTP URL resolver accepts an explicit standard HTTPS port');
+$assert(cms_social_resolve_url('https://[2606:4700:4700::1111]/api')===[],'social HTTP URL resolver accepts a public IPv6 literal without DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://'.str_repeat('a',64).'.example/api'),'social HTTP URL resolver rejects DNS labels longer than 63 characters before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://'.implode('.',array_fill(0,4,str_repeat('a',63))).'/api'),'social HTTP URL resolver rejects DNS hostnames longer than 253 characters before DNS lookup');
+$throws(static fn()=>cms_social_resolve_url('https://[::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 loopback literal');
+$throws(static fn()=>cms_social_resolve_url('https://[fe80::1]/api'),'social HTTP URL resolver rejects a bracketed IPv6 link-local literal');
+$throws(static fn()=>cms_social_resolve_url('https://example.com./api'),'social HTTP URL resolver rejects a trailing-dot hostname before DNS lookup');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 try{
@@ -1709,36 +1709,36 @@ $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path)
 $assert(str_contains($socialWorkerSource, '!array_is_list($channels) || $channels === []') && str_contains($socialWorkerSource, 'array_unique($allChannels)') && str_contains($socialWorkerSource, 'array_unique($channels)'), 'core Social worker rejects malformed or duplicate channel lists before provider calls');
 $assert(str_contains($socialWorkerSource, 'array_diff($channels, $allChannels)') && str_contains($socialWorkerSource, '$priorResults') && str_contains($socialWorkerSource, '!empty($priorResults[$channel][\'uncertain\'])') && str_contains($socialWorkerSource, '$expected !== $channels'), 'core Social worker validates retry subsets and prior channel outcomes');
     $assert(is_string($libSource)&&str_contains($libSource,'array_is_list($rawAll)')&&str_contains($libSource,'count(array_unique($all))!==count($all)')&&str_contains($libSource,"!is_bool($"."results[$"."channel]['ok']??null)")&&str_contains($libSource,"!empty($"."results[$"."channel]['uncertain'])"),'manual social retry validates complete, unique and conclusive channel history before requeueing');
-    $assert(is_string($publisherSource)&&str_contains($publisherSource,'||!is_array($data)||$data===[]')&&str_contains($publisherSource,'&&(!is_array($data)||$data===[])')&&str_contains($publisherSource,"(string)\u0024response['error']!==''")&&str_contains($publisherSource,'ContentStudioDeliveryUncertainException'),'social provider empty JSON objects/arrays are classified as uncertain delivery and cannot be retried automatically');
-$uncertainEmptyObject=false;try{content_studio_social_decode(['raw'=>'{}','status'=>200,'error'=>'']);}catch(ContentStudioDeliveryUncertainException){$uncertainEmptyObject=true;}catch(Throwable){}
+    $assert(is_string($publisherSource)&&str_contains($publisherSource,'||!is_array($data)||$data===[]')&&str_contains($publisherSource,'&&(!is_array($data)||$data===[])')&&str_contains($publisherSource,"(string)\u0024response['error']!==''")&&str_contains($publisherSource,'CmsSocialDeliveryUncertainException'),'social provider empty JSON objects/arrays are classified as uncertain delivery and cannot be retried automatically');
+$uncertainEmptyObject=false;try{cms_social_decode(['raw'=>'{}','status'=>200,'error'=>'']);}catch(CmsSocialDeliveryUncertainException){$uncertainEmptyObject=true;}catch(Throwable){}
 $assert($uncertainEmptyObject,'social provider empty JSON object on HTTP success is classified as uncertain delivery');
-$uncertainEmptyArray=false;try{content_studio_social_decode(['raw'=>'[]','status'=>200,'error'=>'']);}catch(ContentStudioDeliveryUncertainException){$uncertainEmptyArray=true;}catch(Throwable){}
+$uncertainEmptyArray=false;try{cms_social_decode(['raw'=>'[]','status'=>200,'error'=>'']);}catch(CmsSocialDeliveryUncertainException){$uncertainEmptyArray=true;}catch(Throwable){}
 $assert($uncertainEmptyArray,'social provider empty JSON array on HTTP success is classified as uncertain delivery');
-$assert(content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>''])===['ok'=>true],'social provider non-empty successful JSON object remains accepted by the response decoder');
-$uncertainTransportError=false;try{content_studio_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'connection closed after response']);}catch(ContentStudioDeliveryUncertainException){$uncertainTransportError=true;}catch(Throwable){}
+$assert(cms_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>''])===['ok'=>true],'social provider non-empty successful JSON object remains accepted by the response decoder');
+$uncertainTransportError=false;try{cms_social_decode(['raw'=>'{"ok":true}','status'=>200,'error'=>'connection closed after response']);}catch(CmsSocialDeliveryUncertainException){$uncertainTransportError=true;}catch(Throwable){}
 $assert($uncertainTransportError,'social provider transport error remains uncertain even when an HTTP success body was received');
 
-$assert(content_studio_social_chirpie_media_id(['data'=>['id'=>'media-123']])==='media-123','Chirpie media upload accepts a valid direct media identifier');
-$assert(content_studio_social_chirpie_media_id(['data'=>['data'=>['id'=>'media-456']]])==='media-456','Chirpie media upload accepts the documented nested data envelope');
-$chirpieArrayMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>['unexpected']]]);}catch(RuntimeException){$chirpieArrayMediaIdRejected=true;}catch(Throwable){}
+$assert(cms_social_chirpie_media_id(['data'=>['id'=>'media-123']])==='media-123','Chirpie media upload accepts a valid direct media identifier');
+$assert(cms_social_chirpie_media_id(['data'=>['data'=>['id'=>'media-456']]])==='media-456','Chirpie media upload accepts the documented nested data envelope');
+$chirpieArrayMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>['id'=>['unexpected']]]);}catch(RuntimeException){$chirpieArrayMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieArrayMediaIdRejected,'Chirpie media upload rejects array-shaped identifiers rather than coercing them to the string Array');
-$chirpieControlMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>['id'=>"media-123\\nInjected"]]);}catch(RuntimeException){$chirpieControlMediaIdRejected=true;}catch(Throwable){}
+$chirpieControlMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>['id'=>"media-123\\nInjected"]]);}catch(RuntimeException){$chirpieControlMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieControlMediaIdRejected,'Chirpie media upload rejects identifiers containing whitespace or control characters');
-$chirpieMissingMediaIdRejected=false;try{content_studio_social_chirpie_media_id(['data'=>[]]);}catch(RuntimeException){$chirpieMissingMediaIdRejected=true;}catch(Throwable){}
+$chirpieMissingMediaIdRejected=false;try{cms_social_chirpie_media_id(['data'=>[]]);}catch(RuntimeException){$chirpieMissingMediaIdRejected=true;}catch(Throwable){}
 $assert($chirpieMissingMediaIdRejected,'Chirpie media upload rejects missing identifiers before constructing a post request');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
-$assert(content_studio_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
-$chirpieArrayPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>['bad'],'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieArrayPostIdUncertain=true;}catch(Throwable){}
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post-123','status'=>'published']])===['id'=>'post-123','status'=>'published'],'Chirpie published post response is accepted only with a post ID and published status');
+$assert(cms_social_chirpie_post_result(['data'=>['id'=>'post-456','status'=>'processing']])===['id'=>'post-456','status'=>'processing'],'Chirpie asynchronous processing response is accepted as provider-accepted delivery');
+$chirpieArrayPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>['bad'],'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieArrayPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieArrayPostIdUncertain,'Chirpie post response with a non-string identifier requires manual review');
-$chirpieControlPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>"post-123\\nInjected",'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieControlPostIdUncertain=true;}catch(Throwable){}
+$chirpieControlPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>"post-123\\nInjected",'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieControlPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieControlPostIdUncertain,'Chirpie post response with whitespace or control characters in its identifier requires manual review');
-$chirpieOversizedPostIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>str_repeat('x',256),'status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieOversizedPostIdUncertain=true;}catch(Throwable){}
+$chirpieOversizedPostIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>str_repeat('x',256),'status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieOversizedPostIdUncertain=true;}catch(Throwable){}
 $assert($chirpieOversizedPostIdUncertain,'Chirpie post response with an oversized identifier requires manual review');
-$chirpieMissingIdUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(ContentStudioDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
+$chirpieMissingIdUncertain=false;try{cms_social_chirpie_post_result(['data'=>['status'=>'published']]);}catch(CmsSocialDeliveryUncertainException){$chirpieMissingIdUncertain=true;}catch(Throwable){}
 $assert($chirpieMissingIdUncertain,'Chirpie success-shaped response without a post ID requires manual review');
-$chirpieUnknownStatusUncertain=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post-789','status'=>'queued']]);}catch(ContentStudioDeliveryUncertainException){$chirpieUnknownStatusUncertain=true;}catch(Throwable){}
+$chirpieUnknownStatusUncertain=false;try{cms_social_chirpie_post_result(['data'=>['id'=>'post-789','status'=>'queued']]);}catch(CmsSocialDeliveryUncertainException){$chirpieUnknownStatusUncertain=true;}catch(Throwable){}
 $assert($chirpieUnknownStatusUncertain,'Chirpie unknown post status requires manual review');
-$chirpieFailed=false;try{content_studio_social_chirpie_post_result(['data'=>['id'=>'post-failed','status'=>'failed','error_message'=>'provider refused']]);}catch(RuntimeException $e){$chirpieFailed=$e->getMessage()==='provider refused';}catch(Throwable){}
+$chirpieFailed=false;try{cms_social_chirpie_post_result(['data'=>['id'=>'post-failed','status'=>'failed','error_message'=>'provider refused']]);}catch(RuntimeException $e){$chirpieFailed=$e->getMessage()==='provider refused';}catch(Throwable){}
 $assert($chirpieFailed,'Chirpie explicit failed post response is treated as a definite provider failure');
 
 $assert(str_contains($socialWorkerSource, "hash('sha256', 'kaveh-social:'") && str_contains($socialWorkerSource, '$retryCount') && str_contains($socialWorkerSource, 'cms_social_send_platform('), 'core Social worker uses a stable idempotency key for each controlled attempt');
