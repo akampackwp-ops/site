@@ -109,11 +109,13 @@
         }
       }
 
-      event.preventDefault();
-      const ids = isSingleDelete
-        ? [button.value]
-        : Array.from(form.querySelectorAll('[data-select-item]:checked')).map(item => item.value);
       const action = isSingleDelete ? 'delete' : (form.querySelector('[name="bulk_action"]')?.value || '');
+      // Only bulk publishing belongs to the asynchronous publish workflow.
+      // Delete, archive and restore retain their native POST/redirect behavior.
+      if (isSingleDelete || action !== 'publish') return;
+
+      event.preventDefault();
+      const ids = Array.from(form.querySelectorAll('[data-select-item]:checked')).map(item => item.value);
       send(form, button, result => {
         (result.ids || ids).forEach(id => {
           const checkbox = Array.from(form.querySelectorAll('[data-select-item]')).find(item => item.value === id);
