@@ -897,7 +897,16 @@ const setMode=async mode=>{
    if(window.CMSHtmlCodeEditor){codeEditor=await window.CMSHtmlCodeEditor.mount(htmlEditor);codeEditor.setValue(formatted);codeEditor.refresh();codeEditor.focus();}
    else htmlEditor.focus();
    status.textContent='برای جمع‌کردن تگ‌ها از فلش کنار شماره خط استفاده کن.';
-  }catch(error){htmlEditor.focus();status.classList.add('is-error');status.textContent=error instanceof Error?('ویرایشگر پیشرفته بارگذاری نشد: '+error.message):'ویرایشگر پیشرفته بارگذاری نشد؛ اتصال اینترنت را بررسی کن.';}
+  }catch(error){
+   const failedEditor=htmlEditor.parentElement?.querySelector('.CodeMirror');
+   if(failedEditor)failedEditor.remove();
+   htmlEditor.hidden=false;
+   htmlEditor.style.display='block';
+   htmlEditor.value=formatted;
+   htmlEditor.focus();
+   status.classList.add('is-error');
+   status.textContent=error instanceof Error?('نمایشگر پیشرفته باز نشد؛ کد خام را نمایش دادم: '+error.message):'نمایشگر پیشرفته باز نشد؛ کد خام نمایش داده شد.';
+  }
   return;
  }
  let parsedSections;
