@@ -63,6 +63,13 @@
 .settings-social-card .settings-social-test,.settings-social-refresh button{background:#f3f7f9;border-color:#d5e0e5;color:#365362}
 .settings-social-form button:disabled{opacity:.5;cursor:not-allowed}
 .settings-social-refresh{display:flex;justify-content:flex-start}
+
+.connection-disconnect-form{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.connection-disconnect-form>label{display:flex;align-items:center;gap:7px;color:#71808a;font-size:11px}
+.connection-disconnect-form input[type="checkbox"]{width:15px;height:15px;margin:0}
+.settings-social-card .settings-social-disconnect-confirm{display:flex!important;align-items:center;gap:7px;color:#8a6262;font-size:10px}
+.settings-social-card .settings-social-disconnect-confirm input{width:15px!important;min-width:15px!important;height:15px;margin:0;padding:0}
+.settings-social-card .settings-social-disconnect{justify-self:start;padding:7px 10px;background:#fff;border:1px solid #e7cccc;color:#a34a4a;font-size:10px}
 @media(max-width:650px){.settings-social-grid{grid-template-columns:1fr}.settings-social-form footer{align-items:flex-start;flex-direction:column}}
 
 
