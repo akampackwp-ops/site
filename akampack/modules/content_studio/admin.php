@@ -67,10 +67,19 @@ if(in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)&&$activeTab==='o
  try{
   $deliverySync=content_studio_sync();
   $importedCount=count($deliverySync['imported']??[]);
+  $syncFailures=is_array($deliverySync['failures']??null)?$deliverySync['failures']:[];
   if($importedCount>0)$notice=$importedCount.' مقاله از GitHub دریافت و به جایگاه‌های تولید محتوا اضافه شد.';
+  if($syncFailures!==[]){
+   $firstFailure=$syncFailures[0];
+   $failureMessage=is_string($firstFailure['message']??null)?trim($firstFailure['message']):'خطای نامشخص';
+   $failureMessage=substr($failureMessage,0,500);
+   $failureOrder=is_string($firstFailure['order_id']??null)?$firstFailure['order_id']:'نامشخص';
+   $error='سفارش '.$failureOrder.' از GitHub دریافت شد، اما اعتبارسنجی/ورود مقاله ناموفق بود: '.$failureMessage;
+  }
  }catch(Throwable $syncError){
   error_log('Content Studio admin delivery synchronization failed: '.get_class($syncError).' / '.$syncError->getMessage());
-  if($error==='')$error='همگام‌سازی مقاله‌های تحویل‌شده از GitHub انجام نشد؛ اتصال GitHub و گزارش خطای سرور را بررسی کنید.';
+  $safeMessage=$syncError instanceof InvalidArgumentException||$syncError instanceof RuntimeException?substr($syncError->getMessage(),0,500):'خطای داخلی سرور';
+  if($error==='')$error='همگام‌سازی مقاله‌های تحویل‌شده از GitHub انجام نشد. علت: '.$safeMessage;
  }
 }
 $slotSettings=content_studio_slot_settings();$slotStatus=content_studio_batch_state_read();
