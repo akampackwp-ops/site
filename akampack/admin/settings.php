@@ -383,7 +383,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <body>
 <?php $adminUser = $actor; $activeSection = 'settings'; $adminTitle = 'تنظیمات'; require __DIR__ . '/layout-start.php'; ?>
 <main class="settings-page">
-<header><div><p class="eyebrow">پیکربندی عمومی</p><h2>تنظیمات سایت</h2></div></header>
+<header><div><p class="eyebrow">پیکربندی عمومی</p></div></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
 <nav class="settings-tabs" aria-label="دسته‌بندی تنظیمات">
