@@ -255,7 +255,7 @@ $assert(str_contains($mediaCss, 'border:2px dashed'), 'upload target keeps its d
 $assert(str_contains($mediaJs, 'media_files[]') && str_contains($mediaJs, 'files.length > 20'), 'batch upload validates the selected image count');
 $assert(str_contains($mediaJs, 'dropzone.addEventListener(\'drop\''), 'gallery supports drag and drop');
 $assert(str_contains($mediaJs, '10485760') && str_contains($mediaJs, '104857600') && !str_contains($mediaJs, 'URL.createObjectURL'), 'client checks file sizes without browser blob-image decoding; server validates image dimensions');
-$assert(str_contains($iconPickerRoute, '$assetRoot . $iconRelativePath') && str_contains($iconPickerRoute, "'/assets' . \$iconRelativePath") && str_contains($iconPickerRoute, "$themeRoot . \$iconRelativePath"), 'icon picker prefers the CMS assets fonts directory and falls back to the shared theme icon pack');
+$assert(str_contains($iconPickerRoute, '$assetRoot . $iconRelativePath') && str_contains($iconPickerRoute, "'/assets' . \$iconRelativePath") && str_contains($iconPickerRoute, "\$themeRoot . \$iconRelativePath"), 'icon picker prefers the CMS assets fonts directory and falls back to the shared theme icon pack');
 $assert(str_contains($renderer, "'video_url'") && str_contains($renderer, "'video_poster'") && str_contains($renderer, '<video src='), 'public content renderer outputs structured videos with independent posters');
 
 $assert(!file_exists($root . '/admin/media-file.php'), 'obsolete private media delivery route is deleted');
