@@ -94,12 +94,13 @@ try {
     if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
         || !is_string($filename) || $filename === '' || strlen($filename) > 180 || preg_match('/[\\x00-\\x1F\\x7F\\/\\\\]/', $filename) === 1
         || !is_string($mime) || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)
-        || !is_string($altText) || !is_int($upload['size'] ?? null) || $upload['size'] < 1 || $upload['size'] > 11000000) {
+        || !is_string($altText) || !is_string($image['sha256'] ?? null) || preg_match('/\\A[a-f0-9]{64}\\z/D', $image['sha256']) !== 1 || !is_int($upload['size'] ?? null) || $upload['size'] < 1 || $upload['size'] > 11000000) {
         throw new InvalidArgumentException('اطلاعات تصویر بسته ارسال معتبر نیست.');
     }
     $temporaryPath = $upload['tmp_name'] ?? null;
     if (!is_string($temporaryPath) || !is_uploaded_file($temporaryPath)
-        || (new finfo(FILEINFO_MIME_TYPE))->file($temporaryPath) !== $mime) {
+        || (new finfo(FILEINFO_MIME_TYPE))->file($temporaryPath) !== $mime
+        || !is_string(hash_file('sha256', $temporaryPath)) || !hash_equals($image['sha256'], (string)hash_file('sha256', $temporaryPath))) {
         throw new InvalidArgumentException('فایل بارگذاری‌شده تصویر معتبر نیست.');
     }
     $lock = cms_social_queue_lock();
