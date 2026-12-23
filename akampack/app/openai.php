@@ -130,15 +130,33 @@ function cms_openai_test_connection(): array
 
 function cms_openai_usage_log(array $entry): void
 {
-    $path = cms_github_storage_directory() . DIRECTORY_SEPARATOR . 'openai-usage.jsonl';
-    if (is_link($path)) throw new RuntimeException('فایل گزارش مصرف OpenAI امن نیست.');
-    $entry['recorded_at'] = gmdate(DATE_ATOM);
-    $line = json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
-    $handle = @fopen($path, 'ab');
-    if (!is_resource($handle)) throw new RuntimeException('ثبت گزارش مصرف OpenAI ممکن نشد.');
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
-    try { if (fwrite($handle, $line) !== strlen($line) || !fflush($handle)) throw new RuntimeException('ثبت مصرف OpenAI کامل نشد.'); }
-    finally { fclose($handle); }
+    $directory = cms_github_storage_directory();
+    $path = $directory . DIRECTORY_SEPARATOR . 'openai-usage.jsonl';
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'openai-usage.lock';
+    if (is_link($directory) || is_link($path) || is_link($lockPath)) {
+        throw new RuntimeException('مسیر گزارش مصرف OpenAI امن نیست.');
+    }
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) throw new RuntimeException('قفل گزارش مصرف OpenAI در دسترس نیست.');
+    try {
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل گزارش مصرف OpenAI دریافت نشد.');
+        $entry['recorded_at'] = gmdate(DATE_ATOM);
+        $line = json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+        $handle = @fopen($path, 'ab');
+        if (!is_resource($handle)) throw new RuntimeException('ثبت گزارش مصرف OpenAI ممکن نشد.');
+        try {
+            if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+            if (fwrite($handle, $line) !== strlen($line) || !fflush($handle)) {
+                throw new RuntimeException('ثبت مصرف OpenAI کامل نشد.');
+            }
+        } finally {
+            fclose($handle);
+        }
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
 }
 
 function cms_openai_usage_summary(): array
