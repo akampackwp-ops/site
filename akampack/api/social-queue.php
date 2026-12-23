@@ -8,6 +8,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
+require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/social_queue.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
@@ -25,9 +26,12 @@ function cms_social_ingest_response(int $status, array $data): never
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) cms_social_ingest_response(503, ['ok' => false, 'message' => 'CMS is not installed.']);
 
-if (!in_array(strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0])), ['application/json'], true)) {
-    cms_social_ingest_response(415, ['ok' => false, 'message' => 'Content-Type must be application/json.']);
+$contentType = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
+if ($contentType !== 'multipart/form-data') {
+    cms_social_ingest_response(415, ['ok' => false, 'message' => 'Content-Type must be multipart/form-data.']);
 }
+$contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+if ($contentLength > 16777216) cms_social_ingest_response(413, ['ok' => false, 'message' => 'حجم بسته ارسال معتبر نیست.']);
 
 $authorization = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
 if ($authorization === '' && function_exists('getallheaders')) {
@@ -45,8 +49,8 @@ try {
 }
 if (!is_array($producer)) cms_social_ingest_response(401, ['ok' => false, 'message' => 'اعتبارنامه ارسال مقصد معتبر نیست.']);
 
-$raw = file_get_contents('php://input', false, null, 0, 16777217);
-if (!is_string($raw) || $raw === '' || strlen($raw) > 16777216) cms_social_ingest_response(413, ['ok' => false, 'message' => 'حجم بسته ارسال معتبر نیست.']);
+$raw = $_POST['payload'] ?? null;
+if (!is_string($raw) || $raw === '' || strlen($raw) > 65536) cms_social_ingest_response(413, ['ok' => false, 'message' => 'اطلاعات متنی بسته ارسال معتبر نیست.']);
 try {
     $payload = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
 } catch (Throwable $exception) {
@@ -83,17 +87,21 @@ try {
         if (empty($summary[$channel]['enabled']) || empty($summary[$channel]['configured'])) throw new InvalidArgumentException('یکی از شبکه‌های مقصد فعال یا متصل نیست: ' . $platforms[$channel]['label']);
         cms_social_caption($socialContent, $channel);
     }
-    $filename = $image['filename'] ?? null;
+    $upload = $_FILES['image'] ?? null;
+    $filename = is_array($upload) ? ($upload['name'] ?? null) : null;
     $mime = $image['mime_type'] ?? null;
     $altText = $image['alt_text'] ?? '';
-    $encoded = $image['data_base64'] ?? null;
-    if (!is_string($filename) || $filename === '' || strlen($filename) > 180 || preg_match('/[\\x00-\\x1F\\x7F\\/\\\\]/', $filename) === 1
+    if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+        || !is_string($filename) || $filename === '' || strlen($filename) > 180 || preg_match('/[\\x00-\\x1F\\x7F\\/\\\\]/', $filename) === 1
         || !is_string($mime) || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)
-        || !is_string($altText) || !is_string($encoded) || strlen($encoded) > 14680064) {
+        || !is_string($altText) || !is_int($upload['size'] ?? null) || $upload['size'] < 1 || $upload['size'] > 11000000) {
         throw new InvalidArgumentException('اطلاعات تصویر بسته ارسال معتبر نیست.');
     }
-    $imageBytes = base64_decode($encoded, true);
-    if (!is_string($imageBytes) || $imageBytes === '' || strlen($imageBytes) > 11000000) throw new InvalidArgumentException('داده تصویر معتبر نیست یا از سقف حجم بیشتر است.');
+    $temporaryPath = $upload['tmp_name'] ?? null;
+    if (!is_string($temporaryPath) || !is_uploaded_file($temporaryPath)
+        || (new finfo(FILEINFO_MIME_TYPE))->file($temporaryPath) !== $mime) {
+        throw new InvalidArgumentException('فایل بارگذاری‌شده تصویر معتبر نیست.');
+    }
     $lock = cms_social_queue_lock();
     if ($lock === false) cms_social_ingest_response(409, ['ok' => false, 'message' => 'صف مقصد در حال پردازش است؛ کمی بعد دوباره ارسال کن.']);
     try {
@@ -106,22 +114,8 @@ try {
             cms_social_ingest_response(200, ['ok' => true, 'duplicate' => true, 'queue_file' => (string)$existing['_file'], 'status' => (string)$existing['status']]);
         }
 
-        $temporary = tempnam(sys_get_temp_dir(), 'kaveh-social-');
-        if (!is_string($temporary) || $temporary === '') throw new RuntimeException('فایل موقت تصویر ساخته نشد.');
-        try {
-            if (file_put_contents($temporary, $imageBytes, LOCK_EX) !== strlen($imageBytes)) throw new RuntimeException('ذخیره موقت تصویر کامل نشد.');
-            if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) throw new RuntimeException('مجوز فایل موقت تصویر معتبر نیست.');
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $detectedMime = $finfo->file($temporary);
-            if (!is_string($detectedMime) || $detectedMime !== $mime) throw new InvalidArgumentException('نوع واقعی فایل تصویر با نوع اعلام‌شده مطابقت ندارد.');
-            $pdo = cms_auth_db();
-            $media = cms_media_repository_create($pdo, (int)$producer['owner_user_id'], [
-                'name' => $filename, 'type' => $mime, 'tmp_name' => $temporary,
-                'error' => UPLOAD_ERR_OK, 'size' => strlen($imageBytes),
-            ], cms_media_alt_text_validate($altText));
-        } finally {
-            if (is_file($temporary) && !is_link($temporary)) @unlink($temporary);
-        }
+        $pdo = cms_auth_db();
+        $media = cms_media_repository_create($pdo, (int)$producer['owner_user_id'], $upload, cms_media_alt_text_validate($altText));
 
         $stamp = gmdate('Ymd-His');
         $hash = substr(hash('sha256', (string)$producer['owner_user_id'] . ':' . $sourceId), 0, 8);
