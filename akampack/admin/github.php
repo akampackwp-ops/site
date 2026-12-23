@@ -116,6 +116,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'عملیات GitHub انجام نشد؛ گزارش خطای سرور را بررسی کنید.';
     }
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+    && ($_POST['return_to_settings'] ?? '') === '1'
+    && in_array(($action ?? ''), ['save_github', 'test_github', 'disconnect_github'], true)) {
+    if ($error !== '') $_SESSION['github_connection_error'] = $error;
+    else $_SESSION['github_connection_notice'] = $notice !== '' ? $notice : 'اتصال GitHub به‌روزرسانی شد.';
+    header('Location: '.CMS_BASE_PATH.'/admin/settings.php?tab=connections', true, 303);
+    exit;
+}
 if ($isAjax) {
     if ($error !== '') cms_admin_json_response(false, $error, 422);
     cms_admin_json_response(true, $notice !== '' ? $notice : 'عملیات انجام شد.');
@@ -392,16 +400,8 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 
 <section class="github-card">
 <h2>اتصال حساب GitHub</h2>
-<?php if ($status['connected']): ?>
-<p>حساب متصل: <strong dir="ltr"><?= cms_escape((string) $status['account']) ?></strong></p>
-<?php if ($status['updated_at'] !== ''): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string) $status['updated_at']) ?></p><?php endif; ?>
-<?php if ($status['last_checked_at'] !== ''): ?><p class="hint">آخرین بررسی موفق: <?= cms_escape((string) $status['last_checked_at']) ?></p><?php endif; ?>
-<?php if ((int) $status['api_retry_after'] > time()): ?><p class="hint">به‌دلیل خطای اخیر ارتباط GitHub، تلاش خودکار تا <?= cms_escape(date('H:i:s', (int) $status['api_retry_after'])) ?> متوقف است تا پنل کند نشود. برای بررسی مجدد از دکمه «تست اتصال» استفاده کنید.</p><?php endif; ?>
-<form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="test_github"><button type="submit">بررسی اتصال</button></form>
-<form method="post" class="github-actions"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="disconnect_github"><label class="hint"><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button">قطع اتصال</button></form>
-<?php endif; ?>
-<form method="post" class="github-fields"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_github"><label style="grid-column:1/-1">توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= $status['connected'] ? 'توکن جدید را فقط برای جایگزینی وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label><div class="github-actions" style="grid-column:1/-1"><button type="submit" data-save-indicator><?= $status['connected'] ? 'ذخیره / جایگزینی توکن' : 'اتصال GitHub' ?></button></div></form>
-</section>
+<p class="hint">مدیریت توکن، آزمایش دسترسی و قطع اتصال GitHub از محل واحد تنظیمات انجام می‌شود.</p>
+<div class="github-actions"><a class="github-button" href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php?tab=connections') ?>">رفتن به تنظیمات اتصال‌ها</a></div>
 
 </section>
 <?php endif; ?>
