@@ -36,7 +36,7 @@ if(isset($_GET['oauth_callback'])){
         google_reports_oauth_callback($code,$state);
         $_SESSION['google_reports_notice']='اتصال گوگل انجام شد؛ حالا Property آنالیتیکس مربوط به همین سایت را انتخاب و ذخیره کن.';
     }catch(Throwable $e){$diagnosticId='GRC-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports OAuth callback failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());$_SESSION['google_reports_notice']='اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');}
-    header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports');exit;
+    header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports');exit;
 }
 if(isset($_GET['oauth_start'])){
     try{
@@ -75,7 +75,7 @@ if(isset($_GET['oauth_start'])){
         $diagnosticId='GRO-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));
         error_log('Google Reports OAuth start failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());
         $_SESSION['google_reports_notice']='شروع اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');
-        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports',true,303);
+        header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports',true,303);
         exit;
     }
 }
@@ -98,7 +98,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             // This avoids losing the browser redirect in a POST response.
             $diagnosticStage='ذخیره اطلاعات اتصال';
             google_reports_config_save($_POST);
-            $startUrl=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_start=1';
+            $startUrl=CMS_BASE_PATH.'/admin/module.php?module=google_reports&oauth_start=1';
             // Break the POST redirect chain before the external Google OAuth redirect.
             // Chromium applies form-action checks across redirect chains initiated by form submissions.
             // A same-origin HTML navigation starts a fresh, non-form navigation to oauth_start.
@@ -235,7 +235,7 @@ $transientActions=['collect_ga4_report','collect_gsc_report','collect_report','c
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedAction,$transientActions,true)){
     if($createdJobId!==''){
         if($notice!=='')$_SESSION['google_reports_notice']=$notice;
-        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&job='.rawurlencode($createdJobId),true,303);
+        header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=reports&job='.rawurlencode($createdJobId),true,303);
         exit;
     }
     if($latestSnapshot===null&&$postedAction==='sync_analysis_status')$latestSnapshot=$snapshotArchive[0]??null;
@@ -243,7 +243,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&$error===''&&in_array($postedActio
     if($flashSnapshotId!==''){
         if($notice!=='')$_SESSION['google_reports_notice']=$notice;
         $_SESSION['google_reports_flash_snapshot_id']=$flashSnapshotId;
-        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=reports&flash_report=1',true,303);
+        header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=reports&flash_report=1',true,303);
         exit;
     }
 }
@@ -276,7 +276,7 @@ $showTransientReport=$flashReportId!==''&&$latestSnapshot!==null;
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
 $redirectDefault=(string)($c['redirect_uri']??'');
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??'')==='save_settings'&&is_string($_POST['redirect_uri']??null))$redirectDefault=$_POST['redirect_uri'];
-$redirectPlaceholder='https://example.com'.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_callback=1';
+$redirectPlaceholder='https://example.com'.CMS_BASE_PATH.'/admin/module.php?module=google_reports&oauth_callback=1';
 $redirectConfigured=google_reports_redirect_uri_is_valid($redirectDefault);
 $secretConfigured=!empty($c['oauth_client_secret']);
 $reportData=is_array($latestSnapshot['data']??null)?$latestSnapshot['data']:[];
@@ -502,7 +502,7 @@ $gscPositionState=$gscPosition>0&&$gscPosition<=10?'is-good':($gscPosition>10&&$
 $gscReady=!empty($c['selected_gsc_site']);
 $ga4Ready=!empty($c['selected_ga4_property']);
 
-$csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&module_asset=';
+$csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_reports&module_asset=';
 ?><!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش و تحلیل گوگل</title>
 <link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/assets/typography.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/style-panel1.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/admin-common.css'))?>"><link rel="stylesheet" href="<?=cms_escape($asset.'style.css')?>">
@@ -556,7 +556,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 
 <section class="gr-card gr-progress-card">
 <?php if(is_array($manualJobStatus)):?>
-<div class="gr-manual-job" data-job-status-url="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&job_status='.$manualJobStatus['job_id'])?>" data-job-status="<?=cms_escape($manualJobStatus['status'])?>">
+<div class="gr-manual-job" data-job-status-url="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&job_status='.$manualJobStatus['job_id'])?>" data-job-status="<?=cms_escape($manualJobStatus['status'])?>">
 <div class="seo-report-progress-head"><div><strong>گزارش‌گیری در پس‌زمینه</strong><small class="gr-job-message" role="status" aria-live="polite"><?=cms_escape($manualJobStatus['message'])?></small></div><b class="gr-job-percent"><?=$progressFa($manualJobStatus['progress'])?>٪</b></div>
 <div class="seo-report-progress-track" role="progressbar" aria-label="پیشرفت گزارش‌گیری" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?=$manualJobStatus['progress']?>"><span class="gr-job-progress" style="width:<?=$manualJobStatus['progress']?>%"></span></div>
 <p class="gr-progress-note">شناسه پیگیری: <b dir="ltr"><?=cms_escape($manualJobStatus['job_id'])?></b> · وضعیت به‌صورت خودکار به‌روز می‌شود.</p>
@@ -576,7 +576,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 </section>
 <section class="gr-panel" id="gr-archive-panel" role="tabpanel" aria-labelledby="gr-tab-archive" <?= $activeTab==='archive' ? '' : 'hidden' ?>>
 <?php if((($activeTab==='archive'&&$archiveReportSelected)||($activeTab==='reports'&&$showTransientReport))&&$latestSnapshot):?>
-<div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
+<div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
 <?php if(!$latestSnapshot):?>
 <section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
 <?php else:?>
@@ -636,13 +636,13 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <?php endif;?>
 
 <?php elseif($archiveReportSelected):?>
-<article class="gr-card"><p class="gr-empty">این گزارش در آرشیو پنج‌گانه موجود نیست یا قبلاً حذف شده است.</p><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive')?>">بازگشت به آرشیو</a></article>
+<article class="gr-card"><p class="gr-empty">این گزارش در آرشیو پنج‌گانه موجود نیست یا قبلاً حذف شده است.</p><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=archive')?>">بازگشت به آرشیو</a></article>
 <?php else:?>
 <article class="gr-card gr-archive-list-card">
 <div class="gr-card-title"><div><span class="gr-step">01</span><h2>پنج گزارش آخر</h2></div><span class="gr-count"><?=count($snapshotArchive)?> گزارش</span></div>
 <?php if(!$snapshotArchive):?><p class="gr-empty">هنوز گزارشی دریافت نشده است. از تب «گزارش‌گیری» اولین گزارش را بسازید.</p>
 <?php else:foreach($snapshotArchive as $archiveItem):$archivePeriod=is_array($archiveItem['period']??null)?$archiveItem['period']:[];$archiveSite=(string)($archiveItem['site']['url']??$archiveItem['site']['gsc_property']??'گزارش گوگل');$archiveId=(string)($archiveItem['snapshot_id']??'');$archiveData=is_array($archiveItem['data']??null)?$archiveItem['data']:[];$archiveWarnings=is_array($archiveItem['collection_warnings']??null)?count($archiveItem['collection_warnings']):0;?>
-<a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/modules.php?module=google_reports&tab=archive&report='.$archiveId)?>">
+<a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=archive&report='.$archiveId)?>">
 <span class="gr-archive-icon">↗</span>
 <span class="gr-archive-copy"><strong><?=cms_escape($archiveSite)?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($archiveItem['created_at']??null))?></small></span>
 <span class="gr-archive-meta"><span><?=!empty($archiveData['ga4']['status'])&&$archiveData['ga4']['status']==='ok'?'GA4 ✓':'GA4 —'?></span><span><?=!empty($archiveData['gsc']['status'])&&$archiveData['gsc']['status']==='ok'?'GSC ✓':'GSC —'?></span><?php if($archiveWarnings):?><em><?=$progressFa($archiveWarnings)?> هشدار</em><?php endif;?></span>
