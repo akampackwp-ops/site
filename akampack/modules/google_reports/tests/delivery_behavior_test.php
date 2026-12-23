@@ -336,7 +336,7 @@ $assert($importedRecoverySource !== '' && str_contains($importedRecoverySource, 
     'already-imported deliveries verify the matching history identity before finalization');
 
 $assert(str_contains($importedRecoverySource, "['schema_version'] ?? null) === 1")
-    && str_contains($importedRecoverySource, "['order_id'] ?? '') === $delivery['request_id']")
+    && str_contains($importedRecoverySource, "['order_id'] ?? '') === \$delivery['request_id']")
     && str_contains($importedRecoverySource, 'google_reports_delivery_object_is_valid($existingHistory'),
     'already-imported recovery requires the expected history schema, readable order ID, and valid site/period objects');
 $assert(str_contains($importedRecoverySource, "['overview'] ?? null")
