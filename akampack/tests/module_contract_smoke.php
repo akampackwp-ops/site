@@ -166,11 +166,10 @@ $queueSource = $queueStart !== false && $queueEnd !== false ? substr($orderServi
 $assert(str_contains($attachSource, 'cms_order_chatgpt_module_reference_documents($module)') && str_contains($attachSource, 'implode("\\n- ", $documents)'), 'module references are appended to task instructions at order submission');
 $assert(str_contains($queueSource, 'cms_order_chatgpt_attach_brand_reference($package, $task)') && str_contains($queueSource, "'instructions' => is_string(\$task['instructions'] ?? null) ? \$task['instructions'] : ''"), 'queued order persists the fully assembled module and brand instructions into task.instructions');
 
-$pendingOrderFiles = array_merge(
-    glob($root . '/order-chatgpt/content_studio/orders/content-studio-*.json') ?: [],
-    glob($root . '/order-chatgpt/google_reports/orders/google-reports-*.json') ?: []
-);
-$assert(count($pendingOrderFiles) === 9, 'the five pending Content Studio and four Google Reports order fixtures are present');
+$contentStudioOrders = glob($root . '/order-chatgpt/content_studio/orders/content-studio-*.json') ?: [];
+$googleReportOrders = glob($root . '/order-chatgpt/google_reports/orders/google-reports-*.json') ?: [];
+$assert(is_dir($root . '/order-chatgpt/content_studio/orders') && is_file($root . '/order-chatgpt/content_studio/orders/.gitkeep') && count($contentStudioOrders) === 0, 'live Content Studio orders remain in private CMS storage and are not fabricated as repository fixtures');
+$assert(count($googleReportOrders) === 5, 'all five existing pending Google Reports order fixtures remain present');
 foreach ($pendingOrderFiles as $orderFile) {
     $order = json_decode((string) file_get_contents($orderFile), true, 64, JSON_THROW_ON_ERROR);
     $instructions = (string) ($order['task']['instructions'] ?? '');
