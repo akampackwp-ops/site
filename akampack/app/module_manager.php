@@ -692,13 +692,6 @@ function cms_modules_sync(): void
                     $state[$slug] = $record;
                     cms_module_state_write($state);
                 }
-                if (($record['status'] ?? '') !== 'active') {
-                    cms_module_lifecycle($slug, 'activate');
-                    $record['status'] = 'active';
-                    $record['updated_at'] = gmdate('c');
-                    $state[$slug] = $record;
-                    cms_module_state_write($state);
-                }
             } catch (Throwable $exception) {
                 $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
                 error_log('CMS module synchronization failed (' . $slug . '): ' . get_class($exception));
