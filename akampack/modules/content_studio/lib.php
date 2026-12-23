@@ -320,6 +320,17 @@ function content_studio_social_destination_save(array $input):array {
     content_studio_json_write(content_studio_social_destination_path(),$record);
     return ['url'=>$url,'channels'=>$normalized,'last_four'=>$record['last_four'],'updated_at'=>$record['updated_at']];
 }
+function content_studio_social_destination_disconnect():void {
+    content_studio_storage_bootstrap();
+    content_studio_json_write(content_studio_social_destination_path(),[
+        'schema'=>1,
+        'url'=>'',
+        'token'=>[],
+        'last_four'=>'',
+        'channels'=>[],
+        'updated_at'=>gmdate(DATE_ATOM),
+    ]);
+}
 function content_studio_social_destination_test():array {
     $config=content_studio_social_destination_config();
     if($config['url']===''||$config['token']==='')throw new RuntimeException('ابتدا آدرس و کلید سایت مقصد را ذخیره کن.');
