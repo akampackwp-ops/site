@@ -29,3 +29,16 @@
 .chatbot-page hr{width:100%;height:1px;border:0;background:#edf0f2}
 @media(max-width:900px){.chatbot-page .chat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.chatbot-page{padding:22px 16px 38px}.chatbot-page .chat-grid,.chatbot-page .fields{grid-template-columns:1fr}.chatbot-page .chatbot-panel{padding:18px}.chatbot-page .settings-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chatbot-page .settings-tab{min-width:0;padding:8px}.chatbot-page .chat-table{min-width:680px}.chatbot-page .chatbot-panel:has(.chat-table){overflow-x:auto}}
+
+.chatbot-page .chatbot-enable-switch{position:relative;display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;min-height:48px;margin:0;padding:10px 14px;border:1px solid #e1e8ec;border-radius:10px;background:#f8fafb;color:#294653;cursor:pointer}
+.chatbot-page .chatbot-enable-title{font-size:12px;font-weight:650}
+.chatbot-page .chatbot-enable-switch input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.chatbot-page .chatbot-switch-track{position:relative;display:inline-flex;flex:0 0 46px;width:46px;height:26px;border-radius:20px;background:#cbd4da;transition:background .18s ease}
+.chatbot-page .chatbot-switch-track::after{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;content:"";transition:transform .18s ease}
+.chatbot-page .chatbot-enable-switch input:checked+.chatbot-switch-track{background:#21866d}
+.chatbot-page .chatbot-enable-switch input:checked+.chatbot-switch-track::after{transform:translateX(-20px)}
+.chatbot-page .chatbot-enable-switch input:focus-visible+.chatbot-switch-track{outline:3px solid #9dc8ff;outline-offset:3px}
+.chatbot-page .chatbot-switch-state{min-width:42px;color:#77858d;font-size:11px;font-weight:700}
+.chatbot-page .chatbot-switch-state::after{content:"خاموش"}
+.chatbot-page .chatbot-enable-switch input:checked~.chatbot-switch-state{color:#21866d}
+.chatbot-page .chatbot-enable-switch input:checked~.chatbot-switch-state::after{content:"روشن"}
