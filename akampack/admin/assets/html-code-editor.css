@@ -16,3 +16,5 @@
 .CodeMirror .cm-atom,.CodeMirror .cm-number{color:#8056a3}
 .CodeMirror-foldmarker{color:#fff;background:#718b98;border:0;border-radius:4px;padding:0 5px;text-shadow:none;font:11px/1.5 sans-serif}
 @media(max-width:700px){.CodeMirror{min-height:55vh;height:65vh;font-size:12px}.CodeMirror-scroll{min-height:55vh}}
+
+.CodeMirror .CodeMirror-matchingtag{background:rgba(47,112,151,.14);outline:1px solid rgba(47,112,151,.24);border-radius:2px}
