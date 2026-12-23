@@ -245,7 +245,7 @@ $records = array_slice(array_reverse($records), 0, 100);
 <?php $adminUser = $actor; $activeSection = 'audit'; $adminTitle = 'گزارش امنیتی'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
-<h1>گزارش رویدادهای امنیتی</h1>
+<h2>گزارش رویدادهای امنیتی</h2>
 
 </header>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
