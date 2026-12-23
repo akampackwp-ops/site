@@ -175,8 +175,8 @@ $assert(str_contains($list, "header('Allow: GET, HEAD')") && str_contains($list,
 $assert(strpos($list, 'cms_admin_security_headers();') < strpos($list, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))"), 'content list applies security headers before method rejection');
 $assert(strpos($list, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($list, "cms_require_permission('content.manage')"), 'content list rejects unsupported methods before permission checks');
 $assert(strpos($auth, 'function cms_current_user(): ?array') < strpos($auth, 'cms_auth_start();', strpos($auth, 'function cms_current_user(): ?array')), 'current-user resolution starts the session after the route method guard permits access');
-$assert(str_contains($dashboard, "['GET', 'HEAD']") && str_contains($list, "['GET', 'HEAD']"), 'dashboard and content list are read-only routes');
-$assert(str_contains($dashboard, 'cms_require_permission(\'dashboard.view\')') && str_contains($list, 'cms_require_permission(\'content.manage\')'), 'dashboard and content list retain permission enforcement');
+$assert(str_contains($dashboardRoute, "['GET', 'HEAD']") && str_contains($list, "['GET', 'HEAD']"), 'dashboard and content list are read-only routes');
+$assert(str_contains($dashboardRoute, 'cms_require_permission(\'settings.manage\')') && str_contains($list, 'cms_require_permission(\'content.manage\')'), 'dashboard and content list retain permission enforcement');
 
 $assert(strpos($users, 'cms_admin_security_headers();') < strpos($users, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'user route applies security headers before method rejection');
 $assert(strpos($users, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($users, "cms_require_permission('users.manage')"), 'user route checks method before authentication and permission');
