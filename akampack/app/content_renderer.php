@@ -268,6 +268,11 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                                     $keep = true;
                                 }
                             }
+                            if ($name === 'data-video-src') {
+                                // Video sources are consumed by the public interaction script.
+                                // Accept only safe local-root paths or validated HTTPS URLs.
+                                $keep = $keep && cms_content_render_image_url_is_valid($value);
+                            }
                             if (in_array($name, ['href','src','poster'], true)) {
                                 $safePath = $value !== '' && !str_contains($value, '\\')
                                     && !preg_match('/[\x00-\x20\x7f]/', $value)
