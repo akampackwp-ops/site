@@ -277,7 +277,7 @@ $assert(str_contains($moduleManager, 'genuine broken installation'), 'missing in
 $assert(str_contains($moduleManager, "'boot_error' =>"), 'module catalog exposes isolated boot failures');
 $assert(str_contains($moduleManager, "'installed_status' =>"), 'module catalog distinguishes inactive broken packages from active broken packages');
 $moduleAlias = (string) file_get_contents($root . '/admin/modules.php');
-$assert(str_contains($moduleAlias, 'OAuth-only compatibility route') && str_contains($moduleAlias, "($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'") && str_contains($moduleAlias, "($_GET['module'] ?? '') !== 'google_reports'") && str_contains($moduleAlias, "($_GET['oauth_callback'] ?? '') !== '1'"), 'legacy modules.php is restricted to the Google OAuth callback and does not restore module management UI');
+$assert(str_contains($moduleAlias, 'OAuth-only compatibility route') && str_contains($moduleAlias, "(\$_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'") && str_contains($moduleAlias, "(\$_GET['module'] ?? '') !== 'google_reports'") && str_contains($moduleAlias, "(\$_GET['oauth_callback'] ?? '') !== '1'"), 'legacy modules.php is restricted to the Google OAuth callback and does not restore module management UI');
 $assert(str_contains($moduleManager, 'Publish a module\'s registrations only after all of its entries'), 'module registries are published atomically per module');
 $assert(str_contains($moduleManager, 'function cms_module_with_state_lock'), 'module lifecycle operations have a shared state lock');
 $assert(str_contains($moduleManager, 'function cms_module_force_deactivate'), 'broken installed modules can be disabled without running broken lifecycle code');
