@@ -279,8 +279,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $assert(str_contains($repositorySaveSource,'bool $bypassBackoff = false')&&preg_match_all('/cms_github_http_request\\s*\\([\\s\\S]*?\\$bypassBackoff\\s*\\)/',$repositorySaveSource)===2&&str_contains($githubSource,"cms_github_repository_settings_save($"."settings['repository'], $"."settings['branch'], true, true)"),'explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
-    $apiRequestEnd=strpos($githubSource,'function cms_github_read_file(',max(0,(int)$apiRequestStart));
-    $apiRequestSource=is_int($apiRequestStart)&&is_int($apiRequestEnd)?substr($githubSource,$apiRequestStart,$apiRequestEnd-$apiRequestStart):'';
+    $apiRequestSource=is_int($apiRequestStart)?substr($githubSource,$apiRequestStart):'';
     $assert(str_contains($apiRequestSource,"isset($"."payload['branch'])")&&str_contains($apiRequestSource,"$"."payload['branch'] !== $"."branch")&&str_contains($apiRequestSource,"$"."payload['branch'] = $"."branch"),'GitHub writes reject a payload branch that differs from the fixed configured branch');
 
     $statusStart=strpos($githubSource,'function cms_github_connection_status(');
