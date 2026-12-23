@@ -1757,12 +1757,12 @@ $schedule='';$socialSchedule='';$hasManualRetry=false;
             }
             if(isset($existing['manual_retry_at'])||!is_string($candidate))throw new RuntimeException('زمان صف قبلی با شمارنده تلاش مجدد سازگار نیست.');
             if(($existing['queue_type']??'')==='social'){
-                $socialSchedule=$candidate;
+                if(($existingSocial['retry_count']??0)===0&&($existingSocial['schedule_at']??'')!==$schedule)$socialSchedule=(string)$existingSocial['schedule_at'];
+                else $socialSchedule=$candidate;
                 continue;
             }
             content_studio_daily_schedule_local_datetime($candidate);
             if($schedule!==''&&$schedule!==$candidate)throw new RuntimeException('زمان صف وب‌سایت با برنامه اصلی آن یکسان نیست؛ نیاز به بررسی دستی دارد.');
-            $schedule=$candidate;
             $schedule=$candidate;
         }
         if($hasManualRetry){
