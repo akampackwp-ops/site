@@ -1643,10 +1643,8 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
             content_studio_json_write($websitePath,$base+['queue_type'=>'website','channels'=>[],'social_content'=>[],'image'=>$state['website_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingWebsite['retry_count']??0)===0&&($existingWebsite['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف وب‌سایت با زمان انتشار مشترک مطابقت ندارد.');
         if($remoteSocial){
-            if(!is_array($existingSocial)||(($existingSocial['status']??'')==='cancelled')){
-                $remoteResult=content_studio_social_destination_deliver($pdo,$article,$file,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image']]);
-                $article['state']['social_destination_queue']=['queue_file'=>$remoteResult['queue_file'],'status'=>$remoteResult['status'],'schedule_at'=>$schedule,'source_hash'=>$remoteResult['source_hash']??'','destination_url'=>$destinationConfig['url'],'delivered_at'=>gmdate(DATE_ATOM)];
-            }elseif(($existingSocial['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف شبکه اجتماعی مقصد با زمان انتشار مشترک مطابقت ندارد.');
+            $remoteResult=content_studio_social_destination_deliver($pdo,$article,$file,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image']]);
+            $article['state']['social_destination_queue']=['queue_file'=>$remoteResult['queue_file'],'status'=>$remoteResult['status'],'schedule_at'=>$remoteResult['schedule_at']!==''?$remoteResult['schedule_at']:$schedule,'source_hash'=>$remoteResult['source_hash']??'','destination_url'=>$destinationConfig['url'],'delivered_at'=>gmdate(DATE_ATOM)];
         }elseif(!is_file($socialPath)||(($existingSocial['status']??'')==='cancelled')){
             cms_social_queue_write($socialName,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingSocial['retry_count']??0)===0&&($existingSocial['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف شبکه اجتماعی با زمان انتشار مشترک مطابقت ندارد.');
