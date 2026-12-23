@@ -110,7 +110,7 @@ if ('IntersectionObserver' in window) {
   revealItems.forEach(item => item.classList.add('reveal', 'visible'));
 }
 
-const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button, .cert-grid figure > a, .cert-grid figure > img')];
+const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button, .cert-grid figure > a, .cert-grid figure > img, .trophy-grid figure > button, .trophy-grid figure > a, .trophy-grid figure > img, .trophies figure > button, .trophies figure > a, .trophies figure > img, .awards-grid figure > button, .awards-grid figure > a, .awards-grid figure > img, [data-lightbox] img, img[data-lightbox]')];
 let lightbox = document.querySelector('.certificate-lightbox');
 
 /* Build the certificate viewer when page content contains images but no modal shell. */
