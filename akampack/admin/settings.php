@@ -188,9 +188,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 (string) $cloudflareConfig['worker_url'],
                 (string) $cloudflareConfig['telegram_gateway_key']
             );
+            cms_cloudflare_connection_status_store($cloudflareStatus);
             $notice = $cloudflareStatus['connected']
-                ? 'تنظیمات ذخیره شد و اتصال Cloudflare نیز تأیید شد.'
-                : 'تنظیمات ذخیره و بازخوانی شد؛ نتیجه آزمایش: ' . $cloudflareStatus['message'];
+                ? 'تنظیمات ذخیره شد و اتصال Cloudflare تأیید و وضعیت آن ثبت شد.'
+                : 'تنظیمات ذخیره شد؛ نتیجه آزمایش: ' . $cloudflareStatus['message'];
             cms_security_audit_log('cloudflare_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) {
             $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات Cloudflare انجام نشد.';
@@ -205,8 +206,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 (string) $cloudflareConfig['worker_url'],
                 $cloudflareGatewayKey
             );
+            cms_cloudflare_connection_status_store($cloudflareStatus);
             $notice = $cloudflareStatus['connected']
-                ? 'اتصال Cloudflare با موفقیت تأیید شد.'
+                ? 'اتصال Cloudflare تأیید شد و نتیجه برای مراجعات بعدی ذخیره شد.'
                 : 'بررسی اتصال انجام شد: ' . $cloudflareStatus['message'];
             cms_security_audit_log('cloudflare_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) {
@@ -353,7 +355,12 @@ $openaiUsage = cms_openai_usage_summary();
 $cloudflareConfig = cms_cloudflare_settings_read();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 if (!isset($cloudflareStatus) || !is_array($cloudflareStatus)) {
-    $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'برای بررسی وضعیت، دکمه «بررسی اتصال» را بزن.'];
+    try {
+        $cloudflareStatus = cms_cloudflare_connection_status_cached();
+    } catch (Throwable $exception) {
+        $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'خواندن وضعیت ذخیره‌شده Cloudflare ناموفق بود.'];
+        error_log('Cloudflare cached connection status could not be read: ' . get_class($exception));
+    }
 }
 $moduleState = [];
 try {
