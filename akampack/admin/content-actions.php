@@ -21,6 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 $actor = cms_require_permission('content.manage');
 $isAjax = cms_admin_is_ajax_request();
 if ($_GET !== []) {
+    if ($isAjax) cms_admin_json_response(false, 'درخواست عملیات محتوا معتبر نیست.', 400);
     http_response_code(400);
     exit('درخواست عملیات محتوا نباید پارامتر نشانی داشته باشد.');
 }
@@ -38,6 +39,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
 
 $allowedFields = ['csrf', 'content_type', 'delete_one', 'bulk_action', 'selected_ids', 'source_hash', 'return_q', 'return_status', 'return_page', 'return_category'];
 if (array_diff(array_keys($_POST), $allowedFields) !== []) {
+    if ($isAjax) cms_admin_json_response(false, 'فیلدهای درخواست معتبر نیستند.', 400);
     http_response_code(400);
     exit('فیلدهای درخواست معتبر نیستند.');
 }
@@ -62,6 +64,7 @@ if (is_string($singleId) && $singleId !== '') {
     $ids = $selectedIds;
     if (!in_array($action, ['delete', 'archive', 'restore', 'publish'], true)
         || !is_array($ids) || $ids === [] || count($ids) > 100) {
+        if ($isAjax) cms_admin_json_response(false, 'عملیات گروهی یا موارد انتخاب‌شده معتبر نیستند.', 400);
         http_response_code(400);
         exit('عملیات گروهی یا موارد انتخاب‌شده معتبر نیستند.');
     }
@@ -70,6 +73,7 @@ if (is_string($singleId) && $singleId !== '') {
 $uniqueIds = [];
 foreach ($ids as $id) {
     if (!is_string($id) || !cms_content_json_id_is_valid($id) || isset($uniqueIds[$id])) {
+        if ($isAjax) cms_admin_json_response(false, 'شناسه یکی از موارد انتخاب‌شده معتبر نیست.', 400);
         http_response_code(400);
         exit('شناسه یکی از موارد انتخاب‌شده معتبر نیست.');
     }
@@ -79,12 +83,14 @@ foreach ($hashes as $hashId => $hashValue) {
     if (!is_string($hashId) || !cms_content_json_id_is_valid($hashId)
         || !is_string($hashValue)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $hashValue) !== 1) {
+        if ($isAjax) cms_admin_json_response(false, 'نسخه یکی از موارد فهرست معتبر نیست.', 400);
         http_response_code(400);
         exit('نسخه یکی از موارد فهرست معتبر نیست.');
     }
 }
 foreach (array_keys($uniqueIds) as $id) {
     if (!array_key_exists($id, $hashes)) {
+        if ($isAjax) cms_admin_json_response(false, 'نسخه یکی از موارد انتخاب‌شده موجود نیست.', 400);
         http_response_code(400);
         exit('نسخه یکی از موارد انتخاب‌شده موجود نیست.');
     }
@@ -100,6 +106,7 @@ if (!is_string($returnSearch) || preg_match('//u', $returnSearch) !== 1
     || !is_string($returnPageValue)
     || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $returnPageValue) !== 1
     || (int) $returnPageValue > 33334) {
+    if ($isAjax) cms_admin_json_response(false, 'فیلتر بازگشت به فهرست معتبر نیست.', 400);
     http_response_code(400);
     exit('فیلتر بازگشت به فهرست معتبر نیست.');
 }
