@@ -14,6 +14,5 @@ function content_studio_social_enabled_channels(): array
     if (function_exists('content_studio_social_destination_enabled_channels')) {
         return content_studio_social_destination_enabled_channels();
     }
-    cms_social_storage_bootstrap();
-    return cms_social_enabled_channels();
+    return [];
 }
