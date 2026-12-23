@@ -426,7 +426,7 @@ $assert(str_contains($builder, "captionInput.addEventListener('input'"), 'builde
 $assert(str_contains($builder, "captionNode.textContent=value"), 'builder treats live caption edits as text rather than markup');
 $assert(str_contains($builder, "if(!setField(i,'image_caption',value,captionInput))return"), 'builder prevents over-limit UTF-8 captions from entering the live canvas');
 $assert(str_contains($builder, "if('value' in node)node.value=data.sections[i][k]||''"), 'builder restores the prior input value when a byte limit is exceeded');
-$assert(str_contains($builder, "input.type='text';input.inputMode='url';input.maxLength=2048"), 'builder image URL field accepts local paths without native URL-type blocking');
+$assert(str_contains($builder, "urlInput.type='text';urlInput.inputMode='url';urlInput.maxLength=2048"), 'builder image URL field accepts local paths without native URL-type blocking');
 $assert(str_contains($builder, "img.addEventListener('error'"), 'builder detects image loading failures in the canvas');
 $assert(str_contains($builder, "img.tabIndex=0;img.setAttribute('role','button')"), 'builder image preview can receive keyboard focus as an edit control');
 $assert(str_contains($builder, "event.key==='Enter'||event.key===' '"), 'builder image preview supports Enter and Space activation');
