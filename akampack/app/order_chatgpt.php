@@ -1387,7 +1387,7 @@ function cms_order_chatgpt_sync_module(string $module): array
     if (in_array($module, ['content_studio','google_reports'], true)) {
         $prefix = $module === 'content_studio' ? 'content-studio' : 'google-reports';
         foreach (cms_order_chatgpt_local_orders($module) as $localOrder) {
-            if (in_array(($localOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) continue;
+            if (in_array(($localOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected'], true)) continue;
             $filename = $localOrder['remote_order_filename'] ?? null;
             $localId = $localOrder['order_id'] ?? null;
             if (!is_string($filename) || preg_match('/\\A'.$prefix.'-[1-5]\\.json\\z/D', $filename) !== 1
