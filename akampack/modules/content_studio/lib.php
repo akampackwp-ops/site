@@ -1256,6 +1256,32 @@ function content_studio_order_accepts_delivery(array $order):bool {
 }
 function content_studio_sync_unlocked():array {
     content_studio_migrate_legacy_orders();
+    // A verified archive is the producer's durable signal that ChatGPT finished this order.
+    // Mirror that state locally even though the active file has left orders/.
+    foreach(cms_order_chatgpt_local_orders('content_studio') as $localOrder){
+        $localId=$localOrder['order_id']??null;
+        if(!is_string($localId)||!cms_order_chatgpt_id_valid($localId)||in_array(($localOrder['status']??''),['completed','superseded','cancelled','rejected'],true))continue;
+        try{
+            $archivePath=cms_order_chatgpt_remote_directory('content_studio','shared').'/archive-'.$localId.'.json';
+            $archivedOrder=cms_order_chatgpt_github_read_if_exists($archivePath);
+            if(!is_array($archivedOrder))continue;
+            $archivedId=$archivedOrder['internal_order_id']??$archivedOrder['order_id']??null;
+            $expectedDelivery=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.(string)($localOrder['remote_order_filename']??'');
+            if(($archivedOrder['module']??null)!=='content_studio'||$archivedId!==$localId
+                ||($archivedOrder['contract']??null)!=='content-studio-delivery-v1'
+                ||($archivedOrder['queue_status']??null)!=='completed'
+                ||($archivedOrder['delivery_file']??null)!==$expectedDelivery
+                ||!is_string($localOrder['remote_order_filename']??null)
+                ||preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$localOrder['remote_order_filename'])!==1){
+                throw new RuntimeException('فایل آرشیو سفارش با شناسه و مسیر تحویل محلی مطابقت ندارد.');
+            }
+            if(($localOrder['queue_status']??null)!=='completed'){
+                cms_order_chatgpt_update_local_order('content_studio',$localId,['queue_status'=>'completed','remote_order_archived'=>true,'remote_order_archived_at'=>(string)($archivedOrder['completed_at']??gmdate(DATE_ATOM))]);
+            }
+        }catch(Throwable $archiveSyncError){
+            error_log('Content Studio completed-order archive reconciliation deferred for '.$localId.': '.get_class($archiveSyncError).' / '.$archiveSyncError->getMessage());
+        }
+    }
     // Reconcile active five-slot IDs to readable remote filenames before mapping GitHub status/delivery files.
     $batchState=content_studio_batch_state_read();
     $orders=[];
