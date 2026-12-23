@@ -99,7 +99,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
     if (is_link($directory) || !is_dir($directory)) {
         return ['processed' => 0, 'waiting' => 0, 'failed' => 0];
     }
-    require_once dirname(__DIR__) . '/modules/seo/order-chatgpt.php';
+    require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
     $multilingualAdapter = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
     if (is_file($multilingualAdapter) && !is_link($multilingualAdapter)) {
         require_once $multilingualAdapter;
@@ -204,7 +204,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                     $event['seo_order_id'] = (string) ($seoResult['order_id'] ?? '');
                 }
                 if (($event['event_type'] ?? '') === 'published_content') {
-                    require_once dirname(__DIR__) . '/modules/seo/review_service.php';
+                    require_once dirname(__DIR__) . '/seo/review_service.php';
                     cms_seo_register_published_content(
                         $pdo,
                         $event['content_id'],
