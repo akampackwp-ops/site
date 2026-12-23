@@ -391,6 +391,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $tokenSaveEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_access_token',max(0,(int)$tokenSaveStart)):false;
     $assert(is_int($tokenSaveStart)&&is_int($tokenSaveEnd)&&str_contains(substr($googleSource,$tokenSaveStart,$tokenSaveEnd-$tokenSaveStart),'google_reports_open_private_lock(google_reports_root().\'/config.lock\')'),'OAuth token writes use the same private config lock as settings saves');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
+    $settingsSource=file_get_contents(dirname(__DIR__,3).'/admin/settings.php');
     $assert(is_string($adminSource)&&str_contains($adminSource,'if(($showTransientReport||$archiveReportSelected)&&$latestRequest)'), 'opening an archived snapshot also loads its saved analysis and chart artifacts');
     $assert(is_string($adminSource)&&str_contains($adminSource,"&order_id='.rawurlencode((string)(\$latestAnalysis['internal_order_id']??\$latestRequest['internal_order_id']??''))")&&!str_contains($adminSource,"&order_id='.rawurlencode((string)(\$latestAnalysis['request_id']??''))"), 'private chart URLs use the internal order ID with a legacy request fallback');
     $assert(is_string($adminSource)&&substr_count($adminSource,'google_reports_config_update(static function')>=3,'Google Reports admin property selection, discovery and disconnect updates use locked config mutation');
@@ -398,7 +399,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $disconnectStart=is_string($adminSource)?strpos($adminSource,"}elseif(\$action==='disconnect_google'){"):false;
     $disconnectEnd=is_string($adminSource)?strpos($adminSource,"}elseif(\$action==='collect_ga4_report'){",max(0,(int)$disconnectStart)):false;
     $disconnectHandler=is_int($disconnectStart)&&is_int($disconnectEnd)?substr($adminSource,$disconnectStart,$disconnectEnd-$disconnectStart):'';
-    $assert(str_contains($disconnectHandler,"\$_POST['confirm_disconnect']??''")&&!str_contains($adminSource,'onsubmit="return confirm(')&&str_contains($adminSource,'name="confirm_disconnect" value="1" required'),'Google disconnect uses server-validated explicit confirmation without CSP-blocked inline JavaScript');
+    $assert(str_contains($disconnectHandler,"\$_POST['confirm_disconnect']??''")&&is_string($settingsSource)&&str_contains($settingsSource,'name="action" value="disconnect_google"')&&!str_contains($settingsSource,'onsubmit="return confirm(')&&str_contains($settingsSource,'name="confirm_disconnect" value="1" required'),'Google disconnect uses the central settings form with server-validated explicit confirmation and no CSP-blocked inline JavaScript');
     $oauthCallbackStart=is_string($googleSource)?strpos($googleSource,'function google_reports_oauth_callback(string $code,string $state): void {'):false;
     $disconnectGoogleStart=is_string($googleSource)?strpos($googleSource,'function google_reports_disconnect(): void {'):false;
     $accessTokenStart=is_string($googleSource)?strpos($googleSource,'function google_reports_access_token(): string {'):false;
