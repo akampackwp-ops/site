@@ -43,7 +43,7 @@ function cms_order_chatgpt_worker_run(): string
     try {
         $workerPdo = cms_auth_db();
         $autoQueue = cms_order_chatgpt_process_auto_events($workerPdo, 50);
-        require_once dirname(__DIR__) . '/modules/seo/review_service.php';
+        require_once dirname(__DIR__) . '/seo/review_service.php';
         try {
             $seoPeriodicReview = cms_seo_review_schedule_periodic(14);
         } catch (Throwable $periodicReviewError) {
@@ -119,6 +119,12 @@ function cms_order_chatgpt_worker_run(): string
             $module = (string) ($order['module'] ?? '');
             if (cms_order_chatgpt_module_valid($module)) $modules[$module] = true;
         }
+        // SEO is a core Kaveh service, not an optional module.
+        $coreSeoDirectory = dirname(__DIR__) . '/seo';
+        $coreSeoAdapter = $coreSeoDirectory . '/order-chatgpt.php';
+        if (!is_link($coreSeoDirectory) && !is_link($coreSeoAdapter) && is_file($coreSeoAdapter)) {
+            $modules['seo'] = true;
+        }
         $moduleRoot = dirname(__DIR__) . '/modules';
         foreach (glob($moduleRoot . '/*/order-chatgpt.php') ?: [] as $adapterPath) {
             $moduleDirectory = dirname($adapterPath);
@@ -130,7 +136,9 @@ function cms_order_chatgpt_worker_run(): string
         $summary = [];
         foreach (array_keys($modules) as $module) {
             try {
-                $moduleDirectory = dirname(__DIR__) . '/modules/' . $module;
+                $moduleDirectory = $module === 'seo'
+                    ? dirname(__DIR__) . '/seo'
+                    : dirname(__DIR__) . '/modules/' . $module;
                 $adapter = $moduleDirectory . '/order-chatgpt.php';
                 if (is_link($moduleDirectory) || is_link($adapter) || (file_exists($adapter) && !is_file($adapter))) {
                     $summary[$module] = 'invalid adapter path';
