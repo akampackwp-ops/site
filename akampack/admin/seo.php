@@ -216,7 +216,7 @@ $seoIssueCount = count($items);
 .seo-settings-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}
 .seo-error{margin:12px 0;padding:11px 14px;border-radius:8px;background:#fff0ef;color:#9b3530;font-size:12px}
 .seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}.seo-proposal-list{padding-right:18px;margin:0}.seo-proposal-list li{margin:0 0 8px}.seo-proposal-value{max-width:360px;max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#657780}
-@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
+@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-issue-count{min-width:0}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -228,7 +228,7 @@ $seoIssueCount = count($items);
 <section class="seo-panel">
 <div class="seo-section-head">
 <h2>بررسی سئوی محتوا</h2>
-<div class="seo-issue-count"><strong><?= number_format($seoIssueCount) ?></strong><span>محتوا دارای ایراد<br>نیازمند تکمیل اطلاعات سئو</span></div>
+<div class="seo-issue-count"><strong><?= number_format($seoIssueCount) ?></strong><span>محتوای دارای ایراد<br>نیازمند تکمیل اطلاعات سئو</span></div>
 </div>
 <p class="seo-hint">فقط برگه‌ها و مقاله‌هایی نمایش داده می‌شوند که عنوان سئو، توضیحات یا کلیدواژه آن‌ها ناقص است. برای اصلاح، وارد ویرایش همان محتوا شوید.</p>
 <div class="seo-table-wrap">
