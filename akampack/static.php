@@ -358,13 +358,20 @@ if ($canServe) {
     $sharedFooter = $sharedSafe && !is_link($footerPath)
         && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
         ? file_get_contents($footerPath) : false;
+    $sharedFooterForDelivery = is_string($sharedFooter)
+        ? (preg_replace(
+            '/\\A\\s*<footer class="public-footer">\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>\\s*\\z/s',
+            '$1',
+            $sharedFooter
+        ) ?? $sharedFooter)
+        : $sharedFooter;
     $hasMarkers = str_contains($html, $headerMarker) || str_contains($html, $footerMarker);
     if ($hasMarkers) {
         if (!is_string($sharedHeader) || !is_string($sharedFooter) || !$sharedSafe) {
             http_response_code(503);
             exit('اجزای مشترک زبان در دسترس نیستند.');
         }
-        $html = str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html);
+        $html = str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooterForDelivery], $html);
     } elseif (is_string($sharedHeader) && is_string($sharedFooter)) {
         // Compatibility for pages generated before shared-fragment delivery was introduced.
         if (preg_match('/<header class="public-header">.*?<\/header>/s', $html, $oldHeader) === 1) {
@@ -375,7 +382,12 @@ if ($canServe) {
             $replacementHeader = $sharedHeader . $languageSwitcher . '</header>';
             $html = preg_replace('/<header class="public-header">.*?<\/header>/s', $replacementHeader, $html, 1) ?? $html;
         }
-        $html = preg_replace('/<footer class="public-footer">.*?<\/footer>/s', $sharedFooter, $html, 1) ?? $html;
+        $nestedCustomFooterPattern = '/<footer class="public-footer">\\s*<footer\\b[^>]*>.*?<\\/footer>\\s*<\\/footer>/s';
+        if (preg_match($nestedCustomFooterPattern, $html) === 1) {
+            $html = preg_replace($nestedCustomFooterPattern, (string) $sharedFooterForDelivery, $html, 1) ?? $html;
+        } else {
+            $html = preg_replace('/<footer class="public-footer">.*?<\\/footer>/s', (string) $sharedFooterForDelivery, $html, 1) ?? $html;
+        }
     }
     $canonicalBase = rtrim((string) ($seoSettings['site_url'] ?? ''), '/');
     $quoteSet = '["' . chr(39) . ']';
