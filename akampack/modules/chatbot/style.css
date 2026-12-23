@@ -1,7 +1,7 @@
 /* Chatbot public widget */
 #kaveh-chat-root{
-  --chat-accent:#d92a23;
-  --chat-accent-dark:#b91f1a;
+  --chat-accent:#1769c2;
+  --chat-accent-dark:#124f96;
   --chat-ink:#202a36;
   --chat-muted:#788391;
   --chat-line:#e8edf2;
@@ -22,23 +22,23 @@
   padding:0;
   border:4px solid rgba(255,255,255,.96);
   border-radius:50%;
-  background:linear-gradient(145deg,#ed4036,var(--chat-accent-dark));
+  background:linear-gradient(145deg,#2784df,var(--chat-accent-dark));
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
   z-index:999999;
-  box-shadow:0 10px 28px rgba(173,35,29,.28),0 3px 8px rgba(25,35,48,.12);
+  box-shadow:0 10px 28px rgba(18,79,150,.28),0 3px 8px rgba(25,35,48,.12);
   transition:transform .2s ease,box-shadow .2s ease;
 }
 #kaveh-chat-launcher:hover{
   transform:translateY(-3px) scale(1.035);
-  box-shadow:0 14px 32px rgba(173,35,29,.34),0 4px 10px rgba(25,35,48,.14);
+  box-shadow:0 14px 32px rgba(18,79,150,.34),0 4px 10px rgba(25,35,48,.14);
 }
 #kaveh-chat-launcher:focus-visible,
 #kaveh-chat-root button:focus-visible,
 #kaveh-chat-root input:focus-visible{
-  outline:3px solid rgba(217,42,35,.28);
+  outline:3px solid rgba(23,105,194,.28);
   outline-offset:3px;
 }
 #kaveh-chat-launcher img{
@@ -77,7 +77,7 @@
   position:relative;
   min-height:88px;
   padding:18px 22px;
-  background:linear-gradient(125deg,#b91f1a 0%,#d92a23 58%,#e8473d 100%);
+  background:linear-gradient(125deg,#124f96 0%,#1769c2 58%,#3b91e8 100%);
   color:#fff;
   display:flex;
   justify-content:space-between;
@@ -133,7 +133,7 @@
   overflow-y:auto;
   padding:22px 18px;
   background:
-    radial-gradient(ellipse at 12% 8%,rgba(217,42,35,.035),transparent 38%),
+    radial-gradient(ellipse at 12% 8%,rgba(23,105,194,.045),transparent 38%),
     #f5f7fa;
   scrollbar-width:thin;
   scrollbar-color:#cbd3dd transparent;
@@ -158,7 +158,7 @@
   margin-right:auto;
   margin-left:0;
   color:#fff;
-  background:linear-gradient(135deg,#d92a23,#c7221c);
+  background:linear-gradient(135deg,#1769c2,#c7221c);
   border:0;
   border-bottom-right-radius:5px;
   text-align:right;
@@ -175,9 +175,9 @@
 }
 .kaveh-chat-message.error{
   margin-inline:auto;
-  color:#a51e1a;
-  background:#fff1f0;
-  border:1px solid #ffd6d2;
+  color:#174f88;
+  background:#eef6ff;
+  border:1px solid #cfe3fb;
   border-radius:12px;
   box-shadow:none;
   font-size:12px;
@@ -209,16 +209,16 @@
 #kaveh-chat-user input::placeholder,
 #kaveh-chat-form input::placeholder{color:#9aa4b1;opacity:1}
 #kaveh-chat-user input:focus{
-  border-color:rgba(217,42,35,.58);
+  border-color:rgba(23,105,194,.58);
   background:#fff;
-  box-shadow:0 0 0 3px rgba(217,42,35,.08);
+  box-shadow:0 0 0 3px rgba(23,105,194,.08);
 }
 #kaveh-chat-user button{
   min-height:44px;
   padding:10px 16px;
   border:0;
   border-radius:12px;
-  background:linear-gradient(120deg,#d92a23,#bd211b);
+  background:linear-gradient(120deg,#1769c2,#bd211b);
   color:#fff;
   font:inherit;
   font-size:13px;
@@ -252,9 +252,9 @@
   transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
 }
 #kaveh-chat-form input:focus{
-  border-color:rgba(217,42,35,.5);
+  border-color:rgba(23,105,194,.5);
   background:#fff;
-  box-shadow:0 0 0 3px rgba(217,42,35,.07);
+  box-shadow:0 0 0 3px rgba(23,105,194,.07);
 }
 #kaveh-chat-form button{
   display:flex;
