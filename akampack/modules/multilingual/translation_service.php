@@ -1529,14 +1529,13 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
     $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html'], true) : '';
-    $footer = '<footer class="public-footer">';
-    if ($customFooterHtml !== '') {
-        $footer .= $customFooterHtml;
-    } else {
+    $customFooterOwnsSemanticRoot = $customFooterHtml !== ''
+        && cms_content_render_html_has_root_element($customFooterHtml, 'footer');
+    $footer = $customFooterOwnsSemanticRoot ? $customFooterHtml : '<footer class="public-footer">';
+    if ($customFooterHtml === '') {
         $footer .= '<span>' . cms_content_render_escape($siteName) . '</span>';
         if ($email !== '') $footer .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
         if ($phoneLink !== '') $footer .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
-        $footer .= '';
     }
     if ($footerMenuCustomHtml !== '') {
         $footer .= '<div class="public-footer-nav">' . $footerMenuCustomHtml . '</div>';
@@ -1565,7 +1564,9 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         };
         $footer .= '<nav class="public-footer-nav" aria-label="پیوندهای فوتر">' . $renderFooterItems($footerItemsByParent['root'] ?? []) . '</nav>';
     }
-    $footer .= '</footer>';
+    if (!$customFooterOwnsSemanticRoot) {
+        $footer .= '</footer>';
+    }
 
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
