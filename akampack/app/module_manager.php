@@ -520,6 +520,30 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
         $privateModulePath = $privateModulesRoot . DIRECTORY_SEPARATOR . $slug;
         $filesDeleted = cms_module_remove_owned_path($privateModulePath, $privateModulesRoot);
 
+        $orderService = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'order_chatgpt.php';
+        if (is_link($orderService) || !is_file($orderService)) {
+            throw new RuntimeException('سرویس سفارش‌های محلی برای پاک‌سازی داده ماژول معتبر نیست.');
+        }
+        require_once $orderService;
+        if (function_exists('cms_order_chatgpt_private_root')) {
+            $orderRoot = cms_order_chatgpt_private_root();
+            if (is_link($orderRoot)) throw new RuntimeException('ریشه سفارش‌های خصوصی symlink است.');
+            if (is_dir($orderRoot)) {
+                $orderRootReal = realpath($orderRoot);
+                $privatePrefix = rtrim($privateRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+                if ($orderRootReal === false || !str_starts_with($orderRootReal, $privatePrefix)) {
+                    throw new RuntimeException('ریشه سفارش‌های محلی خارج از فضای خصوصی سایت است.');
+                }
+                foreach (['orders', 'deliveries', 'artifacts', 'outbox'] as $kind) {
+                    $kindRoot = $orderRoot . DIRECTORY_SEPARATOR . $kind;
+                    $filesDeleted += cms_module_remove_owned_path(
+                        $kindRoot . DIRECTORY_SEPARATOR . $slug,
+                        $kindRoot
+                    );
+                }
+            }
+        }
+
         if ($slug === 'multilingual') {
             $filesDeleted += cms_module_remove_owned_path(
                 $privateRoot . DIRECTORY_SEPARATOR . 'translations',
