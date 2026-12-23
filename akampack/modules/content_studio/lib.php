@@ -923,15 +923,20 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $fresh=cms_order_chatgpt_json_read($orderPath);
         if(in_array(($fresh['status']??''),['completed','cancelled','rejected'],true))throw new RuntimeException('وضعیت سفارش تغییر کرده و جایگزینی آن ایمن نیست.');
         $filename='content-studio-'.$slot.'.json';
+        $remoteFiles=[];
         foreach(['orders','status','deliveries'] as $kind){
             $source=cms_order_chatgpt_remote_directory('content_studio',$kind).'/'.$filename;
             $remoteFile=cms_order_chatgpt_github_read_if_exists($source);
             if($remoteFile!==null){
                 $remoteId=$remoteFile['internal_order_id']??$remoteFile['order_id']??null;
                 if(($remoteFile['module']??null)!=='content_studio'||$remoteId!==$oldId)throw new RuntimeException('هویت فایل قدیمی GitHub با سفارش این جایگاه مطابقت ندارد؛ برای جلوگیری از آرشیو فایل اشتباه، جایگزینی متوقف شد.');
-                $archive='archive-'.$oldId.'-slot-'.$slot.'-'.$kind.'.json';
-                cms_order_chatgpt_archive_remote_file($source,$archive);
+                $remoteFiles[$kind]=$source;
             }
+        }
+        // Validate every remote identity before moving any file, preventing a partial archive on mismatch.
+        foreach($remoteFiles as $kind=>$source){
+            $archive='archive-'.$oldId.'-slot-'.$slot.'-'.$kind.'.json';
+            cms_order_chatgpt_archive_remote_file($source,$archive);
         }
         if($articleFile!==null&&$articleFile!=='')content_studio_article_delete($articleFile,true,true);
         if(($fresh['status']??'')!=='superseded'){
