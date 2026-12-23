@@ -68,6 +68,8 @@ $systemStatus = cms_system_status($pdo);
 $publishedPages = cms_settings_repository_published_pages($pdo);
 $error = is_string($_SESSION['github_connection_error'] ?? null) ? (string)$_SESSION['github_connection_error'] : '';
 $notice = is_string($_SESSION['google_reports_notice'] ?? null) ? (string)$_SESSION['google_reports_notice'] : '';
+$socialProducerTokenOnce = is_string($_SESSION['social_producer_token_once'] ?? null) ? (string)$_SESSION['social_producer_token_once'] : '';
+unset($_SESSION['social_producer_token_once']);
 $githubNotice = is_string($_SESSION['github_connection_notice'] ?? null) ? (string)$_SESSION['github_connection_notice'] : '';
 if ($notice === '' && $githubNotice !== '') $notice = $githubNotice;
 unset($_SESSION['google_reports_notice'], $_SESSION['github_connection_notice'], $_SESSION['github_connection_error']);
@@ -106,7 +108,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
     $ajaxStatus = 500;
-    if ($action === 'save_social_destination') {
+    if ($action === 'rotate_social_producer_token') {
+        try {
+            cms_social_storage_bootstrap();
+            $socialProducerTokenOnce = cms_social_producer_token_rotate((int)$actor['id']);
+            $_SESSION['social_producer_token_once'] = $socialProducerTokenOnce;
+            cms_security_audit_log('social_producer_token_rotated', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            header('Location: '.CMS_BASE_PATH.'/admin/settings.php?tab=connections', true, 303);
+            exit;
+        } catch (Throwable $exception) {
+            $error = 'ساخت کلید دریافت صف برای سایت مقصد انجام نشد.';
+            error_log('Social producer token rotation failed: ' . get_class($exception));
+        }
+    } elseif ($action === 'save_social_destination') {
         try {
             if (!$contentStudioAvailable || !function_exists('content_studio_social_destination_save')) throw new RuntimeException('ماژول مرکز عملیات محلی فعال نیست.');
             cms_social_storage_bootstrap();
