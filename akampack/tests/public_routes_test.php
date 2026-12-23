@@ -45,7 +45,7 @@ $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && st
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
 $assert(str_contains($rewrite, '^page/') && str_contains($rewrite, '^article/'), 'Apache rewrites canonical page and article paths');
-$assert(str_contains($index, "\\$basePath . '/' . (string) \\$entry['slug']") && str_contains($index, "\\$basePath . '/article/' . (string) \\$entry['slug']"), 'home list links use canonical page and article content paths');
+$assert(str_contains($index, "\$basePath . '/' . (string) \$entry['slug']") && str_contains($index, "\$basePath . '/article/' . (string) \$entry['slug']"), 'home list links use canonical page and article content paths');
 $assert(str_contains($index, 'Content-Security-Policy:'), 'public pages receive a restrictive content security policy');
 $assert(str_contains($index, 'Cache-Control: public, max-age=0, must-revalidate'), 'public content is revalidated so withdrawals are not left cached');
 $assert(str_contains($index, 'X-Robots-Tag: noindex, nofollow'), 'missing content is excluded from search indexing');
