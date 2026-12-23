@@ -31,9 +31,24 @@
         body.replaceChildren(); userForm.hidden = false; userForm.reset();
       }
     }).catch(() => {});
-    try { visitor = JSON.parse(readStore(localStore, userKey) || 'null'); } catch (_) {}
-    try { messages = JSON.parse(readStore(localStore, storage) || '[]'); } catch (_) {}
-    if (!Array.isArray(messages)) messages = [];
+    try {
+      const storedVisitor = JSON.parse(readStore(localStore, userKey) || 'null');
+      if (storedVisitor && typeof storedVisitor === 'object' && !Array.isArray(storedVisitor)
+        && typeof storedVisitor.name === 'string' && typeof storedVisitor.phone === 'string') {
+        const name = storedVisitor.name.trim().slice(0, 100);
+        const phone = storedVisitor.phone.trim().slice(0, 30);
+        if (name && phone) visitor = {name, phone};
+      }
+    } catch (_) {}
+    try {
+      const storedMessages = JSON.parse(readStore(localStore, storage) || '[]');
+      if (Array.isArray(storedMessages)) {
+        messages = storedMessages
+          .filter(message => message && typeof message === 'object' && !Array.isArray(message) && typeof message.text === 'string')
+          .slice(-80)
+          .map(message => ({type: message.type === 'user' ? 'user' : 'bot', text: message.text.slice(0, 6000)}));
+      }
+    } catch (_) {}
     const render = (type, text, save = true) => {
       const item = document.createElement('div'); item.className = 'kaveh-chat-message ' + type;
       item.textContent = String(text || ''); body.appendChild(item); body.scrollTop = body.scrollHeight;
@@ -64,7 +79,7 @@
     }
     const openChat = () => {
       panel.classList.remove('closed'); panel.setAttribute('aria-hidden', 'false');
-      launcher.setAttribute('aria-expanded', 'true'); launcher.hidden = true; window.setTimeout(() => input.focus(), 100);
+      launcher.setAttribute('aria-expanded', 'true'); launcher.hidden = true; window.setTimeout(() => (visitor ? input : userForm.elements.name).focus(), 100);
     };
     const closeChat = () => {
       panel.classList.add('closed'); panel.setAttribute('aria-hidden', 'true');
