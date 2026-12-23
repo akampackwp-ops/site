@@ -296,7 +296,7 @@ const linkPicker=(()=>{
  const dialog=el('dialog','builder-link-dialog'),heading=el('h2','','ویرایش متن و پیوند'),textLabel=el('label','builder-link-label','متن نمایشی'),textInput=el('input','builder-link-input'),urlLabel=el('label','builder-link-label','نشانی مقصد'),urlInput=el('input','builder-link-input'),message=el('p','builder-link-message','متن و مقصد را ویرایش کنید.'),actions=el('div','builder-link-actions'),save=el('button','','ذخیره تغییرات'),remove=el('button','','حذف پیوند'),close=el('button','','انصراف');
  heading.id='builder-link-title';dialog.setAttribute('aria-labelledby',heading.id);
  textInput.type='text';textInput.maxLength=500;textInput.autocomplete='off';textInput.placeholder='متن عنوان یا دکمه';
- urlInput.type='url';urlInput.inputMode='url';urlInput.maxLength=2048;urlInput.placeholder='https://example.com یا /contact/';
+ urlInput.type='text';urlInput.inputMode='url';urlInput.maxLength=2048;urlInput.placeholder='https://example.com یا /contact/';
  textLabel.append(textInput);urlLabel.append(urlInput);
  save.type=remove.type=close.type='button';save.className='is-primary';actions.append(save,remove,close);
  dialog.append(heading,textLabel,urlLabel,message,actions);document.body.append(dialog);
