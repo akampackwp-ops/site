@@ -37,6 +37,18 @@ if (class_exists(DOMDocument::class)) {
         fwrite(STDERR, "An unsafe video source survived HTML sanitization.\n");
         exit(1);
     }
+
+    $legacyVideoMarkup = cms_content_render_sanitize_html(
+        '<button class="video-play" type="button" data-video-src="/eraee/img/final.mp4">پخش ویدئو</button>'
+        . '<div class="lightbox video-popup"><video controls><source src="/eraee/img/old.mp4"></video></div>'
+    );
+    if (!str_contains($legacyVideoMarkup, 'class="video-play"')
+        || !str_contains($legacyVideoMarkup, 'data-video-src="/eraee/img/final.mp4"')
+        || str_contains($legacyVideoMarkup, '<video')
+        || str_contains($legacyVideoMarkup, '<source')) {
+        fwrite(STDERR, "Sanitized video triggers must survive while executable player markup is removed for safe client reconstruction.\\n");
+        exit(1);
+    }
 }
 
 echo "Content renderer media URL validation passed.\n";
