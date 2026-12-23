@@ -10,6 +10,7 @@ on:
       - "akampack/assets/site.js"
       - "akampack/index.php"
       - "akampack/modules/chatbot/**"
+      - "theme/home.html"
       - "akampack/tests/public_interactions_test.mjs"
       - ".github/workflows/akampack-public-ui-check.yml"
   pull_request:
