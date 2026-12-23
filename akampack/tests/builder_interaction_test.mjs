@@ -143,3 +143,4 @@ assert.ok(article.includes("content_type") && !article.includes('visual-preview.
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
 
 console.log('OK: section registry, click ownership, shared preview lifecycle, serialization and editor isolation');
+assert.ok(engine.includes("transientBuilderClasses=new Set(['is-builder-selected','is-builder-drag-source'])") && engine.includes("clone.querySelectorAll('[class]')"), 'saved footer and other HTML sections must not retain transient visual-builder selection or drag classes');
