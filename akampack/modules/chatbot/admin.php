@@ -159,7 +159,12 @@ $base = CMS_BASE_PATH;
 <span class="chatbot-switch-track" aria-hidden="true"></span>
 <span class="chatbot-switch-state"></span>
 </label>
-<p><label><input type="checkbox" name="cache_enabled" value="1" <?= !empty($config['cache_enabled']) ? 'checked' : '' ?>> استفاده از کش پرسش‌های پرتکرار</label></p>
+<label class="chatbot-enable-switch">
+<span class="chatbot-enable-title">استفاده از کش پرسش‌های پرتکرار</span>
+<input type="checkbox" name="cache_enabled" value="1" <?= !empty($config['cache_enabled']) ? 'checked' : '' ?>>
+<span class="chatbot-switch-track" aria-hidden="true"></span>
+<span class="chatbot-switch-state"></span>
+</label>
 <button type="submit">ذخیره تنظیمات</button></form></div>
 <?php elseif ($tab === 'access'): ?>
 <div class="panel connection-panel chatbot-panel"><h2>ایجاد کد دسترسی</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="add_code"><div class="fields"><label>نام و نام خانوادگی<input name="full_name" maxlength="120" required></label><label>کد دلخواه (اختیاری)<input name="access_code" minlength="8" maxlength="32" pattern="[A-Za-z0-9]{8,32}"></label><label>سطح دسترسی<select name="access_level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): if ($level === 'RESTRICTED') continue; ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>عنوان خطاب<select name="gender"><option value="">بدون عنوان</option><option value="M">آقای</option><option value="F">خانم</option></select></label></div><p><button type="submit">ایجاد کد دسترسی</button></p></form></div>
