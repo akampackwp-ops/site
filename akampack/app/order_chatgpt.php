@@ -1400,6 +1400,15 @@ function cms_order_chatgpt_sync_module(string $module): array
             throw new RuntimeException('فهرست فایل‌های وضعیت یا تحویل از GitHub ساختار معتبری ندارد یا بیش از حد بزرگ است.');
         }
         foreach ($entries as $entry) {
+            // Git keeps otherwise-empty status/delivery folders with this zero-byte marker.
+            // It is repository scaffolding, not an order package; ignore only the exact expected path.
+            if (is_array($entry)
+                && ($entry['type'] ?? null) === 'file'
+                && ($entry['name'] ?? null) === '.gitkeep'
+                && ($entry['path'] ?? null) === $directory . '/.gitkeep') {
+                $result['ignored'][] = '.gitkeep';
+                continue;
+            }
             if (!is_array($entry)) {
                 $result['ignored'][] = '[invalid-entry]';
                 $result['errors'][] = ['file' => '[invalid-entry]', 'type' => 'MalformedDirectoryEntry', 'message' => 'یکی از ورودی‌های پوشه GitHub ساختار معتبری ندارد.'];
