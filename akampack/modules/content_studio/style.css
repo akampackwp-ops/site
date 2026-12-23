@@ -151,3 +151,10 @@
 .cs-publish-schedule input[type=time]{min-height:36px;padding:6px 10px;border:1px solid #dbe5e8;border-radius:7px;background:#fff;color:#294653;font:inherit;direction:ltr}
 .cs-publish-schedule button{min-height:36px}
 @media(max-width:620px){.cs-publish-schedule{align-items:stretch}.cs-publish-schedule>div{flex-basis:100%}.cs-publish-schedule label{flex:1}}
+
+
+/* Replace a single production slot and request a fresh order. */
+.content-studio .cs-slot-head{position:relative}
+.content-studio .cs-slot-replace-form{margin-right:8px;display:flex;align-items:center}
+.content-studio .cs-slot-delete{width:36px;height:36px;padding:0!important;border:1px solid #f0d7d4!important;border-radius:9px!important;background:#fff8f7!important;color:#a33f38!important;font-size:17px;line-height:1}
+.content-studio .cs-slot-delete:hover{background:#ffefed!important;border-color:#e8b8b3!important}
