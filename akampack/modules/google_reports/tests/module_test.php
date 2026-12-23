@@ -466,7 +466,8 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     if(!is_dir($centralDeliveryDirectory)&&!@mkdir($centralDeliveryDirectory,0700,true))throw new RuntimeException('test delivery directory could not be created');
     $centralDeliveryFile=$centralDeliveryDirectory.'/inventory-test.json';
     file_put_contents($centralDeliveryFile,"{}\\n");
-    $assert(in_array($centralDeliveryFile,google_reports_json_files($centralDeliveryDirectory),true),'central delivery inventory returns regular JSON files');
+    $centralDeliveryFiles=google_reports_json_files($centralDeliveryDirectory);
+    $assert(count($centralDeliveryFiles)===1&&basename($centralDeliveryFiles[0])==='inventory-test.json','central delivery inventory returns regular JSON files');
     if(function_exists('symlink')&&@symlink($centralDeliveryFile,$centralDeliveryDirectory.'/inventory-link.json')){
         $throws(static fn()=>google_reports_json_files($centralDeliveryDirectory),'central delivery inventory rejects symbolic links');
         @unlink($centralDeliveryDirectory.'/inventory-link.json');
