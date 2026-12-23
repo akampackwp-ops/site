@@ -1273,7 +1273,8 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
      $batchPublishOffset=strpos($libSource,'function content_studio_batch_publish_orders(');
      $batchStartSource=$batchStartOffset!==false?substr($libSource,$batchStartOffset,2500):'';
      $batchGenerateOffset=strpos($libSource,'function content_studio_batch_generate_locked(');
-     $batchGenerateSource=$batchGenerateOffset!==false?substr($libSource,$batchGenerateOffset,3500):'';
+     $batchGenerateEnd=$batchGenerateOffset!==false?strpos($libSource,"\nfunction ",$batchGenerateOffset+10):false;
+      $batchGenerateSource=$batchGenerateOffset!==false?substr($libSource,$batchGenerateOffset,($batchGenerateEnd===false?strlen($libSource):$batchGenerateEnd)-$batchGenerateOffset):'';
      $batchFinalizeSource=$batchFinalizeOffset!==false?substr($libSource,$batchFinalizeOffset,9000):'';
      $batchPublishSource=$batchPublishOffset!==false?substr($libSource,$batchPublishOffset,5000):'';
           $batchMutableOffset=strpos($libSource,'function content_studio_batch_assert_article_mutable(');
