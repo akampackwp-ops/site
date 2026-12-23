@@ -54,6 +54,26 @@ function cms_integrations_registry(): array
     ];
 }
 
+/** Detect a valid local producer package independently of lifecycle state.
+ * Hosted destination features must fail closed even if module synchronization
+ * is temporarily unavailable or the package has not yet been activated.
+ */
+function cms_integration_module_package_present(string $slug): bool
+{
+    if (!function_exists('cms_module_slug_valid') || !cms_module_slug_valid($slug)) return false;
+    $root = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . $slug;
+    $manifestPath = $root . DIRECTORY_SEPARATOR . 'module.json';
+    if (is_link($root) || !is_dir($root) || is_link($manifestPath) || !is_file($manifestPath)) return false;
+    $size = @filesize($manifestPath);
+    if (!is_int($size) || $size < 2 || $size > 65536) return false;
+    $raw = @file_get_contents($manifestPath);
+    if (!is_string($raw) || strlen($raw) !== $size) return false;
+    try { $manifest = json_decode($raw, true, 16, JSON_THROW_ON_ERROR); }
+    catch (Throwable $exception) { return false; }
+    return is_array($manifest) && !array_is_list($manifest)
+        && ($manifest['slug'] ?? null) === $slug;
+}
+
 /** Return true only when the owner and declared deployment scope are available. */
 function cms_integration_is_available(string $integration): bool
 {
@@ -62,7 +82,7 @@ function cms_integration_is_available(string $integration): bool
     if (!is_array($entry)) return false;
     $owner = (string)($entry['owner'] ?? '');
     if ($owner === 'core') {
-        if (($entry['scope'] ?? '') === 'hosted') return !cms_integration_is_available('content_studio');
+        if (($entry['scope'] ?? '') === 'hosted') return !cms_integration_module_package_present('content_studio');
         return true;
     }
     if (!str_starts_with($owner, 'module:')) return false;
@@ -71,11 +91,8 @@ function cms_integration_is_available(string $integration): bool
         || !cms_module_slug_valid($slug)) return false;
     try {
         $state = cms_module_state_read();
-        $root = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . $slug;
         return ($state[$slug]['status'] ?? '') === 'active'
-            && !is_link($root) && is_dir($root)
-            && !is_link($root . DIRECTORY_SEPARATOR . 'module.json')
-            && is_file($root . DIRECTORY_SEPARATOR . 'module.json');
+            && cms_integration_module_package_present($slug);
     } catch (Throwable $exception) {
         error_log('Integration owner availability check failed (' . $integration . '): ' . get_class($exception));
         return false;
