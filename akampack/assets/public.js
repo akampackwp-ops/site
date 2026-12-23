@@ -1,3 +1,4 @@
+(() => {
 'use strict';
 
 document.documentElement.classList.add('js');
@@ -32,3 +33,5 @@ if (toggle && header && navigation) {
     if (window.innerWidth > 760) close();
   });
 }
+
+})();
