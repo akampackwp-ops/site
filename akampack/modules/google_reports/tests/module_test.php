@@ -615,6 +615,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     }
     $storedConfig=google_reports_json_read(google_reports_config_path());
     $assert(!isset($storedConfig['github_token'])&&!isset($storedConfig['repository'])&&!isset($storedConfig['branch']),'module does not store GitHub credentials or destination settings');
+    $storedConfig['oauth_client_id']='123456789-test.apps.googleusercontent.com';
     $storedConfig['ga4_properties']=[['id'=>'123456789','display_name'=>'Test property']];
     $storedConfig['selected_ga4_property']='123456789';
     google_reports_json_write(google_reports_config_path(),$storedConfig);
