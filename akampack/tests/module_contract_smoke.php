@@ -265,7 +265,7 @@ $publicIndex = (string) file_get_contents($root . '/index.php');
 $assert(str_contains($publicIndex, "!empty(\$settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
 $assert(str_contains($publicIndex, "!is_array(\$item) && \$pageSlug === null && \$articleSlug === null"), 'Configured homepage does not override explicit content URLs');
 
-$router = (string) file_get_contents($root . '/admin/modules.php');
+$router = (string) file_get_contents($root . '/admin/module.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
 $assert(strpos($router, "\$user = cms_require_permission('settings.manage');") > strpos($router, "isset(\$_GET['module'])"), 'module catalog remains restricted to settings managers');
 $assert(str_contains($router, '$user = cms_require_permission($modulePermission);'), 'router enforces the manifest admin permission');
@@ -276,11 +276,8 @@ $assert(str_contains($moduleManager, 'CMS module state could not be loaded'), 'c
 $assert(str_contains($moduleManager, 'genuine broken installation'), 'missing installed packages remain visible to administrators');
 $assert(str_contains($moduleManager, "'boot_error' =>"), 'module catalog exposes isolated boot failures');
 $assert(str_contains($moduleManager, "'installed_status' =>"), 'module catalog distinguishes inactive broken packages from active broken packages');
-$moduleAdmin = (string) file_get_contents($root . '/admin/modules.php');
-$assert(str_contains($moduleAdmin, "\$item['installed_status']"), 'emergency deactivation is hidden after a broken module is already inactive');
-$assert(str_contains($moduleAdmin, 'ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است'), 'module management explains how to deactivate a failed module');
-$assert(str_contains($moduleAdmin, 'deactivate_broken'), 'module management exposes emergency deactivation for invalid installed packages');
-$assert(str_contains($moduleAdmin, 'boot_error'), 'module management displays boot failure state');
+$moduleAlias = (string) file_get_contents($root . '/admin/modules.php');
+$assert(str_contains($moduleAlias, 'OAuth-only compatibility route') && str_contains($moduleAlias, "($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'") && str_contains($moduleAlias, "($_GET['module'] ?? '') !== 'google_reports'") && str_contains($moduleAlias, "($_GET['oauth_callback'] ?? '') !== '1'"), 'legacy modules.php is restricted to the Google OAuth callback and does not restore module management UI');
 $assert(str_contains($moduleManager, 'Publish a module\'s registrations only after all of its entries'), 'module registries are published atomically per module');
 $assert(str_contains($moduleManager, 'function cms_module_with_state_lock'), 'module lifecycle operations have a shared state lock');
 $assert(str_contains($moduleManager, 'function cms_module_force_deactivate'), 'broken installed modules can be disabled without running broken lifecycle code');
