@@ -61,9 +61,13 @@ if ($contentStudioAvailable) {
     $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
     if (is_link($contentStudioLib) || !is_file($contentStudioLib)) $contentStudioAvailable = false;
     else {
-        require_once $contentStudioLib;
-        try { $contentStudioDestinationConfig = content_studio_social_destination_config(); }
-        catch (Throwable $exception) { error_log('Content Studio destination connection settings could not be read: ' . get_class($exception)); }
+        try {
+            require_once $contentStudioLib;
+            $contentStudioDestinationConfig = content_studio_social_destination_config();
+        } catch (Throwable $exception) {
+            $contentStudioAvailable = false;
+            error_log('Content Studio destination connection integration could not load: ' . get_class($exception));
+        }
     }
 }
 $pdo = cms_auth_db();
