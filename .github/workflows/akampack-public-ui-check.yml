@@ -22,10 +22,12 @@ on:
       - "akampack/assets/site.js"
       - "akampack/assets/script.js"
       - "akampack/assets/page.js"
+      - "akampack/assets/page.css"
       - "akampack/app/content_renderer.php"
       - "akampack/assets/public.js"
       - "akampack/index.php"
       - "akampack/modules/chatbot/**"
+      - "akampack/modules/chatbot/style.css"
       - "akampack/tests/public_interactions_test.mjs"
       - ".github/workflows/akampack-public-ui-check.yml"
   workflow_dispatch:
