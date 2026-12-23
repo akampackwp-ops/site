@@ -137,7 +137,7 @@ $base = CMS_BASE_PATH;
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/modules/chatbot/admin.css?v=github-list-20261223-2')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/modules/chatbot/admin.css?v=chat-settings-layout-20261223-3')) ?>">
 <style>
 /* Inline fallback: keep the conversations panel styled even if the module CSS is cached or unavailable. */
 .chatbot-page .chatbot-conversations{display:block;width:100%;margin:0 0 18px;overflow:hidden;border:1px solid #e1e9ec;border-radius:14px;background:#fff;box-sizing:border-box}
