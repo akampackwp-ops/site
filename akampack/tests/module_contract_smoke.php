@@ -388,7 +388,7 @@ foreach ([$seoImport, $seoExport, $seoOrder] as $legacySeoEndpoint) {
 }
 $contentRepository = (string) file_get_contents($root . '/app/content_repository.php');
 $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
-$seoOrders = (string) file_get_contents($root . '/modules/seo/order-chatgpt.php');
+$seoOrders = (string) file_get_contents($root . '/seo/order-chatgpt.php');
 $githubOrders = (string) file_get_contents($root . '/admin/github.php');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationEvent)')
     && str_contains($contentRepository, "\$publicationEvent = \$existing['status'] !== 'published' && \$targetStatus === 'published'"),
@@ -403,7 +403,7 @@ $assert(str_contains($automation, "'automation_version' => 4"), 'Draft-aware aut
 $assert(str_contains($seoOrders, "unset(\$identityItem['status'])"), 'SEO order idempotency ignores draft-to-published status transitions');
 $assert(str_contains($seoOrders, "\$identityItems = \$package['items']") && !str_contains($seoOrders, "\$identityPackage = \$package"), 'SEO order idempotency excludes volatile package timestamps');
 $assert(str_contains($seoOrders, "!in_array((\$existing['status'] ?? ''), ['completed', 'failed', 'send_failed'], true)"), 'Completed historical SEO orders do not block a future request for missing SEO');
-$seoPackageService = (string) file_get_contents($root . '/modules/seo/package_service.php');
+$seoPackageService = (string) file_get_contents($root . '/seo/package_service.php');
 $assert(str_contains($seoPackageService, "in_array((\$current['status'] ?? ''), ['draft', 'published'], true)"), 'SEO delivery remains valid when a draft is published while its order is processing');
 $assert(str_contains($seoPackageService, "trim(\$seo[\$field]) === ''"), 'SEO delivery rejects empty title, description or keyword fields');
 $assert(str_contains($seoPackageService, 'function cms_seo_source_metadata_hash') && str_contains($seoPackageService, 'source_metadata_sha256'), 'SEO packages fingerprint all source metadata independently');
