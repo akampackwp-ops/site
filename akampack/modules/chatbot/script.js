@@ -53,7 +53,12 @@
     }
     const openChat = () => {
       panel.classList.remove('closed'); panel.setAttribute('aria-hidden', 'false');
-      launcher.setAttribute('aria-expanded', 'true'); launcher.hidden = true; (visitor ? input : userForm.elements.name).focus();
+      launcher.setAttribute('aria-expanded', 'true');
+      launcher.hidden = true;
+      window.setTimeout(() => {
+        const focusTarget = visitor ? input : userForm.querySelector('[name="name"]');
+        try { focusTarget?.focus({preventScroll:true}); } catch (_) { focusTarget?.focus(); }
+      }, 50);
     };
     const closeChat = () => {
       panel.classList.add('closed'); panel.setAttribute('aria-hidden', 'true');
