@@ -284,7 +284,7 @@ function cms_social_producer_token_read(): array
 {
     cms_social_storage_bootstrap();
     return cms_social_json_read(cms_social_producer_token_path(), [
-        'schema' => 1, 'token_hash' => '', 'last_four' => '', 'owner_user_id' => 0, 'updated_at' => '',
+        'schema' => 1, 'producer_id' => '', 'token_hash' => '', 'last_four' => '', 'owner_user_id' => 0, 'updated_at' => '',
     ]);
 }
 
@@ -294,9 +294,13 @@ function cms_social_producer_token_rotate(int $actorId): string
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای ساخت کلید ارسال معتبر نیست.');
     if (function_exists('cms_user_has_permission') && !cms_user_has_permission($actorId, 'media.manage')) throw new InvalidArgumentException('برای دریافت تصویر از مرکز عملیات، حساب سازنده کلید باید مجوز مدیریت رسانه داشته باشد.');
     cms_social_storage_bootstrap();
+    $current = cms_social_producer_token_read();
+    $producerId = is_string($current['producer_id'] ?? null) && preg_match('/\\A[a-f0-9]{32}\\z/D', $current['producer_id']) === 1
+        ? $current['producer_id'] : bin2hex(random_bytes(16));
     $token = bin2hex(random_bytes(32));
     cms_social_json_write(cms_social_producer_token_path(), [
         'schema' => 1,
+        'producer_id' => $producerId,
         'token_hash' => hash('sha256', $token),
         'last_four' => substr($token, -4),
         'owner_user_id' => $actorId,
@@ -315,6 +319,6 @@ function cms_social_producer_token_verify(string $token): ?array
     if (preg_match('/\\A[a-f0-9]{64}\\z/D', $hash) !== 1 || $ownerId < 1
         || !hash_equals($hash, hash('sha256', $token))) return null;
     if (function_exists('cms_user_has_permission') && !cms_user_has_permission($ownerId, 'media.manage')) return null;
-    return ['owner_user_id' => $ownerId, 'last_four' => (string)($stored['last_four'] ?? '')];
+    return ['producer_id' => (is_string($stored['producer_id'] ?? null) && $stored['producer_id'] !== '' ? $stored['producer_id'] : 'user-' . $ownerId), 'owner_user_id' => $ownerId, 'last_four' => (string)($stored['last_four'] ?? '')];
 }
 
