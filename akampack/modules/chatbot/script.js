@@ -41,7 +41,8 @@
       launcher.setAttribute('aria-expanded', 'true');
       launcher.hidden = true;
       window.setTimeout(() => {
-        try { input.focus({preventScroll:true}); } catch (_) { input.focus(); }
+        const focusTarget = visitor ? input : userForm.querySelector('[name="name"]');
+        try { focusTarget?.focus({preventScroll:true}); } catch (_) { focusTarget?.focus(); }
       }, 50);
     };
     const closeChat = () => {
