@@ -678,7 +678,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
     $cancelled=cms_social_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
-     $cancelledInventory=content_studio_queue_items();
+     $cancelledInventory=cms_social_queue_items();
      $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
       $queueInventoryStart=strpos($librarySource,'function content_studio_queue_items():array');$queueInventorySlice=$queueInventoryStart!==false?substr($librarySource,$queueInventoryStart,9000):'';
       $assert(str_contains($queueInventorySlice,"'needs_review','cancelled'" )&&str_contains($librarySource,"($"."existing['status']??'')==='cancelled')continue;")&&str_contains($librarySource,"!is_file($"."websitePath)||(($"."existingWebsite['status']??'')==='cancelled')")&&str_contains($librarySource,"!is_file($"."socialPath)||(($"."existingSocial['status']??'')==='cancelled')"),'cancelled queue records remain readable and can be replaced by fresh queue records on a later completion');
@@ -1376,7 +1376,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
     $cancelled=content_studio_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
-     $cancelledInventory=content_studio_queue_items();
+     $cancelledInventory=cms_social_queue_items();
      $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
       $queueInventoryStart=strpos($librarySource,'function content_studio_queue_items():array');$queueInventorySlice=$queueInventoryStart!==false?substr($librarySource,$queueInventoryStart,9000):'';
       $assert(str_contains($queueInventorySlice,"'needs_review','cancelled'" )&&str_contains($librarySource,"($"."existing['status']??'')==='cancelled')continue;")&&str_contains($librarySource,"!is_file($"."websitePath)||(($"."existingWebsite['status']??'')==='cancelled')")&&str_contains($librarySource,"!is_file($"."socialPath)||(($"."existingSocial['status']??'')==='cancelled')"),'cancelled queue records remain readable and can be replaced by fresh queue records on a later completion');
@@ -2072,7 +2072,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
     $cancelled=content_studio_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
-     $cancelledInventory=content_studio_queue_items();
+     $cancelledInventory=cms_social_queue_items();
      $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
       $queueInventoryStart=strpos($librarySource,'function content_studio_queue_items():array');$queueInventorySlice=$queueInventoryStart!==false?substr($librarySource,$queueInventoryStart,9000):'';
       $assert(str_contains($queueInventorySlice,"'needs_review','cancelled'" )&&str_contains($librarySource,"($"."existing['status']??'')==='cancelled')continue;")&&str_contains($librarySource,"!is_file($"."websitePath)||(($"."existingWebsite['status']??'')==='cancelled')")&&str_contains($librarySource,"!is_file($"."socialPath)||(($"."existingSocial['status']??'')==='cancelled')"),'cancelled queue records remain readable and can be replaced by fresh queue records on a later completion');
