@@ -6,6 +6,11 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
+try {
+    cms_modules_sync();
+} catch (Throwable $exception) {
+    error_log('CMS module synchronization before GitHub dashboard failed: ' . get_class($exception));
+}
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 
