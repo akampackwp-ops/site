@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/social.php';
+
+/** Destination-owned queue for scheduled social publishing. */
+function cms_social_queue_directory(): string
+{
+    cms_social_storage_bootstrap();
+    $directory = cms_social_storage_root() . DIRECTORY_SEPARATOR . 'queue';
+    if (is_link($directory)) throw new RuntimeException('مسیر صف شبکه‌های اجتماعی معتبر نیست.');
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) throw new RuntimeException('ساخت صف شبکه‌های اجتماعی ممکن نشد.');
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) & 0777) !== 0700))) throw new RuntimeException('مجوز صف شبکه‌های اجتماعی معتبر نیست.');
+    return $directory;
+}
+
+function cms_social_queue_file_valid(string $file): bool
+{
+    return preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D', $file) === 1;
+}
+
+function cms_social_queue_read(string $file): array
+{
+    if (!cms_social_queue_file_valid($file)) throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
+    return cms_social_json_read(cms_social_queue_directory() . DIRECTORY_SEPARATOR . $file);
+}
+
+function cms_social_queue_write(string $file, array $item): void
+{
+    if (!cms_social_queue_file_valid($file)) throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
+    if (($item['schema_version'] ?? null) !== 1 || ($item['queue_type'] ?? null) !== 'social'
+        || !is_string($item['schedule_at'] ?? null) || !is_string($item['status'] ?? null)) {
+        throw new InvalidArgumentException('ساختار ورودی صف اجتماعی معتبر نیست.');
+    }
+    cms_social_json_write(cms_social_queue_directory() . DIRECTORY_SEPARATOR . $file, $item);
+}
+
+function cms_social_queue_migrate_legacy(): int
+{
+    $legacy = rtrim((string)CMS_PRIVATE_PATH, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'content_studio' . DIRECTORY_SEPARATOR . 'queue';
+    if (is_link($legacy) || !is_dir($legacy)) return 0;
+    $paths = glob($legacy . DIRECTORY_SEPARATOR . '*-social.json');
+    if (!is_array($paths)) throw new RuntimeException('فهرست صف اجتماعی قدیمی قابل خواندن نیست.');
+    $migrated = 0;
+    foreach ($paths as $source) {
+        $file = basename($source);
+        if (!cms_social_queue_file_valid($file) || is_link($source) || !is_file($source)) continue;
+        $target = cms_social_queue_directory() . DIRECTORY_SEPARATOR . $file;
+        if (is_link($target)) throw new RuntimeException('مسیر صف مقصد معتبر نیست.');
+        if (is_file($target)) {
+            $oldHash = @hash_file('sha256', $source);
+            $newHash = @hash_file('sha256', $target);
+            if (!is_string($oldHash) || !is_string($newHash) || !hash_equals($oldHash, $newHash)) throw new RuntimeException('تعارض میان صف اجتماعی قدیمی و جدید؛ هیچ‌کدام بازنویسی نشدند.');
+            continue;
+        }
+        $size = @filesize($source);
+        if (!is_int($size) || $size < 2 || $size > 8388608) throw new RuntimeException('اندازه یکی از فایل‌های صف قدیمی معتبر نیست.');
+        $raw = @file_get_contents($source);
+        if (!is_string($raw) || strlen($raw) !== $size) throw new RuntimeException('خواندن یکی از صف‌های قدیمی کامل نشد.');
+        $decoded = json_decode($raw, true, 64);
+        if (!is_array($decoded) || array_is_list($decoded) || ($decoded['queue_type'] ?? null) !== 'social'
+            || ($decoded['schema_version'] ?? null) !== 1) throw new RuntimeException('ساختار یکی از صف‌های قدیمی معتبر نیست.');
+        cms_social_write_raw($target, $raw);
+        $targetHash = @hash_file('sha256', $target);
+        if (!is_string($targetHash) || !hash_equals(hash('sha256', $raw), $targetHash)) throw new RuntimeException('تأیید کپی صف قدیمی ناموفق بود.');
+        $migrated++;
+    }
+    return $migrated;
+}
+
+function cms_social_queue_items(): array
+{
+    cms_social_queue_migrate_legacy();
+    $directory = cms_social_queue_directory();
+    $paths = glob($directory . DIRECTORY_SEPARATOR . '*-social.json');
+    if (!is_array($paths)) throw new RuntimeException('فهرست صف شبکه‌های اجتماعی قابل خواندن نیست.');
+    $items = [];
+    foreach ($paths as $path) {
+        $file = basename($path);
+        if (!cms_social_queue_file_valid($file) || is_link($path) || !is_file($path)) throw new RuntimeException('یکی از ورودی‌های صف اجتماعی معتبر نیست.');
+        $item = cms_social_json_read($path);
+        if (($item['schema_version'] ?? null) !== 1 || ($item['queue_type'] ?? null) !== 'social'
+            || !is_string($item['schedule_at'] ?? null) || !is_string($item['status'] ?? null)
+            || !in_array($item['status'], ['queued','processing','sent','failed','partial_failed','needs_review','cancelled'], true)) {
+            throw new RuntimeException('ساختار یا وضعیت یکی از صف‌های اجتماعی معتبر نیست.');
+        }
+        $item['_file'] = $file;
+        $item['_path'] = $path;
+        $items[] = $item;
+    }
+    usort($items, static function(array $a, array $b): int {
+        $time = (new DateTimeImmutable((string)$a['schedule_at']))->getTimestamp()
+            <=> (new DateTimeImmutable((string)$b['schedule_at']))->getTimestamp();
+        return $time !== 0 ? $time : strcmp((string)$a['_file'], (string)$b['_file']);
+    });
+    return $items;
+}
+
+function cms_social_queue_lock()
+{
+    $path = cms_social_queue_directory() . DIRECTORY_SEPARATOR . '.worker.lock';
+    if (is_link($path)) throw new RuntimeException('فایل قفل صف اجتماعی معتبر نیست.');
+    $handle = @fopen($path, 'c+b');
+    if (!is_resource($handle)) throw new RuntimeException('قفل صف اجتماعی ایجاد نشد.');
+    try {
+        $opened = @fstat($handle);
+        $current = @lstat($path);
+        if (!is_array($opened) || !is_array($current) || (($opened['mode'] & 0170000) !== 0100000)
+            || ($opened['dev'] ?? null) !== ($current['dev'] ?? null) || ($opened['ino'] ?? null) !== ($current['ino'] ?? null)) {
+            throw new RuntimeException('هویت قفل صف اجتماعی قابل تأیید نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) & 0777) !== 0600))) throw new RuntimeException('مجوز قفل صف اجتماعی معتبر نیست.');
+        if (!flock($handle, LOCK_EX | LOCK_NB)) {
+            fclose($handle);
+            return false;
+        }
+        return $handle;
+    } catch (Throwable $e) {
+        fclose($handle);
+        throw $e;
+    }
+}
+
+function cms_social_queue_unlock(mixed $lock): void
+{
+    if (is_resource($lock)) { flock($lock, LOCK_UN); fclose($lock); }
+}
