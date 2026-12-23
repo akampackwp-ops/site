@@ -61,7 +61,8 @@ assert.match(files.index, /global-isolated-5/);
 assert.match(files.index, /page-isolated-17/);
 assert.match(files.index, /public-isolated-2/);
 
-assert.match(files.page, /Build the certificate viewer when page content contains images but no modal shell/);
+assert.match(files.page, /template\\.innerHTML =/);
+assert.match(files.page, /certificate-lightbox/);
 assert.match(files.page, /!lightbox\.querySelector\('\.lightbox-body img'\)/);
 assert.match(files.page, /!videoLightbox\.querySelector\('video'\)/);
 assert.match(files.page, /!eventVideoPopup\.querySelector\('\.video-list video'\)/);
