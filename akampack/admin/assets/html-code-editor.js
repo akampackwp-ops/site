@@ -7,6 +7,7 @@ const files={
  gutter:base+'codemirror/5.65.16/addon/fold/foldgutter.min.js',
  xml:base+'codemirror/5.65.16/addon/fold/xml-fold.min.js',
  close:base+'codemirror/5.65.16/addon/edit/closetag.min.js',
+ match:base+'codemirror/5.65.16/addon/edit/matchtags.min.js',
  beautify:base+'js-beautify/1.15.1/beautify-html.min.js'
 };
 let ready=null,instance=null;
@@ -18,7 +19,7 @@ const ensure=()=>{if(ready)return ready;ready=(async()=>{
   loadStyle(base+'codemirror/5.65.16/addon/fold/foldgutter.min.css'),
   loadStyle(new URL('html-code-editor.css?v=1',document.querySelector('script[src*="html-code-editor.js"]')?.src||location.href).href)
  ]);
- for(const key of ['core','mode','fold','gutter','xml','close','beautify'])await loadScript(files[key]);
+ for(const key of ['core','mode','fold','gutter','xml','close','match','beautify'])await loadScript(files[key]);
  if(!window.CodeMirror||typeof window.html_beautify!=='function')throw new Error('کتابخانه ویرایشگر کامل بارگذاری نشد.');
 })();return ready;};
 const beautify=value=>{const input=String(value??'');if(typeof window.html_beautify!=='function')return input;return window.html_beautify(input,{indent_size:2,indent_char:' ',indent_inner_html:true,preserve_newlines:true,max_preserve_newlines:1,wrap_line_length:0,end_with_newline:true,extra_liners:[],templating:['php','erb','handlebars']} ).trimEnd()+'\n';};
@@ -28,7 +29,7 @@ const mount=async textarea=>{
  if(textarea.__htmlCodeEditor)return textarea.__htmlCodeEditor;
  const editor=window.CodeMirror.fromTextArea(textarea,{
   mode:'text/html',lineNumbers:true,lineWrapping:false,indentUnit:2,tabSize:2,indentWithTabs:false,
-  autoCloseTags:true,foldGutter:true,gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],
+  autoCloseTags:true,matchTags:{bothTags:true},foldGutter:true,gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],
   foldOptions:{rangeFinder:window.CodeMirror.fold.xml},
   extraKeys:{'Ctrl-Q':cm=>cm.foldCode(cm.getCursor()),'Tab':cm=>cm.execCommand('indentMore'),'Shift-Tab':cm=>cm.execCommand('indentLess')}
  });
