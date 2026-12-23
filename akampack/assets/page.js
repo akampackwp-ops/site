@@ -462,7 +462,7 @@ if (reducedMotionQuery?.addEventListener) {
 
 // Exhibition video gallery
 let eventVideoPopup = document.querySelector('.events-video');
-const eventVideoSourceTriggers = [...document.querySelectorAll('.events-list article [data-video-src]')];
+const eventVideoSourceTriggers = [...document.querySelectorAll('.events-list article [data-video-src], .events-list [data-video-index][data-video-src]')];
 if (eventVideoPopup && !eventVideoPopup.querySelector('.video-list video') && eventVideoSourceTriggers.length) {
   eventVideoPopup.remove();
   eventVideoPopup = null;
@@ -510,6 +510,41 @@ if (!eventVideoPopup && eventVideoSourceTriggers.length) {
   document.body.append(eventVideoPopup);
 }
 
+if (eventVideoPopup && eventVideoSourceTriggers.length) {
+  const videoList = eventVideoPopup.querySelector('.video-list');
+  const currentVideos = [...(videoList?.querySelectorAll('video') ?? [])];
+  if (videoList && currentVideos.length !== eventVideoSourceTriggers.length) {
+    currentVideos.forEach(video => video.remove());
+    const date = videoList.querySelector('.video-date');
+    eventVideoSourceTriggers.forEach((trigger, index) => {
+      const player = document.createElement('video');
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = 'none';
+      if (index === 0) player.classList.add('is-active');
+      const source = document.createElement('source');
+      source.src = trigger.dataset.videoSrc;
+      source.type = 'video/mp4';
+      player.append(source);
+      videoList.insertBefore(player, date || null);
+    });
+  } else if (videoList) {
+    currentVideos.forEach((player, index) => {
+      const trigger = eventVideoSourceTriggers[index];
+      if (!trigger) return;
+      let source = player.querySelector('source');
+      if (!source) {
+        source = document.createElement('source');
+        player.append(source);
+      }
+      player.removeAttribute('src');
+      source.src = trigger.dataset.videoSrc;
+      source.type = 'video/mp4';
+      player.classList.toggle('is-active', index === 0);
+      player.load();
+    });
+  }
+}
 const eventVideos = [...(eventVideoPopup?.querySelectorAll('.video-list video') ?? [])];
 const eventVideoClose = eventVideoPopup?.querySelector(':scope > button:first-child');
 const eventVideoPrev = eventVideoPopup?.querySelector('.video-prev');
