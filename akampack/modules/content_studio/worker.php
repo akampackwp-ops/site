@@ -39,7 +39,7 @@ function content_studio_worker_process(int $limit=10):array {
         catch(Throwable $feedbackSyncError){error_log('[Content Studio worker] Pending feedback index recovery deferred: '.get_class($feedbackSyncError));}
         $zone=new DateTimeZone('Asia/Tehran');$now=new DateTimeImmutable('now',$zone);
         $staleBefore=$now->modify('-30 minutes');
-        foreach(content_studio_queue_items(false) as $stale){
+        foreach(content_studio_queue_items() as $stale){
             if(($stale['queue_type']??'')!=='website'||($stale['status']??'')!=='processing')continue;
             $startedAt=$stale['started_at']??null;
             try{
@@ -71,7 +71,7 @@ function content_studio_worker_process(int $limit=10):array {
             content_studio_json_write($queueDir.'/'.$staleFile,$stale);
         }
         global $pdo;if(!$pdo instanceof PDO)throw new RuntimeException('اتصال پایگاه داده برای پردازش صف برقرار نیست.');
-        foreach(content_studio_queue_items(false)as$item){
+        foreach(content_studio_queue_items()as$item){
             if($processed>=$limit)break;
             $type=(string)($item['queue_type']??'');
             if($type!=='website'||($item['status']??'queued')!=='queued')continue;
