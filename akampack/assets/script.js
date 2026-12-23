@@ -1,3 +1,4 @@
+(() => {
 document.documentElement.classList.add('js');
 
 /* Internal section links resolve to class targets; future CMS anchors can be assigned later. */
@@ -156,3 +157,5 @@ if (menuToggle && primaryNav && siteHeader) {
     if (window.innerWidth > 1000) closeMenu();
   });
 }
+
+})();
