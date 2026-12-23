@@ -216,7 +216,10 @@ if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-b
   const closeLightbox = () => pageCloseDialog(lightbox, previousFocus);
 
   certificateButtons.forEach((button, index) => {
-    button.addEventListener('click', () => openLightbox(index));
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      openLightbox(index);
+    });
   });
 
   closeButton?.addEventListener('click', closeLightbox);
