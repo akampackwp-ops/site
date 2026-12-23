@@ -10,6 +10,9 @@ function cms_integrations_registry(): array
 {
     return [
         'openai' => [
+            'loader' => 'app/openai.php',
+            'permission' => 'settings.manage',
+            'data_policy' => 'preserve_until_explicit_disconnect',
             'label' => 'OpenAI',
             'owner' => 'core',
             'scope' => 'shared',
@@ -17,6 +20,9 @@ function cms_integrations_registry(): array
             'screen' => 'connections',
         ],
         'github' => [
+            'loader' => 'app/github.php',
+            'permission' => 'settings.manage',
+            'data_policy' => 'preserve_until_explicit_disconnect',
             'label' => 'GitHub',
             'owner' => 'core',
             'scope' => 'shared',
@@ -24,6 +30,9 @@ function cms_integrations_registry(): array
             'screen' => 'connections',
         ],
         'cloudflare' => [
+            'loader' => 'cloudflare/settings.php',
+            'permission' => 'settings.manage',
+            'data_policy' => 'preserve_until_explicit_disconnect',
             'label' => 'Cloudflare',
             'owner' => 'core',
             'scope' => 'shared',
@@ -31,6 +40,9 @@ function cms_integrations_registry(): array
             'screen' => 'connections',
         ],
         'social' => [
+            'loader' => 'app/social.php',
+            'permission' => 'settings.manage',
+            'data_policy' => 'preserve_until_explicit_disconnect',
             'label' => 'شبکه‌های اجتماعی',
             'owner' => 'core',
             'scope' => 'hosted',
@@ -38,6 +50,9 @@ function cms_integrations_registry(): array
             'screen' => 'connections',
         ],
         'content_studio' => [
+            'loader' => 'modules/content_studio/lib.php',
+            'permission' => 'settings.manage',
+            'data_policy' => 'remove_local_destination_only_on_explicit_disconnect_or_purge',
             'label' => 'اتصال مرکز عملیات به سایت مقصد',
             'owner' => 'module:content_studio',
             'scope' => 'local',
@@ -45,6 +60,9 @@ function cms_integrations_registry(): array
             'screen' => 'connections',
         ],
         'google_reports' => [
+            'loader' => 'modules/google_reports/lib.php',
+            'permission' => 'settings.manage',
+            'data_policy' => 'preserve_on_module_removal_until_explicit_purge',
             'label' => 'Google Analytics و Search Console',
             'owner' => 'module:google_reports',
             'scope' => 'local',
@@ -80,6 +98,15 @@ function cms_integration_is_available(string $integration): bool
     $registry = cms_integrations_registry();
     $entry = $registry[$integration] ?? null;
     if (!is_array($entry)) return false;
+    $loader = (string)($entry['loader'] ?? '');
+    $permission = (string)($entry['permission'] ?? '');
+    $dataPolicy = (string)($entry['data_policy'] ?? '');
+    $screen = (string)($entry['screen'] ?? '');
+    if ($loader === '' || str_starts_with($loader, '/') || str_contains($loader, '..')
+        || preg_match('/\\A[a-z][a-z0-9_.-]{1,99}\\.[a-z0-9.]+\\z/D', $permission) !== 1
+        || $dataPolicy === '' || $screen !== 'connections') return false;
+    $loaderPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $loader);
+    if (is_link($loaderPath) || !is_file($loaderPath)) return false;
     $owner = (string)($entry['owner'] ?? '');
     if ($owner === 'core') {
         if (($entry['scope'] ?? '') === 'hosted') return !cms_integration_module_package_present('content_studio');
