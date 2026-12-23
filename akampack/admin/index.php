@@ -38,7 +38,7 @@ require __DIR__ . '/layout-start.php';
 <div class="heading welcome-box">
 <div>
 <p class="eyebrow">داشبورد</p>
-<h2>خوش آمدید، <?= cms_escape((string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username'])) ?></h2>
+
 <p class="subtitle">حساب کاربری شما با نام «<?= cms_escape((string) $user['username']) ?>» فعال است.</p>
 </div>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
