@@ -210,8 +210,9 @@ function chatbot_knowledge_text(array $context): string {
         $directory = $root . '/' . strtolower($name);
         clearstatcache(true,$directory);$dirStat=@lstat($directory);
         if(!is_array($dirStat)||(($dirStat['mode']&0170000)!==0040000)||is_link($directory))throw new RuntimeException('پوشه دانش دارای سطح دسترسی معتبر نیست.');
-        $files=glob($directory.'/*.txt');
-        if($files===false)throw new RuntimeException('فهرست فایل‌های دانش خوانده نشد.');
+        $txtFiles=glob($directory.'/*.txt');$mdFiles=glob($directory.'/*.md');
+        if($txtFiles===false||$mdFiles===false)throw new RuntimeException('فهرست فایل‌های دانش خوانده نشد.');
+        $files=array_merge($txtFiles,$mdFiles);sort($files,SORT_STRING);
         foreach($files as $path){
             $text=chatbot_private_file_read($path,1048576);
             $allowedPath=$path.'.json';clearstatcache(true,$allowedPath);$allowedStat=@lstat($allowedPath);
@@ -226,8 +227,9 @@ function chatbot_knowledge_text(array $context): string {
     if($codeHash!==''){
         clearstatcache(true,$restrictedDirectory);$dirStat=@lstat($restrictedDirectory);
         if(!is_array($dirStat)||(($dirStat['mode']&0170000)!==0040000)||is_link($restrictedDirectory))throw new RuntimeException('پوشه دانش محدود معتبر نیست.');
-        $files=glob($restrictedDirectory.'/*.txt');
-        if($files===false)throw new RuntimeException('فهرست دانش محدود خوانده نشد.');
+        $txtFiles=glob($restrictedDirectory.'/*.txt');$mdFiles=glob($restrictedDirectory.'/*.md');
+        if($txtFiles===false||$mdFiles===false)throw new RuntimeException('فهرست دانش محدود خوانده نشد.');
+        $files=array_merge($txtFiles,$mdFiles);sort($files,SORT_STRING);
         foreach($files as $path){
             $text=chatbot_private_file_read($path,1048576);
             $allowedPath=$path.'.json';$allowed=json_decode(chatbot_private_file_read($allowedPath,65536),true,16,JSON_THROW_ON_ERROR);
