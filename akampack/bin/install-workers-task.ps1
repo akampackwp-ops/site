@@ -28,7 +28,13 @@ $workers = @(
     @{
         Name = "Kaveh-CMS-Content-Studio"
         File = Join-Path $CmsPath "modules\content_studio\worker.php"
-        Description = "Run scheduled website and social publishing jobs for Content Studio."
+        Description = "Run scheduled website publishing jobs for Content Studio; social publishing runs in the independent core worker."
+        IntervalMinutes = 1
+    },
+    @{
+        Name = "Kaveh-CMS-Social-Publishing"
+        File = Join-Path $CmsPath "bin\\social-worker.php"
+        Description = "Publish destination-owned social queue items using the CMS core connections."
         IntervalMinutes = 1
     },
     @{
@@ -73,5 +79,5 @@ foreach ($worker in $workers) {
     Write-Host "Registered and started: $($worker.Name) (last result: $($taskInfo.LastTaskResult))"
 }
 
-Write-Host "Kaveh background workers are scheduled while this Windows user is signed in and each task has been started once for an immediate execution check. Order and multilingual workers run every 2 minutes; Content Studio runs every minute; Google Reports processes queued jobs and checks its schedule every 5 minutes (60-minute execution limit)."
-Write-Host "Check Task Scheduler > Task Scheduler Library for the four Kaveh tasks."
+Write-Host "Kaveh background workers are scheduled while this Windows user is signed in and each task has been started once for an immediate execution check. Order and multilingual workers run every 2 minutes; Content Studio and Social Publishing each run every minute; Google Reports processes queued jobs and checks its schedule every 5 minutes (60-minute execution limit)."
+Write-Host "Check Task Scheduler > Task Scheduler Library for the five Kaveh tasks."
