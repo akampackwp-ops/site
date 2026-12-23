@@ -19,8 +19,8 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 $user = cms_require_login();
 
 // Generic authenticated dispatcher: each module owns its page and assets.
-// Module entrypoints enforce their own capability (for example content.manage
-// or settings.manage); the module catalog below remains settings-only.
+// Each package owns its administration screen and enforces its declared capability.
+// This dispatcher is not a module-management interface.
 if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) && isset($_GET['module'])) {
     $moduleSlug = $_GET['module'];
     if (!is_string($moduleSlug) || !cms_module_slug_valid($moduleSlug)) {
