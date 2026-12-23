@@ -742,16 +742,16 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $archivedRetry=cms_social_queue_retry($archivedRetryFile);
     $archivedQueue=cms_social_queue_read($archivedRetryFile);
     $assert(($archivedRetry['retry_count']??0)===1&&($archivedQueue['status']??'')==='queued','destination Social retry is independent of the producer article archive state');
-    content_studio_json_write(content_studio_article_path($retryArticleFile),['order_id'=>'20261218-121212-abcdef12','title'=>'مقاله صف اجتماعی','feedback'=>['archived'=>false],'state'=>['cms_draft'=>['public_id'=>'different-draft','source_hash'=>str_repeat('c',64),'content_type'=>'article']]]);
     $retryArticleFile='20261218-121212-abcdef12-014.json';
+    content_studio_json_write(content_studio_article_path($retryArticleFile),['order_id'=>'20261218-121212-abcdef12','title'=>'مقاله صف اجتماعی','feedback'=>['archived'=>false],'state'=>['cms_draft'=>['public_id'=>'different-draft','source_hash'=>str_repeat('c',64),'content_type'=>'article']]]);
     $mismatchRetryFile='20261218-121212-abcdef12-014-social.json';
     content_studio_json_write(cms_social_queue_directory().'/'.$mismatchRetryFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$retryArticleFile,'cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64),'content_type'=>'article'],'schedule_policy'=>'daily_content','status'=>'failed','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
     $mismatchRetry=cms_social_queue_retry($mismatchRetryFile);
     $mismatchQueue=cms_social_queue_read($mismatchRetryFile);
     $assert(($mismatchRetry['retry_count']??0)===1&&($mismatchQueue['status']??'')==='queued','destination Social retry uses its immutable queue snapshot rather than the producer article file');
+    $retryArticleFile='20261218-121212-abcdef12-015.json';
     $missingTypeArticle=['order_id'=>'20261218-121212-abcdef12','title'=>'مقاله بدون نوع محتوا','feedback'=>['archived'=>false],'state'=>['cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64)]]];
     content_studio_json_write(content_studio_article_path($retryArticleFile),$missingTypeArticle);
-    $retryArticleFile='20261218-121212-abcdef12-015.json';
     $missingTypeFile='20261218-121212-abcdef12-015-social.json';
     content_studio_json_write(cms_social_queue_directory().'/'.$missingTypeFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$retryArticleFile,'cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64),'content_type'=>'article'],'schedule_policy'=>'daily_content','status'=>'failed','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
     $missingTypeRetry=cms_social_queue_retry($missingTypeFile);
@@ -1256,7 +1256,8 @@ $assert(str_contains($socialWorkerSource, '$known = is_array($result[\'channels\
     $retrySource=is_string($socialQueueSource)?substr($socialQueueSource,strpos($socialQueueSource,'function cms_social_queue_retry(')?:0):'';
     $assert(str_contains($retrySource,'($item[\'schedule_policy\']??\'\')!==\'daily_content\'')&&str_contains($retrySource,'$settings[\'enabled\']'),'manual retry preserves the fixed daily-content schedule even when optional social scheduling is disabled');
 $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\'\')===\'daily_content\'?\'Asia/Tehran\'')&&str_contains($retrySource,'new DateTimeZone($retryTimezone)'),'daily-content social retries always use Asia/Tehran regardless of optional social schedule timezone settings');
-    $assert(str_contains($retrySource,'!is_int($retryCount)||$retryCount<0')&&str_contains($websiteRetrySource,'!is_int($retryCount)||$retryCount<0'),'manual retry paths reject malformed or negative retry counters');
+    $retrySourceCompact=preg_replace('/\\s+/','',$retrySource)??'';$websiteRetrySourceCompact=preg_replace('/\\s+/','',$websiteRetrySource)??'';
+    $assert(str_contains($retrySourceCompact,'!is_int($retryCount)||$retryCount<0')&&str_contains($websiteRetrySourceCompact,'!is_int($retryCount)||$retryCount<0'),'manual retry paths reject malformed or negative retry counters');
     $websiteRetryOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_website_retry('):false;
     $websiteRetryEnd=$websiteRetryOffset!==false?strpos($libSource,'function content_studio_queue_cancel(',$websiteRetryOffset):false;
     $websiteRetrySource=$websiteRetryOffset!==false&&$websiteRetryEnd!==false?substr($libSource,$websiteRetryOffset,$websiteRetryEnd-$websiteRetryOffset):'';
