@@ -4,6 +4,7 @@
 .gr-head h1{font-size:28px;margin:4px 0 8px}
 .gr-head p{margin:0;color:var(--muted,#687787);line-height:1.9}
 .gr-status,.gr-count{display:inline-flex;align-items:center;padding:7px 12px;border-radius:30px;font-size:12px;background:#eef2f5;color:#465564;white-space:nowrap}
+.gr-count{border-radius:7px}
 .gr-status.is-on{background:#e8f4ec;color:#24623b}.gr-status.is-off{background:#f8eeee;color:#8b3434}
 .gr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .gr-card{background:#fff;border:1px solid #e4e9ed;border-radius:14px;padding:20px;min-width:0}
