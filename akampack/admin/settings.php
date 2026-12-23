@@ -54,8 +54,8 @@ if ($googleReportsAvailable) {
     try { $googleReportsConfig = google_reports_config(); }
     catch (Throwable $exception) { error_log('Google Reports connection settings could not be read: ' . get_class($exception)); }
 }
-$contentStudioInstalled = cms_integration_is_available('content_studio');
-$contentStudioAvailable = $contentStudioInstalled;
+$contentStudioInstalled = cms_integration_module_package_present('content_studio');
+$contentStudioAvailable = cms_integration_is_available('content_studio');
 $contentStudioDestinationConfig = [];
 if ($contentStudioAvailable) {
     $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
