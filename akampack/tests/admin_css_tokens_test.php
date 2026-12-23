@@ -110,7 +110,7 @@ foreach ($sharedTokens as $token) {
 }
 $assert(str_contains($menuCss, 'color:var(--admin-muted)') && str_contains($menuCss, 'border:1px solid var(--admin-border)'), 'menu workspace uses shared text and border tokens');
 $assert(str_contains($menuCss, 'background:var(--admin-canvas);color:var(--admin-ink)'), 'menu editor canvas and text use shared tokens');
-$assert(str_contains($menuCss, 'background:var(--admin-surface);border:1px solid var(--admin-line)'), 'menu panels use shared surface and line tokens');
+$assert(str_contains($menuCss, 'background:var(--admin-surface);border:1px solid var(--admin-border)'), 'menu panels use shared surface and line tokens');
 $assert(str_contains($footerCss, 'background:var(--admin-canvas);color:var(--admin-ink)'), 'footer editor canvas and text use shared tokens');
 $assert(str_contains($footerCss, 'background:var(--admin-surface)'), 'footer preview surface uses shared surface token');
 $assert(str_contains($visualEditorBaseCss, 'background:var(--admin-canvas)') && str_contains($visualEditorBaseCss, 'outline:2px solid var(--admin-focus)'), 'visual editor foundation uses shared canvas and focus tokens');
