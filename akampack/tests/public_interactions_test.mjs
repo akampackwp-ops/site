@@ -36,6 +36,7 @@ assert.match(files.index, /public-isolated-2/);
 
 assert.match(files.page, /Build the certificate viewer when page content contains images but no modal shell/);
 assert.match(files.page, /\.cert-grid figure > button/);
+assert.match(files.page, /\.trophy-grid figure > button/);
 assert.match(files.page, /\.video-play/);
 assert.match(files.page, /\.events-list article button/);
 assert.match(files.page, /\[data-open\]/);
