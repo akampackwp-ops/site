@@ -306,7 +306,9 @@ $assert(str_contains($auditPage, '($afterReadPath[\'mode\'] & 0077) === 0') && s
 $assert(strpos($auditPage, 'if (!$readMetadataMatches)') < strpos($auditPage, '$lines = preg_split') && strpos($auditPage, 'if (is_array($lines ?? null))') > strpos($auditPage, 'if (!$readMetadataMatches)'), 'audit reader rejects changed metadata before decoding or processing lines');
 
 $assert(str_contains($users, "CMS_BASE_PATH . '/admin/user-edit.php?id='"), 'user list opens an individual user management page');
-$assert(!str_contains($users, 'name="role_ids[]"') && !str_contains($users, 'role_operation') && !str_contains($users, '$canManageRoles'), 'user list does not contain inline role controls');
+$userListStart=strpos($users,'<h2>حساب‌های موجود</h2>');$userCreateStart=strpos($users,'<h2>ایجاد حساب کاربری</h2>');$userList=$userListStart!==false&&$userCreateStart!==false?substr($users,$userListStart,$userCreateStart-$userListStart):'';
+$assert($userListStart!==false&&$userCreateStart!==false&&!str_contains($userList,'name="role_ids[]"')&&!str_contains($userList,'role_operation')&&!str_contains($userList,'$canManageRoles'),'user list does not contain inline role controls');
+$assert(str_contains($users,'name="role_ids[]"')&&str_contains($users,'if ($canManageRoles):'),'new account roles are assigned only inside the create-user form');
 $assert(str_contains($users, '<th>عملیات</th>') && !str_contains($users, '<th>واگذاری نقش</th>') && substr_count($users, '<td class="actions">') === 1, 'user list presents one action column instead of a role assignment column');
 $assert(str_contains($userEdit, "cms_require_permission('users.manage')"), 'individual user page requires user management permission');
 $assert(str_contains($userEdit, "cms_user_has_permission((int) \$actor['id'], 'roles.manage')"), 'role editing is additionally permission-gated');
