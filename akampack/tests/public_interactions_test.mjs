@@ -58,7 +58,7 @@ assert.match(files.page.trimEnd(), /\}\)\(\);\s*document\.documentElement\.datas
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /global-isolated-5/);
-assert.match(files.index, /page-isolated-15/);
+assert.match(files.index, /page-isolated-16/);
 assert.match(files.index, /public-isolated-2/);
 
 assert.match(files.page, /Build the certificate viewer when page content contains images but no modal shell/);
@@ -79,11 +79,16 @@ assert.match(files.renderer, /cms_content_render_image_url_is_valid\(\$value\)/)
 assert.match(files.home, /data-video-src="\/eraee\/img\/final\.mp4"/);
 assert.match(files.home, /data-video-src="\/eraee\/img\/shahrivar-1403\.mp4"/);
 assert.match(files.home, /script\.js\?v=global-isolated-5/);
-assert.match(files.home, /page\.js\?v=page-isolated-15/);
+assert.match(files.home, /page\.js\?v=page-isolated-16/);
 assert.match(files.page, /videoTriggers\[0\]\.dataset\.videoSrc/);
 assert.match(files.page, /\[data-open\]/);
 assert.match(files.page, /modalTarget\.startsWith\('\.'\)/);
 assert.match(files.page, /pageBindDialogKeys/);
+assert.match(files.page, /runPageFeature\('reveal'/);
+assert.match(files.page, /runPageFeature\('certificate-lightbox'/);
+assert.match(files.page, /runPageFeature\('about-video'/);
+assert.match(files.page, /runPageFeature\('exhibition-video'/);
+assert.match(files.page, /element-library failed/);
 assert.match(files.page, /dataset\.pageInteractionsReady = '1'/);
 assert.match(files.page, /\.video-lightbox, \.lightbox:not\(\.video-popup\)/);
 assert.match(files.page, /dialog\.setAttribute\('aria-hidden', 'false'\)/);
