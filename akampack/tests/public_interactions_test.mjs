@@ -102,7 +102,7 @@ assert.match(files.chatbot, /DOMContentLoaded/);
 assert.match(files.chatbot, /window\.setTimeout\(\(\) =>/);
 assert.match(files.chatbot, /focusTarget\?\.focus/);
 assert.match(files.chatbot, /storedMessages\s*\.filter\(message => message && typeof message === 'object'/);
-assert.match(files.chatbot, /visitor \? input : userForm\.elements\.name/);
+assert.match(files.chatbot, /visitor \? input : userForm\.querySelector/);
 assert.match(files.frontend, /\$styleUrl = htmlspecialchars\(\$endpointPath \. '\?asset=css&v=blue-chat-13'/);
 assert.match(files.frontend, /\$headPosition = stripos\(\$html, '<\/head>'\)/);
 assert.match(files.frontend, /\$html = substr\(\$html, 0, \$headPosition\) \. \$styleLink/);
