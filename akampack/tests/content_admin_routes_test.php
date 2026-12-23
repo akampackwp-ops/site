@@ -326,7 +326,7 @@ $assert(str_contains($create, "assets/builder.js") && str_contains($edit, "asset
 $assert(str_contains($builder, 'const libraryPicker=index=>') && str_contains($builder, "panel.setAttribute('data-section-library','')") && str_contains($builder, "sectionOperation(data.sections,'insert'"), 'builder exposes reusable section insertion controls through its in-preview section library');
 $assert(str_contains($edit, 'data-html-source') && str_contains($edit, 'data-mode-code') && str_contains($edit, 'کد HTML'), 'advanced HTML code editing remains available as the visual builder fallback');
 $assert(str_contains($read('admin/assets/builder.js'), 'Object.assign({},value,{title:'), 'builder preserves legacy top-level content fields when normalizing');
-$assert(str_contains($read('admin/assets/builder.js'), "typeof value.body==='string'") && str_contains($read('admin/assets/builder.js'), "normalized.push({type:'text'"), 'builder migrates legacy body text into an editable section');
+$assert(str_contains($builder, "typeof value.body==='string'") && str_contains($builder, 'parsePageSections(value.body)') && str_contains($builder, 'normalized.push(...parsePageSections(value.body))'), 'builder migrates legacy body HTML into editable sections');
 $assert(str_contains($read('admin/assets/builder.js'), "source.addEventListener('change'") && str_contains($read('admin/assets/builder.js'), 'sourceInvalid'), 'advanced JSON edits are parsed and invalid JSON blocks submission');
 $builderScript = $read('admin/assets/builder.js');
 $builderCss = $read('admin/assets/builder.css');
