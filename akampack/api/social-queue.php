@@ -75,6 +75,7 @@ if (!is_array($payload) || array_is_list($payload) || ($payload['schema_version'
 }
 
 $sourceId = $payload['source_id'] ?? null;
+$sourceArticle = $payload['source_article'] ?? null;
 $sourceHash = $payload['source_hash'] ?? null;
 $title = $payload['title'] ?? null;
 $scheduleAt = $payload['schedule_at'] ?? null;
@@ -82,6 +83,7 @@ $channels = $payload['channels'] ?? null;
 $socialContent = $payload['social_content'] ?? null;
 $image = $payload['image'] ?? null;
 if (!is_string($sourceId) || preg_match('/\\A[a-zA-Z0-9._:-]{1,128}\\z/D', $sourceId) !== 1
+    || !is_string($sourceArticle) || preg_match('/\\A[a-zA-Z0-9._-]{1,120}\\.json\\z/D', $sourceArticle) !== 1
     || !is_string($sourceHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
     || !is_string($title) || trim($title) === '' || strlen($title) > 500
     || !is_string($scheduleAt) || !is_array($channels) || !array_is_list($channels)
@@ -137,22 +139,51 @@ try {
         $rate['windows'][$rateKey] = $count + 1;
         if (count($rate['windows']) > 120) $rate['windows'] = array_slice($rate['windows'], -120, null, true);
         cms_social_json_write($ratePath, $rate);
-        foreach (cms_social_queue_items() as $existing) {
+        $queueItems = cms_social_queue_items();
+        $resolveSchedule = static function () use ($destinationScheduleEnabled, $destinationSchedule, $producerScheduled): DateTimeImmutable {
+            if ($destinationScheduleEnabled) {
+                $destinationTimezone = new DateTimeZone((string)($destinationSchedule['timezone'] ?? 'Asia/Tehran'));
+                return new DateTimeImmutable(cms_social_schedule_next_slot(), $destinationTimezone);
+            }
+            if (!$producerScheduled instanceof DateTimeImmutable) throw new RuntimeException('زمان انتشار مرکز عملیات معتبر نیست.');
+            return $producerScheduled;
+        };
+        foreach ($queueItems as $existing) {
             if ((string)($existing['producer_id'] ?? '') !== (string)$producer['producer_id']
                 || ($existing['producer_source_id'] ?? '') !== $sourceId) continue;
             if (!is_string($existing['producer_source_hash'] ?? null) || !hash_equals($existing['producer_source_hash'], $sourceHash)) {
                 cms_social_ingest_response(409, ['ok' => false, 'message' => 'شناسه منبع قبلاً با محتوای متفاوت ثبت شده است.']);
             }
-            cms_social_ingest_response(200, ['ok' => true, 'duplicate' => true, 'queue_file' => (string)$existing['_file'], 'status' => (string)$existing['status']]);
+            $existingFile = (string)$existing['_file'];
+            if (($existing['status'] ?? '') === 'cancelled') {
+                $scheduled = $resolveSchedule();
+                unset($existing['_file'], $existing['_path']);
+                $existing['status'] = 'queued';
+                $existing['schedule_at'] = $scheduled->format(DATE_ATOM);
+                $existing['attempts'] = 0;
+                $existing['retry_count'] = 0;
+                $existing['results'] = [];
+                $existing['last_error'] = '';
+                $existing['updated_at'] = gmdate(DATE_ATOM);
+                unset($existing['started_at'], $existing['finished_at']);
+                cms_social_queue_write($existingFile, $existing);
+                cms_social_ingest_response(200, ['ok' => true, 'duplicate' => false, 'reactivated' => true, 'queue_file' => $existingFile, 'status' => 'queued', 'schedule_at' => $existing['schedule_at'], 'media_public_id' => (string)($existing['image']['public_id'] ?? '')]);
+            }
+            cms_social_ingest_response(200, ['ok' => true, 'duplicate' => true, 'queue_file' => $existingFile, 'status' => (string)$existing['status'], 'schedule_at' => (string)$existing['schedule_at'], 'media_public_id' => (string)($existing['image']['public_id'] ?? '')]);
         }
-
-        if ($destinationScheduleEnabled) {
-            $destinationTimezone = new DateTimeZone((string)($destinationSchedule['timezone'] ?? 'Asia/Tehran'));
-            $scheduled = new DateTimeImmutable(cms_social_schedule_next_slot(), $destinationTimezone);
-        } else {
-            $scheduled = $producerScheduled;
+        $scheduled = $resolveSchedule();
+        foreach ($queueItems as $existing) {
+            if ((string)($existing['producer_id'] ?? '') !== (string)$producer['producer_id']
+                || ($existing['producer_article_file'] ?? '') !== $sourceArticle
+                || ($existing['producer_source_id'] ?? '') === $sourceId
+                || ($existing['status'] ?? '') !== 'queued') continue;
+            $existingFile = (string)$existing['_file'];
+            unset($existing['_file'], $existing['_path']);
+            $existing['status'] = 'cancelled';
+            $existing['last_error'] = 'با نسخه جدیدتر مقاله از مرکز عملیات جایگزین شد.';
+            $existing['updated_at'] = gmdate(DATE_ATOM);
+            cms_social_queue_write($existingFile, $existing);
         }
-        if (!$scheduled instanceof DateTimeImmutable) throw new RuntimeException('زمان نهایی انتشار قابل تعیین نیست.');
         $pdo = cms_auth_db();
         $media = cms_media_repository_create($pdo, (int)$producer['owner_user_id'], $upload, cms_media_alt_text_validate($altText));
 
@@ -172,6 +203,7 @@ try {
             'article_file' => 'remote-' . substr(hash('sha256', $sourceId), 0, 24) . '.json',
             'producer_id' => (string)$producer['producer_id'],
             'producer_source_id' => $sourceId,
+            'producer_article_file' => $sourceArticle,
             'producer_source_hash' => $sourceHash,
             'created_at' => gmdate(DATE_ATOM),
             'schedule_at' => $scheduled->format(DATE_ATOM),
@@ -187,7 +219,7 @@ try {
         ];
         cms_social_queue_write($queueFile, $queueItem);
         cms_security_audit_log('social_queue_received', 'producer-' . (int)$producer['owner_user_id'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        cms_social_ingest_response(201, ['ok' => true, 'duplicate' => false, 'queue_file' => $queueFile, 'status' => 'queued', 'media_public_id' => $media['public_id']]);
+        cms_social_ingest_response(201, ['ok' => true, 'duplicate' => false, 'queue_file' => $queueFile, 'status' => 'queued', 'schedule_at' => $queueItem['schedule_at'], 'media_public_id' => $media['public_id']]);
     } finally {
         cms_social_queue_unlock($lock);
     }
