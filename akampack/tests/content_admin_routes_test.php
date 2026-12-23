@@ -323,7 +323,7 @@ $assert(str_contains($userEdit, "header('Allow: GET, HEAD, POST')") && str_conta
 $assert(str_contains($create, 'data-content-builder') && str_contains($edit, 'data-content-builder'), 'page builder is embedded in create and edit content workflows');
 $assert(!str_contains($create, 'name="source_json" required') && !str_contains($edit, 'name="source_json" required'), 'advanced JSON field is not a hidden required control');
 $assert(str_contains($create, "assets/builder.js") && str_contains($edit, "assets/builder.js"), 'builder behavior is loaded in both content workflows');
-$assert(str_contains($create, 'data-add-section="hero"') && str_contains($create, 'data-add-section="image_text"'), 'builder exposes reusable section insertion controls');
+$assert(str_contains($builder, 'const libraryPicker=index=>') && str_contains($builder, "panel.setAttribute('data-section-library','')") && str_contains($builder, "sectionOperation(data.sections,'insert'"), 'builder exposes reusable section insertion controls through its in-preview section library');
 $assert(str_contains($edit, 'ویرایش پیشرفته ساختار محتوا (JSON)'), 'advanced JSON editing remains available as fallback');
 $assert(str_contains($read('admin/assets/builder.js'), 'Object.assign({},value,{title:'), 'builder preserves legacy top-level content fields when normalizing');
 $assert(str_contains($read('admin/assets/builder.js'), "typeof value.body==='string'") && str_contains($read('admin/assets/builder.js'), "normalized.push({type:'text'"), 'builder migrates legacy body text into an editable section');
