@@ -18,3 +18,15 @@
 @media(max-width:700px){.CodeMirror{min-height:55vh;height:65vh;font-size:12px}.CodeMirror-scroll{min-height:55vh}}
 
 .CodeMirror .CodeMirror-matchingtag{background:rgba(47,112,151,.14);outline:1px solid rgba(47,112,151,.24);border-radius:2px}
+
+.CodeMirror{box-sizing:border-box;min-width:0;max-width:100%;direction:ltr!important;text-align:left!important}
+.CodeMirror-scroll{padding:0 20px 0 0!important;box-sizing:border-box;overflow-x:auto!important}
+.CodeMirror-sizer{min-width:0!important}
+.CodeMirror-lines{padding:12px 0 18px!important}
+.CodeMirror pre{padding:0!important;direction:ltr!important;text-align:left!important}
+.CodeMirror-gutters{left:0!important;right:auto!important}
+.CodeMirror-gutter-wrapper{left:0!important;right:auto!important}
+.CodeMirror-linenumber{padding:0 8px 0 5px!important}
+.CodeMirror-foldgutter{width:18px!important}
+.CodeMirror .CodeMirror-matchingtag{background:#d9edf7!important;outline:1px solid #78a9c2!important;border-radius:3px;color:#123f57!important}
+.CodeMirror-focused .CodeMirror-selected{background:#dcebf4!important}
