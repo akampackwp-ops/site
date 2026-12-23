@@ -1330,7 +1330,8 @@ function content_studio_sync_unlocked():array {
             $ignored[]=$id;
         }
     }
-    return['orders'=>$orders,'imported'=>$imported,'statuses'=>$sync['statuses']??[],'ignored'=>$ignored,'failures'=>$failures,'sync_errors'=>$sync['errors']??[],'local_order_count'=>count(cms_order_chatgpt_local_orders('content_studio')),'remote_order_count'=>count($orders),'batch_status'=>(string)($batchState['status']??'idle')];
+    $localOrdersAfterSync=cms_order_chatgpt_local_orders('content_studio');$localStatusCounts=[];foreach($localOrdersAfterSync as$localOrderAfterSync){$localStatus=(string)($localOrderAfterSync['status']??'unknown');$localStatusCounts[$localStatus]=($localStatusCounts[$localStatus]??0)+1;}
+    return['orders'=>$orders,'imported'=>$imported,'downloaded_deliveries'=>$sync['deliveries']??[],'statuses'=>$sync['statuses']??[],'ignored'=>$ignored,'failures'=>$failures,'sync_errors'=>$sync['errors']??[],'local_order_count'=>count($localOrdersAfterSync),'local_order_statuses'=>$localStatusCounts,'remote_order_count'=>count($orders),'batch_status'=>(string)($batchState['status']??'idle')];
 }
 function content_studio_sync():array {
     $lockPath=content_studio_storage_root().'/delivery-sync.lock';
