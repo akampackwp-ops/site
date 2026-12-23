@@ -487,7 +487,8 @@ function google_reports_config_save_unlocked(array $input): array {
 
     $old = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
-    $redirectUri = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
+    $redirectUriWasProvided = array_key_exists('redirect_uri',$input);
+    $redirectUri = trim((string)($redirectUriWasProvided?$input['redirect_uri']:($old['redirect_uri']??'')));
     $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
     $propertyType = trim((string)(array_key_exists('gsc_property_type',$input)?$input['gsc_property_type']:($old['gsc_property_type']??'url-prefix')));
     $siteConfigurationChanged = false;
@@ -518,7 +519,7 @@ function google_reports_config_save_unlocked(array $input): array {
     $redirectSiteUrl = preg_match('~\\Ahttps?://~i', $siteUrl) === 1 ? $siteUrl : ($siteUrl !== '' ? 'https://' . $siteUrl : '');
     $redirect = $redirectSiteUrl !== '' ? google_reports_expected_redirect_uri($redirectSiteUrl) : '';
     if ($redirect !== '') {
-        if ($redirectUri !== '' && !hash_equals($redirectUri, $redirect)) {
+        if ($redirectUriWasProvided && $redirectUri !== '' && !hash_equals($redirectUri, $redirect)) {
             throw new InvalidArgumentException('نشانی بازگشت OAuth باید از نشانی اصلی سایت ساخته شود.');
         }
         $redirectUri = $redirect;
