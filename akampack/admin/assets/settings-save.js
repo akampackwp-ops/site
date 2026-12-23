@@ -34,8 +34,13 @@
           headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
         });
         let result;
-        try { result = await response.json(); }
-        catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست.'); }
+        const responseText = await response.text();
+        try { result = JSON.parse(responseText.replace(/^\\uFEFF/, '').trim()); }
+        catch (_) {
+          const preview = responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 180);
+          const detail = preview ? ' ' + preview : '';
+          throw new Error('پاسخ سرور JSON معتبر نیست (HTTP ' + response.status + ').' + detail);
+        }
         if (result && result.cloudflare_status && typeof result.cloudflare_status === 'object') {
           const status = result.cloudflare_status;
           const badge = document.querySelector('[data-cloudflare-status]');
