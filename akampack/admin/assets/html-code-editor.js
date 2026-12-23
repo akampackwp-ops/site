@@ -28,7 +28,7 @@ const ensure=()=>{
   await Promise.all([
    loadStyle(base+'codemirror/5.65.16/codemirror.min.css'),
    loadStyle(base+'codemirror/5.65.16/addon/fold/foldgutter.min.css'),
-   loadStyle(new URL('html-code-editor.css?v=3',ownScript?.src||location.href).href)
+   loadStyle(new URL('html-code-editor.css?v=4',ownScript?.src||location.href).href)
   ]);
   for(const key of ['core','mode','fold','gutter','xml','close','match'])await loadScript(files[key]);
   try{await loadScript(files.beautify);}catch(_){}
