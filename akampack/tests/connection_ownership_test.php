@@ -97,7 +97,7 @@ $assert(str_contains($contentStudioAdmin, 'tab=publishing')
 $assert(str_contains($contentStudio, 'content_studio_social_destination_deliver(')
     && !str_contains($contentStudio, 'cms_social_queue_write($socialName'),
     'Content Studio sends Social payloads to the destination API and never writes a local Social queue');
-$assert(str_contains($contentStudioWorker, 'content_studio_queue_items(false)')
+$assert(str_contains($contentStudioWorker, 'content_studio_queue_items()')
     && !str_contains($contentStudioWorker, 'content_studio_social_schedule_read')
     && !str_contains($contentStudioWorker, 'publisher.php')
     && !is_file($root . '/modules/content_studio/publisher.php'),
