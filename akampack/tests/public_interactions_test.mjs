@@ -39,7 +39,7 @@ assert.match(files.page, /Build the certificate viewer when page content contain
 assert.match(files.page, /\.cert-grid figure > button/);
 assert.match(files.page, /\.trophy-grid figure > button/);
 assert.match(files.page, /\.video-play/);
-assert.match(files.page, /\.events-list article button/);
+assert.match(files.page, /\.events-list article \\[data-video-src\\]/);
 assert.match(files.page, /eventVideoSourceTriggers/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/final\.mp4"/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/shahrivar-1403\.mp4"/);
@@ -55,6 +55,9 @@ assert.match(files.chatbot, /close\.addEventListener\('click'/);
 assert.match(files.chatbot, /DOMContentLoaded/);
 assert.match(files.frontend, /\$endpoint \. '\?asset=icon&v=chat-icon-2'/);
 assert.match(files.frontend, /blue-chat-6/);
+assert.match(files.frontend, /aria-controls="kaveh-chat" aria-expanded="false"/);
+assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'true'\)/);
+assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'false'\)/);
 assert.match(files.endpoint, /readfile\(__DIR__ \. '\/img\/icon\.webp'\)/);
 assert.match(files.chatbotCss, /#kaveh-chat-root #kaveh-chat-launcher\[hidden\]\{display:none!important\}/);
 assert.match(files.moduleAccess, /FilesMatch/);
