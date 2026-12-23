@@ -11,11 +11,6 @@ require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
-try {
-    cms_modules_sync();
-} catch (Throwable $exception) {
-    error_log('CMS module synchronization before settings failed: ' . get_class($exception));
-}
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
 
@@ -39,6 +34,11 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('settings.manage');
+try {
+    cms_modules_sync();
+} catch (Throwable $exception) {
+    error_log('CMS module synchronization before admin page failed: ' . get_class($exception));
+}
 $pdo = cms_auth_db();
 $systemStatus = cms_system_status($pdo);
 $publishedPages = cms_settings_repository_published_pages($pdo);
