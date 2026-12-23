@@ -22,10 +22,14 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    $importedCount=count($deliverySync['imported']??[]);
    $syncFailures=is_array($deliverySync['failures']??null)?$deliverySync['failures']:[];
    $syncErrors=is_array($deliverySync['sync_errors']??null)?$deliverySync['sync_errors']:[];
-   $notice='همگام‌سازی صریح GitHub انجام شد؛ '.$importedCount.' مقاله وارد استودیو محتوا شد.';
-   if($syncFailures!==[]){$first=$syncFailures[0];$error='ورود سفارش '.(string)($first['order_id']??'نامشخص').' ناموفق بود: '.substr((string)($first['message']??'خطای نامشخص'),0,500);$notice='';}
-   elseif($syncErrors!==[]){$first=$syncErrors[0];$error='همگام‌سازی فایل '.(string)($first['file']??'نامشخص').' ناموفق بود: '.substr((string)($first['message']??'خطای نامشخص'),0,500);$notice='';}
-   elseif($importedCount===0){$notice.=' تحویل جدیدی برای ورود پیدا نشد.';}
+   $issues=array_slice(array_merge($syncFailures,$syncErrors),0,5);
+   if($issues!==[]){
+    $details=[];foreach($issues as$issue){$file=(string)($issue['order_id']??$issue['file']??'نامشخص');$details[]=$file.': '.substr((string)($issue['message']??'خطای نامشخص'),0,260);}
+    $error='همگام‌سازی '.$importedCount.' مقاله را وارد کرد؛ '.count($syncFailures).' خطای ورود و '.count($syncErrors).' خطای خواندن/تطبیق داشت. '.implode(' | ',$details);
+   }else{
+    $notice='همگام‌سازی صریح GitHub انجام شد؛ '.$importedCount.' مقاله وارد استودیو محتوا شد.';
+    if($importedCount===0)$notice.=' تحویل جدیدی برای ورود پیدا نشد.';
+   }
   }elseif($action==='save_publish_schedule'){
    $savedSchedule=content_studio_slot_settings_save($_POST);
    $notice='ساعت انتشار روزانه روی '.$savedSchedule['publish_time'].' به وقت تهران تنظیم شد؛ صف‌های قبلی بدون تغییر می‌مانند.';
