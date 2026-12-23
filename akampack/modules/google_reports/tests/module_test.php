@@ -631,7 +631,7 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $throws(static fn()=>cms_order_chatgpt_remote_directory('../bad','orders'),'invalid module names are rejected by the shared order service');
     $throws(static fn()=>cms_order_chatgpt_artifact_path('google_reports','google-reports-1','../escape.png'),'artifact path traversal is rejected');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
-    $createStart=is_string($libSource)?strpos($libSource,"function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {"):false;
+    $createStart=is_string($libSource)?strpos($libSource,'function google_reports_create_analysis_package(array $snapshot,string $trigger=\'manual\'):array {'):false;
     $createEnd=is_string($libSource)?strpos($libSource,'function google_reports_retry_analysis_package',max(0,(int)$createStart)):false;
     $createSource=is_int($createStart)&&is_int($createEnd)?substr($libSource,$createStart,$createEnd-$createStart):'';
     $assert(str_contains($createSource,'google_reports_open_private_lock($root.')&&str_contains($createSource,'/snapshot-')&&str_contains($createSource,'LOCK_EX|LOCK_NB'),'analysis order creation serializes requests by snapshot ID');
