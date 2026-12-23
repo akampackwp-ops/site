@@ -35,7 +35,7 @@ assert.ok(source.includes('const sanitizeVisualHtml=html=>')
   && source.includes("parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript,audio')")
   && source.includes("name.startsWith('on')")
   && source.includes("if(!allowedAttributes.has(name)") && source.includes("name.startsWith('on')")
-  && source.includes('editor.innerHTML=sanitizeVisualHtml(code.value)'),
+  && source.includes('const html=sanitizeVisualHtml(code.value)') && source.includes('editor.innerHTML=html;'),
   'switching from HTML source to visual mode must sanitize active markup and event attributes before preview');
 assert.ok(source.includes("if(['src','poster'].includes(name))")
   && source.includes("(url.origin===location.origin||url.protocol==='https:')&&!url.username&&!url.password"),
