@@ -454,6 +454,12 @@ $assert(str_contains($workerSource, 'content_studio_queue_items()') && !str_cont
           $batchMutableOffset=strpos($libSource,'function content_studio_batch_assert_article_mutable(');
      $batchMutableSource=$batchMutableOffset!==false?substr($libSource,$batchMutableOffset,1400):'';
      $assert($batchMutableOffset!==false&&str_contains($batchMutableSource,"['active','finalizing']")&&str_contains($batchMutableSource,'$batch[\'order_ids\']')&&str_contains($batchMutableSource,'حذف آن فقط از مسیر')&&str_contains($libSource,"if(\$action==='archive')content_studio_batch_assert_article_mutable(\$file);")&&str_contains($libSource,"content_studio_batch_assert_article_mutable(\$file,\$allowActiveBatch);")&&str_contains($libSource,'function content_studio_batch_replace_slot('),'active-batch articles can only be removed through the controlled slot-replacement workflow');
+$replaceSlotOffset=strpos($libSource,'function content_studio_batch_replace_slot(');
+$replaceSlotEnd=$replaceSlotOffset!==false?strpos($libSource,"\\nfunction ",$replaceSlotOffset+10):false;
+$replaceSlotSource=$replaceSlotOffset!==false?substr($libSource,$replaceSlotOffset,($replaceSlotEnd===false?strlen($libSource):$replaceSlotEnd)-$replaceSlotOffset):'';
+$preflightPosition=strpos($replaceSlotSource,'$remoteFiles=[];');
+$archiveLoopPosition=strpos($replaceSlotSource,'foreach($remoteFiles as $kind=>$source)');
+$assert($preflightPosition!==false&&$archiveLoopPosition!==false&&$preflightPosition<$archiveLoopPosition&&str_contains($replaceSlotSource,'cms_order_chatgpt_github_read_if_exists($source)')&&str_contains($replaceSlotSource,'cms_order_chatgpt_archive_remote_file($source,$archive)'),'slot replacement validates every existing remote order/status/delivery identity before archiving any file'); 
 $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_read(');
      $batchStateReadSource=$batchStateReadOffset!==false?substr($libSource,$batchStateReadOffset,3500):'';
      $assert($batchStateReadOffset!==false&&str_contains($batchStateReadSource,'!file_exists($path)&&!is_link($path)')&&str_contains($batchStateReadSource,'content_studio_deleted_at_is_valid($state[\'created_at\'])')&&str_contains($batchStateReadSource,'count($state[\'order_ids\'])!==5'),'batch state rejects dangling symlinks, invalid cycle metadata and incomplete publishing/finalizing order sets');
