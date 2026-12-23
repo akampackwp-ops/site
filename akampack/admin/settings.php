@@ -406,8 +406,17 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
     cms_admin_json_response(true, $maintenanceNotice !== '' ? $maintenanceNotice : 'عملیات نگهداری انجام شد.', 200, $extra);
 }
 if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination'], true)) {
-    if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
-    cms_admin_json_response(true, $notice !== '' ? $notice : 'تنظیمات ذخیره شد.');
+    $extra = [];
+    if (in_array($action ?? '', ['save_cloudflare', 'test_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
+        $extra['cloudflare_status'] = [
+            'connected' => ($cloudflareStatus['connected'] ?? false) === true,
+            'reachable' => ($cloudflareStatus['reachable'] ?? false) === true,
+            'message' => is_string($cloudflareStatus['message'] ?? null) ? $cloudflareStatus['message'] : '',
+            'checked_at' => is_string($cloudflareStatus['checked_at'] ?? null) ? $cloudflareStatus['checked_at'] : gmdate(DATE_ATOM),
+        ];
+    }
+    if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus, $extra);
+    cms_admin_json_response(true, $notice !== '' ? $notice : 'تنظیمات ذخیره شد.', 200, $extra);
 }
 if (!isset($settings) || !is_array($settings)) {
     $settings = cms_settings_repository_get($pdo);
@@ -631,7 +640,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </section>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
-<div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
+<div data-cloudflare-status class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
 <p class="hint">کلید فعلی هرگز در صفحه یا کد HTML نمایش داده نمی‌شود. برای حفظ کلید ذخیره‌شده، کادر را خالی بگذار؛ فقط اگر قصد تغییر کلید را داری، مقدار جدید GATEWAY_KEY را وارد کن.</p>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -650,7 +659,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <form method="post" class="actions">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="test_cloudflare">
-<button type="submit" class="secondary-button">بررسی اتصال</button>
+<button type="submit" class="secondary-button" data-save-indicator>بررسی اتصال</button>
 </form>
 </section>
 <?php if ($googleReportsAvailable): ?>
