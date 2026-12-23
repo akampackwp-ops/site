@@ -8,7 +8,6 @@ const CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES = 900000;
 final class ContentStudioDuplicateDeliveryException extends InvalidArgumentException {}
 
 require_once __DIR__ . '/social.php';
-require_once dirname(__DIR__, 2) . '/app/social_queue.php';
 require_once dirname(__DIR__,2) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__,2) . '/app/media_repository.php';
 
