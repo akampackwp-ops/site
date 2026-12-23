@@ -318,6 +318,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <main class="github-page">
 <?php if ($error !== ''): ?><p class="github-notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="github-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
+<p class="github-notice" data-github-ajax-status role="status" aria-live="polite" hidden></p>
 <nav class="github-tabs" aria-label="بخش‌های گیت‌هاب">
 <a href="?tab=orders" class="<?= $activeTab === 'orders' ? 'active' : '' ?>"<?= $activeTab === 'orders' ? ' aria-current="page"' : '' ?>>سفارش‌ها</a>
 <a href="?tab=settings" class="<?= $activeTab === 'settings' ? 'active' : '' ?>"<?= $activeTab === 'settings' ? ' aria-current="page"' : '' ?>>تنظیمات</a>
