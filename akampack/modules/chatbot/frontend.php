@@ -16,7 +16,7 @@ $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنل�
 $endpoint = htmlspecialchars($endpointPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $styleUrl = htmlspecialchars($endpointPath . '?asset=css&v=blue-chat-13', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $iconUrl = htmlspecialchars($endpointPath . '?asset=icon&v=chat-icon-4', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-11', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-12', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 ob_start(static function (string $html) use ($endpoint, $styleUrl, $iconUrl, $scriptUrl, $title): string {
     if (http_response_code() >= 400) return $html;
