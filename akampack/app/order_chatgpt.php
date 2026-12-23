@@ -1430,7 +1430,11 @@ function cms_order_chatgpt_sync_module(string $module): array
                         error_log('Google Reports readable order mapping deferred for ' . $name . ': ' . get_class($lookupError));
                     }
                 }
-                if (!cms_order_chatgpt_id_valid($id)) { $result['ignored'][] = $name; continue; }
+                if (!cms_order_chatgpt_id_valid($id)) {
+                    $result['ignored'][] = $name;
+                    $result['errors'][] = ['file' => $name, 'type' => 'LocalOrderMappingMissing', 'message' => 'شناسه داخلی سفارش از روی چرخه محلی و نام فایل نمایشی قابل بازیابی نیست.'];
+                    continue;
+                }
             }
             try {
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
