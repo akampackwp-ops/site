@@ -18,7 +18,7 @@ $editorAuditSource = (string) file_get_contents($root . '/editor_audit.php');
 $runtimeSeoSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/seo.php');
 $auditSource = (string) file_get_contents($root . '/audit_service.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
-$repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
+$repositorySource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/content_repository.php');
 $adminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/seo.php');
 $workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/order-chatgpt-worker.php');
 foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
