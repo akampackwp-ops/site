@@ -162,3 +162,14 @@
  .chatbot-page .chatbot-conversation-actions{width:100%;align-items:flex-start}
  .chatbot-page .chatbot-conversation-actions .chatbot-delete-all{align-items:flex-start;flex-wrap:wrap}
 }
+
+
+/* Chat settings form: right-aligned native checkboxes and a separate save row. */
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]){display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .fields{width:100%;margin:0}
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-enable-switch{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;align-self:stretch;width:100%;min-height:42px;margin:0;padding:9px 12px;box-sizing:border-box}
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-enable-switch input{position:static;flex:0 0 17px;width:17px;height:17px;margin:0;opacity:1;pointer-events:auto;accent-color:#287c78}
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-enable-title{flex:1;text-align:right}
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-switch-track,
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"]) .chatbot-switch-state{display:none}
+.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_settings"])>button[type="submit"]{align-self:flex-start;min-width:120px;margin:2px 0 0}
