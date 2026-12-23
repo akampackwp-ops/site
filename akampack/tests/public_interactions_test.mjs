@@ -13,8 +13,32 @@ const files = {
   frontend: read('../modules/chatbot/frontend.php'),
   endpoint: read('../modules/chatbot/public.php'),
   chatbotCss: read('../modules/chatbot/style.css'),
+  pageCss: read('../assets/page.css'),
   moduleAccess: read('../modules/chatbot/.htaccess'),
   renderer: read('../app/content_renderer.php')
+};
+
+
+const hasBalancedCssBlocks = source => {
+  let depth = 0, quote = '', comment = false, escaped = false;
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i], next = source[i + 1];
+    if (comment) {
+      if (char === '*' && next === '/') { comment = false; i++; }
+      continue;
+    }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '/' && next === '*') { comment = true; i++; continue; }
+    if (char === '"' || char === "'") { quote = char; continue; }
+    if (char === '{') depth++;
+    else if (char === '}' && --depth < 0) return false;
+  }
+  return depth === 0 && !quote && !comment;
 };
 
 for (const [name, source] of Object.entries({
@@ -66,6 +90,10 @@ assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'true'\)/)
 assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'false'\)/);
 assert.match(files.endpoint, /readfile\(__DIR__ \. '\/img\/icon\.webp'\)/);
 assert.match(files.chatbotCss, /#kaveh-chat-root #kaveh-chat-launcher\[hidden\]\{display:none!important\}/);
+assert.equal(hasBalancedCssBlocks(files.pageCss), true);
+assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
+assert.match(files.chatbotCss, /@media\(max-width:600px\)/);
+assert.match(files.pageCss, /\.certificate-lightbox,\.video-popup\{padding:60px 16px\}/);
 assert.match(files.moduleAccess, /FilesMatch/);
 assert.match(files.moduleAccess, /public\\\.php/);
 assert.match(files.moduleAccess, /Require all denied/);
