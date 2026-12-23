@@ -191,6 +191,19 @@ function cms_social_connections_save(array $input): void {
     }
     cms_social_json_write(cms_social_connections_path(),['schema'=>1,'platforms'=>$saved,'updated_at'=>gmdate(DATE_ATOM)]);
 }
+function cms_social_connection_disconnect(string $platform): void
+{
+    if (!isset(cms_social_platforms()[$platform])) throw new InvalidArgumentException('شبکه اجتماعی انتخاب‌شده معتبر نیست.');
+    $stored = cms_social_connections_read();
+    $platforms = is_array($stored['platforms'] ?? null) ? $stored['platforms'] : [];
+    unset($platforms[$platform]);
+    cms_social_json_write(cms_social_connections_path(), [
+        'schema' => 1,
+        'platforms' => $platforms,
+        'updated_at' => gmdate(DATE_ATOM),
+    ]);
+}
+
 function cms_social_connections_summary(): array {
     $stored=cms_social_connections_read();$summary=[];
     foreach(cms_social_platforms() as $platform=>$meta){
