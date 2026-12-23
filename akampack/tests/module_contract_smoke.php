@@ -55,7 +55,7 @@ $assert(str_contains($orderService, 'function cms_order_chatgpt_sync_completed_m
     && str_contains($orderService, "\$result['completion_markers'] = cms_order_chatgpt_sync_completed_markers(\$module)"), 'remote completion markers remain recoverable through central order synchronization after interrupted GitHub writes');
 foreach ([
     'content_studio' => 'content_studio/order.schema.json',
-    'seo' => 'seo/order.schema.json',
+    'seo' => '../seo/order.schema.json',
     'multilingual' => 'multilingual/order.schema.json',
     'google_reports' => 'google_reports/analysis-request.schema.json',
 ] as $module => $schemaFile) {
