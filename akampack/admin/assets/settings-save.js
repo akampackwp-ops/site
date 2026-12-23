@@ -36,6 +36,23 @@
         let result;
         try { result = await response.json(); }
         catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست.'); }
+        if (result && result.cloudflare_status && typeof result.cloudflare_status === 'object') {
+          const status = result.cloudflare_status;
+          const badge = document.querySelector('[data-cloudflare-status]');
+          if (badge) {
+            const connected = status.connected === true;
+            const reachable = status.reachable === true;
+            badge.classList.toggle('is-connected', connected);
+            badge.classList.toggle('is-warning', !connected && reachable);
+            badge.classList.toggle('is-disconnected', !connected && !reachable);
+            const title = badge.querySelector('strong');
+            const detail = badge.querySelector('span:not(.status-dot)');
+            if (title) title.textContent = connected
+              ? 'اتصال و احراز هویت تأیید شد'
+              : (reachable ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker');
+            if (detail) detail.textContent = typeof status.message === 'string' ? status.message : '';
+          }
+        }
         if (!response.ok || !result || result.ok !== true) {
           throw new Error(typeof result?.message === 'string' ? result.message : 'ذخیره تنظیمات انجام نشد.');
         }
