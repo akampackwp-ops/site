@@ -5,6 +5,8 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/system_status.php';
+require_once dirname(__DIR__) . '/app/version.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
@@ -24,6 +26,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
+$systemStatus = cms_system_status($pdo);
 $publishedPages = cms_settings_repository_published_pages($pdo);
 $error = '';
 $notice = '';
@@ -341,8 +344,8 @@ $activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages'
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
-        : (in_array($_GET['tab'] ?? '', ['connections', 'maintenance', 'languages'], true) ? (string) $_GET['tab'] : 'general')));
-if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'general';
+        : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages'], true) ? (string) $_GET['tab'] : 'status')));
+if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'status';
 $socialConnections = [];
 if ($activeSettingsTab === 'connections') {
     content_studio_storage_bootstrap();
@@ -380,17 +383,46 @@ if (($settings['updated_at'] ?? null) === null) {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=1-20261223')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
 </head>
-<body>
+<body class="admin-dashboard">
 <?php $adminUser = $actor; $activeSection = 'settings'; $adminTitle = 'تنظیمات'; require __DIR__ . '/layout-start.php'; ?>
 <main class="settings-page">
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
-<nav class="settings-tabs" aria-label="دسته‌بندی تنظیمات">
+<nav class="settings-tabs" aria-label="بخش‌های تنظیمات">
+<a class="settings-tab <?= $activeSettingsTab === 'status' ? 'is-active' : '' ?>" href="?tab=status" <?= $activeSettingsTab === 'status' ? 'aria-current="page"' : '' ?>>وضعیت سیستم</a>
 <a class="settings-tab <?= $activeSettingsTab === 'general' ? 'is-active' : '' ?>" href="?tab=general" <?= $activeSettingsTab === 'general' ? 'aria-current="page"' : '' ?>>تنظیمات عمومی</a>
 <?php if ($multilingualEnabled): ?><a class="settings-tab <?= $activeSettingsTab === 'languages' ? 'is-active' : '' ?>" href="?tab=languages" <?= $activeSettingsTab === 'languages' ? 'aria-current="page"' : '' ?>>زبان‌ها</a><?php endif; ?>
 <a class="settings-tab <?= $activeSettingsTab === 'connections' ? 'is-active' : '' ?>" href="?tab=connections" <?= $activeSettingsTab === 'connections' ? 'aria-current="page"' : '' ?>>اتصالات</a>
 <a class="settings-tab <?= $activeSettingsTab === 'maintenance' ? 'is-active' : '' ?>" href="?tab=maintenance" <?= $activeSettingsTab === 'maintenance' ? 'aria-current="page"' : '' ?>>پشتیبان‌گیری و نگهداری</a>
 </nav>
+<section class="settings-tab-panel" data-settings-panel="status" <?= $activeSettingsTab === 'status' ? '' : 'hidden' ?>>
+<section class="system-version" aria-label="نسخه سامانه">
+<div class="version-current"><span>نسخه فعلی سامانه</span><strong><?= cms_escape(CMS_VERSION) ?></strong></div>
+<div class="version-update is-current"><span class="version-indicator"></span><b>سامانه به‌روز است</b></div>
+</section>
+<section class="system-status" aria-labelledby="system-status-title">
+<div class="system-status-head">
+<div>
+<p class="eyebrow">پایش فنی</p>
+<h2 id="system-status-title">وضعیت سیستم</h2>
+<p>موارد فنی مهمی که می‌توانند روی عملکرد سایت و بارگذاری فایل‌ها اثر بگذارند.</p>
+</div>
+<span class="system-state system-state-<?= cms_escape($systemStatus['state']) ?>"><i></i><?= $systemStatus['state'] === 'ok' ? 'همه‌چیز عادی است' : ($systemStatus['state'] === 'warning' ? 'نیازمند توجه' : 'نیازمند بررسی فوری') ?></span>
+</div>
+<div class="system-status-grid">
+<?php foreach ($systemStatus['items'] as $statusItem): ?>
+<div class="system-status-item">
+<span class="status-dot status-dot-<?= cms_escape($statusItem['state']) ?>"></span>
+<div>
+<strong><?= cms_escape($statusItem['label']) ?></strong>
+<b><?= cms_escape($statusItem['value']) ?></b>
+<?php if ($statusItem['detail'] !== ''): ?><small><?= cms_escape($statusItem['detail']) ?></small><?php endif; ?>
+</div>
+</div>
+<?php endforeach; ?>
+</div>
+</section>
+</section>
 <div class="settings-tab-panel" data-settings-panel="general" <?= $activeSettingsTab === 'general' ? '' : 'hidden' ?>>
 <section class="panel" style="margin-bottom:20px">
 <h2>اتصال OpenAI API</h2>
