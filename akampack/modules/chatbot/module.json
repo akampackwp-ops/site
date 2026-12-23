@@ -15,7 +15,7 @@
     "mod_chatbot_access_codes",
     "mod_chatbot_rate_limits"
   ],
-  "admin_url": "/admin/modules.php?module=chatbot",
+  "admin_url": "/admin/module.php?module=chatbot",
   "admin_section": "module-chatbot",
   "admin_permission": "settings.manage",
   "public_entry": "frontend.php"
