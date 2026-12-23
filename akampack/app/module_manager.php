@@ -562,6 +562,25 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
         }
 
         $usageRecordsDeleted = cms_module_clear_openai_usage($slug);
+        if ($slug === 'multilingual') {
+            try {
+                $translationService = cms_module_root() . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+                if (is_link($translationService) || !is_file($translationService)) {
+                    throw new RuntimeException('سرویس بازسازی sitemap ماژول چندزبانه معتبر نیست.');
+                }
+                require_once $translationService;
+                if (!function_exists('cms_multilingual_build_sitemap')) {
+                    throw new RuntimeException('تابع بازسازی sitemap ماژول چندزبانه در دسترس نیست.');
+                }
+                cms_multilingual_build_sitemap($pdo, false);
+            } catch (Throwable $exception) {
+                $filesDeleted += cms_module_remove_owned_path(
+                    $publicRoot . DIRECTORY_SEPARATOR . 'sitemap.xml',
+                    $publicRoot
+                );
+                error_log('Multilingual sitemap reset failed during module data purge: ' . get_class($exception));
+            }
+        }
 
         return [
             'module' => (string) $manifest['name'],
