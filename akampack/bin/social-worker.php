@@ -20,7 +20,7 @@ try {
     error_log('[Kaveh Social Worker] module-state check failed: ' . get_class($exception));
     exit(1);
 }
-if (cms_integration_is_available('content_studio')) {
+if (cms_integration_module_package_present('content_studio')) {
     fwrite(STDOUT, "Social publishing worker is disabled on local Content Studio installations.\n");
     exit(0);
 }
