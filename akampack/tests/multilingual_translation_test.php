@@ -373,6 +373,18 @@ if (!str_contains($serviceSource, 'cms_content_render_sanitize_html($menu[\'cust
     || !str_contains($serviceSource, 'cms_content_render_sanitize_html($footerMenu[\'custom_html\'], true)')) {
     throw new RuntimeException('Translated header and footer preserve the same trusted builder wrapper as public output.');
 }
+
+$sharedFooterStart = strpos($serviceSource, 'function cms_multilingual_build_shared_chrome(');
+$sharedFooterEnd = strpos($serviceSource, 'function cms_multilingual_shared_chrome_uses_builder(', $sharedFooterStart === false ? 0 : $sharedFooterStart);
+$sharedFooterCode = $sharedFooterStart !== false && $sharedFooterEnd !== false
+    ? substr($serviceSource, $sharedFooterStart, $sharedFooterEnd - $sharedFooterStart)
+    : '';
+if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element($customFooterHtml, 'footer')")
+    || !str_contains($sharedFooterCode, '$customFooterOwnsSemanticRoot ? $customFooterHtml :')
+    || !str_contains($sharedFooterCode, 'if (!$customFooterOwnsSemanticRoot)')) {
+    throw new RuntimeException('A custom semantic footer must be emitted directly without a nested public-footer wrapper.');
+}
+
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
