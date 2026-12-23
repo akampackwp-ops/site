@@ -566,7 +566,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
     if (video) pagePlayVideo(video);
   };
 
-  document.querySelectorAll('.video-lightbox').forEach(modal => {
+  document.querySelectorAll('.video-lightbox, .lightbox:not(.video-popup):not(.events-video):not(.certificate-lightbox)').forEach(modal => {
     pageBindDialogKeys(modal, () => closeModal(modal));
     pageBindBackdropClose(modal, () => closeModal(modal));
   });
