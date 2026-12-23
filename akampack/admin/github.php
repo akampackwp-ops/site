@@ -92,13 +92,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $importedCount = count($syncResult['imported'] ?? []);
             $failureCount = count($syncResult['failures'] ?? []);
             $syncErrorCount = count($syncResult['sync_errors'] ?? []);
-            $notice = 'همگام‌سازی سفارش‌های مقاله از GitHub انجام شد؛ ' . $importedCount . ' مقاله وارد CMS شد.';
+            $issues = array_slice(array_merge($syncResult['failures'] ?? [], $syncResult['sync_errors'] ?? []), 0, 5);
             if ($failureCount > 0 || $syncErrorCount > 0) {
-                $first = ($syncResult['failures'][0] ?? $syncResult['sync_errors'][0] ?? []);
-                $detail = is_array($first) ? (string) ($first['message'] ?? 'خطای نامشخص') : 'خطای نامشخص';
-                $notice .= ' خطا: ' . substr($detail, 0, 500);
-            } elseif ($importedCount === 0) {
-                $notice .= ' تحویل جدیدی برای ورود وجود نداشت.';
+                $details = [];
+                foreach ($issues as $issue) {
+                    if (!is_array($issue)) continue;
+                    $file = (string) ($issue['order_id'] ?? $issue['file'] ?? 'نامشخص');
+                    $details[] = $file . ': ' . substr((string) ($issue['message'] ?? 'خطای نامشخص'), 0, 260);
+                }
+                $error = 'همگام‌سازی ' . $importedCount . ' مقاله را وارد کرد؛ ' . $failureCount . ' خطای ورود و ' . $syncErrorCount . ' خطای خواندن/تطبیق داشت. ' . implode(' | ', $details);
+            } else {
+                $notice = 'همگام‌سازی سفارش‌های مقاله از GitHub انجام شد؛ ' . $importedCount . ' مقاله وارد CMS شد.';
+                if ($importedCount === 0) $notice .= ' تحویل جدیدی برای ورود وجود نداشت.';
             }
             cms_security_audit_log('content_studio_github_deliveries_synced', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'save_execution_mode') {
