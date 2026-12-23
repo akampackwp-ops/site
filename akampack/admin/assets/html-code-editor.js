@@ -75,12 +75,22 @@ const mount=async textarea=>{
  await ensure();
  if(textarea.__htmlCodeEditor)return textarea.__htmlCodeEditor;
  const editor=window.CodeMirror.fromTextArea(textarea,{
-  mode:'xml',lineNumbers:true,lineWrapping:false,indentUnit:2,tabSize:2,indentWithTabs:false,
+  mode:'xml',lineNumbers:true,lineWrapping:true,indentUnit:2,tabSize:2,indentWithTabs:false,
   autoCloseTags:true,matchTags:{bothTags:true},foldGutter:true,gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],
   foldOptions:{rangeFinder:window.CodeMirror.fold.xml},
   extraKeys:{'Ctrl-Q':cm=>cm.foldCode(cm.getCursor()),'Ctrl-J':'toMatchingTag','Tab':cm=>cm.execCommand('indentMore'),'Shift-Tab':cm=>cm.execCommand('indentLess')}
  });
  editor.on('change',cm=>{textarea.value=cm.getValue();textarea.dispatchEvent(new Event('input',{bubbles:true}));});
+ const wrapper=editor.getWrapperElement();
+ wrapper.hidden=false;
+ wrapper.style.display='block';
+ wrapper.style.visibility='visible';
+ wrapper.style.width='100%';
+ wrapper.style.minHeight='65vh';
+ editor.setSize('100%','65vh');
+ editor.setValue(textarea.value||'');
+ editor.refresh();
+ requestAnimationFrame(()=>editor.refresh());
  const api={
   getValue:()=>editor.getValue(),
   setValue:value=>{editor.setValue(String(value??''));textarea.value=editor.getValue();},
