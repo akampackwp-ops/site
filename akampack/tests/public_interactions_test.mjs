@@ -131,7 +131,7 @@ assert.match(files.pageCss, /\.certificate-lightbox,\.video-popup\{padding:60px 
 assert.ok(files.moduleAccess.includes('<Files "public.php">') && files.moduleAccess.includes('Require all granted'));
 assert.match(files.modulesRootAccess, /Require all denied/);
 assert.match(files.moduleAccess, /FilesMatch/);
-assert.match(files.moduleAccess, /public\\\.php/);
+assert.ok(files.moduleAccess.includes('public\\.php'));
 assert.match(files.moduleAccess, /Require all denied/);
 
 console.log('Public interaction regression checks passed.');
