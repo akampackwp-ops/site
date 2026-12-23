@@ -470,5 +470,3 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
   });
 
 })();
-
-})();
