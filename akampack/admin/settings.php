@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+// Buffer all output so AJAX responses remain valid JSON even if a PHP warning occurs.
+ob_start();
+
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
@@ -18,6 +21,29 @@ require_once dirname(__DIR__) . '/app/social_publisher.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
 
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+
+if ($isAjax) {
+    register_shutdown_function(static function (): void {
+        $lastError = error_get_last();
+        if (!is_array($lastError) || !in_array($lastError['type'] ?? 0, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
+            return;
+        }
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+        error_log('CMS settings AJAX fatal error: ' . (string) ($lastError['message'] ?? 'unknown')
+            . ' at ' . (string) ($lastError['file'] ?? 'unknown') . ':' . (string) ($lastError['line'] ?? 0));
+        if (headers_sent()) return;
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        header('X-Content-Type-Options: nosniff');
+        echo json_encode(
+            ['ok' => false, 'message' => 'خطای داخلی PHP هنگام پردازش تنظیمات رخ داد؛ جزئیات در گزارش خطای سرور ثبت شده است.'],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+    });
+}
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
