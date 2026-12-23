@@ -120,12 +120,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } elseif ($action === 'deactivate_broken') {
             cms_module_force_deactivate($slug);
             cms_security_audit_log('module_emergency_deactivated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } elseif ($action === 'repair_schema') {
-            if ($slug !== 'multilingual') {
-                throw new RuntimeException('این عملیات فقط برای ماژول مدیریت چندزبانه تعریف شده است.');
-            }
-            cms_module_update($slug, true);
-            cms_security_audit_log('module_schema_repaired', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } else {
             throw new RuntimeException('عملیات ماژول معتبر نیست.');
         }
@@ -200,7 +194,7 @@ $statusLabel = $statusLabels[$moduleStatus] ?? 'نامشخص';
 <?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken" data-save-indicator>غیرفعال‌سازی اضطراری</button>
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate" data-save-indicator>غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate" data-save-indicator>فعال‌سازی</button><?php endif; ?>
-<?php if ($item['installed'] && $manifest['slug'] === 'multilingual' && $item['status'] !== 'invalid'): ?><button type="submit" name="action" value="repair_schema" data-save-indicator>بررسی و ترمیم ساختار دیتابیس</button><?php endif; ?>
+
 </form>
 <?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
 <form method="post" data-module-lifecycle onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
