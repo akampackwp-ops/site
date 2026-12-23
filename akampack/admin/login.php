@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <main class="panel">
-<h1>ورود به مدیریت</h1>
+<h2>ورود به مدیریت</h2>
 <p>برای ورود، اطلاعات حساب مدیر را وارد کنید.</p>
 <?php if ($error !== ''): ?><p class="error"><?= cms_escape($error) ?></p><?php endif; ?>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/login.php') ?>" autocomplete="on">
