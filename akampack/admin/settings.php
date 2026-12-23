@@ -135,6 +135,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
             error_log('Social destination connection save failed: ' . get_class($exception));
         }
+    } elseif ($action === 'disconnect_social_destination') {
+        try {
+            if (!$contentStudioAvailable || !function_exists('content_studio_social_destination_disconnect')) throw new RuntimeException('ماژول مرکز عملیات محلی فعال نیست.');
+            if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال سایت مقصد، تأیید صریح لازم است.');
+            content_studio_social_destination_disconnect();
+            $contentStudioDestinationConfig = [];
+            $notice = 'اتصال مرکز عملیات به سایت آنلاین حذف شد؛ تحویل پست‌ها تا اتصال مجدد متوقف می‌شود.';
+            cms_security_audit_log('social_destination_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) {
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'قطع اتصال سایت مقصد انجام نشد.';
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
+        }
     } elseif ($action === 'test_social_destination') {
         try {
             if (!$contentStudioAvailable || !function_exists('content_studio_social_destination_test')) throw new RuntimeException('ماژول مرکز عملیات محلی فعال نیست.');
@@ -430,7 +442,7 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
     }
     cms_admin_json_response(true, $maintenanceNotice !== '' ? $maintenanceNotice : 'عملیات نگهداری انجام شد.', 200, $extra);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
     $extra = [];
     if (in_array($action ?? '', ['save_cloudflare', 'test_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
         $extra['cloudflare_status'] = [
@@ -779,6 +791,12 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
         <footer><span class="hint">در سایت آنلاین، از بخش اتصال شبکه‌های اجتماعی یک کلید دریافت برای مرکز عملیات بساز و اینجا وارد کن.</span><button type="submit" data-save-indicator>ذخیره اتصال سایت مقصد</button></footer>
     </form>
     <form method="post" class="producer-destination-test"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="test_social_destination"><button type="submit" data-save-indicator>بررسی اتصال سایت آنلاین</button></form>
+<form method="post" class="actions connection-disconnect-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="disconnect_social_destination">
+<label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف آدرس و کلید سایت مقصد را تأیید می‌کنم.</label>
+<button type="submit" class="danger-button" <?= empty($contentStudioDestinationConfig['url']) && empty($contentStudioDestinationConfig['token']) ? 'disabled' : '' ?>>قطع اتصال سایت آنلاین</button>
+</form>
 </section>
 <?php endif; ?>
 <section class="panel settings-social-panel">
