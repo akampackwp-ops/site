@@ -8,7 +8,7 @@ const color=form?.querySelector('[data-rich-color]');
 const visualButton=document.querySelector('body.article-editor [data-mode-visual]');
 const codeButton=document.querySelector('body.article-editor [data-mode-code]');
 if(!form||!editor||!code||!source)return;
-let savedRange=null,codeEditor=null;
+let savedRange=null;
 const rememberSelection=()=>{
  const selection=window.getSelection();
  if(selection&&selection.rangeCount&&editor.contains(selection.anchorNode))savedRange=selection.getRangeAt(0).cloneRange();
@@ -22,7 +22,7 @@ const readDocument=()=>{
  try{const parsed=JSON.parse(source.value||'{}');return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};}
  catch(_){return {};}
 };
-const currentHtml=()=>code.hidden?editor.innerHTML:(codeEditor?.getValue()??code.value);
+const currentHtml=()=>code.hidden?editor.innerHTML:code.value;
 const sanitizeVisualHtml=html=>{
  const parsed=new DOMParser().parseFromString(String(html||''),'text/html');
  parsed.querySelectorAll('script,style,link,iframe,object,embed,form,input,textarea,select,option,meta,base,template,noscript,audio').forEach(node=>node.remove());
@@ -66,31 +66,23 @@ const command=(name,value=null)=>{
  try{if(name==='foreColor')document.execCommand('styleWithCSS',false,true);document.execCommand(name,false,value);}catch(_){}
  rememberSelection();sync();
 };
-const setMode=async mode=>{
+const setMode=mode=>{
  const visual=mode==='visual';
  if(visual){
-  const raw=codeEditor?.getValue()??code.value;
-  code.value=window.CMSHtmlCodeEditor?.beautify(raw)??raw;
-  codeEditor?.setValue(code.value);
   const html=sanitizeVisualHtml(code.value);
   editor.innerHTML=html;
   editor.removeAttribute('hidden');
   editor.hidden=false;
   code.setAttribute('hidden','');
   code.hidden=true;
-  codeEditor?.hide();
   sync();
  }else{
-  try{await window.CMSHtmlCodeEditor?.ensure();}catch(_){}
-  code.value=window.CMSHtmlCodeEditor?.beautify(editor.innerHTML)??editor.innerHTML;
+  code.value=editor.innerHTML;
   editor.setAttribute('hidden','');
   editor.hidden=true;
   code.removeAttribute('hidden');
   code.hidden=false;
-  try{
-   if(window.CMSHtmlCodeEditor){codeEditor=await window.CMSHtmlCodeEditor.mount(code);codeEditor.setValue(code.value);codeEditor.show();codeEditor.refresh();codeEditor.focus();}
-   else code.focus();
-  }catch(_){code.focus();}
+  code.focus();
  }
  visualButton?.setAttribute('aria-pressed',visual?'true':'false');
  codeButton?.setAttribute('aria-pressed',visual?'false':'true');
@@ -102,7 +94,7 @@ editor.addEventListener('mouseup',rememberSelection);
 editor.addEventListener('input',()=>{rememberSelection();sync();});
 editor.addEventListener('blur',sync);
 code.addEventListener('input',sync);
-form.addEventListener('submit',()=>{if(code.hidden)editor.innerHTML=window.CMSHtmlCodeEditor?.beautify(editor.innerHTML)??editor.innerHTML;else{code.value=window.CMSHtmlCodeEditor?.beautify(codeEditor?.getValue()??code.value)??(codeEditor?.getValue()??code.value);codeEditor?.setValue(code.value);}sync();});
+form.addEventListener('submit',sync);
 format?.addEventListener('change',()=>command('formatBlock','<'+format.value+'>'));
 color?.addEventListener('input',()=>command('foreColor',color.value));
 form.querySelectorAll('[data-rich-command]').forEach(button=>{
