@@ -15,6 +15,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 };
 
 $settings = $read('admin/settings.php');
+$integrations = $read('app/integrations.php');
 $settingsJs = $read('admin/assets/settings-save.js');
 $cloudflare = $read('cloudflare/settings.php');
 $openai = $read('app/openai.php');
@@ -26,6 +27,8 @@ $contentStudio = $read('modules/content_studio/lib.php');
 $google = $read('modules/google_reports/lib.php');
 $googleAlias = $read('admin/modules.php');
 
+$assert(str_contains($integrations, "if ((\$entry['scope'] ?? '') === 'hosted') return !cms_integration_is_available('content_studio');"),
+    'hosted Social integration is unavailable when the local producer module is installed');
 $assert(str_contains($settings, '$contentStudioInstalled = cms_integration_is_available(\'content_studio\');'),
     'Content Studio package presence is tracked separately from library readiness');
 $assert(str_contains($settings, 'if ($activeSettingsTab === \'connections\' && !$contentStudioInstalled)'),
