@@ -523,7 +523,10 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
             // before the producer module's private data is explicitly purged.
             require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'social_queue.php';
             cms_social_storage_bootstrap();
-            cms_social_queue_migrate_legacy();
+            $socialQueueLock = cms_social_queue_lock();
+            if ($socialQueueLock === false) throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ پاک‌سازی Content Studio را بعداً تکرار کنید.');
+            try { cms_social_queue_migrate_legacy(); }
+            finally { cms_social_queue_unlock($socialQueueLock); }
         }
         $privateModulePath = $privateModulesRoot . DIRECTORY_SEPARATOR . $slug;
         $filesDeleted = cms_module_remove_owned_path($privateModulePath, $privateModulesRoot);
