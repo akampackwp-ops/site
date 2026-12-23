@@ -186,6 +186,7 @@ try {
 }
 
 $seoCounts = ['not_done' => 0, 'weak' => 0, 'correction' => 0, 'good' => 0];
+$seoPendingOrderCount = 0;
 $items = [];
 foreach ($contentRows as $contentRow) {
     $metadataValues = [
@@ -209,6 +210,10 @@ foreach ($contentRows as $contentRow) {
         $seoCategory = 'good';
     }
     $seoCounts[$seoCategory]++;
+    if ($auditIsCurrent && ($audit['status'] ?? '') === 'pending'
+        && ($contentRow['content_type'] ?? '') === 'article' && !empty($audit['findings'])) {
+        $seoPendingOrderCount++;
+    }
     if ($seoCategory !== 'good') {
         $contentRow['seo_category'] = $seoCategory;
         $items[] = $contentRow;
@@ -262,9 +267,13 @@ $seoIssueCount = count($items);
 .seo-settings-form .check input{width:auto}
 .seo-settings-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}
 .seo-error{margin:12px 0;padding:11px 14px;border-radius:8px;background:#fff0ef;color:#9b3530;font-size:12px}
+.seo-order-action{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding-top:15px;border-top:1px solid #edf0f2}
+.seo-order-action p{margin:0;color:#71808a;font-size:11px;line-height:1.8}
+.seo-order-button{flex:none;min-height:40px;padding:9px 18px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.seo-order-button:disabled{background:#aab8bf;cursor:not-allowed;opacity:.8}
 .seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}.seo-proposal-list{padding-right:18px;margin:0}.seo-proposal-list li{margin:0 0 8px}.seo-proposal-value{max-width:360px;max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#657780}
 @media(max-width:900px){.seo-score-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
+@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-order-action{align-items:stretch;flex-direction:column}.seo-order-button{width:100%}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -272,6 +281,7 @@ $seoIssueCount = count($items);
 <main class="seo-page">
 
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
+<?php if ($notice !== ''): ?><p class="seo-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 
 <section class="seo-panel">
 <div class="seo-section-head">
@@ -303,6 +313,14 @@ $seoIssueCount = count($items);
 <?php endforeach; ?>
 </tbody>
 </table>
+</div>
+<div class="seo-order-action">
+<p>گزارش‌های معتبرِ دارای ایراد برای مقاله‌ها به‌صورت یک سفارش به ChatGPT ارسال می‌شوند. برگه‌ها طبق روال، دستی اصلاح می‌شوند. تعداد مقاله‌های آماده سفارش: <?= number_format($seoPendingOrderCount) ?></p>
+<form method="post">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="enqueue_editor_audits">
+<button class="seo-order-button" type="submit"<?= $seoPendingOrderCount < 1 ? ' disabled' : '' ?>>ارسال سفارش سئو</button>
+</form>
 </div>
 </section>
 
