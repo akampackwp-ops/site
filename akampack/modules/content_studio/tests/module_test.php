@@ -615,11 +615,10 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
     $box=cms_social_encrypt($secret);
     $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
     $assert(cms_social_decrypt($box)===$secret,'encrypted social secret round trip');
-    $githubToken=str_repeat('t',32);
-    content_studio_config_save('owner/repository','main',$githubToken,'https://example.com');
-    $assert((content_studio_config()['token']??'')===$githubToken,'GitHub token decrypts for module use');
-    $storedConfig=content_studio_json_read(content_studio_config_path());
-    $assert(is_array($storedConfig['token']??null)&&($storedConfig['token']['algorithm']??'')==='aes-256-gcm','GitHub token is encrypted at rest');
+    content_studio_config_save('https://EXAMPLE.com/');
+    $assert((content_studio_config()['site_url']??'')==='https://example.com','Content Studio site URL is normalized and saved');
+    $throws(static fn()=>content_studio_config_save('http://example.com'),'Content Studio rejects non-HTTPS site URLs');
+    $throws(static fn()=>content_studio_config_save('https://example.com/path'),'Content Studio rejects site URLs with extra paths');
     $throws(static fn()=>content_studio_github_request('GET','.kaveh/orders/../escape.json'),'GitHub path traversal rejected before network request');
     $throws(static fn()=>content_studio_github_request('DELETE','.kaveh/orders/example.json'),'unsupported GitHub HTTP method rejected');
     $assert(str_contains($libSource,'function content_studio_topic_index_lock()')&&str_contains($libSource,'topic-index.lock')&&str_contains($libSource,'function content_studio_topic_index_read_unlocked()')&&str_contains($libSource,'function content_studio_topic_index_seed_cms_unlocked(PDO $pdo):array')&&str_contains($libSource,'return content_studio_topic_index_seed_cms_unlocked($pdo);')&&str_contains($libSource,'فهرست موضوعات در حال به‌روزرسانی است؛ دوباره تلاش کنید.'),'topic index creation and CMS seeding share a validated exclusive lock to prevent concurrent lost updates');
