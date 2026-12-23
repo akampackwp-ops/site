@@ -115,7 +115,7 @@ if (isset($_GET['changed'])) {
 <main>
 
 <section class="panel">
-<h2>تغییر گذرواژه</h2>
+
 <p>برای تغییر گذرواژه، ابتدا گذرواژه فعلی را وارد کنید. گذرواژه جدید باید حداقل ۱۴ نویسه داشته باشد.</p>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
 
