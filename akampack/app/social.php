@@ -274,3 +274,45 @@ function cms_social_schedule_next_slot(): string {
     }
     throw new RuntimeException('در یک سال آینده زمان خالی برای صف شبکه‌های اجتماعی پیدا نشد.');
 }
+
+function cms_social_producer_token_path(): string
+{
+    return cms_social_storage_root() . DIRECTORY_SEPARATOR . 'producer-token.json';
+}
+
+function cms_social_producer_token_read(): array
+{
+    cms_social_storage_bootstrap();
+    return cms_social_json_read(cms_social_producer_token_path(), [
+        'schema' => 1, 'token_hash' => '', 'last_four' => '', 'owner_user_id' => 0, 'updated_at' => '',
+    ]);
+}
+
+/** Rotate the one destination-ingest token; the raw value is returned only once. */
+function cms_social_producer_token_rotate(int $actorId): string
+{
+    if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای ساخت کلید ارسال معتبر نیست.');
+    cms_social_storage_bootstrap();
+    $token = bin2hex(random_bytes(32));
+    cms_social_json_write(cms_social_producer_token_path(), [
+        'schema' => 1,
+        'token_hash' => hash('sha256', $token),
+        'last_four' => substr($token, -4),
+        'owner_user_id' => $actorId,
+        'updated_at' => gmdate(DATE_ATOM),
+    ]);
+    return $token;
+}
+
+/** Verify a destination-ingest bearer token and return its owner account. */
+function cms_social_producer_token_verify(string $token): ?array
+{
+    if (preg_match('/\\A[a-f0-9]{64}\\z/D', $token) !== 1) return null;
+    $stored = cms_social_producer_token_read();
+    $hash = (string)($stored['token_hash'] ?? '');
+    $ownerId = (int)($stored['owner_user_id'] ?? 0);
+    if (preg_match('/\\A[a-f0-9]{64}\\z/D', $hash) !== 1 || $ownerId < 1
+        || !hash_equals($hash, hash('sha256', $token))) return null;
+    return ['owner_user_id' => $ownerId, 'last_four' => (string)($stored['last_four'] ?? '')];
+}
+
