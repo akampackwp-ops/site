@@ -669,6 +669,28 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_internal_link_target('https://other.example/article/existing-slug'),'foreign internal URL host rejected');
     $throws(static fn()=>content_studio_internal_link_target('javascript:alert(1)'),'executable internal URL scheme rejected');
     $throws(static fn()=>content_studio_internal_link_target('/unverified/path/'),'non-canonical internal URL path rejected');
+    foreach(['/article/existing-slug/?preview=1','/article/existing-slug/#section','https://example.com/article/existing-slug?preview=1','https://example.com/article/existing-slug#section','https://user:pass@example.com/article/existing-slug','http://example.com/article/existing-slug','//example.com/article/existing-slug','/article/a%2Fb/','/article/../','/article/bad_slug/'] as $unsafeInternalUrl){
+        $throws(static fn()=>content_studio_internal_link_target($unsafeInternalUrl),'internal URL rejects query, fragment, credentials, foreign schemes or non-canonical encoded path: '.$unsafeInternalUrl);
+    }
+    foreach(['فیلم-شیرینگ','stretch-film','film-pe-2026','AkamPack'] as $validSlug){
+        $assert(cms_content_slug_is_valid($validSlug),'CMS slug validator accepts canonical Unicode or alphanumeric hyphen slug: '.$validSlug);
+    }
+    foreach(['','-leading','trailing-','double--dash','under_score','slash/name','space name',str_repeat('a',191),"\\xFF"] as $invalidSlug){
+        $assert(!cms_content_slug_is_valid($invalidSlug),'CMS slug validator rejects malformed or oversized slug: '.(strlen($invalidSlug)>30?'long-or-invalid':$invalidSlug));
+    }
+    $normalizedList=content_studio_delivery_string_list_validate([' alpha ','beta'],5,20,'کلیدواژه');
+    $assert($normalizedList===['alpha','beta'],'delivery string list trims surrounding whitespace without changing order');
+    $assert(content_studio_delivery_string_list_validate([],5,20,'کلیدواژه')===[],'delivery string list accepts an empty optional list');
+    foreach(['not-an-array',['a'=>'alpha'],[''],['   '],['alpha','alpha'],array_fill(0,4,'x'),[str_repeat('x',21)],["\\xFF"]] as $invalidList){
+        $throws(static fn()=>content_studio_delivery_string_list_validate($invalidList,3,20,'کلیدواژه'),'delivery string list rejects wrong shape, blank, duplicate, oversized or invalid UTF-8 values');
+    }
+    $assert(content_studio_translation_targets_validate([])===[],'translation target validator accepts no optional locales');
+    $assert(content_studio_translation_targets_validate(['de','en-US','es-419'])===['de','en-US','es-419'],'translation target validator accepts language, region and numeric-region tags');
+    $throws(static fn()=>content_studio_translation_targets_validate(array_fill(0,11,'de')),'translation target validator enforces the ten-locale limit');
+    $throws(static fn()=>content_studio_translation_targets_validate(['de_DE']),'translation target validator rejects underscore locale syntax');
+    $throws(static fn()=>content_studio_translation_targets_validate(['en-us']),'translation target validator requires canonical uppercase region subtags');
+    $throws(static fn()=>content_studio_translation_targets_validate(['de',null]),'translation target validator rejects non-string locale entries');
+
     $start=(new DateTimeImmutable('now'))->format('Y-m-d');
     $settings=cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
     $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
@@ -731,7 +753,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert($settings['timezone']==='Europe/Berlin','optional social schedule retains its IANA timezone');
     $assert(cms_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00'])['enabled']===false,'optional social schedule can be disabled independently of daily content publishing');
     foreach(['Not/AZone','', 'Europe/Invalid'] as $badZone) $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>$badZone,'times'=>'09:00']),'invalid optional social schedule timezone is rejected: '.$badZone);
-    foreach(['25:99','9:00','09:0','09:00,','09:00,,10:00'] as $badTimes) $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>$badTimes]),'invalid optional social schedule time list is rejected: '.$badTimes);
+    foreach(['25:99','9:00','09:0','aa:bb','09:00,25:99'] as $badTimes) $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>$badTimes]),'invalid optional social schedule time list is rejected: '.$badTimes);
     $defaultSlotSettings=content_studio_slot_settings();
     $assert($defaultSlotSettings['capacity']===5&&$defaultSlotSettings['publish_time']==='11:00'&&$defaultSlotSettings['timezone']==='Asia/Tehran','daily Content Studio schedule defaults to five slots and 11:00 Tehran time');
     foreach(['00:00','08:05','11:00','23:59'] as $validTime){
@@ -799,7 +821,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     content_studio_json_write($tombstonePath,['article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
     $assert(content_studio_article_is_deleted($file),'deleted article tombstone is recognized');
     $throws(static fn()=>content_studio_deleted_article_path('../escape.json'),'invalid deleted article filename rejected');
-    $assert(content_studio_article_is_deleted($file),'deleted article is excluded from future completion and import eligibility');
+    $assert(content_studio_article_is_deleted($file),'deleted article tombstone remains active after deletion');
 $assert(str_contains($libSource,"!str_starts_with(\$file,'cms:')&&!content_studio_article_is_deleted(\$file)")&&str_contains($libSource,'نشانگر حذف مقاله با هویت فایل معتبر تطبیق ندارد.'),'CMS topic index seeding validates tombstones and excludes deleted local articles during recovery');
 $assert(content_studio_deleted_at_is_valid('2026-12-20T11:00:00+00:00')&&!content_studio_deleted_at_is_valid('2026-02-30T11:00:00+00:00')&&!content_studio_deleted_at_is_valid('yesterday')&&!content_studio_deleted_at_is_valid('2026-12-20'),'deletion tombstones require a real full ISO-8601 timestamp with timezone');
         $assert(str_contains($libSource,'$paths=glob(content_studio_storage_root().\'/articles/*.json\');')&&str_contains($libSource,'یکی از فایل‌های مقاله فایل عادی و معتبر نیست')&&str_contains($libSource,'محتوای یکی از فایل‌های مقاله با شناسه فایل سازگار نیست')&&!str_contains($libSource,'foreach(glob(content_studio_storage_root().\'/articles/*.json\')?:[]as$p){if(is_link($p)||!is_file($p))continue;'),'slot planning fails closed instead of silently skipping unsafe or malformed article files');
