@@ -1361,15 +1361,19 @@ function cms_order_chatgpt_artifact_path(string $module, string $orderId, string
 
 function cms_order_chatgpt_timestamp_valid(string $value): bool
 {
-    if (preg_match('/\\A\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-](?:0\\d|1\\d|2[0-3]):[0-5]\\d)\\z/D', $value) !== 1) {
+    if (preg_match('/\\A\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-](?:0\\d|1\\d|2[0-3]):[0-5]\\d)\\z/D', $value) !== 1) {
         return false;
     }
     $normalized = str_ends_with($value, 'Z') ? substr($value, 0, -1) . '+00:00' : $value;
-    $date = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $normalized);
+    if (preg_match('/\\.(\\d{1,6})(?=[+-])/', $normalized, $fraction) === 1) {
+        $normalized = preg_replace_callback('/\\.(\\d{1,6})(?=[+-])/', static fn(array $match): string => '.' . str_pad($match[1], 6, '0'), $normalized) ?? $normalized;
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:s.uP', $normalized);
+    } else {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $normalized);
+    }
     $errors = DateTimeImmutable::getLastErrors();
     return $date instanceof DateTimeImmutable
-        && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
-        && $date->format('Y-m-d\\TH:i:sP') === $normalized;
+        && ($errors === false || (($errors['warning_count'] ?? 1) === 0 && ($errors['error_count'] ?? 1) === 0));
 }
 
 function cms_order_chatgpt_sync_module(string $module): array
