@@ -50,12 +50,8 @@
     };
     panel.setAttribute('aria-hidden', 'true');
     document.addEventListener('click', event => {
-      const link = event.target.closest('a.button[href="#contact"], a.button[href^="mailto:"]');
-      if (!link) return;
-      const label = (link.textContent || '').replace(/\\s+/g, ' ').trim();
-      const href = (link.getAttribute('href') || '').trim().toLowerCase();
-      if (!label.includes('درخواست مشاوره')) return;
-      if (href !== '#contact' && href !== 'mailto:info@akampack.com') return;
+      const trigger = event.target.closest('[data-chatbot-open]');
+      if (!trigger) return;
       event.preventDefault();
       openChat();
     }, true);
