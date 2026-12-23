@@ -714,7 +714,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="disconnect_cloudflare">
 <label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف آدرس و کلید Gateway ذخیره‌شده را تأیید می‌کنم.</label>
-<button type="submit" class="danger-button" <?= $cloudflareConfig['telegram_gateway_key'] === '' && $cloudflareConfig['worker_url'] === '' ? 'disabled' : '' ?>>قطع اتصال Cloudflare</button>
+<button type="submit" class="danger-button" <?= $cloudflareConfig['telegram_gateway_key'] === '' && $cloudflareConfig['worker_url'] === '' && $cloudflareConfig['telegram_bot_username'] === '' ? 'disabled' : '' ?>>قطع اتصال Cloudflare</button>
 </form>
 </section>
 <?php if ($googleReportsAvailable): ?>
