@@ -848,7 +848,11 @@ source.form.addEventListener('submit',event=>{
   }
   if(root.hasAttribute('data-builder-raw-html')){
    const savedHtmlField=source.form.querySelector('[data-menu-html]');
-   if(savedHtmlField)savedHtmlField.value=htmlFromSections();
+   if(savedHtmlField){
+    const savedHtml=htmlFromSections();
+    const hasBuilderMarker=/<div\\b[^>]*\\bdata-cms-builder=["']1["']/i.test(savedHtml);
+    savedHtmlField.value=savedHtmlField.name==='footer_html'&&!hasBuilderMarker?'<div data-cms-builder="1">'+savedHtml+'</div>':savedHtml;
+   }
   }
   if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
   data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');sync();
