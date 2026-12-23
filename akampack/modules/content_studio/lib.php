@@ -1651,8 +1651,8 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
     }finally{content_studio_queue_control_unlock($websiteLock);}
     return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>[]];
 }
-function content_studio_queue_items(bool $includeSocial=true):array {
-    $items=[];if($includeSocial)cms_social_queue_migrate_legacy();$paths=glob(content_studio_storage_root().'/queue/*.json');
+function content_studio_queue_items():array {
+    $items=[];$paths=glob(content_studio_storage_root().'/queue/*.json');
     if(!is_array($paths))throw new RuntimeException('فهرست فایل‌های صف انتشار قابل خواندن نیست؛ زمان‌بندی متوقف شد.');
     foreach($paths as$p){
         $name=basename($p);$queueFileStat=@lstat($p);
@@ -1695,7 +1695,6 @@ function content_studio_queue_items(bool $includeSocial=true):array {
         $timeOrder=$aTime<=>$bTime;
         return $timeOrder!==0?$timeOrder:strcmp((string)($a['_file']??''),(string)($b['_file']??''));
     });
-    if($includeSocial)$items=array_merge($items,cms_social_queue_items());
     return$items;
 }
 function content_studio_queue_control_lock() {
