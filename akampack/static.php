@@ -462,7 +462,7 @@ if ($canServe) {
         if (in_array($type, ['page', 'article'], true) && $slug !== '') {
             $editUrl = CMS_BASE_PATH . '/admin/'
                 . ($type === 'article' ? 'article-edit.php' : 'page-edit.php')
-                . '?slug=' . rawurlencode($slug);
+                . '?slug=' . rawurlencode($slug) . '&content_type=' . rawurlencode($type);
             $adminTools .= '<a href="' . htmlspecialchars($editUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                 . '">ویرایش صفحه</a>';
         }
