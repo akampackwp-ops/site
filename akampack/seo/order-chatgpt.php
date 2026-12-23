@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once __DIR__ . '/package_service.php';
 
 function cms_seo_order_split_package(array $package, int $maxBytes = 6000000): array
@@ -268,7 +268,7 @@ function cms_order_chatgpt_import_seo(): array
             }
             // Requeue each item only after SEO metadata is committed. The central worker
             // creates translation orders and owns retry/backoff if GitHub submission fails.
-            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
             foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
                 $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
                 if ($contentId !== '') {
