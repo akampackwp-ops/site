@@ -23,16 +23,12 @@ if (!is_string($managerSource)
 
 $adminSource = file_get_contents(dirname(__DIR__) . '/admin/modules.php');
 if (!is_string($adminSource)
-    || !str_contains($adminSource, "header('Allow: GET, HEAD, POST')")
-    || !str_contains($adminSource, "http_response_code(405)")
-    || !str_contains($adminSource, "http_response_code(403)")
-    || !str_contains($adminSource, 'CMS module lifecycle operation failed (')
-    || !str_contains($adminSource, 'عملیات ماژول انجام نشد.')
-    || str_contains($adminSource, '$error = $exception->getMessage()')
-    || str_contains($adminSource, 'cms_module_update($slug)')
-    || str_contains($adminSource, 'name="action" value="update"')
-    || !str_contains($adminSource, 'به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.')) {
-    throw new RuntimeException('Module management must reject unsupported methods and avoid exposing lifecycle exception details.');
+    || !str_contains($adminSource, 'oauth_callback')
+    || !str_contains($adminSource, "http_response_code(404)")
+    || !str_contains($adminSource, "require __DIR__ . '/module.php';")
+    || str_contains($adminSource, 'cms_module_update(')
+    || str_contains($adminSource, 'name="action" value="update"')) {
+    throw new RuntimeException('Legacy module route must remain restricted to the Google OAuth callback and expose no module lifecycle controls.');
 }
 
 $counterPath = $private . DIRECTORY_SEPARATOR . 'loads.txt';
