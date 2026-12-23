@@ -61,7 +61,7 @@ assert.match(files.index, /global-isolated-5/);
 assert.match(files.index, /page-isolated-17/);
 assert.match(files.index, /public-isolated-2/);
 
-assert.match(files.page, /template\\.innerHTML =/);
+assert.match(files.page, /template\.innerHTML =/);
 assert.match(files.page, /certificate-lightbox/);
 assert.match(files.page, /!lightbox\.querySelector\('\.lightbox-body img'\)/);
 assert.match(files.page, /!videoLightbox\.querySelector\('video'\)/);
