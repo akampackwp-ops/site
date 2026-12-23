@@ -26,6 +26,8 @@ try {
         &&str_contains((string)($waitingWorkerStatus['message']??''),'Task Scheduler')
         &&($waitingWorkerStatus['queued_seconds']??0)>=600,
         'manual jobs left queued for ten minutes explicitly report that the Windows worker task needs inspection');
+    $waitingWorkerJob['status']='failed';
+    google_reports_json_write(google_reports_manual_job_path((string)$waitingWorkerJob['job_id']),$waitingWorkerJob);
 
     $throws(static fn()=>google_reports_manual_job_create('collect_report',101),'duplicate active manual jobs are rejected');
     $staleDuplicateJob=google_reports_manual_job_create('collect_gsc_report',105);
