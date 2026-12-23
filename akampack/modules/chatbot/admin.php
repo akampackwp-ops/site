@@ -155,7 +155,7 @@ $base = CMS_BASE_PATH;
 @media(max-width:650px){.chatbot-page .chatbot-conversations-head{align-items:flex-start;flex-direction:column;padding:18px}.chatbot-page .chatbot-conversation-actions{width:100%;align-items:flex-start}.chatbot-page .chatbot-conversation-actions .chatbot-delete-all{flex-wrap:wrap}.chatbot-page .chatbot-conversation-list{padding:0 12px}}
 </style>
 </head>
-<body>
+<body class="chatbot-page">
 <?php $adminUser = $actor; $activeSection = 'module-chatbot'; $adminTitle = 'چت هوشمند'; require dirname(__DIR__, 2) . '/admin/layout-start.php'; ?>
 <main class="settings-page chatbot-page">
 <?php if ($notice !== ''): ?><div class="chat-notice"><?= cms_escape($notice) ?></div><?php endif; ?>
