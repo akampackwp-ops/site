@@ -64,7 +64,7 @@
             }
             if (result.module_purge && typeof result.module_purge === 'object') {
               const number = value => new Intl.NumberFormat('fa-IR').format(Number(value) || 0);
-              message += ' | جدول حذف‌شده: ' + number(result.module_purge.tables_cleared)
+              message += ' | جدول خالی‌شده: ' + number(result.module_purge.tables_cleared)
                 + '، فایل حذف‌شده: ' + number(result.module_purge.files_deleted)
                 + '، سابقه مصرف حذف‌شده: ' + number(result.module_purge.usage_records_deleted);
             }
