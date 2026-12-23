@@ -13,7 +13,7 @@
 #kaveh-chat-close{width:32px;height:32px;padding:0;border:0;border-radius:7px;background:transparent;color:#fff;font:inherit;font-size:23px;line-height:1;cursor:pointer}
 #kaveh-chat-close:hover{background:rgba(255,255,255,.14)}
 #kaveh-chat-body{flex:1;min-height:0;overflow-y:auto;padding:14px;background:#f3f5f8;scrollbar-width:thin;scrollbar-color:#cbd3dd transparent}
-#kaveh-chat-body:empty::before{display:block;width:fit-content;max-width:90%;margin:2px auto 0;padding:9px 13px;border:1px solid #e6eaf0;border-radius:12px;background:#fff;color:#647184;font-size:12px;line-height:1.8;content:"سلام! چطور می‌تونیم کمکتون کنیم؟"}
+#kaveh-chat-body:empty::before{display:block;width:fit-content;max-width:90%;margin:2px 0 0 auto;padding:9px 13px;border:1px solid #e6eaf0;border-radius:12px;background:#fff;color:#647184;font-size:12px;line-height:1.8;content:"سلام! چطور می‌تونیم کمکتون کنیم؟"}
 .kaveh-chat-message{width:fit-content;max-width:86%;margin:8px 0;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.85;overflow-wrap:anywhere;white-space:pre-wrap;box-shadow:none;animation:none}
 .kaveh-chat-message.user{margin-right:auto;margin-left:0;border:0;border-bottom-right-radius:4px;background:#dcecff;color:#2f66fd;text-align:right}
 .kaveh-chat-message.bot{margin-right:0;margin-left:auto;border:1px solid #e4e9ef;border-bottom-left-radius:4px;background:#fff;color:#263342;text-align:right}
