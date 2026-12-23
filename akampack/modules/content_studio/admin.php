@@ -15,7 +15,17 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
  try{
   $action=$_POST['action']??'';
-  if($action==='save_publish_schedule'){
+  if($action==='sync_deliveries'){
+   if(function_exists('set_time_limit'))@set_time_limit(180);
+   $deliverySync=content_studio_sync();
+   $importedCount=count($deliverySync['imported']??[]);
+   $syncFailures=is_array($deliverySync['failures']??null)?$deliverySync['failures']:[];
+   $syncErrors=is_array($deliverySync['sync_errors']??null)?$deliverySync['sync_errors']:[];
+   $notice='همگام‌سازی صریح GitHub انجام شد؛ '.$importedCount.' مقاله وارد استودیو محتوا شد.';
+   if($syncFailures!==[]){$first=$syncFailures[0];$error='ورود سفارش '.(string)($first['order_id']??'نامشخص').' ناموفق بود: '.substr((string)($first['message']??'خطای نامشخص'),0,500);$notice='';}
+   elseif($syncErrors!==[]){$first=$syncErrors[0];$error='همگام‌سازی فایل '.(string)($first['file']??'نامشخص').' ناموفق بود: '.substr((string)($first['message']??'خطای نامشخص'),0,500);$notice='';}
+   elseif($importedCount===0){$notice.=' تحویل جدیدی برای ورود پیدا نشد.';}
+  }elseif($action==='save_publish_schedule'){
    $savedSchedule=content_studio_slot_settings_save($_POST);
    $notice='ساعت انتشار روزانه روی '.$savedSchedule['publish_time'].' به وقت تهران تنظیم شد؛ صف‌های قبلی بدون تغییر می‌مانند.';
   }elseif($action==='start_batch'){
@@ -63,37 +73,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
 content_studio_config();
-if(in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)&&$activeTab==='orders'){
- try{
-  $deliverySync=content_studio_sync();
-  $importedCount=count($deliverySync['imported']??[]);
-  $syncFailures=is_array($deliverySync['failures']??null)?$deliverySync['failures']:[];
-  if($importedCount>0)$notice=$importedCount.' مقاله از GitHub دریافت و به جایگاه‌های تولید محتوا اضافه شد.';
-  if($syncFailures!==[]){
-   $firstFailure=$syncFailures[0];
-   $failureMessage=is_string($firstFailure['message']??null)?trim($firstFailure['message']):'خطای نامشخص';
-   $failureMessage=substr($failureMessage,0,500);
-   $failureOrder=is_string($firstFailure['order_id']??null)?$firstFailure['order_id']:'نامشخص';
-   $error='سفارش '.$failureOrder.' از GitHub دریافت شد، اما اعتبارسنجی/ورود مقاله ناموفق بود: '.$failureMessage;
-  }
-  $syncErrors=is_array($deliverySync['sync_errors']??null)?$deliverySync['sync_errors']:[];
-  if($error===''&&$syncErrors!==[]){
-   $firstSyncError=$syncErrors[0];
-   $syncFile=is_string($firstSyncError['file']??null)?$firstSyncError['file']:'فایل نامشخص';
-   $syncMessage=is_string($firstSyncError['message']??null)?substr($firstSyncError['message'],0,500):'علت نامشخص';
-   $error='همگام‌سازی فایل '.$syncFile.' با سفارش محلی انجام نشد: '.$syncMessage;
-  }
- }catch(Throwable $syncError){
-  error_log('Content Studio admin delivery synchronization failed: '.get_class($syncError).' / '.$syncError->getMessage());
-  $safeMessage=trim((string)$syncError->getMessage());
-  $safeMessage=preg_replace('/(github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]{20,})/','[توکن حذف شد]',$safeMessage)??'';
-  $safeMessage=preg_replace('/(authorization\\s*:\\s*bearer\\s+)\\S+/i','$1[حذف شد]',$safeMessage)??'';
-  $safeMessage=preg_replace('/((?:password|passwd|secret|client_secret)\\s*[:=]\\s*)[^\\s,;]+/i','$1[حذف شد]',$safeMessage)??'';
-  if($safeMessage==='')$safeMessage='بدون پیام تکمیلی';
-  $safeMessage=substr($safeMessage,0,700);
-  if($error==='')$error='همگام‌سازی مقاله‌های تحویل‌شده از GitHub انجام نشد ['.get_class($syncError).']. علت: '.$safeMessage;
- }
-}
 $slotSettings=content_studio_slot_settings();$slotStatus=content_studio_batch_state_read();
 $allArticles=content_studio_articles();
 $allActiveArticles=array_values(array_filter($allArticles,static fn(array $article):bool=>empty($article['state']['completed_at'])&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted'])));
@@ -127,6 +106,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=content_st
 </section>
 </div>
 <div class="cs-tab-content" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>>
+<form method="post" class="cs-batch-action cs-sync-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="sync_deliveries"><button class="cs-secondary" type="submit">دریافت مقاله‌های تحویل‌شده از GitHub</button><small>دریافت و ثبت تحویل‌ها فقط با اقدام صریح مدیر انجام می‌شود.</small></form>
 <?php if(($slotStatus['status']??'idle')==='idle'):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-primary" type="submit"><?=!$legacyBatchDetected?'شروع ساخت ۵ مقاله':'ادامه چرخه سفارش‌های موجود'?></button><small>پنج سفارش مستقل ساخته یا چرخه قدیمی امن بازیابی می‌شود و سفارش‌ها مستقیماً برای GitHub ارسال می‌شوند.</small></form><?php elseif(in_array(($slotStatus['status']??''),['creating','publishing'],true)):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-primary" type="submit">ادامه ساخت و ارسال سفارش‌ها</button></form><?php elseif(($slotStatus['status']??'')==='active'&&!$batchGithubReady):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-secondary" type="submit">تلاش مجدد ارسال سفارش‌ها به GitHub</button></form><?php elseif(($slotStatus['status']??'')==='active'):?><?php elseif(($slotStatus['status']??'')==='finalizing'):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="finalize_batch"><button class="cs-primary" type="submit">ادامه ثبت نهایی</button></form><?php endif;?>
 <section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p></div><?php if(($slotStatus['status']??'')==='active'):?><form method="post" class="cs-finalize-form cs-finalize-slot-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="finalize_batch"><button class="cs-primary" type="submit" <?=(!$batchReady||!$batchSocialReady)?'disabled':''?>>ثبت نهایی</button></form><?php else:?><span class="cs-slot-count"><?=cms_escape((string)count($slotArticles))?> از <?=cms_escape((string)$slotSettings['capacity'])?> مقاله تحویل‌شده</span><?php endif;?></div>
 <div class="cs-slot-list"><?php for($slot=1;$slot<=$displaySlotCount;$slot++):$article=$slotArticles[$slot-1]??null;$file=is_array($article)?(string)($article['_file']??''):'';$state=is_array($article)?($article['state']??[]):[];?>
