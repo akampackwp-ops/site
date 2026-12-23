@@ -26,6 +26,8 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('settings.manage');
+header('Cache-Control: no-store, private, max-age=0, must-revalidate');
+header('Pragma: no-cache');
 try {
     cms_modules_sync();
 } catch (Throwable $exception) {
