@@ -100,8 +100,8 @@ function cms_seo_review_schedule_periodic(int $intervalDays = 14): array
 }
 
 /**
- * Count only distinct first-publication events. Every tenth successful article publication
- * queues a deep review of the most recently published articles.
+ * Retain the distinct-publication counter for backward compatibility.
+ * Site-wide automatic review jobs are disabled; only editor-audit batches may reach the worker.
  */
 function cms_seo_register_published_content(PDO $pdo, string $contentId, string $publishedAt = '', int $actorId = 1): array
 {
