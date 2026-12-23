@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
+require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
@@ -161,6 +162,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 try {
     $seoSettings = cms_seo_settings_get();
+$siteIdentity = cms_settings_repository_get($pdo);
 } catch (Throwable $exception) {
     error_log('SEO settings read failed: ' . get_class($exception));
     $seoSettings = cms_seo_settings_defaults();
@@ -231,29 +233,15 @@ try {
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
 <section class="seo-panel">
-<h2>تنظیمات عمومی SEO</h2>
-<form method="post" class="seo-settings-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="save_settings">
-<label class="wide">نشانی اصلی سایت برای Canonical و Sitemap
-<input type="url" name="site_url" dir="ltr" value="<?= cms_escape((string) $seoSettings['site_url']) ?>" placeholder="https://example.com" autocomplete="url">
-</label>
-<label>الگوی عنوان صفحات و مقالات
-<input type="text" name="title_template" value="<?= cms_escape((string) $seoSettings['title_template']) ?>" maxlength="160" required>
-</label>
-<label>وضعیت پیش‌فرض Robots
-<select name="robots">
-<option value="index,follow" <?= $seoSettings['robots'] === 'index,follow' ? 'selected' : '' ?>>Index, Follow</option>
-<option value="noindex,nofollow" <?= $seoSettings['robots'] === 'noindex,nofollow' ? 'selected' : '' ?>>Noindex, Nofollow</option>
-</select>
-</label>
-<label class="wide">توضیح پیش‌فرض سایت
-<textarea name="default_description" rows="3" maxlength="1000"><?= cms_escape((string) $seoSettings['default_description']) ?></textarea>
-</label>
-<label class="check wide"><input type="checkbox" name="sitemap_enabled" value="1" <?= !empty($seoSettings['sitemap_enabled']) ? 'checked' : '' ?>> تولید Sitemap برای محتوای منتشرشده</label>
-<button type="submit" data-save-indicator>ذخیره تنظیمات SEO</button>
-</form>
-<p class="seo-hint">برای فعال‌شدن Canonical و Sitemap، نشانی HTTPS اصلی سایت را وارد کنید. حالت Noindex روی صفحات عمومی با meta robots اعمال می‌شود.</p>
+<h2>هویت سایت و وضعیت سئو</h2>
+<p class="seo-hint">نام سایت و شعار مستقیماً از بخش هویت سایت خوانده می‌شوند و در عنوان صفحات و توضیحات پیش‌فرض به کار می‌روند.</p>
+<div class="seo-audit-stats">
+<div><strong><?= cms_escape((string) ($siteIdentity['site_name'] ?? '')) ?></strong><span>نام سایت</span></div>
+<div><strong><?= trim((string) ($siteIdentity['site_tagline'] ?? '')) !== '' ? cms_escape((string) $siteIdentity['site_tagline']) : '—' ?></strong><span>شعار سایت</span></div>
+<div><strong dir="ltr"><?= cms_escape((string) ($seoSettings['site_url'] ?? '')) ?></strong><span>دامنه تشخیص‌داده‌شده</span></div>
+</div>
+<p class="seo-hint">Canonical و Sitemap به‌صورت خودکار از دامنه همین سایت ساخته می‌شوند. Sitemap همیشه فعال است؛ محیط لوکال و آزمایشی برای جلوگیری از ایندکس ناخواسته، noindex خواهد بود.</p>
+<p class="seo-hint"><a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">مشاهده robots.txt</a> · <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">مشاهده Sitemap</a></p>
 </section>
 <section class="seo-panel">
 <h2>بررسی سئوی محتوا</h2>
@@ -282,17 +270,17 @@ try {
 
 <section class="seo-panel">
 <h2>ایرادهای ثبت‌شده از ویرایشگر</h2>
-<?php $pendingEditorAudits = array_values(array_filter($editorAudits, static fn(array $audit): bool => ($audit['status'] ?? '') === 'pending' && !empty($audit['findings']))); ?>
-<p class="seo-hint">تحلیل زنده برگه‌ها و مقالات، ایرادهای متن، کلیدواژه، تصاویر و لینک‌ها را اینجا ثبت می‌کند. موارد ثبت‌شده تا زمان ارسال در صف باقی می‌مانند.</p>
+<?php $editorAudits = array_values(array_filter($editorAudits, static fn(array $audit): bool => ($audit['content_type'] ?? '') === 'article'));
+$pendingEditorAudits = array_values(array_filter($editorAudits, static fn(array $audit): bool => ($audit['status'] ?? '') === 'pending' && !empty($audit['findings']))); ?>
+<p class="seo-hint">تحلیل زنده فقط مقالات را بررسی می‌کند. جزئیات فنی ایرادها برای تهیه بسته اصلاحی به ChatGPT ارسال می‌شوند و در این پنل نمایش داده نمی‌شوند. موارد ثبت‌شده تا زمان ارسال در صف باقی می‌مانند.</p>
 <div class="seo-audit-stats">
-<div><strong><?= number_format(count($pendingEditorAudits)) ?></strong><span>محتوای دارای ایرادِ ارسال‌نشده</span></div>
-<div><strong><?= number_format(array_sum(array_map(static fn(array $audit): int => (int) ($audit['finding_count'] ?? 0), $pendingEditorAudits))) ?></strong><span>مجموع ایرادهای آماده ارسال</span></div>
+<div><strong><?= number_format(array_sum(array_map(static fn(array $audit): int => (int) ($audit['finding_count'] ?? 0), $pendingEditorAudits))) ?></strong><span><?= number_format(count($pendingEditorAudits)) ?> مقاله دارای ایراد · مجموع ایرادهای آماده ثبت اصلاحات</span></div>
 </div>
 <?php if ($pendingEditorAudits !== []): ?>
 <form method="post" class="seo-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="enqueue_editor_audits">
-<button type="submit">ارسال همه ایرادها برای اصلاح با ChatGPT</button>
+<button type="submit">ثبت اصلاحات</button>
 </form>
 <?php else: ?>
 <p class="seo-hint">در حال حاضر ایراد ثبت‌نشده‌ای برای ارسال وجود ندارد.</p>
@@ -301,23 +289,14 @@ try {
 <p class="seo-hint">پس از اجرای تحلیل در ابزار سئوی ویرایشگر و ثبت گزارش، نتایج اینجا نمایش داده می‌شوند.</p>
 <?php else: ?>
 <div class="seo-table-wrap"><table class="seo-table">
-<thead><tr><th>محتوا</th><th>نوع</th><th>امتیاز</th><th>تعداد ایراد</th><th>وضعیت</th><th>جزئیات</th><th>ویرایش</th></tr></thead><tbody>
+<thead><tr><th>مقاله</th><th>امتیاز</th><th>تعداد ایراد</th><th>وضعیت</th><th>ویرایش</th></tr></thead><tbody>
 <?php foreach ($editorAudits as $audit): ?>
 <?php $auditEditUrl = CMS_BASE_PATH . '/admin/' . (($audit['content_type'] ?? '') === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) ($audit['content_id'] ?? '')); ?>
 <tr>
 <td><?= cms_escape((string) ($audit['content_title'] ?? '')) ?></td>
-<td><?= ($audit['content_type'] ?? '') === 'article' ? 'مقاله' : 'برگه' ?></td>
 <td><?= number_format((int) ($audit['score'] ?? 0)) ?> / ۱۰۰</td>
 <td><?= number_format((int) ($audit['finding_count'] ?? 0)) ?></td>
 <td><span class="seo-state<?= ($audit['status'] ?? '') === 'pending' ? ' missing' : '' ?>"><?= cms_escape(match ($audit['status'] ?? '') { 'pending' => 'آماده ارسال', 'queued' => 'در صف ChatGPT', 'submitted' => 'سفارش به GitHub ارسال شد', 'clear' => 'بدون ایراد', default => 'نامشخص' }) ?></span><?php if (!empty($audit['queue_run_id'])): ?><small><?= cms_escape((string) $audit['queue_run_id']) ?></small><?php endif; ?></td>
-<td>
-<?php if (empty($audit['findings'])): ?>موردی ثبت نشده است.
-<?php else: ?><ul class="seo-proposal-list">
-<?php foreach (array_slice($audit['findings'], 0, 30) as $finding): ?>
-<li><strong><?= cms_escape(match ($finding['severity'] ?? '') { 'critical' => 'بحرانی', 'high' => 'زیاد', 'medium' => 'متوسط', 'low' => 'کم', default => 'اطلاعاتی' }) ?> · <?= cms_escape((string) ($finding['issue'] ?? '')) ?></strong><div><?= cms_escape((string) ($finding['details'] ?? '')) ?></div></li>
-<?php endforeach; ?>
-</ul><?php endif; ?>
-</td>
 <td class="seo-actions"><a href="<?= cms_escape($auditEditUrl) ?>">ویرایش محتوا</a></td>
 </tr>
 <?php endforeach; ?>
@@ -325,136 +304,9 @@ try {
 <?php endif; ?>
 </section>
 
-<section class="seo-panel">
-<h2>بازنگری سئوی سایت</h2>
-<p class="seo-hint">با هر ۱۰ انتشار جدید و موفق، بازنگری خودکار <?= (int) ($reviewDashboard['settings']['batch_size'] ?? 10) ?> محتوای منتشرشده اخیر در صف قرار می‌گیرد. فهرست کامل مقالات و برگه‌های منتشرشده نیز برای یافتن مقصدهای لینک داخلی در اختیار تحلیل قرار می‌گیرد.</p>
-<div class="seo-audit-stats">
-<div><strong><?= number_format((int) $reviewDashboard['published_count']) ?></strong><span>انتشارهای یکتای شمارش‌شده</span></div>
-<div><strong><?= number_format((int) $reviewDashboard['until_next_batch']) ?></strong><span>انتشار تا بازنگری بعدی</span></div>
-</div>
-<form method="post" class="seo-settings-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="save_review_settings">
-<input type="hidden" name="auto_batch_enabled" value="0">
-<label class="check wide"><input type="checkbox" name="auto_batch_enabled" value="1" <?= !empty($reviewDashboard['settings']['auto_batch_enabled']) ? 'checked' : '' ?>> فعال‌بودن بازنگری خودکار پس از هر ۱۰ انتشار</label>
-<label>تعداد محتوای بررسی عمیق در هر دوره
-<select name="batch_size">
-<option value="10" <?= (int) ($reviewDashboard['settings']['batch_size'] ?? 10) === 10 ? 'selected' : '' ?>>۱۰ محتوای اخیر</option>
-<option value="20" <?= (int) ($reviewDashboard['settings']['batch_size'] ?? 10) === 20 ? 'selected' : '' ?>>۲۰ محتوای اخیر</option>
-</select>
-</label>
-<button type="submit" data-save-indicator>ذخیره تنظیمات بازنگری</button>
-</form>
-<p class="seo-hint">شمارش انتشارها همیشه بر اساس انتشار موفق و یکتای مقاله یا برگه انجام می‌شود؛ ویرایش یا انتشار مجدد همان محتوا شمارنده را افزایش نمی‌دهد.</p>
-<form method="post" class="seo-settings-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="start_review">
-<label class="wide">دامنه بازنگری
-<select name="scope">
-<option value="all">تمام مقالات و برگه‌های منتشرشده</option>
-<option value="recent_20">۲۰ محتوای منتشرشده اخیر</option>
-<option value="recent_10">۱۰ محتوای منتشرشده اخیر</option>
-</select>
-</label>
-<button type="submit">ثبت درخواست بازنگری سئو</button>
-</form>
-<p class="seo-hint">درخواست فقط در صف ثبت می‌شود؛ Worker آن را به بسته‌های قابل مدیریت تبدیل کرده و سفارش‌ها را برای ChatGPT ارسال می‌کند.</p>
-<?php if (!empty($reviewDashboard['jobs'])): ?>
-<h3>آخرین اجراها</h3>
-<div class="seo-table-wrap"><table class="seo-table">
-<thead><tr><th>شناسه اجرا</th><th>نوع</th><th>دامنه</th><th>وضعیت</th><th>زمان ثبت</th><th>تعداد سفارش‌ها</th><th>وضعیت سفارش‌ها</th></tr></thead><tbody>
-<?php foreach ($reviewDashboard['jobs'] as $job): ?>
-<tr>
-<td dir="ltr"><?= cms_escape((string) ($job['run_id'] ?? '')) ?></td>
-<td><?= ($job['type'] ?? '') === 'automatic_batch' ? 'خودکار' : 'دستی' ?></td>
-<td><?= ($job['scope'] ?? '') === 'all' ? 'کل سایت' : (($job['scope'] ?? '') === 'recent_20' ? '۲۰ مورد اخیر' : '۱۰ مورد اخیر') ?></td>
-<td><?php $jobStatus = (string) ($job['status'] ?? ''); echo cms_escape(match ($jobStatus) { 'pending' => 'در صف', 'processing' => 'در حال ساخت سفارش', 'retry' => 'تلاش مجدد', 'awaiting_deliveries' => 'منتظر پاسخ ChatGPT', 'completed' => 'تکمیل‌شده', 'needs_attention' => 'نیازمند بررسی', 'failed' => 'ناموفق', default => 'نامشخص' }); ?></td>
-<td dir="ltr"><?= cms_escape((string) ($job['created_at'] ?? '')) ?></td>
-<td><?= number_format(count($job['order_ids'] ?? [])) ?></td>
-<td><?= cms_escape(implode('، ', array_unique(array_map(static function (string $status): string { return match ($status) { 'queued', 'pending' => 'در صف', 'processing' => 'در حال پردازش', 'completed' => 'تکمیل', 'failed', 'send_failed' => 'ناموفق', 'needs_revision' => 'نیازمند اصلاح', default => $status }; }, array_values($job['order_statuses'] ?? []))))) ?></td>
-</tr>
-<?php endforeach; ?>
-</tbody></table></div>
-<?php endif; ?>
-<h3>آخرین گزارش‌های بازنگری</h3>
-<form method="post" class="seo-settings-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="download_reports">
-<label>تعداد در هر فایل <input type="number" name="report_limit" min="1" max="1000" value="500"></label>
-<label>شروع از گزارش شماره <input type="number" name="report_offset" min="0" value="0"></label>
-<button type="submit">دریافت صفحه گزارش‌های سئو (JSON)</button>
-<p class="seo-hint">برای آرشیوهای بزرگ، مقدار شروع را طبق next_offset فایل قبلی افزایش دهید.</p>
-</form>
-<?php if ($recentReports === []): ?>
-<p class="seo-hint">پس از دریافت نخستین تحویل سئو، گزارش‌های ساختاریافته اینجا نمایش داده می‌شوند.</p>
-<?php else: ?>
-<div class="seo-table-wrap"><table class="seo-table">
-<thead><tr><th>محتوا</th><th>تاریخ بررسی</th><th>یافته‌ها</th><th>جزئیات</th></tr></thead><tbody>
-<?php foreach ($recentReports as $report): ?>
-<tr>
-<td><?= cms_escape((string) ($report['content_title'] ?? '')) ?> <small><?= ($report['content_type'] ?? '') === 'article' ? 'مقاله' : 'برگه' ?></small></td>
-<td dir="ltr"><?= cms_escape((string) ($report['created_at'] ?? '')) ?></td>
-<td><?= number_format((int) ($report['finding_count'] ?? 0)) ?></td>
-<td>
-<?php if (empty($report['findings'])): ?>مورد مشخصی گزارش نشده است.
-<?php else: ?>
-<ul class="seo-proposal-list">
-<?php foreach ($report['findings'] as $finding): ?>
-<li><strong><?= cms_escape(match ($finding['severity'] ?? '') { 'critical' => 'بحرانی', 'high' => 'زیاد', 'medium' => 'متوسط', 'low' => 'کم', default => 'اطلاعاتی' }) ?> · <?= cms_escape((string) ($finding['issue'] ?? '')) ?></strong>
-<div><?= cms_escape((string) ($finding['details'] ?? '')) ?></div>
-<div><?= cms_escape((string) ($finding['recommendation'] ?? '')) ?></div></li>
-<?php endforeach; ?>
-</ul>
-<?php endif; ?>
-</td>
-</tr>
-<?php endforeach; ?>
-</tbody></table></div>
-<?php endif; ?>
-</section>
 
-<section class="seo-panel">
-<h2>اصلاحات محتوایی پیشنهادی برای تأیید</h2>
-<p class="seo-hint">اصلاح متن، لینک داخلی، لینک خارجی و Alt تصاویر ابتدا به‌صورت پیشنهاد ذخیره می‌شود. هنگام تأیید، نسخه فعلی محتوا دوباره کنترل می‌شود؛ اگر محتوا از زمان سفارش تغییر کرده باشد، پیشنهاد منقضی و اعمال نمی‌شود.</p>
-<?php if ($pendingChanges === []): ?>
-<p class="seo-hint">در حال حاضر پیشنهاد اصلاحیِ منتظر تأیید وجود ندارد.</p>
-<?php else: ?>
-<div class="seo-table-wrap"><table class="seo-table">
-<thead><tr><th>محتوا</th><th>نوع تغییر</th><th>تعداد</th><th>مقادیر پیشنهادی</th><th>دلیل</th><th>عملیات</th></tr></thead><tbody>
-<?php foreach ($pendingChanges as $change): ?>
-<tr>
-<td><?= cms_escape((string) ($change['content_title'] ?? '')) ?></td>
-<td><?= cms_escape(implode('، ', array_unique(array_map(static function (array $op): string { return match ($op['operation'] ?? '') { 'replace_internal_link' => 'لینک داخلی', 'set_alt' => 'متن جایگزین تصویر', 'propose_text_revision' => 'بازنگری متن', 'propose_external_link' => 'لینک خارجی', default => 'اصلاح محتوا' }; }, $change['operations'] ?? [])))) ?></td>
-<td><?= number_format(count($change['operations'] ?? [])) ?></td>
-<td><ul class="seo-proposal-list">
-<?php foreach ($change['operations'] as $operation): ?>
-<li>
-<strong><?= cms_escape(match ($operation['operation'] ?? '') { 'replace_internal_link' => 'لینک داخلی', 'set_alt' => 'Alt تصویر', 'propose_text_revision' => 'بازنویسی متن', 'propose_external_link' => 'لینک خارجی', default => 'اصلاح' }) ?></strong>
-<div class="seo-proposal-value"><del><?= cms_escape(function_exists('mb_substr') ? mb_substr((string) ($operation['old_value'] ?? ''), 0, 350, 'UTF-8') : substr((string) ($operation['old_value'] ?? ''), 0, 350)) ?></del></div>
-<div class="seo-proposal-value"><ins><?= cms_escape(function_exists('mb_substr') ? mb_substr((string) ($operation['new_value'] ?? ''), 0, 350, 'UTF-8') : substr((string) ($operation['new_value'] ?? ''), 0, 350)) ?></ins></div>
-</li>
-<?php endforeach; ?>
-</ul></td>
-<td><?= cms_escape((string) ($change['operations'][0]['reason'] ?? '')) ?></td>
-<td>
-<form method="post" style="display:inline">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="approve_content_changes">
-<input type="hidden" name="change_id" value="<?= cms_escape((string) $change['change_id']) ?>">
-<button type="submit">تأیید و اعمال</button>
-</form>
-<form method="post" style="display:inline">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="reject_content_changes">
-<input type="hidden" name="change_id" value="<?= cms_escape((string) $change['change_id']) ?>">
-<button type="submit">رد پیشنهاد</button>
-</form>
-</td>
-</tr>
-<?php endforeach; ?>
-</tbody></table></div>
-<?php endif; ?>
-</section>
+
+
 
 <p class="seo-hint">نشانی <a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">robots.txt</a> و <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">sitemap.xml</a> از تنظیمات بالا و محتوای منتشرشده ساخته می‌شوند.</p>
 </main>
