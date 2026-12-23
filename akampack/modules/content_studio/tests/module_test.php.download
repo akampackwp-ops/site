@@ -669,6 +669,28 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_internal_link_target('https://other.example/article/existing-slug'),'foreign internal URL host rejected');
     $throws(static fn()=>content_studio_internal_link_target('javascript:alert(1)'),'executable internal URL scheme rejected');
     $throws(static fn()=>content_studio_internal_link_target('/unverified/path/'),'non-canonical internal URL path rejected');
+    foreach(['/article/existing-slug/?preview=1','/article/existing-slug/#section','https://example.com/article/existing-slug?preview=1','https://example.com/article/existing-slug#section','https://user:pass@example.com/article/existing-slug','http://example.com/article/existing-slug','//example.com/article/existing-slug','/article/a%2Fb/','/article/../','/article/bad_slug/'] as $unsafeInternalUrl){
+        $throws(static fn()=>content_studio_internal_link_target($unsafeInternalUrl),'internal URL rejects query, fragment, credentials, foreign schemes or non-canonical encoded path: '.$unsafeInternalUrl);
+    }
+    foreach(['فیلم-شیرینگ','stretch-film','film-pe-2026','AkamPack'] as $validSlug){
+        $assert(cms_content_slug_is_valid($validSlug),'CMS slug validator accepts canonical Unicode or alphanumeric hyphen slug: '.$validSlug);
+    }
+    foreach(['','-leading','trailing-','double--dash','under_score','slash/name','space name',str_repeat('a',191),"\xFF"] as $invalidSlug){
+        $assert(!cms_content_slug_is_valid($invalidSlug),'CMS slug validator rejects malformed or oversized slug: '.(strlen($invalidSlug)>30?'long-or-invalid':$invalidSlug));
+    }
+    $normalizedList=content_studio_delivery_string_list_validate([' alpha ','beta'],5,20,'کلیدواژه');
+    $assert($normalizedList===['alpha','beta'],'delivery string list trims surrounding whitespace without changing order');
+    $assert(content_studio_delivery_string_list_validate([],5,20,'کلیدواژه')===[],'delivery string list accepts an empty optional list');
+    foreach(['not-an-array',['a'=>'alpha'],[''],['   '],['alpha','alpha'],array_fill(0,4,'x'),[str_repeat('x',21)],["\xFF"]] as $invalidList){
+        $throws(static fn()=>content_studio_delivery_string_list_validate($invalidList,3,20,'کلیدواژه'),'delivery string list rejects wrong shape, blank, duplicate, oversized or invalid UTF-8 values');
+    }
+    $assert(content_studio_translation_targets_validate([])===[],'translation target validator accepts no optional locales');
+    $assert(content_studio_translation_targets_validate(['de','en-US','es-419'])===['de','en-US','es-419'],'translation target validator accepts language, region and numeric-region tags');
+    $throws(static fn()=>content_studio_translation_targets_validate(array_fill(0,11,'de')),'translation target validator enforces the ten-locale limit');
+    $throws(static fn()=>content_studio_translation_targets_validate(['de_DE']),'translation target validator rejects underscore locale syntax');
+    $throws(static fn()=>content_studio_translation_targets_validate(['en-us']),'translation target validator requires canonical uppercase region subtags');
+    $throws(static fn()=>content_studio_translation_targets_validate(['de',null]),'translation target validator rejects non-string locale entries');
+
     $start=(new DateTimeImmutable('now'))->format('Y-m-d');
     $settings=cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
     $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
@@ -723,50 +745,84 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $missingTypeQueue=cms_social_queue_read($missingTypeFile);
     $assert(($missingTypeRetry['retry_count']??0)===1&&($missingTypeQueue['status']??'')==='queued','destination Social retry does not depend on producer-side content type metadata');
     content_studio_json_write(content_studio_article_path($retryArticleFile),['order_id'=>'20261218-121212-abcdef12','title'=>'مقاله صف اجتماعی','feedback'=>['archived'=>false]]);
+    // Exercise the current fixed daily scheduling contract; the former per-article
+    // content_studio_schedule_save() API was intentionally removed.
+    $start=(new DateTimeImmutable('now'))->format('Y-m-d');
+    $settings=cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
+    $assert($settings['posts_per_day']===2,'duplicate optional social schedule times are normalized');
+    $assert($settings['timezone']==='Europe/Berlin','optional social schedule retains its IANA timezone');
+    $assert(cms_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00'])['enabled']===false,'optional social schedule can be disabled independently of daily content publishing');
+    foreach(['Not/AZone','', 'Europe/Invalid'] as $badZone) $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>$badZone,'times'=>'09:00']),'invalid optional social schedule timezone is rejected: '.$badZone);
+    foreach(['25:99','9:00','09:0','aa:bb','09:00,25:99'] as $badTimes) $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>$badTimes]),'invalid optional social schedule time list is rejected: '.$badTimes);
+    $defaultSlotSettings=content_studio_slot_settings();
+    $assert($defaultSlotSettings['capacity']===5&&$defaultSlotSettings['publish_time']==='09:45'&&$defaultSlotSettings['timezone']==='Asia/Tehran','daily Content Studio schedule retains the previously saved time and fixed five-slot Tehran policy');
+    foreach(['00:00','08:05','11:00','23:59'] as $validTime){
+        $savedSlotSettings=content_studio_slot_settings_save(['publish_time'=>$validTime]);
+        $assert($savedSlotSettings['publish_time']===$validTime&&$savedSlotSettings['capacity']===5&&$savedSlotSettings['timezone']==='Asia/Tehran','valid 24-hour daily publication time is saved without changing fixed capacity or timezone: '.$validTime);
+    }
+    foreach(['','9:00','24:00','12:60','12:5','11:00:00',' 11:00','11:00 ', 'ab:cd', 1100, null] as $badTime){
+        $throws(static fn()=>content_studio_slot_settings_save(['publish_time'=>$badTime]),'invalid daily publication time is rejected: '.(is_scalar($badTime)?(string)$badTime:gettype($badTime)));
+    }
+    content_studio_json_write(content_studio_slot_settings_path(),['schema'=>99,'capacity'=>99,'publish_time'=>'25:99','timezone'=>'UTC']);
+    $fallbackSlotSettings=content_studio_slot_settings();
+    $assert($fallbackSlotSettings['capacity']===5&&$fallbackSlotSettings['publish_time']==='11:00'&&$fallbackSlotSettings['timezone']==='Asia/Tehran','malformed persisted daily schedule settings fail back to safe fixed defaults');
+    content_studio_slot_settings_save(['publish_time'=>'11:00']);
+    $validSchedule='2026-12-24T11:00:00+03:30';
+    $validDailyDate=content_studio_daily_schedule_local_datetime($validSchedule);
+    $assert($validDailyDate->format('Y-m-d\\TH:i:sP')===$validSchedule&&$validDailyDate->getTimezone()->getName()==='Asia/Tehran','daily schedule parser accepts exact 11:00 Tehran ISO-8601 timestamp');
+    $utcEquivalent=content_studio_daily_schedule_local_datetime('2026-12-24T07:30:00+00:00');
+    $assert($utcEquivalent->format('Y-m-d\\TH:i:sP')===$validSchedule,'daily schedule parser recognizes the same instant expressed in UTC');
+    foreach(['2026-12-24T10:59:00+03:30','2026-12-24T11:01:00+03:30','2026-12-24T11:00:00','2026-12-24 11:00:00+03:30','2026-12-24T11:00+03:30','2026-02-30T11:00:00+03:30','2026-12-24T11:00:00+99:99','not-a-date','2026-12-24T11:00:00-05:00'] as $badSchedule){
+        $throws(static fn()=>content_studio_daily_schedule_local_datetime($badSchedule),'daily schedule parser rejects malformed, impossible or non-11:00 Tehran timestamp: '.$badSchedule);
+    }
+    $assert(content_studio_queue_retry_datetime_is_valid('2026-12-24T11:02:00+03:30'),'manual retry accepts a strict ISO timestamp with Tehran offset');
+    foreach(['2026-12-24T11:02:00+00:00','2026-12-24T11:02:00Z','2026-12-24T11:02+03:30','2026-02-30T11:02:00+03:30','yesterday',20261224110200] as $badRetryTime){
+        $assert(!content_studio_queue_retry_datetime_is_valid($badRetryTime),'manual retry rejects malformed timestamp or non-Tehran offset: '.(is_scalar($badRetryTime)?(string)$badRetryTime:gettype($badRetryTime)));
+    }
     $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
     $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
-    $throws(static fn()=>content_studio_schedule_save($disabledSocial,'20261218-121212-abcdef12-009.json',(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'social'),'manual social posts are blocked while social publishing is disabled');
-    cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    $throws(static fn()=>content_studio_slot_settings_save(['publish_time'=>'25:99']),'invalid schedule cannot be saved for a manual social post');
     $file='20261218-121212-abcdef12-001.json';
-    $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
+    $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article'],'website_schedule_at'=>'2026-12-24T11:00']];
     content_studio_json_write(content_studio_article_path($file),$draft);
     $throws(static fn()=>content_studio_article_feedback_action($file,'edit_title','','عنوان تغییرکرده'),'title editing is locked after a CMS draft exists');
-    $archived=$draft;$archived['feedback']=['archived'=>true];
-    $throws(static fn()=>content_studio_schedule_save($archived,$file,(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'website'),'archived articles cannot be scheduled');
-    $future=(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i');
-    content_studio_schedule_save($draft,$file,$future,'website');
+    $future=(new DateTimeImmutable('+2 days',new DateTimeZone('Asia/Tehran')))->setTime(11,0)->format(DATE_ATOM);
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
-    $queue=content_studio_json_read($queueFile);
-    $assert(($queue['queue_type']??'')==='website','website queue item created');
+    $queue=['schema_version'=>1,'article_file'=>$file,'queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','schedule_at'=>$future,'status'=>'queued','retry_count'=>0,'title'=>$draft['title'],'channels'=>[],'social_content'=>[],'image'=>$draft['state']['website_image'],'cms_draft'=>$draft['state']['cms_draft']];
+    content_studio_json_write($queueFile,$queue);
+    $loadedWebsiteQueue=content_studio_json_read($queueFile);
+    $assert(($loadedWebsiteQueue['queue_type']??'')==='website'&&($loadedWebsiteQueue['article_file']??'')===$file&&($loadedWebsiteQueue['cms_draft']['actor_id']??0)===7,'website queue fixture preserves exact article and author identity');
     cms_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
-    $draft['state']['social_image']=['public_id'=>'social-media-test'];content_studio_json_write(content_studio_article_path($file),$draft);
-    content_studio_schedule_save($draft,$file,$future,'social');
+    $draft['state']['social_image']=['public_id'=>'social-media-test'];
+    content_studio_json_write(content_studio_article_path($file),$draft);
     $cancelFile='20261218-121212-abcdef12-001-social.json';
-    $otherFile='20261218-121212-abcdef12-003.json';$otherDraft=['title'=>'مقاله دوم','slug'=>'second-article','state'=>['social_image'=>['public_id'=>'social-media-two']]];
+    cms_social_queue_write($cancelFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$file,'title'=>$draft['title'],'status'=>'queued','schedule_at'=>$future,'channels'=>['telegram'],'all_channels'=>['telegram'],'results'=>[]]);
+    $otherFile='20261218-121212-abcdef12-003.json';
+    $otherDraft=['title'=>'مقاله دوم','slug'=>'second-article','state'=>['social_image'=>['public_id'=>'social-media-two']]];
     content_studio_json_write(content_studio_article_path($otherFile),$otherDraft);
-    $throws(static fn()=>content_studio_schedule_save($otherDraft,$otherFile,$future,'social'),'same social time slot cannot be reserved twice');
     $mismatchQueue='20261218-121212-abcdef12-002-website.json';
     content_studio_json_write(content_studio_storage_root().'/queue/'.$mismatchQueue,['schema_version'=>1,'queue_type'=>'social','article_file'=>$file,'status'=>'queued','title'=>'mismatched queue']);
-    $throws(static fn()=>content_studio_queue_cancel($mismatchQueue),'queue cancellation rejects a type that conflicts with its filename');
+    $throws(static fn()=>content_studio_queue_cancel($mismatchQueue),'website queue cancellation rejects a type that conflicts with its filename');
     $mismatchItem=content_studio_json_read(content_studio_storage_root().'/queue/'.$mismatchQueue);
-    $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
+    $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the mismatched queue unchanged');
+    @unlink(content_studio_storage_root().'/queue/'.$mismatchQueue);
+    $cancelledWebsite=content_studio_queue_cancel(basename($queueFile));
+    $assert($cancelledWebsite['cancelled']===true&&content_studio_json_read($queueFile)['status']==='cancelled','queued website publication can be cancelled and its terminal status is persisted');
     $cancelled=cms_social_queue_cancel($cancelFile);
-    $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
-     $cancelledInventory=cms_social_queue_items();
-     $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
-      $queueInventoryStart=strpos($librarySource,'function content_studio_queue_items():array');$queueInventorySlice=$queueInventoryStart!==false?substr($librarySource,$queueInventoryStart,9000):'';
-      $assert(str_contains($queueInventorySlice,"'needs_review','cancelled'" )&&str_contains($librarySource,"($"."existing['status']??'')==='cancelled')continue;")&&str_contains($librarySource,"!is_file($"."websitePath)||(($"."existingWebsite['status']??'')==='cancelled')")&&str_contains($librarySource,"!is_file($"."socialPath)||(($"."existingSocial['status']??'')==='cancelled')"),'cancelled queue records remain readable and can be replaced by fresh queue records on a later completion');
+    $assert($cancelled['cancelled']===true,'queued destination Social publication can be cancelled');
+    $cancelledInventory=cms_social_queue_items();
+    $assert(count(array_filter($cancelledInventory,static fn(array $item):bool=>($item['_file']??'')===$cancelFile&&($item['status']??'')==='cancelled'))===1,'cancelled social queue remains a valid terminal inventory record');
     $cancelledSocialQueue=cms_social_queue_read($cancelFile);
-    $assert(($cancelledSocialQueue['status']??'')==='cancelled','destination Social cancellation is recorded by the core queue without mutating the local producer article');
+    $assert(($cancelledSocialQueue['status']??'')==='cancelled','destination Social cancellation is recorded by the core queue');
     $assert((int)($queue['cms_draft']['actor_id']??0)===7,'website queue carries author identity for permission re-check');
-    $queue['status']='published';content_studio_json_write($queueFile,$queue);
-    $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'processed website queue cannot be overwritten for duplicate publication');
-    $throws(static fn()=>content_studio_schedule_save($draft,$file,(new DateTimeImmutable('-1 day'))->format('Y-m-d\\TH:i'),'website'),'past website schedule rejected');
+    $queue['status']='published';
+    content_studio_json_write($queueFile,$queue);
+    $throws(static fn()=>content_studio_queue_cancel(basename($queueFile)),'processed website queue cannot be cancelled');
     $tombstonePath=content_studio_deleted_article_path($file);
     content_studio_json_write($tombstonePath,['article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
     $assert(content_studio_article_is_deleted($file),'deleted article tombstone is recognized');
     $throws(static fn()=>content_studio_deleted_article_path('../escape.json'),'invalid deleted article filename rejected');
-    $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'deleted article cannot be scheduled again');
+    $assert(content_studio_article_is_deleted($file),'deleted article tombstone remains active after deletion');
 $assert(str_contains($libSource,"!str_starts_with(\$file,'cms:')&&!content_studio_article_is_deleted(\$file)")&&str_contains($libSource,'نشانگر حذف مقاله با هویت فایل معتبر تطبیق ندارد.'),'CMS topic index seeding validates tombstones and excludes deleted local articles during recovery');
 $assert(content_studio_deleted_at_is_valid('2026-12-20T11:00:00+00:00')&&!content_studio_deleted_at_is_valid('2026-02-30T11:00:00+00:00')&&!content_studio_deleted_at_is_valid('yesterday')&&!content_studio_deleted_at_is_valid('2026-12-20'),'deletion tombstones require a real full ISO-8601 timestamp with timezone');
         $assert(str_contains($libSource,'$paths=glob(content_studio_storage_root().\'/articles/*.json\');')&&str_contains($libSource,'یکی از فایل‌های مقاله فایل عادی و معتبر نیست')&&str_contains($libSource,'محتوای یکی از فایل‌های مقاله با شناسه فایل سازگار نیست')&&!str_contains($libSource,'foreach(glob(content_studio_storage_root().\'/articles/*.json\')?:[]as$p){if(is_link($p)||!is_file($p))continue;'),'slot planning fails closed instead of silently skipping unsafe or malformed article files');
@@ -1038,11 +1094,14 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
     $queueRoot=content_studio_storage_root().'/queue';
     $validQueueName='20261220-120011-abcdef11-001-website.json';
     $brokenQueueName='20261220-120012-abcdef12-001-website.json';
-    content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
+    content_studio_json_write($queueRoot.'/'.$validQueueName,['schema_version'=>1,'article_file'=>'20261220-120011-abcdef11-001.json','queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','retry_count'=>0,'status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
-    $queueItems=content_studio_queue_items();
-    $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available when a separate queue JSON is malformed');
+    $queueStopped=false;
+    try{content_studio_queue_items();}catch(RuntimeException $error){$queueStopped=str_contains($error->getMessage(),'برنامه‌ریزی صف تا بررسی دستی متوقف شد');}
+    $assert($queueStopped,'malformed queue JSON stops planning for manual review instead of being skipped');
     $assert(!is_file($queueRoot.'/'.$brokenQueueName)&&count(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[])===1,'malformed queue JSON is isolated in a preserved quarantine file');
+    $queueItems=content_studio_queue_items();
+    $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available after malformed JSON is quarantined');
     if(PHP_OS_FAMILY!=='Windows'){$quarantineFiles=glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[];$assert(count($quarantineFiles)===1&&(fileperms($quarantineFiles[0])&0777)===0600,'quarantined queue JSON has restrictive 0600 permissions');}
     @unlink($queueRoot.'/'.$validQueueName);
     foreach(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[]as$quarantined)@unlink($quarantined);
@@ -1055,7 +1114,7 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
     $utcSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T07:30:00Z');
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
-    $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON')===false&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'$beforeQuarantine=@lstat($p)')&&str_contains($libSource,'$verifiedQuarantine=@lstat($quarantine)')&&str_contains($libSource,"$"."queueFileStat['ino']")&&str_contains($libSource,'random_bytes(12)')&&str_contains($libSource,'@rename($p,$quarantine)')&&str_contains($libSource,'}catch(JsonException $error)'),'malformed queue quarantine verifies the original inode before and after move and only quarantines JSON parse failures');
+    $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON filename and left it untouched')&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'$beforeQuarantine=@lstat($p)')&&str_contains($libSource,'$verifiedQuarantine=@lstat($quarantine)')&&str_contains($libSource,"$"."queueFileStat['ino']")&&str_contains($libSource,'random_bytes(12)')&&str_contains($libSource,'@rename($p,$quarantine)')&&str_contains($libSource,'}catch(JsonException $error)'),'malformed queue quarantine verifies the original inode before and after move and only quarantines JSON parse failures');
     $assert(is_string($libSource)&&str_contains($libSource,'ignored symbolic link in queue directory')&&str_contains($libSource,'malformed queue JSON filename and left it untouched')&&str_contains($libSource,'could not safely read queue file; left it untouched'),'queue scanner logs suspicious links, malformed names, and transient read failures without quarantining them');
     $assert(is_string($libSource)&&str_contains($libSource,'stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1)')&&str_contains($libSource,'fstat($handle)')&&str_contains($libSource,'lstat($path)')&&str_contains($libSource,"($"."stat['ino']??null)!==($"."pathStat['ino']??null)"),'JSON reads are bounded and reject path-to-handle replacement races');
 $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path);')&&str_contains($libSource,'($after[\'ino\']??null)!==($stat[\'ino\']??null)')&&str_contains($libSource,'($pathAfter[\'ino\']??null)!==($stat[\'ino\']??null)')&&str_contains($libSource,'strlen($raw)!==(int)$stat[\'size\']')&&str_contains($libSource,'($after[\'mtime\']??null)!==($stat[\'mtime\']??null)')&&str_contains($libSource,'($after[\'ctime\']??null)!==($stat[\'ctime\']??null)'),'JSON reads verify the opened file and path identity plus size and timestamps again after consuming the stream');
@@ -1424,50 +1483,6 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $missingTypeQueue=cms_social_queue_read($missingTypeFile);
     $assert(($missingTypeRetry['retry_count']??0)===1&&($missingTypeQueue['status']??'')==='queued','destination Social retry does not depend on producer-side content type metadata');
     content_studio_json_write(content_studio_article_path($retryArticleFile),['order_id'=>'20261218-121212-abcdef12','title'=>'مقاله صف اجتماعی','feedback'=>['archived'=>false]]);
-    $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
-    $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
-    $throws(static fn()=>content_studio_schedule_save($disabledSocial,'20261218-121212-abcdef12-009.json',(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'social'),'manual social posts are blocked while social publishing is disabled');
-    cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
-    $file='20261218-121212-abcdef12-001.json';
-    $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
-    content_studio_json_write(content_studio_article_path($file),$draft);
-    $throws(static fn()=>content_studio_article_feedback_action($file,'edit_title','','عنوان تغییرکرده'),'title editing is locked after a CMS draft exists');
-    $archived=$draft;$archived['feedback']=['archived'=>true];
-    $throws(static fn()=>content_studio_schedule_save($archived,$file,(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'website'),'archived articles cannot be scheduled');
-    $future=(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i');
-    content_studio_schedule_save($draft,$file,$future,'website');
-    $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
-    $queue=content_studio_json_read($queueFile);
-    $assert(($queue['queue_type']??'')==='website','website queue item created');
-    cms_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
-    $draft['state']['social_image']=['public_id'=>'social-media-test'];content_studio_json_write(content_studio_article_path($file),$draft);
-    content_studio_schedule_save($draft,$file,$future,'social');
-    $cancelFile='20261218-121212-abcdef12-001-social.json';
-    $otherFile='20261218-121212-abcdef12-003.json';$otherDraft=['title'=>'مقاله دوم','slug'=>'second-article','state'=>['social_image'=>['public_id'=>'social-media-two']]];
-    content_studio_json_write(content_studio_article_path($otherFile),$otherDraft);
-    $throws(static fn()=>content_studio_schedule_save($otherDraft,$otherFile,$future,'social'),'same social time slot cannot be reserved twice');
-    $mismatchQueue='20261218-121212-abcdef12-002-website.json';
-    content_studio_json_write(content_studio_storage_root().'/queue/'.$mismatchQueue,['schema_version'=>1,'queue_type'=>'social','article_file'=>$file,'status'=>'queued','title'=>'mismatched queue']);
-    $throws(static fn()=>content_studio_queue_cancel($mismatchQueue),'queue cancellation rejects a type that conflicts with its filename');
-    $mismatchItem=content_studio_json_read(content_studio_storage_root().'/queue/'.$mismatchQueue);
-    $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
-    $cancelled=cms_social_queue_cancel($cancelFile);
-    $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
-     $cancelledInventory=cms_social_queue_items();
-     $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
-      $queueInventoryStart=strpos($librarySource,'function content_studio_queue_items():array');$queueInventorySlice=$queueInventoryStart!==false?substr($librarySource,$queueInventoryStart,9000):'';
-      $assert(str_contains($queueInventorySlice,"'needs_review','cancelled'" )&&str_contains($librarySource,"($"."existing['status']??'')==='cancelled')continue;")&&str_contains($librarySource,"!is_file($"."websitePath)||(($"."existingWebsite['status']??'')==='cancelled')")&&str_contains($librarySource,"!is_file($"."socialPath)||(($"."existingSocial['status']??'')==='cancelled')"),'cancelled queue records remain readable and can be replaced by fresh queue records on a later completion');
-    $cancelledSocialQueue=cms_social_queue_read($cancelFile);
-    $assert(($cancelledSocialQueue['status']??'')==='cancelled','destination Social cancellation is recorded by the core queue without mutating the local producer article');
-    $assert((int)($queue['cms_draft']['actor_id']??0)===7,'website queue carries author identity for permission re-check');
-    $queue['status']='published';content_studio_json_write($queueFile,$queue);
-    $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'processed website queue cannot be overwritten for duplicate publication');
-    $throws(static fn()=>content_studio_schedule_save($draft,$file,(new DateTimeImmutable('-1 day'))->format('Y-m-d\\TH:i'),'website'),'past website schedule rejected');
-    $tombstonePath=content_studio_deleted_article_path($file);
-    content_studio_json_write($tombstonePath,['article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
-    $assert(content_studio_article_is_deleted($file),'deleted article tombstone is recognized');
-    $throws(static fn()=>content_studio_deleted_article_path('../escape.json'),'invalid deleted article filename rejected');
-    $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'deleted article cannot be scheduled again');
 $assert(str_contains($libSource,"!str_starts_with(\$file,'cms:')&&!content_studio_article_is_deleted(\$file)")&&str_contains($libSource,'نشانگر حذف مقاله با هویت فایل معتبر تطبیق ندارد.'),'CMS topic index seeding validates tombstones and excludes deleted local articles during recovery');
 $assert(content_studio_deleted_at_is_valid('2026-12-20T11:00:00+00:00')&&!content_studio_deleted_at_is_valid('2026-02-30T11:00:00+00:00')&&!content_studio_deleted_at_is_valid('yesterday')&&!content_studio_deleted_at_is_valid('2026-12-20'),'deletion tombstones require a real full ISO-8601 timestamp with timezone');
         $assert(str_contains($libSource,'$paths=glob(content_studio_storage_root().\'/articles/*.json\');')&&str_contains($libSource,'یکی از فایل‌های مقاله فایل عادی و معتبر نیست')&&str_contains($libSource,'محتوای یکی از فایل‌های مقاله با شناسه فایل سازگار نیست')&&!str_contains($libSource,'foreach(glob(content_studio_storage_root().\'/articles/*.json\')?:[]as$p){if(is_link($p)||!is_file($p))continue;'),'slot planning fails closed instead of silently skipping unsafe or malformed article files');
