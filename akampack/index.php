@@ -171,7 +171,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         }
     }
     $twitterCard = $ogImageUrl !== '' ? 'summary_large_image' : 'summary';
-    $robotsDirective = (string) ($seoSettings['robots'] ?? 'index,follow');
+    $robotsDirective = cms_seo_robots_directive($seoSettings);
     if (!is_array($item) && ($pageSlug !== null || $articleSlug !== null)) {
         $robotsDirective = 'noindex,nofollow';
     }
