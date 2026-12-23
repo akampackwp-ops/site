@@ -90,6 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (function_exists('set_time_limit')) @set_time_limit(180);
             $syncResult = content_studio_sync();
             $importedCount = count($syncResult['imported'] ?? []);
+            $downloadedCount = count($syncResult['downloaded_deliveries'] ?? []);
             $failureCount = count($syncResult['failures'] ?? []);
             $syncErrorCount = count($syncResult['sync_errors'] ?? []);
             $issues = array_slice(array_merge($syncResult['failures'] ?? [], $syncResult['sync_errors'] ?? []), 0, 5);
@@ -100,10 +101,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $file = (string) ($issue['order_id'] ?? $issue['file'] ?? 'نامشخص');
                     $details[] = $file . ': ' . substr((string) ($issue['message'] ?? 'خطای نامشخص'), 0, 260);
                 }
-                $error = 'همگام‌سازی ' . $importedCount . ' مقاله را وارد کرد؛ ' . $failureCount . ' خطای ورود و ' . $syncErrorCount . ' خطای خواندن/تطبیق داشت. ' . implode(' | ', $details);
+                $error = 'دانلود ' . $downloadedCount . ' تحویل؛ ورود ' . $importedCount . ' مقاله. وضعیت محلی: ' . json_encode($syncResult['local_order_statuses'] ?? [], JSON_UNESCAPED_UNICODE) . '. ' . $failureCount . ' خطای ورود و ' . $syncErrorCount . ' خطای خواندن/تطبیق: ' . implode(' | ', $details);
+            } elseif ($importedCount === 0) {
+                $error = 'هیچ مقاله‌ای وارد نشد؛ دانلود تحویل‌ها: ' . $downloadedCount . '، سفارش محلی: ' . (int) ($syncResult['local_order_count'] ?? 0) . '، سفارش GitHub: ' . (int) ($syncResult['remote_order_count'] ?? 0) . '، وضعیت سفارش‌های محلی: ' . json_encode($syncResult['local_order_statuses'] ?? [], JSON_UNESCAPED_UNICODE) . '.';
             } else {
                 $notice = 'همگام‌سازی سفارش‌های مقاله از GitHub انجام شد؛ ' . $importedCount . ' مقاله وارد CMS شد.';
-                if ($importedCount === 0) $notice .= ' تحویل جدیدی برای ورود وجود نداشت.';
             }
             cms_security_audit_log('content_studio_github_deliveries_synced', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'save_execution_mode') {
