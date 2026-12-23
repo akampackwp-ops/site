@@ -6,11 +6,6 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
-try {
-    cms_modules_sync();
-} catch (Throwable $exception) {
-    error_log('CMS module synchronization before GitHub dashboard failed: ' . get_class($exception));
-}
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 
@@ -25,6 +20,11 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('settings.manage');
+try {
+    cms_modules_sync();
+} catch (Throwable $exception) {
+    error_log('CMS module synchronization before admin page failed: ' . get_class($exception));
+}
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $notice = '';
 $error = '';
