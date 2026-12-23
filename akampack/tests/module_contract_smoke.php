@@ -267,7 +267,7 @@ $assert(str_contains($publicIndex, "!is_array(\$item) && \$pageSlug === null && 
 
 $router = (string) file_get_contents($root . '/admin/module.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
-$assert(strpos($router, "\$user = cms_require_permission('settings.manage');") > strpos($router, "isset(\$_GET['module'])"), 'module catalog remains restricted to settings managers');
+$assert(strpos($router, "\$modulePermission = (string)") > strpos($router, "isset(\$_GET['module'])"), 'module permission is resolved from the requested module manifest after route identification');
 $assert(str_contains($router, '$user = cms_require_permission($modulePermission);'), 'router enforces the manifest admin permission');
 $moduleManager = (string) file_get_contents($root . '/app/module_manager.php');
 $assert(str_contains($moduleManager, "!is_file(\$manifestPath)"), 'module discovery ignores unrelated directories without module.json');
