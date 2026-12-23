@@ -7,6 +7,11 @@ require_once dirname(__DIR__) . '/app/admin_ajax.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/social.php';
 require_once dirname(__DIR__) . '/app/social_queue.php';
+require_once dirname(__DIR__) . '/app/integrations.php';
+if (cms_integration_is_available('content_studio')) {
+    http_response_code(404);
+    exit('صف انتشار شبکه‌های اجتماعی فقط روی سایت آنلاین مقصد در دسترس است.');
+}
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
