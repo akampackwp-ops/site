@@ -52,6 +52,17 @@ if ($googleReportsAvailable) {
     try { $googleReportsConfig = google_reports_config(); }
     catch (Throwable $exception) { error_log('Google Reports connection settings could not be read: ' . get_class($exception)); }
 }
+$contentStudioAvailable = cms_integration_is_available('content_studio');
+$contentStudioDestinationConfig = [];
+if ($contentStudioAvailable) {
+    $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
+    if (is_link($contentStudioLib) || !is_file($contentStudioLib)) $contentStudioAvailable = false;
+    else {
+        require_once $contentStudioLib;
+        try { $contentStudioDestinationConfig = content_studio_social_destination_config(); }
+        catch (Throwable $exception) { error_log('Content Studio destination connection settings could not be read: ' . get_class($exception)); }
+    }
+}
 $pdo = cms_auth_db();
 $systemStatus = cms_system_status($pdo);
 $publishedPages = cms_settings_repository_published_pages($pdo);
