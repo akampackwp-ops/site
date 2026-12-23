@@ -131,7 +131,7 @@ $adminTitle = 'دسته‌بندی مقالات';
 <body>
 <?php require __DIR__ . '/layout-start.php'; ?>
 <main class="category-admin">
-<header class="category-page-header"><div><h2>دسته‌بندی مقالات</h2><p>دسته‌ها را مدیریت کن و آن‌ها را برای مرتب‌سازی مقاله‌ها به‌کار ببر.</p></div><a class="category-back-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت به مقالات</a></header>
+<header class="category-page-header"><div><p>دسته‌ها را مدیریت کن و آن‌ها را برای مرتب‌سازی مقاله‌ها به‌کار ببر.</p></div><a class="category-back-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">بازگشت به مقالات</a></header>
 <section class="category-panel">
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 
