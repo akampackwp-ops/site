@@ -77,7 +77,7 @@ if($batchOrderIds!==[])usort($slotArticles,static fn(array $a,array $b):int=>arr
 $displaySlotCount=in_array(($slotStatus['status']??'idle'),['creating','publishing','active','finalizing'],true)||(($slotStatus['status']??'idle')==='idle'&&count($legacyOrderIds)===5)?5:count($slotArticles);
 $batchReady=count($slotArticles)===5;$batchGithubReady=empty($slotStatus['github_failed']);$batchSocialReady=content_studio_social_enabled_channels()!==[];
 if($batchReady)foreach($slotArticles as $batchArticle)if(!is_array($batchArticle['state']['website_image']??null)||!is_array($batchArticle['state']['social_image']??null)){$batchReady=false;break;}
-$csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_studio&module_asset=';
+$csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=content_studio&module_asset=';
 ?><!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استودیو محتوا</title>
 <link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/assets/typography.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/style-panel1.css'))?>"><link rel="stylesheet" href="<?=cms_escape(cms_asset_url('/admin/assets/admin-common.css'))?>"><link rel="stylesheet" href="<?=cms_escape($asset.'style.css')?>">
