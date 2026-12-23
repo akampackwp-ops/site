@@ -593,6 +593,8 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(content_studio_topic_match(content_studio_topic_signature($articleC),$sigA)===null,'shared focus keyword alone does not reject distinct topics');
     $internalTarget=content_studio_internal_link_target('/article/existing-slug/');
     $assert(($internalTarget['content_type']??'')==='article'&&($internalTarget['slug']??'')==='existing-slug','canonical relative article URL is parsed safely');
+    $persianTarget=content_studio_internal_link_target('/article/'.rawurlencode('فیلم-شیرینگ').'/');
+    $assert(($persianTarget['slug']??'')==='فیلم-شیرینگ','canonical Persian CMS article URL is parsed safely');
     $absoluteTarget=content_studio_internal_link_target('https://example.com/page/about-us');
     $assert(($absoluteTarget['content_type']??'')==='page'&&($absoluteTarget['slug']??'')==='about-us','absolute canonical URL on configured site is parsed');
     $throws(static fn()=>content_studio_internal_link_target('https://other.example/article/existing-slug'),'foreign internal URL host rejected');
@@ -734,6 +736,7 @@ $migrationSource=$migrationStart!==false&&$migrationEnd!==false?substr($libraryS
 $assert(str_contains($migrationSource,'social_posts_truncated')&&str_contains($migrationSource,'سفارش قدیمی چندمقاله‌ای')&&!str_contains($migrationSource,'brand_reference_file')&&str_contains($migrationSource,'content-studio-delivery-v1'),'legacy order migration applies current delivery and registry rules without a duplicate brand path');
 $assert(str_contains($siteIndexSource,'cms_content_category_list($pdo)')&&str_contains($siteIndexSource,'categories_available')&&str_contains($siteIndexSource,'categories')&&str_contains($siteIndexSource,'>2000'),'shared content inventory includes the actual CMS category IDs and availability state');
 $assert(is_array($contentIndexSchema)&&in_array('categories',$contentIndexSchema['required']??[],true)&&in_array('categories_available',$contentIndexSchema['required']??[],true)&&($contentIndexSchema['properties']['categories']['items']['properties']['id']['type']??'')==='integer','content inventory schema exposes typed managed category IDs to article orders');
+$assert(($contentIndexSchema['properties']['items']['items']['properties']['slug']['maxLength']??null)===190&&!isset($contentIndexSchema['properties']['items']['items']['properties']['slug']['pattern']),'published content inventory schema permits canonical Persian CMS slugs');
 $assert(str_contains($importSource,'content_studio_delivery_category_ids_validate')&&str_contains($importSource,"'category_ids'")&&str_contains($librarySource,"'category_ids'=>is_array("),'article delivery validates current category IDs and persists them into CMS metadata and source content');
 $assert(($deliverySchema['properties']['articles']['items']['properties']['category_ids']['items']['type']??'')==='integer'&&!isset($deliverySchema['properties']['articles']['items']['properties']['categories'])&&!isset($deliverySchema['properties']['articles']['items']['properties']['tags']),'delivery contract accepts CMS category IDs and does not advertise unsupported free-form categories or tags');
 $assert(str_contains($librarySource,'cms_content_category_validate_ids')&&str_contains($librarySource,'$ids')&&str_contains($librarySource,'category_ids'),'category assignment uses the CMS repository validator rather than unverified category names');
@@ -1292,6 +1295,8 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(content_studio_topic_match(content_studio_topic_signature($articleC),$sigA)===null,'shared focus keyword alone does not reject distinct topics');
     $internalTarget=content_studio_internal_link_target('/article/existing-slug/');
     $assert(($internalTarget['content_type']??'')==='article'&&($internalTarget['slug']??'')==='existing-slug','canonical relative article URL is parsed safely');
+    $persianTarget=content_studio_internal_link_target('/article/'.rawurlencode('فیلم-شیرینگ').'/');
+    $assert(($persianTarget['slug']??'')==='فیلم-شیرینگ','canonical Persian CMS article URL is parsed safely');
     $absoluteTarget=content_studio_internal_link_target('https://example.com/page/about-us');
     $assert(($absoluteTarget['content_type']??'')==='page'&&($absoluteTarget['slug']??'')==='about-us','absolute canonical URL on configured site is parsed');
     $throws(static fn()=>content_studio_internal_link_target('https://other.example/article/existing-slug'),'foreign internal URL host rejected');
@@ -1988,6 +1993,8 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(content_studio_topic_match(content_studio_topic_signature($articleC),$sigA)===null,'shared focus keyword alone does not reject distinct topics');
     $internalTarget=content_studio_internal_link_target('/article/existing-slug/');
     $assert(($internalTarget['content_type']??'')==='article'&&($internalTarget['slug']??'')==='existing-slug','canonical relative article URL is parsed safely');
+    $persianTarget=content_studio_internal_link_target('/article/'.rawurlencode('فیلم-شیرینگ').'/');
+    $assert(($persianTarget['slug']??'')==='فیلم-شیرینگ','canonical Persian CMS article URL is parsed safely');
     $absoluteTarget=content_studio_internal_link_target('https://example.com/page/about-us');
     $assert(($absoluteTarget['content_type']??'')==='page'&&($absoluteTarget['slug']??'')==='about-us','absolute canonical URL on configured site is parsed');
     $throws(static fn()=>content_studio_internal_link_target('https://other.example/article/existing-slug'),'foreign internal URL host rejected');
