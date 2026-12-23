@@ -93,8 +93,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=4-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=5-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-list.js')) ?>" defer></script>
 </head>
@@ -135,7 +134,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <option value="restore">بازگردانی موارد بایگانی‌شده</option>
 </select>
 </label>
-<button class="secondary content-bulk-submit" type="submit" data-save-indicator>اجرا</button>
+<button class="secondary content-bulk-submit" type="submit">اجرا</button>
 <span class="content-bulk-help">برای عملیات، مربع کنار هر <?= $type === 'page' ? 'برگه' : 'مقاله' ?> را انتخاب کن.</span>
 </div>
 <div class="table-wrap">
@@ -163,7 +162,7 @@ $displayDate = $item['status'] === 'published'
 <?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action" data-save-indicator>انتشار</button><?php elseif ($item['status'] === 'published'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action" data-save-indicator>لغو انتشار</button><?php endif; ?>
 </td>
 <td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($displayDate)) ?></td>
-<td class="content-delete-cell"><button type="submit" class="content-delete-button" data-save-indicator name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
+<td class="content-delete-cell"><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
 </tr>
 <?php endforeach; ?>
 <?php if ($items === []): ?><tr><td colspan="5"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
