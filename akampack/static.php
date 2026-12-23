@@ -456,7 +456,7 @@ if ($canServe) {
         $html
     ) ?? $html;
     if ($showStaticAdminTools) {
-        $adminTools = '<div class="public-admin-tools" dir="rtl"><a href="'
+        $adminTools = '<details class="public-admin-tools" dir="rtl"><summary aria-label="ابزارهای مدیریت" title="ابزارهای مدیریت"><span aria-hidden="true">⌄</span></summary><div class="public-admin-tools-menu"><a href="'
             . htmlspecialchars(CMS_BASE_PATH . '/admin/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             . '">داشبورد</a>';
         if (in_array($type, ['page', 'article'], true) && $slug !== '') {
@@ -466,7 +466,7 @@ if ($canServe) {
             $adminTools .= '<a href="' . htmlspecialchars($editUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                 . '">ویرایش صفحه</a>';
         }
-        $adminTools .= '</div>';
+        $adminTools .= '</div></details>';
         $html = preg_replace_callback('~<body\\b[^>]*>~i', static fn(array $m): string => $m[0] . $adminTools, $html, 1) ?? $html;
     }
     $html = cms_asset_version_html($html);
