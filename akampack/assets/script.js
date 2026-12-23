@@ -5,7 +5,8 @@ document.documentElement.classList.add('js');
 document.addEventListener('click', event => {
   const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
   if (!link) return;
-  const targetName = decodeURIComponent(link.getAttribute('href').slice(1));
+  let targetName = link.getAttribute('href').slice(1);
+  try { targetName = decodeURIComponent(targetName); } catch (_) { return; }
   if (!targetName) return;
   const targetAliases = {
     top: 'sitehead',
