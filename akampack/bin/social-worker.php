@@ -7,10 +7,22 @@ if (PHP_SAPI !== 'cli') {
 }
 if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
+require_once dirname(__DIR__) . '/app/integrations.php';
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     fwrite(STDERR, "Kaveh CMS is not installed.\n");
     exit(1);
+}
+
+try {
+    cms_modules_sync();
+} catch (Throwable $exception) {
+    error_log('[Kaveh Social Worker] module-state check failed: ' . get_class($exception));
+    exit(1);
+}
+if (cms_integration_is_available('content_studio')) {
+    fwrite(STDOUT, "Social publishing worker is disabled on local Content Studio installations.\n");
+    exit(0);
 }
 
 require_once dirname(__DIR__) . '/app/media_repository.php';
