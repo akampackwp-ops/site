@@ -1966,6 +1966,7 @@ function content_studio_queue_cancel(string $queueFile):array {
 function content_studio_internal_link_target(string $url):array {
     if($url===''||preg_match('/[\\x00-\\x20\\\\]/',$url))throw new InvalidArgumentException('پیوند داخلی معتبر نیست.');
     $parts=parse_url($url);if(!is_array($parts))throw new InvalidArgumentException('ساختار پیوند داخلی معتبر نیست.');
+    if(isset($parts['query'])||isset($parts['fragment']))throw new InvalidArgumentException('پیوند داخلی نباید پارامتر پرس‌وجو یا بخش لنگر داشته باشد.');
     $scheme=strtolower((string)($parts['scheme']??''));$host=strtolower((string)($parts['host']??''));$path=(string)($parts['path']??'');
     if($host!==''){
         $site=parse_url((string)(content_studio_config()['site_url']??''));$siteHost=strtolower((string)($site['host']??''));
