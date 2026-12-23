@@ -2,7 +2,7 @@
   "schema_version": 1,
   "module": "content_studio",
   "order_id": "content-studio-3",
-  "status": "open",
+  "status": "ready",
   "created_at": "2026-12-19T20:57:30+00:00",
   "quantity": 1,
   "content_type": "both",
