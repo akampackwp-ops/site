@@ -285,24 +285,10 @@ if (videoLightbox && !videoLightbox.querySelector('video')) {
 if (!videoLightbox && videoTriggers.length) {
   const sourceUrl = videoTriggers[0].dataset.videoSrc || '';
   if (sourceUrl) {
-    videoLightbox = document.createElement('div');
-    videoLightbox.className = 'lightbox video-popup';
-    videoLightbox.setAttribute('role', 'dialog');
-    videoLightbox.setAttribute('aria-modal', 'true');
-    videoLightbox.setAttribute('aria-label', 'ویدئوی معرفی');
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'بستن');
-    close.textContent = '×';
-    const player = document.createElement('video');
-    player.controls = true;
-    player.playsInline = true;
-    player.preload = 'none';
-    const source = document.createElement('source');
-    source.src = sourceUrl;
-    source.type = 'video/mp4';
-    player.append(source);
-    videoLightbox.append(close, player);
+    const template = document.createElement('template');
+    template.innerHTML = `<div class="lightbox video-popup"><button type="button"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><video controls="" playsinline="" preload="none"><source src="" type="video/mp4"></video></div>`;
+    videoLightbox = template.content.firstElementChild;
+    videoLightbox.querySelector('source').src = sourceUrl;
     document.body.append(videoLightbox);
   }
 }
@@ -469,44 +455,29 @@ if (eventVideoPopup && !eventVideoPopup.querySelector('.video-list video') && ev
 }
 
 if (!eventVideoPopup && eventVideoSourceTriggers.length) {
-  eventVideoPopup = document.createElement('div');
-  eventVideoPopup.className = 'lightbox video-popup events-video';
-  eventVideoPopup.setAttribute('role', 'dialog');
-  eventVideoPopup.setAttribute('aria-modal', 'true');
-  eventVideoPopup.setAttribute('aria-label', 'ویدئوهای نمایشگاه');
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.setAttribute('aria-label', 'بستن');
-  close.textContent = '×';
-  const previous = document.createElement('button');
-  previous.type = 'button';
-  previous.className = 'video-prev';
-  previous.setAttribute('aria-label', 'ویدئوی قبلی');
-  previous.textContent = '‹';
-  const next = document.createElement('button');
-  next.type = 'button';
-  next.className = 'video-next';
-  next.setAttribute('aria-label', 'ویدئوی بعدی');
-  next.textContent = '›';
-  const list = document.createElement('div');
-  list.className = 'video-list';
+  const template = document.createElement('template');
+  template.innerHTML = `<div class="lightbox video-popup events-video">
+  <button type="button"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+  <button class="video-prev" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+  <div class="video-list"><span class="video-date"></span></div>
+  <button class="video-next" type="button"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>`;
+  eventVideoPopup = template.content.firstElementChild;
+  const list = eventVideoPopup.querySelector('.video-list');
+  const date = list.querySelector('.video-date');
   eventVideoSourceTriggers.forEach((trigger, index) => {
     const player = document.createElement('video');
-    player.controls = true;
-    player.playsInline = true;
-    player.preload = 'none';
+    player.setAttribute('controls', '');
+    player.setAttribute('playsinline', '');
+    player.setAttribute('preload', 'none');
     if (index === 0) player.classList.add('is-active');
     const source = document.createElement('source');
     source.src = trigger.dataset.videoSrc;
     source.type = 'video/mp4';
     player.append(source);
-    list.append(player);
+    list.insertBefore(player, date);
   });
-  const date = document.createElement('span');
-  date.className = 'video-date';
   date.textContent = eventVideoSourceTriggers[0]?.closest('article')?.querySelector('small')?.textContent?.trim() || '';
-  list.append(date);
-  eventVideoPopup.append(close, previous, list, next);
   document.body.append(eventVideoPopup);
 }
 
