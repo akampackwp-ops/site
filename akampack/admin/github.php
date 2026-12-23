@@ -158,7 +158,8 @@ try {
     // but are excluded from the active GitHub order list.
     $orders = array_values(array_filter($orders, static fn(array $order): bool =>
         !(($order['module'] ?? '') === 'content_studio'
-            && in_array(($order['status'] ?? ''), ['superseded', 'completed', 'delivery_received', 'cancelled', 'rejected'], true))
+            && (in_array(($order['status'] ?? ''), ['superseded', 'completed', 'delivery_received', 'cancelled', 'rejected'], true)
+                || ($order['queue_status'] ?? '') === 'completed'))
     ));
 } catch (Throwable $exception) {
     error_log('CMS ChatGPT order list unavailable: ' . get_class($exception));
@@ -200,7 +201,8 @@ foreach ($orders as $order) {
     if (!isset($moduleCounts[$module])) continue;
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     $orderStatus = (string) ($order['status'] ?? 'pending');
-    if (in_array($orderStatus, ['completed', 'delivery_received', 'superseded', 'cancelled', 'rejected'], true)) continue;
+    if (in_array($orderStatus, ['completed', 'delivery_received', 'superseded', 'cancelled', 'rejected'], true)
+        || ($module === 'content_studio' && ($order['queue_status'] ?? '') === 'completed')) continue;
     if (in_array($orderStatus, ['send_failed', 'failed'], true)) {
         if ($orderStatus === 'send_failed') $moduleCounts[$module]['send_failed'] += $units;
         continue;
@@ -356,7 +358,8 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php endif; ?>
 <?php
 $visibleOrders = array_values(array_filter($orders, static function (array $order) use ($moduleState): bool {
-    if (($order['status'] ?? '') === 'completed') return false;
+    if (($order['status'] ?? '') === 'completed'
+        || (($order['module'] ?? '') === 'content_studio' && ($order['queue_status'] ?? '') === 'completed')) return false;
     $module = (string) ($order['module'] ?? '');
     // Orders from optional modules are visible only while their module is active.
     if (in_array($module, ['content_studio', 'google_reports'], true)
