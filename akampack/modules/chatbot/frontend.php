@@ -11,23 +11,25 @@ try {
     return;
 }
 
-$endpoint = (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/public.php';
+$endpointPath = (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/public.php';
 $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنلاین'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$endpoint = htmlspecialchars($endpoint, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$endpoint = htmlspecialchars($endpointPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$iconUrl = htmlspecialchars($endpointPath . '?asset=icon&v=chat-icon-3', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-9', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $chatbotCss = file_get_contents(__DIR__ . '/style.css');
 if (!is_string($chatbotCss)) $chatbotCss = '';
 
-ob_start(static function (string $html) use ($endpoint, $title, $chatbotCss): string {
+ob_start(static function (string $html) use ($endpoint, $iconUrl, $scriptUrl, $title, $chatbotCss): string {
     if (http_response_code() >= 400) return $html;
     $widget = '<style id="kaveh-chat-styles">' . $chatbotCss . '</style>'
         . '<div id="kaveh-chat-root" data-endpoint="' . $endpoint . '">'
-        . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی" aria-controls="kaveh-chat" aria-expanded="false"><img src="' . $endpoint . '?asset=icon&v=chat-icon-3" alt=""></button>'
+        . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی" aria-controls="kaveh-chat" aria-expanded="false"><img src="' . $iconUrl . '" alt=""></button>'
         . '<section id="kaveh-chat" class="closed" role="dialog" aria-modal="false" aria-label="پشتیبانی آنلاین">'
         . '<header id="kaveh-chat-header"><strong>' . $title . '</strong><button type="button" id="kaveh-chat-close" aria-label="بستن">×</button></header>'
         . '<div id="kaveh-chat-body" aria-live="polite"></div>'
         . '<form id="kaveh-chat-user"><input name="name" maxlength="100" placeholder="نام و نام خانوادگی" aria-label="نام و نام خانوادگی" autocomplete="name" required><input name="phone" maxlength="30" placeholder="شماره موبایل" aria-label="شماره موبایل" autocomplete="tel" required><button type="submit">تأیید</button></form>'
         . '<form id="kaveh-chat-form"><input name="question" maxlength="3000" placeholder="پیام خود را بنویسید..." aria-label="پیام خود را بنویسید" autocomplete="off" required><button type="submit" aria-label="ارسال">➤</button></form>'
-        . '</section></div><script src="' . $endpoint . '?asset=js&v=blue-chat-9" defer></script>';
+        . '</section></div><script src="' . $scriptUrl . '" defer></script>';
     $position = stripos($html, '</body>');
     if ($position === false) return $html . $widget;
     return substr($html, 0, $position) . $widget . substr($html, $position);
