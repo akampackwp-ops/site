@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    header('Allow: POST');
+$requestMethod = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? ''));
+if (!in_array($requestMethod, ['GET', 'POST'], true)) {
+    header('Allow: GET, POST');
     http_response_code(405);
     exit;
 }
@@ -26,12 +27,12 @@ function cms_social_ingest_response(int $status, array $data): never
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) cms_social_ingest_response(503, ['ok' => false, 'message' => 'CMS is not installed.']);
 
-$contentType = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
-if ($contentType !== 'multipart/form-data') {
-    cms_social_ingest_response(415, ['ok' => false, 'message' => 'Content-Type must be multipart/form-data.']);
+if ($requestMethod === 'POST') {
+    $contentType = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
+    if ($contentType !== 'multipart/form-data') cms_social_ingest_response(415, ['ok' => false, 'message' => 'Content-Type must be multipart/form-data.']);
+    $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    if ($contentLength > 16777216) cms_social_ingest_response(413, ['ok' => false, 'message' => 'حجم بسته ارسال معتبر نیست.']);
 }
-$contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
-if ($contentLength > 16777216) cms_social_ingest_response(413, ['ok' => false, 'message' => 'حجم بسته ارسال معتبر نیست.']);
 
 $authorization = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
 if ($authorization === '' && function_exists('getallheaders')) {
@@ -48,6 +49,18 @@ try {
     cms_social_ingest_response(500, ['ok' => false, 'message' => 'بررسی اعتبارنامه مقصد ناموفق بود.']);
 }
 if (!is_array($producer)) cms_social_ingest_response(401, ['ok' => false, 'message' => 'اعتبارنامه ارسال مقصد معتبر نیست.']);
+
+if ($requestMethod === 'GET') {
+    try {
+        $summary = cms_social_connections_summary();
+        $available = [];
+        foreach ($summary as $platform => $status) if (!empty($status['enabled']) && !empty($status['configured'])) $available[] = (string)$platform;
+        cms_social_ingest_response(200, ['ok' => true, 'available_channels' => $available, 'checked_at' => gmdate(DATE_ATOM)]);
+    } catch (Throwable $exception) {
+        error_log('Social destination connection test failed: ' . get_class($exception));
+        cms_social_ingest_response(500, ['ok' => false, 'message' => 'خواندن اتصال‌های شبکه اجتماعی مقصد ناموفق بود.']);
+    }
+}
 
 $raw = $_POST['payload'] ?? null;
 if (!is_string($raw) || $raw === '' || strlen($raw) > 65536) cms_social_ingest_response(413, ['ok' => false, 'message' => 'اطلاعات متنی بسته ارسال معتبر نیست.']);
