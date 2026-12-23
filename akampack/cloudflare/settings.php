@@ -145,7 +145,7 @@ function cms_cloudflare_settings_save(array $input): void
 
     $path = cms_cloudflare_settings_path();
     if (is_link($path) || is_link(dirname($path))) throw new RuntimeException('مسیر ذخیره تنظیمات Cloudflare امن نیست.');
-    $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+    $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
     $tmp = $path . '.tmp.' . bin2hex(random_bytes(8));
     $handle = @fopen($tmp, 'x+b');
     if (!is_resource($handle)) throw new RuntimeException('فایل موقت تنظیمات Cloudflare ساخته نشد.');
@@ -260,7 +260,7 @@ function cms_cloudflare_connection_status_store(array $status): void
     ];
     $path = cms_cloudflare_connection_status_path();
     if (is_link($path) || is_link(dirname($path))) throw new RuntimeException('مسیر وضعیت Cloudflare امن نیست.');
-    $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\\n";
+    $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
     $tmp = $path . '.tmp.' . bin2hex(random_bytes(8));
     $handle = @fopen($tmp, 'x+b');
     if (!is_resource($handle)) throw new RuntimeException('فایل وضعیت Cloudflare ساخته نشد.');
