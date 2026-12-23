@@ -15,10 +15,10 @@ $packageSource = (string) file_get_contents($root . '/package_service.php');
 $orderSource = (string) file_get_contents($root . '/order-chatgpt.php');
 $reviewSource = (string) file_get_contents($root . '/review_service.php');
 $auditSource = (string) file_get_contents($root . '/audit_service.php');
-$automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
-$adminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo.php');
-$workerSource = (string) file_get_contents(dirname(__DIR__, 3) . '/bin/order-chatgpt-worker.php');
+$adminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/seo.php');
+$workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/order-chatgpt-worker.php');
 foreach (['packageSource', 'orderSource', 'reviewSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
