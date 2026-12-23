@@ -87,6 +87,8 @@ assert.match(files.chatbot, /DOMContentLoaded/);
 assert.match(files.frontend, /\$endpoint \. '\?asset=icon&v=chat-icon-2'/);
 assert.match(files.frontend, /blue-chat-7/);
 assert.match(files.frontend, /aria-controls="kaveh-chat" aria-expanded="false"/);
+assert.match(files.frontend, /role="dialog" aria-modal="false"/);
+assert.match(files.frontend, /aria-label="شماره موبایل"/);
 assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'true'\)/);
 assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'false'\)/);
 assert.match(files.endpoint, /readfile\(__DIR__ \. '\/img\/icon\.webp'\)/);
