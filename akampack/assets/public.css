@@ -1,5 +1,5 @@
 .public-site{margin:0;background:#f4f7f9;color:#20333d;font-family:Dana,Tahoma,Arial,sans-serif;line-height:1.9}
-.public-header,.public-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(20px,calc((100% - 1180px)/2));background:#fff}
+.public-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(20px,calc((100% - 1180px)/2));background:#fff}
 .public-header p{margin:0;color:#607580;font-size:13px}
 .public-brand{color:inherit;text-decoration:none;font-size:18px;font-weight:700}
 .public-content{min-height:50vh}
@@ -16,7 +16,6 @@
 .public-item h3 a,.public-empty a{color:inherit;text-decoration:none}
 .public-item p{margin:0;color:#526875;font-size:14px}
 .public-empty a{display:inline-block;margin-top:12px;text-decoration:underline}
-.public-footer{justify-content:center;color:#607580;font-size:12px}
 @media(max-width:600px){.public-header{align-items:flex-start;flex-direction:column;gap:4px}}
 
 .public-header{flex-wrap:wrap}
@@ -28,8 +27,6 @@
 .public-nav li ul{display:grid;gap:2px;min-width:180px;padding:8px 12px;background:#fff;border:1px solid #e1e9ed;border-radius:7px}
 .public-nav li li a{font-size:12px}
 
-.public-footer a{color:#526875;text-decoration:none}
-.public-footer a:hover{text-decoration:underline}
 
 
 .public-menu-toggle{display:none;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border:1px solid #d5e0e6;border-radius:6px;background:#fff;color:#294657;font:inherit;cursor:pointer}
@@ -70,11 +67,10 @@
 .public-site.menu-overlay .public-brand,.public-site.menu-overlay .public-nav a,.public-site.menu-overlay .public-header p{color:#fff}
 .public-site.menu-overlay .public-menu-toggle{border-color:#ffffff66;background:#ffffff1a;color:#fff}
 .public-site.menu-sticky .public-header{position:sticky;inset-block-start:0;z-index:30}
-.public-footer{flex-wrap:wrap}
-.public-footer-nav{flex:1 1 100%;width:100%}
-.public-footer-nav ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:0;padding:0;list-style:none}
-.public-footer-nav a{color:inherit;text-decoration:none}
-.public-footer-nav a:hover{text-decoration:underline}
+.footer-nav{flex:1 1 100%;width:100%}
+.footer-nav ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:0;padding:0;list-style:none}
+.footer-nav a{color:inherit;text-decoration:none}
+.footer-nav a:hover{text-decoration:underline}
 @media(max-width:760px){
 .public-site.menu-overlay .public-header{align-items:stretch}
 .public-site.menu-overlay .public-nav li ul{background:transparent}
