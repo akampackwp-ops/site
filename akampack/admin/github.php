@@ -84,7 +84,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new RuntimeException('ماژول استودیو محتوا در این سایت فعال نیست.');
             }
             require_once $contentStudioLib;
-            if (!function_exists('content_studio_sync')) throw new RuntimeException('سرویس همگام‌سازی استودیو محتوا در دسترس نیست.');
+            if (!function_exists('content_studio_sync') || !function_exists('content_studio_storage_bootstrap') || !function_exists('content_studio_config')) throw new RuntimeException('سرویس همگام‌سازی استودیو محتوا در دسترس نیست.');
+            content_studio_storage_bootstrap();
+            content_studio_config();
             if (function_exists('set_time_limit')) @set_time_limit(180);
             $syncResult = content_studio_sync();
             $importedCount = count($syncResult['imported'] ?? []);
