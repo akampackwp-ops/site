@@ -299,6 +299,7 @@ function content_studio_social_destination_config():array {
     return ['url'=>(string)$stored['url'],'token'=>$token,'channels'=>array_values(array_filter($stored['channels'],static fn($v):bool=>is_string($v))),'last_four'=>(string)($stored['last_four']??''),'updated_at'=>(string)($stored['updated_at']??'')];
 }
 function content_studio_social_destination_save(array $input):array {
+    content_studio_storage_bootstrap();
     $current=content_studio_social_destination_config();
     $url=trim((string)($input['destination_url']??$current['url']));
     $token=trim((string)($input['destination_token']??''));
