@@ -14,9 +14,9 @@ try {
 $endpointPath = (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/public.php';
 $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنلاین'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $endpoint = htmlspecialchars($endpointPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$styleUrl = htmlspecialchars($endpointPath . '?asset=css&v=blue-chat-10', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$iconUrl = htmlspecialchars($endpointPath . '?asset=icon&v=chat-icon-3', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-9', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$styleUrl = htmlspecialchars($endpointPath . '?asset=css&v=blue-chat-11', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$iconUrl = htmlspecialchars($endpointPath . '?asset=icon&v=chat-icon-4', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-10', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 ob_start(static function (string $html) use ($endpoint, $styleUrl, $iconUrl, $scriptUrl, $title): string {
     if (http_response_code() >= 400) return $html;
