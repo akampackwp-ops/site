@@ -130,6 +130,7 @@ function cms_cloudflare_settings_save(array $input): void
         throw new InvalidArgumentException('نام کاربری ربات تلگرام معتبر نیست؛ @ را وارد نکن.');
     }
 
+    $clearGatewayKey = ($input['clear_gateway_key'] ?? '') === '1';
     $telegramKey = $input['telegram_gateway_key'] ?? '';
     if (!is_string($telegramKey) || strlen($telegramKey) > 4096 || ($telegramKey !== '' && preg_match('/[\\x00-\\x20\\x7f]/', $telegramKey))) {
         throw new InvalidArgumentException('کلید Gateway تلگرام معتبر نیست.');
@@ -139,7 +140,7 @@ function cms_cloudflare_settings_save(array $input): void
         'schema' => 2,
         'worker_url' => $workerUrl,
         'telegram_bot_username' => $username,
-        'telegram_gateway_key' => $telegramKey !== '' ? cms_cloudflare_encrypt_secret($telegramKey) : ($current['telegram_gateway_key'] !== '' ? cms_cloudflare_encrypt_secret($current['telegram_gateway_key']) : []),
+        'telegram_gateway_key' => $clearGatewayKey ? [] : ($telegramKey !== '' ? cms_cloudflare_encrypt_secret($telegramKey) : ($current['telegram_gateway_key'] !== '' ? cms_cloudflare_encrypt_secret($current['telegram_gateway_key']) : [])),
         'updated_at' => gmdate(DATE_ATOM),
     ];
 
@@ -172,10 +173,20 @@ function cms_cloudflare_settings_save(array $input): void
     $verified = cms_cloudflare_settings_read();
     if (!hash_equals($workerUrl, (string) $verified['worker_url'])
         || !hash_equals($username, (string) $verified['telegram_bot_username'])
-        || !hash_equals($telegramKey !== '' ? $telegramKey : (string) $current['telegram_gateway_key'], (string) $verified['telegram_gateway_key'])
+        || !hash_equals($clearGatewayKey ? '' : ($telegramKey !== '' ? $telegramKey : (string) $current['telegram_gateway_key']), (string) $verified['telegram_gateway_key'])
 ) {
         throw new RuntimeException('تأیید اطلاعات ذخیره‌شده Cloudflare ناموفق بود؛ مقدار ذخیره‌شده با اطلاعات ارسالی یکسان نیست.');
     }
+}
+
+function cms_cloudflare_settings_disconnect(): void
+{
+    cms_cloudflare_settings_save([
+        'worker_url' => '',
+        'telegram_bot_username' => '',
+        'telegram_gateway_key' => '',
+        'clear_gateway_key' => '1',
+    ]);
 }
 
 /**
