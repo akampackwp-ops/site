@@ -156,6 +156,7 @@ function cms_social_decrypt(array $box): string {
 }
 function cms_social_connections_path(): string {return cms_social_storage_root().'/social-connections.json';}
 function cms_social_connections_read(): array {
+    cms_social_storage_bootstrap();
     return cms_social_json_read(cms_social_connections_path(),['schema'=>1,'platforms'=>[]]);
 }
 function cms_social_platforms(): array {
@@ -248,9 +249,11 @@ function cms_social_enabled_channels(): array {
 
 function cms_social_schedule_path(): string {return cms_social_storage_root().'/social-schedule.json';}
 function cms_social_schedule_read(): array {
+    cms_social_storage_bootstrap();
     return cms_social_json_read(cms_social_schedule_path(),['schema'=>1,'enabled'=>false,'start_date'=>(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'),'timezone'=>'Asia/Tehran','times'=>['09:00','13:00','18:00']]);
 }
 function cms_social_schedule_save(array $input): array {
+    cms_social_storage_bootstrap();
     $enabledRaw=$input['enabled']??'';$startRaw=$input['start_date']??'';$zoneRaw=$input['timezone']??'Asia/Tehran';
     if(!in_array($enabledRaw,['','1'],true)||!is_string($startRaw)||!is_string($zoneRaw))throw new InvalidArgumentException('تنظیمات اصلی زمان‌بندی معتبر نیست.');
     $enabled=$enabledRaw==='1';$start=trim($startRaw);$zone=trim($zoneRaw);
