@@ -89,27 +89,26 @@ function cms_module_manifest(string $slug): array
 function cms_modules_public_boot(): bool
 {
     if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) return false;
-    try {
-        $state = cms_module_state_read();
-    } catch (Throwable $exception) {
-        error_log('CMS public module state could not be loaded: ' . get_class($exception));
-        return false;
-    }
+    try { cms_modules_sync(); }
+    catch (Throwable $exception) { error_log('CMS module synchronization failed before public boot: ' . get_class($exception)); return false; }
     $loaded = false;
-    foreach ($state as $slug => $record) {
-        if (!is_array($record) || ($record['status'] ?? '') !== 'active'
-            || !is_string($slug) || !cms_module_slug_valid($slug)) continue;
+    $root = cms_module_root();
+    if (!is_dir($root) || is_link($root)) return false;
+    foreach (new DirectoryIterator($root) as $entry) {
+        if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
+        $slug = $entry->getFilename();
+        if (!cms_module_slug_valid($slug)) continue;
         try {
             $manifest = cms_module_manifest($slug);
             $entryName = $manifest['public_entry'] ?? null;
             if (!is_string($entryName)) continue;
-            $directory = cms_module_root() . DIRECTORY_SEPARATOR . $slug;
-            $entry = $directory . DIRECTORY_SEPARATOR . $entryName;
-            if (is_link($directory) || is_link($entry) || !is_dir($directory) || !is_file($entry)
-                || !is_readable($entry) || realpath(dirname($entry)) !== realpath($directory)) {
+            $directory = $root . DIRECTORY_SEPARATOR . $slug;
+            $publicEntry = $directory . DIRECTORY_SEPARATOR . $entryName;
+            if (is_link($publicEntry) || !is_file($publicEntry) || !is_readable($publicEntry)
+                || realpath(dirname($publicEntry)) !== realpath($directory)) {
                 throw new RuntimeException('فایل نقطه ورود عمومی ماژول امن یا قابل‌خواندن نیست.');
             }
-            require_once $entry;
+            require_once $publicEntry;
             $loaded = true;
         } catch (Throwable $exception) {
             error_log('CMS public module entry failed (' . $slug . '): ' . get_class($exception));
@@ -118,7 +117,6 @@ function cms_modules_public_boot(): bool
     return $loaded;
 }
 
-/** @return array<string,array{version:string,status:string,installed_at:string,updated_at:string}> */
 function cms_module_state_read(): array
 {
     $path = cms_module_state_path();
@@ -397,6 +395,56 @@ function cms_module_update(string $slug, bool $force = false): void
 }
 
 /** Discover JSON manifests without executing any module PHP. */
+/** Folder presence activates a package; the private state is only a version ledger. */
+function cms_modules_sync(): void
+{
+    $root = cms_module_root();
+    if (!is_dir($root) || is_link($root)) return;
+    cms_module_with_state_lock(static function () use ($root): void {
+        $state = cms_module_state_read();
+        $changed = false;
+        foreach (new DirectoryIterator($root) as $entry) {
+            if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
+            $slug = $entry->getFilename();
+            if (!cms_module_slug_valid($slug)) continue;
+            try {
+                $manifest = cms_module_manifest($slug);
+                $record = $state[$slug] ?? null;
+                if (!is_array($record)) {
+                    cms_module_lifecycle($slug, 'install');
+                    cms_module_register_permissions($manifest);
+                    $now = gmdate('c');
+                    $record = ['version' => $manifest['version'], 'status' => 'active', 'installed_at' => $now, 'updated_at' => $now];
+                    $state[$slug] = $record;
+                    cms_module_lifecycle($slug, 'activate');
+                    $changed = true;
+                    continue;
+                }
+                $oldVersion = (string) $record['version'];
+                if ($oldVersion !== $manifest['version']) {
+                    cms_module_lifecycle($slug, 'update', $oldVersion);
+                    cms_module_register_permissions($manifest);
+                    $record['version'] = $manifest['version'];
+                    $record['updated_at'] = gmdate('c');
+                    $state[$slug] = $record;
+                    $changed = true;
+                }
+                if (($record['status'] ?? '') !== 'active') {
+                    cms_module_lifecycle($slug, 'activate');
+                    $record['status'] = 'active';
+                    $record['updated_at'] = gmdate('c');
+                    $state[$slug] = $record;
+                    $changed = true;
+                }
+            } catch (Throwable $exception) {
+                $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
+                error_log('CMS module synchronization failed (' . $slug . '): ' . get_class($exception));
+            }
+        }
+        if ($changed) cms_module_state_write($state);
+    });
+}
+
 function cms_modules_catalog(): array
 {
     $root = cms_module_root();
@@ -459,30 +507,22 @@ function cms_modules_boot(): void
     $GLOBALS['cms_module_tables'] = [];
     $GLOBALS['cms_module_boot_errors'] = [];
     $GLOBALS['cms_module_state_error'] = null;
-
-    try {
-        $installedModules = cms_module_state_read();
-    } catch (Throwable $exception) {
-        // A broken module-state file must not take down public pages or the
-        // rest of the administration area. Module execution fails closed.
+    try { cms_modules_sync(); }
+    catch (Throwable $exception) {
         $GLOBALS['cms_module_state_error'] = get_class($exception);
-        error_log('CMS module state could not be loaded: ' . get_class($exception));
+        error_log('CMS module synchronization could not be completed: ' . get_class($exception));
         return;
     }
-
-    foreach ($installedModules as $slug => $record) {
-        if (!cms_module_slug_valid((string) $slug) || !is_array($record)) continue;
+    $root = cms_module_root();
+    if (!is_dir($root) || is_link($root)) return;
+    foreach (new DirectoryIterator($root) as $entry) {
+        if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
+        $slug = $entry->getFilename();
+        if (!cms_module_slug_valid($slug)) continue;
         try {
-            $manifest = cms_module_manifest((string) $slug);
+            [$manifest, $definition] = cms_module_code($slug);
             $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
-            if (($record['status'] ?? null) !== 'active') continue;
-
-            [$manifest, $definition] = cms_module_code((string) $slug);
-            $pending = [
-                'cms_module_routes' => [],
-                'cms_module_services' => [],
-                'cms_module_permissions' => [],
-            ];
+            $pending = ['cms_module_routes' => [], 'cms_module_services' => [], 'cms_module_permissions' => []];
             foreach (['routes' => 'cms_module_routes', 'services' => 'cms_module_services', 'permissions' => 'cms_module_permissions'] as $key => $target) {
                 foreach ($manifest[$key] as $item) {
                     $registryKey = $slug . '.' . $item;
@@ -494,11 +534,7 @@ function cms_modules_boot(): void
                         : ($definition[$key][$item] ?? null);
                 }
             }
-            // Publish a module's registrations only after all of its entries
-            // validate, so a failed module cannot leave a partial registry.
-            foreach ($pending as $target => $registrations) {
-                $GLOBALS[$target] += $registrations;
-            }
+            foreach ($pending as $target => $registrations) $GLOBALS[$target] += $registrations;
         } catch (Throwable $exception) {
             unset($GLOBALS['cms_module_tables'][$slug]);
             $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
@@ -506,4 +542,3 @@ function cms_modules_boot(): void
         }
     }
 }
-
