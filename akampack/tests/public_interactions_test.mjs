@@ -84,7 +84,7 @@ assert.match(files.page, /const focusable = \[\.\.\.dialog\.querySelectorAll/);
 assert.match(files.chatbot, /launcher\.addEventListener\('click'/);
 assert.match(files.chatbot, /close\.addEventListener\('click'/);
 assert.match(files.chatbot, /DOMContentLoaded/);
-assert.match(files.frontend, /\$endpoint \. '\?asset=icon&v=chat-icon-2'/);
+assert.match(files.frontend, /\$endpoint \. '\?asset=icon&v=chat-icon-2"/);
 assert.match(files.frontend, /blue-chat-7/);
 assert.match(files.frontend, /aria-controls="kaveh-chat" aria-expanded="false"/);
 assert.match(files.frontend, /role="dialog" aria-modal="false"/);
