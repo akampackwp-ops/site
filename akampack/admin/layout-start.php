@@ -18,7 +18,6 @@ $currentPageKey = match (true) {
     default => '',
 };
 $adminNavigation = [
-    ['key' => 'dashboard', 'label' => 'نمای کلی', 'icon' => 'layout-dashboard', 'permission' => 'dashboard.view', 'url' => '/admin/'],
     ['key' => 'pages', 'label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'url' => '/admin/pages.php'],
     ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php'],
     ['key' => 'media', 'label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage', 'url' => '/admin/media.php'],
