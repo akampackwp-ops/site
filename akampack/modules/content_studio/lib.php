@@ -358,7 +358,7 @@ function content_studio_social_destination_deliver(PDO $pdo,array $article,strin
     $imageHash=hash_file('sha256',$imagePath);
     if(!is_string($imageHash))throw new RuntimeException('محاسبه شناسه تصویر برای ارسال مقصد ناموفق بود.');
     $sourceHash=hash('sha256',json_encode(['article_file'=>$articleFile,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image_sha256'=>$imageHash,'image_alt'=>(string)($image['alt_text']??'')],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-    $payload=['schema_version'=>1,'source_id'=>'content-studio:'.$articleFile.':'.substr($sourceHash,0,12),'source_hash'=>$sourceHash,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image'=>['filename'=>$filename,'mime_type'=>$mime,'alt_text'=>(string)($image['alt_text']??''),'sha256'=>$imageHash]];
+    $payload=['schema_version'=>1,'source_id'=>'content-studio:'.$articleFile.':'.substr($sourceHash,0,12),'source_article'=>$articleFile,'source_hash'=>$sourceHash,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image'=>['filename'=>$filename,'mime_type'=>$mime,'alt_text'=>(string)($image['alt_text']??''),'sha256'=>$imageHash]];
     $endpoint=rtrim($config['url'],'/').'/api/social-queue.php';
     $curlFile=curl_file_create($imagePath,$mime,$filename);
     $handle=curl_init($endpoint);
@@ -370,7 +370,7 @@ function content_studio_social_destination_deliver(PDO $pdo,array $article,strin
     if(!is_array($response)||empty($response['ok'])||!in_array($status,[200,201],true))throw new RuntimeException('ثبت صف در سایت مقصد ناموفق بود (HTTP '.$status.'): '.(is_string($response['message']??null)?substr($response['message'],0,500):'پاسخ نامعتبر'));
     $queueFile=$response['queue_file']??null;
     if(!is_string($queueFile)||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$queueFile)!==1)throw new RuntimeException('شناسه صف دریافتی از سایت مقصد معتبر نیست.');
-    return ['queue_file'=>$queueFile,'status'=>(string)($response['status']??'queued'),'duplicate'=>!empty($response['duplicate']),'media_public_id'=>(string)($response['media_public_id']??''),'source_hash'=>$sourceHash];
+    return ['queue_file'=>$queueFile,'status'=>(string)($response['status']??'queued'),'duplicate'=>!empty($response['duplicate']),'reactivated'=>!empty($response['reactivated']),'media_public_id'=>(string)($response['media_public_id']??''),'schedule_at'=>(string)($response['schedule_at']??$schedule),'source_hash'=>$sourceHash];
 }
 
 function content_studio_config_save(string $siteUrl=''):void {
