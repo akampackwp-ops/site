@@ -115,3 +115,10 @@
 .chatbot-page .chatbot-github-order-side{grid-column:2;justify-self:start;flex-wrap:wrap}
 .chatbot-page .chatbot-conversation-actions{width:100%}
 }
+
+
+/* The two settings are native checkboxes, not ON/OFF slider controls. */
+.chatbot-page .chatbot-enable-switch{display:flex;align-items:center;gap:12px;min-height:44px}
+.chatbot-page .chatbot-enable-switch input{position:static;flex:0 0 17px;width:17px;height:17px;margin:0;opacity:1;pointer-events:auto;accent-color:#287c78}
+.chatbot-page .chatbot-switch-track,.chatbot-page .chatbot-switch-state{display:none}
+.chatbot-page .chatbot-enable-switch input:focus-visible{outline:2px solid #9dc8ff;outline-offset:3px}
