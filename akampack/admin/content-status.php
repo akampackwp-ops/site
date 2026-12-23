@@ -19,6 +19,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 $actor = cms_require_permission('content.manage');
 $isAjax = cms_admin_is_ajax_request();
 if ($_GET !== []) {
+    if ($isAjax) cms_admin_json_response(false, 'درخواست تغییر وضعیت محتوا معتبر نیست.', 400);
     http_response_code(400);
     exit('درخواست تغییر وضعیت محتوا نباید پارامتر نشانی داشته باشد.');
 }
@@ -36,6 +37,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
 
 $allowedFields = ['csrf', 'public_id', 'content_type', 'expected_hash', 'action'];
 if (array_diff(array_keys($_POST), $allowedFields) !== []) {
+    if ($isAjax) cms_admin_json_response(false, 'فیلدهای درخواست معتبر نیستند.', 400);
     http_response_code(400);
     exit('فیلدهای درخواست معتبر نیستند.');
 }
@@ -48,6 +50,7 @@ if (!is_string($id) || !cms_content_json_id_is_valid($id)
     || !is_string($type) || !cms_content_json_type_is_valid($type)
     || !is_string($hash) || preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1
     || !is_string($action) || !in_array($action, ['archive', 'restore', 'publish', 'unpublish'], true)) {
+    if ($isAjax) cms_admin_json_response(false, 'اطلاعات تغییر وضعیت محتوا معتبر نیست.', 400);
     http_response_code(400);
     exit('اطلاعات تغییر وضعیت محتوا معتبر نیست.');
 }
@@ -93,13 +96,16 @@ try {
         );
     }
 } catch (InvalidArgumentException $exception) {
+    if ($isAjax) cms_admin_json_response(false, 'درخواست تغییر وضعیت معتبر نیست.', 400);
     http_response_code(400);
     exit('درخواست تغییر وضعیت معتبر نیست.');
 } catch (PDOException $exception) {
     error_log('CMS content status database operation failed: ' . $exception->getCode());
+    if ($isAjax) cms_admin_json_response(false, 'تغییر وضعیت محتوا انجام نشد.', 500);
     http_response_code(500);
     exit('تغییر وضعیت محتوا انجام نشد.');
 } catch (RuntimeException $exception) {
+    if ($isAjax) cms_admin_json_response(false, 'وضعیت یا نسخه محتوا تغییر کرده است؛ فهرست را دوباره بارگذاری کنید.', 409);
     http_response_code(409);
     exit('وضعیت یا نسخه محتوا تغییر کرده است؛ فهرست را دوباره بارگذاری کنید.');
 } catch (Throwable $exception) {
