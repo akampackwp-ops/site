@@ -16,7 +16,7 @@ sticky.form = form;
 
 const document = {
   querySelectorAll(selector) {
-    if (selector === '.menu-appearance-form input[type=checkbox]') return [overlay, sticky];
+    if (selector === '.menu-display-controls input[type="checkbox"]') return [overlay, sticky];
     return [];
   },
   getElementById() { return null; },
