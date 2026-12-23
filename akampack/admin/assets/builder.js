@@ -885,6 +885,7 @@ const setMode=async mode=>{
  if(!htmlEditor||!htmlLabel){status.textContent='ویرایشگر HTML در دسترس نیست.';return;}
  if(code){
   setUnifiedPreview(false);if(unifiedPreviewButton)unifiedPreviewButton.hidden=true;
+  try{await window.CMSHtmlCodeEditor?.ensure();}catch(_){}
   const formatted=window.CMSHtmlCodeEditor?.beautify(htmlFromSections())??htmlFromSections();
   htmlEditor.value=formatted;
   canvas.hidden=true;if(outline)outline.hidden=true;if(structure)structure.hidden=true;
