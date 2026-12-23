@@ -1423,13 +1423,21 @@ function cms_order_chatgpt_sync_module(string $module): array
             $id = substr($name, 0, -5);
             if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D', $name) === 1) {
                 $id = $readableOrderIds[$name] ?? '';
-                if (!cms_order_chatgpt_id_valid($id) && $module === 'google_reports') {
+                if (!cms_order_chatgpt_id_valid($id) && in_array($module, ['content_studio', 'google_reports'], true)) {
                     try {
                         $orderPackage = cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory($module,'orders') . '/' . $name);
                         $candidateId = $orderPackage['internal_order_id'] ?? $orderPackage['order_id'] ?? null;
-                        if (is_string($candidateId) && cms_order_chatgpt_id_valid($candidateId)) $id = $candidateId;
+                        $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $name;
+                        $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $name;
+                        $expectedStatusPath = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $name;
+                        $packageMatches = ($orderPackage['module'] ?? null) === $module
+                            && ($orderPackage['remote_order_filename'] ?? null) === $name
+                            && ($orderPackage['order_path'] ?? null) === $expectedOrderPath
+                            && ($orderPackage['delivery_file'] ?? null) === $expectedDeliveryPath
+                            && ($orderPackage['status_path'] ?? null) === $expectedStatusPath;
+                        if (is_string($candidateId) && cms_order_chatgpt_id_valid($candidateId) && $packageMatches) $id = $candidateId;
                     } catch (Throwable $lookupError) {
-                        error_log('Google Reports readable order mapping deferred for ' . $name . ': ' . get_class($lookupError));
+                        error_log('Readable order mapping deferred for ' . $module . '/' . $name . ': ' . get_class($lookupError));
                     }
                 }
                 if (!cms_order_chatgpt_id_valid($id)) {
@@ -1457,9 +1465,17 @@ function cms_order_chatgpt_sync_module(string $module): array
                 if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D',$name)===1) {
                     $knownFilename=$currentOrder['remote_order_filename']??null;
                     if (is_string($knownFilename) && $knownFilename !== $name) { $result['ignored'][] = $name; $result['errors'][] = ['file' => $name, 'type' => 'RemoteFilenameMismatch', 'message' => 'نام فایل GitHub با نام فایل ثبت‌شده برای سفارش محلی یکسان نیست.']; continue; }
-                    if ($module === 'google_reports' && $knownFilename === null) {
-                        cms_order_chatgpt_update_local_order($module,$id,['remote_order_filename'=>$name]);
+                    if (in_array($module, ['content_studio', 'google_reports'], true) && $knownFilename === null) {
+                        $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $name;
+                        $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $name;
+                        cms_order_chatgpt_update_local_order($module,$id,[
+                            'remote_order_filename'=>$name,
+                            'order_path'=>$expectedOrderPath,
+                            'delivery_path'=>$expectedDeliveryPath,
+                        ]);
                         $currentOrder['remote_order_filename']=$name;
+                        $currentOrder['order_path']=$expectedOrderPath;
+                        $currentOrder['delivery_path']=$expectedDeliveryPath;
                     }
                 }
                 // Superseded Content Studio orders are terminal locally. Ignore any
