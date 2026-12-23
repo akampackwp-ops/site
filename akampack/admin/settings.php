@@ -600,6 +600,50 @@ if (($settings['updated_at'] ?? null) === null) {
 <button type="submit" class="secondary-button">بررسی اتصال</button>
 </form>
 </section>
+<?php if ($googleReportsAvailable): ?>
+<?php
+$googleConnected = !empty($googleReportsConfig['refresh_token']['value']);
+$googleSecretConfigured = !empty($googleReportsConfig['oauth_client_secret']);
+$googleRedirectDefault = (string)($googleReportsConfig['redirect_uri'] ?? '');
+$googleRedirectPlaceholder = 'https://example.com' . CMS_BASE_PATH . '/admin/module.php?module=google_reports&oauth_callback=1';
+$googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
+$googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
+?>
+<section class="panel connection-panel google-connection-panel">
+    <div><h2>اتصال Google Analytics و Search Console</h2><p class="hint">این اتصال متعلق به ماژول گزارش گوگل است و فقط در نصب‌هایی نمایش داده می‌شود که پوشه ماژول فعال باشد. این اتصال برای مرکز عملیات محلی است و به سایت آنلاین مقصد منتقل نمی‌شود.</p></div>
+    <div class="cloudflare-status <?= $googleConnected ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $googleConnected ? 'حساب گوگل متصل است' : 'حساب گوگل متصل نیست' ?></strong><span><?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?></span></div>
+    <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="settings-form" autocomplete="off">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+        <input type="hidden" name="operation" value="save_settings">
+        <input type="hidden" name="return_to_settings" value="1">
+        <div class="fields">
+            <label>آدرس سایت<input name="site_url" type="text" dir="ltr" value="<?= cms_escape((string)($googleReportsConfig['site_url'] ?? '')) ?>" placeholder="https://example.com" required></label>
+            <label>نوع مالکیت Search Console<select name="gsc_property_type"><option value="url-prefix" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'url-prefix' ? 'selected' : '' ?>>آدرس دقیق سایت (URL Prefix)</option><option value="domain" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'domain' ? 'selected' : '' ?>>کل دامنه (Domain)</option></select></label>
+            <label>ایمیل حساب گوگل<input name="google_email" type="email" dir="ltr" value="<?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?>" placeholder="name@gmail.com"></label>
+            <label>OAuth Client ID<input name="oauth_client_id" type="password" dir="ltr" autocomplete="off" value="<?= cms_escape((string)($googleReportsConfig['oauth_client_id'] ?? '')) ?>" placeholder="Client ID"></label>
+            <label>OAuth Client Secret<input name="oauth_client_secret" type="password" dir="ltr" autocomplete="new-password" placeholder="<?= $googleSecretConfigured ? 'برای حفظ مقدار ذخیره‌شده خالی بگذار' : 'Client Secret' ?>"></label>
+            <label>Authorized Redirect URI<input name="redirect_uri" dir="ltr" value="<?= cms_escape($googleRedirectDefault) ?>" placeholder="<?= cms_escape($googleRedirectPlaceholder) ?>"></label>
+        </div>
+        <footer><span class="hint">Client Secret در صفحه نمایش داده نمی‌شود؛ برای حفظ آن کادر را خالی بگذار.</span><button type="submit">ذخیره تنظیمات گوگل</button></footer>
+    </form>
+    <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="actions">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+        <input type="hidden" name="operation" value="connect_google">
+        <input type="hidden" name="return_to_settings" value="1">
+        <button type="submit" <?= empty($googleReportsConfig['oauth_client_id']) || !$googleSecretConfigured || $googleRedirectDefault === '' ? 'disabled' : '' ?>><?= $googleConnected ? 'اتصال مجدد به گوگل' : 'اتصال به حساب گوگل' ?></button>
+    </form>
+    <?php if ($googleConnected): ?>
+    <div class="fields">
+        <form method="post" action="<?= cms_escape($googleFormAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_gsc_site"><input type="hidden" name="return_to_settings" value="1"><button type="submit">دریافت Property سرچ کنسول</button></form>
+        <form method="post" action="<?= cms_escape($googleFormAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_ga4_properties"><input type="hidden" name="return_to_settings" value="1"><button type="submit">به‌روزرسانی Propertyهای آنالیتیکس</button></form>
+    </div>
+    <?php if ($googleProperties !== []): ?>
+    <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="settings-form"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_ga4_property"><input type="hidden" name="return_to_settings" value="1"><label>Property آنالیتیکس<select name="property_id" required><option value="">انتخاب Property</option><?php foreach ($googleProperties as $property): if (!is_array($property)) continue; ?><option value="<?= cms_escape((string)($property['id'] ?? '')) ?>" <?= (string)($googleReportsConfig['selected_ga4_property'] ?? '') === (string)($property['id'] ?? '') ? 'selected' : '' ?>><?= cms_escape((string)($property['display_name'] ?? 'GA4')) ?> — <?= cms_escape((string)($property['account'] ?? '')) ?> (<?= cms_escape((string)($property['id'] ?? '')) ?>)</option><?php endforeach; ?></select><footer><span class="hint">Property انتخاب‌شده برای گزارش‌گیری استفاده می‌شود.</span><button type="submit">ذخیره Property</button></footer></label></form>
+    <?php endif; ?>
+    <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="actions"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_google"><input type="hidden" name="return_to_settings" value="1"><label><input type="checkbox" name="confirm_disconnect" value="1" required> حذف توکن‌های ذخیره‌شده این ماژول را تأیید می‌کنم.</label><button type="submit" class="danger-button">قطع اتصال گوگل</button></form>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
 <section class="panel settings-social-panel">
 <div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
