@@ -1031,6 +1031,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     $pdo=cms_auth_db();
     // The caller already owns the topic-index lock; do not reacquire it here.
     // The final upsert below publishes the complete index atomically.
+    $index=content_studio_topic_index_seed_cms_unlocked($pdo);
     $localContentIndex=content_studio_site_content_index_seed($pdo);
     content_studio_site_content_index_publish($localContentIndex);
     $known=$index['items'];$incoming=[];$articles=[];
