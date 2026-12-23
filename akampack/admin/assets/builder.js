@@ -695,12 +695,19 @@ const makeUnifiedSection=type=>{
  return section;
 };
 const libraryPicker=index=>{
+ let templates=[],insertAt=Math.max(0,index+1),active=null;
+ templates=[
+  {name:'معرفی اصلی',html:'<section class="hero top"><div class="wrap"><div class="hero-copy"><h1>عنوان اصلی صفحه</h1><p>متن معرفی این بخش را بنویسید.</p></div></div></section>'},
+  {name:'متن',html:'<section><div class="wrap"><h2>عنوان بخش</h2><p>متن این بخش را وارد کنید.</p></div></section>'},
+  {name:'تصویر و متن',html:'<section><div class="wrap"><div class="image text"><img src="" alt=""><div><h2>عنوان بخش</h2><p>توضیحات این بخش را وارد کنید.</p></div></div></div></section>'},
+  {name:'کارت‌ها',html:'<section><div class="wrap"><h2>عنوان بخش</h2><div class="cards cols3"><article><h3>عنوان اول</h3><p>توضیح کارت اول.</p></article><article><h3>عنوان دوم</h3><p>توضیح کارت دوم.</p></article><article><h3>عنوان سوم</h3><p>توضیح کارت سوم.</p></article></div></div></section>'}
+ ];
  const doc=unifiedPreviewFrame?.contentDocument;if(!doc)return;
  doc.querySelectorAll('[data-section-library]').forEach(node=>node.remove());
  const panel=doc.createElement('div');panel.setAttribute('data-section-library','');panel.setAttribute('data-builder-ui','');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','کتابخانه سکشن‌ها');
  Object.assign(panel.style,{position:'fixed',zIndex:'2147483600',insetInlineStart:'18px',top:'18px',display:'grid',gridTemplateColumns:'repeat(2,minmax(125px,1fr))',gap:'8px',maxWidth:'290px',padding:'12px',border:'1px solid #dce5e8',borderRadius:'12px',background:'#fff',boxShadow:'0 10px 32px rgba(20,40,50,.2)',direction:'rtl'});
  const heading=doc.createElement('strong');heading.textContent='کتابخانه سکشن‌ها';heading.style.gridColumn='1/-1';panel.append(heading);
- [['hero','معرفی اصلی'],['text','متن'],['image_text','تصویر و متن'],['cards','کارت‌ها']].forEach(([type,label])=>{const button=doc.createElement('button');button.type='button';button.textContent=label;Object.assign(button.style,{minHeight:'42px',padding:'8px',border:'1px solid #e1e8eb',borderRadius:'8px',background:'#f8fafb',color:'#294653',font:'12px sans-serif',cursor:'pointer'});button.addEventListener('click',()=>{if(data.sections.length>=50)return;const at=Math.max(0,Math.min(data.sections.length,index+1));const result=window.CMSVisualPreview.sectionOperation(data.sections,'insert',at,makeUnifiedSection(type));if(!result.changed)return;selected=result.index;panel.remove();sync();render();status.textContent='سکشن از کتابخانه اضافه شد.';});panel.append(button);});
+ templates.forEach(template=>{const button=doc.createElement('button');button.type='button';button.textContent=template.name;Object.assign(button.style,{minHeight:'42px',padding:'8px',border:'1px solid #e1e8eb',borderRadius:'8px',background:'#f8fafb',color:'#294653',font:'12px sans-serif',cursor:'pointer'});button.addEventListener('click',()=>{if(data.sections.length>=50)return;active=template;const result=window.CMSVisualPreview.sectionOperation(data.sections,'insert',Math.min(insertAt,data.sections.length),{type:'html',html:active.html});if(!result.changed)return;selected=result.index;panel.remove();sync();render();status.textContent='سکشن از کتابخانه اضافه شد.';});panel.append(button);});
  const close=doc.createElement('button');close.type='button';close.textContent='بستن';Object.assign(close.style,{gridColumn:'1/-1',minHeight:'34px',border:'0',background:'transparent',color:'#657780',cursor:'pointer'});close.addEventListener('click',()=>panel.remove());panel.append(close);
  doc.body.append(panel);
 };
