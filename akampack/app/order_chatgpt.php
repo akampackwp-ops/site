@@ -522,7 +522,7 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             'akampack/order-chatgpt/seo/README.md',
             $docs . 'order-chatgpt/seo/README.md',
             'akampack/seo/order.schema.json',
-            'akampack/modules/seo/delivery.schema.json',
+            'akampack/seo/delivery.schema.json',
             'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
             'akampack/docs-brand/company-info/knowledge/README.md',
             'akampack/docs-brand/company-info/knowledge/company-core/README.md',
