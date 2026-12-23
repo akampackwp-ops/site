@@ -126,6 +126,23 @@
             submitter.setAttribute('aria-label', (result.status === 'active' ? 'غیرفعال‌کردن حساب ' : 'فعال‌کردن حساب ') + username);
           }
         }
+        if (form.classList.contains('github-retry-form')) {
+          const status = document.querySelector('[data-github-ajax-status]');
+          if (status) {
+            status.textContent = result.message || 'عملیات صف GitHub انجام شد.';
+            status.hidden = false;
+          }
+          try {
+            const page = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' });
+            if (page.ok) {
+              const markup = await page.text();
+              const parsed = new DOMParser().parseFromString(markup, 'text/html');
+              const currentCard = document.querySelector('.github-card-wide');
+              const nextCard = parsed.querySelector('.github-card-wide');
+              if (currentCard && nextCard) currentCard.replaceWith(nextCard);
+            }
+          } catch (_) { /* Keep the successful action feedback if the list refresh fails. */ }
+        }
         if (typeof result.csrf === 'string') {
           document.querySelectorAll('input[name="csrf"]').forEach((field) => { field.value = result.csrf; });
         }
