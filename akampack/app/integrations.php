@@ -37,6 +37,13 @@ function cms_integrations_registry(): array
             'storage' => 'social/',
             'screen' => 'connections',
         ],
+        'content_studio' => [
+            'label' => 'اتصال مرکز عملیات به سایت مقصد',
+            'owner' => 'module:content_studio',
+            'scope' => 'local',
+            'storage' => 'modules/content_studio/social-destination.json',
+            'screen' => 'connections',
+        ],
         'google_reports' => [
             'label' => 'Google Analytics و Search Console',
             'owner' => 'module:google_reports',
