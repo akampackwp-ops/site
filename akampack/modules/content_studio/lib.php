@@ -1561,7 +1561,9 @@ function content_studio_daily_schedule_local_datetime(string $schedule): DateTim
     return $local;
 }
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
-    $lock=cms_social_queue_lock();if($lock===false)throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');
+    $websiteLock=content_studio_queue_control_lock();
+    $socialLock=cms_social_queue_lock();
+    if($socialLock===false){content_studio_queue_control_unlock($websiteLock);throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');}
     try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
@@ -1644,7 +1646,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         $article['state']['completed_at']=$article['state']['completed_at']??gmdate(DATE_ATOM);
         $article['state']['completion_schedule_at']=$schedule;
         content_studio_json_write($path,$article);
-    }finally{cms_social_queue_unlock($lock);}
+    }finally{cms_social_queue_unlock($socialLock);content_studio_queue_control_unlock($websiteLock);}
     return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>[]];
 }
 function content_studio_queue_items():array {
