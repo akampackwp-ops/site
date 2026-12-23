@@ -12,6 +12,7 @@ $assert = static function (bool $ok, string $message) use (&$checks): void {
         throw new RuntimeException('Content renderer test failed: ' . $message);
     }
 };
+$assert(str_contains($rendererSource, 'function cms_content_render_html_has_root_element('), 'renderer exposes safe top-level semantic element detection');
 $assert(str_contains($rendererSource, 'LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD'),
     'HTML sanitizer disables network access while parsing untrusted markup');
 $assert(str_contains($rendererSource, 'bool $preserveBuilderMarker = false')
@@ -27,6 +28,12 @@ if (class_exists(DOMDocument::class)) {
     $assert(!str_contains($nestedMarkerClean, 'data-cms-builder'), 'shared chrome sanitization still strips nested or non-wrapper builder markers');
     $nestedDivMarkerClean = cms_content_render_sanitize_html('<div><div data-cms-builder="1">Nested</div></div>', true);
     $assert(!str_contains($nestedDivMarkerClean, 'data-cms-builder'), 'shared chrome sanitization strips a builder marker from a nested div');
+    $customFooter = cms_content_render_sanitize_html('<footer id="contact" class="site-footer contact is-builder-selected"><img src="img/logo.webp" alt=""><p>متن</p></footer>', true);
+    $assert(str_starts_with($customFooter, '<footer id="contact" class="site-footer contact">'), 'footer sanitization preserves the semantic footer root and removes the transient selection class');
+    $assert(!str_contains($customFooter, 'is-builder-selected') && !str_contains($customFooter, 'is-builder-drag-source'), 'footer sanitization never persists transient builder selection classes');
+    $assert(cms_content_render_html_has_root_element($customFooter, 'footer'), 'custom footer root detection recognizes a top-level footer element');
+    $assert(!cms_content_render_html_has_root_element('<div><footer>Nested</footer></div>', 'footer'), 'custom footer root detection rejects a nested footer element');
+
     $assert(cms_content_render_html_has_builder_marker('<div data-cms-builder="1"><section>Chrome</section></div>'), 'builder asset detection accepts an exact top-level builder wrapper');
     $assert(!cms_content_render_html_has_builder_marker('<div><div data-cms-builder="1">Nested</div></div>'), 'builder asset detection rejects nested marker attributes');
 }
