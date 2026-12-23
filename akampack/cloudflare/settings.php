@@ -287,6 +287,12 @@ function cms_cloudflare_connection_status_store(array $status): void
 function cms_cloudflare_connection_status_cached(): array
 {
     $config = cms_cloudflare_settings_read();
+    $refresh = static function () use ($config): array {
+        $status = cms_cloudflare_connection_status((string)$config['worker_url'], (string)$config['telegram_gateway_key']);
+        cms_cloudflare_connection_status_store($status);
+        $status['checked_at'] = gmdate(DATE_ATOM);
+        return $status;
+    };
     $path = cms_cloudflare_connection_status_path();
     if (is_link($path)) {
         return ['connected' => false, 'reachable' => false, 'message' => 'فایل وضعیت ذخیره‌شده Cloudflare معتبر نیست.'];
@@ -295,16 +301,14 @@ function cms_cloudflare_connection_status_cached(): array
         if (trim((string)$config['worker_url']) === '' || trim((string)$config['telegram_gateway_key']) === '') {
             return ['connected' => false, 'reachable' => false, 'message' => 'ابتدا آدرس Worker و کلید Gateway را ذخیره کن.'];
         }
-        $initial = cms_cloudflare_connection_status((string)$config['worker_url'], (string)$config['telegram_gateway_key']);
-        cms_cloudflare_connection_status_store($initial);
-        $initial['checked_at'] = gmdate(DATE_ATOM);
+        $initial = $refresh();
         $initial['message'] .= ' (بررسی اولیه خودکار)';
         return $initial;
     }
     $before = @lstat($path);
     if (!is_array($before) || (($before['mode'] ?? 0) & 0170000) !== 0100000
         || !is_int($before['size'] ?? null) || $before['size'] < 2 || $before['size'] > 8192) {
-        return ['connected' => false, 'reachable' => false, 'message' => 'وضعیت ذخیره‌شده معتبر نیست؛ اتصال را دوباره بررسی کن.'];
+        return $refresh();
     }
     $handle = @fopen($path, 'rb');
     if (!is_resource($handle)) return ['connected' => false, 'reachable' => false, 'message' => 'فایل وضعیت ذخیره‌شده قابل خواندن نیست.'];
@@ -326,7 +330,7 @@ function cms_cloudflare_connection_status_cached(): array
         || !is_string($data['fingerprint'] ?? null) || !hash_equals($fingerprint, $data['fingerprint'])
         || !is_bool($data['connected'] ?? null) || !is_string($data['message'] ?? null)
         || !is_string($data['checked_at'] ?? null)) {
-        return ['connected' => false, 'reachable' => false, 'message' => 'تنظیمات اتصال تغییر کرده؛ برای تأیید تنظیمات جدید، اتصال را بررسی کن.'];
+        return $refresh();
     }
     return [
         'connected' => $data['connected'],
