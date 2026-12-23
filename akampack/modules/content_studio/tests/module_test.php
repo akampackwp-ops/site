@@ -819,7 +819,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     content_studio_json_write($queueFile,$queue);
     $throws(static fn()=>content_studio_queue_cancel(basename($queueFile)),'processed website queue cannot be cancelled');
     $tombstonePath=content_studio_deleted_article_path($file);
-    content_studio_json_write($tombstonePath,['schema_version'=>1,'order_id'=>substr($file,0,-8),'article_number'=>1,'article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
+    content_studio_json_write($tombstonePath,['schema_version'=>1,'order_id'=>substr($file,0,-9),'article_number'=>1,'article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
     $assert(content_studio_article_is_deleted($file),'deleted article tombstone is recognized');
     $throws(static fn()=>content_studio_deleted_article_path('../escape.json'),'invalid deleted article filename rejected');
     $assert(content_studio_article_is_deleted($file),'deleted article tombstone remains active after deletion');
