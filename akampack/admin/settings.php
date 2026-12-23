@@ -162,7 +162,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         try {
             if ($contentStudioAvailable) throw new RuntimeException('اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.');
             cms_social_storage_bootstrap();
-            if ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
+            $disconnectPlatform = is_string($_POST['disconnect_platform'] ?? null) ? $_POST['disconnect_platform'] : '';
+            if ($action === 'save_social_connections' && $disconnectPlatform !== '') {
+                if (($_POST['confirm_disconnect_platform'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال این شبکه، تأیید صریح لازم است.');
+                cms_social_connection_disconnect($disconnectPlatform);
+                $notice = 'اطلاعات اتصال ' . (cms_social_platforms()[$disconnectPlatform]['label'] ?? 'شبکه انتخاب‌شده') . ' حذف شد.';
+                cms_security_audit_log('social_platform_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } elseif ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
                 $platform = is_string($_POST['test_platform']) ? $_POST['test_platform'] : '';
                 cms_social_test_connection($platform);
                 $notice = 'پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
@@ -824,6 +830,10 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 <?php else: ?><input name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'account_id' : 'channel_id' ?>]" dir="ltr" maxlength="512" value="<?= cms_escape((string) ($saved['target'] ?? '')) ?>" placeholder="<?= $instagram ? 'شناسه حساب از Chirpie' : 'شناسه کانال یا Chat ID' ?>"><?php endif; ?></label>
 <label><?= $instagram ? 'کلید API سرویس Chirpie' : 'توکن ربات / سرویس' ?><input type="password" name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'api_key' : 'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?= !empty($saved['configured']) ? 'کلید ذخیره شده؛ برای حفظ آن خالی بگذار' : 'کلید اتصال را وارد کن' ?>"></label>
 <?php if (!$instagram): ?><button class="secondary-button settings-social-test" type="submit" name="test_platform" value="<?= cms_escape($platform) ?>" <?= empty($saved['configured']) ? 'disabled' : '' ?>>ارسال پیام آزمایشی</button><?php endif; ?>
+<?php if (!empty($saved['configured'])): ?>
+<label class="settings-social-disconnect-confirm"><input type="checkbox" name="confirm_disconnect_platform" value="yes"> حذف اطلاعات این اتصال را تأیید می‌کنم</label>
+<button class="danger-button settings-social-disconnect" type="submit" name="disconnect_platform" value="<?= cms_escape($platform) ?>">قطع اتصال <?= cms_escape($meta['label']) ?></button>
+<?php endif; ?>
 </article>
 <?php endforeach; ?>
 </div>
