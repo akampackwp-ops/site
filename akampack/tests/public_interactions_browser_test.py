@@ -28,7 +28,9 @@ async def main() -> None:
         context = await browser.new_context(viewport={"width": 1365, "height": 900})
         page = await context.new_page()
         page_errors: list[str] = []
+        page_console_errors: list[str] = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
+        page.on("console", lambda message: page_console_errors.append(message.text) if message.type == "error" else None)
 
         response = await page.goto(f"{BASE_URL}/theme/home.html", wait_until="domcontentloaded")
         assert response is not None and response.status == 200, "Homepage template did not load"
@@ -97,7 +99,7 @@ async def main() -> None:
 </body>
 </html>"""
         await fallback.set_content(fallback_html, wait_until="domcontentloaded")
-        await fallback.add_script_tag(url=f"{BASE_URL}/akampack/assets/page.js?v=page-isolated-15")
+        await fallback.add_script_tag(url=f"{BASE_URL}/akampack/assets/page.js?v=page-isolated-16")
         await fallback.wait_for_function(
             "document.documentElement.dataset.pageInteractionsReady === '1'",
             timeout=10000,
@@ -177,6 +179,7 @@ async def main() -> None:
         assert not chatbot_errors, f"Chatbot JavaScript errors: {chatbot_errors}"
 
         assert not page_errors, f"Homepage JavaScript errors: {page_errors}"
+        assert not page_console_errors, f"Homepage interaction errors: {page_console_errors}"
         await browser.close()
 
 
