@@ -64,7 +64,7 @@ assert.match(files.page, /Build the certificate viewer when page content contain
 assert.match(files.page, /\.cert-grid figure > button/);
 assert.match(files.page, /\.trophy-grid figure > button/);
 assert.match(files.page, /\.video-play/);
-assert.match(files.page, /\.events-list article \\[data-video-src\\]/);
+assert.match(files.page, /\.events-list article \[data-video-src\]/);
 assert.match(files.page, /eventVideoSourceTriggers/);
 assert.match(files.renderer, /\$name === 'data-video-src'/);
 assert.match(files.renderer, /cms_content_render_image_url_is_valid\(\$value\)/);
@@ -76,7 +76,7 @@ assert.match(files.page, /videoTriggers\[0\]\.dataset\.videoSrc/);
 assert.match(files.page, /\[data-open\]/);
 assert.match(files.page, /modalTarget\.startsWith\('\.'\)/);
 assert.match(files.page, /pageBindDialogKeys/);
-assert.match(files.page, /\\.video-lightbox, \\.lightbox:not\\(\\.video-popup\\)/);
+assert.match(files.page, /\.video-lightbox, \.lightbox:not\(\.video-popup\)/);
 assert.match(files.page, /dialog\.setAttribute\('aria-hidden', 'false'\)/);
 assert.match(files.page, /dialog\.setAttribute\('aria-hidden', 'true'\)/);
 assert.match(files.page, /const focusable = \[\.\.\.dialog\.querySelectorAll/);
