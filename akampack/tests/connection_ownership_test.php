@@ -24,6 +24,7 @@ $social = $read('app/social.php');
 $socialApi = $read('api/social-queue.php');
 $socialWorker = $read('bin/social-worker.php');
 $contentStudioWorker = $read('modules/content_studio/worker.php');
+$contentStudioAdmin = $read('modules/content_studio/admin.php');
 $contentStudioSocial = $read('modules/content_studio/social.php');
 $coreSocialWorker = $read('app/social_worker.php');
 $socialAdmin = $read('admin/social.php');
@@ -87,6 +88,15 @@ $assert(str_contains($socialWorker, 'cms_integration_module_package_present(\'co
     && str_contains($socialWorker, 'Social publishing worker is disabled on local Content Studio installations'),
     'the Social worker is disabled at runtime on local producer installations');
 
+
+$assert(str_contains($contentStudioAdmin, 'tab=publishing')
+    && !str_contains($contentStudioAdmin, 'retry_social_queue')
+    && !str_contains($contentStudioAdmin, 'data-cs-tab-panel="social"')
+    && str_contains($contentStudioAdmin, 'social_destination_queue'),
+    'local Content Studio shows destination delivery state but has no Social queue or retry controls');
+$assert(str_contains($contentStudio, 'content_studio_social_destination_deliver(')
+    && !str_contains($contentStudio, 'cms_social_queue_write($socialName'),
+    'Content Studio sends Social payloads to the destination API and never writes a local Social queue');
 $assert(str_contains($contentStudioWorker, 'content_studio_queue_items(false)')
     && !str_contains($contentStudioWorker, 'content_studio_social_schedule_read')
     && !str_contains($contentStudioWorker, 'publisher.php')
