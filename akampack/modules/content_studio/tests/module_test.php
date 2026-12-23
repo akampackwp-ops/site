@@ -298,7 +298,7 @@ $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path)
     $assert(is_string($libSource)&&str_contains($libSource,'مجوز فضای خصوصی پس از تنظیم قابل تأیید نیست')&&str_contains($libSource,'clearstatcache(true,$dir)'),'private storage bootstrap verifies restrictive directory permissions after chmod');
     $socialSource=file_get_contents(dirname(__DIR__,3).'/app/social.php');
     $assert(is_string($socialSource)&&str_contains($socialSource,'هویت فایل کلید رمزنگاری قابل تأیید نیست')&&str_contains($socialSource,'fsync($handle)')&&str_contains($socialSource,'مجوز فایل کلید پس از ذخیره قابل تأیید نیست')&&str_contains($socialSource,'مجوز فایل کلید خصوصی قابل تأیید نیست'),'social encryption key creation and reads verify file identity, durability and restrictive permissions');
-    $assert(is_string($socialSource)&&str_contains($socialSource,"catch(Throwable \\$e){fclose(\\$handle);throw \\$e;}")&&!str_contains($socialSource,"catch(Throwable \\$e){fclose(\\$handle);@unlink(\\$path);throw \\$e;}"),'failed social key creation never unlinks a path that may have been replaced by another process');
+    $assert(is_string($socialSource)&&str_contains($socialSource,"catch(Throwable \$e){fclose(\$handle);throw \$e;}")&&!str_contains($socialSource,"catch(Throwable \$e){fclose(\$handle);@unlink(\$path);throw \$e;}"),'failed social key creation never unlinks a path that may have been replaced by another process');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
     $jsonWriteOffset=is_string($libSource)?strpos($libSource,'function content_studio_json_write('):false;
     $jsonWriteEnd=$jsonWriteOffset!==false?strpos($libSource,'function content_studio_topic_index_path(',$jsonWriteOffset):false;
