@@ -447,7 +447,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
     const opener = target.closest('[data-open]');
     if (opener) {
       const modal = document.getElementsByClassName(opener.dataset.open)[0];
-      if (modal?.classList.contains('video-lightbox')) {
+      if (modal && modal.matches('.video-lightbox, .lightbox, .video-popup, .certificate-lightbox, .events-video')) {
         event.preventDefault();
         openModal(modal);
       }
@@ -456,7 +456,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
 
     const closer = target.closest('.lightbox-close');
     if (closer) {
-      closeModal(closer.closest('.video-lightbox'));
+      closeModal(closer.closest('.video-lightbox, .lightbox, .video-popup, .certificate-lightbox, .events-video'));
       return;
     }
 
