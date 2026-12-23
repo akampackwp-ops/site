@@ -115,14 +115,16 @@ $assert($normalized['slug'] === 'home', 'uppercase slug normalized to canonical 
 $assert($valid['excerpt'] === 'توضیح کوتاه', 'excerpt retained');
 $tests += 6;
 
+$slugNormalizationCases = ['../x' => 'x', 'x/other' => 'x-other', '-leading' => 'leading', 'trailing-' => 'trailing', 'two--hyphens' => 'two-hyphens'];
+foreach ($slugNormalizationCases as $inputSlug => $expectedSlug) {
+    $normalized = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'x', 'slug' => $inputSlug]);
+    $assert(($normalized['slug'] ?? null) === $expectedSlug, 'unsafe slug characters are normalized before persistence');
+    $tests++;
+}
+
 foreach ([
     ['content_type' => 'unknown', 'title' => 'x', 'slug' => 'x'],
     ['content_type' => 'page', 'title' => '', 'slug' => 'x'],
-    ['content_type' => 'page', 'title' => 'x', 'slug' => '../x'],
-    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x/other'],
-    ['content_type' => 'page', 'title' => 'x', 'slug' => '-leading'],
-    ['content_type' => 'page', 'title' => 'x', 'slug' => 'trailing-'],
-    ['content_type' => 'page', 'title' => 'x', 'slug' => 'two--hyphens'],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_description' => str_repeat('a', 501)],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_title' => str_repeat('a', 361)],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => new stdClass()],
