@@ -157,7 +157,8 @@ try {
     // Superseded Content Studio duplicates stay in private storage for audit,
     // but are excluded from the active GitHub order list.
     $orders = array_values(array_filter($orders, static fn(array $order): bool =>
-        !(($order['module'] ?? '') === 'content_studio' && ($order['status'] ?? '') === 'superseded')
+        !(($order['module'] ?? '') === 'content_studio'
+            && in_array(($order['status'] ?? ''), ['superseded', 'completed', 'delivery_received', 'cancelled', 'rejected'], true))
     ));
 } catch (Throwable $exception) {
     error_log('CMS ChatGPT order list unavailable: ' . get_class($exception));
@@ -197,19 +198,14 @@ foreach ($moduleDefinitions as $module => $definition) {
 foreach ($orders as $order) {
     $module = (string) ($order['module'] ?? '');
     if (!isset($moduleCounts[$module])) continue;
-    // Content Studio's pending figure is the fixed number of live production slots,
-    // not the sum of historical batch quantities or archived orders.
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
-    if (($order['status'] ?? '') === 'completed') continue;
-    if (($order['status'] ?? '') === 'send_failed') {
-        $moduleCounts[$module]['send_failed'] += $units;
+    $orderStatus = (string) ($order['status'] ?? 'pending');
+    if (in_array($orderStatus, ['completed', 'delivery_received', 'superseded', 'cancelled', 'rejected'], true)) continue;
+    if (in_array($orderStatus, ['send_failed', 'failed'], true)) {
+        if ($orderStatus === 'send_failed') $moduleCounts[$module]['send_failed'] += $units;
+        continue;
     }
-    if ($module !== 'content_studio') {
-        $moduleCounts[$module]['pending'] += $units;
-    }
-}
-if (isset($moduleCounts['content_studio'])) {
-    $moduleCounts['content_studio']['pending'] = 5;
+    $moduleCounts[$module]['pending'] += $units;
 }
 function cms_github_order_readable_datetime(mixed $value): string {
     if(!is_string($value)||trim($value)==='')return '';
