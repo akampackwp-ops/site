@@ -89,7 +89,7 @@ $assert(str_contains($socialWorker, 'cms_integration_module_package_present(\'co
     'the Social worker is disabled at runtime on local producer installations');
 
 
-$assert(str_contains($contentStudioAdmin, 'tab=publishing')
+$assert(str_contains($contentStudioAdmin, 'tab=orders')
     && !str_contains($contentStudioAdmin, 'retry_social_queue')
     && !str_contains($contentStudioAdmin, 'data-cs-tab-panel="social"')
     && str_contains($contentStudioAdmin, 'social_destination_queue'),
