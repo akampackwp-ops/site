@@ -170,15 +170,12 @@ try {
 $items = $pdo->query(
     "SELECT public_id, content_type, title, slug, status, seo_title, seo_description, seo_keyword, updated_at
      FROM content_items
-     ORDER BY CASE WHEN status = 'published' THEN 0 ELSE 1 END, updated_at DESC, id DESC
-     LIMIT 100"
+     WHERE TRIM(COALESCE(seo_title, '')) = ''
+        OR TRIM(COALESCE(seo_description, '')) = ''
+        OR TRIM(COALESCE(seo_keyword, '')) = ''
+     ORDER BY CASE WHEN status = 'published' THEN 0 ELSE 1 END, updated_at DESC, id DESC"
 )->fetchAll(PDO::FETCH_ASSOC);
-try {
-    $editorAudits = cms_seo_editor_audit_list(200);
-} catch (Throwable $reviewError) {
-    error_log('SEO editor audits could not be loaded: ' . get_class($reviewError));
-    $editorAudits = [];
-}
+$seoIssueCount = count($items);
 
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -196,7 +193,11 @@ try {
 .seo-head h1{margin:4px 0;font-size:23px}
 .seo-head p,.seo-hint{color:#71808a;font-size:12px;line-height:1.9}
 .seo-panel{margin-top:18px;padding:20px;border:1px solid #e5ecef;border-radius:12px;background:#fff}
-.seo-panel h2{margin:0 0 8px;font-size:16px}
+.seo-panel h2{margin:0;font-size:16px}
+.seo-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.seo-issue-count{display:flex;align-items:center;gap:10px;min-width:132px;padding:10px 14px;border:1px solid #dce8e7;border-radius:10px;background:#f5faf9;color:#2b6966}
+.seo-issue-count strong{font-size:23px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.seo-issue-count span{font-size:11px;line-height:1.7;color:#557673}
 .seo-table-wrap{overflow:auto}
 .seo-table{width:100%;border-collapse:collapse;font-size:12px}
 .seo-table th,.seo-table td{padding:12px 9px;border-bottom:1px solid #edf0f2;text-align:right;vertical-align:top}
@@ -225,13 +226,16 @@ try {
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
 <section class="seo-panel">
+<div class="seo-section-head">
 <h2>بررسی سئوی محتوا</h2>
-<p class="seo-hint">برای تکمیل عنوان، توضیحات و کلیدواژه، وارد ویرایش همان برگه یا مقاله شوید. این فهرست فقط وضعیت متادیتا را نشان می‌دهد؛ برگه‌ها به صف ارسال اصلاحات هوشمند وارد نمی‌شوند.</p>
+<div class="seo-issue-count"><strong><?= number_format($seoIssueCount) ?></strong><span>محتوا دارای ایراد<br>نیازمند تکمیل اطلاعات سئو</span></div>
+</div>
+<p class="seo-hint">فقط برگه‌ها و مقاله‌هایی نمایش داده می‌شوند که عنوان سئو، توضیحات یا کلیدواژه آن‌ها ناقص است. برای اصلاح، وارد ویرایش همان محتوا شوید.</p>
 <div class="seo-table-wrap">
 <table class="seo-table">
 <thead><tr><th>عنوان محتوا</th><th>نوع</th><th>وضعیت انتشار</th><th>عنوان سئو</th><th>توضیحات سئو</th><th>کلیدواژه</th><th>عملیات</th></tr></thead>
 <tbody>
-<?php if ($items === []): ?><tr><td colspan="7">هنوز محتوایی ثبت نشده است.</td></tr><?php endif; ?>
+<?php if ($items === []): ?><tr><td colspan="7">محتوای دارای ایراد سئویی وجود ندارد.</td></tr><?php endif; ?>
 <?php foreach ($items as $item): ?>
 <?php $editUrl = CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) $item['public_id']); ?>
 <tr>
@@ -248,46 +252,6 @@ try {
 </table>
 </div>
 </section>
-
-<section class="seo-panel">
-<h2>ایرادهای ثبت‌شده از ویرایشگر</h2>
-<?php $editorAudits = array_values(array_filter($editorAudits, static fn(array $audit): bool => ($audit['content_type'] ?? '') === 'article'));
-$pendingEditorAudits = array_values(array_filter($editorAudits, static fn(array $audit): bool => ($audit['status'] ?? '') === 'pending' && !empty($audit['findings']))); ?>
-<p class="seo-hint">تحلیل زنده فقط مقالات را بررسی می‌کند. جزئیات فنی ایرادها برای تهیه بسته اصلاحی به ChatGPT ارسال می‌شوند و در این پنل نمایش داده نمی‌شوند. موارد ثبت‌شده تا زمان ارسال در صف باقی می‌مانند.</p>
-<div class="seo-audit-stats">
-<div><strong><?= number_format(array_sum(array_map(static fn(array $audit): int => (int) ($audit['finding_count'] ?? 0), $pendingEditorAudits))) ?></strong><span><?= number_format(count($pendingEditorAudits)) ?> مقاله دارای ایراد · مجموع ایرادهای آماده ثبت اصلاحات</span></div>
-</div>
-<?php if ($pendingEditorAudits !== []): ?>
-<form method="post" class="seo-settings-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="enqueue_editor_audits">
-<button type="submit">ثبت اصلاحات</button>
-</form>
-<?php else: ?>
-<p class="seo-hint">در حال حاضر ایراد ثبت‌نشده‌ای برای ارسال وجود ندارد.</p>
-<?php endif; ?>
-<?php if ($editorAudits === []): ?>
-<p class="seo-hint">گزارش مقاله‌ای هنوز ثبت نشده است. ایرادهای برگه‌ها در این صف نمایش داده نمی‌شوند و باید از طریق صفحه‌ساز دستی اصلاح شوند.</p>
-<?php else: ?>
-<div class="seo-table-wrap"><table class="seo-table">
-<thead><tr><th>مقاله</th><th>امتیاز</th><th>تعداد ایراد</th><th>وضعیت</th><th>ویرایش</th></tr></thead><tbody>
-<?php foreach ($editorAudits as $audit): ?>
-<?php $auditEditUrl = CMS_BASE_PATH . '/admin/' . (($audit['content_type'] ?? '') === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) ($audit['content_id'] ?? '')); ?>
-<tr>
-<td><?= cms_escape((string) ($audit['content_title'] ?? '')) ?></td>
-<td><?= number_format((int) ($audit['score'] ?? 0)) ?> / ۱۰۰</td>
-<td><?= number_format((int) ($audit['finding_count'] ?? 0)) ?></td>
-<td><span class="seo-state<?= ($audit['status'] ?? '') === 'pending' ? ' missing' : '' ?>"><?= cms_escape(match ($audit['status'] ?? '') { 'pending' => 'آماده ارسال', 'queued' => 'در صف اصلاحات', 'submitted' => 'برای اصلاح ارسال شد', 'clear' => 'بدون ایراد', default => 'نامشخص' }) ?></span><?php if (!empty($audit['queue_run_id'])): ?><small><?= cms_escape((string) $audit['queue_run_id']) ?></small><?php endif; ?></td>
-<td class="seo-actions"><a href="<?= cms_escape($auditEditUrl) ?>">ویرایش محتوا</a></td>
-</tr>
-<?php endforeach; ?>
-</tbody></table></div>
-<?php endif; ?>
-</section>
-
-
-
-
 
 
 </main>
