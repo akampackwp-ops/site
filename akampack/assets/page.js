@@ -245,7 +245,33 @@ if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-b
 
 // About video lightbox
 const videoTriggers = document.querySelectorAll('.video-play');
-const videoLightbox = document.querySelector('.video-popup:not(.events-video)');
+let videoLightbox = document.querySelector('.video-popup:not(.events-video)');
+
+if (!videoLightbox && videoTriggers.length) {
+  const sourceUrl = videoTriggers[0].dataset.videoSrc || '';
+  if (sourceUrl) {
+    videoLightbox = document.createElement('div');
+    videoLightbox.className = 'lightbox video-popup';
+    videoLightbox.setAttribute('role', 'dialog');
+    videoLightbox.setAttribute('aria-modal', 'true');
+    videoLightbox.setAttribute('aria-label', 'ویدئوی معرفی');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'بستن');
+    close.textContent = '×';
+    const player = document.createElement('video');
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = 'none';
+    const source = document.createElement('source');
+    source.src = sourceUrl;
+    source.type = 'video/mp4';
+    player.append(source);
+    videoLightbox.append(close, player);
+    document.body.append(videoLightbox);
+  }
+}
+
 const video = videoLightbox?.querySelector('video');
 const closeVideoButton = videoLightbox?.querySelector(':scope > button:first-child');
 
@@ -397,7 +423,51 @@ if (reducedMotionQuery?.addEventListener) {
 }
 
 // Exhibition video gallery
-const eventVideoPopup = document.querySelector('.events-video');
+let eventVideoPopup = document.querySelector('.events-video');
+const eventVideoSourceTriggers = [...document.querySelectorAll('.events-list article [data-video-src]')];
+
+if (!eventVideoPopup && eventVideoSourceTriggers.length) {
+  eventVideoPopup = document.createElement('div');
+  eventVideoPopup.className = 'lightbox video-popup events-video';
+  eventVideoPopup.setAttribute('role', 'dialog');
+  eventVideoPopup.setAttribute('aria-modal', 'true');
+  eventVideoPopup.setAttribute('aria-label', 'ویدئوهای نمایشگاه');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'بستن');
+  close.textContent = '×';
+  const previous = document.createElement('button');
+  previous.type = 'button';
+  previous.className = 'video-prev';
+  previous.setAttribute('aria-label', 'ویدئوی قبلی');
+  previous.textContent = '‹';
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'video-next';
+  next.setAttribute('aria-label', 'ویدئوی بعدی');
+  next.textContent = '›';
+  const list = document.createElement('div');
+  list.className = 'video-list';
+  eventVideoSourceTriggers.forEach((trigger, index) => {
+    const player = document.createElement('video');
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = 'none';
+    if (index === 0) player.classList.add('is-active');
+    const source = document.createElement('source');
+    source.src = trigger.dataset.videoSrc;
+    source.type = 'video/mp4';
+    player.append(source);
+    list.append(player);
+  });
+  const date = document.createElement('span');
+  date.className = 'video-date';
+  date.textContent = eventVideoSourceTriggers[0]?.closest('article')?.querySelector('small')?.textContent?.trim() || '';
+  list.append(date);
+  eventVideoPopup.append(close, previous, list, next);
+  document.body.append(eventVideoPopup);
+}
+
 const eventVideos = [...(eventVideoPopup?.querySelectorAll('.video-list video') ?? [])];
 const eventVideoClose = eventVideoPopup?.querySelector(':scope > button:first-child');
 const eventVideoPrev = eventVideoPopup?.querySelector('.video-prev');
