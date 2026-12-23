@@ -302,3 +302,23 @@
   #kaveh-chat-root *::before,
   #kaveh-chat-root *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+/* Strong isolation from theme and page-builder form/button defaults. */
+#kaveh-chat-root{position:relative!important;z-index:999999!important;font-family:Dana,Tahoma,Arial,sans-serif!important}
+#kaveh-chat-root #kaveh-chat-launcher{position:fixed!important;right:24px!important;bottom:24px!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;z-index:999999!important}
+#kaveh-chat-root #kaveh-chat-launcher img{display:block!important;max-width:none!important;margin:0!important}
+#kaveh-chat-root #kaveh-chat{position:fixed!important;right:24px!important;bottom:24px!important;display:flex!important;flex-direction:column!important;visibility:visible;z-index:1000000!important}
+#kaveh-chat-root #kaveh-chat.closed{display:flex!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#kaveh-chat-root #kaveh-chat:not(.closed){visibility:visible!important;opacity:1!important}
+#kaveh-chat-root #kaveh-chat-header{display:flex!important;align-items:center!important;justify-content:space-between!important}
+#kaveh-chat-root #kaveh-chat-body{display:block!important;flex:1 1 auto!important;min-height:0!important}
+#kaveh-chat-root #kaveh-chat-user{display:flex!important;flex-direction:column!important}
+#kaveh-chat-root #kaveh-chat-user[hidden]{display:none!important}
+#kaveh-chat-root #kaveh-chat-form{display:flex!important;flex-direction:row!important;align-items:center!important}
+#kaveh-chat-root input{max-width:none!important;margin:0!important;text-transform:none!important}
+#kaveh-chat-root button{font-family:inherit!important;text-transform:none!important;letter-spacing:normal!important}
+@media(max-width:600px){
+#kaveh-chat-root #kaveh-chat-launcher{right:17px!important;bottom:17px!important}
+#kaveh-chat-root #kaveh-chat{right:10px!important;bottom:10px!important;width:calc(100% - 20px)!important}
+}
