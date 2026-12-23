@@ -722,6 +722,13 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 </section>
 <?php endif; ?>
 <section class="panel settings-social-panel">
+<?php $socialProducerTokenStatus = cms_social_producer_token_read(); ?>
+<div class="social-producer-token">
+    <div><strong>کلید دریافت پست از مرکز عملیات</strong><p class="hint">این کلید را فقط در نصب آنلاین بساز و یک‌بار در تنظیمات اتصال مقصدِ Content Studio محلی وارد کن. با ساخت کلید جدید، کلید قبلی فوراً باطل می‌شود.</p></div>
+    <?php if (!empty($socialProducerTokenStatus['last_four'])): ?><span class="hint">کلید فعال ····<?= cms_escape((string)$socialProducerTokenStatus['last_four']) ?></span><?php else: ?><span class="hint">هنوز کلیدی ساخته نشده است.</span><?php endif; ?>
+    <?php if ($socialProducerTokenOnce !== ''): ?><label>کلید جدید — فقط همین بار نمایش داده می‌شود<input type="text" dir="ltr" readonly value="<?= cms_escape($socialProducerTokenOnce) ?>" onclick="this.select()"></label><?php endif; ?>
+    <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="rotate_social_producer_token"><button type="submit" class="secondary-button"><?= !empty($socialProducerTokenStatus['last_four']) ? 'ساخت و جایگزینی کلید دریافت' : 'ساخت کلید دریافت' ?></button></form>
+</div>
 <div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
