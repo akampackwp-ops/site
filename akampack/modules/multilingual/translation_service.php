@@ -492,15 +492,20 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     if ($privateRoot === false || $publicRoot === false) {
         throw new RuntimeException('ریشه فایل‌های زبان معتبر نیست.');
     }
-    $privateLocaleDirectory = $privateRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . $locale;
-    $privateTranslationsRoot = $privateRoot . DIRECTORY_SEPARATOR . 'translations';
-    if (is_link($privateTranslationsRoot) || is_link($privateLocaleDirectory)) {
+    $privateTranslationsRoot = $privateRoot . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translations';
+    $privateLocaleDirectory = $privateTranslationsRoot . DIRECTORY_SEPARATOR . $locale;
+    $legacyPrivateTranslationsRoot = $privateRoot . DIRECTORY_SEPARATOR . 'translations';
+    $legacyPrivateLocaleDirectory = $legacyPrivateTranslationsRoot . DIRECTORY_SEPARATOR . $locale;
+    if (is_link($privateTranslationsRoot) || is_link($privateLocaleDirectory)
+        || is_link($legacyPrivateTranslationsRoot) || is_link($legacyPrivateLocaleDirectory)) {
         throw new RuntimeException('پوشه ترجمه خصوصی symlink است و حذف نشد.');
     }
-    if (is_dir($privateLocaleDirectory)) {
-        $privateLocaleReal = realpath($privateLocaleDirectory);
-        if ($privateLocaleReal === false || !cms_multilingual_path_within($privateLocaleReal, $privateRoot)) {
-            throw new RuntimeException('پوشه ترجمه خصوصی خارج از مسیر مجاز است.');
+    foreach ([$privateLocaleDirectory, $legacyPrivateLocaleDirectory] as $privateLocalePath) {
+        if (is_dir($privateLocalePath)) {
+            $privateLocaleReal = realpath($privateLocalePath);
+            if ($privateLocaleReal === false || !cms_multilingual_path_within($privateLocaleReal, $privateRoot)) {
+                throw new RuntimeException('پوشه ترجمه خصوصی خارج از مسیر مجاز است.');
+            }
         }
     }
 
@@ -559,8 +564,9 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     // A failed transaction therefore never destroys still-referenced published output.
     cms_multilingual_remove_tree($localeDirectory, $publishedRoot);
     cms_multilingual_remove_tree($privateLocaleDirectory, $privateRoot);
-    if (is_dir($privateTranslationsRoot) && !is_link($privateTranslationsRoot)) {
-        @rmdir($privateTranslationsRoot);
+    cms_multilingual_remove_tree($legacyPrivateLocaleDirectory, $privateRoot);
+    foreach ([$privateTranslationsRoot, $legacyPrivateTranslationsRoot] as $translationsRoot) {
+        if (is_dir($translationsRoot) && !is_link($translationsRoot)) @rmdir($translationsRoot);
     }
     cms_multilingual_queue_all_switcher_rebuilds($pdo, 'language-deleted');
     try {
@@ -1248,12 +1254,12 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory(
         $privateRoot,
-        ['translations', $result['locale'], $result['content_type']]
+        ['modules', 'multilingual', 'translations', $result['locale'], $result['content_type']]
     );
     $htmlHash = hash('sha256', $html);
     $filename = $result['metadata']['slug'] . '-' . substr($htmlHash, 0, 12) . '-' . bin2hex(random_bytes(4)) . '.html';
     $path = cms_multilingual_write_html($directory, $filename, $html);
-    $relative = 'translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
+    $relative = 'modules/multilingual/translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
 
     try {
         $pdo->beginTransaction();
@@ -1840,7 +1846,7 @@ function cms_multilingual_publish_journal_directory(): string
     if ($root === false || is_link(CMS_PRIVATE_PATH)) {
         throw new RuntimeException('ریشه فضای خصوصی برای ثبت عملیات انتشار معتبر نیست.');
     }
-    $directory = cms_multilingual_ensure_directory($root, ['multilingual', 'publish-journal']);
+    $directory = cms_multilingual_ensure_directory($root, ['modules', 'multilingual', 'publish-journal']);
     if (PHP_OS_FAMILY !== 'Windows' && !@chmod($directory, 0700)) {
         throw new RuntimeException('مجوز پوشه سابقه انتشار امن نیست.');
     }
@@ -2118,7 +2124,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
     $relative = (string) (($entry['pending_body_html_path'] ?? '') !== '' ? $entry['pending_body_html_path'] : $entry['body_html_path']);
-    if (preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
+    if (preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
         throw new RuntimeException('مسیر HTML ترجمه معتبر نیست.');
     }
     $sourceHtml = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
@@ -3107,7 +3113,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     $bodyPath = (string) ($entry['body_html_path'] ?? '');
     if ($privateRoot === false
-        || preg_match('/\\Atranslations\\/' . preg_quote((string) $entry['locale'], '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $bodyPath) !== 1) {
+        || preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote((string) $entry['locale'], '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $bodyPath) !== 1) {
         throw new RuntimeException('مسیر بدنه HTML ترجمه معتبر نیست.');
     }
     $bodyFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $bodyPath);
