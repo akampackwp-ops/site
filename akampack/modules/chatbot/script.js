@@ -64,11 +64,11 @@
     }
     const openChat = () => {
       panel.classList.remove('closed'); panel.setAttribute('aria-hidden', 'false');
-      launcher.hidden = true; window.setTimeout(() => input.focus(), 100);
+      launcher.setAttribute('aria-expanded', 'true'); launcher.hidden = true; window.setTimeout(() => input.focus(), 100);
     };
     const closeChat = () => {
       panel.classList.add('closed'); panel.setAttribute('aria-hidden', 'true');
-      launcher.hidden = false; launcher.focus();
+      launcher.hidden = false; launcher.setAttribute('aria-expanded', 'false'); launcher.focus();
     };
     panel.setAttribute('aria-hidden', 'true');
     launcher.addEventListener('click', event => { event.preventDefault(); openChat(); });
