@@ -39,7 +39,7 @@ $assert(str_contains($integrations, "if ((\$entry['scope'] ?? '') === 'hosted') 
 $assert(substr_count($integrations, "'loader' =>") === 6
     && substr_count($integrations, "'permission' =>") === 6
     && substr_count($integrations, "'data_policy' =>") === 6
-    && str_contains($integrations, "if (is_link($loaderPath) || !is_file($loaderPath)) return false;"),
+    && str_contains($integrations, "if (is_link(\$loaderPath) || !is_file(\$loaderPath)) return false;"),
     'every integration declares its loader, permission, screen and data-retention policy, and unavailable loaders fail closed');
 $assert(str_contains($integrations, "'google_reports' => [")
     && str_contains($integrations, "'data_policy' => 'preserve_on_module_removal_until_explicit_purge'"),
