@@ -270,7 +270,7 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
                     $slug = $landingSlug;
                 } else {
                     // Keep the separately configured blog landing page behavior unchanged.
-                    $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+                    $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
                     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
                     $prefix = '';
                     if ($locale !== 'fa-IR') {
