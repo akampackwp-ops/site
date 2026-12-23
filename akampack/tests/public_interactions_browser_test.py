@@ -79,12 +79,17 @@ async def main() -> None:
     <article><button type="button" data-video-index="0" data-video-src="/eraee/img/shahrivar-1403.mp4"><small>شهریور ۱۴۰۳</small></button></article>
     <article><button type="button" data-video-index="1" data-video-src="/eraee/img/dey-1403.mp4"><small>دی ۱۴۰۳</small></button></article>
   </div>
+  <div class="lightbox video-popup events-video">
+    <button type="button">بستن</button><button class="video-prev" type="button">قبلی</button>
+    <div class="video-list"><video class="is-active"><source src="/eraee/img/old-stale.mp4"></video><span class="video-date">قدیمی</span></div>
+    <button class="video-next" type="button">بعدی</button>
+  </div>
   <button type="button" data-open=".custom-lightbox">پنجره عمومی</button>
   <div class="lightbox custom-lightbox"><button class="lightbox-close" type="button">بستن</button></div>
 </body>
 </html>"""
         await fallback.set_content(fallback_html, wait_until="domcontentloaded")
-        await fallback.add_script_tag(url=f"{BASE_URL}/akampack/assets/page.js?v=page-isolated-14")
+        await fallback.add_script_tag(url=f"{BASE_URL}/akampack/assets/page.js?v=page-isolated-15")
         await fallback.wait_for_function(
             "document.documentElement.dataset.pageInteractionsReady === '1'",
             timeout=10000,
