@@ -125,3 +125,65 @@ function cms_social_queue_unlock(mixed $lock): void
 {
     if (is_resource($lock)) { flock($lock, LOCK_UN); fclose($lock); }
 }
+
+/** Cancel a not-yet-started destination queue item without Content Studio. */
+function cms_social_queue_cancel(string $file): array
+{
+    if (!cms_social_queue_file_valid($file)) throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
+    $lock = cms_social_queue_lock();
+    if ($lock === false) throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');
+    try {
+        $item = cms_social_queue_read($file);
+        if (($item['status'] ?? '') !== 'queued') throw new InvalidArgumentException('فقط پست‌هایی که هنوز پردازش نشده‌اند قابل لغو هستند.');
+        $item['status'] = 'cancelled';
+        $item['cancelled_at'] = gmdate(DATE_ATOM);
+        $item['updated_at'] = $item['cancelled_at'];
+        cms_social_queue_write($file, $item);
+        return ['file' => $file, 'title' => (string)($item['title'] ?? ''), 'cancelled' => true];
+    } finally {
+        cms_social_queue_unlock($lock);
+    }
+}
+
+/** Retry only definitively failed channels; uncertain provider outcomes are never resent automatically. */
+function cms_social_queue_retry(string $file): array
+{
+    if (!cms_social_queue_file_valid($file)) throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
+    $lock = cms_social_queue_lock();
+    if ($lock === false) throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');
+    try {
+        $item = cms_social_queue_read($file);
+        if (!in_array(($item['status'] ?? ''), ['failed', 'partial_failed'], true)) throw new InvalidArgumentException('فقط ارسال ناموفق یا ناقص قابل تلاش مجدد است.');
+        $retryCount = $item['retry_count'] ?? 0;
+        if (!is_int($retryCount) || $retryCount < 0 || $retryCount >= 3) throw new RuntimeException('حداکثر سه تلاش مجدد برای این پست مجاز است.');
+        $all = $item['all_channels'] ?? $item['channels'] ?? null;
+        $results = $item['results'] ?? null;
+        if (!is_array($all) || !array_is_list($all) || $all === [] || !is_array($results)) throw new RuntimeException('سوابق شبکه‌های صف برای تلاش مجدد کامل نیست.');
+        foreach ($all as $channel) {
+            if (!is_string($channel) || !isset(cms_social_platforms()[$channel])
+                || !isset($results[$channel]) || !is_array($results[$channel])
+                || !is_bool($results[$channel]['ok'] ?? null) || !empty($results[$channel]['uncertain'])) {
+                throw new RuntimeException('نتیجه یک یا چند شبکه ناقص یا نامطمئن است؛ تلاش مجدد خودکار مجاز نیست.');
+            }
+        }
+        $failed = [];
+        foreach ($all as $channel) if ($results[$channel]['ok'] === false) $failed[] = $channel;
+        if ($failed === []) throw new RuntimeException('شبکه ناموفقی برای ارسال مجدد باقی نمانده است.');
+        $history = is_array($item['retry_history'] ?? null) ? $item['retry_history'] : [];
+        $history[] = ['at' => gmdate(DATE_ATOM), 'status' => (string)$item['status'], 'results' => $results];
+        $item['retry_history'] = array_slice($history, -5);
+        $item['all_channels'] = $all;
+        $item['channels'] = $failed;
+        $item['previous_results'] = $results;
+        $item['retry_count'] = $retryCount + 1;
+        $item['status'] = 'queued';
+        $item['schedule_at'] = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+2 minutes')->format(DATE_ATOM);
+        $item['manual_retry_at'] = gmdate(DATE_ATOM);
+        unset($item['started_at'], $item['completed_at'], $item['last_error'], $item['review_required_at']);
+        cms_social_queue_write($file, $item);
+        return ['file' => $file, 'channels' => $failed, 'retry_count' => $item['retry_count'], 'schedule_at' => $item['schedule_at']];
+    } finally {
+        cms_social_queue_unlock($lock);
+    }
+}
+
