@@ -97,7 +97,7 @@ $legacyOrders=($slotStatus['status']??'idle')==='idle'?array_values(array_filter
 $legacyOrderIds=[];foreach($legacyOrders as $legacyOrder){$legacyId=$legacyOrder['order_id']??null;if(is_string($legacyId)&&preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$legacyId)===1)$legacyOrderIds[$legacyId]=true;}
 $legacyBatchDetected=$batchOrderIds===[]&&($allActiveArticles!==[]||$legacyOrderIds!==[]);
 $slotArticles=$batchOrderIds!==[]?array_values(array_filter($allArticles,static fn(array $article):bool=>in_array((string)($article['order_id']??''),$batchOrderIds,true)&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted']))):$allActiveArticles;
-if(isset($deliverySync)&&$importedCount===0&&($syncFailures??[])===[]&&($deliverySync['batch_status']??'')==='active'&&count($slotArticles)<5&&($deliverySync['remote_order_count']??0)>0){
+if(isset($deliverySync)&&$importedCount===0&&($syncFailures??[])===[]&&($syncErrors??[])===[]&&($deliverySync['batch_status']??'')==='active'&&count($slotArticles)<5&&($deliverySync['remote_order_count']??0)>0){
  $error='GitHub سفارش‌ها را پیدا کرد، اما هنوز تحویلی به پنج سفارش محلی متصل نشد. سفارش محلی: '.(int)($deliverySync['local_order_count']??0).'، سفارش GitHub: '.(int)($deliverySync['remote_order_count']??0).'، موارد نادیده‌گرفته‌شده: '.count($deliverySync['ignored']??[]).'. شناسه‌های چرخه و مسیرهای فایل را بررسی می‌کنیم.';
 }
 if($batchOrderIds!==[])usort($slotArticles,static fn(array $a,array $b):int=>array_search((string)($a['order_id']??''),$batchOrderIds,true)<=>array_search((string)($b['order_id']??''),$batchOrderIds,true));
