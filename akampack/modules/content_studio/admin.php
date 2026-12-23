@@ -19,16 +19,17 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    content_studio_config();
    if(function_exists('set_time_limit'))@set_time_limit(180);
    $deliverySync=content_studio_sync();
-   $importedCount=count($deliverySync['imported']??[]);
+   $importedCount=count($deliverySync['imported']??[]);$downloadedCount=count($deliverySync['downloaded_deliveries']??[]);
    $syncFailures=is_array($deliverySync['failures']??null)?$deliverySync['failures']:[];
    $syncErrors=is_array($deliverySync['sync_errors']??null)?$deliverySync['sync_errors']:[];
    $issues=array_slice(array_merge($syncFailures,$syncErrors),0,5);
    if($issues!==[]){
     $details=[];foreach($issues as$issue){$file=(string)($issue['order_id']??$issue['file']??'نامشخص');$details[]=$file.': '.substr((string)($issue['message']??'خطای نامشخص'),0,260);}
-    $error='همگام‌سازی '.$importedCount.' مقاله را وارد کرد؛ '.count($syncFailures).' خطای ورود و '.count($syncErrors).' خطای خواندن/تطبیق داشت. '.implode(' | ',$details);
+    $error='دانلود '.$downloadedCount.' تحویل؛ ورود '.$importedCount.' مقاله. وضعیت محلی: '.json_encode($deliverySync['local_order_statuses']??[],JSON_UNESCAPED_UNICODE).'. '.count($syncFailures).' خطای ورود و '.count($syncErrors).' خطای خواندن/تطبیق: '.implode(' | ',$details);
+   }elseif($importedCount===0){
+    $error='هیچ مقاله‌ای وارد نشد؛ دانلود تحویل‌ها: '.$downloadedCount.'، سفارش محلی: '.(int)($deliverySync['local_order_count']??0).'، سفارش GitHub: '.(int)($deliverySync['remote_order_count']??0).'، وضعیت سفارش‌های محلی: '.json_encode($deliverySync['local_order_statuses']??[],JSON_UNESCAPED_UNICODE).'.';
    }else{
     $notice='همگام‌سازی صریح GitHub انجام شد؛ '.$importedCount.' مقاله وارد استودیو محتوا شد.';
-    if($importedCount===0)$notice.=' تحویل جدیدی برای ورود پیدا نشد.';
    }
   }elseif($action==='save_publish_schedule'){
    $savedSchedule=content_studio_slot_settings_save($_POST);
