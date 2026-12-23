@@ -51,11 +51,16 @@ $assert(is_string($syncScript)
     && str_contains($syncScript, 'cms_asset_version_html($current)'),
     'static theme synchronization is allowlisted and requires explicit apply');
 
+$publicCssHash = hash_file('sha256', dirname(__DIR__) . '/assets/public.css');
+$publicJsHash = hash_file('sha256', dirname(__DIR__) . '/assets/public.js');
+$pageJsHash = hash_file('sha256', dirname(__DIR__) . '/assets/page.js');
 $versionedHtml = cms_asset_version_html(
     '<link rel="stylesheet" href="assets/public.css"><script src="../akampack/assets/public.js?v=old"></script>'
+    . '<script src="/akampack/assets/page.js?v=stale"></script>'
 );
-$assert(str_contains($versionedHtml, 'href="assets/public.css?v=' . CMS_VERSION . '"'), 'generated HTML CSS uses the central release version');
-$assert(str_contains($versionedHtml, 'src="../akampack/assets/public.js?v=' . CMS_VERSION . '"'), 'generated HTML JavaScript replaces its old version');
-$assert(!str_contains($versionedHtml, 'v=old'), 'generated HTML does not retain per-file versions');
+$assert(is_string($publicCssHash) && str_contains($versionedHtml, 'href="assets/public.css?v=' . CMS_VERSION . '-' . substr($publicCssHash, 0, 16) . '"'), 'generated HTML CSS uses its content hash');
+$assert(is_string($publicJsHash) && str_contains($versionedHtml, 'src="../akampack/assets/public.js?v=' . CMS_VERSION . '-' . substr($publicJsHash, 0, 16) . '"'), 'relative generated JavaScript uses its content hash');
+$assert(is_string($pageJsHash) && str_contains($versionedHtml, 'src="/akampack/assets/page.js?v=' . CMS_VERSION . '-' . substr($pageJsHash, 0, 16) . '"'), 'root-relative published JavaScript uses its content hash');
+$assert(!str_contains($versionedHtml, 'v=old') && !str_contains($versionedHtml, 'v=stale'), 'generated HTML does not retain stale per-file versions');
 
 echo 'Asset version tests passed (' . $checks . " assertions).\n";
