@@ -314,6 +314,7 @@ function cms_social_producer_token_verify(string $token): ?array
     $ownerId = (int)($stored['owner_user_id'] ?? 0);
     if (preg_match('/\\A[a-f0-9]{64}\\z/D', $hash) !== 1 || $ownerId < 1
         || !hash_equals($hash, hash('sha256', $token))) return null;
+    if (function_exists('cms_user_has_permission') && !cms_user_has_permission($ownerId, 'media.manage')) return null;
     return ['owner_user_id' => $ownerId, 'last_four' => (string)($stored['last_four'] ?? '')];
 }
 
