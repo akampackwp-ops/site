@@ -14,7 +14,7 @@ if ($asset === 'version') { header('Content-Type: application/json; charset=utf-
 if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
     if ($asset === 'css') { header('Content-Type: text/css; charset=utf-8'); readfile(__DIR__ . '/style.css'); exit; }
     if ($asset === 'js') { header('Content-Type: application/javascript; charset=utf-8'); readfile(__DIR__ . '/script.js'); exit; }
-    header('Content-Type: image/svg+xml; charset=utf-8'); readfile(__DIR__ . '/comment.svg'); exit;
+    header('Content-Type: image/webp'); header('Cache-Control: public, max-age=86400'); readfile(__DIR__ . '/img/icon.webp'); exit;
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { header('Allow: POST'); http_response_code(405); exit; }
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
