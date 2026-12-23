@@ -1575,14 +1575,8 @@ function content_studio_daily_schedule_local_datetime(string $schedule): DateTim
 }
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
     $destinationConfig=content_studio_social_destination_config();
-    $remoteSocial=$destinationConfig['url']!==''&&$destinationConfig['token']!=='';
+    if($destinationConfig['url']===''||$destinationConfig['token']==='')throw new RuntimeException('اتصال مرکز عملیات به سایت مقصد تنظیم نشده است.');
     $websiteLock=content_studio_queue_control_lock();
-    $socialLock=null;
-    if(!$remoteSocial){
-        try{$socialLock=cms_social_queue_lock();}
-        catch(Throwable $error){content_studio_queue_control_unlock($websiteLock);throw $error;}
-        if($socialLock===false){content_studio_queue_control_unlock($websiteLock);throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');}
-    }
     try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
@@ -1598,18 +1592,13 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('ابتدا اتصال مرکز عملیات به سایت آنلاین را در تنظیمات اتصالات تکمیل و آزمایش کن.');
         $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
         $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=cms_social_queue_directory().'/'.$socialName;
-        foreach($remoteSocial?[$websitePath]:[$websitePath,$socialPath] as $queuePath){
+        foreach([$websitePath] as $queuePath){
             if(is_link($queuePath)||(file_exists($queuePath)&&!is_file($queuePath)))throw new RuntimeException('مسیر یکی از صف‌های انتشار معتبر یا امن نیست.');
         }
         $existingWebsite=is_file($websitePath)?content_studio_json_read($websitePath):null;
-        $existingSocial=null;
-        if($remoteSocial){
-            if(is_file($socialPath))throw new RuntimeException('برای این مقاله صف اجتماعی محلی قدیمی وجود دارد؛ ابتدا آن را لغو کن تا ارسال مقصد باعث انتشار تکراری نشود.');
-            $remoteState=is_array($state['social_destination_queue']??null)?$state['social_destination_queue']:[];
-            if($remoteState!==[])$existingSocial=['article_file'=>$file,'queue_type'=>'social','schedule_policy'=>'daily_content','schedule_at'=>(string)($remoteState['schedule_at']??''),'status'=>(string)($remoteState['status']??'queued'),'retry_count'=>0];
-        }else{
-            $existingSocial=is_file($socialPath)?cms_social_queue_read($socialName):null;
-        }
+        if(is_file($socialPath))throw new RuntimeException('برای این مقاله صف اجتماعی محلی قدیمی وجود دارد؛ ابتدا آن را در سایت مقصد بررسی و پاک‌سازی کن تا ارسال تکراری نشود.');
+        $remoteState=is_array($state['social_destination_queue']??null)?$state['social_destination_queue']:[];
+        $existingSocial=$remoteState!==[]?['article_file'=>$file,'queue_type'=>'social','schedule_policy'=>'daily_content','schedule_at'=>(string)($remoteState['schedule_at']??''),'status'=>(string)($remoteState['status']??'queued'),'retry_count'=>0]:null;
         if(!is_array($existingWebsite)&&($state['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً منتشر شده و صف وب‌سایت فعالی برای تکمیل ندارد.');
         $schedule='';$hasManualRetry=false;
         foreach([$existingWebsite,$existingSocial] as $existing){
@@ -1653,17 +1642,13 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         if(!is_file($websitePath)||(($existingWebsite['status']??'')==='cancelled')){
             content_studio_json_write($websitePath,$base+['queue_type'=>'website','channels'=>[],'social_content'=>[],'image'=>$state['website_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingWebsite['retry_count']??0)===0&&($existingWebsite['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف وب‌سایت با زمان انتشار مشترک مطابقت ندارد.');
-        if($remoteSocial){
-            $remoteResult=content_studio_social_destination_deliver($pdo,$article,$file,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image']]);
-            $article['state']['social_destination_queue']=['queue_file'=>$remoteResult['queue_file'],'status'=>$remoteResult['status'],'schedule_at'=>$remoteResult['schedule_at']!==''?$remoteResult['schedule_at']:$schedule,'source_hash'=>$remoteResult['source_hash']??'','destination_url'=>$destinationConfig['url'],'delivered_at'=>gmdate(DATE_ATOM)];
-        }elseif(!is_file($socialPath)||(($existingSocial['status']??'')==='cancelled')){
-            cms_social_queue_write($socialName,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image'],'cms_draft'=>$state['cms_draft']]);
-        }elseif(($existingSocial['retry_count']??0)===0&&($existingSocial['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف شبکه اجتماعی با زمان انتشار مشترک مطابقت ندارد.');
+        $remoteResult=content_studio_social_destination_deliver($pdo,$article,$file,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image']]);
+        $article['state']['social_destination_queue']=['queue_file'=>$remoteResult['queue_file'],'status'=>$remoteResult['status'],'schedule_at'=>$remoteResult['schedule_at']!==''?$remoteResult['schedule_at']:$schedule,'source_hash'=>$remoteResult['source_hash']??'','destination_url'=>$destinationConfig['url'],'delivered_at'=>gmdate(DATE_ATOM)];
         $article['state']['website_schedule_at']=$localDate;$article['state']['social_schedule_at']=$localDate;
         $article['state']['completed_at']=$article['state']['completed_at']??gmdate(DATE_ATOM);
         $article['state']['completion_schedule_at']=$schedule;
         content_studio_json_write($path,$article);
-    }finally{if(is_resource($socialLock))cms_social_queue_unlock($socialLock);content_studio_queue_control_unlock($websiteLock);}
+    }finally{content_studio_queue_control_unlock($websiteLock);}
     return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>[]];
 }
 function content_studio_queue_items(bool $includeSocial=true):array {
