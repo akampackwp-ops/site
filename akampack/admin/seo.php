@@ -177,15 +177,9 @@ $items = $pdo->query(
      LIMIT 100"
 )->fetchAll(PDO::FETCH_ASSOC);
 try {
-    $reviewDashboard = cms_seo_review_dashboard();
-    $pendingChanges = cms_seo_review_pending_operations(30);
-    $recentReports = cms_seo_review_recent_reports(30);
     $editorAudits = cms_seo_editor_audit_list(200);
 } catch (Throwable $reviewError) {
-    error_log('SEO review dashboard could not be loaded: ' . get_class($reviewError));
-    $reviewDashboard = ['published_count' => 0, 'until_next_batch' => 10, 'jobs' => []];
-    $pendingChanges = [];
-    $recentReports = [];
+    error_log('SEO editor audits could not be loaded: ' . get_class($reviewError));
     $editorAudits = [];
 }
 
@@ -287,7 +281,7 @@ $pendingEditorAudits = array_values(array_filter($editorAudits, static fn(array 
 <p class="seo-hint">در حال حاضر ایراد ثبت‌نشده‌ای برای ارسال وجود ندارد.</p>
 <?php endif; ?>
 <?php if ($editorAudits === []): ?>
-<p class="seo-hint">پس از اجرای تحلیل در ابزار سئوی ویرایشگر و ثبت گزارش، نتایج اینجا نمایش داده می‌شوند.</p>
+<p class="seo-hint">گزارش مقاله‌ای هنوز ثبت نشده است. ایرادهای برگه‌ها در این صف نمایش داده نمی‌شوند و باید از طریق صفحه‌ساز دستی اصلاح شوند.</p>
 <?php else: ?>
 <div class="seo-table-wrap"><table class="seo-table">
 <thead><tr><th>مقاله</th><th>امتیاز</th><th>تعداد ایراد</th><th>وضعیت</th><th>ویرایش</th></tr></thead><tbody>
@@ -297,7 +291,7 @@ $pendingEditorAudits = array_values(array_filter($editorAudits, static fn(array 
 <td><?= cms_escape((string) ($audit['content_title'] ?? '')) ?></td>
 <td><?= number_format((int) ($audit['score'] ?? 0)) ?> / ۱۰۰</td>
 <td><?= number_format((int) ($audit['finding_count'] ?? 0)) ?></td>
-<td><span class="seo-state<?= ($audit['status'] ?? '') === 'pending' ? ' missing' : '' ?>"><?= cms_escape(match ($audit['status'] ?? '') { 'pending' => 'آماده ارسال', 'queued' => 'در صف ChatGPT', 'submitted' => 'سفارش به GitHub ارسال شد', 'clear' => 'بدون ایراد', default => 'نامشخص' }) ?></span><?php if (!empty($audit['queue_run_id'])): ?><small><?= cms_escape((string) $audit['queue_run_id']) ?></small><?php endif; ?></td>
+<td><span class="seo-state<?= ($audit['status'] ?? '') === 'pending' ? ' missing' : '' ?>"><?= cms_escape(match ($audit['status'] ?? '') { 'pending' => 'آماده ارسال', 'queued' => 'در صف اصلاحات', 'submitted' => 'برای اصلاح ارسال شد', 'clear' => 'بدون ایراد', default => 'نامشخص' }) ?></span><?php if (!empty($audit['queue_run_id'])): ?><small><?= cms_escape((string) $audit['queue_run_id']) ?></small><?php endif; ?></td>
 <td class="seo-actions"><a href="<?= cms_escape($auditEditUrl) ?>">ویرایش محتوا</a></td>
 </tr>
 <?php endforeach; ?>
