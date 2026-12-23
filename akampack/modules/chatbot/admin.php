@@ -137,7 +137,7 @@ $base = CMS_BASE_PATH;
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/modules/chatbot/admin.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/modules/chatbot/admin.css?v=github-list-20261223-2')) ?>">
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'module-chatbot'; $adminTitle = 'چت هوشمند'; require dirname(__DIR__, 2) . '/admin/layout-start.php'; ?>
