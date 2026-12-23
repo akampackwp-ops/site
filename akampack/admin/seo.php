@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/seo.php';
-require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
@@ -168,8 +167,6 @@ try {
     $error = $error !== '' ? $error : 'فایل تنظیمات عمومی سئو قابل خواندن نیست.';
 }
 
-$siteIdentity = cms_settings_repository_get($pdo);
-
 $items = $pdo->query(
     "SELECT public_id, content_type, title, slug, status, seo_title, seo_description, seo_keyword, updated_at
      FROM content_items
@@ -227,17 +224,6 @@ try {
 
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
-<section class="seo-panel">
-<h2>هویت سایت و وضعیت سئو</h2>
-<p class="seo-hint">نام سایت در عنوان سئوی صفحات و شعار سایت در توضیح متای پیش‌فرض استفاده می‌شود؛ هر دو از بخش هویت سایت خوانده می‌شوند.</p>
-<div class="seo-audit-stats">
-<div><strong><?= cms_escape((string) ($siteIdentity['site_name'] ?? '')) ?></strong><span>نام سایت</span></div>
-<div><strong><?= trim((string) ($siteIdentity['site_tagline'] ?? '')) !== '' ? cms_escape((string) $siteIdentity['site_tagline']) : '—' ?></strong><span>شعار سایت</span></div>
-<div><strong dir="ltr"><?= cms_escape((string) ($seoSettings['site_url'] ?? '')) ?></strong><span>دامنه تشخیص‌داده‌شده</span></div>
-</div>
-<p class="seo-hint">Canonical و Sitemap به‌صورت خودکار از دامنه همین سایت ساخته می‌شوند. Sitemap همیشه فعال است؛ محیط لوکال و آزمایشی برای جلوگیری از ایندکس ناخواسته، noindex خواهد بود.</p>
-<p class="seo-hint"><a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">مشاهده robots.txt</a> · <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">مشاهده Sitemap</a></p>
-</section>
 <section class="seo-panel">
 <h2>بررسی سئوی محتوا</h2>
 <p class="seo-hint">برای تکمیل عنوان، توضیحات و کلیدواژه، وارد ویرایش همان برگه یا مقاله شوید. این فهرست فقط وضعیت متادیتا را نشان می‌دهد؛ برگه‌ها به صف ارسال اصلاحات هوشمند وارد نمی‌شوند.</p>
