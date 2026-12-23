@@ -42,12 +42,6 @@ function content_studio_social_refresh_instagram_accounts(): array {
     $stored['updated_at']=gmdate(DATE_ATOM);content_studio_json_write(content_studio_social_connections_path(),$stored);
     return $accounts;
 }
-function content_studio_social_enabled_channels(): array {
-    $summary=content_studio_social_connections_summary();$enabled=[];
-    foreach($summary as $key=>$row)if(!empty($row['enabled'])&&!empty($row['configured']))$enabled[]=$key;
-    return $enabled;
-}
-
 function content_studio_social_schedule_path(): string { return cms_social_schedule_path(); }
 function content_studio_social_schedule_read(): array { cms_social_storage_bootstrap(); return cms_social_schedule_read(); }
 function content_studio_social_schedule_save(array $input): array { cms_social_storage_bootstrap(); return cms_social_schedule_save($input); }
