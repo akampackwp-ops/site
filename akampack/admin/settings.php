@@ -263,6 +263,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
             error_log('Cloudflare connection settings save failed: ' . get_class($exception));
         }
+    } elseif ($action === 'disconnect_cloudflare') {
+        try {
+            if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال Cloudflare، تأیید صریح لازم است.');
+            cms_cloudflare_settings_disconnect();
+            $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'اتصال Cloudflare قطع شد و کلید Gateway از این نصب حذف شد.'];
+            cms_cloudflare_connection_status_store($cloudflareStatus);
+            $notice = 'اتصال Cloudflare قطع شد؛ برای استفاده دوباره باید آدرس Worker و کلید Gateway را وارد کنی.';
+            cms_security_audit_log('cloudflare_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) {
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'قطع اتصال Cloudflare انجام نشد.';
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
+            error_log('Cloudflare connection removal failed: ' . get_class($exception));
+        }
     } elseif ($action === 'test_cloudflare') {
         try {
             $cloudflareConfig = cms_cloudflare_settings_read();
@@ -474,7 +487,7 @@ if ($multilingualEnabled) {
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
 }
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
-$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination'], true)
+$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
@@ -678,6 +691,12 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="test_cloudflare">
 <button type="submit" class="secondary-button" data-save-indicator>بررسی اتصال</button>
+</form>
+<form method="post" class="actions connection-disconnect-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="disconnect_cloudflare">
+<label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف آدرس و کلید Gateway ذخیره‌شده را تأیید می‌کنم.</label>
+<button type="submit" class="danger-button" <?= $cloudflareConfig['telegram_gateway_key'] === '' && $cloudflareConfig['worker_url'] === '' ? 'disabled' : '' ?>>قطع اتصال Cloudflare</button>
 </form>
 </section>
 <?php if ($googleReportsAvailable): ?>
