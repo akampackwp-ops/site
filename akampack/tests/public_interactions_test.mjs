@@ -114,7 +114,7 @@ assert.match(files.frontend, /\$iconUrl = htmlspecialchars\(\$endpointPath \. '\
 assert.match(files.frontend, /blue-chat-15/);
 assert.match(files.frontend, /aria-controls="kaveh-chat" aria-expanded="false"/);
 assert.match(files.frontend, /role="dialog" aria-modal="false"/);
-assert.match(files.frontend, /aria-label="شماره موبایل"/);
+assert.match(files.frontend, /name="question" maxlength="3000"[^>]*aria-label="پیام خود را بنویسید"/);
 assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'true'\)/);
 assert.match(files.chatbot, /launcher\.setAttribute\('aria-expanded', 'false'\)/);
 assert.ok(files.endpoint.indexOf("Public, fixed-name assets") < files.endpoint.indexOf("app/bootstrap.php"));
