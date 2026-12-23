@@ -46,7 +46,8 @@ $orderServiceForChecks = preg_replace_callback(
 ) ?? $orderService;
 $assert(str_contains($orderService, 'function cms_order_chatgpt_module_reference_documents(string $module): array'), 'central order service exposes module-specific ChatGPT documentation');
 $completionStart = strpos($orderService, 'function cms_order_chatgpt_mark_completed');
-$completionSource = $completionStart === false ? '' : substr($orderService, $completionStart, 1200);
+$completionEnd = $completionStart === false ? false : strpos($orderService, 'function cms_order_chatgpt_mark_failed', $completionStart);
+$completionSource = $completionStart === false ? '' : substr($orderService, $completionStart, $completionEnd === false ? null : $completionEnd - $completionStart);
 $assert(str_contains($completionSource, "cms_order_chatgpt_remote_order_path(\$module, 'orders', \$orderId, \$local)") && !str_contains($completionSource, "cms_order_chatgpt_remote_order_path(\$module, 'orders', \$orderId, \$package)"), 'completed orders resolve their remote filename from the updated local order before publishing the completion marker');
 $assert(str_contains($orderService, 'function cms_order_chatgpt_sync_completed_markers(string $module): array')
     && str_contains($orderService, "'remote_completion_pending' => true")
