@@ -1376,7 +1376,7 @@ function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
     if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
-    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'completion_markers' => []];
+    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'errors' => [], 'completion_markers' => []];
     $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
@@ -1438,17 +1438,19 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $remoteId = array_key_exists('internal_order_id', $remote) ? $remote['internal_order_id'] : (array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null));
                 $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
                     $result['ignored'][] = $name;
+                    $result['errors'][] = ['file' => $name, 'type' => 'IdentityMismatch', 'message' => 'شناسه داخلی فایل وضعیت/تحویل با نام فایل یا ماژول تطبیق ندارد.'];
                     continue;
                 }
                 $orderPath = cms_order_chatgpt_local_path('orders', $module, $id);
                 if (!is_file($orderPath) || is_link($orderPath)) {
                     $result['ignored'][] = $name;
+                    $result['errors'][] = ['file' => $name, 'type' => 'LocalOrderMissing', 'message' => 'سفارش متناظر در فضای خصوصی CMS پیدا نشد.'];
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
                 if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D',$name)===1) {
                     $knownFilename=$currentOrder['remote_order_filename']??null;
-                    if (is_string($knownFilename) && $knownFilename !== $name) { $result['ignored'][] = $name; continue; }
+                    if (is_string($knownFilename) && $knownFilename !== $name) { $result['ignored'][] = $name; $result['errors'][] = ['file' => $name, 'type' => 'RemoteFilenameMismatch', 'message' => 'نام فایل GitHub با نام فایل ثبت‌شده برای سفارش محلی یکسان نیست.']; continue; }
                     if ($module === 'google_reports' && $knownFilename === null) {
                         cms_order_chatgpt_update_local_order($module,$id,['remote_order_filename'=>$name]);
                         $currentOrder['remote_order_filename']=$name;
@@ -1501,6 +1503,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $status = $remote['status'] ?? null;
                     if (!is_string($status) || !in_array($status, ['processing', 'delivery_received', 'needs_revision', 'failed'], true)) {
                         $result['ignored'][] = $name;
+                        $result['errors'][] = ['file' => $name, 'type' => 'InvalidRemoteStatus', 'message' => 'وضعیت فایل GitHub برای همگام‌سازی معتبر نیست.'];
                         continue;
                     }
                     $syncLockPath = cms_order_chatgpt_storage_root() . '/locks/' . $module . '-' . $id . '.lock';
@@ -1599,7 +1602,8 @@ function cms_order_chatgpt_sync_module(string $module): array
                 }
             } catch (Throwable $exception) {
                 $result['ignored'][] = $name;
-                error_log('ChatGPT order synchronization skipped ' . $module . '/' . $name . ': ' . get_class($exception));
+                $result['errors'][] = ['file' => $name, 'type' => get_class($exception), 'message' => substr($exception->getMessage(), 0, 500)];
+                error_log('ChatGPT order synchronization skipped ' . $module . '/' . $name . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
             }
         }
     }
