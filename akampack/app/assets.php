@@ -56,20 +56,41 @@ function cms_theme_base_url(): string
 function cms_asset_version_html(string $html): string
 {
     $result = preg_replace_callback(
-        '~(?P<prefix>\\b(?:href|src)\\s*=\\s*)(?P<quote>["\'])(?P<url>(?:\\.\\./)*(?:akampack/)?assets/[A-Za-z0-9._/-]+\\.(?:css|js)(?:\\?[^"\']*)?)(?P=quote)~i',
+        '~(?P<prefix>\b(?:href|src)\s*=\s*)(?P<quote>["\'])(?P<url>(?:/|(?:\.\./))*(?:akampack/)?assets/[A-Za-z0-9._/-]+\.(?:css|js)(?:\?[^"\']*)?)(?P=quote)~i',
         static function (array $matches): string {
             $parts = parse_url($matches['url']);
             $assetMarker = is_array($parts) && isset($parts['path']) ? strpos($parts['path'], 'assets/') : false;
             $assetTail = $assetMarker === false ? '' : substr($parts['path'], $assetMarker + strlen('assets/'));
-            if ($parts === false || !isset($parts['path']) || $assetMarker === false || str_contains($assetTail, '..')) {
+            if ($parts === false || !isset($parts['path']) || $assetMarker === false
+                || $assetTail === '' || str_contains($assetTail, '..')) {
                 return $matches[0];
             }
+
+            // Version published files by their actual bytes, not only by the CMS release.
+            // This refreshes cached static pages whenever one public asset changes.
+            $assetRoot = realpath(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'assets');
+            $assetPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'assets'
+                . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $assetTail);
+            $assetReal = !is_link($assetPath) && is_file($assetPath) && is_readable($assetPath)
+                ? realpath($assetPath) : false;
+            $assetVersion = CMS_VERSION;
+            if ($assetRoot !== false && $assetReal !== false
+                && str_starts_with(
+                    rtrim(str_replace('\\', '/', $assetReal), '/') . '/',
+                    rtrim(str_replace('\\', '/', $assetRoot), '/') . '/'
+                )) {
+                $assetHash = hash_file('sha256', $assetReal);
+                if (is_string($assetHash)) {
+                    $assetVersion .= '-' . substr($assetHash, 0, 16);
+                }
+            }
+
             $query = [];
             if (isset($parts['query'])) {
                 parse_str($parts['query'], $query);
             }
             unset($query['v']);
-            $query['v'] = CMS_VERSION;
+            $query['v'] = $assetVersion;
             $url = $parts['path'] . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
             return $matches['prefix'] . $matches['quote']
                 . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
