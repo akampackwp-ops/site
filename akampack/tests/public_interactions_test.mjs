@@ -13,7 +13,8 @@ const files = {
   frontend: read('../modules/chatbot/frontend.php'),
   endpoint: read('../modules/chatbot/public.php'),
   chatbotCss: read('../modules/chatbot/style.css'),
-  moduleAccess: read('../modules/chatbot/.htaccess')
+  moduleAccess: read('../modules/chatbot/.htaccess'),
+  renderer: read('../app/content_renderer.php')
 };
 
 for (const [name, source] of Object.entries({
@@ -41,6 +42,8 @@ assert.match(files.page, /\.trophy-grid figure > button/);
 assert.match(files.page, /\.video-play/);
 assert.match(files.page, /\.events-list article \\[data-video-src\\]/);
 assert.match(files.page, /eventVideoSourceTriggers/);
+assert.match(files.renderer, /\$name === 'data-video-src'/);
+assert.match(files.renderer, /cms_content_render_image_url_is_valid\(\$value\)/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/final\.mp4"/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/shahrivar-1403\.mp4"/);
 assert.match(files.home, /script\.js\?v=global-isolated-4/);
