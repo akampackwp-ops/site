@@ -42,3 +42,45 @@
 .chatbot-page .chatbot-switch-state::after{content:"خاموش"}
 .chatbot-page .chatbot-enable-switch input:checked~.chatbot-switch-state{color:#21866d}
 .chatbot-page .chatbot-enable-switch input:checked~.chatbot-switch-state::after{content:"روشن"}
+
+.chatbot-page .chatbot-conversations{width:100%;overflow:hidden;border:1px solid #e1e9ec;border-radius:14px;background:#fff}
+.chatbot-page .chatbot-conversations-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid #edf1f2}
+.chatbot-page .chatbot-conversations-head h2{margin:0;color:#203e4a;font-size:16px}
+.chatbot-page .chatbot-conversations-head p{margin:6px 0 0;color:#71818a;font-size:11px}
+.chatbot-page .chatbot-conversation-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.chatbot-page .chatbot-conversation-actions form{display:flex;align-items:center;gap:9px;margin:0}
+.chatbot-page .chatbot-conversation-actions button{min-height:34px;padding:7px 12px;border:1px solid #dce8e7;border-radius:8px;background:#f8fbfb;color:#245f5b;font-size:11px;font-weight:700}
+.chatbot-page .chatbot-conversation-actions .chatbot-delete-all{padding:5px 8px;border:1px solid #f0dfdc;border-radius:8px;background:#fffafa}
+.chatbot-page .chatbot-conversation-actions .chatbot-delete-all label{display:flex;align-items:center;gap:6px;color:#8b6661;font-size:10px}
+.chatbot-page .chatbot-conversation-actions .chatbot-delete-all button{border-color:#f0d7d3;background:#fff0ee;color:#a52a22}
+.chatbot-page .chatbot-conversation-list{padding:0 20px}
+.chatbot-page .chatbot-conversation{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid #edf1f2;transition:background .15s ease,padding .15s ease}
+.chatbot-page .chatbot-conversation:last-child{border-bottom:0}
+.chatbot-page .chatbot-conversation:hover{padding-inline:10px;background:#f8fbfb}
+.chatbot-page .chatbot-conversation-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
+.chatbot-page .chatbot-conversation-copy{display:grid;gap:5px;min-width:0}
+.chatbot-page .chatbot-conversation-copy>strong{color:#2c414b;font-size:13px;font-weight:700}
+.chatbot-page .chatbot-conversation-copy>small{overflow-wrap:anywhere;color:#7a8990;font-size:11px;line-height:1.8}
+.chatbot-page .chatbot-conversation-meta{display:flex;gap:14px;flex-wrap:wrap;color:#89969c;font-size:10px}
+.chatbot-page .chatbot-conversation-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+.chatbot-page .chatbot-conversation-side form{margin:0}
+.chatbot-page .chatbot-view-conversation{display:inline-flex;align-items:center;justify-content:center;min-height:31px;padding:6px 11px;border:1px solid #dce8e7;border-radius:7px;background:#fff;color:#245f5b;text-decoration:none;font-size:10px;font-weight:700;transition:background .15s ease,border-color .15s ease}
+.chatbot-page .chatbot-view-conversation:hover{border-color:#b9d8d2;background:#edf7f5}
+.chatbot-page .chatbot-conversation-side .chatbot-delete-conversation{min-height:31px;padding:6px 10px;border:1px solid #f0d7d3;border-radius:7px;background:#fff7f6;color:#a52a22;font-size:10px}
+.chatbot-page .chatbot-conversations-empty{padding:36px 20px;text-align:center;color:#71818a;font-size:12px}
+.chatbot-page .chatbot-conversation-detail{display:grid;gap:14px}
+.chatbot-page .chatbot-message{padding:14px 16px;border:1px solid #e7edef;border-radius:10px;background:#fbfdfd}
+.chatbot-page .chatbot-message.is-user{border-inline-start:3px solid #8da9b7}
+.chatbot-page .chatbot-message.is-bot{border-inline-start:3px solid #5b9c8b;background:#f7fbf9}
+.chatbot-page .chatbot-message strong{display:block;margin-bottom:7px;color:#294653;font-size:12px}
+.chatbot-page .chatbot-message p{color:#405661;font-size:12px;line-height:2;white-space:normal;overflow-wrap:anywhere}
+.chatbot-page .chatbot-message small{display:block;margin-top:8px;color:#8a989e;font-size:10px}
+@media(max-width:700px){
+.chatbot-page .chatbot-conversations-head{align-items:flex-start;flex-direction:column;padding:18px}
+.chatbot-page .chatbot-conversation-list{padding:0 12px}
+.chatbot-page .chatbot-conversation{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:14px 2px}
+.chatbot-page .chatbot-conversation-icon{width:32px;height:32px}
+.chatbot-page .chatbot-conversation-side{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
+.chatbot-page .chatbot-conversation-actions{width:100%}
+.chatbot-page .chatbot-conversation-actions .chatbot-delete-all{align-items:flex-start;flex-wrap:wrap}
+}
