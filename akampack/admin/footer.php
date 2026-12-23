@@ -124,7 +124,7 @@ if ($isAjax) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/html-code-editor.js?v=1-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/html-code-editor.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=html-editor-fold-1-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-save.js?v=footer-builder-parity-1-20261223')) ?>" defer></script>
