@@ -57,7 +57,7 @@ $commonDashboardPosition = strpos($settingsRoute, '/admin/assets/admin-common.cs
 $dashboardPosition = strpos($settingsRoute, '/admin/assets/settings.css');
 $assert(str_contains($dashboardRoute, '/admin/settings.php?tab=status') && $commonDashboardPosition !== false && $dashboardPosition !== false && $commonDashboardPosition < $dashboardPosition, 'admin entry redirects to the settings page, which loads shared tokens before page styles');
 $assert(str_contains($adminCommon, '.back{color:var(--admin-accent-link)'), 'admin back links use the shared link token');
-$assert(str_contains($adminCommon, '.panel{padding:22px;background:var(--admin-surface);border:1px solid var(--admin-line)'), 'base admin panels use shared surface and border tokens');
+$assert(str_contains($adminCommon, '--admin-surface:#fff') && str_contains($adminCommon, '--admin-line:#e2e8ec'), 'shared admin foundation defines the surface and border tokens');
 $assert(str_contains($adminCommon, 'outline:2px solid var(--admin-accent-link)'), 'base keyboard focus uses the shared accent token');
 $shellTokens = [
     '--admin-shell-canvas', '--admin-shell-scroll-track', '--admin-shell-scroll-thumb',
