@@ -349,7 +349,7 @@ $assert(str_contains($preview, "header('Cache-Control: no-store, no-cache, must-
 $assert(str_contains($preview, "header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet')"), 'private preview is excluded from search indexing and snippets');
 $assert(str_contains($preview, "header('Referrer-Policy: same-origin')") && str_contains($preview, "header('X-Content-Type-Options: nosniff')"), 'private preview limits referrer disclosure and MIME sniffing');
 $assert(str_contains($preview, "header('Vary: Cookie')"), 'private preview response varies by authenticated session cookie');
-$assert(str_contains($preview, "style-src 'self';") && !str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private preview CSP does not allow inline styles');
+$assert(str_contains($preview, "style-src 'self' 'unsafe-inline';") && str_contains($preview, "script-src 'self';") && !str_contains($preview, "script-src 'self' 'unsafe-inline'"), 'private preview CSP permits sanitized inline CSS while keeping scripts same-origin');
 $assert(!str_contains($preview, '<style>') && str_contains($preview, 'content-preview__notice'), 'private preview presentation uses the shared external stylesheet');
 $assert(str_contains($preview, "\$metadata['seo_title']") && str_contains($preview, "\$metadata['seo_description']"), 'unsaved preview applies validated SEO title and description');
 $assert(str_contains($preview, "\$item['seo_title']") && str_contains($preview, "\$item['seo_description']"), 'saved preview applies stored SEO title and description');
