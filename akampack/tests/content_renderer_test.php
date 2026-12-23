@@ -30,6 +30,7 @@ if (class_exists(DOMDocument::class)) {
     $assert(!str_contains($nestedDivMarkerClean, 'data-cms-builder'), 'shared chrome sanitization strips a builder marker from a nested div');
     $customFooter = cms_content_render_sanitize_html('<footer id="contact" class="site-footer contact is-builder-selected"><img src="img/logo.webp" alt=""><p>متن</p></footer>', true);
     $assert(str_starts_with($customFooter, '<footer id="contact" class="site-footer contact">'), 'footer sanitization preserves the semantic footer root and removes the transient selection class');
+    $assert(str_contains($customFooter, 'src="img/logo.webp" alt=""'), 'footer sanitization preserves the exact relative image path and intentionally empty alt text');
     $assert(!str_contains($customFooter, 'is-builder-selected') && !str_contains($customFooter, 'is-builder-drag-source'), 'footer sanitization never persists transient builder selection classes');
     $assert(cms_content_render_html_has_root_element($customFooter, 'footer'), 'custom footer root detection recognizes a top-level footer element');
     $assert(!cms_content_render_html_has_root_element('<div><footer>Nested</footer></div>', 'footer'), 'custom footer root detection rejects a nested footer element');
