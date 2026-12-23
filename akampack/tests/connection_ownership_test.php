@@ -64,6 +64,8 @@ $assert(str_contains($settings, 'disconnect_cloudflare') && str_contains($cloudf
     'Cloudflare credentials have an explicit core disconnect operation');
 $assert(str_contains($settings, 'disconnect_platform') && str_contains($social, 'function cms_social_connection_disconnect('),
     'each hosted social account can be disconnected independently');
+$assert(str_contains($social, "function cms_social_secret_key(): string {\n    cms_social_storage_bootstrap();"),
+    'legacy Social files are migrated before the core encryption key can be generated');
 $assert(str_contains($social, 'function cms_social_migrate_legacy_data()') && str_contains($social, "['social-secret.key', 'social-connections.json', 'social-schedule.json']") && str_contains($social, 'file_exists($target)'),
     'legacy social credentials and schedule are copied into core storage without deleting rollback data');
 $assert(str_contains($moduleManager, "if (\$slug === 'content_studio')") && str_contains($moduleManager, 'cms_social_storage_bootstrap();') && str_contains($moduleManager, 'cms_social_queue_migrate_legacy();'),
