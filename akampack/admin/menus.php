@@ -153,6 +153,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ) {
                 throw new InvalidArgumentException('تنظیمات نمایش منو معتبر نیست.');
             }
+            if ($overlay === '1' && $sticky === '1') {
+                throw new InvalidArgumentException('حالت پوششی و چسبان را هم‌زمان فعال نکنید.');
+            }
             $saveAppearance = $pdo->prepare(
                 'UPDATE site_menus SET overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
             );
@@ -183,6 +186,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (!in_array($overlay, ['0', '1'], true) || !in_array($sticky, ['0', '1'], true)
                     ) {
                     throw new InvalidArgumentException('تنظیمات نمایش منو معتبر نیست.');
+                }
+                if ($overlay === '1' && $sticky === '1') {
+                    throw new InvalidArgumentException('حالت پوششی و چسبان را هم‌زمان فعال نکنید.');
                 }
                 $saveAppearance = $pdo->prepare(
                     'UPDATE site_menus SET overlay_enabled = :overlay_enabled, sticky_enabled = :sticky_enabled WHERE id = :id'
