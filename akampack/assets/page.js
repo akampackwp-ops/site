@@ -474,7 +474,7 @@ const eventVideoPrev = eventVideoPopup?.querySelector('.video-prev');
 const eventVideoNext = eventVideoPopup?.querySelector('.video-next');
 
 if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
-  const eventVideoTriggers = document.querySelectorAll('.events-list article button, .events-list article a, .events-list [data-video-index]');
+  const eventVideoTriggers = document.querySelectorAll('.events-list article [data-video-src], .events-list [data-video-index][data-video-src]');
   let eventVideoPreviousFocus = null;
   let activeEventVideo = 0;
 
