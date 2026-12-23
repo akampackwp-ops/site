@@ -115,6 +115,7 @@
       if (isSingleDelete || action !== 'publish') return;
 
       event.preventDefault();
+      button.setAttribute('data-save-indicator', '');
       const ids = Array.from(form.querySelectorAll('[data-select-item]:checked')).map(item => item.value);
       send(form, button, result => {
         (result.ids || ids).forEach(id => {
