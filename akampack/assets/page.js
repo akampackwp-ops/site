@@ -1,3 +1,4 @@
+(() => {
 /* Page-only interactions. Loaded only for published pages. */
 /* Keep lightboxes operational even if the global site script fails to initialize. */
 const pageOpenDialog = (dialog, focusTarget) => {
@@ -467,5 +468,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
     }
 
   });
+
+})();
 
 })();
