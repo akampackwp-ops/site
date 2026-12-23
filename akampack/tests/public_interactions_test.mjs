@@ -32,7 +32,7 @@ assert.match(files.page.trimEnd(), /\}\)\(\);\s*\}\)\(\);$/);
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /global-isolated-4/);
-assert.match(files.index, /page-isolated-9/);
+assert.match(files.index, /page-isolated-10/);
 assert.match(files.index, /public-isolated-2/);
 
 assert.match(files.page, /Build the certificate viewer when page content contains images but no modal shell/);
@@ -44,11 +44,14 @@ assert.match(files.page, /eventVideoSourceTriggers/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/final\.mp4"/);
 assert.match(files.home, /data-video-src="\.\.\/eraee\/img\/shahrivar-1403\.mp4"/);
 assert.match(files.home, /script\.js\?v=global-isolated-4/);
-assert.match(files.home, /page\.js\?v=page-isolated-9/);
+assert.match(files.home, /page\.js\?v=page-isolated-10/);
 assert.match(files.page, /videoTriggers\[0\]\.dataset\.videoSrc/);
 assert.match(files.page, /\[data-open\]/);
 assert.match(files.page, /modalTarget\.startsWith\('\.'\)/);
 assert.match(files.page, /pageBindDialogKeys/);
+assert.match(files.page, /dialog\.setAttribute\('aria-hidden', 'false'\)/);
+assert.match(files.page, /dialog\.setAttribute\('aria-hidden', 'true'\)/);
+assert.match(files.page, /const focusable = \[\.\.\.dialog\.querySelectorAll/);
 
 assert.match(files.chatbot, /launcher\.addEventListener\('click'/);
 assert.match(files.chatbot, /close\.addEventListener\('click'/);
