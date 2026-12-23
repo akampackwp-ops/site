@@ -54,7 +54,7 @@ function cms_integrations_registry(): array
     ];
 }
 
-/** Return true only when the declared owner is available in this installation. */
+/** Return true only when the owner and declared deployment scope are available. */
 function cms_integration_is_available(string $integration): bool
 {
     $registry = cms_integrations_registry();
