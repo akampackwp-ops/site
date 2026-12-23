@@ -171,7 +171,6 @@ try {
             }
             cms_social_ingest_response(200, ['ok' => true, 'duplicate' => true, 'queue_file' => $existingFile, 'status' => (string)$existing['status'], 'schedule_at' => (string)$existing['schedule_at'], 'media_public_id' => (string)($existing['image']['public_id'] ?? '')]);
         }
-        $scheduled = $resolveSchedule();
         foreach ($queueItems as $existing) {
             if ((string)($existing['producer_id'] ?? '') !== (string)$producer['producer_id']
                 || ($existing['producer_article_file'] ?? '') !== $sourceArticle
@@ -184,6 +183,7 @@ try {
             $existing['updated_at'] = gmdate(DATE_ATOM);
             cms_social_queue_write($existingFile, $existing);
         }
+        $scheduled = $resolveSchedule();
         $pdo = cms_auth_db();
         $media = cms_media_repository_create($pdo, (int)$producer['owner_user_id'], $upload, cms_media_alt_text_validate($altText));
 
