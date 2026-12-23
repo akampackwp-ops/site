@@ -34,6 +34,7 @@ $maintenanceError = '';
 $maintenanceNotice = '';
 $maintenanceDetails = [];
 $maintenanceSummary = null;
+$modulePurgeResult = null;
 if (isset($_GET['download'])) {
     $name = is_string($_GET['download']) ? $_GET['download'] : '';
     if (preg_match('/\\Abackup-[0-9]{8}-[0-9]{6}-[a-f0-9]{32}\\.zip\\z/D', $name) !== 1) {
@@ -221,7 +222,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = 'اتصال OpenAI با مدل ' . $result['model'] . ' با موفقیت آزمایش شد.';
             cms_security_audit_log('openai_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) { $error = $exception->getMessage(); $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500; }
-    } elseif (in_array($action, ['create_backup', 'optimize_database', 'purge_revisions'], true)) {
+    } elseif (in_array($action, ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'], true)) {
         try {
             if (function_exists('set_time_limit')) { @set_time_limit(0); }
             if ($action === 'purge_revisions') {
@@ -231,6 +232,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 if (cms_maintenance_backup_list() === []) {
                     throw new InvalidArgumentException('ابتدا یک بکاپ کامل بساز؛ بدون وجود بکاپ، پاکسازی تاریخچه مجاز نیست.');
+                }
+            } elseif ($action === 'purge_module_data') {
+                if (($_POST['confirm'] ?? '') !== 'yes') {
+                    throw new InvalidArgumentException('تأیید حذف اطلاعات ماژول دریافت نشد.');
+                }
+                $purgeSlug = is_string($_POST['module_slug'] ?? null) ? $_POST['module_slug'] : '';
+                if (!cms_module_slug_valid($purgeSlug)) {
+                    throw new InvalidArgumentException('ماژول انتخاب‌شده معتبر نیست.');
                 }
             }
             $pdo->beginTransaction();
@@ -246,6 +255,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $maintenanceDetails = cms_maintenance_database_optimize($pdo);
                 $maintenanceNotice = 'بررسی و بهینه‌سازی جدول‌های دیتابیس به پایان رسید. هیچ ردیفی حذف نشده است.';
                 cms_security_audit_log('database_tables_optimized', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } elseif ($action === 'purge_module_data') {
+                $modulePurgeResult = cms_module_purge_data($pdo, $purgeSlug);
+                $maintenanceNotice = 'اطلاعات ماژول «' . $modulePurgeResult['module'] . '» پاک شد؛ پوشه کد باقی ماند و ماژول در درخواست بعدی با داده خالی دوباره راه‌اندازی می‌شود.';
+                cms_security_audit_log('module_data_purged', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             } else {
                 $maintenanceSummary = cms_maintenance_purge_all_revisions($pdo, (int) $actor['id']);
                 $maintenanceNotice = 'عملیات پاکسازی نسخه‌های محتوا به پایان رسید.';
@@ -288,10 +301,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 } else {
     $settings = cms_settings_repository_get($pdo);
 }
-if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'purge_revisions'], true)) {
+if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'], true)) {
     if ($maintenanceError !== '') cms_admin_json_response(false, $maintenanceError, $ajaxStatus);
     $extra = [];
     if ($action === 'optimize_database') $extra['tables_checked'] = count($maintenanceDetails);
+    if (is_array($modulePurgeResult)) {
+        $extra['module_purge'] = [
+            'tables_dropped' => (int) $modulePurgeResult['tables_dropped'],
+            'files_deleted' => (int) $modulePurgeResult['files_deleted'],
+        ];
+    }
     if (is_array($maintenanceSummary)) {
         $extra['summary'] = [
             'processed' => (int) ($maintenanceSummary['processed'] ?? 0),
@@ -335,11 +354,17 @@ $languageCatalog = [
     'tr' => ['native_name' => 'Türkçe'],
 ];
 $languageOptions = [];
+$maintenanceModules = array_values(array_filter(
+    cms_modules_catalog(),
+    static fn (array $item): bool => ($item['status'] ?? '') !== 'invalid'
+        && is_array($item['manifest'] ?? null)
+        && cms_module_slug_valid((string) ($item['manifest']['slug'] ?? ''))
+));
 if ($multilingualEnabled) {
     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
 }
-$maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions'];
+$maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts'], true)
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
@@ -564,6 +589,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <header><div><p class="eyebrow">ابزارهای مدیریتی</p><h2>پشتیبان‌گیری و نگهداری</h2><p class="hint">امکانات حفاظتی و بهینه‌سازی سایت در همین صفحه تنظیمات.</p></div></header>
 <p data-maintenance-status role="status" hidden></p>
 <?php if ($maintenanceError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($maintenanceError) ?></p><?php endif; ?>
+<?php if ($maintenanceNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($maintenanceNotice) ?></p><?php endif; ?>
 
 <section class="maintenance-panel"><div><h2>پشتیبان‌گیری کامل سایت</h2><p>فایل‌های سایت، فضای خصوصی و دیتابیس در یک فایل ZIP قرار می‌گیرند. فایل پیکربندی هم داخل بسته است؛ بکاپ را محرمانه نگه دار.</p>
 <?php if (!class_exists(ZipArchive::class)): ?><p class="maintenance-warning">افزونه ZIP در PHP فعال نیست؛ برای ساخت بکاپ باید ZipArchive را در php.ini فعال کنی.</p><?php endif; ?></div>
@@ -573,6 +599,17 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if ($maintenanceDetails !== [] && $maintenanceSummary === null): ?><div class="maintenance-results"><h3>نتیجه عملیات</h3><?php foreach ($maintenanceDetails as $item): ?><?php if (isset($item['name'])): ?><p>فایل بکاپ: <strong><?= cms_escape((string) $item['name']) ?></strong> · حجم <?= cms_escape($formatBytes((int) $item['size'])) ?></p><?php else: ?><p><strong><?= cms_escape((string) ($item['table'] ?? '')) ?></strong> — <?= cms_escape((string) ($item['status'] ?? '')) ?> — <?= cms_escape((string) ($item['message'] ?? '')) ?></p><?php endif; ?><?php endforeach; ?></div><?php endif; ?></section>
 <section class="maintenance-panel danger-panel"><div><h2>حذف تاریخچه نسخه‌های برگه‌ها و نوشته‌ها</h2><p>فقط نسخه‌های قدیمی حذف می‌شوند؛ فایل JSON جاری و محتوای منتشرشده باقی می‌ماند. بکاپ‌های کامل ZIP حذف نمی‌شوند.</p></div><form method="post" class="danger-form" data-maintenance-action="purge_revisions"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="purge_revisions"><label class="confirm-check"><input type="checkbox" name="backup_confirm" value="yes" required> بکاپ کامل ساخته‌ام و در فهرست بالا موجود است.</label><label class="confirm-check"><input type="checkbox" name="confirm" value="yes" required> از حذف دائمی تاریخچه نسخه‌ها مطمئنم.</label><label>عبارت «پاکسازی نسخه‌ها» را وارد کن<input name="confirmation" autocomplete="off" required></label><button type="submit" class="danger-button">حذف همه نسخه‌های قدیمی</button></form>
 <?php if (is_array($maintenanceSummary)): ?><div class="maintenance-results"><h3>گزارش پاکسازی</h3><p>محتواهای پردازش‌شده: <?= (int) $maintenanceSummary['processed'] ?></p><p>فایل‌های حذف‌شده: <?= (int) $maintenanceSummary['deleted_files'] ?></p><p>فضای آزادشده: <?= cms_escape($formatBytes((int) $maintenanceSummary['deleted_bytes'])) ?></p><p>موارد قفل‌شده: <?= (int) $maintenanceSummary['skipped'] ?></p><p>موارد باقی‌مانده: <?= (int) $maintenanceSummary['remaining'] ?></p><?php foreach ($maintenanceSummary['errors'] as $item): ?><p class="result-error">شناسه محتوا <?= (int) $item['title'] ?>: <?= cms_escape((string) $item['message']) ?></p><?php endforeach; ?></div><?php endif; ?></section>
+<section class="maintenance-panel module-data-panel"><div><h2>اطلاعات ماژول‌ها</h2><p>با این عملیات فقط اطلاعات همان سایت حذف می‌شود؛ پوشه اجرایی و فایل‌های قرارداد ماژول باقی می‌مانند. ماژول در درخواست بعدی دوباره فعال می‌شود و داده‌های پایه خالی را می‌سازد.</p></div>
+<?php if ($maintenanceModules === []): ?><p class="hint">ماژول معتبری برای پاک‌سازی پیدا نشد.</p><?php else: ?>
+<div class="module-data-list">
+<?php foreach ($maintenanceModules as $moduleItem): $moduleManifest = $moduleItem['manifest']; $moduleSlug = (string) $moduleManifest['slug']; ?>
+<article class="module-data-row"><div><strong><?= cms_escape((string) $moduleManifest['name']) ?></strong><small dir="ltr"><?= cms_escape($moduleSlug) ?> · نسخه <?= cms_escape((string) $moduleManifest['version']) ?></small></div>
+<form method="post" data-maintenance-action="purge_module_data" data-confirm-message="<?= cms_escape('تمام اطلاعات ماژول «' . (string) $moduleManifest['name'] . '» در این سایت، شامل فایل‌های خصوصی و جدول‌های اختصاصی دیتابیس، برای همیشه حذف می‌شود. پوشه و کد ماژول باقی می‌ماند و پس از پاک‌سازی دوباره با داده خالی فعال خواهد شد. ادامه می‌دهی؟') ?>">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="purge_module_data"><input type="hidden" name="module_slug" value="<?= cms_escape($moduleSlug) ?>"><input type="hidden" name="confirm" value="yes">
+<button type="submit" class="danger-button" data-save-indicator>حذف کامل اطلاعات ماژول</button></form></article>
+<?php endforeach; ?>
+</div>
+<?php endif; ?></section>
 </section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
