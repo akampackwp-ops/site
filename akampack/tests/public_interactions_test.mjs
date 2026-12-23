@@ -101,6 +101,8 @@ assert.match(files.chatbot, /DOMContentLoaded/);
 assert.match(files.chatbot, /storedMessages\s*\.filter\(message => message && typeof message === 'object'/);
 assert.match(files.chatbot, /visitor \? input : userForm\.elements\.name/);
 assert.match(files.frontend, /\$styleUrl = htmlspecialchars\(\$endpointPath \. '\?asset=css&v=blue-chat-10'/);
+assert.match(files.frontend, /\$headPosition = stripos\(\$html, '<\/head>'\)/);
+assert.match(files.frontend, /\$html = substr\(\$html, 0, \$headPosition\) \. \$styleLink/);
 assert.match(files.frontend, /'<link rel="stylesheet" href="' \. \$styleUrl \. '">'/);
 assert.doesNotMatch(files.frontend, /file_get_contents\(__DIR__ \. '\/style\.css'\)/);
 assert.match(files.frontend, /\$iconUrl = htmlspecialchars\(\$endpointPath \. '\?asset=icon&v=chat-icon-3'/);
