@@ -258,7 +258,7 @@ function chatbot_telegram(string $question, string $name, string $phone): void {
 function chatbot_extract_contact_details(string $message): array {
     $details = [];
     if (preg_match('/[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}/iu', $message, $match)) $details['email'] = mb_substr($match[0], 0, 254);
-    if (preg_match('/(?<![0-9])(?:\\+?98|0098|0)?9[0-9۰-۹]{9}(?![0-9])|(?<![0-9])0[0-9۰-۹]{2,3}[0-9۰-۹]{7,8}(?![0-9])/u', $message, $match)) $details['phone'] = mb_substr($match[0], 0, 40);
+    if (preg_match('/(?<![0-9])(?:\\+?98|0098|[0۰])?[9۹][0-9۰-۹]{9}(?![0-9۰-۹])|(?<![0-9۰-۹])[0۰][0-9۰-۹]{2,3}[0-9۰-۹]{7,8}(?![0-9۰-۹])/u', $message, $match)) $details['phone'] = mb_substr($match[0], 0, 40);
     $patterns = [
         'name' => '/(?:نام(?:\s*و\s*نام\s*خانوادگی)?|اسم)\s*(?:من)?\s*[:：]?\s*([\p{L}‌ ]{2,80}?)(?=[،,؛;.!؟?\n]|$)/u',
         'company' => '/(?:شرکت|مجموعه|سازمان)\s*(?:من)?\s*[:：]?\s*([^،,؛;.!؟?\n]{2,100})/u',
