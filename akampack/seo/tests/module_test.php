@@ -14,12 +14,14 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 $packageSource = (string) file_get_contents($root . '/package_service.php');
 $orderSource = (string) file_get_contents($root . '/order-chatgpt.php');
 $reviewSource = (string) file_get_contents($root . '/review_service.php');
+$editorAuditSource = (string) file_get_contents($root . '/editor_audit.php');
+$runtimeSeoSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/seo.php');
 $auditSource = (string) file_get_contents($root . '/audit_service.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
 $adminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/seo.php');
 $workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/order-chatgpt-worker.php');
-foreach (['packageSource', 'orderSource', 'reviewSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
+foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
 $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
@@ -38,12 +40,12 @@ $assert(str_contains($orderSource, "'content_operations' => []"), 'single-conten
 $assert(str_contains($automationSource, "'published_content'"), 'publication events are distinct from ordinary content saves');
 $assert(str_contains($repositorySource, "'publication:' . (string) \$source['hash']"), 'publishing from the editor emits a first-publication event');
 $assert(str_contains($repositorySource, "'publication:' . \$expectedHash"), 'publishing through the publish-state action emits a first-publication event');
-$assert(str_contains($reviewSource, 'intdiv($count, 10)'), 'every tenth unique publication queues a batch review');
-$assert(str_contains($reviewSource, 'function cms_seo_review_schedule_periodic') && str_contains($reviewSource, "cms_seo_review_enqueue(1, 'all')") && str_contains($reviewSource, "modify('+' . \$intervalDays . ' days')") && str_contains($workerSource, 'cms_seo_review_schedule_periodic(14)'), 'the worker queues a full-site SEO review every fourteen days even when publication-count triggers are not reached');
+$assert(str_contains($reviewSource, 'intdiv($count, 10)') && str_contains($reviewSource, "'auto_batch_enabled' => false"), 'publication counters remain compatible while hidden automatic reviews stay disabled');
+$assert(str_contains($reviewSource, 'function cms_seo_review_schedule_periodic') && str_contains($reviewSource, "return ['status' => 'disabled', 'due' => false];") && str_contains($workerSource, 'cms_seo_review_schedule_periodic(14)'), 'the legacy periodic site-wide review scheduler is safely disabled');
 $assert(str_contains($reviewSource, 'flock($lock, LOCK_EX)'), 'publication counting waits for its lock instead of silently losing a successful publish event');
 $assert(str_contains($reviewSource, "'recent_10'"), 'automatic batch review targets ten recent publications');
 $assert(str_contains($reviewSource, 'array_slice($targetIds, $offset, 10)'), 'full-site reviews are processed in bounded ten-content batches');
-$assert(str_contains($reviewSource, 'cms_seo_review_settings_save') && str_contains($reviewSource, "'batch_size' => 10"), 'automatic SEO review cadence and batch size are configurable');
+$assert(str_contains($reviewSource, 'cms_seo_review_settings_save') && str_contains($reviewSource, "'auto_batch_enabled' => false"), 'automatic SEO review settings cannot silently re-enable site-wide AI scans');
 $assert(str_contains($reviewSource, 'awaiting_deliveries') && str_contains($reviewSource, 'next_offset'), 'large SEO reviews resume in bounded worker batches and track delivery completion');
 $assert(str_contains($reviewSource, "\$jobLockPath = \$path . '.lock'") && str_contains($reviewSource, 'flock($jobLock, LOCK_EX | LOCK_NB)'), 'SEO review jobs are claimed with exclusive per-job worker locks');
 $assert(str_contains($reviewSource, 'pending_approval') && str_contains($reviewSource, 'cms_content_json_save'), 'content edits are held for explicit approval and saved as immutable revisions');
@@ -64,7 +66,9 @@ $assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSou
 $assert(str_contains($reviewSource, '$archiveRoot = $directory . \'/archive\';') && str_contains($reviewSource, '@rename($oldReport, $archivePath)'), 'older SEO audit reports are archived instead of deleted');
 $assert(str_contains($reviewSource, 'glob($directory . \'/archive/*/*/seo-report-*.json\')'), 'SEO report history includes archived monthly partitions');
 $assert(str_contains($reviewSource, 'min(10000, $limit)'), 'SEO report retrieval has a bounded ten-thousand item limit');
-$assert(str_contains($adminSource, 'آخرین گزارش‌های بازنگری') && str_contains($adminSource, 'finding_count'), 'SEO admin displays recent audit findings');
+$assert(str_contains($adminSource, 'ایرادهای ثبت‌شده از ویرایشگر') && str_contains($adminSource, 'finding_count') && !str_contains($adminSource, "array_slice(\$audit['findings']"), 'SEO admin shows article audit counts without exposing finding details');
+$assert(str_contains($editorAuditSource, "($report['content_type'] ?? '') !== 'article'") && str_contains($orderSource, "($row['content_type'] ?? '') !== 'article'") && str_contains($packageSource, "if (\$aiReady && \$type !== 'article') continue;"), 'AI SEO submission paths exclude page-builder pages');
+$assert(str_contains($runtimeSeoSource, 'cms_seo_detect_request_site_url') && str_contains($runtimeSeoSource, 'cms_seo_robots_directive') && str_contains($runtimeSeoSource, "'sitemap_enabled' => true"), 'SEO domain, robots and sitemap policy are automatic');
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');
 $assert(str_contains($packageSource, "\$entry['audit_context'] = [") && str_contains($orderSource, 'cms_seo_build_package($pdo, true, $targetIds)'), 'single and batch SEO orders use the shared package builder with structured heading, image and link context');
