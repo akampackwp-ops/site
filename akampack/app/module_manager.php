@@ -518,6 +518,13 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
 
         $privateModulesRoot = $privateRoot . DIRECTORY_SEPARATOR . 'modules';
         if (is_link($privateModulesRoot)) throw new RuntimeException('ریشه داده‌های خصوصی ماژول‌ها symlink است.');
+        if ($slug === 'content_studio') {
+            // Preserve destination-owned Social credentials, schedule and queue
+            // before the producer module's private data is explicitly purged.
+            require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'social_queue.php';
+            cms_social_storage_bootstrap();
+            cms_social_queue_migrate_legacy();
+        }
         $privateModulePath = $privateModulesRoot . DIRECTORY_SEPARATOR . $slug;
         $filesDeleted = cms_module_remove_owned_path($privateModulePath, $privateModulesRoot);
 
