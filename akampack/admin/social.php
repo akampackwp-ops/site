@@ -30,6 +30,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } elseif ($action === 'retry') {
             $result = cms_social_queue_retry($file);
             $notice = 'شبکه‌های ناموفق برای تلاش مجدد در صف قرار گرفتند.';
+        } elseif ($action === 'save_schedule') {
+            cms_social_schedule_save($_POST);
+            $notice = 'تنظیمات زمان‌بندی شبکه‌های اجتماعی ذخیره شد.';
         } else {
             throw new InvalidArgumentException('عملیات صف معتبر نیست.');
         }
@@ -46,6 +49,8 @@ try {
     error_log('Social queue listing failed: ' . get_class($exception));
 }
 $platforms = cms_social_platforms();
+try { cms_social_storage_bootstrap(); $scheduleSettings = cms_social_schedule_read(); }
+catch (Throwable $exception) { $scheduleSettings = ['enabled' => false, 'start_date' => date('Y-m-d'), 'timezone' => 'Asia/Tehran', 'times' => ['09:00','13:00','18:00']]; }
 $csrf = cms_csrf_token();
 ?>
 <!doctype html>
@@ -100,6 +105,19 @@ $csrf = cms_csrf_token();
             <?php endforeach; ?>
             </div>
         <?php endif; ?>
+    </section>
+    <section class="social-queue-panel social-schedule-panel">
+        <div class="social-queue-heading"><div><strong>زمان‌بندی انتشار</strong><small>برنامه ارسال متعلق به هسته سایت است.</small></div><span><?= !empty($scheduleSettings['enabled']) ? 'فعال' : 'غیرفعال' ?></span></div>
+        <form method="post" class="social-schedule-form">
+            <input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="save_schedule">
+            <label class="social-schedule-toggle"><input type="checkbox" name="enabled" value="1" <?= !empty($scheduleSettings['enabled']) ? 'checked' : '' ?>> فعال‌سازی زمان‌بندی خودکار</label>
+            <div class="social-schedule-fields">
+                <label>تاریخ شروع<input type="date" name="start_date" value="<?= cms_escape((string)($scheduleSettings['start_date'] ?? date('Y-m-d'))) ?>" required></label>
+                <label>منطقه زمانی<input name="timezone" dir="ltr" value="<?= cms_escape((string)($scheduleSettings['timezone'] ?? 'Asia/Tehran')) ?>" required></label>
+                <label class="social-schedule-times">ساعت‌های ارسال روزانه<input name="times" dir="ltr" value="<?= cms_escape(implode(', ', is_array($scheduleSettings['times'] ?? null) ? $scheduleSettings['times'] : [])) ?>" placeholder="09:00, 13:00, 18:00"></label>
+            </div>
+            <footer><span class="hint">برای فعال‌سازی، بین ۱ تا ۱۲ ساعت با قالب 09:30 وارد کن.</span><button type="submit">ذخیره زمان‌بندی</button></footer>
+        </form>
     </section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
