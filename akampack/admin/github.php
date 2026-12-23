@@ -8,7 +8,7 @@ require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/openai.php';
-require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
+
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
@@ -49,8 +49,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
             // Google Reports creates its own retryable source package from the
             // private snapshot; older direct-submit failures have no central outbox.
-            require_once dirname(__DIR__) . '/modules/google_reports/lib.php';
-            foreach (cms_order_chatgpt_local_orders() as $failedOrder) {
+            $googleReportsLib = dirname(__DIR__) . '/modules/google_reports/lib.php';
+            if (is_file($googleReportsLib) && !is_link($googleReportsLib)) {
+                require_once $googleReportsLib;
+            }
+            if (function_exists('google_reports_retry_analysis_package')) foreach (cms_order_chatgpt_local_orders() as $failedOrder) {
                 if (($failedOrder['status'] ?? '') !== 'send_failed'
                     || !empty($failedOrder['local_outbox'])
                     || ($failedOrder['module'] ?? '') !== 'google_reports') continue;
@@ -133,8 +136,10 @@ try {
 
 $orders = [];
 try {
-    // Reconcile the fixed five Content Studio slots before rendering this dashboard.
-    content_studio_ensure_open_slots();
+    // Optional modules may be removed; reconcile Content Studio slots only while its code exists.
+    if (function_exists('content_studio_ensure_open_slots')) {
+        content_studio_ensure_open_slots();
+    }
     $orders = cms_order_chatgpt_local_orders();
     // Superseded Content Studio duplicates stay in private storage for audit,
     // but are excluded from the active GitHub order list.
