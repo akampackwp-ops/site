@@ -1,4 +1,7 @@
 Options -Indexes
+<Files "public.php">
+  Require all granted
+</Files>
 <FilesMatch "^(?!public\.php$).+">
   Require all denied
 </FilesMatch>
