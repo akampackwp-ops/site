@@ -162,12 +162,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 try {
     $seoSettings = cms_seo_settings_get();
-$siteIdentity = cms_settings_repository_get($pdo);
 } catch (Throwable $exception) {
     error_log('SEO settings read failed: ' . get_class($exception));
     $seoSettings = cms_seo_settings_defaults();
     $error = $error !== '' ? $error : 'فایل تنظیمات عمومی سئو قابل خواندن نیست.';
 }
+
+$siteIdentity = cms_settings_repository_get($pdo);
 
 $items = $pdo->query(
     "SELECT public_id, content_type, title, slug, status, seo_title, seo_description, seo_keyword, updated_at
