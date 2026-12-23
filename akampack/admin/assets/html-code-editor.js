@@ -53,7 +53,7 @@ const fallbackBeautify=value=>{
   if(/^<([a-z][\w:-]*)\b/i.test(token)){
    const name=(token.match(/^<([a-z][\w:-]*)/i)||[])[1]?.toLowerCase();
    add(token);
-   if(name&&!voidTags.has(name)&&!/^<\s*[!?]/.test(token)&&!\/\s*>$/.test(token)){
+   if(name&&!voidTags.has(name)&&!/^<\s*[!?]/.test(token)&&!token.endsWith('/>')){
     depth++;
     if(rawTags.has(name))raw=name;
    }
