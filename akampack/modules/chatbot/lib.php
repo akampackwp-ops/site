@@ -38,6 +38,9 @@ function chatbot_tables_install(): void {
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         KEY idx_chat_phone_time (visitor_phone, created_at), KEY idx_chat_session_time (session_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $chatColumns = $pdo->query("SHOW COLUMNS FROM mod_chatbot_chats")->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('visitor_email', $chatColumns, true)) $pdo->exec("ALTER TABLE mod_chatbot_chats ADD COLUMN visitor_email VARCHAR(254) NOT NULL DEFAULT '' AFTER visitor_phone");
+    if (!in_array('visitor_details', $chatColumns, true)) $pdo->exec("ALTER TABLE mod_chatbot_chats ADD COLUMN visitor_details LONGTEXT NULL AFTER visitor_email");
     $pdo->exec("CREATE TABLE IF NOT EXISTS mod_chatbot_cache (
         question_hash CHAR(64) NOT NULL PRIMARY KEY, answer MEDIUMTEXT NOT NULL,
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -252,16 +255,39 @@ function chatbot_telegram(string $question, string $name, string $phone): void {
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['chat_id' => $chatId, 'text' => "❗ سؤال نیازمند بررسی\nنام: {$name}\nموبایل: {$phone}\nسؤال: {$question}"]), CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 10]);
     curl_exec($ch); curl_close($ch);
 }
+function chatbot_extract_contact_details(string $message): array {
+    $details = [];
+    if (preg_match('/[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}/iu', $message, $match)) $details['email'] = mb_substr($match[0], 0, 254);
+    if (preg_match('/(?<![0-9])(?:\\+?98|0098|0)?9[0-9۰-۹]{9}(?![0-9])|(?<![0-9])0[0-9۰-۹]{2,3}[0-9۰-۹]{7,8}(?![0-9])/u', $message, $match)) $details['phone'] = mb_substr($match[0], 0, 40);
+    $patterns = [
+        'name' => '/(?:نام(?:\s*و\s*نام\s*خانوادگی)?|اسم)\s*(?:من)?\s*[:：]?\s*([\p{L}‌ ]{2,80}?)(?=[،,؛;.!؟?\n]|$)/u',
+        'company' => '/(?:شرکت|مجموعه|سازمان)\s*(?:من)?\s*[:：]?\s*([^،,؛;.!؟?\n]{2,100})/u',
+        'city' => '/شهر\s*(?:من)?\s*[:：]?\s*([^،,؛;.!؟?\n]{2,60})/u',
+        'address' => '/آدرس\s*(?:من)?\s*[:：]?\s*([^\n]{5,240})/u',
+    ];
+    foreach ($patterns as $key => $pattern) {
+        if (!isset($details[$key]) && preg_match($pattern, $message, $match)) {
+            $value = trim($match[1], " \t\n\r\0\x0B،,؛;.!؟?");
+            if ($value !== '') $details[$key] = mb_substr($value, 0, $key === 'address' ? 240 : 120);
+        }
+    }
+    return $details;
+}
 function chatbot_handle_question(array $data): array {
     if (!isset($data['question']) || !is_string($data['question'])) throw new InvalidArgumentException('متن پیام باید رشته متنی معتبر باشد.');
-    foreach (['name', 'phone', 'session_id'] as $field) {
+    foreach (['name', 'phone', 'email', 'session_id'] as $field) {
         if (array_key_exists($field, $data) && !is_string($data[$field])) throw new InvalidArgumentException('ساختار اطلاعات ارسالی معتبر نیست.');
     }
     $question = trim($data['question']);
     $name = trim(strip_tags($data['name'] ?? ''));
     $phone = trim($data['phone'] ?? '');
+    $email = trim($data['email'] ?? '');
+    $providedDetails = chatbot_extract_contact_details($question);
+    if ($name !== '') $providedDetails['name'] = $name;
+    if ($phone !== '') $providedDetails['phone'] = $phone;
+    if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) $providedDetails['email'] = $email;
     $sessionId = $data['session_id'] ?? '';
-    if ($question === '' || mb_strlen($question) > 3000 || mb_strlen($name) > 100 || mb_strlen($phone) > 30) throw new InvalidArgumentException('متن پیام یا اطلاعات تماس معتبر نیست.');
+    if ($question === '' || mb_strlen($question) > 3000 || mb_strlen($name) > 100 || mb_strlen($phone) > 30 || mb_strlen($email) > 254) throw new InvalidArgumentException('متن پیام یا اطلاعات تماس معتبر نیست.');
     $config = chatbot_config(); if (empty($config['enabled'])) throw new RuntimeException('چت‌بات موقتاً غیرفعال است.');
     if (!preg_match('/\A[a-zA-Z0-9_-]{12,96}\z/D', $sessionId)) $sessionId = bin2hex(random_bytes(20));
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
@@ -269,7 +295,9 @@ function chatbot_handle_question(array $data): array {
     if ($access !== null) { $salutation = $access['gender'] === 'M' ? 'آقای ' : ($access['gender'] === 'F' ? 'خانم ' : ''); return ['reply' => 'سلام ' . $salutation . $access['full_name'] . " 👋\nدر خدمتم.", 'session_id' => $sessionId]; }
     $context = chatbot_access_context();
     if ($context['code_hash'] === '' && $name !== '') $context['name'] = $name;
-    $context['phone'] = $phone;
+    if ($phone !== '') $context['phone'] = $phone;
+    if ($email !== '') $context['email'] = $email;
+    $context['contact_details'] = $providedDetails;
     $hash = hash('sha256', mb_strtolower(trim($question)) . '|' . $context['level'] . '|' . $context['code_hash'] . '|' . mb_strtolower((string)$context['name']));
     if (!empty($config['cache_enabled'])) {
         $stmt = chatbot_db()->prepare('SELECT answer FROM mod_chatbot_cache WHERE question_hash = :hash LIMIT 1'); $stmt->execute(['hash' => $hash]); $cached = $stmt->fetchColumn();
@@ -301,8 +329,15 @@ function chatbot_handle_question(array $data): array {
     return ['reply' => $answer, 'session_id' => $sessionId];
 }
 function chatbot_log(string $sessionId, array $context, string $question, string $answer): void {
-    $stmt = chatbot_db()->prepare('INSERT INTO mod_chatbot_chats (session_id, visitor_name, visitor_phone, user_level, question, answer) VALUES (:session, :name, :phone, :level, :question, :answer)');
-    $stmt->execute(['session' => $sessionId, 'name' => mb_substr((string)($context['name'] ?? ''), 0, 120), 'phone' => mb_substr((string)($context['phone'] ?? ''), 0, 40), 'level' => (string)($context['level'] ?? 'PUBLIC'), 'question' => $question, 'answer' => $answer]);
+    $pdo = chatbot_db();
+    $details = is_array($context['contact_details'] ?? null) ? $context['contact_details'] : [];
+    $name = mb_substr((string)($details['name'] ?? $context['name'] ?? ''), 0, 120);
+    $phone = mb_substr((string)($details['phone'] ?? $context['phone'] ?? ''), 0, 40);
+    $email = mb_substr((string)($details['email'] ?? $context['email'] ?? ''), 0, 254);
+    $stmt = $pdo->prepare('INSERT INTO mod_chatbot_chats (session_id, visitor_name, visitor_phone, visitor_email, visitor_details, user_level, question, answer) VALUES (:session, :name, :phone, :email, :details, :level, :question, :answer)');
+    $stmt->execute(['session' => $sessionId, 'name' => $name, 'phone' => $phone, 'email' => $email, 'details' => json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 'level' => (string)($context['level'] ?? 'PUBLIC'), 'question' => $question, 'answer' => $answer]);
+    $update = $pdo->prepare("UPDATE mod_chatbot_chats SET visitor_name = CASE WHEN :name <> '' THEN :name ELSE visitor_name END, visitor_phone = CASE WHEN :phone <> '' THEN :phone ELSE visitor_phone END, visitor_email = CASE WHEN :email <> '' THEN :email ELSE visitor_email END, visitor_details = CASE WHEN :details <> '{}' THEN :details ELSE visitor_details END WHERE session_id = :session");
+    $update->execute(['name' => $name, 'phone' => $phone, 'email' => $email, 'details' => json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 'session' => $sessionId]);
 }
 function chatbot_private_file_write(string $path,string $content): void {
     $directory=dirname($path);clearstatcache(true,$directory);$dir=@lstat($directory);
