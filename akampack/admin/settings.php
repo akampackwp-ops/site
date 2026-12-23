@@ -106,7 +106,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
     $ajaxStatus = 500;
-    if (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
+    if ($action === 'save_social_destination') {
+        try {
+            if (!$contentStudioAvailable || !function_exists('content_studio_social_destination_save')) throw new RuntimeException('ماژول مرکز عملیات محلی فعال نیست.');
+            cms_social_storage_bootstrap();
+            $contentStudioDestinationConfig = content_studio_social_destination_save($_POST);
+            $notice = 'اتصال مرکز عملیات به سایت مقصد ذخیره شد؛ ارسال پست‌ها از این پس به صف سایت آنلاین تحویل می‌شود.';
+            cms_security_audit_log('social_destination_connection_updated', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) {
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره اتصال سایت مقصد انجام نشد.';
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
+            error_log('Social destination connection save failed: ' . get_class($exception));
+        }
+    } elseif (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
             cms_social_storage_bootstrap();
             if ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
@@ -366,7 +378,7 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
     }
     cms_admin_json_response(true, $maintenanceNotice !== '' ? $maintenanceNotice : 'عملیات نگهداری انجام شد.', 200, $extra);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination'], true)) {
     if ($error !== '') cms_admin_json_response(false, $error, $ajaxStatus);
     cms_admin_json_response(true, $notice !== '' ? $notice : 'تنظیمات ذخیره شد.');
 }
@@ -414,7 +426,7 @@ if ($multilingualEnabled) {
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
 }
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
-$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts'], true)
+$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
