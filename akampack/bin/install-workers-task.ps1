@@ -99,5 +99,5 @@ foreach ($worker in $workers) {
     $registeredCount++
 }
 
-Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. Social Publishing runs every minute; available optional module workers are installed only when their folders exist."
+Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. On destination installations without Content Studio, Social Publishing runs every minute; local Content Studio installs skip that task. Available optional module workers are installed only when their folders exist."
 Write-Host "Check Task Scheduler > Task Scheduler Library for the $registeredCount registered Kaveh tasks."
