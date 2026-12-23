@@ -23,6 +23,9 @@ $openai = $read('app/openai.php');
 $social = $read('app/social.php');
 $socialApi = $read('api/social-queue.php');
 $socialWorker = $read('bin/social-worker.php');
+$contentStudioWorker = $read('modules/content_studio/worker.php');
+$contentStudioSocial = $read('modules/content_studio/social.php');
+$coreSocialWorker = $read('app/social_worker.php');
 $socialAdmin = $read('admin/social.php');
 $contentStudio = $read('modules/content_studio/lib.php');
 $google = $read('modules/google_reports/lib.php');
@@ -72,6 +75,20 @@ $assert(str_contains($socialApi, 'cms_integration_module_package_present(\'conte
 $assert(str_contains($socialWorker, 'cms_integration_module_package_present(\'content_studio\')')
     && str_contains($socialWorker, 'Social publishing worker is disabled on local Content Studio installations'),
     'the Social worker is disabled at runtime on local producer installations');
+
+$assert(str_contains($contentStudioWorker, 'content_studio_queue_items(false)')
+    && !str_contains($contentStudioWorker, 'content_studio_social_schedule_read')
+    && !str_contains($contentStudioWorker, 'publisher.php')
+    && !is_file($root . '/modules/content_studio/publisher.php'),
+    'Content Studio worker and package no longer contain or load a Social publisher');
+$assert(str_contains($contentStudioSocial, 'function content_studio_social_enabled_channels(): array')
+    && !str_contains($contentStudioSocial, 'connections_read')
+    && !str_contains($contentStudioSocial, 'connections_save')
+    && !str_contains($contentStudioSocial, 'schedule_save'),
+    'Content Studio exposes only destination channel metadata, not Social credentials or schedule ownership');
+$assert(str_contains($coreSocialWorker, 'cms_social_send_platform(')
+    && str_contains($coreSocialWorker, 'kaveh-social:'),
+    'core Social worker owns provider delivery and idempotency');
 $assert(str_contains($socialAdmin, 'cms_integration_module_package_present(\'content_studio\')')
     && str_contains($socialAdmin, 'صف انتشار شبکه‌های اجتماعی فقط روی سایت آنلاین مقصد'),
     'the Social queue admin page is disabled on local producer installations');
