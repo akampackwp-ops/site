@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/seo.php';
+require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
@@ -113,8 +114,14 @@ $articleHasBody = $articleHasBody || (is_string($articleDocument['body'] ?? null
 $articleEditorHtml = $item['content_type'] === 'article' && $articleHasBody ? cms_content_render_document($articleDocument) : '';
 $editorSiteUrl = '';
 try { $editorSiteUrl = (string) (cms_seo_settings_get()['site_url'] ?? ''); } catch (Throwable) {}
+$homepageSettings = $item['content_type'] === 'page' ? cms_settings_repository_get($pdo) : [];
+$isSelectedHomepage = $item['content_type'] === 'page'
+    && !empty($homepageSettings['homepage_page_id'])
+    && (int) $homepageSettings['homepage_page_id'] === (int) ($item['id'] ?? 0);
 $viewUrl = $isNew ? null : ($item['status'] === 'published'
-    ? CMS_BASE_PATH . '/' . ($item['content_type'] === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
+    ? ($isSelectedHomepage
+        ? CMS_BASE_PATH . '/'
+        : CMS_BASE_PATH . '/' . ($item['content_type'] === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/')
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
