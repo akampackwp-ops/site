@@ -456,7 +456,7 @@ if ($canServe) {
         $html
     ) ?? $html;
     if ($showStaticAdminTools) {
-        $adminTools = '<details class="public-admin-tools" dir="rtl"><summary aria-label="ابزارهای مدیریت" title="ابزارهای مدیریت"><span aria-hidden="true">⌄</span></summary><div class="public-admin-tools-menu"><a href="'
+        $adminTools = '<details class="public-admin-tools" dir="rtl"><summary aria-label="ابزارهای مدیریت" title="ابزارهای مدیریت"><span aria-hidden="true"></span></summary><div class="public-admin-tools-menu"><a href="'
             . htmlspecialchars(CMS_BASE_PATH . '/admin/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             . '">داشبورد</a>';
         if (in_array($type, ['page', 'article'], true) && $slug !== '') {
