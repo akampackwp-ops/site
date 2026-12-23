@@ -85,8 +85,13 @@ if(in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)&&$activeTab==='o
   }
  }catch(Throwable $syncError){
   error_log('Content Studio admin delivery synchronization failed: '.get_class($syncError).' / '.$syncError->getMessage());
-  $safeMessage=$syncError instanceof InvalidArgumentException||$syncError instanceof RuntimeException?substr($syncError->getMessage(),0,500):'خطای داخلی سرور';
-  if($error==='')$error='همگام‌سازی مقاله‌های تحویل‌شده از GitHub انجام نشد. علت: '.$safeMessage;
+  $safeMessage=trim((string)$syncError->getMessage());
+  $safeMessage=preg_replace('/(github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]{20,})/','[توکن حذف شد]',$safeMessage)??'';
+  $safeMessage=preg_replace('/(authorization\\s*:\\s*bearer\\s+)\\S+/i','$1[حذف شد]',$safeMessage)??'';
+  $safeMessage=preg_replace('/((?:password|passwd|secret|client_secret)\\s*[:=]\\s*)[^\\s,;]+/i','$1[حذف شد]',$safeMessage)??'';
+  if($safeMessage==='')$safeMessage='بدون پیام تکمیلی';
+  $safeMessage=substr($safeMessage,0,700);
+  if($error==='')$error='همگام‌سازی مقاله‌های تحویل‌شده از GitHub انجام نشد ['.get_class($syncError).']. علت: '.$safeMessage;
  }
 }
 $slotSettings=content_studio_slot_settings();$slotStatus=content_studio_batch_state_read();
