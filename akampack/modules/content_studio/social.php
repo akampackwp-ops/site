@@ -1,112 +1,20 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Social connection secrets are encrypted with a key derived from the private
- * installation database credential. Only non-secret channel metadata is exposed
- * to the admin view. This file is intentionally self-contained in this module.
- */
-function content_studio_social_secret_key(): string {
-    $path=content_studio_storage_root().'/social-secret.key';
-    if(is_link($path))throw new RuntimeException('فایل کلید رمزنگاری شبکه‌ها معتبر نیست.');
-    if(!file_exists($path)){
-        $handle=@fopen($path,'x+b');
-        if($handle){
-            $key=random_bytes(32);
-            try{
-                $opened=@fstat($handle);$current=@lstat($path);
-                if(!is_array($opened)||(($opened['mode']??0)&0170000)!==0100000||!is_array($current)||(($current['mode']??0)&0170000)!==0100000||($opened['dev']??null)!==($current['dev']??null)||($opened['ino']??null)!==($current['ino']??null))throw new RuntimeException('هویت فایل کلید رمزنگاری قابل تأیید نیست.');
-                if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی تنظیم نشد.');
-                $written=0;$length=strlen($key);
-                while($written<$length){$count=fwrite($handle,substr($key,$written));if(!is_int($count)||$count<1)throw new RuntimeException('ساخت کلید رمزنگاری کامل نشد.');$written+=$count;}
-                if(!fflush($handle))throw new RuntimeException('ذخیره کلید رمزنگاری کامل نشد.');
-                if(function_exists('fsync')&&!@fsync($handle))throw new RuntimeException('پایدارسازی کلید رمزنگاری روی دیسک ناموفق بود.');
-                $openedAfter=@fstat($handle);$pathAfter=@lstat($path);
-                if(!is_array($openedAfter)||!is_array($pathAfter)||($openedAfter['dev']??null)!==($opened['dev']??null)||($openedAfter['ino']??null)!==($opened['ino']??null)||($pathAfter['dev']??null)!==($opened['dev']??null)||($pathAfter['ino']??null)!==($opened['ino']??null)||(int)($openedAfter['size']??-1)!==32)throw new RuntimeException('فایل کلید هنگام ذخیره تغییر کرده است.');
-                if(PHP_OS_FAMILY!=='Windows'){
-                    if(!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی تنظیم نشد.');
-                    clearstatcache(true,$path);$mode=@fileperms($path);
-                    if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز فایل کلید پس از ذخیره قابل تأیید نیست.');
-                }
-            }catch(Throwable $e){fclose($handle);throw $e;}
-            fclose($handle);return $key;
-        }
-        if(!is_file($path)||is_link($path))throw new RuntimeException('ساخت کلید امن شبکه‌ها ناموفق بود.');
-    }
-    $handle=@fopen($path,'rb');if(!$handle)throw new RuntimeException('خواندن کلید رمزنگاری شبکه‌ها ناموفق بود.');
-    try{
-        $before=@fstat($handle);$pathStat=@lstat($path);
-        if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(int)$before['size']!==32||(int)$before['dev']!==(int)$pathStat['dev']||(int)$before['ino']!==(int)$pathStat['ino'])throw new RuntimeException('فایل کلید رمزنگاری شبکه‌ها معتبر نیست.');
-        $key=stream_get_contents($handle,33);$after=@fstat($handle);$pathAfter=@lstat($path);
-        if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['dev']!==(int)$before['dev']||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['dev']!==(int)$before['dev']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
-        if(PHP_OS_FAMILY!=='Windows'){
-            if(!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی معتبر نیست.');
-            clearstatcache(true,$path);$mode=@fileperms($path);
-            if(!is_int($mode)||($mode&0777)!==0600)throw new RuntimeException('مجوز فایل کلید خصوصی قابل تأیید نیست.');
-        }
-        return $key;
-    }finally{fclose($handle);}
-}
-function content_studio_social_encrypt(string $plain): array {
-    if($plain==='')return [];
-    $iv=random_bytes(12);$tag='';
-    $cipher=openssl_encrypt($plain,'aes-256-gcm',content_studio_social_secret_key(),OPENSSL_RAW_DATA,$iv,$tag,'content-studio-social-v1',16);
-    if(!is_string($cipher)||strlen($tag)!==16)throw new RuntimeException('رمزنگاری اطلاعات اتصال ناموفق بود.');
-    return ['algorithm'=>'aes-256-gcm','iv'=>base64_encode($iv),'tag'=>base64_encode($tag),'value'=>base64_encode($cipher)];
-}
-function content_studio_social_decrypt(array $box): string {
-    if(($box['algorithm']??'')!=='aes-256-gcm')return '';
-    $iv=base64_decode((string)($box['iv']??''),true);$tag=base64_decode((string)($box['tag']??''),true);$cipher=base64_decode((string)($box['value']??''),true);
-    if(!is_string($iv)||strlen($iv)!==12||!is_string($tag)||strlen($tag)!==16||!is_string($cipher))return '';
-    $plain=openssl_decrypt($cipher,'aes-256-gcm',content_studio_social_secret_key(),OPENSSL_RAW_DATA,$iv,$tag,'content-studio-social-v1');
-    return is_string($plain)?$plain:'';
-}
-function content_studio_social_connections_path(): string {return content_studio_storage_root().'/social-connections.json';}
-function content_studio_social_connections_read(): array {
-    return content_studio_json_read(content_studio_social_connections_path(),['schema'=>1,'platforms'=>[]]);
-}
-function content_studio_social_platforms(): array {
-    return [
-        'instagram'=>['label'=>'اینستاگرام','secret'=>'api_key','target'=>'account_id'],
-        'telegram'=>['label'=>'تلگرام','secret'=>'token','target'=>'channel_id'],
-        'eitaa'=>['label'=>'ایتا','secret'=>'token','target'=>'channel_id'],
-        'bale'=>['label'=>'بله','secret'=>'token','target'=>'channel_id'],
-        'rubika'=>['label'=>'روبیکا','secret'=>'token','target'=>'channel_id'],
-    ];
-}
-function content_studio_social_connections_save(array $input): void {
-    $old=content_studio_social_connections_read();$saved=is_array($old['platforms']??null)?$old['platforms']:[];
-    foreach(content_studio_social_platforms() as $platform=>$meta){
-        $row=$input[$platform]??[];if(!is_array($row))throw new InvalidArgumentException('ساختار اتصال شبکه‌ها معتبر نیست.');
-        $enabledRaw=$row['enabled']??'';
-        $secretRaw=$row[$meta['secret']]??'';
-        $targetRaw=$row[$meta['target']]??'';
-        if(!in_array($enabledRaw,['','1'],true)||!is_string($secretRaw)||!is_string($targetRaw))throw new InvalidArgumentException('مقادیر اتصال '.$meta['label'].' معتبر نیست.');
-        $enabled=$enabledRaw==='1';
-        $secret=trim($secretRaw);
-        $previous=is_array($saved[$platform]??null)?$saved[$platform]:[];
-        $target=trim($targetRaw);if($target==='')$target=(string)($previous['target']??'');
-        $encrypted=is_array($previous['secret']??null)?$previous['secret']:[];
-        if($secret!==''){
-            if(strlen($secret)>4096)throw new InvalidArgumentException('طول کلید اتصال '.$meta['label'].' بیش از حد مجاز است.');
-            $encrypted=content_studio_social_encrypt($secret);
-        }
-        if(strlen($target)>512||preg_match('//u',$target)!==1)throw new InvalidArgumentException('شناسه مقصد '.$meta['label'].' معتبر نیست.');
-        $hasSecret=!empty($encrypted['value']);
-        if($enabled&&(!$hasSecret||$target===''))throw new InvalidArgumentException('برای فعال‌کردن '.$meta['label'].' باید کلید اتصال و شناسه مقصد را ثبت کنید.');
-        if($platform==='instagram'&&$enabled){if(!preg_match('/\A[a-zA-Z0-9_-]{3,160}\z/D',$target))throw new InvalidArgumentException('شناسه حساب اینستاگرام معتبر نیست.');$accountIds=array_column(is_array($previous['accounts']??null)?$previous['accounts']:[],'id');if(!in_array($target,$accountIds,true))throw new InvalidArgumentException('ابتدا فهرست حساب‌های فعال Chirpie را دریافت و یک حساب معتبر انتخاب کنید.');}
-        $saved[$platform]=['enabled'=>$enabled,'target'=>$target,'secret'=>$encrypted,'accounts'=>is_array($previous['accounts']??null)?$previous['accounts']:[],'updated_at'=>gmdate(DATE_ATOM)];
-    }
-    content_studio_json_write(content_studio_social_connections_path(),['schema'=>1,'platforms'=>$saved,'updated_at'=>gmdate(DATE_ATOM)]);
-}
-function content_studio_social_connections_summary(): array {
-    $stored=content_studio_social_connections_read();$summary=[];
-    foreach(content_studio_social_platforms() as $platform=>$meta){
-        $row=is_array($stored['platforms'][$platform]??null)?$stored['platforms'][$platform]:[];
-        $summary[$platform]=['label'=>$meta['label'],'enabled'=>!empty($row['enabled']),'configured'=>!empty($row['secret']['value'])&&trim((string)($row['target']??''))!=='','target'=>(string)($row['target']??''),'accounts'=>is_array($row['accounts']??null)?$row['accounts']:[]];
-    }
-    return $summary;
-}
+require_once dirname(__DIR__, 2) . '/app/social.php';
+
+/* Backward-compatible function names for the producer module. Storage and
+ * encryption are now owned by the destination CMS core. */
+function content_studio_social_secret_key(): string { return cms_social_secret_key(); }
+function content_studio_social_encrypt(string $plain): array { return cms_social_encrypt($plain); }
+function content_studio_social_decrypt(array $box): string { return cms_social_decrypt($box); }
+function content_studio_social_connections_path(): string { return cms_social_connections_path(); }
+function content_studio_social_connections_read(): array { cms_social_storage_bootstrap(); return cms_social_connections_read(); }
+function content_studio_social_platforms(): array { return cms_social_platforms(); }
+function content_studio_social_connections_save(array $input): void { cms_social_storage_bootstrap(); cms_social_connections_save($input); }
+function content_studio_social_connections_summary(): array { cms_social_storage_bootstrap(); return cms_social_connections_summary(); }
+function content_studio_social_enabled_channels(): array { cms_social_storage_bootstrap(); return cms_social_enabled_channels(); }
+
 function content_studio_social_chirpie_request(string $path,string $apiKey): array {
     if(!str_starts_with($path,'/')||str_contains($path,'..')||preg_match('/[\\\\x00-\\\\x20]/',$path)===1)throw new InvalidArgumentException('مسیر سرویس اینستاگرام معتبر نیست.');
     if(trim($apiKey)===''||strlen($apiKey)>4096)throw new InvalidArgumentException('کلید API سرویس اینستاگرام معتبر نیست.');
