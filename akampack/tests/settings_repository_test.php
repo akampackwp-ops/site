@@ -33,7 +33,7 @@ $navigation = file_get_contents($root . '/admin/layout-start.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $repository = file_get_contents($root . '/app/settings_repository.php');
 $assert(is_string($page) && str_contains($page, "cms_require_permission('settings.manage')"), 'settings page enforces settings permission');
-$assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, "cms_settings_repository_update(\\$pdo, \\$_POST, (int) \\$actor['id'])") && str_contains($repository, 'site_name = VALUES(site_name)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)') && !str_contains($repository, 'language = VALUES(language)'), 'general settings update is CSRF-protected and repository writes only its owned fields');
+$assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, "cms_settings_repository_update(\$pdo, \$_POST, (int) \$actor['id'])") && str_contains($repository, 'site_name = VALUES(site_name)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)') && !str_contains($repository, 'language = VALUES(language)'), 'general settings update is CSRF-protected and repository writes only its owned fields');
 $assert(str_contains($page, 'name="homepage_page_id"') && str_contains($page, 'name="blog_homepage_page_id"'), 'settings exposes both published page selectors');
 $assert(str_contains($repository, "'footer_template_key' => 'minimal'") && str_contains($repository, "'footer_menu_slug' => null"), 'footer appearance settings have safe defaults');
 $assert(str_contains($repository, 'footer_template_key, footer_menu_slug'), 'settings repository loads the selected footer appearance');
