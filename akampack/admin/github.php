@@ -244,7 +244,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=1-20261223')) ?>" defer></script>
 <style>
-.github-page{max-width:1180px;margin:0 auto}
+.github-page{width:100%;max-width:none;margin:0}
 .github-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 22px}
 .github-head h1{margin:0}.github-head p{margin:8px 0 0;color:var(--muted,#687386)}
 .github-tabs{display:flex;gap:7px;margin:0 0 20px;padding:6px;border:1px solid #e1e9ec;border-radius:12px;background:#edf3f4}
