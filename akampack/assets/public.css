@@ -96,5 +96,5 @@
 .public-admin-tools-menu{display:flex;flex-direction:column;gap:4px;min-width:132px;margin-block-start:4px;padding:6px;border-radius:9px;background:linear-gradient(165deg,#193c4b,#142f3d);border:1px solid rgba(255,255,255,.13)}
 .public-admin-tools-menu a{display:flex;align-items:center;min-height:34px;padding:6px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:#c5d5da;text-decoration:none;font:500 11px/1.5 Dana,Tahoma,Arial,sans-serif;white-space:nowrap;transition:background .14s ease,color .14s ease}
 .public-admin-tools-menu a:first-child{background:#e8f4f1;border-color:#e8f4f1;color:#174e50;font-weight:700}
-.public-admin-tools-menu a:hover,.public-admin-tools-menu a:focus-visible{background:rgba(255,255,255,.09);color:#f5fbfc;outline:none}
+.public-admin-tools-menu a:hover,.public-admin-tools-menu a:focus-visible{opacity:.88;outline:none}
 @media(max-width:600px){.public-admin-tools{inset-block-start:6px;inset-inline-start:6px}.public-admin-tools>summary{width:26px;height:26px}.public-admin-tools-menu a{font-size:11px;min-height:34px}}@media(prefers-reduced-motion:reduce){.public-admin-tools,.public-admin-tools>summary>span{transition:none}}
