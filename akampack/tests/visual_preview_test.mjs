@@ -116,7 +116,7 @@ assert.ok(builder.includes('CMSVisualPreview.document(') && builder.includes('CM
 assert.ok(menuPage.includes('data-content-builder') && menuPage.includes('data-builder-raw-html') && menu.includes('CMSVisualPreview.renderStructuredSection('), 'menu HTML must be editable through the shared section builder and serialize only authored markup');
 assert.ok(footerPage.includes('data-content-builder') && footerPage.includes('data-preview-tail') && footer.includes('CMSVisualPreview.renderStructuredSection('), 'footer HTML must use the shared section builder and keep the selected menu preview outside saved footer markup');
 
-assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-21') && menuPage.includes('menus.js?v=menu-builder-7-20261221'), 'menu page must load the current shared preview assets');
+assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-21') && menuPage.includes('builder.js?v=menu-builder-no-library-1-20261223'), 'menu page must load the current shared preview assets');
 assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-21') && footerPage.includes('builder.js?v=footer-builder-parity-1-20261223'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-21'), 'page editor must load the current shared preview engine');
 assert.ok(contentEdit.includes('builder.js?v=unified-only-65-20261222'), 'page editor must load the builder with shared edit lifecycle');
