@@ -420,7 +420,7 @@ $assert(str_contains($workerSource, 'content_studio_queue_items()') && !str_cont
     $assert($deletePersist!==false&&$deleteFeedback!==false&&$deleteUnlink!==false&&$deletePersist<$deleteFeedback&&$deleteFeedback<$deleteUnlink,'article deletion persists its deleted feedback state before feedback sync reloads the latest article and before source unlink');
     $retrySource=is_string($socialQueueSource)?substr($socialQueueSource,strpos($socialQueueSource,'function cms_social_queue_retry(')?:0):'';
     $assert(str_contains($retrySource, "if (!in_array(($item['status'] ?? ''), ['failed', 'partial_failed'], true))") && str_contains($retrySource, '$retryCount >= 3'), 'core Social retry accepts only failed posts and enforces a retry limit');
-    $assert(str_contains($retrySource, 'array_is_list($all)') && str_contains($retrySource, "!empty($results[$channel]['uncertain'])") && str_contains($retrySource, '$failed === []'), 'core Social retry validates channel history and never retries uncertain outcomes');
+    $assert(str_contains($retrySource, 'array_is_list($all)') && str_contains($retrySource, "!empty(\$results[\$channel]['uncertain'])") && str_contains($retrySource, '$failed === []'), 'core Social retry validates channel history and never retries uncertain outcomes');
     $websiteRetryOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_website_retry('):false;
     $websiteRetryEnd=$websiteRetryOffset!==false?strpos($libSource,'function content_studio_queue_cancel(',$websiteRetryOffset):false;
     $websiteRetrySource=$websiteRetryOffset!==false&&$websiteRetryEnd!==false?substr($libSource,$websiteRetryOffset,$websiteRetryEnd-$websiteRetryOffset):'';
