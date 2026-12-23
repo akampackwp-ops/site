@@ -118,7 +118,7 @@ assert.match(files.endpoint, /Content-Length/);
 assert.match(files.endpoint, /is_readable\(\$assetPath\)/);
 assert.match(files.endpoint, /'icon' => \[__DIR__ \. '\/img\/icon\.webp', 'image\/webp', 86400\]/);
 assert.match(files.endpoint, /readfile\(\$assetPath\)/);
-assert.match(files.chatbotCss, /#kaveh-chat-root #kaveh-chat-launcher\[hidden\]\{display:none!important\}/);
+assert.match(files.chatbotCss, /#kaveh-chat-launcher\[hidden\],#kaveh-chat-user\[hidden\]\{display:none!important\}/);
 assert.equal(hasBalancedCssBlocks(files.pageCss), true);
 assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
 assert.match(files.chatbotCss, /@media\(max-width:600px\)/);
