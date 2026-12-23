@@ -1330,10 +1330,21 @@ function content_studio_sync_unlocked():array {
             $expected=is_array($delivery['articles']??null)?count($delivery['articles']):0;
             content_studio_import_delivery($delivery,$id);
             content_studio_topic_index_publish(content_studio_topic_index_read());
-            $orderEntry=content_studio_github_file_read($remoteOrderPath);
-            if(($orderEntry['data']['status']??'')!=='received'){
-                $orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);
-                content_studio_github_file_write($remoteOrderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);
+            $orderData=cms_order_chatgpt_github_read_if_exists($remoteOrderPath);
+            if(is_array($orderData)){
+                if(($orderData['status']??'')!=='received'){
+                    $orderEntry=content_studio_github_file_read($remoteOrderPath);
+                    $orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);
+                    content_studio_github_file_write($remoteOrderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);
+                }
+            }else{
+                $archivePath=cms_order_chatgpt_remote_directory('content_studio','shared').'/archive-'.$id.'.json';
+                $archivedOrder=cms_order_chatgpt_github_read_if_exists($archivePath);
+                $archivedId=is_array($archivedOrder)?($archivedOrder['internal_order_id']??$archivedOrder['order_id']??null):null;
+                if(!is_array($archivedOrder)||($archivedOrder['module']??null)!=='content_studio'||$archivedId!==$id
+                    ||($archivedOrder['queue_status']??null)!=='completed'||($archivedOrder['delivery_file']??null)!==$remoteDeliveryPath){
+                    throw new RuntimeException('سفارش فعال یا نسخه بایگانی‌شده پس از ورود مقاله قابل تأیید نیست.');
+                }
             }
             cms_order_chatgpt_mark_completed('content_studio',$id,['article_count'=>$expected]);
             $imported[]=$id;
