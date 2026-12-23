@@ -19,11 +19,11 @@
 
 .CodeMirror .CodeMirror-matchingtag{background:rgba(47,112,151,.14);outline:1px solid rgba(47,112,151,.24);border-radius:2px}
 
-.CodeMirror{box-sizing:border-box;min-width:0;max-width:100%;direction:ltr!important;text-align:left!important}
-.CodeMirror-scroll{padding:0 20px 0 0!important;box-sizing:border-box;overflow-x:auto!important}
+.CodeMirror{box-sizing:border-box;min-width:0;max-width:100%;direction:ltr!important;text-align:left!important;overflow:hidden}
+.CodeMirror-scroll{padding:0 18px 0 0!important;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important}
 .CodeMirror-sizer{min-width:0!important}
 .CodeMirror-lines{padding:12px 0 18px!important}
-.CodeMirror pre{padding:0!important;direction:ltr!important;text-align:left!important}
+.CodeMirror pre{padding:0!important;direction:ltr!important;text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important}
 .CodeMirror-gutters{left:0!important;right:auto!important}
 .CodeMirror-gutter-wrapper{left:0!important;right:auto!important}
 .CodeMirror-linenumber{padding:0 8px 0 5px!important}
