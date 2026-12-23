@@ -439,13 +439,16 @@ body.page-editor .builder-html-source::-webkit-scrollbar-thumb:hover{background:
 .builder-media-pages{margin:0}
 .builder-icon-close{flex:0 0 auto}
 
-/* HTML source is always edited left-to-right, regardless of the admin language. */
+/* HTML source is left-to-right while still respecting the editor's inner padding. */
 body.page-editor .builder-html-source{
  direction:ltr;
  text-align:left;
  unicode-bidi:normal;
- white-space:pre;
- overflow-wrap:normal;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ word-break:normal;
+ box-sizing:border-box;
+ max-width:100%;
 }
 body.page-editor .builder-html-source:hover,
 body.page-editor .builder-html-source:focus,
