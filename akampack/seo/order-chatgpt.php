@@ -1,0 +1,306 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/app/order_chatgpt.php';
+require_once __DIR__ . '/package_service.php';
+
+function cms_seo_order_split_package(array $package, int $maxBytes = 6000000): array
+{
+    $base = $package;
+    unset($base['items']);
+    $chunks = [];
+    $current = $base + ['items' => []];
+    foreach (($package['items'] ?? []) as $item) {
+        if (!is_array($item)) throw new InvalidArgumentException('ردیف بسته سئو معتبر نیست.');
+        $candidate = $current;
+        $candidate['items'][] = $item;
+        $size = strlen(json_encode($candidate, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        if ($size > $maxBytes) {
+            if ($current['items'] === []) throw new RuntimeException('یک محتوای سئو به‌تنهایی از سقف حجم GitHub بزرگ‌تر است.');
+            $chunks[] = $current;
+            $current = $base + ['items' => [$item]];
+            $singleSize = strlen(json_encode($current, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            if ($singleSize > $maxBytes) throw new RuntimeException('یک محتوای سئو به‌تنهایی از سقف حجم GitHub بزرگ‌تر است.');
+        } else {
+            $current = $candidate;
+        }
+    }
+    if ($current['items'] !== []) $chunks[] = $current;
+    if ($chunks === []) throw new RuntimeException('محتوایی برای بررسی سئو وجود ندارد.');
+    return $chunks;
+}
+
+function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds = null, array $reviewMeta = []): array
+{
+    if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر ثبت‌کننده سفارش معتبر نیست.');
+    $package = cms_seo_build_package($pdo, true, $targetIds);
+    $editorFindings = is_array($reviewMeta['editor_audit_findings'] ?? null) ? $reviewMeta['editor_audit_findings'] : [];
+    if ($editorFindings !== []) {
+        foreach ($package['items'] as &$packageItem) {
+            $contentId = (string) ($packageItem['content_id'] ?? '');
+            if (isset($editorFindings[$contentId]) && is_array($editorFindings[$contentId])) {
+                $packageItem['editor_audit_findings'] = array_slice($editorFindings[$contentId], 0, 100);
+            }
+        }
+        unset($packageItem);
+        $package['instructions'][] = 'Prioritize the supplied editor_audit_findings for each item. Address every finding with evidence from content_context and audit_context, and explain any finding that cannot be safely resolved. Never claim that a purely editorial or subjective recommendation is a verified technical defect.';
+    }
+    $chunks = cms_seo_order_split_package($package);
+    $created = [];
+    $failed = [];
+    $chunkCount = count($chunks);
+    foreach ($chunks as $index => $chunk) {
+        $id = 'seo-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+        $hash = hash('sha256', json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        $automationKey = isset($reviewMeta['run_id'])
+            ? 'seo-review:' . (string) $reviewMeta['run_id'] . ':' . ($index + 1)
+            : '';
+        if ($automationKey !== '') {
+            $duplicate = false;
+            foreach (cms_order_chatgpt_local_orders('seo') as $existingOrder) {
+                if (($existingOrder['automation_key'] ?? '') === $automationKey) {
+                    $created[] = (string) ($existingOrder['order_id'] ?? '');
+                    $duplicate = true;
+                    break;
+                }
+            }
+            if ($duplicate) continue;
+        }
+        $order = [
+            'schema_version' => 1,
+            'module' => 'seo',
+            'order_id' => $id,
+            'package_type' => 'seo_package_request',
+            'status' => 'open',
+            'created_at' => gmdate(DATE_ATOM),
+            'chunk_index' => $index + 1,
+            'chunk_count' => $chunkCount,
+            'item_count' => count($chunk['items']),
+            'package_sha256' => $hash,
+            'review_run_id' => (string) ($reviewMeta['run_id'] ?? ''),
+            'review_type' => (string) ($reviewMeta['type'] ?? 'manual'),
+            'review_scope' => (string) ($reviewMeta['scope'] ?? 'all'),
+            'automation_key' => $automationKey,
+            'seo_package' => $chunk,
+        ];
+        try {
+            cms_order_chatgpt_submit('seo', $id, $order, [
+                'title' => (string) ($reviewMeta['title'] ?? 'بازنگری سئوی محتوا') . ' · بخش ' . ($index + 1) . ' از ' . $chunkCount,
+                'instructions' => 'تمام محتوای بسته را با فهرست سراسری سایت بازنگری کن. متادیتا را تکمیل کن و فقط content_operations ساختاریافته مطابق دستورهای بسته برگردان. عملیات متن و لینک خارجی صرفاً پیشنهاد هستند؛ لینک داخلی و alt فقط با تطبیق دقیق مسیر، مقدار قبلی و مقصد معتبر قابل اعمال‌اند. شناسه‌ها، hashها و content_context را تغییر نده. خروجی کامل را در delivery ثبت کن.',
+            ]);
+            cms_order_chatgpt_update_local_order('seo', $id, [
+                'actor_id' => $actorId,
+                'chunk_index' => $index + 1,
+                'chunk_count' => $chunkCount,
+                'item_count' => count($chunk['items']),
+                'package_sha256' => $hash,
+                'automation_key' => $automationKey,
+                'review_run_id' => (string) ($reviewMeta['run_id'] ?? ''),
+                'review_type' => (string) ($reviewMeta['type'] ?? 'manual'),
+                'review_scope' => (string) ($reviewMeta['scope'] ?? 'all'),
+            ]);
+            $created[] = $id;
+        } catch (Throwable $exception) {
+            $failed[] = ['order_id' => $id, 'message' => substr($exception->getMessage(), 0, 1000)];
+        }
+    }
+    return ['created' => $created, 'failed' => $failed, 'chunk_count' => $chunkCount];
+}
+
+/**
+ * Create one automatic SEO order for a published content revision.
+ * The order is idempotent for the same source and metadata fingerprint.
+ */
+function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $actorId): array
+{
+    if ($actorId < 1 || !cms_content_json_id_is_valid($contentId)) {
+        throw new InvalidArgumentException('شناسه محتوا یا مدیر سفارش سئو معتبر نیست.');
+    }
+    $query = $pdo->prepare(
+        "SELECT public_id, content_type, slug, title, excerpt, status, source_hash,
+                seo_title, seo_description, seo_keyword
+         FROM content_items WHERE public_id = :id LIMIT 1"
+    );
+    $query->execute(['id' => $contentId]);
+    $row = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($row) || ($row['status'] ?? '') !== 'published') {
+        return ['status' => 'not-published'];
+    }
+    $loaded = cms_content_json_load((string) $row['content_type'], $contentId);
+    if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
+        throw new RuntimeException('فایل منبع محتوا با نسخه پایگاه داده همگام نیست.');
+    }
+    $siteIndexPackage = cms_seo_build_package($pdo, false);
+    $siteSettings = cms_seo_settings_get();
+    $contentExtract = cms_seo_audit_extract($loaded['document']['content'] ?? [], (string) ($siteSettings['site_url'] ?? ''));
+    $externalUrls = [];
+    foreach ($contentExtract['links'] as $link) {
+        if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
+    }
+    $externalLinkChecks = cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12);
+    $package = [
+        'format' => 'kaveh-seo-package',
+        'schema' => 2,
+        'created_at' => gmdate(DATE_ATOM),
+        'source_locale' => 'fa-IR',
+        'site_inventory' => $siteIndexPackage['site_inventory'] ?? [],
+        'site_inventory_snapshot' => $siteIndexPackage['site_inventory_snapshot'] ?? [],
+        'external_link_checks' => $externalLinkChecks,
+        'items' => [[
+            'content_id' => $contentId,
+            'content_type' => (string) $row['content_type'],
+            'slug' => (string) $row['slug'],
+            'title' => (string) $row['title'],
+            'excerpt' => (string) ($row['excerpt'] ?? ''),
+            'status' => (string) $row['status'],
+            'source_sha256' => (string) $row['source_hash'],
+            'source_metadata_sha256' => cms_seo_source_metadata_hash($row),
+            'seo' => [
+                'title' => (string) ($row['seo_title'] ?? ''),
+                'description' => (string) ($row['seo_description'] ?? ''),
+                'keyword' => (string) ($row['seo_keyword'] ?? ''),
+            ],
+            'content_context' => $loaded['document']['content'] ?? [],
+            'audit_context' => [
+                'headings' => $contentExtract['headings'],
+                'images' => $contentExtract['images'],
+                'links' => $contentExtract['links'],
+                'paragraph_count' => count($contentExtract['paragraphs']),
+            ],
+            'content_operations' => [],
+            'findings' => [],
+        ]],
+        'instructions' => [
+            'Review this newly published page or article against the complete verified site_inventory.',
+            'Use site_inventory to identify suitable internal destinations and avoid duplicate or competing topics.',
+            'Use external_link_checks as worker-verified HTTP reachability evidence. Restricted or unchecked responses do not prove a link is broken.',
+            'Complete all three SEO metadata fields for this published Persian content.',
+            'Keep content_id, content_type, slug, title, excerpt, status, source_sha256 and source_metadata_sha256 unchanged.',
+            'Complete seo.title, seo.description and seo.keyword, and return a content_operations array.',
+            'Use only structured operations with path, operation, old_value, new_value, reason and confidence. Allowed operations: replace_internal_link, set_alt, propose_text_revision and propose_external_link.',
+            'Internal-link targets must exactly match a URL in site_inventory. Text rewrites and external-link changes are proposals requiring approval; no direct body replacement.',
+            'Set image alt only when the image subject is explicit in the supplied content; do not infer from a filename.',
+            'Never change content_context, identifiers, source hashes or unrelated metadata.',
+            'Return findings with severity, code, issue, details and recommendation. Report only problems supported by supplied content or verification results; clearly mark anything not checked.',
+            'Do not invent facts, specifications, certifications, capacities or claims.',
+            'Return the complete valid kaveh-seo-package JSON structure.',
+        ],
+    ];
+    $packageJson = json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $packageHash = hash('sha256', $packageJson);
+    // Hash only the source items: timestamps and publication state must not
+    // create duplicate orders for the same SEO input.
+    $identityItems = $package['items'];
+    foreach ($identityItems as &$identityItem) unset($identityItem['status']);
+    unset($identityItem);
+    $identityHash = hash('sha256', json_encode($identityItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    $automationKey = 'seo:' . $contentId . ':' . $identityHash;
+    foreach (cms_order_chatgpt_local_orders('seo') as $existing) {
+        if (($existing['automation_key'] ?? '') !== $automationKey) continue;
+        // A terminal historical order must not suppress a fresh attempt while
+        // the current content still has the same missing SEO fields.
+        if (!in_array(($existing['status'] ?? ''), ['completed', 'failed', 'send_failed'], true)) {
+            return [
+                'status' => 'already-queued',
+                'order_id' => (string) $existing['order_id'],
+            ];
+        }
+    }
+    $orderId = 'seo-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+    $order = [
+        'schema_version' => 1,
+        'module' => 'seo',
+        'order_id' => $orderId,
+        'package_type' => 'seo_package_request',
+        'status' => 'open',
+        'created_at' => gmdate(DATE_ATOM),
+        'automation_key' => $automationKey,
+        'item_count' => 1,
+        'package_sha256' => $packageHash,
+        'seo_package' => $package,
+    ];
+    cms_order_chatgpt_submit('seo', $orderId, $order, [
+        'title' => 'تکمیل خودکار سئو · ' . (string) $row['title'],
+        'instructions' => 'فقط فیلدهای SEO بسته را تکمیل کن؛ شناسه‌ها و محتوای اصلی باید بدون تغییر بمانند.',
+    ]);
+    cms_order_chatgpt_update_local_order('seo', $orderId, [
+        'actor_id' => $actorId,
+        'automation_key' => $automationKey,
+        'content_id' => $contentId,
+        'content_title' => (string) $row['title'],
+        'source_hash' => (string) $row['source_hash'],
+        'item_count' => 1,
+    ]);
+    return ['status' => 'seo-order-created', 'order_id' => $orderId];
+}
+
+function cms_order_chatgpt_import_seo(): array
+{
+    $sync = cms_order_chatgpt_sync_module('seo');
+    $imported = [];
+    $ignored = $sync['ignored'] ?? [];
+    foreach ($sync['deliveries'] ?? [] as $orderId) {
+        try {
+            $localOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
+            if (($localOrder['status'] ?? '') === 'completed') continue;
+            $delivery = cms_order_chatgpt_local_delivery('seo', (string) $orderId);
+            if (($delivery['schema_version'] ?? null) !== 1
+                || ($delivery['module'] ?? null) !== 'seo'
+                || ($delivery['order_id'] ?? null) !== $orderId
+                || ($delivery['package_type'] ?? '') !== 'delivery'
+                || ($delivery['delivery_type'] ?? '') !== 'seo_package'
+                || ($delivery['status'] ?? '') !== 'ready'
+                || !is_array($delivery['seo_package'] ?? null)
+                || ($delivery['seo_package']['format'] ?? null) !== 'kaveh-seo-package'
+                || ($delivery['seo_package']['schema'] ?? null) !== 2
+                || !is_string($delivery['source_package_sha256'] ?? null)
+                || !hash_equals((string) ($localOrder['package_sha256'] ?? ''), $delivery['source_package_sha256'])) {
+                throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل سئو با سفارش اصلی مطابقت ندارد.');
+            }
+            $pdo = cms_auth_db();
+            $pdo->beginTransaction();
+            try {
+                $count = cms_seo_import_package($pdo, $delivery['seo_package'], (string) $orderId);
+                $pdo->commit();
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $exception;
+            }
+            // Requeue each item only after SEO metadata is committed. The central worker
+            // creates translation orders and owns retry/backoff if GitHub submission fails.
+            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
+                $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
+                if ($contentId !== '') {
+                    cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-delivery-' . (string) $orderId);
+                }
+            }
+            $remotePath = cms_order_chatgpt_remote_directory('seo', 'orders') . '/' . $orderId . '.json';
+            try {
+                $remoteOrder = cms_order_chatgpt_github_read($remotePath);
+                $remoteOrder['status'] = 'received';
+                $remoteOrder['queue_status'] = 'completed';
+                $remoteOrder['received_at'] = gmdate(DATE_ATOM);
+                cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Complete SEO order ' . $orderId);
+            } catch (Throwable $remoteError) {
+                error_log('SEO remote order status update deferred: ' . get_class($remoteError));
+            }
+            cms_order_chatgpt_mark_completed('seo', (string) $orderId, ['item_count' => $count]);
+            $imported[] = $orderId;
+        } catch (Throwable $exception) {
+            $note = substr($exception->getMessage(), 0, 1500);
+            try {
+                cms_order_chatgpt_update_local_order('seo', (string) $orderId, ['status' => 'needs_revision', 'status_note' => $note]);
+                cms_order_chatgpt_github_write(
+                    cms_order_chatgpt_remote_directory('seo', 'status') . '/' . $orderId . '.json',
+                    ['schema_version' => 1, 'module' => 'seo', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
+                    'Request revision for SEO order ' . $orderId
+                );
+            } catch (Throwable $statusError) {
+                error_log('SEO needs-revision status could not be saved: ' . get_class($statusError));
+            }
+            $ignored[] = $orderId;
+        }
+    }
+    return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $sync['statuses'] ?? []];
+}
