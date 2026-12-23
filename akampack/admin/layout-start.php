@@ -33,33 +33,9 @@ require_once dirname(__DIR__) . '/app/integrations.php';
 if (cms_integration_is_available('content_studio')) {
     $adminNavigation = array_values(array_filter($adminNavigation, static fn(array $item): bool => ($item['key'] ?? '') !== 'social'));
 }
-try {
-    foreach (cms_modules_catalog() as $moduleItem) {
-        if (($moduleItem['status'] ?? '') !== 'active') continue;
-        if (($moduleItem['manifest']['slug'] ?? '') === 'multilingual') continue;
-        $moduleManifest = $moduleItem['manifest'] ?? [];
-        $adminUrl = $moduleManifest['admin_url'] ?? null;
-        if (!is_string($adminUrl) || !str_starts_with($adminUrl, '/admin/') || str_contains($adminUrl, '..')) continue;
-        $moduleSlug = (string) $moduleManifest['slug'];
-        $moduleNavigation = [
-            'chatbot' => ['label' => 'چت هوشمند', 'icon' => 'message-circle'],
-            'content_studio' => ['label' => 'استودیو محتوا', 'icon' => 'pen-tool'],
-            'google_reports' => ['label' => 'گزارش گوگل', 'icon' => 'chart-no-axes-combined'],
-        ];
-        $modulePresentation = $moduleNavigation[$moduleSlug] ?? [
-            'label' => (string) $moduleManifest['name'],
-            'icon' => 'blocks',
-        ];
-        $adminNavigation[] = [
-            'key' => $moduleManifest['admin_section'] ?? ('module-' . $moduleSlug),
-            'label' => $modulePresentation['label'],
-            'icon' => $modulePresentation['icon'],
-            'permission' => (string) ($moduleManifest['admin_permission'] ?? 'settings.manage'),
-            'url' => $adminUrl,
-        ];
-    }
-} catch (Throwable $exception) {
-    error_log('Admin module navigation could not be loaded: ' . get_class($exception));
+require_once dirname(__DIR__) . '/app/integrations.php';
+if (cms_integration_is_available('content_studio')) {
+    $adminNavigation = array_values(array_filter($adminNavigation, static fn(array $item): bool => ($item['key'] ?? '') !== 'social'));
 }
 ?>
 <div class="admin-layout">
