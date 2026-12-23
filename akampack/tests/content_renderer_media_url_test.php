@@ -46,7 +46,7 @@ if (class_exists(DOMDocument::class)) {
         || !str_contains($legacyVideoMarkup, 'data-video-src="/eraee/img/final.mp4"')
         || str_contains($legacyVideoMarkup, '<video')
         || str_contains($legacyVideoMarkup, '<source')) {
-        fwrite(STDERR, "Sanitized video triggers must survive while executable player markup is removed for safe client reconstruction.\\n");
+        fwrite(STDERR, "Sanitized video triggers must survive while executable player markup is removed for safe client reconstruction.\n");
         exit(1);
     }
 }
