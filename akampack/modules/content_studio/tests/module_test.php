@@ -1374,7 +1374,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_queue_cancel($mismatchQueue),'queue cancellation rejects a type that conflicts with its filename');
     $mismatchItem=content_studio_json_read(content_studio_storage_root().'/queue/'.$mismatchQueue);
     $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
-    $cancelled=content_studio_queue_cancel($cancelFile);
+    $cancelled=cms_social_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
      $cancelledInventory=cms_social_queue_items();
      $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
@@ -2070,7 +2070,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_queue_cancel($mismatchQueue),'queue cancellation rejects a type that conflicts with its filename');
     $mismatchItem=content_studio_json_read(content_studio_storage_root().'/queue/'.$mismatchQueue);
     $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the queue unchanged');
-    $cancelled=content_studio_queue_cancel($cancelFile);
+    $cancelled=cms_social_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
      $cancelledInventory=cms_social_queue_items();
      $assert(count(array_filter($cancelledInventory,static fn(array $queue):bool=>($queue['_file']??'')===$cancelFile&&($queue['status']??'')==='cancelled'))===1,'cancelled queue remains a valid terminal inventory record and does not block queue planning');
