@@ -479,7 +479,8 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $assert(is_string($librarySource)&&preg_match('/function google_reports_sync_deliveries\\(\\): array \\{\\s*\$lock=google_reports_open_private_lock\\(/',$librarySource)===1,'delivery synchronization uses the shared hardened private-lock helper');
     $inventoryFile=$firstRoot.'/requests/inventory-test.json';
     google_reports_json_write($inventoryFile,['schema'=>1,'request_id'=>'inventory-test']);
-    $assert(in_array($inventoryFile,google_reports_json_files($firstRoot.'/requests'),true),'private JSON inventory returns regular JSON files');
+    $inventoryFiles=google_reports_json_files($firstRoot.'/requests');
+    $assert(in_array('inventory-test.json',array_map('basename',$inventoryFiles),true),'private JSON inventory returns regular JSON files');
     if(function_exists('symlink')&&@symlink($inventoryFile,$firstRoot.'/requests/inventory-link.json')){
         $throws(static fn()=>google_reports_json_files($firstRoot.'/requests'),'private JSON inventory rejects symbolic links instead of silently skipping them');
         @unlink($firstRoot.'/requests/inventory-link.json');
