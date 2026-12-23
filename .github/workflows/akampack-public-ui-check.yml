@@ -6,6 +6,7 @@ on:
     paths:
       - "akampack/assets/script.js"
       - "akampack/assets/page.js"
+      - "akampack/app/content_renderer.php"
       - "akampack/assets/public.js"
       - "akampack/assets/site.js"
       - "akampack/index.php"
@@ -19,6 +20,7 @@ on:
       - "akampack/assets/site.js"
       - "akampack/assets/script.js"
       - "akampack/assets/page.js"
+      - "akampack/app/content_renderer.php"
       - "akampack/assets/public.js"
       - "akampack/index.php"
       - "akampack/modules/chatbot/**"
