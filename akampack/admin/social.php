@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/social.php';
 require_once dirname(__DIR__) . '/app/social_queue.php';
 
@@ -27,9 +28,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'cancel') {
             $result = cms_social_queue_cancel($file);
             $notice = 'زمان‌بندی پست لغو شد.';
+            cms_security_audit_log('social_queue_cancelled', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'retry') {
             $result = cms_social_queue_retry($file);
             $notice = 'شبکه‌های ناموفق برای تلاش مجدد در صف قرار گرفتند.';
+            cms_security_audit_log('social_queue_retried', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'save_schedule') {
             cms_social_schedule_save($_POST);
             $notice = 'تنظیمات زمان‌بندی شبکه‌های اجتماعی ذخیره شد.';
