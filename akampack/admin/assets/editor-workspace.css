@@ -133,29 +133,3 @@ body.menu-builder-page .builder-unified-preview iframe,
 body.footer-builder-page .builder-unified-preview iframe{display:block;width:100%;min-height:0!important;height:auto;border:0;border-radius:0;background:#fff}
 body.menu-builder-page .builder,
 body.footer-builder-page .builder{margin-bottom:14px}
-
-
-/* Unified editor actions: page, article, menu and footer share one button size. */
-:where(body.page-editor,body.article-editor,body.menu-builder-page,body.footer-builder-page) :where(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],a.button,a[class*="button"]):not(.page-tool-icon):not(.page-slug-edit):not(.page-mode button):not(.article-editor-toolbar button):not(.featured-image-actions button):not(.article-inline-media-actions button):not(.article-inline-media-item){
-  box-sizing:border-box!important;
-  width:124px!important;
-  min-width:124px!important;
-  max-width:124px!important;
-  height:40px!important;
-  min-height:40px!important;
-  padding:0 12px!important;
-  border-radius:7px!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  text-align:center!important;
-  white-space:normal!important;
-}
-:where(body.page-editor,body.article-editor,body.menu-builder-page,body.footer-builder-page) :where(.page-tool-icon){
-  width:38px!important;min-width:38px!important;max-width:38px!important;
-  height:38px!important;min-height:38px!important;padding:0!important;
-}
-:where(body.page-editor,body.article-editor,body.menu-builder-page,body.footer-builder-page) :where(.page-mode button){
-  width:auto!important;min-width:76px!important;max-width:none!important;
-  height:30px!important;min-height:30px!important;padding:5px 10px!important;
-}
