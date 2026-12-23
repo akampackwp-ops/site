@@ -351,7 +351,7 @@ $worker = (string) file_get_contents($root . '/modules/content_studio/worker.php
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
 $assert(str_contains($contentLib, "(\$order['delivery_file']??null)!==\$deliveryPath") && str_contains($orderService, "cms_order_chatgpt_remote_order_filename(\$module,\$orderId,\$package)"), 'Content Studio verifies the resolved delivery path against the order and its approved filename');
 $assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio serializes concurrent delivery imports');
-$assert(str_contains($contentLib, "(\$order['order_id']??null)!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
+$assert(str_contains($contentLib, "(\$delivery['order_id']??'')!==\$orderId")&&str_contains($contentLib, "\$registeredOrderId=\$order['internal_order_id']??\$order['order_id']??null")&&str_contains($contentLib, "\$registeredOrderId!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
 $assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
 $assert(str_contains($contentLib, 'content_studio_order_accepts_delivery') && str_contains($contentLib, '!content_studio_order_accepts_delivery($localOrder)'), 'Content Studio delivery sync skips terminal and superseded local orders');
 $assert(str_contains($contentLib, 'content_studio_draft_source_matches') && str_contains($contentLib, "'content_studio_source'=>['module'=>'content_studio'"), 'Content Studio can recover a CMS draft after its database commit but before article state persistence');
