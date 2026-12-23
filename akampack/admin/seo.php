@@ -7,8 +7,8 @@ require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
-require_once dirname(__DIR__) . '/modules/seo/review_service.php';
-require_once dirname(__DIR__) . '/modules/seo/editor_audit.php';
+require_once dirname(__DIR__) . '/seo/review_service.php';
+require_once dirname(__DIR__) . '/seo/editor_audit.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
