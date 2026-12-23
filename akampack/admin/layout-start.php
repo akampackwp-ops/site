@@ -27,7 +27,6 @@ $adminNavigation = [
     ['key' => 'users', 'label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage', 'url' => '/admin/users.php'],
     ['key' => 'github', 'label' => 'گیت‌هاب', 'icon' => 'github', 'permission' => 'settings.manage', 'url' => '/admin/github.php'],
     ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
-    ['key' => 'modules', 'label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'url' => '/admin/modules.php', 'children' => []],
 ];
 try {
     foreach (cms_modules_catalog() as $moduleItem) {
@@ -36,9 +35,11 @@ try {
         $moduleManifest = $moduleItem['manifest'] ?? [];
         $adminUrl = $moduleManifest['admin_url'] ?? null;
         if (!is_string($adminUrl) || !str_starts_with($adminUrl, '/admin/') || str_contains($adminUrl, '..')) continue;
-        $adminNavigation[array_key_last($adminNavigation)]['children'][] = [
+        $adminNavigation[] = [
             'key' => $moduleManifest['admin_section'] ?? ('module-' . $moduleManifest['slug']),
             'label' => $moduleManifest['name'],
+            'icon' => 'blocks',
+            'permission' => (string) ($moduleManifest['admin_permission'] ?? 'settings.manage'),
             'url' => $adminUrl,
         ];
     }
@@ -57,7 +58,7 @@ try {
             $parentActive = $activeSection === $navItem['key']
                 || ($navItem['key'] === 'pages' && in_array($currentPageKey, ['page-create', 'page-edit'], true))
                 || ($navItem['key'] === 'articles' && in_array($currentPageKey, ['article-create', 'article-edit'], true))
-                || ($navItem['key'] === 'modules' && str_starts_with($activeSection, 'module-'));
+
             $childActive = false;
             foreach ($children as $childItem) {
                 if ($activeSection === $childItem['key'] || $currentPageKey === $childItem['key']) { $childActive = true; break; }
