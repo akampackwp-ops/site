@@ -58,3 +58,20 @@
 .footer-builder-page .builder-html-label{display:block;margin:0}
 .footer-builder-page .builder-html-source{display:block;width:100%;min-height:72vh;margin:0;padding:18px;border:1px solid var(--admin-border);border-radius:10px;background:#fff;color:#243b49;font:13px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left;tab-size:2;resize:vertical}
 @media(max-width:700px){.footer-builder-page .menu-workspace{padding:23px 0 45px}.footer-builder-page .builder-html-source{min-height:65vh;padding:12px;font-size:12px}}
+
+/* Match the menu builder's exact outer canvas width and topbar spacing. */
+html body.footer-builder-page .builder{
+  box-sizing:border-box;
+  width:calc(100% - 40px);
+  max-width:1490px;
+  margin:14px auto 28px;
+  padding:20px;
+}
+@media(max-width:700px){
+  html body.footer-builder-page .builder{
+    width:calc(100% - 20px);
+    margin:10px auto 18px;
+    padding:12px;
+    border-radius:10px;
+  }
+}
