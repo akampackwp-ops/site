@@ -35,9 +35,9 @@
         });
         let result;
         const responseText = await response.text();
-        try { result = JSON.parse(responseText.replace(/^\\uFEFF/, '').trim()); }
+        try { result = JSON.parse(responseText.replace(/^\uFEFF/, '').trim()); }
         catch (_) {
-          const preview = responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 180);
+          const preview = responseText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
           const detail = preview ? ' ' + preview : '';
           throw new Error('پاسخ سرور JSON معتبر نیست (HTTP ' + response.status + ').' + detail);
         }
