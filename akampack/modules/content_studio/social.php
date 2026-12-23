@@ -13,7 +13,7 @@ function content_studio_social_connections_read(): array { cms_social_storage_bo
 function content_studio_social_platforms(): array { return cms_social_platforms(); }
 function content_studio_social_connections_save(array $input): void { cms_social_storage_bootstrap(); cms_social_connections_save($input); }
 function content_studio_social_connections_summary(): array { cms_social_storage_bootstrap(); return cms_social_connections_summary(); }
-function content_studio_social_enabled_channels(): array { cms_social_storage_bootstrap(); return cms_social_enabled_channels(); }
+function content_studio_social_enabled_channels(): array { if (function_exists('content_studio_social_destination_enabled_channels')) return content_studio_social_destination_enabled_channels(); cms_social_storage_bootstrap(); return cms_social_enabled_channels(); }
 
 function content_studio_social_chirpie_request(string $path,string $apiKey): array {
     if(!str_starts_with($path,'/')||str_contains($path,'..')||preg_match('/[\\\\x00-\\\\x20]/',$path)===1)throw new InvalidArgumentException('مسیر سرویس اینستاگرام معتبر نیست.');
