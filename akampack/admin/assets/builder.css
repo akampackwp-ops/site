@@ -439,11 +439,13 @@ body.page-editor .builder-html-source::-webkit-scrollbar-thumb:hover{background:
 .builder-media-pages{margin:0}
 .builder-icon-close{flex:0 0 auto}
 
-/* Persian source editing: RTL text flow with no hover/focus decoration. */
+/* HTML source is always edited left-to-right, regardless of the admin language. */
 body.page-editor .builder-html-source{
- direction:rtl;
- text-align:right;
- unicode-bidi:plaintext;
+ direction:ltr;
+ text-align:left;
+ unicode-bidi:normal;
+ white-space:pre;
+ overflow-wrap:normal;
 }
 body.page-editor .builder-html-source:hover,
 body.page-editor .builder-html-source:focus,
