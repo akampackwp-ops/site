@@ -271,6 +271,13 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
             $failed++;
             continue;
         }
+        if (($job['type'] ?? '') !== 'editor_audit_batch') {
+            $job['status'] = 'cancelled';
+            $job['cancel_reason'] = 'site-wide-review-disabled';
+            $job['updated_at'] = gmdate(DATE_ATOM);
+            cms_order_chatgpt_json_write($path, $job);
+            continue;
+        }
         $retryAt = strtotime((string) ($job['retry_at'] ?? ''));
         if ($retryAt !== false && $retryAt > time()) { $waiting++; continue; }
         if (($job['status'] ?? '') === 'processing') {
