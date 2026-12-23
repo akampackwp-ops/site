@@ -21,7 +21,7 @@ ob_start(static function (string $html) use ($endpoint, $title, $chatbotCss): st
     if (http_response_code() >= 400) return $html;
     $widget = '<style id="kaveh-chat-styles">' . $chatbotCss . '</style>'
         . '<div id="kaveh-chat-root" data-endpoint="' . $endpoint . '">'
-        . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی"><img src="' . $endpoint . '?asset=icon" alt=""></button>'
+        . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی"><img src="' . (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/img/icon.webp?v=1" alt=""></button>'
         . '<section id="kaveh-chat" class="closed" aria-label="پشتیبانی آنلاین">'
         . '<header id="kaveh-chat-header"><strong>' . $title . '</strong><button type="button" id="kaveh-chat-close" aria-label="بستن">×</button></header>'
         . '<div id="kaveh-chat-body" aria-live="polite"></div>'
