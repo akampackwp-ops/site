@@ -220,7 +220,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 <?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'نقش‌ها و مجوزها'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
-<h2>مدیریت نقش‌ها و مجوزها</h2>
+
 
 </header>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
