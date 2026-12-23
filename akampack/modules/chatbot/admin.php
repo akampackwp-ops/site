@@ -13,7 +13,7 @@ $pdo = chatbot_db();
 $error = '';
 $notice = '';
 $tab = is_string($_GET['tab'] ?? null) ? (string)$_GET['tab'] : 'settings';
-$allowedTabs = ['settings', 'chats', 'access'];
+$allowedTabs = ['settings', 'chats', 'access', 'knowledge'];
 if (!in_array($tab, $allowedTabs, true) || $tab === 'overview') $tab = 'settings';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -24,6 +24,42 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             chatbot_config_save($_POST);
             $notice = 'تنظیمات ذخیره شد.';
             $tab = 'settings';
+        } elseif ($action === 'delete_knowledge') {
+            $level = chatbot_input_string($_POST, 'knowledge_level');
+            $filename = chatbot_input_string($_POST, 'knowledge_file');
+            if (!isset(CHATBOT_LEVELS[$level]) || !preg_match('/\\A[a-f0-9]{24}\\.(?:txt|md)\\z/D', $filename)) throw new InvalidArgumentException('شناسه فایل دانش معتبر نیست.');
+            $directory = chatbot_root() . '/knowledge/' . strtolower($level);
+            clearstatcache(true, $directory);
+            $directoryInfo = @lstat($directory);
+            if (!is_array($directoryInfo) || (($directoryInfo['mode'] & 0170000) !== 0040000) || is_link($directory)) throw new RuntimeException('پوشه فایل دانش معتبر نیست.');
+            $path = $directory . DIRECTORY_SEPARATOR . $filename;
+            clearstatcache(true, $path);
+            $info = @lstat($path);
+            if (!is_array($info) || (($info['mode'] & 0170000) !== 0100000) || is_link($path)) throw new RuntimeException('فایل دانش پیدا نشد یا نوع آن معتبر نیست.');
+            $metaPath = $path . '.json';
+            clearstatcache(true, $metaPath);
+            $metaInfo = @lstat($metaPath);
+            if ($metaInfo !== false && (!is_array($metaInfo) || (($metaInfo['mode'] & 0170000) !== 0100000) || is_link($metaPath))) throw new RuntimeException('فایل مجوز دانش معتبر نیست.');
+            if (!@unlink($path)) throw new RuntimeException('حذف فایل دانش ناموفق بود.');
+            clearstatcache(true, $path);
+            if (@lstat($path) !== false) throw new RuntimeException('حذف فایل دانش تأیید نشد.');
+            if ($metaInfo !== false) {
+                if (!@unlink($metaPath)) throw new RuntimeException('فایل اصلی حذف شد اما پاک‌سازی مجوز فایل دانش ناموفق بود.');
+                clearstatcache(true, $metaPath);
+                if (@lstat($metaPath) !== false) throw new RuntimeException('پاک‌شدن فایل مجوز دانش تأیید نشد.');
+            }
+            $notice = 'فایل دانش حذف شد.';
+            $tab = 'knowledge';
+        } elseif ($action === 'add_knowledge') {
+            $level = chatbot_input_string($_POST, 'knowledge_level', 'PUBLIC');
+            $file = $_FILES['knowledge_file'] ?? null;
+            if (!is_array($file)) throw new InvalidArgumentException('فایل دانش ارسال نشده است.');
+            $allowedHashes = $_POST['allowed_hashes'] ?? [];
+            if (!is_array($allowedHashes)) throw new InvalidArgumentException('فهرست کدهای مجاز معتبر نیست.');
+            foreach ($allowedHashes as $hash) if (!is_string($hash)) throw new InvalidArgumentException('شناسه کد دسترسی معتبر نیست.');
+            chatbot_add_knowledge($file, $level, $allowedHashes);
+            $notice = 'فایل دانش با موفقیت اضافه شد.';
+            $tab = 'knowledge';
         } elseif ($action === 'add_code') {
             $name = trim(chatbot_input_string($_POST, 'full_name'));
             $level = chatbot_input_string($_POST, 'access_level', 'PUBLIC');
@@ -123,7 +159,31 @@ if ($tab === 'chats') {
     $stmt = $pdo->query("SELECT session_id, MIN(id) AS conversation_number, MAX(visitor_name) AS visitor_name, MAX(visitor_phone) AS visitor_phone, MAX(visitor_email) AS visitor_email, MAX(visitor_details) AS visitor_details, COUNT(*) AS message_count, MAX(created_at) AS last_time FROM mod_chatbot_chats GROUP BY session_id ORDER BY last_time DESC LIMIT 300");
     $chats = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
-$codes = $tab === 'access' ? $pdo->query('SELECT id, display_code, full_name, access_level, gender, active, created_at FROM mod_chatbot_access_codes ORDER BY active DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC) : [];
+$codes = in_array($tab, ['access', 'knowledge'], true) ? $pdo->query('SELECT id, code_hash, display_code, full_name, access_level, gender, active, created_at FROM mod_chatbot_access_codes ORDER BY active DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC) : [];
+$knowledgeFiles = [];
+if ($tab === 'knowledge') {
+    try {
+        foreach (CHATBOT_LEVELS as $level => $rank) {
+            $directory = chatbot_root() . '/knowledge/' . strtolower($level);
+            clearstatcache(true, $directory);
+            $directoryInfo = @lstat($directory);
+            if (!is_array($directoryInfo) || (($directoryInfo['mode'] & 0170000) !== 0040000) || is_link($directory)) throw new RuntimeException('پوشه دانش دارای سطح دسترسی معتبر نیست.');
+            $files = glob($directory . '/*.txt');
+            $mdFiles = glob($directory . '/*.md');
+            if ($files === false || $mdFiles === false) throw new RuntimeException('فهرست فایل‌های دانش خوانده نشد.');
+            foreach (array_merge($files, $mdFiles) as $file) {
+                clearstatcache(true, $file);
+                $info = @lstat($file);
+                if (!is_array($info) || (($info['mode'] & 0170000) !== 0100000) || is_link($file)) throw new RuntimeException('فهرست دانش شامل فایل غیرعادی یا پیوند نمادین است.');
+                $knowledgeFiles[] = ['level' => $level, 'filename' => basename($file), 'size' => (int) $info['size']];
+            }
+        }
+    } catch (Throwable $inventoryError) {
+        $error = 'فهرست فایل‌های دانش قابل اعتماد نیست؛ عملیات مدیریت دانش متوقف شد.';
+        error_log('Chatbot knowledge inventory failed: ' . get_class($inventoryError));
+        $knowledgeFiles = [];
+    }
+}
 $newCode = $_SESSION['chatbot_new_code'] ?? '';
 unset($_SESSION['chatbot_new_code']);
 $base = CMS_BASE_PATH;
@@ -172,7 +232,7 @@ body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_sett
 <?php if ($error !== ''): ?><div class="chat-error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($newCode !== ''): ?><div class="chat-notice">کد دسترسی جدید؛ آن را ذخیره کنید، بعداً فقط هش آن نگهداری می‌شود: <span class="chat-code"><?= cms_escape($newCode) ?></span></div><?php endif; ?>
 <nav class="settings-tabs" aria-label="بخش‌های چت هوشمند">
-<?php foreach (['settings'=>'تنظیمات','chats'=>'گفتگوها','access'=>'سطح دسترسی'] as $key=>$label): ?>
+<?php foreach (['settings'=>'تنظیمات','chats'=>'گفتگوها','access'=>'سطح دسترسی','knowledge'=>'پایگاه دانش'] as $key=>$label): ?>
 <a class="settings-tab <?= $tab === $key ? 'is-active' : '' ?>" href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=' . $key) ?>" <?= $tab === $key ? 'aria-current="page"' : '' ?>><?= cms_escape($label) ?></a>
 <?php endforeach; ?>
 </nav>
@@ -192,6 +252,33 @@ body.chatbot-page .chatbot-panel form:has(>input[name="action"][value="save_sett
 <span class="chatbot-switch-state"></span>
 </label>
 <button type="submit">ذخیره تنظیمات</button></form></div>
+<?php elseif ($tab === 'knowledge'): ?>
+<div class="panel connection-panel chatbot-panel">
+<h2>افزودن فایل به پایگاه دانش</h2>
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>">
+<input type="hidden" name="action" value="add_knowledge">
+<div class="fields">
+<label>فایل متنی TXT یا MD<input type="file" name="knowledge_file" accept=".txt,.md,text/plain,text/markdown" required></label>
+<label>سطح دسترسی<select name="knowledge_level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label>
+</div>
+<fieldset><legend>کدهای مجاز برای فایل محدود</legend>
+<?php foreach ($codes as $code): if (!(int) $code['active']) continue; ?>
+<label><input type="checkbox" name="allowed_hashes[]" value="<?= cms_escape($code['code_hash']) ?>"> <?= cms_escape($code['full_name']) ?> (<?= cms_escape($code['display_code']) ?>)</label>
+<?php endforeach; ?>
+</fieldset>
+<p><button type="submit">افزودن به پایگاه دانش</button></p>
+</form>
+</div>
+<div class="panel connection-panel chatbot-panel">
+<h2>فایل‌های پایگاه دانش</h2>
+<table class="chat-table"><thead><tr><th>نام فایل</th><th>سطح دسترسی</th><th>حجم</th><th>عملیات</th></tr></thead><tbody>
+<?php foreach ($knowledgeFiles as $knowledgeFile): ?>
+<tr><td><?= cms_escape($knowledgeFile['filename']) ?></td><td><?= cms_escape($knowledgeFile['level']) ?></td><td><?= number_format($knowledgeFile['size']) ?> بایت</td><td><form method="post" onsubmit="return confirm('این فایل از پایگاه دانش حذف شود؟')"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_knowledge"><input type="hidden" name="knowledge_level" value="<?= cms_escape($knowledgeFile['level']) ?>"><input type="hidden" name="knowledge_file" value="<?= cms_escape($knowledgeFile['filename']) ?>"><button type="submit">حذف فایل</button></form></td></tr>
+<?php endforeach; ?>
+<?php if (!$knowledgeFiles): ?><tr><td colspan="4">فایلی در پایگاه دانش ثبت نشده است.</td></tr><?php endif; ?>
+</tbody></table>
+</div>
 <?php elseif ($tab === 'access'): ?>
 <div class="panel connection-panel chatbot-panel"><h2>ایجاد کد دسترسی</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="add_code"><div class="fields"><label>نام و نام خانوادگی<input name="full_name" maxlength="120" required></label><label>کد دلخواه (اختیاری)<input name="access_code" minlength="8" maxlength="32" pattern="[A-Za-z0-9]{8,32}"></label><label>سطح دسترسی<select name="access_level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): if ($level === 'RESTRICTED') continue; ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>عنوان خطاب<select name="gender"><option value="">بدون عنوان</option><option value="M">آقای</option><option value="F">خانم</option></select></label></div><p><button type="submit">ایجاد کد دسترسی</button></p></form></div>
 <div class="panel connection-panel chatbot-panel"><h2>کدهای ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام</th><th>کد</th><th>سطح</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody><?php foreach ($codes as $code): ?><tr><td><?= cms_escape($code['full_name']) ?></td><td><?= cms_escape($code['display_code']) ?></td><td><?= cms_escape($code['access_level']) ?></td><td><?= (int)$code['active'] ? 'فعال' : 'غیرفعال' ?></td><td><?php if ((int)$code['active']): ?><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="deactivate_code"><input type="hidden" name="id" value="<?= (int)$code['id'] ?>"><button type="submit">غیرفعال‌سازی</button></form><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$codes): ?><tr><td colspan="5">کدی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
