@@ -11,6 +11,11 @@ require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
+try {
+    cms_modules_sync();
+} catch (Throwable $exception) {
+    error_log('CMS module synchronization before settings failed: ' . get_class($exception));
+}
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
 
@@ -109,7 +114,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 http_response_code(404);
                 exit('ماژول چندزبانه فعال نیست.');
             }
-            cms_require_permission('translations.manage');
+            cms_require_permission('settings.manage');
             require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
             $selectedLocales = $_POST['target_locales'] ?? [];
             if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
@@ -357,7 +362,7 @@ try {
     error_log('Multilingual settings availability check failed: ' . get_class($exception));
 }
 $multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'active'
-    && cms_user_has_permission((int) $actor['id'], 'translations.manage');
+    && cms_user_has_permission((int) $actor['id'], 'settings.manage');
 $languageCatalog = [
     'zh-CN' => ['native_name' => '简体中文'],
     'ar' => ['native_name' => 'العربية'],
