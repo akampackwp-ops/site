@@ -24,7 +24,7 @@ $assert(str_contains($multilingual, '$customMenuHtml !== \'\' ? $customMenuHtml'
 $assert(str_contains($multilingual, "'link_type'] ?? 'static'") && str_contains($multilingual, '$urlPrefix'), 'dynamic menu destinations follow translated page routes');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
-$assert(str_contains($index, 'class="public-footer"') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
+$assert(str_contains($index, "if (\$customFooterHtml !== '')") && str_contains($index, '<?= $customFooterHtml ?>') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
 $assert(str_contains($multilingual, 'menu-overlay') && str_contains($multilingual, 'menu-sticky') && str_contains($multilingual, 'class="public-nav"') && !str_contains($multilingual, 'nav-template-'), 'translated shared headers preserve authored menu HTML and positioning settings');
 $sharedChromeStart = strpos($multilingual, 'function cms_multilingual_build_shared_chrome');
 $menuFetchAt = is_int($sharedChromeStart) ? strpos($multilingual, '$menu = null;', $sharedChromeStart) : false;
