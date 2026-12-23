@@ -402,11 +402,26 @@ function cms_modules_sync(): void
     if (!is_dir($root) || is_link($root)) return;
     cms_module_with_state_lock(static function () use ($root): void {
         $state = cms_module_state_read();
-        $changed = false;
+        $directories = [];
         foreach (new DirectoryIterator($root) as $entry) {
             if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
             $slug = $entry->getFilename();
-            if (!cms_module_slug_valid($slug)) continue;
+            if (cms_module_slug_valid($slug)) $directories[$slug] = $entry->getPathname();
+        }
+        $changed = false;
+        foreach ($state as $slug => &$record) {
+            if (isset($directories[$slug])) continue;
+            if (($record['status'] ?? '') === 'active') {
+                // No lifecycle code is executed when a package is absent.
+                $record['status'] = 'inactive';
+                $record['updated_at'] = gmdate('c');
+                $changed = true;
+            }
+        }
+        unset($record);
+        if ($changed) cms_module_state_write($state);
+
+        foreach ($directories as $slug => $directory) {
             try {
                 $manifest = cms_module_manifest($slug);
                 $record = $state[$slug] ?? null;
@@ -414,34 +429,30 @@ function cms_modules_sync(): void
                     cms_module_lifecycle($slug, 'install');
                     cms_module_register_permissions($manifest);
                     $now = gmdate('c');
-                    $record = ['version' => $manifest['version'], 'status' => 'active', 'installed_at' => $now, 'updated_at' => $now];
+                    $record = ['version' => $manifest['version'], 'status' => 'inactive', 'installed_at' => $now, 'updated_at' => $now];
                     $state[$slug] = $record;
-                    cms_module_lifecycle($slug, 'activate');
-                    $changed = true;
-                    continue;
-                }
-                $oldVersion = (string) $record['version'];
-                if ($oldVersion !== $manifest['version']) {
+                    cms_module_state_write($state);
+                } elseif ((string) $record['version'] !== $manifest['version']) {
+                    $oldVersion = (string) $record['version'];
                     cms_module_lifecycle($slug, 'update', $oldVersion);
                     cms_module_register_permissions($manifest);
                     $record['version'] = $manifest['version'];
                     $record['updated_at'] = gmdate('c');
                     $state[$slug] = $record;
-                    $changed = true;
+                    cms_module_state_write($state);
                 }
                 if (($record['status'] ?? '') !== 'active') {
                     cms_module_lifecycle($slug, 'activate');
                     $record['status'] = 'active';
                     $record['updated_at'] = gmdate('c');
                     $state[$slug] = $record;
-                    $changed = true;
+                    cms_module_state_write($state);
                 }
             } catch (Throwable $exception) {
                 $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
                 error_log('CMS module synchronization failed (' . $slug . '): ' . get_class($exception));
             }
         }
-        if ($changed) cms_module_state_write($state);
     });
 }
 
