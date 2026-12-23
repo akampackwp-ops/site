@@ -99,7 +99,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $out = fopen('php://output', 'w');
             if (!is_resource($out)) throw new RuntimeException('ساخت خروجی CSV ممکن نیست.');
             if (fwrite($out, "\xEF\xBB\xBF") !== 3) throw new RuntimeException('نوشتن نشانگر UTF-8 خروجی CSV ناموفق بود.');
-            if (fputcsv($out, ['Name', 'Phone', 'Question', 'Answer', 'Date']) === false) throw new RuntimeException('نوشتن سرستون‌های CSV ناموفق بود.');
+            if (fputcsv($out, ['Session', 'Name', 'Phone', 'Email', 'Question', 'Answer', 'Date']) === false) throw new RuntimeException('نوشتن سرستون‌های CSV ناموفق بود.');
             $safeCell = static function (mixed $value): string {
                 $text = (string)$value;
                 return preg_match('/\\A\\s*[=+@\\-]/u', $text) === 1 ? "'" . $text : $text;
@@ -108,15 +108,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $lastId = 0;
             do {
                 if ($lastCreatedAt === null) {
-                    $stmt = $pdo->query('SELECT id, visitor_name, visitor_phone, question, answer, created_at FROM mod_chatbot_chats ORDER BY created_at ASC, id ASC LIMIT 500');
+                    $stmt = $pdo->query('SELECT id, session_id, visitor_name, visitor_phone, visitor_email, question, answer, created_at FROM mod_chatbot_chats ORDER BY created_at ASC, id ASC LIMIT 500');
                 } else {
-                    $stmt = $pdo->prepare('SELECT id, visitor_name, visitor_phone, question, answer, created_at FROM mod_chatbot_chats WHERE created_at > :created OR (created_at = :created AND id > :id) ORDER BY created_at ASC, id ASC LIMIT 500');
+                    $stmt = $pdo->prepare('SELECT id, session_id, visitor_name, visitor_phone, visitor_email, question, answer, created_at FROM mod_chatbot_chats WHERE created_at > :created OR (created_at = :created AND id > :id) ORDER BY created_at ASC, id ASC LIMIT 500');
                     $stmt->execute(['created' => $lastCreatedAt, 'id' => $lastId]);
                 }
                 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 foreach ($rows as $row) {
                     if (connection_aborted()) { fclose($out); exit; }
-                    if (fputcsv($out, array_map($safeCell, [$row['visitor_name'], $row['visitor_phone'], $row['question'], $row['answer'], $row['created_at']])) === false) throw new RuntimeException('نوشتن ردیف CSV ناموفق بود.');
+                    if (fputcsv($out, array_map($safeCell, [$row['session_id'], $row['visitor_name'], $row['visitor_phone'], $row['visitor_email'], $row['question'], $row['answer'], $row['created_at']])) === false) throw new RuntimeException('نوشتن ردیف CSV ناموفق بود.');
                     $lastCreatedAt = (string)$row['created_at'];
                     $lastId = (int)$row['id'];
                 }
@@ -139,10 +139,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $config = chatbot_config();
 $openai = cms_openai_config_read();
-$stats = $pdo->query('SELECT COUNT(*) AS chats, COUNT(DISTINCT visitor_phone) AS visitors, MAX(created_at) AS latest FROM mod_chatbot_chats')->fetch(PDO::FETCH_ASSOC) ?: [];
+$stats = $pdo->query('SELECT COUNT(*) AS chats, COUNT(DISTINCT session_id) AS visitors, MAX(created_at) AS latest FROM mod_chatbot_chats')->fetch(PDO::FETCH_ASSOC) ?: [];
 $chats = [];
 if ($tab === 'chats') {
-    $stmt = $pdo->query("SELECT visitor_name, visitor_phone, COUNT(*) AS message_count, MAX(created_at) AS last_time FROM mod_chatbot_chats GROUP BY visitor_phone, visitor_name ORDER BY last_time DESC LIMIT 300");
+    $stmt = $pdo->query("SELECT session_id, MAX(visitor_name) AS visitor_name, MAX(visitor_phone) AS visitor_phone, MAX(visitor_email) AS visitor_email, MAX(visitor_details) AS visitor_details, COUNT(*) AS message_count, MAX(created_at) AS last_time FROM mod_chatbot_chats GROUP BY session_id ORDER BY last_time DESC LIMIT 300");
     $chats = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 $codes = $tab === 'access' ? $pdo->query('SELECT id, display_code, full_name, access_level, gender, active, created_at FROM mod_chatbot_access_codes ORDER BY active DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC) : [];
@@ -214,10 +214,10 @@ $base = CMS_BASE_PATH;
 <div class="chat-panel"><h2>کدهای ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام</th><th>کد</th><th>سطح</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody><?php foreach ($codes as $code): ?><tr><td><?= cms_escape($code['full_name']) ?></td><td><?= cms_escape($code['display_code']) ?></td><td><?= cms_escape($code['access_level']) ?></td><td><?= (int)$code['active'] ? 'فعال' : 'غیرفعال' ?></td><td><?php if ((int)$code['active']): ?><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="deactivate_code"><input type="hidden" name="id" value="<?= (int)$code['id'] ?>"><button type="submit">غیرفعال‌سازی</button></form><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$codes): ?><tr><td colspan="5">کدی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
 <?php elseif ($tab === 'chats'): ?>
 <div class="chat-panel"><div class="chat-actions"><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="export_csv"><button type="submit">خروجی CSV</button></form><form method="post" ><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_all"><label><input type="checkbox" name="confirm_delete" value="1" required> حذف دائمی همه گفتگوها و کش را تأیید می‌کنم</label><button type="submit">حذف همه گفتگوها</button></form></div>
-<table class="chat-table"><thead><tr><th>نام</th><th>موبایل</th><th>تعداد پیام</th><th>آخرین گفتگو</th><th>عملیات</th></tr></thead><tbody>
-<?php foreach ($chats as $chat): ?><tr><td><?= cms_escape($chat['visitor_name']) ?></td><td><?= cms_escape($chat['visitor_phone']) ?></td><td><?= (int)$chat['message_count'] ?></td><td><?= cms_escape($chat['last_time']) ?></td><td><a href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=chats&phone=' . rawurlencode((string)$chat['visitor_phone'])) ?>">مشاهده</a> <form method="post" style="display:inline" ><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_phone"><input type="hidden" name="phone" value="<?= cms_escape($chat['visitor_phone']) ?>"><button type="submit">حذف</button></form></td></tr><?php endforeach; ?><?php if (!$chats): ?><tr><td colspan="5">گفتگویی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
-<?php if (isset($_GET['phone']) && is_string($_GET['phone']) && trim($_GET['phone']) !== ''): $stmt=$pdo->prepare('SELECT question, answer, created_at FROM mod_chatbot_chats WHERE visitor_phone=:phone ORDER BY created_at DESC, id DESC LIMIT 500'); $stmt->execute(['phone'=>trim($_GET['phone'])]); $messages=array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)); ?>
-<div class="chat-panel"><h2>متن گفتگو</h2><?php foreach ($messages as $message): ?><p><strong>کاربر:</strong> <?= nl2br(cms_escape($message['question'])) ?><br><small><?= cms_escape($message['created_at']) ?></small></p><p><strong>چت‌بات:</strong> <?= nl2br(cms_escape($message['answer'])) ?></p><hr><?php endforeach; ?></div>
+<table class="chat-table"><thead><tr><th>شناسه گفتگو</th><th>اطلاعات تماس</th><th>تعداد پیام</th><th>آخرین گفتگو</th><th>عملیات</th></tr></thead><tbody>
+<?php foreach ($chats as $chat): ?><tr><td>مکالمه <?= (int)$chat['message_count'] ?> پیام</td><td><?= cms_escape(implode(' · ', array_filter([(string)$chat['visitor_name'], (string)$chat['visitor_phone'], (string)$chat['visitor_email']]))) ?: 'بدون اطلاعات تماس' ?></td><td><?= (int)$chat['message_count'] ?></td><td><?= cms_escape($chat['last_time']) ?></td><td><a href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=chats&phone=' . rawurlencode((string)$chat['visitor_phone'])) ?>">مشاهده</a> <form method="post" style="display:inline" ><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_phone"><input type="hidden" name="phone" value="<?= cms_escape($chat['visitor_phone']) ?>"><button type="submit">حذف</button></form></td></tr><?php endforeach; ?><?php if (!$chats): ?><tr><td colspan="5">گفتگویی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
+<?php if (isset($_GET['session']) && is_string($_GET['session']) && preg_match('/\\A[a-f0-9]{24,96}\\z/D', $_GET['session']) === 1): $stmt=$pdo->prepare('SELECT visitor_name, visitor_phone, visitor_email, visitor_details, question, answer, created_at FROM mod_chatbot_chats WHERE session_id=:session ORDER BY created_at DESC, id DESC LIMIT 500'); $stmt->execute(['session'=>$_GET['session']]); $messages=array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)); $contact = $messages[0] ?? []; $contactDetails = json_decode((string)($contact['visitor_details'] ?? '{}'), true); ?>
+<div class="chat-panel"><h2>متن گفتگو</h2><?php if (!empty($contact['visitor_name']) || !empty($contact['visitor_phone']) || !empty($contact['visitor_email']) || (is_array($contactDetails) && $contactDetails)): ?><div class="chat-panel"><strong>اطلاعات ثبت‌شده کاربر</strong><p><?php foreach (['نام'=>'visitor_name','موبایل'=>'visitor_phone','ایمیل'=>'visitor_email'] as $label=>$field): if (!empty($contact[$field])): ?><span><?= cms_escape($label) ?>: <?= cms_escape($contact[$field]) ?>　</span><?php endif; endforeach; ?><?php if (is_array($contactDetails)): foreach ($contactDetails as $key=>$value): if (!in_array($key,['name','phone','email'],true) && is_string($value) && $value!==''): ?><span><?= cms_escape($key) ?>: <?= cms_escape($value) ?>　</span><?php endif; endforeach; endif; ?></p></div><?php endif; ?><?php foreach ($messages as $message): ?><p><strong>کاربر:</strong> <?= nl2br(cms_escape($message['question'])) ?><br><small><?= cms_escape($message['created_at']) ?></small></p><p><strong>چت‌بات:</strong> <?= nl2br(cms_escape($message['answer'])) ?></p><hr><?php endforeach; ?></div>
 <?php endif; ?>
 <?php endif; ?>
 </main>
