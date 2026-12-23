@@ -40,6 +40,15 @@ function cms_openai_config_write(array $config): void
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
 }
 
+function cms_openai_disconnect(): void
+{
+    $config = cms_openai_config_read();
+    $config['api_key'] = [];
+    $config['enabled'] = false;
+    $config['tested_at'] = null;
+    cms_openai_config_write($config);
+}
+
 function cms_openai_models(): array
 {
     return [
