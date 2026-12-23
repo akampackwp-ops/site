@@ -1,0 +1,45 @@
+name: AkamPack public UI interaction checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "akampack/assets/script.js"
+      - "akampack/assets/page.js"
+      - "akampack/assets/public.js"
+      - "akampack/assets/site.js"
+      - "akampack/index.php"
+      - "akampack/modules/chatbot/**"
+      - "akampack/tests/public_interactions_test.mjs"
+      - ".github/workflows/akampack-public-ui-check.yml"
+  pull_request:
+    paths:
+      - "akampack/assets/script.js"
+      - "akampack/assets/page.js"
+      - "akampack/assets/public.js"
+      - "akampack/index.php"
+      - "akampack/modules/chatbot/**"
+      - "akampack/tests/public_interactions_test.mjs"
+      - ".github/workflows/akampack-public-ui-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check public JavaScript syntax
+        run: |
+          node --check akampack/assets/script.js
+          node --check akampack/assets/page.js
+          node --check akampack/assets/public.js
+          node --check akampack/modules/chatbot/script.js
+      - name: Check public interaction contracts
+        run: node akampack/tests/public_interactions_test.mjs
