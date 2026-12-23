@@ -44,6 +44,8 @@ $assert(str_contains($settings, 'disconnect_cloudflare') && str_contains($cloudf
     'Cloudflare credentials have an explicit core disconnect operation');
 $assert(str_contains($settings, 'disconnect_platform') && str_contains($social, 'function cms_social_connection_disconnect('),
     'each hosted social account can be disconnected independently');
+$assert(str_contains($social, 'function cms_social_migrate_legacy_data()') && str_contains($social, "['social-secret.key', 'social-connections.json', 'social-schedule.json']") && str_contains($social, 'file_exists($target)'),
+    'legacy social credentials and schedule are copied into core storage without deleting rollback data');
 $assert(str_contains($settings, "\$extra['cloudflare_status']"),
     'Cloudflare status is included in the shared AJAX response contract');
 $assert(str_contains($settingsJs, 'result.cloudflare_status') && str_contains($settingsJs, '[data-cloudflare-status]'),
