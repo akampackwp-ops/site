@@ -723,15 +723,6 @@ if (($settings['updated_at'] ?? null) === null) {
 <button type="submit" class="danger-button" <?= $cloudflareConfig['telegram_gateway_key'] === '' && $cloudflareConfig['worker_url'] === '' && $cloudflareConfig['telegram_bot_username'] === '' ? 'disabled' : '' ?>>قطع اتصال Cloudflare</button>
 </form>
 </section>
-<?php if ($googleReportsAvailable): ?>
-<?php
-$googleConnected = !empty($googleReportsConfig['refresh_token']['value']);
-$googleSecretConfigured = !empty($googleReportsConfig['oauth_client_secret']);
-$googleRedirectDefault = (string)($googleReportsConfig['redirect_uri'] ?? '');
-$googleRedirectPlaceholder = 'https://example.com' . CMS_BASE_PATH . '/admin/modules.php?module=google_reports&oauth_callback=1';
-$googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
-$googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
-?>
 <?php
 $githubConnectionStatus = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => ''];
 try { $githubConnectionStatus = cms_github_connection_status(); }
@@ -754,6 +745,15 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
         <?php endif; ?>
     </div>
 </section>
+<?php if ($googleReportsAvailable): ?>
+<?php
+$googleConnected = !empty($googleReportsConfig['refresh_token']['value']);
+$googleSecretConfigured = !empty($googleReportsConfig['oauth_client_secret']);
+$googleRedirectDefault = (string)($googleReportsConfig['redirect_uri'] ?? '');
+$googleRedirectPlaceholder = 'https://example.com' . CMS_BASE_PATH . '/admin/modules.php?module=google_reports&oauth_callback=1';
+$googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
+$googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
+?>
 <section class="panel connection-panel google-connection-panel">
     <div><h2>اتصال Google Analytics و Search Console</h2><p class="hint">این اتصال متعلق به ماژول گزارش گوگل است و فقط در نصب‌هایی نمایش داده می‌شود که پوشه ماژول فعال باشد. این اتصال برای مرکز عملیات محلی است و به سایت آنلاین مقصد منتقل نمی‌شود.</p></div>
     <div class="cloudflare-status <?= $googleConnected ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $googleConnected ? 'حساب گوگل متصل است' : 'حساب گوگل متصل نیست' ?></strong><span><?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?></span></div>
