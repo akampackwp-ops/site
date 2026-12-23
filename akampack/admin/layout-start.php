@@ -64,7 +64,7 @@ try {
 ?>
 <div class="admin-layout">
 <aside class="admin-sidebar">
-    <a class="admin-brand" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">مدیریت سامانه<small>پنل مدیریت</small></a>
+    <a class="admin-brand" href="<?= cms_escape(CMS_BASE_PATH . '/') ?>">مدیریت سامانه<small>مشاهده سایت <span aria-hidden="true">↗</span></small></a>
     <nav class="admin-nav" aria-label="ناوبری مدیریت">
     <?php foreach ($adminNavigation as $navItem): ?>
         <?php if (cms_user_has_permission((int) $adminUser['id'], $navItem['permission'])): ?>
