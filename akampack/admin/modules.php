@@ -169,7 +169,7 @@ try {
 <body>
 <?php $adminUser = $user; $activeSection = 'modules'; $adminTitle = 'ماژول‌ها'; require __DIR__ . '/layout-start.php'; ?>
 <main>
-<div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h1>مدیریت ماژول‌ها</h1><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p><p class="hint">به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.</p></div></div>
+<div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h2>مدیریت ماژول‌ها</h2><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p><p class="hint">به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.</p></div></div>
 <?php if ($success !== ''): ?><div class="empty"><?= cms_escape($success) ?></div><?php endif; ?>
 <?php if ($catalogError !== ''): ?><div class="empty" role="alert"><?= cms_escape($catalogError) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="empty"><?= cms_escape($error) ?></div><?php endif; ?>
