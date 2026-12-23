@@ -295,8 +295,10 @@ function cms_social_producer_token_rotate(int $actorId): string
     if (function_exists('cms_user_has_permission') && !cms_user_has_permission($actorId, 'media.manage')) throw new InvalidArgumentException('برای دریافت تصویر از مرکز عملیات، حساب سازنده کلید باید مجوز مدیریت رسانه داشته باشد.');
     cms_social_storage_bootstrap();
     $current = cms_social_producer_token_read();
-    $producerId = is_string($current['producer_id'] ?? null) && preg_match('/\\A[a-f0-9]{32}\\z/D', $current['producer_id']) === 1
-        ? $current['producer_id'] : bin2hex(random_bytes(16));
+    $legacyProducerId = 'user-' . max(1, (int)($current['owner_user_id'] ?? $actorId));
+    $producerId = is_string($current['producer_id'] ?? null)
+        && preg_match('/\\A(?:[a-f0-9]{32}|user-[0-9]+)\\z/D', $current['producer_id']) === 1
+        ? $current['producer_id'] : $legacyProducerId;
     $token = bin2hex(random_bytes(32));
     cms_social_json_write(cms_social_producer_token_path(), [
         'schema' => 1,
