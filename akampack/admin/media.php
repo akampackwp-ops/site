@@ -388,7 +388,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <?php $adminUser = $actor; $activeSection = 'media'; $adminTitle = 'رسانه'; require __DIR__ . '/layout-start.php'; ?>
 <main class="media-page">
 <header class="media-heading">
-<h1>کتابخانه رسانه</h1>
+<h2>کتابخانه رسانه</h2>
 <p class="notice success" data-media-operation-status role="status" hidden></p>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-scan-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
