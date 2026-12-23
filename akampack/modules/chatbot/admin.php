@@ -12,9 +12,9 @@ chatbot_tables_install();
 $pdo = chatbot_db();
 $error = '';
 $notice = '';
-$tab = is_string($_GET['tab'] ?? null) ? (string)$_GET['tab'] : 'overview';
-$allowedTabs = ['overview', 'chats', 'knowledge', 'access', 'settings'];
-if (!in_array($tab, $allowedTabs, true)) $tab = 'overview';
+$tab = is_string($_GET['tab'] ?? null) ? (string)$_GET['tab'] : 'settings';
+$allowedTabs = ['settings', 'chats', 'knowledge', 'access'];
+if (!in_array($tab, $allowedTabs, true) || $tab === 'overview') $tab = 'settings';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!chatbot_csrf_valid($_POST['csrf'] ?? null)) { http_response_code(403); exit('درخواست معتبر نیست.'); }
@@ -138,8 +138,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $config = chatbot_config();
-$openai = cms_openai_config_read();
-$stats = $pdo->query('SELECT COUNT(*) AS chats, COUNT(DISTINCT session_id) AS visitors, MAX(created_at) AS latest FROM mod_chatbot_chats')->fetch(PDO::FETCH_ASSOC) ?: [];
 $chats = [];
 if ($tab === 'chats') {
     $stmt = $pdo->query("SELECT session_id, MIN(id) AS conversation_number, MAX(visitor_name) AS visitor_name, MAX(visitor_phone) AS visitor_phone, MAX(visitor_email) AS visitor_email, MAX(visitor_details) AS visitor_details, COUNT(*) AS message_count, MAX(created_at) AS last_time FROM mod_chatbot_chats GROUP BY session_id ORDER BY last_time DESC LIMIT 300");
@@ -183,22 +181,19 @@ $base = CMS_BASE_PATH;
 <?php if ($error !== ''): ?><div class="chat-error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($newCode !== ''): ?><div class="chat-notice">کد دسترسی جدید؛ آن را ذخیره کنید، بعداً فقط هش آن نگهداری می‌شود: <span class="chat-code"><?= cms_escape($newCode) ?></span></div><?php endif; ?>
 <nav class="settings-tabs" aria-label="بخش‌های چت هوشمند">
-<?php foreach (['overview'=>'نمای کلی','chats'=>'گفتگوها','knowledge'=>'پایگاه دانش','access'=>'سطح دسترسی','settings'=>'تنظیمات'] as $key=>$label): ?>
+<?php foreach (['settings'=>'تنظیمات','chats'=>'گفتگوها','knowledge'=>'پایگاه دانش','access'=>'سطح دسترسی'] as $key=>$label): ?>
 <a class="settings-tab <?= $tab === $key ? 'is-active' : '' ?>" href="<?= cms_escape($base . '/admin/module.php?module=chatbot&tab=' . $key) ?>" <?= $tab === $key ? 'aria-current="page"' : '' ?>><?= cms_escape($label) ?></a>
 <?php endforeach; ?>
 </nav>
-<?php if ($tab === 'overview'): ?>
-<div class="chat-grid">
-<div class="panel connection-panel chatbot-panel"><strong>تعداد پیام‌های ثبت‌شده</strong><h2><?= (int)($stats['chats'] ?? 0) ?></h2></div>
-<div class="panel connection-panel chatbot-panel"><strong>مخاطبان ثبت‌شده</strong><h2><?= (int)($stats['visitors'] ?? 0) ?></h2></div>
-<div class="panel connection-panel chatbot-panel"><strong>وضعیت چت‌بات</strong><h2><?= !empty($config['enabled']) ? 'فعال' : 'غیرفعال' ?></h2></div>
-<div class="panel connection-panel chatbot-panel"><strong>اتصال مرکزی هوش مصنوعی</strong><h2><?= !empty($openai['api_key']) && !empty($openai['tested_at']) ? 'آماده پاسخ‌گویی' : 'نیازمند تنظیم یا تست' ?></h2></div>
-</div>
-<div class="panel connection-panel chatbot-panel"><h2>اتصال API</h2><p>چت‌بات از کلید و مدل مرکزی ثبت‌شده در تنظیمات سایت استفاده می‌کند و تنظیم یا کلید جداگانه ندارد.</p><p><a href="<?= cms_escape($base . '/admin/settings.php') ?>">رفتن به تنظیمات سایت</a> (بخش اتصال هوش مصنوعی)</p></div>
-<?php elseif ($tab === 'settings'): ?>
+<?php if ($tab === 'settings'): ?>
 <div class="panel connection-panel chatbot-panel"><h2>تنظیمات چت</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="save_settings">
 <div class="fields"><label>عنوان پنجره چت<input name="title" maxlength="80" value="<?= cms_escape((string)$config['title']) ?>"></label><label>Telegram Bot Token<input name="telegram_token" type="password" autocomplete="new-password" value="" placeholder="<?= !empty($config['telegram_token']) ? 'توکن ثبت شده؛ برای تغییر مقدار جدید وارد کنید' : 'توکن ربات تلگرام' ?>"></label><label>Telegram Chat ID<input name="telegram_chat_id" value="<?= cms_escape((string)$config['telegram_chat_id']) ?>"></label></div>
-<p><label><input type="checkbox" name="enabled" value="1" <?= !empty($config['enabled']) ? 'checked' : '' ?>> فعال بودن چت‌بات در سایت</label></p>
+<label class="chatbot-enable-switch">
+<span class="chatbot-enable-title">فعال بودن چت‌بات</span>
+<input type="checkbox" name="enabled" value="1" <?= !empty($config['enabled']) ? 'checked' : '' ?>>
+<span class="chatbot-switch-track" aria-hidden="true"></span>
+<span class="chatbot-switch-state"><?= !empty($config['enabled']) ? 'روشن' : 'خاموش' ?></span>
+</label>
 <p><label><input type="checkbox" name="cache_enabled" value="1" <?= !empty($config['cache_enabled']) ? 'checked' : '' ?>> استفاده از کش پرسش‌های پرتکرار</label></p>
 <button type="submit">ذخیره تنظیمات</button></form></div>
 <?php elseif ($tab === 'knowledge'): ?>
