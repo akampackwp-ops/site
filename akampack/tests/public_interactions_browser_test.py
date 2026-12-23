@@ -38,18 +38,24 @@ async def main() -> None:
         )
 
         # Existing theme lightboxes: certificates, about video and exhibition video.
-        await page.locator(".cert-grid figure > button").first.click()
+        certificate_trigger = page.locator(".cert-grid figure > button").first
+        await certificate_trigger.click()
         await page.locator(".certificate-lightbox.is-open").wait_for()
+        assert await page.locator("html").evaluate("(node) => node.classList.contains('lightbox-open')")
         await page.keyboard.press("Escape")
         await expect_closed(page, ".certificate-lightbox")
+        assert await certificate_trigger.evaluate("(node) => document.activeElement === node")
+        assert not await page.locator("html").evaluate("(node) => node.classList.contains('lightbox-open')")
 
         await page.locator(".video-play").first.click()
         await page.locator(".video-popup:not(.events-video).is-open").wait_for()
         await page.locator(".video-popup:not(.events-video) > button:first-child").click()
         await expect_closed(page, ".video-popup:not(.events-video)")
 
-        await page.locator(".events-list article [data-video-src]").first.click()
+        event_trigger = page.locator(".events-list article [data-video-src]").first
+        await event_trigger.click()
         await page.locator(".events-video.is-open").wait_for()
+        assert await page.locator("html").evaluate("(node) => node.classList.contains('lightbox-open')")
         assert await page.locator(".events-video .video-list video.is-active").count() == 1
         await page.locator(".events-video .video-next").click()
         active_source = await page.locator(
@@ -60,6 +66,8 @@ async def main() -> None:
         )
         await page.keyboard.press("Escape")
         await expect_closed(page, ".events-video")
+        assert await event_trigger.evaluate("(node) => document.activeElement === node")
+        assert not await page.locator("html").evaluate("(node) => node.classList.contains('lightbox-open')")
 
         # Missing modal shells: page.js must build all three viewers from page metadata.
         fallback = await context.new_page()
