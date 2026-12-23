@@ -34,7 +34,7 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
         $route = parse_url((string) ($moduleManifest['admin_url'] ?? ''));
         $routeQuery = [];
         if (is_array($route) && isset($route['query'])) parse_str($route['query'], $routeQuery);
-        if (!is_array($route) || ($route['path'] ?? '') !== '/admin/modules.php'
+        if (!is_array($route) || ($route['path'] ?? '') !== '/admin/module.php'
             || ($routeQuery['module'] ?? null) !== $moduleSlug) {
             http_response_code(404);
             exit('مسیر مدیریتی این ماژول تعریف نشده است.');
