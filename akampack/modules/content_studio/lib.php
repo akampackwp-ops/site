@@ -424,7 +424,7 @@ function content_studio_site_content_index_seed(PDO $pdo):array {
             if(!is_array($rows)||!array_is_list($rows)||count($rows)!==$requested)throw new RuntimeException('فهرست محتوای منتشرشده هنگام همگام‌سازی ناقص یا هم‌زمان در حال تغییر است؛ ساخت فهرست پیوندها متوقف شد.');
             foreach($rows as$row){
                 if(!is_array($row)||!is_string($row['slug']??null)||!is_string($row['title']??null))throw new RuntimeException('رکورد محتوای منتشرشده برای ساخت فهرست پیوندها معتبر نیست.');
-                $slug=$row['slug'];if(preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D',$slug)!==1)throw new RuntimeException('نامک یکی از محتواهای منتشرشده معتبر نیست؛ فهرست پیوندها ناقص خواهد شد.');
+                $slug=$row['slug'];if(!cms_content_slug_is_valid($slug))throw new RuntimeException('نامک یکی از محتواهای منتشرشده معتبر نیست؛ فهرست پیوندها ناقص خواهد شد.');
                 $path=$basePath.'/'.$type.'/'.rawurlencode($slug);
                 $items[]=['content_type'=>$type,'title'=>$row['title'],'slug'=>$slug,'status'=>'published','path'=>$path,'url'=>$siteUrl!==''?$siteUrl.$path:$path,'updated_at'=>(string)($row['updated_at']??$row['published_at']??'')];
                 if(count($items)>=$limit){break 2;}
