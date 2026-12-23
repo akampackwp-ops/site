@@ -35,10 +35,20 @@ try {
         $moduleManifest = $moduleItem['manifest'] ?? [];
         $adminUrl = $moduleManifest['admin_url'] ?? null;
         if (!is_string($adminUrl) || !str_starts_with($adminUrl, '/admin/') || str_contains($adminUrl, '..')) continue;
-        $adminNavigation[] = [
-            'key' => $moduleManifest['admin_section'] ?? ('module-' . $moduleManifest['slug']),
-            'label' => $moduleManifest['name'],
+        $moduleSlug = (string) $moduleManifest['slug'];
+        $moduleNavigation = [
+            'chatbot' => ['label' => 'چت هوشمند', 'icon' => 'message-circle'],
+            'content_studio' => ['label' => 'استودیو محتوا', 'icon' => 'pen-tool'],
+            'google_reports' => ['label' => 'گزارش گوگل', 'icon' => 'chart-no-axes-combined'],
+        ];
+        $modulePresentation = $moduleNavigation[$moduleSlug] ?? [
+            'label' => (string) $moduleManifest['name'],
             'icon' => 'blocks',
+        ];
+        $adminNavigation[] = [
+            'key' => $moduleManifest['admin_section'] ?? ('module-' . $moduleSlug),
+            'label' => $modulePresentation['label'],
+            'icon' => $modulePresentation['icon'],
             'permission' => (string) ($moduleManifest['admin_permission'] ?? 'settings.manage'),
             'url' => $adminUrl,
         ];
