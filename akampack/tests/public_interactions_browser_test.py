@@ -20,7 +20,11 @@ async def expect_closed(page, selector: str) -> None:
 
 async def main() -> None:
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(headless=True)
+        launch_options = {"headless": True}
+        executable_path = os.environ.get("CHROMIUM_EXECUTABLE")
+        if executable_path:
+            launch_options["executable_path"] = executable_path
+        browser = await playwright.chromium.launch(**launch_options)
         context = await browser.new_context(viewport={"width": 1365, "height": 900})
         page = await context.new_page()
         page_errors: list[str] = []
