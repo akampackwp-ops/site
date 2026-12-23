@@ -288,7 +288,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar">
 <div class="page-intro">
 <div class="page-intro-copy">
-<h2><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="نام برگه را وارد کنید" aria-label="نام برگه"></h2>
+<h1><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="نام برگه را وارد کنید" aria-label="نام برگه"></h1>
 </div>
 <div class="page-slug-area" data-page-slug>
 <div class="page-slug-line">
@@ -352,7 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar article-workbar">
 <div class="page-intro">
 <div class="page-intro-copy">
-<h2><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="عنوان مقاله را وارد کنید" aria-label="عنوان مقاله"></h2>
+<h1><input id="page-title-input" name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>" placeholder="عنوان مقاله را وارد کنید" aria-label="عنوان مقاله"></h2>
 </div>
 <div class="page-slug-area" data-page-slug>
 <div class="page-slug-line">
