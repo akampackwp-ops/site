@@ -1259,7 +1259,7 @@ function content_studio_sync_unlocked():array {
         try{$order=content_studio_github_file_read($path)['data'];$orderId=$order['internal_order_id']??$order['order_id']??null;$nameMatches=$legacyName&&$orderId===substr($name,0,-5)||$slotName&&($order['remote_order_filename']??null)===$name;if(($order['module']??'')==='content_studio'&&is_string($orderId)&&cms_order_chatgpt_id_valid($orderId)&&$nameMatches)$orders[]=$order;}catch(Throwable $readError){}
     }
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
-    $imported=[];$ignored=$sync['ignored']??[];
+    $imported=[];$ignored=$sync['ignored']??[];$failures=[];
     foreach(cms_order_chatgpt_local_orders('content_studio')as$localOrder){
         $id=(string)($localOrder['order_id']??'');
         $delivery=null;
@@ -1296,7 +1296,8 @@ function content_studio_sync_unlocked():array {
                     error_log('Content Studio duplicate delivery rejection sync failed: '.get_class($deliveryRevisionError));
                 }
             }else{
-                error_log('Content Studio delivery import deferred: '.get_class($importError));
+                error_log('Content Studio delivery import deferred: '.get_class($importError).' / '.$note);
+                $failures[]=['order_id'=>$id,'type'=>get_class($importError),'message'=>$note];
             }
             if($duplicateRejected){
                 try{
@@ -1309,7 +1310,7 @@ function content_studio_sync_unlocked():array {
             $ignored[]=$id;
         }
     }
-    return['orders'=>$orders,'imported'=>$imported,'statuses'=>$sync['statuses']??[],'ignored'=>$ignored];
+    return['orders'=>$orders,'imported'=>$imported,'statuses'=>$sync['statuses']??[],'ignored'=>$ignored,'failures'=>$failures];
 }
 function content_studio_sync():array {
     $lockPath=content_studio_storage_root().'/delivery-sync.lock';
