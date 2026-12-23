@@ -692,6 +692,21 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
     <?php endif; ?>
 </section>
 <?php endif; ?>
+<?php if ($contentStudioAvailable): ?>
+<section class="panel connection-panel producer-destination-panel">
+    <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2><p class="hint">این اتصال فقط در نصب محلی Content Studio نمایش داده می‌شود. محتوای اجتماعی و تصویر از مرکز عملیات به صف سایت مقصد تحویل می‌شود؛ کلیدهای شبکه‌های اجتماعی فقط روی سایت آنلاین می‌مانند.</p></div>
+    <div class="cloudflare-status <?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'اتصال مقصد تنظیم شده است' : 'اتصال مقصد تنظیم نشده است' ?></strong><span><?= !empty($contentStudioDestinationConfig['last_four']) ? 'کلید مقصد ····' . cms_escape((string)$contentStudioDestinationConfig['last_four']) : '' ?></span></div>
+    <form method="post" class="settings-form" autocomplete="off">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_social_destination">
+        <div class="fields">
+            <label>آدرس کامل سایت آنلاین<input name="destination_url" type="url" dir="ltr" value="<?= cms_escape((string)($contentStudioDestinationConfig['url'] ?? '')) ?>" placeholder="https://example.com" required></label>
+            <label>کلید دریافت صف در سایت آنلاین<input name="destination_token" type="password" dir="ltr" autocomplete="new-password" maxlength="64" placeholder="<?= !empty($contentStudioDestinationConfig['token']) ? 'برای حفظ کلید فعلی خالی بگذار' : 'کلید ۶۴ رقمی را از سایت آنلاین کپی کن' ?>"></label>
+        </div>
+        <div class="producer-destination-channels"><strong>شبکه‌های مجاز برای تحویل</strong><div><?php foreach (cms_social_platforms() as $platform => $meta): ?><label><input type="checkbox" name="destination_channels[]" value="<?= cms_escape($platform) ?>" <?= in_array($platform, $contentStudioDestinationConfig['channels'] ?? [], true) ? 'checked' : '' ?>><?= cms_escape($meta['label']) ?></label><?php endforeach; ?></div></div>
+        <footer><span class="hint">در سایت آنلاین، از بخش اتصال شبکه‌های اجتماعی یک کلید دریافت برای مرکز عملیات بساز و اینجا وارد کن.</span><button type="submit" data-save-indicator>ذخیره اتصال سایت مقصد</button></footer>
+    </form>
+</section>
+<?php endif; ?>
 <section class="panel settings-social-panel">
 <div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
