@@ -432,7 +432,7 @@ if ($canServe) {
             $html = preg_replace_callback('~</head>~i', static fn (array $matches): string => $descriptionTag . '</head>', $html, 1) ?? $html;
         }
     }
-    $robotsDirective = (string) ($seoSettings['robots'] ?? 'index,follow');
+    $robotsDirective = cms_seo_robots_directive($seoSettings);
     $quoteSet = '["' . chr(39) . ']';
     $robotsPattern = '~<meta\b[^>]*name=' . $quoteSet . 'robots' . $quoteSet . '[^>]*>~i';
     $robotsTag = '<meta name="robots" content="' . htmlspecialchars($robotsDirective, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
