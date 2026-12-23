@@ -34,7 +34,7 @@ body:is(.page-editor,.article-editor,.menu-builder-page,.footer-builder-page)>ma
 .menu-workspace,.footer-workspace{width:100%;max-width:none;margin:0;padding:24px clamp(16px,3vw,48px) 64px}
 .menu-workspace>.notice,.footer-workspace>.footer-message{max-width:1180px;margin:0 auto 14px}
 .menu-builder-page .menu-editor,.menu-builder-page .menu-layout{max-width:1180px;margin-inline:auto}
-.footer-builder-page #footer-form{max-width:1180px;margin-inline:auto}
+.footer-builder-page #footer-form{display:block;width:100%;max-width:none;margin:0;padding:0}
 @media(max-width:760px){.page-workbar{gap:8px;padding-inline:12px}.page-workbar-tools{gap:6px}.page-workbar-actions{gap:5px}.page-workbar-actions button{padding-inline:10px}.page-mode button{padding-inline:10px}.menu-workspace,.footer-workspace{padding:18px 12px 42px}}
 @media(max-width:520px){.page-workbar{flex-wrap:wrap}.page-workbar>.page-intro{order:1;flex:1}.page-workbar>.page-tool-icon{order:0}.page-workbar-tools{order:2;width:100%;justify-content:space-between}.page-workbar-actions{flex:1}.page-workbar-actions button{flex:1}.page-mode{flex:0 0 auto}}
 
