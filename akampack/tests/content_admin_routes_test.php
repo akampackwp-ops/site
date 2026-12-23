@@ -332,7 +332,7 @@ $builderScript = $read('admin/assets/builder.js');
 $builderCss = $read('admin/assets/builder.css');
 $assert(str_contains($builderScript, "sections.length>50") && str_contains($builderScript, "sections.map(s=>"), 'builder validates section count and each submitted section instead of truncating');
 $assert(str_contains($builderScript, "Object.keys(s).some(k=>!keys.has(k))"), 'builder rejects unsupported section keys instead of silently dropping them');
-$assert(str_contains($builderScript, "if(!sourceInvalid)source.value=JSON.stringify(data,null,2)"), 'malformed initial JSON is preserved for correction and is not overwritten');
+$assert(str_contains($builderScript,'let lastSyncedValue=source.value;')&&str_contains($builderScript,'data=normalize({sections:[]});sourceInvalid=true;')&&str_contains($builderScript,'if(sourceInvalid)throw new Error'), 'malformed initial JSON is preserved for correction and is not overwritten');
 $assert(str_contains($builderScript, "if(sourceInvalid)return;source.value=JSON.stringify(data,null,2)"), 'builder controls cannot overwrite an invalid advanced JSON document');
 $assert(str_contains($builderScript, "data=normalize(JSON.parse(source.value))"), 'every form submission revalidates the current JSON source');
 
