@@ -9,7 +9,7 @@ const appearanceInputs=document.querySelectorAll('.menu-display-controls input[t
 appearanceInputs.forEach(input=>input.addEventListener('change',()=>{
  if(!input.checked)return;
  const otherName=input.name==='overlay_enabled'?'sticky_enabled':'overlay_enabled';
- const other=document.querySelector('.menu-display-controls input[type="checkbox"][name="'+otherName+'"]');
+ const other=Array.from(appearanceInputs).find(candidate=>candidate!==input&&candidate.name===otherName);
  if(other)other.checked=false;
 }));
 
