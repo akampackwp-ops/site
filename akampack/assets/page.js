@@ -151,6 +151,10 @@ if ('IntersectionObserver' in window) {
 runPageFeature('certificate-lightbox', () => {
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button, .cert-grid figure > a, .cert-grid figure > img, .trophy-grid figure > button, .trophy-grid figure > a, .trophy-grid figure > img, .trophies figure > button, .trophies figure > a, .trophies figure > img, .awards-grid figure > button, .awards-grid figure > a, .awards-grid figure > img, [data-lightbox] img, img[data-lightbox]')];
 let lightbox = document.querySelector('.certificate-lightbox');
+if (lightbox && (!lightbox.querySelector('.lightbox-body img') || !lightbox.querySelector('.lightbox-body'))) {
+  lightbox.remove();
+  lightbox = null;
+}
 if (!lightbox && certificateButtons.length) {
   const template = document.createElement('template');
   template.innerHTML = `<div class="lightbox certificate-lightbox" aria-hidden="true">
