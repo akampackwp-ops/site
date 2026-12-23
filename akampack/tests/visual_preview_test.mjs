@@ -5,7 +5,7 @@ import { Script, runInNewContext } from 'node:vm';
 const read = path => readFileSync(path, 'utf8');
 const engine = read('akampack/admin/assets/visual-preview.js');
 const menu = read('akampack/admin/assets/menus.js');
-const footer = read('akampack/admin/assets/footer-builder.js');
+const footer = read('akampack/admin/assets/builder.js');
 const builder = read('akampack/admin/assets/builder.js');
 const menuPage = read('akampack/admin/menus.php');
 const footerPage = read('akampack/admin/footer.php');
@@ -117,7 +117,7 @@ assert.ok(menuPage.includes('data-content-builder') && menuPage.includes('data-b
 assert.ok(footerPage.includes('data-content-builder') && footerPage.includes('data-preview-tail') && footer.includes('CMSVisualPreview.renderStructuredSection('), 'footer HTML must use the shared section builder and keep the selected menu preview outside saved footer markup');
 
 assert.ok(menuPage.includes('visual-preview.js?v=menu-appearance-2-20261221') && menuPage.includes('menus.js?v=menu-builder-7-20261221'), 'menu page must load the current shared preview assets');
-assert.ok(footerPage.includes('visual-preview.js?v=footer-layout-2-20261221') && footerPage.includes('footer-builder.js?v=footer-builder-7-20261221'), 'footer page must load the current shared preview assets');
+assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-21') && footerPage.includes('builder.js?v=footer-builder-parity-1-20261223'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-21'), 'page editor must load the current shared preview engine');
 assert.ok(contentEdit.includes('builder.js?v=unified-only-64-20261221'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
