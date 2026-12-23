@@ -17,7 +17,18 @@
     const readStore = (store, key) => { try { return store ? store.getItem(key) : null; } catch (_) { return null; } };
     const writeStore = (store, key, value) => { try { if (store) store.setItem(key, value); return !!store; } catch (_) { return false; } };
     const removeStore = (store, key) => { try { if (store) store.removeItem(key); } catch (_) {} };
-    let sessionId = readStore(sessionStore, 'kaveh_chat_session') || '', messages = [];
+    const previous = readStore(localStore, 'kaveh_chat_version');
+    const current = root.dataset.version || 'blue-chat-15';
+    let sessionId = '';
+    if (previous !== current) {
+      removeStore(localStore, storage);
+      removeStore(sessionStore, 'kaveh_chat_session');
+      writeStore(localStore, 'kaveh_chat_version', current);
+      sessionId = '';
+    } else {
+      sessionId = readStore(sessionStore, 'kaveh_chat_session') || '';
+    }
+    let messages = [];
     try {
       const storedMessages = JSON.parse(readStore(localStore, storage) || '[]');
       if (Array.isArray(storedMessages)) {
