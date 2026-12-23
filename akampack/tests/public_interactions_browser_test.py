@@ -164,13 +164,23 @@ async def main() -> None:
             "document.querySelector('#kaveh-chat')?.getAttribute('aria-hidden') === 'false'"
         )
         assert await chatbot.locator("#kaveh-chat-launcher").evaluate("(node) => node.hidden")
-        assert await chatbot.locator("#kaveh-chat-user [name='name']").evaluate(
-            "(node) => document.activeElement === node"
+        await chatbot.wait_for_function(
+            "document.activeElement === document.querySelector('#kaveh-chat-user [name=name]')",
+            timeout=2000,
+        )
+        await chatbot.wait_for_function(
+            "getComputedStyle(document.getElementById('kaveh-chat')).transform === 'none'",
+            timeout=2000,
         )
         panel_box = await chatbot.locator("#kaveh-chat").bounding_box()
         assert panel_box is not None
         assert panel_box["x"] >= 0 and panel_box["x"] + panel_box["width"] <= 390
         assert panel_box["y"] >= 0 and panel_box["y"] + panel_box["height"] <= 844
+        await chatbot.keyboard.press("Escape")
+        await chatbot.wait_for_function(
+            "document.querySelector('#kaveh-chat')?.getAttribute('aria-hidden') === 'true'"
+        )
+        await chatbot.locator("#kaveh-chat-launcher").click()
         await chatbot.locator("#kaveh-chat-close").click()
         await chatbot.wait_for_function(
             "document.querySelector('#kaveh-chat')?.getAttribute('aria-hidden') === 'true'"
