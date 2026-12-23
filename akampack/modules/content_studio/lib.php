@@ -104,7 +104,7 @@ function content_studio_topic_index_lock() {
             clearstatcache(true,$path);$mode=@fstat($handle);$verified=@lstat($path);
             if(!is_array($mode)||!is_array($verified)||($mode['dev']??null)!==($opened['dev']??null)||($mode['ino']??null)!==($opened['ino']??null)||($verified['dev']??null)!==($opened['dev']??null)||($verified['ino']??null)!==($opened['ino']??null)||(($mode['mode']??0)&0777)!==0600)throw new RuntimeException('مجوز خصوصی قفل فهرست موضوعات قابل تأیید نیست.');
         }
-        if(!flock($handle,LOCK_EX|LOCK_NB))throw new RuntimeException('فهرست موضوعات در حال به‌روزرسانی است؛ دوباره تلاش کنید.');
+        if(!flock($handle,LOCK_EX))throw new RuntimeException('قفل فهرست موضوعات دریافت نشد.');
         return $handle;
     }catch(Throwable $e){fclose($handle);throw $e;}
 }
@@ -1029,8 +1029,8 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     if(!is_array($defaultTargets))throw new InvalidArgumentException('فهرست زبان‌های ترجمه سفارش معتبر نیست.');
     $defaultTargets=content_studio_translation_targets_validate($defaultTargets);
     $pdo=cms_auth_db();
-    $index=content_studio_topic_index_seed_cms_unlocked($pdo);
-    content_studio_topic_index_publish($index);
+    // The caller already owns the topic-index lock; do not reacquire it here.
+    // The final upsert below publishes the complete index atomically.
     $localContentIndex=content_studio_site_content_index_seed($pdo);
     content_studio_site_content_index_publish($localContentIndex);
     $known=$index['items'];$incoming=[];$articles=[];
