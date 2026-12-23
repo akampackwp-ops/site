@@ -180,7 +180,6 @@ $base = CMS_BASE_PATH;
 <body>
 <?php $adminUser = $actor; $activeSection = 'module-chatbot'; $adminTitle = 'چت هوشمند'; require dirname(__DIR__, 2) . '/admin/layout-start.php'; ?>
 <main>
-<div class="heading"><div><p class="eyebrow">ماژول مستقل</p><p class="subtitle">مدیریت پاسخ‌گویی، دانش اختصاصی، دسترسی‌ها و گفتگوها</p></div></div>
 <?php if ($notice !== ''): ?><div class="chat-notice"><?= cms_escape($notice) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="chat-error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($newCode !== ''): ?><div class="chat-notice">کد دسترسی جدید؛ آن را ذخیره کنید، بعداً فقط هش آن نگهداری می‌شود: <span class="chat-code"><?= cms_escape($newCode) ?></span></div><?php endif; ?>
