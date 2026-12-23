@@ -97,7 +97,8 @@ function cms_modules_public_boot(): bool
     foreach (new DirectoryIterator($root) as $entry) {
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
-        if (!cms_module_slug_valid($slug)) continue;
+        $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
+        if (!cms_module_slug_valid($slug) || is_link($manifestPath) || !is_file($manifestPath)) continue;
         try {
             $manifest = cms_module_manifest($slug);
             $entryName = $manifest['public_entry'] ?? null;
@@ -406,7 +407,10 @@ function cms_modules_sync(): void
         foreach (new DirectoryIterator($root) as $entry) {
             if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
             $slug = $entry->getFilename();
-            if (cms_module_slug_valid($slug)) $directories[$slug] = $entry->getPathname();
+            $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
+            if (cms_module_slug_valid($slug) && !is_link($manifestPath) && is_file($manifestPath)) {
+                $directories[$slug] = $entry->getPathname();
+            }
         }
         $changed = false;
         foreach ($state as $slug => &$record) {
@@ -529,7 +533,8 @@ function cms_modules_boot(): void
     foreach (new DirectoryIterator($root) as $entry) {
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
-        if (!cms_module_slug_valid($slug)) continue;
+        $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
+        if (!cms_module_slug_valid($slug) || is_link($manifestPath) || !is_file($manifestPath)) continue;
         try {
             [$manifest, $definition] = cms_module_code($slug);
             $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
