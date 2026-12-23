@@ -9,6 +9,7 @@ require_once dirname(__DIR__) . '/app/ui.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
+require_once dirname(__DIR__) . '/app/menu_repository.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -25,11 +26,45 @@ $error = '';
 $success = '';
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $footerHtml = '';
+$footerMenuSlug = '';
 $footerAppearanceReady = cms_settings_repository_navigation_appearance_ready($pdo);
-$settingsLoad = $pdo->query('SELECT footer_html FROM site_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
+$settingsQuery = $footerAppearanceReady
+    ? 'SELECT footer_html, footer_menu_slug FROM site_settings WHERE id = 1'
+    : 'SELECT footer_html FROM site_settings WHERE id = 1';
+$settingsLoad = $pdo->query($settingsQuery)->fetch(PDO::FETCH_ASSOC);
 if (is_array($settingsLoad)) {
     $footerHtml = is_string($settingsLoad['footer_html'] ?? null) ? $settingsLoad['footer_html'] : '';
+    $footerMenuSlug = is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '';
 }
+$footerMenus = cms_menu_repository_list_published($pdo);
+$buildFooterMenuPreview = static function (string $slug) use ($pdo): string {
+    if ($slug === '') return '';
+    $menu = cms_menu_repository_find_published_by_slug($pdo, $slug);
+    if (!is_array($menu)) return '';
+    $custom = is_string($menu['custom_html'] ?? null) ? trim($menu['custom_html']) : '';
+    if ($custom !== '') return cms_content_render_sanitize_html($custom, true);
+    $itemsByParent = [];
+    foreach (is_array($menu['items'] ?? null) ? $menu['items'] : [] as $item) {
+        if (!is_array($item) || !isset($item['id'], $item['title'], $item['url'])) continue;
+        $parent = ($item['parent_id'] ?? null) === null ? 'root' : (string) $item['parent_id'];
+        $itemsByParent[$parent][] = $item;
+    }
+    $renderItems = null;
+    $renderItems = static function (string $parent = 'root') use (&$renderItems, $itemsByParent): string {
+        $html = '';
+        foreach ($itemsByParent[$parent] ?? [] as $item) {
+            $href = cms_menu_url_validate($item['url'] ?? '');
+            $target = ($item['target'] ?? '') === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+            $children = $renderItems((string) $item['id']);
+            $html .= '<li><a href="' . cms_escape($href) . '"' . $target . '>' . cms_escape((string) $item['title']) . '</a>'
+                . ($children !== '' ? '<ul>' . $children . '</ul>' : '') . '</li>';
+        }
+        return $html;
+    };
+    $itemsHtml = $renderItems();
+    return $itemsHtml !== '' ? '<nav class="public-footer-nav"><ul>' . $itemsHtml . '</ul></nav>' : '';
+};
+$footerMenuPreviewHtml = $buildFooterMenuPreview($footerMenuSlug);
 $footerSourceHtml = trim($footerHtml) !== '' ? $footerHtml : '<div></div>';
 $footerSourceText = json_encode(['sections' => [['type' => 'html', 'html' => $footerSourceHtml]]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
@@ -42,11 +77,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 
     $posted = $_POST['footer_html'] ?? null;
-    if (!is_string($posted) || strlen($posted) > 524288) {
+    $postedMenuSlug = $footerAppearanceReady ? ($_POST['footer_menu_slug'] ?? '') : '';
+    if (!is_string($postedMenuSlug)) {
+        $error = 'منوی انتخاب‌شده برای فوتر معتبر نیست.';
+    } elseif (!is_string($posted) || strlen($posted) > 524288) {
         $error = 'کد فوتر باید متن HTML معتبر و حداکثر ۵۱۲ کیلوبایت باشد.';
     } else {
         $footerHtml = $posted;
         try {
+            $footerMenuSlug = trim($postedMenuSlug);
+            if ($footerMenuSlug !== '') {
+                $footerMenuSlug = cms_menu_slug_validate($footerMenuSlug);
+                if (cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) === null) {
+                    throw new InvalidArgumentException('منوی انتخاب‌شده منتشرشده نیست یا وجود ندارد.');
+                }
+            }
             if (!class_exists(DOMDocument::class)) {
                 throw new RuntimeException('PHP DOM extension is not enabled.');
             }
@@ -62,8 +107,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if ($footerAppearanceReady) {
                     $save = $pdo->prepare(
                         "INSERT INTO site_settings (id, site_name, site_tagline, language, timezone, footer_html, footer_template_key, footer_menu_slug, updated_by)
-                         VALUES (1, :site_name, '', 'fa', 'UTC', :footer_html, 'minimal', NULL, :updated_by)
-                         ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), footer_menu_slug = NULL, updated_by = VALUES(updated_by)"
+                         VALUES (1, :site_name, '', 'fa', 'UTC', :footer_html, 'minimal', :footer_menu_slug, :updated_by)
+                         ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), footer_menu_slug = VALUES(footer_menu_slug), updated_by = VALUES(updated_by)"
                     );
                 } else {
                     $save = $pdo->prepare(
@@ -72,7 +117,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                          ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), updated_by = VALUES(updated_by)"
                     );
                 }
-                $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'updated_by' => (int) $actor['id']]);
+                $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'footer_menu_slug' => $footerMenuSlug !== '' ? $footerMenuSlug : null, 'updated_by' => (int) $actor['id']]);
                 if (function_exists('cms_multilingual_queue_shared_refresh')) {
                     try {
                         cms_multilingual_queue_shared_refresh($pdo);
@@ -82,6 +127,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 $pdo->commit();
                 $footerHtml = $clean;
+                $footerMenuPreviewHtml = $buildFooterMenuPreview($footerMenuSlug);
                 cms_security_audit_log('footer_html_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
                 $success = 'ساختار فوتر ذخیره شد.';
             }
@@ -141,9 +187,10 @@ if ($isAjax) {
 <section class="menu-editor">
 <form method="post" id="footer-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<?php if ($footerAppearanceReady): ?><label class="footer-menu-select">منوی انتهای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option><?php foreach ($footerMenus as $footerMenuOption): ?><option value="<?= cms_escape($footerMenuOption['slug']) ?>"<?= $footerMenuSlug === $footerMenuOption['slug'] ? ' selected' : '' ?>><?= cms_escape($footerMenuOption['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
 <input type="hidden" name="source_json" value="<?= cms_escape($footerSourceText) ?>" disabled>
 <textarea name="footer_html" data-menu-html hidden><?= cms_escape($footerSourceHtml) ?></textarea>
-<div class="builder" data-content-builder data-builder-raw-html data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز فوتر">
+<div class="builder" data-content-builder data-builder-raw-html data-preview-tail="<?= cms_escape($footerMenuPreviewHtml) ?>" data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز فوتر">
 <label class="builder-html-label" hidden><textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" aria-label="ویرایش کد HTML فوتر"><?= cms_escape($footerSourceHtml) ?></textarea></label>
 <div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه فوتر" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
 </div>
