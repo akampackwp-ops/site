@@ -455,7 +455,7 @@ $assert(str_contains($workerSource, 'content_studio_queue_items()') && !str_cont
      $batchMutableSource=$batchMutableOffset!==false?substr($libSource,$batchMutableOffset,1400):'';
      $assert($batchMutableOffset!==false&&str_contains($batchMutableSource,"['active','finalizing']")&&str_contains($batchMutableSource,'$batch[\'order_ids\']')&&str_contains($batchMutableSource,'حذف آن فقط از مسیر')&&str_contains($libSource,"if(\$action==='archive')content_studio_batch_assert_article_mutable(\$file);")&&str_contains($libSource,"content_studio_batch_assert_article_mutable(\$file,\$allowActiveBatch);")&&str_contains($libSource,'function content_studio_batch_replace_slot('),'active-batch articles can only be removed through the controlled slot-replacement workflow');
 $replaceSlotOffset=strpos($libSource,'function content_studio_batch_replace_slot(');
-$replaceSlotEnd=$replaceSlotOffset!==false?strpos($libSource,"\\nfunction ",$replaceSlotOffset+10):false;
+$replaceSlotEnd=$replaceSlotOffset!==false?strpos($libSource,"\nfunction ",$replaceSlotOffset+10):false;
 $replaceSlotSource=$replaceSlotOffset!==false?substr($libSource,$replaceSlotOffset,($replaceSlotEnd===false?strlen($libSource):$replaceSlotEnd)-$replaceSlotOffset):'';
 $preflightPosition=strpos($replaceSlotSource,'$remoteFiles=[];');
 $archiveLoopPosition=strpos($replaceSlotSource,'foreach($remoteFiles as $kind=>$source)');
