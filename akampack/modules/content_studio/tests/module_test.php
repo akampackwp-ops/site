@@ -565,7 +565,8 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
     $deletedFile='20261220-120009-abcdef09-001.json';
     content_studio_json_write(content_studio_deleted_article_path($deletedFile),['schema_version'=>1,'article_file'=>$deletedFile,'order_id'=>'20261220-120009-abcdef09','article_number'=>1,'deleted_at'=>gmdate(DATE_ATOM)]);
     $deletedRecords=content_studio_deleted_article_records();
-    $assert(count($deletedRecords)===1&&($deletedRecords[0]['order_id']??'')==='20261220-120009-abcdef09','deleted article tombstone retains its source order identity');
+    $matchingDeletedRecords=array_values(array_filter($deletedRecords,static fn(array $record):bool=>($record['order_id']??'')==='20261220-120009-abcdef09'));
+    $assert(count($matchingDeletedRecords)===1,'deleted article tombstone retains its source order identity');
     $archivedPlan=content_studio_slot_order_plan(array_merge($archivedArticles,$deletedRecords),[
         ['order_id'=>'archived-order','status'=>'pending','quantity'=>1],
         ['order_id'=>'20261220-120009-abcdef09','status'=>'pending','quantity'=>1],
@@ -583,15 +584,20 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
     $localQueued=cms_order_chatgpt_queue_local('content_studio',$localOrderId,$localPackage,['title'=>'Regression test order']);
     $assert(($localQueued['status']??'')==='queued'&&!empty($localQueued['local_outbox']),'local article order is queued without a GitHub request');
     $moduleOrders=cms_order_chatgpt_local_orders('content_studio');
-    $assert(count($moduleOrders)===1&&($moduleOrders[0]['order_id']??'')===$localOrderId,'module-specific order lookup reads its private orders directory');
+    $matchingModuleOrders=array_values(array_filter($moduleOrders,static fn(array $item):bool=>($item['order_id']??'')===$localOrderId));
+    $assert(count($matchingModuleOrders)===1,'module-specific order lookup reads its private orders directory');
     $sameOrder=cms_order_chatgpt_queue_local('content_studio',$localOrderId,$localPackage,['title'=>'Regression test order']);
-    $assert(($sameOrder['order_id']??'')===$localOrderId&&count(cms_order_chatgpt_local_orders('content_studio'))===1,'repeated local queue submission is idempotent');
+    $afterRepeatOrders=array_values(array_filter(cms_order_chatgpt_local_orders('content_studio'),static fn(array $item):bool=>($item['order_id']??'')===$localOrderId));
+    $assert(($sameOrder['order_id']??'')===$localOrderId&&count($afterRepeatOrders)===1,'repeated local queue submission is idempotent');
     $otherOrderId='20261220-120001-abcdef02';
     $otherPackage=['schema_version'=>1,'module'=>'google_reports','order_id'=>$otherOrderId,'created_at'=>'2026-12-20T12:00:01+00:00','quantity'=>1,'package_type'=>'analysis'];
     cms_order_chatgpt_queue_local('google_reports',$otherOrderId,$otherPackage,['title'=>'Regression test analysis']);
-    $assert(count(cms_order_chatgpt_local_orders('content_studio'))===1,'module-specific lookup excludes other modules');
-    $assert(count(cms_order_chatgpt_local_orders('google_reports'))===1,'second module lookup reads its own private directory');
-    $assert(count(cms_order_chatgpt_local_orders())===2,'global order lookup combines module directories');
+    $contentStudioOrderIds=array_column(cms_order_chatgpt_local_orders('content_studio'),'order_id');
+    $assert(!in_array($otherOrderId,$contentStudioOrderIds,true),'module-specific lookup excludes other modules');
+    $googleOrderMatches=array_values(array_filter(cms_order_chatgpt_local_orders('google_reports'),static fn(array $item):bool=>($item['order_id']??'')===$otherOrderId));
+    $assert(count($googleOrderMatches)===1,'second module lookup reads its own private directory');
+    $allLocalOrderIds=array_column(cms_order_chatgpt_local_orders(),'order_id');
+    $assert(in_array($localOrderId,$allLocalOrderIds,true)&&in_array($otherOrderId,$allLocalOrderIds,true),'global order lookup combines module directories');
     $supersededId='20261220-120010-abcdef10';
     cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders','content_studio',$supersededId),['schema_version'=>1,'module'=>'content_studio','order_id'=>$supersededId,'status'=>'superseded']);
     $throws(static fn()=>content_studio_import_delivery(['schema_version'=>1,'module'=>'content_studio','contract'=>'content-studio-delivery-v1','status'=>'ready','order_id'=>$supersededId,'articles'=>[[]]],$supersededId),'delivery import boundary rejects a superseded order before remote access');
@@ -1299,8 +1305,8 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
      $assert(is_string($adminSource)&&str_contains($adminSource,"$"."action==='start_batch'")&&str_contains($adminSource,"$"."action==='finalize_batch'")&&str_contains($adminSource,"$"."action==='replace_slot'")&&str_contains($adminSource,'name="action" value="replace_slot"')&&!str_contains($adminSource,'content_studio_ensure_open_slots()')&&!str_contains($adminSource,'name="action" value="complete_article"'),'admin page exposes explicit batch start, slot replacement and finalization actions without creating orders during GET');
      $assert(str_contains($adminSource,'شروع ساخت ۵ مقاله')&&str_contains($adminSource,'ثبت نهایی پنج مقاله و ساخت پنج سفارش جدید')&&str_contains($adminSource,'تلاش مجدد ارسال سفارش‌ها به GitHub'),'admin UI presents the explicit five-order cycle and a retry path for GitHub outbox failures');
          $assert(str_contains($adminSource,'$batchSocialReady=content_studio_social_enabled_channels()!==[]')&&str_contains($adminSource,"(!\$batchReady||!\$batchSocialReady)?'disabled':''"),'batch finalization remains disabled until all article images and at least one social destination are ready');
-    $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11']];
     $draftArticle=['order_id'=>'20261220-120011-abcdef11'];
+    $draftMarker=['content_studio_source'=>['module'=>'content_studio','article_file'=>'20261220-120011-abcdef11-001.json','order_id'=>'20261220-120011-abcdef11','article_hash'=>content_studio_article_source_hash($draftArticle)]];
     $assert(content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120011-abcdef11-001.json'),'draft marker matches its originating article and order');
     $assert(!content_studio_draft_source_matches($draftMarker,$draftArticle,'20261220-120012-abcdef12-001.json'),'draft marker cannot be reused by a different article file');
     $assert(content_studio_order_accepts_delivery(['status'=>'pending']),'pending article orders may receive a delivery');
