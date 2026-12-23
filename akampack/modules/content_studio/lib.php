@@ -595,7 +595,7 @@ function content_studio_delivery_string_list_validate(mixed $value,int $maxItems
     if(!is_array($value)||!array_is_list($value)||count($value)>$maxItems)throw new InvalidArgumentException($label.' معتبر نیست.');
     $validated=[];
     foreach($value as$item){
-        if(!is_string($item)||trim($item)===''||content_studio_text_length($item)>$maxLength||in_array(trim($item),$validated,true))throw new InvalidArgumentException($label.' دارای مقدار خالی، تکراری یا نامعتبر است.');
+        if(!is_string($item)||preg_match('//u',$item)!==1||trim($item)===''||content_studio_text_length($item)>$maxLength||in_array(trim($item),$validated,true))throw new InvalidArgumentException($label.' دارای مقدار خالی، تکراری یا نامعتبر است.');
         $validated[]=trim($item);
     }
     return$validated;
