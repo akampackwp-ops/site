@@ -230,13 +230,13 @@ try{
     $savedSlotSettings=content_studio_slot_settings_save(['publish_time'=>'09:45']);
     $assert($savedSlotSettings['publish_time']==='09:45'&&content_studio_slot_settings()['publish_time']==='09:45','daily publishing time is persisted and read back');
     $assert(str_contains($librarySource,'$candidate=$now->setTime($timeParts[0],$timeParts[1])')&&str_contains($librarySource,'$candidate=$at->modify(\'+1 day\')->setTime($timeParts[0],$timeParts[1])')&&str_contains($adminSource,"'save_publish_schedule'")&&str_contains($adminSource,'type="time" name="publish_time"'),'website and social daily queues use the configured publish time for new scheduled articles');
-    $secretKey=content_studio_social_secret_key();
+    $secretKey=cms_social_secret_key();
     $secretPath=content_studio_storage_root().'/social-secret.key';
     $assert(strlen($secretKey)===32&&is_file($secretPath)&&filesize($secretPath)===32,'social provider encryption key is created as exactly 32 bytes');
-    $assert(hash_equals($secretKey,content_studio_social_secret_key()),'social provider encryption key remains stable across reads');
+    $assert(hash_equals($secretKey,cms_social_secret_key()),'social provider encryption key remains stable across reads');
     if(PHP_OS_FAMILY!=='Windows'){$assert((fileperms($secretPath)&0777)===0600,'social provider encryption key has verified 0600 permissions');}
-    $secretBox=content_studio_social_encrypt('content-studio-secret-test');
-    $assert(content_studio_social_decrypt($secretBox)==='content-studio-secret-test','social provider credentials round-trip through authenticated encryption');
+    $secretBox=cms_social_encrypt('content-studio-secret-test');
+    $assert(cms_social_decrypt($secretBox)==='content-studio-secret-test','social provider credentials round-trip through authenticated encryption');
     if(PHP_OS_FAMILY!=='Windows'){
         foreach([dirname(content_studio_storage_root()),content_studio_storage_root(),content_studio_storage_root().'/articles',content_studio_storage_root().'/queue',content_studio_storage_root().'/deleted-articles'] as $privateDir){
             clearstatcache(true,$privateDir);
@@ -387,7 +387,7 @@ $assert(str_contains($socialWorkerSource, '$known = is_array($result[\'channels\
     $workerFeedbackRecoveryOffset=is_string($workerSource)?strpos($workerSource,'content_studio_feedback_index_recover_pending()'):false;
     $assert($feedbackRecoverOffset!==false&&str_contains($feedbackRecoverSource,'feedback-index-sync.json')&&str_contains($feedbackRecoverSource,'hash_equals($marker[\'items_hash\'],$localHash)')&&str_contains($feedbackRecoverSource,'content_studio_feedback_index_publish($index)')&&$workerFeedbackRecoveryOffset!==false&&str_contains($workerSource,'Pending feedback index recovery deferred'),'worker retries pending feedback index publication from the latest validated local snapshot and retains the marker when remote recovery fails');
     $workerRecoveryPosition=strpos($workerSource,'content_studio_feedback_index_recover_pending()');
-$assert(str_contains($workerSource, 'content_studio_queue_items(false)') && !str_contains($workerSource, 'content_studio_social_schedule_read') && !str_contains($workerSource, 'publisher.php'), 'Content Studio worker processes only its website queue and does not load Social scheduling or publisher code');
+$assert(str_contains($workerSource, 'content_studio_queue_items(false)') && !str_contains($workerSource, 'cms_social_schedule_read') && !str_contains($workerSource, 'publisher.php'), 'Content Studio worker processes only its website queue and does not load Social scheduling or publisher code');
     $deleteOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_delete('):false;
     $deleteEnd=$deleteOffset!==false?strpos($libSource,"\nfunction ",$deleteOffset+10):false;
     $deleteSource=$deleteOffset!==false&&$deleteEnd!==false?substr($libSource,$deleteOffset,$deleteEnd-$deleteOffset):'';
@@ -538,9 +538,9 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
         @unlink($symlinkPath);
     }
     $secret='module-secret-'.bin2hex(random_bytes(8));
-    $box=content_studio_social_encrypt($secret);
+    $box=cms_social_encrypt($secret);
     $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
-    $assert(content_studio_social_decrypt($box)===$secret,'encrypted social secret round trip');
+    $assert(cms_social_decrypt($box)===$secret,'encrypted social secret round trip');
     $githubToken=str_repeat('t',32);
     content_studio_config_save('owner/repository','main',$githubToken,'https://example.com');
     $assert((content_studio_config()['token']??'')===$githubToken,'GitHub token decrypts for module use');
@@ -594,7 +594,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_internal_link_target('javascript:alert(1)'),'executable internal URL scheme rejected');
     $throws(static fn()=>content_studio_internal_link_target('/unverified/path/'),'non-canonical internal URL path rejected');
     $start=(new DateTimeImmutable('now'))->format('Y-m-d');
-    $settings=content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
+    $settings=cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
     $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
     $assert($settings['timezone']==='Europe/Berlin','IANA timezone is retained');
     $retryArticleFile='20261218-121212-abcdef12-003.json';
@@ -615,13 +615,13 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(($invalidCounterState['status']??'')==='failed'&&($invalidCounterState['retry_count']??null)==='not-a-number','invalid retry counter is rejected without mutating the queue');
     $invalidRetryState=content_studio_json_read(content_studio_storage_root().'/queue/'.$invalidRetryFile);
     $assert(($invalidRetryState['status']??'')==='partial_failed'&&!isset($invalidRetryState['retry_count']),'invalid retry history is rejected without mutating the queue');
-    $next=content_studio_social_schedule_next_slot();
+    $next=cms_social_schedule_next_slot();
     $zone=new DateTimeZone('Europe/Berlin');
     $nextDate=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$next,$zone);
     $assert($nextDate instanceof DateTimeImmutable&&$nextDate>new DateTimeImmutable('now',$zone),'next social slot is in the future');
-    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
-    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
-    content_studio_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
+    $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
+    cms_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
     $dailyRetryFile='20261218-121212-abcdef12-010-social.json';
     content_studio_json_write(content_studio_storage_root().'/queue/'.$dailyRetryFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$retryArticleFile,'cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64),'content_type'=>'article'],'schedule_policy'=>'daily_content','status'=>'failed','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
     $dailyRetry=content_studio_queue_retry($dailyRetryFile);
@@ -650,7 +650,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
     $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
     $throws(static fn()=>content_studio_schedule_save($disabledSocial,'20261218-121212-abcdef12-009.json',(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'social'),'manual social posts are blocked while social publishing is disabled');
-    content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
     $file='20261218-121212-abcdef12-001.json';
     $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
     content_studio_json_write(content_studio_article_path($file),$draft);
@@ -662,7 +662,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
     $queue=content_studio_json_read($queueFile);
     $assert(($queue['queue_type']??'')==='website','website queue item created');
-    content_studio_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
+    cms_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
     $draft['state']['social_image']=['public_id'=>'social-media-test'];content_studio_json_write(content_studio_article_path($file),$draft);
     content_studio_schedule_save($draft,$file,$future,'social');
     $cancelFile='20261218-121212-abcdef12-001-social.json';
@@ -947,13 +947,13 @@ try{
     $savedSlotSettings=content_studio_slot_settings_save(['publish_time'=>'09:45']);
     $assert($savedSlotSettings['publish_time']==='09:45'&&content_studio_slot_settings()['publish_time']==='09:45','daily publishing time is persisted and read back');
     $assert(str_contains($librarySource,'$candidate=$now->setTime($timeParts[0],$timeParts[1])')&&str_contains($librarySource,'$candidate=$at->modify(\'+1 day\')->setTime($timeParts[0],$timeParts[1])')&&str_contains($adminSource,"'save_publish_schedule'")&&str_contains($adminSource,'type="time" name="publish_time"'),'website and social daily queues use the configured publish time for new scheduled articles');
-    $secretKey=content_studio_social_secret_key();
+    $secretKey=cms_social_secret_key();
     $secretPath=content_studio_storage_root().'/social-secret.key';
     $assert(strlen($secretKey)===32&&is_file($secretPath)&&filesize($secretPath)===32,'social provider encryption key is created as exactly 32 bytes');
-    $assert(hash_equals($secretKey,content_studio_social_secret_key()),'social provider encryption key remains stable across reads');
+    $assert(hash_equals($secretKey,cms_social_secret_key()),'social provider encryption key remains stable across reads');
     if(PHP_OS_FAMILY!=='Windows'){$assert((fileperms($secretPath)&0777)===0600,'social provider encryption key has verified 0600 permissions');}
-    $secretBox=content_studio_social_encrypt('content-studio-secret-test');
-    $assert(content_studio_social_decrypt($secretBox)==='content-studio-secret-test','social provider credentials round-trip through authenticated encryption');
+    $secretBox=cms_social_encrypt('content-studio-secret-test');
+    $assert(cms_social_decrypt($secretBox)==='content-studio-secret-test','social provider credentials round-trip through authenticated encryption');
     if(PHP_OS_FAMILY!=='Windows'){
         foreach([dirname(content_studio_storage_root()),content_studio_storage_root(),content_studio_storage_root().'/articles',content_studio_storage_root().'/queue',content_studio_storage_root().'/deleted-articles'] as $privateDir){
             clearstatcache(true,$privateDir);
@@ -1241,9 +1241,9 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
         @unlink($symlinkPath);
     }
     $secret='module-secret-'.bin2hex(random_bytes(8));
-    $box=content_studio_social_encrypt($secret);
+    $box=cms_social_encrypt($secret);
     $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
-    $assert(content_studio_social_decrypt($box)===$secret,'encrypted social secret round trip');
+    $assert(cms_social_decrypt($box)===$secret,'encrypted social secret round trip');
     $githubToken=str_repeat('t',32);
     content_studio_config_save('owner/repository','main',$githubToken,'https://example.com');
     $assert((content_studio_config()['token']??'')===$githubToken,'GitHub token decrypts for module use');
@@ -1292,7 +1292,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_internal_link_target('javascript:alert(1)'),'executable internal URL scheme rejected');
     $throws(static fn()=>content_studio_internal_link_target('/unverified/path/'),'non-canonical internal URL path rejected');
     $start=(new DateTimeImmutable('now'))->format('Y-m-d');
-    $settings=content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
+    $settings=cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
     $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
     $assert($settings['timezone']==='Europe/Berlin','IANA timezone is retained');
     $retryArticleFile='20261218-121212-abcdef12-003.json';
@@ -1313,13 +1313,13 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(($invalidCounterState['status']??'')==='failed'&&($invalidCounterState['retry_count']??null)==='not-a-number','invalid retry counter is rejected without mutating the queue');
     $invalidRetryState=content_studio_json_read(content_studio_storage_root().'/queue/'.$invalidRetryFile);
     $assert(($invalidRetryState['status']??'')==='partial_failed'&&!isset($invalidRetryState['retry_count']),'invalid retry history is rejected without mutating the queue');
-    $next=content_studio_social_schedule_next_slot();
+    $next=cms_social_schedule_next_slot();
     $zone=new DateTimeZone('Europe/Berlin');
     $nextDate=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$next,$zone);
     $assert($nextDate instanceof DateTimeImmutable&&$nextDate>new DateTimeImmutable('now',$zone),'next social slot is in the future');
-    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
-    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
-    content_studio_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
+    $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
+    cms_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
     $dailyRetryFile='20261218-121212-abcdef12-010-social.json';
     content_studio_json_write(content_studio_storage_root().'/queue/'.$dailyRetryFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$retryArticleFile,'cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64),'content_type'=>'article'],'schedule_policy'=>'daily_content','status'=>'failed','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
     $dailyRetry=content_studio_queue_retry($dailyRetryFile);
@@ -1348,7 +1348,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
     $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
     $throws(static fn()=>content_studio_schedule_save($disabledSocial,'20261218-121212-abcdef12-009.json',(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'social'),'manual social posts are blocked while social publishing is disabled');
-    content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
     $file='20261218-121212-abcdef12-001.json';
     $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
     content_studio_json_write(content_studio_article_path($file),$draft);
@@ -1360,7 +1360,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
     $queue=content_studio_json_read($queueFile);
     $assert(($queue['queue_type']??'')==='website','website queue item created');
-    content_studio_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
+    cms_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
     $draft['state']['social_image']=['public_id'=>'social-media-test'];content_studio_json_write(content_studio_article_path($file),$draft);
     content_studio_schedule_save($draft,$file,$future,'social');
     $cancelFile='20261218-121212-abcdef12-001-social.json';
@@ -1643,13 +1643,13 @@ try{
     $savedSlotSettings=content_studio_slot_settings_save(['publish_time'=>'09:45']);
     $assert($savedSlotSettings['publish_time']==='09:45'&&content_studio_slot_settings()['publish_time']==='09:45','daily publishing time is persisted and read back');
     $assert(str_contains($librarySource,'$candidate=$now->setTime($timeParts[0],$timeParts[1])')&&str_contains($librarySource,'$candidate=$at->modify(\'+1 day\')->setTime($timeParts[0],$timeParts[1])')&&str_contains($adminSource,"'save_publish_schedule'")&&str_contains($adminSource,'type="time" name="publish_time"'),'website and social daily queues use the configured publish time for new scheduled articles');
-    $secretKey=content_studio_social_secret_key();
+    $secretKey=cms_social_secret_key();
     $secretPath=content_studio_storage_root().'/social-secret.key';
     $assert(strlen($secretKey)===32&&is_file($secretPath)&&filesize($secretPath)===32,'social provider encryption key is created as exactly 32 bytes');
-    $assert(hash_equals($secretKey,content_studio_social_secret_key()),'social provider encryption key remains stable across reads');
+    $assert(hash_equals($secretKey,cms_social_secret_key()),'social provider encryption key remains stable across reads');
     if(PHP_OS_FAMILY!=='Windows'){$assert((fileperms($secretPath)&0777)===0600,'social provider encryption key has verified 0600 permissions');}
-    $secretBox=content_studio_social_encrypt('content-studio-secret-test');
-    $assert(content_studio_social_decrypt($secretBox)==='content-studio-secret-test','social provider credentials round-trip through authenticated encryption');
+    $secretBox=cms_social_encrypt('content-studio-secret-test');
+    $assert(cms_social_decrypt($secretBox)==='content-studio-secret-test','social provider credentials round-trip through authenticated encryption');
     if(PHP_OS_FAMILY!=='Windows'){
         foreach([dirname(content_studio_storage_root()),content_studio_storage_root(),content_studio_storage_root().'/articles',content_studio_storage_root().'/queue',content_studio_storage_root().'/deleted-articles'] as $privateDir){
             clearstatcache(true,$privateDir);
@@ -1937,9 +1937,9 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
         @unlink($symlinkPath);
     }
     $secret='module-secret-'.bin2hex(random_bytes(8));
-    $box=content_studio_social_encrypt($secret);
+    $box=cms_social_encrypt($secret);
     $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
-    $assert(content_studio_social_decrypt($box)===$secret,'encrypted social secret round trip');
+    $assert(cms_social_decrypt($box)===$secret,'encrypted social secret round trip');
     $githubToken=str_repeat('t',32);
     content_studio_config_save('owner/repository','main',$githubToken,'https://example.com');
     $assert((content_studio_config()['token']??'')===$githubToken,'GitHub token decrypts for module use');
@@ -1988,7 +1988,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_internal_link_target('javascript:alert(1)'),'executable internal URL scheme rejected');
     $throws(static fn()=>content_studio_internal_link_target('/unverified/path/'),'non-canonical internal URL path rejected');
     $start=(new DateTimeImmutable('now'))->format('Y-m-d');
-    $settings=content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
+    $settings=cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
     $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
     $assert($settings['timezone']==='Europe/Berlin','IANA timezone is retained');
     $retryArticleFile='20261218-121212-abcdef12-003.json';
@@ -2009,13 +2009,13 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $assert(($invalidCounterState['status']??'')==='failed'&&($invalidCounterState['retry_count']??null)==='not-a-number','invalid retry counter is rejected without mutating the queue');
     $invalidRetryState=content_studio_json_read(content_studio_storage_root().'/queue/'.$invalidRetryFile);
     $assert(($invalidRetryState['status']??'')==='partial_failed'&&!isset($invalidRetryState['retry_count']),'invalid retry history is rejected without mutating the queue');
-    $next=content_studio_social_schedule_next_slot();
+    $next=cms_social_schedule_next_slot();
     $zone=new DateTimeZone('Europe/Berlin');
     $nextDate=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$next,$zone);
     $assert($nextDate instanceof DateTimeImmutable&&$nextDate>new DateTimeImmutable('now',$zone),'next social slot is in the future');
-    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
-    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
-    content_studio_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
+    $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
+    cms_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
     $dailyRetryFile='20261218-121212-abcdef12-010-social.json';
     content_studio_json_write(content_studio_storage_root().'/queue/'.$dailyRetryFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$retryArticleFile,'cms_draft'=>['public_id'=>'social-retry-draft','source_hash'=>str_repeat('b',64),'content_type'=>'article'],'schedule_policy'=>'daily_content','status'=>'failed','all_channels'=>['telegram'],'channels'=>['telegram'],'results'=>['telegram'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
     $dailyRetry=content_studio_queue_retry($dailyRetryFile);
@@ -2044,7 +2044,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
     $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
     $throws(static fn()=>content_studio_schedule_save($disabledSocial,'20261218-121212-abcdef12-009.json',(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'social'),'manual social posts are blocked while social publishing is disabled');
-    content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
     $file='20261218-121212-abcdef12-001.json';
     $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
     content_studio_json_write(content_studio_article_path($file),$draft);
@@ -2056,7 +2056,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
     $queue=content_studio_json_read($queueFile);
     $assert(($queue['queue_type']??'')==='website','website queue item created');
-    content_studio_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
+    cms_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
     $draft['state']['social_image']=['public_id'=>'social-media-test'];content_studio_json_write(content_studio_article_path($file),$draft);
     content_studio_schedule_save($draft,$file,$future,'social');
     $cancelFile='20261218-121212-abcdef12-001-social.json';
