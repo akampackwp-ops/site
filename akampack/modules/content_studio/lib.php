@@ -1251,16 +1251,34 @@ function content_studio_sync_unlocked():array {
     content_studio_migrate_legacy_orders();
     // Reconcile active five-slot IDs to readable remote filenames before mapping GitHub status/delivery files.
     $batchState=content_studio_batch_state_read();
-    $sync=cms_order_chatgpt_sync_module('content_studio');
     $orders=[];
     foreach(content_studio_github_directory(cms_order_chatgpt_remote_directory('content_studio','orders'))as$file){
         $name=(string)($file['name']??'');$path=(string)($file['path']??'');
         $legacyName=preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\.json\\z/D',$name)===1;
         $slotName=preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$name)===1;
         if((!$legacyName&&!$slotName)||$path!==cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$name)continue;
-        try{$order=content_studio_github_file_read($path)['data'];$orderId=$order['internal_order_id']??$order['order_id']??null;$nameMatches=$legacyName&&$orderId===substr($name,0,-5)||$slotName&&($order['remote_order_filename']??null)===$name;if(($order['module']??'')==='content_studio'&&is_string($orderId)&&cms_order_chatgpt_id_valid($orderId)&&$nameMatches)$orders[]=$order;}catch(Throwable $readError){}
+        try{
+            $order=content_studio_github_file_read($path)['data'];
+            $orderId=$order['internal_order_id']??$order['order_id']??null;
+            $nameMatches=$legacyName&&$orderId===substr($name,0,-5)||$slotName&&($order['remote_order_filename']??null)===$name;
+            if(($order['module']??'')!=='content_studio'||!is_string($orderId)||!cms_order_chatgpt_id_valid($orderId)||!$nameMatches)continue;
+            $queueStatus=$order['queue_status']??null;
+            if(is_string($queueStatus)&&in_array($queueStatus,['pending','processing','needs_revision','failed','completed'],true)){
+                $localOrderPath=cms_order_chatgpt_local_path('orders','content_studio',$orderId);
+                if(is_file($localOrderPath)&&!is_link($localOrderPath)){
+                    $localOrder=cms_order_chatgpt_json_read($localOrderPath);
+                    if(($localOrder['module']??'')==='content_studio'&&($localOrder['order_id']??null)===$orderId&&!in_array(($localOrder['status']??''),['completed','superseded','cancelled','rejected'],true)&&($localOrder['queue_status']??null)!==$queueStatus){
+                        cms_order_chatgpt_update_local_order('content_studio',$orderId,['queue_status'=>$queueStatus]);
+                    }
+                }
+            }
+            $orders[]=$order;
+        }catch(Throwable $readError){
+            error_log('Content Studio remote order reconciliation skipped '.substr($name,0,120).': '.get_class($readError).' / '.$readError->getMessage());
+        }
     }
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
+    $sync=cms_order_chatgpt_sync_module('content_studio');
     $imported=[];$ignored=$sync['ignored']??[];$failures=[];
     foreach(cms_order_chatgpt_local_orders('content_studio')as$localOrder){
         $id=(string)($localOrder['order_id']??'');
