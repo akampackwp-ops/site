@@ -22,7 +22,7 @@
       const storedMessages = JSON.parse(readStore(localStore, storage) || '[]');
       if (Array.isArray(storedMessages)) {
         messages = storedMessages
-          .filter(message => message && typeof message === 'object' && !Array.isArray(message) && typeof message.text === 'string')
+          .filter(message => message && typeof message === 'object' && !Array.isArray(message) && typeof message.text === 'string' && !message.text.includes('ابتدا نام و شماره تماس را وارد کنید'))
           .slice(-80)
           .map(message => ({type: message.type === 'user' ? 'user' : 'bot', text: message.text.slice(0, 6000)}));
       }
