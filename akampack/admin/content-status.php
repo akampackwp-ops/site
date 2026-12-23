@@ -30,7 +30,6 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
     );
     if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
-    if ($isAjax) cms_admin_json_response(false, 'درخواست معتبر نیست.', 403);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
 }
@@ -55,7 +54,13 @@ if (!is_string($id) || !cms_content_json_id_is_valid($id)
     exit('اطلاعات تغییر وضعیت محتوا معتبر نیست.');
 }
 
-$pdo = cms_auth_db();
+try {
+    $pdo = cms_auth_db();
+} catch (Throwable $exception) {
+    error_log('CMS content status database connection failed: ' . get_class($exception));
+    if ($isAjax) cms_admin_json_response(false, 'ارتباط با پایگاه داده برقرار نشد.', 500);
+    throw $exception;
+}
 try {
     if (in_array($action, ['publish', 'unpublish'], true)) {
         $item = cms_content_repository_find($pdo, $id);
