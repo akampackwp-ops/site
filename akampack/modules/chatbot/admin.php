@@ -192,7 +192,7 @@ $base = CMS_BASE_PATH;
 <span class="chatbot-enable-title">فعال بودن چت‌بات</span>
 <input type="checkbox" name="enabled" value="1" <?= !empty($config['enabled']) ? 'checked' : '' ?>>
 <span class="chatbot-switch-track" aria-hidden="true"></span>
-<span class="chatbot-switch-state"><?= !empty($config['enabled']) ? 'روشن' : 'خاموش' ?></span>
+<span class="chatbot-switch-state"></span>
 </label>
 <p><label><input type="checkbox" name="cache_enabled" value="1" <?= !empty($config['cache_enabled']) ? 'checked' : '' ?>> استفاده از کش پرسش‌های پرتکرار</label></p>
 <button type="submit">ذخیره تنظیمات</button></form></div>
