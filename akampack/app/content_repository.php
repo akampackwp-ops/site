@@ -939,7 +939,8 @@ function cms_content_repository_set_publish_state(
 function cms_content_repository_find_published_by_slug(PDO $pdo, string $type, string $slug): ?array
 {
     if (!cms_content_json_type_is_valid($type)
-        || !cms_content_slug_is_valid($slug)) {
+        || !cms_content_slug_is_valid($slug)
+        || strtolower($slug) !== $slug) {
         throw new InvalidArgumentException('Public content route is invalid.');
     }
     $statement = $pdo->prepare(
