@@ -334,6 +334,7 @@ function cms_cloudflare_connection_status_cached(): array
         || !is_string($data['checked_at'] ?? null)) {
         return $refresh();
     }
+    if (!$data['connected']) return $refresh();
     return [
         'connected' => $data['connected'],
         'reachable' => (bool)($data['reachable'] ?? false),
