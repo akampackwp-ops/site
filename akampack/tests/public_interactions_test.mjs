@@ -117,7 +117,8 @@ assert.ok(files.endpoint.indexOf("Public, fixed-name assets") < files.endpoint.i
 assert.match(files.endpoint, /Content-Length/);
 assert.match(files.endpoint, /is_readable\(\$assetPath\)/);
 assert.match(files.endpoint, /'icon' => \[__DIR__ \. '\/img\/icon\.webp', 'image\/webp', 86400\]/);
-assert.match(files.endpoint, /readfile\(\$assetPath\)/);
+assert.match(files.endpoint, /file_get_contents\(\$assetPath\)/);
+assert.match(files.endpoint, /echo \$assetContents/);
 assert.match(files.chatbotCss, /#kaveh-chat-launcher\[hidden\],#kaveh-chat-user\[hidden\]\{display:none!important\}/);
 assert.equal(hasBalancedCssBlocks(files.pageCss), true);
 assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
