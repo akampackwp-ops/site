@@ -11,6 +11,41 @@ function cms_content_render_escape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function cms_content_render_html_has_root_element(string $source, string $tag): bool
+{
+    $tag = strtolower(trim($tag));
+    if ($source === '' || strlen($source) > 1048576 || preg_match('//u', $source) !== 1
+        || preg_match('/\\A[a-z][a-z0-9-]{0,31}\\z/D', $tag) !== 1
+        || !class_exists(DOMDocument::class)) {
+        return false;
+    }
+
+    $previousErrorMode = libxml_use_internal_errors(true);
+    $document = new DOMDocument('1.0', 'UTF-8');
+    try {
+        $loaded = $document->loadHTML(
+            '<?xml encoding="UTF-8"><div id="cms-html-root">' . $source . '</div>',
+            LIBXML_NONET | LIBXML_HTML_NODEFDTD
+        );
+        if (!$loaded) return false;
+        $root = null;
+        foreach ($document->getElementsByTagName('div') as $element) {
+            if ($element->getAttribute('id') === 'cms-html-root') {
+                $root = $element;
+                break;
+            }
+        }
+        if (!($root instanceof DOMElement)) return false;
+        foreach ($root->childNodes as $child) {
+            if ($child instanceof DOMElement && strtolower($child->tagName) === $tag) return true;
+        }
+        return false;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousErrorMode);
+    }
+}
+
 function cms_content_render_html_has_builder_marker(string $source): bool
 {
     if ($source === '' || strlen($source) > 1048576 || preg_match('//u', $source) !== 1
@@ -180,9 +215,25 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                             $name = strtolower($attribute->name);
                             $value = trim($attribute->value);
                             $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','rx','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled'], true)
-                                || str_starts_with($name, 'aria-') || (str_starts_with($name, 'data-') && !in_array($name, ['data-page-section-id', 'data-cms-builder'], true))
+                                || str_starts_with($name, 'aria-')
+                                || (str_starts_with($name, 'data-')
+                                    && !in_array($name, ['data-page-section-id', 'data-cms-builder'], true)
+                                    && !str_starts_with($name, 'data-builder-'))
                                 || ($preserveBuilderMarker && $name === 'data-cms-builder' && $tag === 'div'
                                     && $node->parentNode === $root && $value === '1');
+                            if ($name === 'class') {
+                                $classes = preg_split('/\\s+/', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                                $classes = array_values(array_filter(
+                                    $classes,
+                                    static fn (string $class): bool => !in_array($class, ['is-builder-selected', 'is-builder-drag-source'], true)
+                                ));
+                                if ($classes === []) {
+                                    $keep = false;
+                                } else {
+                                    $node->setAttribute('class', implode(' ', $classes));
+                                    $keep = true;
+                                }
+                            }
                             if (in_array($name, ['href','src','poster'], true)) {
                                 $safePath = $value !== '' && !str_contains($value, '\\')
                                     && !preg_match('/[\x00-\x20\x7f]/', $value)
