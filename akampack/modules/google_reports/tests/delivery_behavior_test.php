@@ -345,7 +345,7 @@ $assert(str_contains($importedRecoverySource, "['overview'] ?? null")
     && str_contains($importedRecoverySource, "['actions'] ?? null"),
     'already-imported recovery refuses histories missing the analysis, evidence, or action collections');
 $assert(str_contains($importedRecoverySource, '$expectedSourceFile')
-    && str_contains($importedRecoverySource, "['source_file'] ?? '') === \\$expectedSourceFile"),
+    && str_contains($importedRecoverySource, "['source_file'] ?? '') === \$expectedSourceFile"),
     'already-imported recovery checks that history points to the exact delivery source file');
 
 $assert(str_contains($importedRecoverySource, 'cms_order_chatgpt_save_artifacts(')
