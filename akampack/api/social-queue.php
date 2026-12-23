@@ -35,7 +35,7 @@ try {
     error_log('Social ingest module-state check failed: ' . get_class($exception));
     cms_social_ingest_response(503, ['ok' => false, 'message' => 'وضعیت ماژول‌های مقصد قابل تأیید نیست.']);
 }
-if (cms_integration_is_available('content_studio')) {
+if (cms_integration_module_package_present('content_studio')) {
     cms_social_ingest_response(404, ['ok' => false, 'message' => 'درگاه دریافت صف فقط روی سایت آنلاین مقصد فعال است.']);
 }
 
