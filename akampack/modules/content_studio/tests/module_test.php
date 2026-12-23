@@ -8,8 +8,8 @@ require_once dirname(__DIR__).'/lib.php';
 require_once dirname(__DIR__,3).'/app/social_publisher.php';
 require_once dirname(__DIR__,3).'/app/social_queue.php';
 cms_social_storage_bootstrap();
-$checks=0;
-$assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Content Studio test failed: '.$label);};
+$checks=0;$failures=[];
+$assert=static function(bool $ok,string $label)use(&$checks,&$failures):void{$checks++;if(!$ok)$failures[]=$label;};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
 $workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
 $socialWorkerSource=(string)file_get_contents(dirname(__DIR__,3).'/app/social_worker.php');
@@ -1513,5 +1513,6 @@ $draftSource=['content_studio_source'=>['module'=>'content_studio','article_file
 $hashArticle['order_id']='order-test';$changedHashArticle['order_id']='order-test';
 $assert(content_studio_draft_source_matches($draftSource,$hashArticle,'test-article.json')&&!content_studio_draft_source_matches($draftSource,$changedHashArticle,'test-article.json'),'CMS draft reuse is allowed only while the current article fingerprint still matches');
 $assert(str_contains($librarySource,'function content_studio_legacy_delivery_is_current')&&str_contains($librarySource,'content_studio_legacy_delivery_is_current($oldDelivery,$id)')&&str_contains($librarySource,'array_key_exists')&&str_contains($librarySource,'tags')&&str_contains($librarySource,'categories'),'legacy delivery migration accepts only the current article contract and refuses obsolete free-form taxonomy');
-                                echo 'Content Studio module tests passed ('.$checks." assertions).\n";
+if($failures!==[]){fwrite(STDERR,"Content Studio module tests failed: ".count($failures)." of ".$checks." assertions.\n");foreach($failures as $index=>$label)fwrite(STDERR,($index+1).". ".$label."\n");throw new RuntimeException("Content Studio test suite failed; all assertion failures are listed above.");}
+echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
