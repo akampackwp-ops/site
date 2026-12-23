@@ -1821,10 +1821,6 @@ function content_studio_queue_cancel(string $queueFile):array {
     }finally{if($socialQueue)cms_social_queue_unlock($lock);else content_studio_queue_control_unlock($lock);}
 }
 
-function content_studio_queue_retry(string $queueFile):array {
-    return cms_social_queue_retry($queueFile);
-}
-
 function content_studio_internal_link_target(string $url):array {
     if($url===''||preg_match('/[\\x00-\\x20\\\\]/',$url))throw new InvalidArgumentException('پیوند داخلی معتبر نیست.');
     $parts=parse_url($url);if(!is_array($parts))throw new InvalidArgumentException('ساختار پیوند داخلی معتبر نیست.');
