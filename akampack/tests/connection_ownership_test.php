@@ -96,6 +96,7 @@ $assert(str_contains($contentStudioAdmin, 'tab=publishing')
     'local Content Studio shows destination delivery state but has no Social queue or retry controls');
 $assert(str_contains($contentStudio, 'content_studio_social_destination_deliver(')
     && !str_contains($contentStudio, 'cms_social_queue_')
+    && !str_contains($contentStudio, 'app/social_queue.php')
     && !str_contains($contentStudioWorker, 'cms_social_queue_'),
     'Content Studio sends Social payloads to the destination API and has no dependency on the core Social queue');
 $assert(str_contains($contentStudioWorker, 'content_studio_queue_items()')
