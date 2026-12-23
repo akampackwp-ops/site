@@ -515,8 +515,10 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
             throw new RuntimeException('ریشه فایل‌های سایت برای پاک‌سازی معتبر نیست.');
         }
 
+        $privateModulesRoot = $privateRoot . DIRECTORY_SEPARATOR . 'modules';
+        if (is_link($privateModulesRoot)) throw new RuntimeException('ریشه داده‌های خصوصی ماژول‌ها symlink است.');
         $privateModulePath = $privateModulesRoot . DIRECTORY_SEPARATOR . $slug;
-        $filesDeleted = cms_module_remove_owned_path($privateModulePath, $privateRoot);
+        $filesDeleted = cms_module_remove_owned_path($privateModulePath, $privateModulesRoot);
 
         if ($slug === 'multilingual') {
             $filesDeleted += cms_module_remove_owned_path(
@@ -530,9 +532,10 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
                  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table LIMIT 1'
             );
             $exists->execute(['table' => $tableName]);
+            $publishedRoot = $publicRoot . DIRECTORY_SEPARATOR . 'published';
+            if (is_link($publishedRoot)) throw new RuntimeException('ریشه خروجی عمومی زبان‌ها symlink است.');
             if ($exists->fetchColumn()) {
                 $locales = $pdo->query('SELECT locale FROM ' . chr(96) . $tableName . chr(96))->fetchAll(PDO::FETCH_COLUMN);
-                $publishedRoot = $publicRoot . DIRECTORY_SEPARATOR . 'published';
                 foreach ($locales as $locale) {
                     if (!is_string($locale)
                         || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
@@ -540,14 +543,14 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
                     }
                     $filesDeleted += cms_module_remove_owned_path(
                         $publishedRoot . DIRECTORY_SEPARATOR . $locale,
-                        $publicRoot
+                        $publishedRoot
                     );
                 }
             }
             foreach (['locale-map.html', 'locale-redirects.html'] as $generatedFile) {
                 $filesDeleted += cms_module_remove_owned_path(
-                    $publicRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $generatedFile,
-                    $publicRoot
+                    $publishedRoot . DIRECTORY_SEPARATOR . $generatedFile,
+                    $publishedRoot
                 );
             }
         }
