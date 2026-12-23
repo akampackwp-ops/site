@@ -164,7 +164,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_social_storage_bootstrap();
             $disconnectPlatform = is_string($_POST['disconnect_platform'] ?? null) ? $_POST['disconnect_platform'] : '';
             if ($action === 'save_social_connections' && $disconnectPlatform !== '') {
-                if (($_POST['confirm_disconnect_platform'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال این شبکه، تأیید صریح لازم است.');
+                $disconnectConfirmations = $_POST['confirm_disconnect_platform'] ?? [];
+                if (!is_array($disconnectConfirmations) || ($disconnectConfirmations[$disconnectPlatform] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال این شبکه، تأیید همان شبکه را فعال کن.');
                 cms_social_connection_disconnect($disconnectPlatform);
                 $notice = 'اطلاعات اتصال ' . (cms_social_platforms()[$disconnectPlatform]['label'] ?? 'شبکه انتخاب‌شده') . ' حذف شد.';
                 cms_security_audit_log('social_platform_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -831,7 +832,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 <label><?= $instagram ? 'کلید API سرویس Chirpie' : 'توکن ربات / سرویس' ?><input type="password" name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'api_key' : 'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?= !empty($saved['configured']) ? 'کلید ذخیره شده؛ برای حفظ آن خالی بگذار' : 'کلید اتصال را وارد کن' ?>"></label>
 <?php if (!$instagram): ?><button class="secondary-button settings-social-test" type="submit" name="test_platform" value="<?= cms_escape($platform) ?>" <?= empty($saved['configured']) ? 'disabled' : '' ?>>ارسال پیام آزمایشی</button><?php endif; ?>
 <?php if (!empty($saved['configured'])): ?>
-<label class="settings-social-disconnect-confirm"><input type="checkbox" name="confirm_disconnect_platform" value="yes"> حذف اطلاعات این اتصال را تأیید می‌کنم</label>
+<label class="settings-social-disconnect-confirm"><input type="checkbox" name="confirm_disconnect_platform[<?= cms_escape($platform) ?>]" value="yes"> حذف اطلاعات این اتصال را تأیید می‌کنم</label>
 <button class="danger-button settings-social-disconnect" type="submit" name="disconnect_platform" value="<?= cms_escape($platform) ?>">قطع اتصال <?= cms_escape($meta['label']) ?></button>
 <?php endif; ?>
 </article>
