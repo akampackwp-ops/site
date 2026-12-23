@@ -15,6 +15,7 @@ on:
       - "akampack/modules/chatbot/**"
       - "theme/home.html"
       - "akampack/tests/public_interactions_test.mjs"
+      - "akampack/tests/public_interactions_browser_test.py"
       - ".github/workflows/akampack-public-ui-check.yml"
   pull_request:
     paths:
