@@ -1833,7 +1833,7 @@ function content_studio_internal_link_target(string $url):array {
     $base=rtrim((string)(defined('CMS_BASE_PATH')?CMS_BASE_PATH:''),'/');
     if($base!==''){if(!str_starts_with($path,$base.'/'))throw new InvalidArgumentException('مسیر پیوند داخلی خارج از مسیر نصب سایت است.');$path=substr($path,strlen($base));}
     $segments=explode('/',trim($path,'/'));if(count($segments)!==2||!in_array($segments[0],['article','page'],true))throw new InvalidArgumentException('پیوند داخلی باید به مسیر یک مقاله یا برگه عمومی اشاره کند.');
-    $slug=rawurldecode($segments[1]);if(preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D',$slug)!==1)throw new InvalidArgumentException('شناسه محتوای پیوند داخلی معتبر نیست.');
+    $slug=rawurldecode($segments[1]);if(!cms_content_slug_is_valid($slug))throw new InvalidArgumentException('شناسه محتوای پیوند داخلی معتبر نیست.');
     return ['content_type'=>$segments[0],'slug'=>$slug,'path'=>$path];
 }
 function content_studio_article_source_hash(array $article):string {
