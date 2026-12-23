@@ -319,7 +319,7 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <nav class="public-footer-nav" aria-label="پیوندهای فوتر"><?= $renderFooterItems($footerItemsByParent['root'] ?? []) ?></nav>
 <?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/script.js?v=global-isolated-4')) ?>" defer></script>
-<?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=page-isolated-9')) ?>" defer></script><?php endif; ?>
+<?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=page-isolated-10')) ?>" defer></script><?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/public.js?v=public-isolated-2')) ?>" defer></script>
 </body>
 </html>
