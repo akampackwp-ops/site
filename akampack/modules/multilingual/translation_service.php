@@ -1390,7 +1390,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     if (is_array($oldEntry)) {
         $oldPendingPath = (string) ($oldEntry['pending_body_html_path'] ?? '');
         if ($oldPendingPath !== '' && $oldPendingPath !== $relative
-            && preg_match('/\\Atranslations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldPendingPath) === 1) {
+            && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldPendingPath) === 1) {
             $oldPendingFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPendingPath);
             if (!is_link($oldPendingFile) && is_file($oldPendingFile)
                 && cms_multilingual_path_within(realpath($oldPendingFile) ?: '', $privateRoot)) @unlink($oldPendingFile);
@@ -2415,7 +2415,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     }
     $oldBody = (string) ($entry['body_html_path'] ?? '');
     if ($oldBody !== '' && $oldBody !== $relative
-        && preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldBody) === 1) {
+        && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldBody) === 1) {
         $oldFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldBody);
         if (!is_link($oldFile) && is_file($oldFile)
             && cms_multilingual_path_within(realpath($oldFile) ?: '', $privateRoot)) @unlink($oldFile);
