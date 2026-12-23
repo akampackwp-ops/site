@@ -62,6 +62,16 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
+if(in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)&&$activeTab==='orders'){
+ try{
+  $deliverySync=content_studio_sync();
+  $importedCount=count($deliverySync['imported']??[]);
+  if($importedCount>0)$notice=$importedCount.' مقاله از GitHub دریافت و به جایگاه‌های تولید محتوا اضافه شد.';
+ }catch(Throwable $syncError){
+  error_log('Content Studio admin delivery synchronization failed: '.get_class($syncError).' / '.$syncError->getMessage());
+  if($error==='')$error='همگام‌سازی مقاله‌های تحویل‌شده از GitHub انجام نشد؛ اتصال GitHub و گزارش خطای سرور را بررسی کنید.';
+ }
+}
 content_studio_config();$slotSettings=content_studio_slot_settings();$slotStatus=content_studio_batch_state_read();
 $allArticles=content_studio_articles();
 $allActiveArticles=array_values(array_filter($allArticles,static fn(array $article):bool=>empty($article['state']['completed_at'])&&empty($article['feedback']['archived'])&&empty($article['feedback']['deleted'])));
