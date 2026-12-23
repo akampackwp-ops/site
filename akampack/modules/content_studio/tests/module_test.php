@@ -755,7 +755,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     foreach(['Not/AZone','', 'Europe/Invalid'] as $badZone) $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>$badZone,'times'=>'09:00']),'invalid optional social schedule timezone is rejected: '.$badZone);
     foreach(['25:99','9:00','09:0','aa:bb','09:00,25:99'] as $badTimes) $throws(static fn()=>cms_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>$badTimes]),'invalid optional social schedule time list is rejected: '.$badTimes);
     $defaultSlotSettings=content_studio_slot_settings();
-    $assert($defaultSlotSettings['capacity']===5&&$defaultSlotSettings['publish_time']==='11:00'&&$defaultSlotSettings['timezone']==='Asia/Tehran','daily Content Studio schedule defaults to five slots and 11:00 Tehran time');
+    $assert($defaultSlotSettings['capacity']===5&&$defaultSlotSettings['publish_time']==='09:45'&&$defaultSlotSettings['timezone']==='Asia/Tehran','daily Content Studio schedule retains the previously saved time and fixed five-slot Tehran policy');
     foreach(['00:00','08:05','11:00','23:59'] as $validTime){
         $savedSlotSettings=content_studio_slot_settings_save(['publish_time'=>$validTime]);
         $assert($savedSlotSettings['publish_time']===$validTime&&$savedSlotSettings['capacity']===5&&$savedSlotSettings['timezone']==='Asia/Tehran','valid 24-hour daily publication time is saved without changing fixed capacity or timezone: '.$validTime);
