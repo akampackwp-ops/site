@@ -102,7 +102,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <?php $adminUser = $actor; $activeSection = $type === 'page' ? 'pages' : 'articles'; $adminTitle = $type === 'page' ? 'برگه‌ها' : 'مقالات'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
-<h1><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></h1>
+<h2><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></h2>
 
 </header>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'deleted'): ?><div class="notice ok" role="status">محتوا حذف شد.</div><?php elseif ($notice === 'bulk_completed'): ?><div class="notice ok" role="status">عملیات گروهی انجام شد.</div><?php elseif ($notice === 'bulk_partial'): ?><div class="notice" role="status">بعضی موارد انجام نشدند؛ وضعیت یا نسخه آن‌ها تغییر کرده بود.</div><?php endif; ?>
