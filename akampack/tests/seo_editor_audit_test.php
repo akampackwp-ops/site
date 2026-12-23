@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$source = file_get_contents(__DIR__ . '/../modules/seo/editor_audit.php');
+$source = file_get_contents(__DIR__ . '/../seo/editor_audit.php');
 $editorJs = file_get_contents(__DIR__ . '/../admin/assets/seo-audit.js');
 if (!is_string($editorJs)) throw new RuntimeException('SEO editor JavaScript could not be read.');
 if (!is_string($source)) {
