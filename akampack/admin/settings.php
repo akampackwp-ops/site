@@ -750,7 +750,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 $googleConnected = !empty($googleReportsConfig['refresh_token']['value']);
 $googleSecretConfigured = !empty($googleReportsConfig['oauth_client_secret']);
 $googleRedirectDefault = (string)($googleReportsConfig['redirect_uri'] ?? '');
-$googleRedirectPlaceholder = 'https://example.com' . CMS_BASE_PATH . '/admin/modules.php?module=google_reports&oauth_callback=1';
+$googleRedirectPlaceholder = 'https://example.com' . CMS_BASE_PATH . '/admin/module.php?module=google_reports&oauth_callback=1';
 $googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
 $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
 ?>
