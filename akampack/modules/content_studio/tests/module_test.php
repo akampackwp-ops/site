@@ -442,7 +442,7 @@ $assert(str_contains($workerSource, 'content_studio_queue_items()') && !str_cont
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completionPreflightEnd=$completeOffset!==false?strpos($libSource,'function content_studio_queue_items',$completeOffset):false;
     $completionPreflight=$completeOffset!==false&&$completionPreflightEnd!==false?substr($libSource,$completeOffset,$completionPreflightEnd-$completeOffset):'';
-    $assert(strpos($completionPreflight,'content_studio_social_enabled_channels()===[]')<strpos($completionPreflight,'content_studio_create_cms_draft(')&&str_contains($completionPreflight,'حداقل یک شبکه اجتماعی'), 'article completion validates enabled social destinations before creating a CMS draft, avoiding orphan drafts on predictable configuration errors');
+    $assert(strpos($completionPreflight,'content_studio_social_enabled_channels()===[]')<strpos($completionPreflight,'content_studio_create_cms_draft_unlocked(')&&str_contains($completionPreflight,'حداقل یک شبکه مجاز انتخاب کن'), 'article completion validates enabled social destinations before creating a CMS draft, avoiding orphan drafts on predictable configuration errors');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
     $assert(is_string($libSource)&&$completeOffset!==false
@@ -452,7 +452,7 @@ $assert(str_contains($workerSource, 'content_studio_queue_items()') && !str_cont
         &&str_contains($completeSource,'foreach([$websitePath] as $queuePath)')
         &&str_contains($completeSource,'is_link($queuePath)')
         &&str_contains($completeSource,"!is_array(\$existingWebsite)&&(\$state['cms_draft']['status']??'draft')!=='draft'")
-        &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review']")
+        &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review','cancelled']")
         ,'article completion rechecks archived/deleted state and queue path safety before creating queues');
      $batchStartOffset=strpos($libSource,'function content_studio_batch_start(');
      $batchFinalizeOffset=strpos($libSource,'function content_studio_batch_finalize(');
@@ -508,8 +508,8 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
      $plannedBatchOrder1Again=content_studio_batch_order_id($batchIdState,1);
      $plannedBatchOrder2=content_studio_batch_order_id($batchIdState,2);
      $assert($plannedBatchOrder1===$plannedBatchOrder1Again&&$plannedBatchOrder1!==$plannedBatchOrder2&&cms_order_chatgpt_id_valid($plannedBatchOrder1),'planned order IDs are deterministic per batch slot and satisfy the central order ID contract');
-     $assert(str_contains($batchGenerateSource,'content_studio_batch_order_id($state,$slot)')&&str_contains($batchGenerateSource,'content_studio_batch_state_write($state);')&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id)"),'batch slot IDs are persisted before order creation and missing local records are safely reconstructed after interruption');
-     $assert($batchStartOffset!==false&&str_contains($batchStartSource,'content_studio_batch_generate_locked($state)')&&$batchGenerateOffset!==false&&str_contains($batchGenerateSource,"count(\$state['order_ids'])<5")&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id)")&&str_contains($batchGenerateSource,'content_studio_batch_publish_orders($state)'),'explicit batch start creates five independent one-article orders and publishes the batch to GitHub');
+     $assert(str_contains($batchGenerateSource,'content_studio_batch_order_id($state,$slot)')&&str_contains($batchGenerateSource,'content_studio_batch_state_write($state);')&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id,\$slot+1)"),'batch slot IDs are persisted before order creation and missing local records are safely reconstructed after interruption');
+     $assert($batchStartOffset!==false&&str_contains($batchStartSource,'content_studio_batch_generate_locked($state)')&&$batchGenerateOffset!==false&&str_contains($batchGenerateSource,"count(\$state['order_ids'])<5")&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id,\$slot+1)")&&str_contains($batchGenerateSource,'content_studio_batch_publish_orders($state)'),'explicit batch start creates five independent one-article orders and publishes the batch to GitHub');
      $assert($batchPublishOffset!==false&&str_contains($batchPublishSource,'cms_order_chatgpt_publish_queued(5,$keys)')&&str_contains($batchPublishSource,'local_outbox')&&str_contains($batchPublishSource,"'github_failed'"),'batch GitHub publishing is limited to the exact five order keys and detects queued local outbox records after a skipped or failed attempt');
      $batchGateOffset=strpos($libSource,'function content_studio_batch_orders_published(');
      $batchGateSource=$batchGateOffset!==false?substr($libSource,$batchGateOffset,1800):'';
@@ -1255,7 +1255,7 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completionPreflightEnd=$completeOffset!==false?strpos($libSource,'function content_studio_queue_items',$completeOffset):false;
     $completionPreflight=$completeOffset!==false&&$completionPreflightEnd!==false?substr($libSource,$completeOffset,$completionPreflightEnd-$completeOffset):'';
-    $assert(strpos($completionPreflight,'content_studio_social_enabled_channels()===[]')<strpos($completionPreflight,'content_studio_create_cms_draft(')&&str_contains($completionPreflight,'حداقل یک شبکه اجتماعی'), 'article completion validates enabled social destinations before creating a CMS draft, avoiding orphan drafts on predictable configuration errors');
+    $assert(strpos($completionPreflight,'content_studio_social_enabled_channels()===[]')<strpos($completionPreflight,'content_studio_create_cms_draft_unlocked(')&&str_contains($completionPreflight,'حداقل یک شبکه مجاز انتخاب کن'), 'article completion validates enabled social destinations before creating a CMS draft, avoiding orphan drafts on predictable configuration errors');
     $completeOffset=is_string($libSource)?strpos($libSource,'function content_studio_complete_article('):false;
     $completeSource=$completeOffset!==false?substr($libSource,$completeOffset):'';
     $assert(is_string($libSource)&&$completeOffset!==false
@@ -1265,7 +1265,7 @@ $assert(str_contains($retrySource,'$retryTimezone=($item[\'schedule_policy\']??\
         &&str_contains($completeSource,'foreach([$websitePath] as $queuePath)')
         &&str_contains($completeSource,'is_link($queuePath)')
         &&str_contains($completeSource,"!is_array(\$existingWebsite)&&(\$state['cms_draft']['status']??'draft')!=='draft'")
-        &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review']")
+        &&str_contains($completeSource,"['queued','processing','published','sent','failed','partial_failed','needs_review','cancelled']")
         ,'article completion rechecks archived/deleted state and queue path safety before creating queues');
      $batchStartOffset=strpos($libSource,'function content_studio_batch_start(');
      $batchFinalizeOffset=strpos($libSource,'function content_studio_batch_finalize(');
@@ -1286,8 +1286,8 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
      $plannedBatchOrder1Again=content_studio_batch_order_id($batchIdState,1);
      $plannedBatchOrder2=content_studio_batch_order_id($batchIdState,2);
      $assert($plannedBatchOrder1===$plannedBatchOrder1Again&&$plannedBatchOrder1!==$plannedBatchOrder2&&cms_order_chatgpt_id_valid($plannedBatchOrder1),'planned order IDs are deterministic per batch slot and satisfy the central order ID contract');
-     $assert(str_contains($batchGenerateSource,'content_studio_batch_order_id($state,$slot)')&&str_contains($batchGenerateSource,'content_studio_batch_state_write($state);')&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id)"),'batch slot IDs are persisted before order creation and missing local records are safely reconstructed after interruption');
-     $assert($batchStartOffset!==false&&str_contains($batchStartSource,'content_studio_batch_generate_locked($state)')&&$batchGenerateOffset!==false&&str_contains($batchGenerateSource,"count(\$state['order_ids'])<5")&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id)")&&str_contains($batchGenerateSource,'content_studio_batch_publish_orders($state)'),'explicit batch start creates five independent one-article orders and publishes the batch to GitHub');
+     $assert(str_contains($batchGenerateSource,'content_studio_batch_order_id($state,$slot)')&&str_contains($batchGenerateSource,'content_studio_batch_state_write($state);')&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id,\$slot+1)"),'batch slot IDs are persisted before order creation and missing local records are safely reconstructed after interruption');
+     $assert($batchStartOffset!==false&&str_contains($batchStartSource,'content_studio_batch_generate_locked($state)')&&$batchGenerateOffset!==false&&str_contains($batchGenerateSource,"count(\$state['order_ids'])<5")&&str_contains($batchGenerateSource,"content_studio_create_order(1,'both','',[],\$id,\$slot+1)")&&str_contains($batchGenerateSource,'content_studio_batch_publish_orders($state)'),'explicit batch start creates five independent one-article orders and publishes the batch to GitHub');
      $assert($batchPublishOffset!==false&&str_contains($batchPublishSource,'cms_order_chatgpt_publish_queued(5,$keys)')&&str_contains($batchPublishSource,'local_outbox')&&str_contains($batchPublishSource,"'github_failed'"),'batch GitHub publishing is limited to the exact five order keys and detects queued local outbox records after a skipped or failed attempt');
      $batchGateOffset=strpos($libSource,'function content_studio_batch_orders_published(');
      $batchGateSource=$batchGateOffset!==false?substr($libSource,$batchGateOffset,1800):'';
