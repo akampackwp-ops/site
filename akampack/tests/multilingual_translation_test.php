@@ -334,7 +334,7 @@ if (strpos($serviceSource, 'function cms_multilingual_build_shared_chrome(')
     throw new RuntimeException('Shared chrome rendering must be defined before its builder asset-detection helper.');
 }
 $menuBuilderSource = file_get_contents(dirname(__DIR__) . '/admin/assets/menus.js');
-$footerBuilderSource = file_get_contents(dirname(__DIR__) . '/admin/assets/footer-builder.js');
+$footerBuilderSource = file_get_contents(dirname(__DIR__) . '/admin/assets/builder.js');
 if (!str_contains($menuBuilderSource, 'data-cms-builder="1"')
     || !str_contains($footerBuilderSource, 'data-cms-builder="1"')) {
     throw new RuntimeException('Menu and footer builder serializers must emit the shared chrome marker consumed by multilingual asset detection.');
