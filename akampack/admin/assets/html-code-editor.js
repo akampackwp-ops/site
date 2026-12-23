@@ -33,7 +33,7 @@ const mount=async textarea=>{
   extraKeys:{'Ctrl-Q':cm=>cm.foldCode(cm.getCursor()),'Tab':cm=>cm.execCommand('indentMore'),'Shift-Tab':cm=>cm.execCommand('indentLess')}
  });
  editor.on('change',cm=>{textarea.value=cm.getValue();textarea.dispatchEvent(new Event('input',{bubbles:true}));});
- const api={getValue:()=>editor.getValue(),setValue:value=>{editor.setValue(String(value??''));textarea.value=editor.getValue();},focus:()=>editor.focus(),refresh:()=>editor.refresh(),getTextArea:()=>textarea,foldAll:()=>{for(let line=0;line<editor.lineCount();line++)editor.foldCode({line,ch:0});},editor};
+ const api={getValue:()=>editor.getValue(),setValue:value=>{editor.setValue(String(value??''));textarea.value=editor.getValue();},focus:()=>editor.focus(),refresh:()=>editor.refresh(),show:()=>{editor.getWrapperElement().hidden=false;editor.refresh();},hide:()=>{editor.getWrapperElement().hidden=true;},getWrapperElement:()=>editor.getWrapperElement(),getTextArea:()=>textarea,foldAll:()=>{for(let line=0;line<editor.lineCount();line++)editor.foldCode({line,ch:0});},editor};
  textarea.__htmlCodeEditor=api;instance=api;return api;
 };
 window.CMSHtmlCodeEditor=Object.freeze({ensure,mount,beautify});
