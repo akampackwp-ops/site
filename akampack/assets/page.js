@@ -69,6 +69,14 @@ const pageBindBackdropClose = (dialog, close) => {
   });
 };
 
+const runPageFeature = (name, setup) => {
+  try {
+    setup();
+  } catch (error) {
+    console.error('[page-interactions] ' + name + ' failed:', error);
+  }
+};
+
 /* Native mobile navigation used by the element library. */
 document.querySelectorAll('details.mobilenav').forEach(menu => {
   menu.addEventListener('click', event => {
@@ -101,6 +109,7 @@ window.addEventListener('resize', () => {
   }
 });
 
+runPageFeature('reveal', () => {
 const revealTargets = new Set(
   document.querySelectorAll('.reveal, .heading.split, .brand-grid')
 );
@@ -137,6 +146,9 @@ if ('IntersectionObserver' in window) {
   revealItems.forEach(item => item.classList.add('reveal', 'visible'));
 }
 
+});
+
+runPageFeature('certificate-lightbox', () => {
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button, .cert-grid figure > a, .cert-grid figure > img, .trophy-grid figure > button, .trophy-grid figure > a, .trophy-grid figure > img, .trophies figure > button, .trophies figure > a, .trophies figure > img, .awards-grid figure > button, .awards-grid figure > a, .awards-grid figure > img, [data-lightbox] img, img[data-lightbox]')];
 let lightbox = document.querySelector('.certificate-lightbox');
 if (lightbox && !lightbox.querySelector('.lightbox-body img')) {
@@ -277,6 +289,9 @@ if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-b
   });
 }
 
+});
+
+runPageFeature('about-video', () => {
 // About video lightbox
 const videoTriggers = document.querySelectorAll('.video-play');
 let videoLightbox = document.querySelector('.video-popup:not(.events-video)');
@@ -460,6 +475,9 @@ if (reducedMotionQuery?.addEventListener) {
   reducedMotionQuery?.addListener?.(handleReducedMotionChange);
 }
 
+});
+
+runPageFeature('exhibition-video', () => {
 // Exhibition video gallery
 let eventVideoPopup = document.querySelector('.events-video');
 const eventVideoSourceTriggers = [...document.querySelectorAll('.events-list article [data-video-src], .events-list [data-video-index][data-video-src]')];
@@ -597,8 +615,11 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
   });
 }
 
+});
+
 /* Element library interactions */
 (() => {
+  try {
   const getModalVideo = modal => modal.querySelector('video');
   let modalPreviousFocus = null;
 
@@ -649,6 +670,9 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
 
   });
 
+  } catch (error) {
+    console.error('[page-interactions] element-library failed:', error);
+  }
 })();
 
 document.documentElement.dataset.pageInteractionsReady = '1';
