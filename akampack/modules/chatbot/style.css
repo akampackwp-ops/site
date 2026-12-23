@@ -46,7 +46,7 @@
   width:32px;
   height:32px;
   object-fit:contain;
-  filter:brightness(0) invert(1);
+  filter:none;
 }
 #kaveh-chat{
   position:fixed;
