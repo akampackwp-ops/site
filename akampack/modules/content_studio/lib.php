@@ -288,6 +288,74 @@ function content_studio_config():array {
     content_studio_json_write($path, $config);
     return $config;
 }
+
+function content_studio_social_destination_path():string {
+    return content_studio_storage_root().'/social-destination.json';
+}
+function content_studio_social_destination_config():array {
+    $stored=content_studio_json_read(content_studio_social_destination_path(),['schema'=>1,'url'=>'','token'=>[],'channels'=>[]]);
+    if(($stored['schema']??null)!==1||!is_string($stored['url']??null)||!is_array($stored['channels']??null))throw new RuntimeException('تنظیمات اتصال مرکز عملیات به سایت مقصد معتبر نیست.');
+    $token=cms_social_decrypt(is_array($stored['token']??null)?$stored['token']:[]);
+    return ['url'=>(string)$stored['url'],'token'=>$token,'channels'=>array_values(array_filter($stored['channels'],static fn($v):bool=>is_string($v))),'last_four'=>(string)($stored['last_four']??''),'updated_at'=>(string)($stored['updated_at']??'')];
+}
+function content_studio_social_destination_save(array $input):array {
+    $current=content_studio_social_destination_config();
+    $url=trim((string)($input['destination_url']??$current['url']));
+    $token=trim((string)($input['destination_token']??''));
+    $channels=$input['destination_channels']??[];
+    if(!is_array($channels)||!array_is_list($channels))throw new InvalidArgumentException('فهرست شبکه‌های مقصد معتبر نیست.');
+    $parts=parse_url($url);
+    if(!is_array($parts)||!in_array(strtolower((string)($parts['scheme']??'')),['https','http'],true)||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['query'])||isset($parts['fragment'])||preg_match('/[\\x00-\\x20\\\\]/',$url)===1)throw new InvalidArgumentException('آدرس سایت مقصد باید URL معتبر HTTPS باشد.');
+    $scheme=strtolower((string)$parts['scheme']);$host=strtolower((string)$parts['host']);
+    if($scheme!=='https'&&!in_array($host,['localhost','127.0.0.1','::1'],true))throw new InvalidArgumentException('برای اتصال به سایت آنلاین فقط HTTPS مجاز است.');
+    $url=rtrim($url,'/');
+    $platforms=cms_social_platforms();$normalized=[];
+    foreach($channels as$channel){if(!is_string($channel)||!isset($platforms[$channel]))throw new InvalidArgumentException('یکی از شبکه‌های انتخاب‌شده معتبر نیست.');if(!in_array($channel,$normalized,true))$normalized[]=$channel;}
+    if($normalized===[])throw new InvalidArgumentException('حداقل یک شبکه اجتماعی برای ارسال به سایت مقصد انتخاب کن.');
+    if($token===''&&$current['token']!=='')$token=$current['token'];
+    if(preg_match('/\\A[a-f0-9]{64}\\z/D',$token)!==1)throw new InvalidArgumentException('کلید دریافت صف سایت مقصد باید یک کلید ۶۴ رقمی معتبر باشد.');
+    $record=['schema'=>1,'url'=>$url,'token'=>cms_social_encrypt($token),'last_four'=>substr($token,-4),'channels'=>$normalized,'updated_at'=>gmdate(DATE_ATOM)];
+    content_studio_json_write(content_studio_social_destination_path(),$record);
+    return ['url'=>$url,'channels'=>$normalized,'last_four'=>$record['last_four'],'updated_at'=>$record['updated_at']];
+}
+function content_studio_social_destination_enabled_channels():array {
+    $config=content_studio_social_destination_config();
+    return $config['url']!==''&&$config['token']!==''?$config['channels']:cms_social_enabled_channels();
+}
+function content_studio_social_destination_deliver(PDO $pdo,array $article,string $articleFile,array $queueItem):array {
+    $config=content_studio_social_destination_config();
+    if($config['url']===''||$config['token']==='')throw new RuntimeException('اتصال مرکز عملیات به سایت مقصد تنظیم نشده است.');
+    $image=is_array($queueItem['image']??null)?$queueItem['image']:[];
+    $publicId=$image['public_id']??null;
+    if(!is_string($publicId)||!cms_media_public_id_is_valid($publicId))throw new InvalidArgumentException('شناسه تصویر شبکه اجتماعی معتبر نیست.');
+    $media=cms_media_repository_find($pdo,$publicId);
+    if(!is_array($media)||!is_string($media['stored_name']??null)||!is_string($media['mime_type']??null))throw new RuntimeException('تصویر شبکه اجتماعی در کتابخانه رسانه مرکز عملیات پیدا نشد.');
+    $imagePath=cms_media_resolve_stored_file($media['stored_name']);
+    if(!is_string($imagePath)||$imagePath===''||is_link($imagePath)||!is_file($imagePath)||!is_readable($imagePath))throw new RuntimeException('فایل تصویر شبکه اجتماعی در مسیر امن پیدا نشد.');
+    $mime=(string)$media['mime_type'];
+    if(!in_array($mime,['image/jpeg','image/png','image/webp'],true))throw new InvalidArgumentException('نوع تصویر شبکه اجتماعی برای ارسال مقصد پشتیبانی نمی‌شود.');
+    $filename=(string)($media['original_name']??basename($imagePath));
+    $channels=is_array($queueItem['channels']??null)?array_values($queueItem['channels']):[];
+    $social=is_array($article['social']??null)?$article['social']:[];
+    $schedule=(string)($queueItem['schedule_at']??'');
+    $imageHash=hash_file('sha256',$imagePath);
+    if(!is_string($imageHash))throw new RuntimeException('محاسبه شناسه تصویر برای ارسال مقصد ناموفق بود.');
+    $sourceHash=hash('sha256',json_encode(['article_file'=>$articleFile,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image_sha256'=>$imageHash,'image_alt'=>(string)($image['alt_text']??'')],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+    $payload=['schema_version'=>1,'source_id'=>'content-studio:'.$articleFile,'source_hash'=>$sourceHash,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image'=>['filename'=>$filename,'mime_type'=>$mime,'alt_text'=>(string)($image['alt_text']??'')]];
+    $endpoint=rtrim($config['url'],'/').'/api/social-queue.php';
+    $curlFile=curl_file_create($imagePath,$mime,$filename);
+    $handle=curl_init($endpoint);
+    if($handle===false)throw new RuntimeException('راه‌اندازی اتصال به صف اجتماعی سایت مقصد ناموفق بود.');
+    curl_setopt_array($handle,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['payload'=>json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'image'=>$curlFile],CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$config['token'],'Accept: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>120,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2]);
+    $raw=curl_exec($handle);$status=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);$error=curl_error($handle);curl_close($handle);
+    if(!is_string($raw)||$raw===''||strlen($raw)>32768)throw new RuntimeException('پاسخ سایت مقصد قابل خواندن نیست: '.substr($error,0,180));
+    $response=json_decode($raw,true);
+    if(!is_array($response)||empty($response['ok'])||!in_array($status,[200,201],true))throw new RuntimeException('ثبت صف در سایت مقصد ناموفق بود (HTTP '.$status.'): '.(is_string($response['message']??null)?substr($response['message'],0,500):'پاسخ نامعتبر'));
+    $queueFile=$response['queue_file']??null;
+    if(!is_string($queueFile)||preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$queueFile)!==1)throw new RuntimeException('شناسه صف دریافتی از سایت مقصد معتبر نیست.');
+    return ['queue_file'=>$queueFile,'status'=>(string)($response['status']??'queued'),'duplicate'=>!empty($response['duplicate']),'media_public_id'=>(string)($response['media_public_id']??'')];
+}
+
 function content_studio_config_save(string $siteUrl=''):void {
     $siteUrl=trim($siteUrl);
     if($siteUrl!==''){
