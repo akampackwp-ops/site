@@ -1,6 +1,8 @@
 (() => {
   const root = document.getElementById('kaveh-chat-root');
   if (!root) return;
+  if (root.dataset.chatInitialized === '1') return;
+  root.dataset.chatInitialized = '1';
   const endpoint = root.dataset.endpoint, launcher = document.getElementById('kaveh-chat-launcher');
   const panel = document.getElementById('kaveh-chat'), close = document.getElementById('kaveh-chat-close');
   const body = document.getElementById('kaveh-chat-body'), userForm = document.getElementById('kaveh-chat-user');
@@ -47,8 +49,24 @@
     step();
   });
   if (visitor) { userForm.hidden = true; userForm.elements.name.value = visitor.name || ''; userForm.elements.phone.value = visitor.phone || ''; }
-  launcher.addEventListener('click', () => { panel.classList.remove('closed'); launcher.hidden = true; input.focus(); });
-  close.addEventListener('click', () => { panel.classList.add('closed'); launcher.hidden = false; });
+  const openChat = () => {
+    panel.classList.remove('closed');
+    launcher.hidden = true;
+    panel.setAttribute('aria-hidden', 'false');
+    window.setTimeout(() => input && input.focus(), 80);
+  };
+  const closeChat = () => {
+    panel.classList.add('closed');
+    launcher.hidden = false;
+    panel.setAttribute('aria-hidden', 'true');
+    launcher.focus();
+  };
+  panel.setAttribute('aria-hidden', 'true');
+  launcher.addEventListener('click', openChat);
+  close.addEventListener('click', closeChat);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.classList.contains('closed')) closeChat();
+  });
   userForm.addEventListener('submit', e => { e.preventDefault(); visitor = {name:userForm.elements.name.value.trim(), phone:userForm.elements.phone.value.trim()}; if (!visitor.name || !visitor.phone) return; writeStore(localStore, userKey, JSON.stringify(visitor)); userForm.hidden = true; input.focus(); });
   form.addEventListener('submit', async e => {
     e.preventDefault(); const question = input.value.trim(); if (!question) return;
