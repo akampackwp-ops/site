@@ -16,6 +16,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 
 $settings = $read('admin/settings.php');
 $integrations = $read('app/integrations.php');
+$moduleManager = $read('app/module_manager.php');
 $settingsJs = $read('admin/assets/settings-save.js');
 $cloudflare = $read('cloudflare/settings.php');
 $openai = $read('app/openai.php');
@@ -49,6 +50,8 @@ $assert(str_contains($settings, 'disconnect_platform') && str_contains($social, 
     'each hosted social account can be disconnected independently');
 $assert(str_contains($social, 'function cms_social_migrate_legacy_data()') && str_contains($social, "['social-secret.key', 'social-connections.json', 'social-schedule.json']") && str_contains($social, 'file_exists($target)'),
     'legacy social credentials and schedule are copied into core storage without deleting rollback data');
+$assert(str_contains($moduleManager, "if (\$slug === 'content_studio')") && str_contains($moduleManager, 'cms_social_storage_bootstrap();') && str_contains($moduleManager, 'cms_social_queue_migrate_legacy();'),
+    'purging Content Studio first migrates Social credentials and queued posts into core storage');
 $assert(str_contains($settings, "\$extra['cloudflare_status']"),
     'Cloudflare status is included in the shared AJAX response contract');
 $assert(str_contains($settingsJs, 'result.cloudflare_status') && str_contains($settingsJs, '[data-cloudflare-status]'),
