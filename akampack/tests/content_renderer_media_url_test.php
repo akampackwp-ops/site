@@ -28,13 +28,13 @@ foreach ($cases as $url => $expected) {
 if (class_exists(DOMDocument::class)) {
     $safeHtml = cms_content_render_sanitize_html('<button type="button" data-video-src="/eraee/img/final.mp4">پخش ویدئو</button>');
     if (!str_contains($safeHtml, 'data-video-src="/eraee/img/final.mp4"')) {
-        fwrite(STDERR, "A valid local video source was removed by HTML sanitization.\\n");
+        fwrite(STDERR, "A valid local video source was removed by HTML sanitization.\n");
         exit(1);
     }
 
     $unsafeHtml = cms_content_render_sanitize_html('<button type="button" data-video-src="javascript:alert(1)">پخش ویدئو</button>');
     if (str_contains($unsafeHtml, 'data-video-src=')) {
-        fwrite(STDERR, "An unsafe video source survived HTML sanitization.\\n");
+        fwrite(STDERR, "An unsafe video source survived HTML sanitization.\n");
         exit(1);
     }
 }
