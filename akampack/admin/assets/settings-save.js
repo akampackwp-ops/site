@@ -2,6 +2,14 @@
   'use strict';
 
   document.querySelectorAll('form').forEach((form) => {
+    if (form.dataset.confirmMessage) {
+      form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirmMessage)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      });
+    }
     const buttons = Array.from(form.querySelectorAll('button[type="submit"][data-save-indicator]'));
     if (!buttons.length) return;
     let pending = false;
@@ -53,6 +61,11 @@
                 + '، باقی‌مانده: ' + number(result.summary.remaining);
             } else if (Number.isInteger(result.tables_checked)) {
               message += ' (' + new Intl.NumberFormat('fa-IR').format(result.tables_checked) + ' جدول)';
+            }
+            if (result.module_purge && typeof result.module_purge === 'object') {
+              const number = value => new Intl.NumberFormat('fa-IR').format(Number(value) || 0);
+              message += ' | جدول حذف‌شده: ' + number(result.module_purge.tables_dropped)
+                + '، فایل حذف‌شده: ' + number(result.module_purge.files_deleted);
             }
             status.textContent = message;
             status.hidden = false;
@@ -147,6 +160,9 @@
           document.querySelectorAll('input[name="csrf"]').forEach((field) => { field.value = result.csrf; });
         }
         window.cmsAdminSaveState?.(submitter, 'success');
+        if (form.dataset.maintenanceAction === 'purge_module_data') {
+          window.setTimeout(() => window.location.reload(), 900);
+        }
         window.setTimeout(() => {
           if (submitter.dataset.saveState === 'success') window.cmsAdminSaveState?.(submitter, 'idle');
         }, 3200);
