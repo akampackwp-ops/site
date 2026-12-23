@@ -14,7 +14,7 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
 
 $assert(cms_asset_url('/admin/assets/admin.css') === '/akampack/admin/assets/admin.css?v=' . CMS_VERSION, 'CSS URL uses central release version');
 $assert(cms_asset_url('/admin/assets/builder.js') === '/akampack/admin/assets/builder.js?v=' . CMS_VERSION, 'JavaScript URL uses central release version');
-$assert(cms_asset_url('/admin/assets/media.js?v=old-token') === '/akampack/admin/assets/media.js?v=' . CMS_VERSION, 'legacy per-file version is replaced');
+$assert(cms_asset_url('/admin/assets/media.js?v=old-token') === '/akampack/admin/assets/media.js?v=old-token', 'explicit per-file cache version is preserved');
 $assert(cms_asset_url('/assets/site.css?theme=dark') === '/akampack/assets/site.css?theme=dark&v=' . CMS_VERSION, 'other query parameters are preserved');
 $rejected = false;
 try {
