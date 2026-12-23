@@ -7,27 +7,17 @@
     const panel = root.querySelector('#kaveh-chat');
     const close = root.querySelector('#kaveh-chat-close');
     const body = root.querySelector('#kaveh-chat-body');
-    const userForm = root.querySelector('#kaveh-chat-user');
     const form = root.querySelector('#kaveh-chat-form');
     const input = form?.querySelector('[name="question"]');
-    if (!endpoint || !launcher || !panel || !close || !body || !userForm || !form || !input) return;
+    if (!endpoint || !launcher || !panel || !close || !body || !form || !input) return;
     root.dataset.chatInitialized = '1';
-    const storage = 'kaveh_chat_history_v1', userKey = 'kaveh_chat_visitor_v1';
+    const storage = 'kaveh_chat_history_v1';
     const getStore = name => { try { return window[name]; } catch (_) { return null; } };
     const localStore = getStore('localStorage'), sessionStore = getStore('sessionStorage');
     const readStore = (store, key) => { try { return store ? store.getItem(key) : null; } catch (_) { return null; } };
     const writeStore = (store, key, value) => { try { if (store) store.setItem(key, value); return !!store; } catch (_) { return false; } };
     const removeStore = (store, key) => { try { if (store) store.removeItem(key); } catch (_) {} };
-    let sessionId = readStore(sessionStore, 'kaveh_chat_session') || '', visitor = null, messages = [];
-    try {
-      const storedVisitor = JSON.parse(readStore(localStore, userKey) || 'null');
-      if (storedVisitor && typeof storedVisitor === 'object' && !Array.isArray(storedVisitor)
-        && typeof storedVisitor.name === 'string' && typeof storedVisitor.phone === 'string') {
-        const name = storedVisitor.name.trim().slice(0, 100);
-        const phone = storedVisitor.phone.trim().slice(0, 30);
-        if (name && phone) visitor = {name, phone};
-      }
-    } catch (_) {}
+    let sessionId = readStore(sessionStore, 'kaveh_chat_session') || '', messages = [];
     try {
       const storedMessages = JSON.parse(readStore(localStore, storage) || '[]');
       if (Array.isArray(storedMessages)) {
@@ -46,18 +36,12 @@
       }
     };
     messages.forEach(m => render(m.type === 'user' ? 'user' : 'bot', m.text, false));
-    if (visitor) {
-      userForm.hidden = true;
-      userForm.elements.name.value = visitor.name || '';
-      userForm.elements.phone.value = visitor.phone || '';
-    }
     const openChat = () => {
       panel.classList.remove('closed'); panel.setAttribute('aria-hidden', 'false');
       launcher.setAttribute('aria-expanded', 'true');
       launcher.hidden = true;
       window.setTimeout(() => {
-        const focusTarget = visitor ? input : userForm.querySelector('[name="name"]');
-        try { focusTarget?.focus({preventScroll:true}); } catch (_) { focusTarget?.focus(); }
+        try { input.focus({preventScroll:true}); } catch (_) { input.focus(); }
       }, 50);
     };
     const closeChat = () => {
@@ -70,26 +54,16 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !panel.classList.contains('closed')) closeChat();
     });
-    userForm.addEventListener('submit', event => {
-      event.preventDefault();
-      visitor = {name:userForm.elements.name.value.trim(), phone:userForm.elements.phone.value.trim()};
-      if (!visitor.name || !visitor.phone) return;
-      writeStore(localStore, userKey, JSON.stringify(visitor)); userForm.hidden = true; input.focus();
-    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const question = input.value.trim(); if (!question) return;
-      if (!visitor) {
-        userForm.hidden = false; userForm.elements.name.focus();
-        render('error', 'ابتدا نام و شماره تماس را وارد کنید.'); return;
-      }
       input.value = ''; render('user', question);
       const send = form.querySelector('button'); if (send) send.disabled = true;
       try {
         const response = await fetch(endpoint, {
           method:'POST', credentials:'same-origin',
           headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({...visitor, question, session_id:sessionId})
+          body:JSON.stringify({question, session_id:sessionId})
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'خطا در دریافت پاسخ');
