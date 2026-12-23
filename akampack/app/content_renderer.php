@@ -37,7 +37,13 @@ function cms_content_render_html_has_root_element(string $source, string $tag): 
         }
         if (!($root instanceof DOMElement)) return false;
         foreach ($root->childNodes as $child) {
-            if ($child instanceof DOMElement && strtolower($child->tagName) === $tag) return true;
+            if (!$child instanceof DOMElement) continue;
+            if (strtolower($child->tagName) === $tag) return true;
+            if (strtolower($child->tagName) !== 'div'
+                || $child->getAttribute('data-cms-builder') !== '1') continue;
+            foreach ($child->childNodes as $wrappedChild) {
+                if ($wrappedChild instanceof DOMElement && strtolower($wrappedChild->tagName) === $tag) return true;
+            }
         }
         return false;
     } finally {
