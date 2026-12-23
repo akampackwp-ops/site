@@ -227,10 +227,6 @@ try {
 <body>
 <?php $adminUser = $actor; $activeSection = 'seo'; $adminTitle = 'سئو'; require __DIR__ . '/layout-start.php'; ?>
 <main class="seo-page">
-<header class="seo-head">
-<div><p class="eyebrow">بهینه‌سازی برای موتورهای جست‌وجو</p><p>اطلاعات سئوی برگه‌ها و مقالات را مدیریت کنید. سفارش تکمیل سئو پس از انتشار محتوا به‌صورت خودکار در صف مرکزی ثبت می‌شود.</p></div>
-
-</header>
 
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
