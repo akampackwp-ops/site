@@ -433,6 +433,59 @@ function cms_module_remove_owned_path(string $path, string $allowedRoot): int
     return $deleted;
 }
 
+
+/** Remove only this module's entries from the shared OpenAI usage journal. */
+function cms_module_clear_openai_usage(string $slug): int
+{
+    if (!function_exists('cms_github_storage_directory')) return 0;
+    $directory = cms_github_storage_directory();
+    if (is_link($directory) || !is_dir($directory)) return 0;
+    $path = $directory . DIRECTORY_SEPARATOR . 'openai-usage.jsonl';
+    if (is_link($path)) throw new RuntimeException('گزارش مصرف OpenAI شامل symlink است و پاک‌سازی متوقف شد.');
+    if (!is_file($path)) return 0;
+    $raw = file_get_contents($path);
+    if (!is_string($raw)) throw new RuntimeException('خواندن گزارش مصرف OpenAI ممکن نیست.');
+    $kept = [];
+    $removed = 0;
+    foreach (preg_split('/\r\n|\n|\r/', $raw) ?: [] as $line) {
+        if ($line === '') continue;
+        $entry = json_decode($line, true);
+        if (is_array($entry) && ($entry['module'] ?? null) === $slug) {
+            $removed++;
+            continue;
+        }
+        $kept[] = $line;
+    }
+    if ($removed === 0) return 0;
+    $temporary = $path . '.tmp.' . bin2hex(random_bytes(8));
+    $handle = @fopen($temporary, 'x+b');
+    if (!is_resource($handle)) throw new RuntimeException('فایل موقت گزارش مصرف OpenAI ساخته نشد.');
+    try {
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+            throw new RuntimeException('مجوز فایل موقت گزارش مصرف OpenAI تنظیم نشد.');
+        }
+        $output = $kept === [] ? '' : implode("\n", $kept) . "\n";
+        $offset = 0;
+        while ($offset < strlen($output)) {
+            $written = fwrite($handle, substr($output, $offset));
+            if (!is_int($written) || $written < 1) throw new RuntimeException('بازنویسی گزارش مصرف OpenAI کامل نشد.');
+            $offset += $written;
+        }
+        if (!fflush($handle)) throw new RuntimeException('بازنویسی گزارش مصرف OpenAI کامل نشد.');
+    } catch (Throwable $exception) {
+        fclose($handle);
+        @unlink($temporary);
+        throw $exception;
+    }
+    fclose($handle);
+    if (is_link($path) || !@rename($temporary, $path)) {
+        @unlink($temporary);
+        throw new RuntimeException('جایگزینی امن گزارش مصرف OpenAI ناموفق بود.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    return $removed;
+}
+
 /**
  * Erase site-owned data while preserving the portable module package.
  * The lifecycle ledger entry is removed last so the next request reinstalls
@@ -498,53 +551,26 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
             return (bool) $statement->fetchColumn();
         };
 
-        $tablesDropped = 0;
-        foreach (array_reverse($manifest['tables']) as $table) {
-            if (!$tableExists($table)) continue;
-            $pdo->exec('DROP TABLE ' . chr(96) . $table . chr(96));
-            $tablesDropped++;
-        }
-
-        if ($tableExists('permissions')) {
-            $prefix = $slug . '.';
-            $permissionIds = $pdo->prepare(
-                'SELECT id FROM permissions WHERE LEFT(slug, CHAR_LENGTH(:prefix)) = :prefix'
-            );
-            $permissionIds->execute(['prefix' => $prefix]);
-            $ids = array_map('intval', $permissionIds->fetchAll(PDO::FETCH_COLUMN));
-            if ($ids !== []) {
-                $foreignKeys = $pdo->query(
-                    "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
-                     WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = 'permissions'
-                       AND REFERENCED_COLUMN_NAME = 'id'"
-                )->fetchAll(PDO::FETCH_ASSOC);
-                foreach ($foreignKeys as $foreignKey) {
-                    $childTable = (string) ($foreignKey['TABLE_NAME'] ?? '');
-                    $childColumn = (string) ($foreignKey['COLUMN_NAME'] ?? '');
-                    if ($childTable === '' || $childTable === 'permissions'
-                        || preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $childTable) !== 1
-                        || preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $childColumn) !== 1) continue;
-                    $placeholders = implode(',', array_fill(0, count($ids), '?'));
-                    $deleteAssignments = $pdo->prepare(
-                        'DELETE FROM ' . chr(96) . $childTable . chr(96) . ' WHERE ' . chr(96) . $childColumn . chr(96) . ' IN (' . $placeholders . ')'
-                    );
-                    $deleteAssignments->execute($ids);
-                }
-                $placeholders = implode(',', array_fill(0, count($ids), '?'));
-                $deletePermissions = $pdo->prepare('DELETE FROM permissions WHERE id IN (' . $placeholders . ')');
-                $deletePermissions->execute($ids);
+        $tablesCleared = 0;
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        try {
+            foreach (array_reverse($manifest['tables']) as $table) {
+                if (!$tableExists($table)) continue;
+                $pdo->exec('TRUNCATE TABLE ' . chr(96) . $table . chr(96));
+                $tablesCleared++;
             }
+        } finally {
+            $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
         }
 
-        $state = cms_module_state_read();
-        unset($state[$slug]);
-        cms_module_state_write($state);
+        $usageRecordsDeleted = cms_module_clear_openai_usage($slug);
 
         return [
             'module' => (string) $manifest['name'],
             'slug' => $slug,
-            'tables_dropped' => $tablesDropped,
+            'tables_cleared' => $tablesCleared,
             'files_deleted' => $filesDeleted,
+            'usage_records_deleted' => $usageRecordsDeleted,
         ];
     }, true);
 }
