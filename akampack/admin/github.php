@@ -78,36 +78,51 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 . ($remainingCount > 0 ? ' ' . $remainingCount . ' سفارش هنوز ناموفق است؛ می‌توانید دوباره تلاش کنید.' : '');
             if ($remainingCount > 0 && $sentCount === 0) $notice = $remainingCount . ' سفارش همچنان ناموفق است؛ جزئیات خطا را در هر سفارش ببینید.';
             cms_security_audit_log('github_failed_orders_retried', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } elseif ($action === 'sync_content_studio_deliveries') {
-            $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
-            if (!is_file($contentStudioLib) || is_link($contentStudioLib)) {
-                throw new RuntimeException('ماژول استودیو محتوا در این سایت فعال نیست.');
+        } elseif ($action === 'refresh_all_orders') {
+            if (function_exists('set_time_limit')) @set_time_limit(300);
+            cms_order_chatgpt_storage_bootstrap();
+            $moduleState = cms_module_state_read();
+            $modulesToSync = [];
+            // SEO is a core service and is always included.
+            $seoAdapter = dirname(__DIR__) . '/seo/order-chatgpt.php';
+            if (!is_link($seoAdapter) && is_file($seoAdapter)) $modulesToSync['seo'] = $seoAdapter;
+            // Optional order pipelines are included only when their modules are active.
+            foreach (glob(dirname(__DIR__) . '/modules/*/order-chatgpt.php') ?: [] as $adapterPath) {
+                $moduleName = basename(dirname($adapterPath));
+                if (!cms_order_chatgpt_module_valid($moduleName)
+                    || ($moduleState[$moduleName]['status'] ?? '') !== 'active'
+                    || is_link(dirname($adapterPath)) || is_link($adapterPath) || !is_file($adapterPath)) continue;
+                $modulesToSync[$moduleName] = $adapterPath;
             }
-            require_once $contentStudioLib;
-            if (!function_exists('content_studio_sync') || !function_exists('content_studio_storage_bootstrap') || !function_exists('content_studio_config')) throw new RuntimeException('سرویس همگام‌سازی استودیو محتوا در دسترس نیست.');
-            content_studio_storage_bootstrap();
-            content_studio_config();
-            if (function_exists('set_time_limit')) @set_time_limit(180);
-            $syncResult = content_studio_sync();
-            $importedCount = count($syncResult['imported'] ?? []);
-            $downloadedCount = count($syncResult['downloaded_deliveries'] ?? []);
-            $failureCount = count($syncResult['failures'] ?? []);
-            $syncErrorCount = count($syncResult['sync_errors'] ?? []);
-            $issues = array_slice(array_merge($syncResult['failures'] ?? [], $syncResult['sync_errors'] ?? []), 0, 5);
-            if ($failureCount > 0 || $syncErrorCount > 0) {
-                $details = [];
-                foreach ($issues as $issue) {
-                    if (!is_array($issue)) continue;
-                    $file = (string) ($issue['order_id'] ?? $issue['file'] ?? 'نامشخص');
-                    $details[] = $file . ': ' . substr((string) ($issue['message'] ?? 'خطای نامشخص'), 0, 260);
+            $results = [];
+            $totalImported = 0;
+            $totalIgnored = 0;
+            $failedModules = [];
+            foreach ($modulesToSync as $moduleName => $adapterPath) {
+                try {
+                    require_once $adapterPath;
+                    $handler = 'cms_order_chatgpt_import_' . $moduleName;
+                    if (function_exists($handler)) {
+                        $moduleResult = $handler();
+                        $imported = count($moduleResult['imported'] ?? []);
+                        $ignored = count($moduleResult['ignored'] ?? []);
+                    } else {
+                        $moduleResult = cms_order_chatgpt_sync_module($moduleName);
+                        $imported = count($moduleResult['deliveries'] ?? []);
+                        $ignored = count($moduleResult['ignored'] ?? []);
+                    }
+                    $totalImported += $imported;
+                    $totalIgnored += $ignored;
+                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $imported . ' دریافت‌شده، ' . $ignored . ' رد یا تکراری';
+                } catch (Throwable $moduleError) {
+                    $failedModules[] = $moduleName . ' (' . get_class($moduleError) . ')';
+                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': خطا';
+                    error_log('Manual GitHub refresh failed for ' . $moduleName . ': ' . get_class($moduleError) . ' / ' . $moduleError->getMessage());
                 }
-                $error = 'دانلود ' . $downloadedCount . ' تحویل؛ ورود ' . $importedCount . ' مقاله. وضعیت محلی: ' . json_encode($syncResult['local_order_statuses'] ?? [], JSON_UNESCAPED_UNICODE) . '. ' . $failureCount . ' خطای ورود و ' . $syncErrorCount . ' خطای خواندن/تطبیق: ' . implode(' | ', $details);
-            } elseif ($importedCount === 0) {
-                $error = 'هیچ مقاله‌ای وارد نشد؛ دانلود تحویل‌ها: ' . $downloadedCount . '، سفارش محلی: ' . (int) ($syncResult['local_order_count'] ?? 0) . '، سفارش GitHub: ' . (int) ($syncResult['remote_order_count'] ?? 0) . '، وضعیت سفارش‌های محلی: ' . json_encode($syncResult['local_order_statuses'] ?? [], JSON_UNESCAPED_UNICODE) . '.';
-            } else {
-                $notice = 'همگام‌سازی سفارش‌های مقاله از GitHub انجام شد؛ ' . $importedCount . ' مقاله وارد CMS شد.';
             }
-            cms_security_audit_log('content_studio_github_deliveries_synced', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $notice = 'بروزرسانی سفارش‌ها انجام شد. مجموعاً ' . $totalImported . ' مورد دریافت/وارد شد و ' . $totalIgnored . ' مورد تکراری یا غیرقابل‌ورود بود. ' . implode('؛ ', $results);
+            if ($failedModules !== []) $error = 'بروزرسانی بعضی بخش‌ها ناموفق بود: ' . implode('، ', $failedModules) . '. جزئیات در گزارش خطای سرور ثبت شد.';
         } elseif ($action === 'save_execution_mode') {
             $mode = is_string($_POST['execution_mode'] ?? null) ? $_POST['execution_mode'] : 'manual';
             if (!in_array($mode, ['manual', 'openai'], true)) throw new InvalidArgumentException('روش اجرای سفارش معتبر نیست.');
@@ -372,7 +387,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><?php if (($moduleState['content_studio']['status'] ?? '') === 'active'): ?><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="sync_content_studio_deliveries"><button type="submit" class="github-retry-button" data-save-indicator>دریافت تحویل مقاله‌ها از GitHub</button></form><?php endif; ?><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button" data-save-indicator>ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" data-save-indicator <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button" data-save-indicator>بروزرسانی</button></form><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button" data-save-indicator>ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" data-save-indicator <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
