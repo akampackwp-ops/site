@@ -437,6 +437,12 @@ if ($canServe) {
     if ($robotsDirective === 'noindex,nofollow') {
         header('X-Robots-Tag: noindex, nofollow', true);
     }
+    // Never emit a public-footer wrapper around a custom semantic footer.
+    $html = preg_replace(
+        '/<footer class="public-footer">\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/s',
+        '$1',
+        $html
+    ) ?? $html;
     $html = cms_asset_version_html($html);
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
