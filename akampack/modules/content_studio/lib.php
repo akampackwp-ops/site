@@ -1249,6 +1249,8 @@ function content_studio_order_accepts_delivery(array $order):bool {
 }
 function content_studio_sync_unlocked():array {
     content_studio_migrate_legacy_orders();
+    // Reconcile active five-slot IDs to readable remote filenames before mapping GitHub status/delivery files.
+    $batchState=content_studio_batch_state_read();
     $sync=cms_order_chatgpt_sync_module('content_studio');
     $orders=[];
     foreach(content_studio_github_directory(cms_order_chatgpt_remote_directory('content_studio','orders'))as$file){
@@ -1310,7 +1312,7 @@ function content_studio_sync_unlocked():array {
             $ignored[]=$id;
         }
     }
-    return['orders'=>$orders,'imported'=>$imported,'statuses'=>$sync['statuses']??[],'ignored'=>$ignored,'failures'=>$failures];
+    return['orders'=>$orders,'imported'=>$imported,'statuses'=>$sync['statuses']??[],'ignored'=>$ignored,'failures'=>$failures,'local_order_count'=>count(cms_order_chatgpt_local_orders('content_studio')),'remote_order_count'=>count($orders),'batch_status'=>(string)($batchState['status']??'idle')];
 }
 function content_studio_sync():array {
     $lockPath=content_studio_storage_root().'/delivery-sync.lock';
