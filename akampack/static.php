@@ -358,6 +358,20 @@ if ($canServe) {
     $sharedFooter = $sharedSafe && !is_link($footerPath)
         && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
         ? file_get_contents($footerPath) : false;
+    // Remove the obsolete public-footer shell from legacy shared fragments.
+    if (is_string($sharedFooter)) {
+        $sharedFooter = preg_replace(
+            '/<footer\\s+class=["\\x27]public-footer["\\x27]\\s*>\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/is',
+            '$1',
+            $sharedFooter
+        ) ?? $sharedFooter;
+    }
+    // Also normalize already-rendered page HTML, regardless of delivery path.
+    $html = preg_replace(
+        '/<footer\\s+class=["\\x27]public-footer["\\x27]\\s*>\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/is',
+        '$1',
+        $html
+    ) ?? $html;
     $hasMarkers = str_contains($html, $headerMarker) || str_contains($html, $footerMarker);
     if ($hasMarkers) {
         if (!is_string($sharedHeader) || !is_string($sharedFooter) || !$sharedSafe) {
