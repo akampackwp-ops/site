@@ -55,9 +55,11 @@ if ($googleReportsAvailable) {
 $pdo = cms_auth_db();
 $systemStatus = cms_system_status($pdo);
 $publishedPages = cms_settings_repository_published_pages($pdo);
-$error = '';
+$error = is_string($_SESSION['github_connection_error'] ?? null) ? (string)$_SESSION['github_connection_error'] : '';
 $notice = is_string($_SESSION['google_reports_notice'] ?? null) ? (string)$_SESSION['google_reports_notice'] : '';
-unset($_SESSION['google_reports_notice']);
+$githubNotice = is_string($_SESSION['github_connection_notice'] ?? null) ? (string)$_SESSION['github_connection_notice'] : '';
+if ($notice === '' && $githubNotice !== '') $notice = $githubNotice;
+unset($_SESSION['google_reports_notice'], $_SESSION['github_connection_notice'], $_SESSION['github_connection_error']);
 $maintenanceError = '';
 $maintenanceNotice = '';
 $maintenanceDetails = [];
@@ -610,6 +612,28 @@ $googleRedirectPlaceholder = 'https://example.com' . CMS_BASE_PATH . '/admin/mod
 $googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
 $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
 ?>
+<?php
+$githubConnectionStatus = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => ''];
+try { $githubConnectionStatus = cms_github_connection_status(); }
+catch (Throwable $exception) { error_log('Central GitHub connection status unavailable: ' . get_class($exception)); }
+$githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
+?>
+<section class="panel connection-panel">
+    <div><h2>اتصال GitHub</h2><p class="hint">این اتصال مرکزی است و برای سفارش‌ها، دریافت تحویل‌ها و یکپارچه‌سازی‌های سایت استفاده می‌شود؛ مستقل از Content Studio باقی می‌ماند.</p></div>
+    <div class="cloudflare-status <?= !empty($githubConnectionStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= !empty($githubConnectionStatus['connected']) ? 'حساب GitHub متصل است' : 'حساب GitHub متصل نیست' ?></strong><span><?= cms_escape((string)($githubConnectionStatus['account'] ?? '')) ?></span></div>
+    <?php if (!empty($githubConnectionStatus['updated_at'])): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string)$githubConnectionStatus['updated_at']) ?></p><?php endif; ?>
+    <form method="post" action="<?= cms_escape($githubConnectionAction) ?>" class="settings-form" autocomplete="off">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_github"><input type="hidden" name="return_to_settings" value="1">
+        <label>توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= !empty($githubConnectionStatus['connected']) ? 'توکن جدید را فقط برای جایگزینی وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label>
+        <footer><span class="hint">توکن ذخیره‌شده رمزنگاری می‌شود و در صفحه نمایش داده نخواهد شد.</span><button type="submit">ذخیره / اتصال GitHub</button></footer>
+    </form>
+    <div class="actions">
+        <?php if (!empty($githubConnectionStatus['connected'])): ?>
+        <form method="post" action="<?= cms_escape($githubConnectionAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="test_github"><input type="hidden" name="return_to_settings" value="1"><button type="submit" class="secondary-button">تست اتصال GitHub</button></form>
+        <form method="post" action="<?= cms_escape($githubConnectionAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_github"><input type="hidden" name="return_to_settings" value="1"><label><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button">قطع اتصال GitHub</button></form>
+        <?php endif; ?>
+    </div>
+</section>
 <section class="panel connection-panel google-connection-panel">
     <div><h2>اتصال Google Analytics و Search Console</h2><p class="hint">این اتصال متعلق به ماژول گزارش گوگل است و فقط در نصب‌هایی نمایش داده می‌شود که پوشه ماژول فعال باشد. این اتصال برای مرکز عملیات محلی است و به سایت آنلاین مقصد منتقل نمی‌شود.</p></div>
     <div class="cloudflare-status <?= $googleConnected ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $googleConnected ? 'حساب گوگل متصل است' : 'حساب گوگل متصل نیست' ?></strong><span><?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?></span></div>
