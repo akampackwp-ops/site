@@ -13,8 +13,17 @@ require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/cloudflare/settings.php';
-require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
-require_once dirname(__DIR__) . '/modules/content_studio/publisher.php';
+
+$contentStudioRoot = dirname(__DIR__) . '/modules/content_studio';
+$contentStudioAvailable = !is_link($contentStudioRoot)
+    && is_dir($contentStudioRoot)
+    && !is_link($contentStudioRoot . '/module.json')
+    && is_file($contentStudioRoot . '/module.json')
+    && !is_link($contentStudioRoot . '/lib.php')
+    && is_file($contentStudioRoot . '/lib.php');
+if ($contentStudioAvailable) {
+    require_once $contentStudioRoot . '/lib.php';
+}
 
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
@@ -67,6 +76,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $ajaxStatus = 500;
     if (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
+            if (!$contentStudioAvailable || !function_exists('content_studio_storage_bootstrap')) {
+                throw new RuntimeException('ماژول استودیو محتوا برای مدیریت اتصال شبکه‌های اجتماعی نصب نیست.');
+            }
             content_studio_storage_bootstrap();
             if ($action === 'save_social_connections' && isset($_POST['test_platform'])) {
                 $platform = is_string($_POST['test_platform']) ? $_POST['test_platform'] : '';
@@ -86,7 +98,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         } catch (Throwable $exception) {
             $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات اتصال شبکه‌های اجتماعی انجام نشد.';
-            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : (!$contentStudioAvailable ? 404 : 500);
             error_log('Social connection settings action failed: ' . get_class($exception));
         }
     } elseif ($action === 'save_languages') {
@@ -373,7 +385,9 @@ $activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages'
         : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages'], true) ? (string) $_GET['tab'] : 'status')));
 if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'status';
 $socialConnections = [];
-if ($activeSettingsTab === 'connections') {
+if ($activeSettingsTab === 'connections' && $contentStudioAvailable
+    && function_exists('content_studio_storage_bootstrap')
+    && function_exists('content_studio_social_connections_summary')) {
     content_studio_storage_bootstrap();
     $socialConnections = content_studio_social_connections_summary();
 }
@@ -562,6 +576,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <button type="submit" class="secondary-button">بررسی اتصال</button>
 </form>
 </section>
+<?php if ($contentStudioAvailable): ?>
 <section class="panel settings-social-panel">
 <div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
@@ -584,6 +599,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </form>
 <form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
 </section>
+<?php endif; ?>
 </section>
 
 <section id="maintenance" class="settings-tab-panel maintenance-page settings-maintenance" data-settings-panel="maintenance" <?= $activeSettingsTab === 'maintenance' ? '' : 'hidden' ?>>
