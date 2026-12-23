@@ -885,7 +885,7 @@ const setMode=async mode=>{
  if(!htmlEditor||!htmlLabel){status.textContent='ویرایشگر HTML در دسترس نیست.';return;}
  if(code){
   setUnifiedPreview(false);if(unifiedPreviewButton)unifiedPreviewButton.hidden=true;
-  try{await window.CMSHtmlCodeEditor?.ensure();}catch(_){}
+  try{await window.CMSHtmlCodeEditor?.ensure();}catch(error){status.classList.add('is-error');status.textContent=error instanceof Error?error.message:'کتابخانه ویرایشگر بارگذاری نشد؛ اتصال اینترنت را بررسی کن.';return;}
   const formatted=window.CMSHtmlCodeEditor?.beautify(htmlFromSections())??htmlFromSections();
   htmlEditor.value=formatted;
   canvas.hidden=true;if(outline)outline.hidden=true;if(structure)structure.hidden=true;
@@ -897,7 +897,7 @@ const setMode=async mode=>{
    if(window.CMSHtmlCodeEditor){codeEditor=await window.CMSHtmlCodeEditor.mount(htmlEditor);codeEditor.setValue(formatted);codeEditor.refresh();codeEditor.focus();}
    else htmlEditor.focus();
    status.textContent='برای جمع‌کردن تگ‌ها از فلش کنار شماره خط استفاده کن.';
-  }catch(error){htmlEditor.focus();status.classList.add('is-error');status.textContent='ویرایشگر پیشرفته بارگذاری نشد؛ ویرایش متن همچنان فعال است.';}
+  }catch(error){htmlEditor.focus();status.classList.add('is-error');status.textContent=error instanceof Error?('ویرایشگر پیشرفته بارگذاری نشد: '+error.message):'ویرایشگر پیشرفته بارگذاری نشد؛ اتصال اینترنت را بررسی کن.';}
   return;
  }
  let parsedSections;
