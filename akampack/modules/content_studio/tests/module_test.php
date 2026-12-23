@@ -976,7 +976,6 @@ $throws(static fn()=>cms_social_resolve_url('https://[fe80::1]/api'),'social HTT
 $throws(static fn()=>cms_social_resolve_url('https://example.com./api'),'social HTTP URL resolver rejects a trailing-dot hostname before DNS lookup');
 
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
-try{
     content_studio_storage_bootstrap();
     $defaultSlotSettings=content_studio_slot_settings();
     $assert($defaultSlotSettings['capacity']===5&&$defaultSlotSettings['publish_time']==='11:00'&&$defaultSlotSettings['timezone']==='Asia/Tehran','daily publishing schedule has a safe initial time and fixed Tehran timezone');
@@ -1477,6 +1476,5 @@ $draftSource=['content_studio_source'=>['module'=>'content_studio','article_file
 $hashArticle['order_id']='order-test';$changedHashArticle['order_id']='order-test';
 $assert(content_studio_draft_source_matches($draftSource,$hashArticle,'test-article.json')&&!content_studio_draft_source_matches($draftSource,$changedHashArticle,'test-article.json'),'CMS draft reuse is allowed only while the current article fingerprint still matches');
 $assert(str_contains($librarySource,'function content_studio_legacy_delivery_is_current')&&str_contains($librarySource,'content_studio_legacy_delivery_is_current($oldDelivery,$id)')&&str_contains($librarySource,'array_key_exists')&&str_contains($librarySource,'tags')&&str_contains($librarySource,'categories'),'legacy delivery migration accepts only the current article contract and refuses obsolete free-form taxonomy');
-    }
                                 echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
