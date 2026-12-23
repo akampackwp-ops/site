@@ -434,6 +434,7 @@ $assert(str_contains($workerSource, 'content_studio_queue_items()') && !str_cont
     $websiteRetryOffset=is_string($libSource)?strpos($libSource,'function content_studio_queue_website_retry('):false;
     $websiteRetryEnd=$websiteRetryOffset!==false?strpos($libSource,'function content_studio_queue_cancel(',$websiteRetryOffset):false;
     $websiteRetrySource=$websiteRetryOffset!==false&&$websiteRetryEnd!==false?substr($libSource,$websiteRetryOffset,$websiteRetryEnd-$websiteRetryOffset):'';
+     $websiteRetrySourceCompact=preg_replace('/\\s+/','',$websiteRetrySource)??'';
     $assert(str_contains($retrySource, 'if (!is_int($retryCount) || $retryCount < 0 || $retryCount >= 3)') && str_contains($websiteRetrySource, '!is_int($retryCount)||$retryCount<0'), 'core Social and website retry paths reject malformed or exhausted retry counters');
     $assert(str_contains($cancelSource,"\$expectedArticleFile=substr(\$queueFile,0,-strlen(\$suffix)).'.json'")&&str_contains($cancelSource,'$articleFile!==$expectedArticleFile'),'queue cancellation can only mutate the article whose identity is encoded in the queue filename');
     $assert(str_contains($retrySource, 'cms_social_queue_file_valid($file)') && str_contains($retrySource, 'cms_social_queue_read($file)'), 'core Social retry validates the queue file before processing');
