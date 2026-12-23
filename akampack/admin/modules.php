@@ -162,6 +162,7 @@ try {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/modules.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js')) ?>" defer></script>
@@ -172,15 +173,25 @@ try {
 <?php if ($success !== ''): ?><div class="empty"><?= cms_escape($success) ?></div><?php endif; ?>
 <?php if ($catalogError !== ''): ?><div class="empty" role="alert"><?= cms_escape($catalogError) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="empty"><?= cms_escape($error) ?></div><?php endif; ?>
-<div class="grid">
+<div class="modules-list">
 <?php foreach ($catalog as $item): $manifest = $item['manifest']; ?>
-<article class="card">
-<h3><?= cms_escape((string) $manifest['name']) ?></h3>
-<p>شناسه: <?= cms_escape((string) $manifest['slug']) ?> · نسخه: <?= cms_escape((string) $manifest['version']) ?></p>
-<p data-module-status>وضعیت: <?= !empty($item['boot_error']) ? 'خطای راه‌اندازی' : ($item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر'))) ?></p>
-<?php if (!empty($item['boot_error'])): ?><p class="empty" role="alert">ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است. برای جلوگیری از اختلال، می‌توانید آن را غیرفعال کنید؛ جزئیات فنی در گزارش خطای سرور ثبت شده است.</p><?php endif; ?>
-<?php if (isset($item['error']) && is_string($item['error']) && $item['error'] !== ''): ?><p class="empty" role="alert"><?= cms_escape($item['error']) ?></p><?php endif; ?>
-<?php if ($item['installed'] && $item['status'] === 'active' && is_string($manifest['admin_url'] ?? null) && $manifest['admin_url'] !== ''): ?><p><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . $manifest['admin_url']) ?>">مدیریت ماژول</a></p><?php endif; ?>
+<?php
+$moduleStatus = !empty($item['boot_error']) ? 'error' : (string) $item['status'];
+$statusLabels = ['active' => 'فعال', 'inactive' => 'غیرفعال', 'not_installed' => 'نصب‌نشده', 'invalid' => 'نامعتبر', 'error' => 'خطای راه‌اندازی'];
+$statusLabel = $statusLabels[$moduleStatus] ?? 'نامشخص';
+?>
+<article class="module-row">
+<span class="module-row-icon" aria-hidden="true">↗</span>
+<div class="module-row-copy">
+<strong><?= cms_escape((string) $manifest['name']) ?></strong>
+<small><span dir="ltr"><?= cms_escape((string) $manifest['slug']) ?></span> · نسخه <?= cms_escape((string) $manifest['version']) ?></small>
+<?php if (!empty($item['boot_error'])): ?><p class="module-row-alert" role="alert">ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است. برای جلوگیری از اختلال، می‌توانید آن را غیرفعال کنید؛ جزئیات فنی در گزارش خطای سرور ثبت شده است.</p><?php endif; ?>
+<?php if (isset($item['error']) && is_string($item['error']) && $item['error'] !== ''): ?><p class="module-row-alert" role="alert"><?= cms_escape($item['error']) ?></p><?php endif; ?>
+</div>
+<div class="module-row-side">
+<span class="module-row-state <?= cms_escape($moduleStatus) ?>"><?= cms_escape($statusLabel) ?></span>
+<div class="module-row-actions">
+<?php if ($item['installed'] && $item['status'] === 'active' && is_string($manifest['admin_url'] ?? null) && $manifest['admin_url'] !== ''): ?><a class="module-row-view" href="<?= cms_escape(CMS_BASE_PATH . $manifest['admin_url']) ?>">مدیریت ماژول</a><?php endif; ?>
 <?php if ($item['status'] !== 'invalid'): ?>
 <form method="post" data-module-lifecycle>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -189,9 +200,7 @@ try {
 <?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken" data-save-indicator>غیرفعال‌سازی اضطراری</button>
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate" data-save-indicator>غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate" data-save-indicator>فعال‌سازی</button><?php endif; ?>
-<?php if ($item['installed'] && $manifest['slug'] === 'multilingual' && $item['status'] !== 'invalid'): ?>
-<button type="submit" name="action" value="repair_schema" data-save-indicator>بررسی و ترمیم ساختار دیتابیس</button>
-<?php endif; ?>
+<?php if ($item['installed'] && $manifest['slug'] === 'multilingual' && $item['status'] !== 'invalid'): ?><button type="submit" name="action" value="repair_schema" data-save-indicator>بررسی و ترمیم ساختار دیتابیس</button><?php endif; ?>
 </form>
 <?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
 <form method="post" data-module-lifecycle onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
@@ -200,6 +209,8 @@ try {
 <button type="submit" name="action" value="deactivate_broken" data-save-indicator>غیرفعال‌سازی اضطراری</button>
 </form>
 <?php endif; ?>
+</div>
+</div>
 </article>
 <?php endforeach; ?>
 </div>
