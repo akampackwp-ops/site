@@ -14,14 +14,13 @@ try {
 $endpointPath = (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/public.php';
 $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنلاین'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $endpoint = htmlspecialchars($endpointPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$styleUrl = htmlspecialchars($endpointPath . '?asset=css&v=blue-chat-10', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $iconUrl = htmlspecialchars($endpointPath . '?asset=icon&v=chat-icon-3', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=blue-chat-9', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$chatbotCss = file_get_contents(__DIR__ . '/style.css');
-if (!is_string($chatbotCss)) $chatbotCss = '';
 
-ob_start(static function (string $html) use ($endpoint, $iconUrl, $scriptUrl, $title, $chatbotCss): string {
+ob_start(static function (string $html) use ($endpoint, $styleUrl, $iconUrl, $scriptUrl, $title): string {
     if (http_response_code() >= 400) return $html;
-    $widget = '<style id="kaveh-chat-styles">' . $chatbotCss . '</style>'
+    $widget = '<link rel="stylesheet" href="' . $styleUrl . '">'
         . '<div id="kaveh-chat-root" data-endpoint="' . $endpoint . '">'
         . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی" aria-controls="kaveh-chat" aria-expanded="false"><img src="' . $iconUrl . '" alt=""></button>'
         . '<section id="kaveh-chat" class="closed" role="dialog" aria-modal="false" aria-label="پشتیبانی آنلاین">'
