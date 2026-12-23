@@ -32,8 +32,8 @@ $assert(str_contains($settings, 'if ($activeSettingsTab === \'connections\' && !
     'destination social credentials are loaded only when Content Studio is absent');
 $assert(str_contains($settings, 'if ($contentStudioInstalled) throw new RuntimeException(\'اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.\');'),
     'server-side connection updates are blocked on the local producer');
-$assert(str_contains($settings, 'if ($contentStudioAvailable && !function_exists(\'content_studio_social_destination_save\'))') === false,
-    'destination actions do not rely on an inverted readiness check');
+$assert(str_contains($settings, 'if (!$contentStudioAvailable || !function_exists(\'content_studio_social_destination_save\'))'),
+    'destination actions require a ready Content Studio library');
 $assert(str_contains($settings, 'disconnect_social_destination') && str_contains($contentStudio, 'function content_studio_social_destination_disconnect()'),
     'the local producer can explicitly remove only its destination credential');
 $assert(str_contains($settings, 'disconnect_openai') && str_contains($openai, 'function cms_openai_disconnect()'),
@@ -42,8 +42,8 @@ $assert(str_contains($settings, 'disconnect_cloudflare') && str_contains($cloudf
     'Cloudflare credentials have an explicit core disconnect operation');
 $assert(str_contains($settings, 'disconnect_platform') && str_contains($social, 'function cms_social_connection_disconnect('),
     'each hosted social account can be disconnected independently');
-$assert(str_contains($settings, 'result.cloudflare_status') === false,
-    'Cloudflare response rendering stays in the shared settings script');
+$assert(str_contains($settings, "\$extra['cloudflare_status']"),
+    'Cloudflare status is included in the shared AJAX response contract');
 $assert(str_contains($settingsJs, 'result.cloudflare_status') && str_contains($settingsJs, '[data-cloudflare-status]'),
     'AJAX Cloudflare checks update the connection badge without a page reload');
 $assert(str_contains($cloudflare, 'if (!$data[\'connected\']) return $refresh();'),
