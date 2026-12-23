@@ -61,7 +61,7 @@ body.admin-dashboard .welcome-logout:hover{border-color:#b9d8d3;background:#e9f4
 .system-status-head .eyebrow{margin:0 0 5px;color:#5a8584;font-size:11px}
 .system-status-head h2{margin:0;color:#1b3c49;font-size:18px}
 .system-status-head p:last-child{margin:5px 0 0;color:#71858b;font-size:11px}
-.system-state{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #dce8e4;border-radius:999px;background:#fff;color:#345a52;font-size:11px;white-space:nowrap}
+.system-state{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #dce8e4;border-radius:7px;background:#fff;color:#345a52;font-size:11px;white-space:nowrap}
 .system-state i,.status-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#20a36b;box-shadow:0 0 0 4px rgba(32,163,107,.12)}
 .system-state-warning{border-color:#f0e2bd;color:#8b6722}.system-state-warning i,.status-dot-warning{background:#e5a52f;box-shadow:0 0 0 4px rgba(229,165,47,.14)}
 .system-state-error{border-color:#f0d4d4;color:#9b4141}.system-state-error i,.status-dot-error{background:#d94d4d;box-shadow:0 0 0 4px rgba(217,77,77,.13)}
@@ -80,6 +80,6 @@ body.admin-dashboard .welcome-logout:hover{border-color:#b9d8d3;background:#e9f4
 /* Compact release identity: current version on the right, update state on the left. */
 .system-version{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 16px;padding:14px 18px;border:1px solid #dfe9e8;border-radius:13px;background:#fff}
 .version-current{display:flex;align-items:center;gap:12px}.version-current span{color:#71858b;font-size:11px}.version-current strong{padding:5px 10px;border-radius:8px;background:#e4f2ef;color:#237b78;font-size:13px;direction:ltr}
-.version-update{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #cfe8dc;border-radius:9px;background:#eef8f2;color:#24734a;font-size:11px}.version-indicator{width:8px;height:8px;border-radius:50%;background:#20a36b;box-shadow:0 0 0 4px rgba(32,163,107,.12)}
+.version-update{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #cfe8dc;border-radius:7px;background:#eef8f2;color:#24734a;font-size:11px}.version-indicator{width:8px;height:8px;border-radius:50%;background:#20a36b;box-shadow:0 0 0 4px rgba(32,163,107,.12)}
 .version-update.is-outdated{border-color:#f1dfbd;background:#fff8e9;color:#956719}.version-update.is-outdated .version-indicator{background:#e5a52f;box-shadow:0 0 0 4px rgba(229,165,47,.14)}
 @media(max-width:560px){.system-version{align-items:flex-start;flex-direction:column}.version-current{justify-content:space-between;width:100%}}
