@@ -1577,7 +1577,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
     $article=content_studio_json_read(content_studio_article_path($file));
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
     if(!is_array($article['state']['website_image']??null)||!is_array($article['state']['social_image']??null))throw new InvalidArgumentException('برای تکمیل، تصویر وب‌سایت و تصویر شبکه اجتماعی را بارگذاری کنید.');
-    if(content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
+    if(content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('ابتدا اتصال مرکز عملیات به سایت آنلاین را در تنظیمات اتصالات تکمیل و حداقل یک شبکه مجاز انتخاب کن.');
     content_studio_create_cms_draft_unlocked($pdo,$actorId,$article,$file);
         if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
         $path=content_studio_article_path($file);$article=content_studio_json_read($path);
