@@ -93,7 +93,7 @@ function cms_social_json_read(string $path, array $default = []): array
 
 function cms_social_json_write(string $path, array $value): void
 {
-    $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\\n";
+    $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > 262144) throw new RuntimeException('حجم اطلاعات شبکه‌های اجتماعی بیش از حد مجاز است.');
     cms_social_write_raw($path, $json);
 }
