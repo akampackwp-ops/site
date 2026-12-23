@@ -6,6 +6,7 @@ if(!mkdir($root,0700))throw new RuntimeException('Cannot create Content Studio t
 define('CMS_PRIVATE_PATH',$root);
 require_once dirname(__DIR__).'/lib.php';
 require_once dirname(__DIR__,3).'/app/social_publisher.php';
+cms_social_storage_bootstrap();
 $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Content Studio test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
