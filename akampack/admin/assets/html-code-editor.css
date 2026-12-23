@@ -1,0 +1,18 @@
+.CodeMirror{height:min(76vh,900px);min-height:65vh;width:100%;direction:ltr;text-align:left;border:1px solid #d9e3e8;border-radius:10px;background:#fff;color:#263e4b;font:13px/1.7 ui-monospace,"Cascadia Code",Consolas,monospace;box-shadow:none}
+.CodeMirror-scroll{min-height:65vh;padding:8px 0}
+.CodeMirror-gutters{border-right:1px solid #e6ecef;background:#f6f8f9}
+.CodeMirror-linenumber{padding:0 10px 0 7px;color:#91a0a8}
+.CodeMirror-foldgutter{width:16px}
+.CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{color:#71838b;cursor:pointer}
+.CodeMirror-cursor{border-left:1px solid #245f78}
+.CodeMirror-selected{background:#dcebf4!important}
+.CodeMirror-focused{border-color:#a9c1cb}
+.CodeMirror pre{padding:0 8px}
+.CodeMirror .cm-tag{color:#176b9b}
+.CodeMirror .cm-bracket{color:#647782}
+.CodeMirror .cm-attribute{color:#8a5c19}
+.CodeMirror .cm-string{color:#28734e}
+.CodeMirror .cm-comment{color:#89949a}
+.CodeMirror .cm-atom,.CodeMirror .cm-number{color:#8056a3}
+.CodeMirror-foldmarker{color:#fff;background:#718b98;border:0;border-radius:4px;padding:0 5px;text-shadow:none;font:11px/1.5 sans-serif}
+@media(max-width:700px){.CodeMirror{min-height:55vh;height:65vh;font-size:12px}.CodeMirror-scroll{min-height:55vh}}
