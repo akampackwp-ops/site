@@ -1478,7 +1478,7 @@ function content_studio_daily_schedule_local_datetime(string $schedule): DateTim
     return $local;
 }
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
-    $lock=content_studio_queue_control_lock();
+    $lock=cms_social_queue_lock();if($lock===false)throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');
     try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
@@ -1549,7 +1549,7 @@ $existingSocial=is_file($socialPath)?cms_social_queue_read($socialName):null;
         $article['state']['completed_at']=$article['state']['completed_at']??gmdate(DATE_ATOM);
         $article['state']['completion_schedule_at']=$schedule;
         content_studio_json_write($path,$article);
-    }finally{content_studio_queue_control_unlock($lock);}
+    }finally{cms_social_queue_unlock($lock);}
     return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>[]];
 }
 function content_studio_queue_items():array {
@@ -1625,9 +1625,9 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
     $lock=content_studio_queue_control_lock();
     try{
         if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-website\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف وب‌سایت معتبر نیست.');
-        $path=content_studio_storage_root().'/queue/'.$queueFile;
+        $path=cms_social_queue_directory().'/'.$queueFile;
         if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-        $item=content_studio_json_read($path);
+        $item=cms_social_queue_read($queueFile);
         if(($item['queue_type']??'')!=='website'||!in_array(($item['status']??''),['failed','needs_review'],true))throw new InvalidArgumentException('فقط انتشار ناموفق یا نیازمند بررسی قابل بازیابی است.');
         $retryCount=$item['retry_count']??0;
         if(!is_int($retryCount)||$retryCount<0)throw new RuntimeException('شمارنده تلاش بازیابی صف وب‌سایت معتبر نیست.');
@@ -1655,7 +1655,7 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
             $article['state']['website_publish']=$result;
             if(is_array($article['state']['cms_draft']??null)){$article['state']['cms_draft']['status']='published';$article['state']['cms_draft']['published_at']=$result['published_at'];}
             content_studio_json_write($articlePath,$article);
-            content_studio_json_write($path,$item);
+            cms_social_queue_write($queueFile,$item);
             return ['file'=>$queueFile,'status'=>'published','reconciled'=>true,'retry_count'=>$retryCount];
         }
         if(($content['status']??'')!=='draft')throw new RuntimeException('وضعیت فعلی محتوا اجازه انتشار مجدد امن نمی‌دهد.');
@@ -1673,12 +1673,12 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
 }
 
 function content_studio_queue_cancel(string $queueFile):array {
-    $lock=content_studio_queue_control_lock();
+    $socialQueue=str_ends_with($queueFile,'-social.json');$lock=$socialQueue?cms_social_queue_lock():content_studio_queue_control_lock();if($lock===false)throw new RuntimeException('صف انتشار در حال پردازش است؛ دوباره تلاش کنید.');
     try{
         if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف معتبر نیست.');
-        $path=content_studio_storage_root().'/queue/'.$queueFile;
+        $path=$socialQueue?cms_social_queue_directory().'/'.$queueFile:content_studio_storage_root().'/queue/'.$queueFile;
         if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-        $item=content_studio_json_read($path);
+        $item=$socialQueue?cms_social_queue_read($queueFile):content_studio_json_read($path);
         if(($item['status']??'')!=='queued')throw new InvalidArgumentException('فقط موردی که هنوز پردازش نشده است قابل لغو است.');
         $type=(string)($item['queue_type']??'');
         $suffix=$type==='social'?'-social.json':($type==='website'?'-website.json':'');
@@ -1700,9 +1700,9 @@ function content_studio_queue_cancel(string $queueFile):array {
         $item['cancelled_at']=gmdate(DATE_ATOM);
         $item['updated_at']=$item['cancelled_at'];
         try{
-            content_studio_json_write($path,$item);
+            $socialQueue?cms_social_queue_write($queueFile,$item):content_studio_json_write($path,$item);
         }catch(Throwable $e){
-            try{content_studio_json_write($path,$originalItem);}
+            try{$socialQueue?cms_social_queue_write($queueFile,$originalItem):$socialQueue?cms_social_queue_write($queueFile,$originalItem):content_studio_json_write($path,$originalItem);}
             catch(Throwable $rollbackError){throw new RuntimeException('ثبت لغو صف ناموفق بود و بازگردانی وضعیت اولیه صف تأیید نشد؛ پردازش این مورد نیازمند بررسی دستی است.',0,$rollbackError);}
             throw $e;
         }
@@ -1719,7 +1719,7 @@ function content_studio_queue_cancel(string $queueFile):array {
             }
         }
         return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
-    }finally{content_studio_queue_control_unlock($lock);}
+    }finally{if($socialQueue)cms_social_queue_unlock($lock);else content_studio_queue_control_unlock($lock);}
 }
 
 function content_studio_queue_retry(string $queueFile):array {
