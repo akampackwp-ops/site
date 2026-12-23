@@ -81,7 +81,7 @@ function cms_social_json_read(string $path, array $default = []): array
     if (is_link($path)) throw new RuntimeException('فایل JSON شبکه‌های اجتماعی معتبر نیست.');
     if (!file_exists($path)) return $default;
     $stat = @lstat($path);
-    if (!is_array($stat) || (($stat['mode'] & 0170000) !== 0100000) || !is_int($stat['size'] ?? null) || $stat['size'] > 262144) throw new RuntimeException('نوع یا اندازه فایل JSON شبکه‌های اجتماعی معتبر نیست.');
+    if (!is_array($stat) || (($stat['mode'] & 0170000) !== 0100000) || !is_int($stat['size'] ?? null) || $stat['size'] > 8388608) throw new RuntimeException('نوع یا اندازه فایل JSON شبکه‌های اجتماعی معتبر نیست.');
     $raw = @file_get_contents($path);
     if (!is_string($raw) || strlen($raw) !== (int)$stat['size']) throw new RuntimeException('خواندن فایل JSON شبکه‌های اجتماعی کامل نشد.');
     $after = @lstat($path);
@@ -94,7 +94,7 @@ function cms_social_json_read(string $path, array $default = []): array
 function cms_social_json_write(string $path, array $value): void
 {
     $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
-    if (strlen($json) > 262144) throw new RuntimeException('حجم اطلاعات شبکه‌های اجتماعی بیش از حد مجاز است.');
+    if (strlen($json) > 8388608) throw new RuntimeException('حجم اطلاعات شبکه‌های اجتماعی بیش از حد مجاز است.');
     cms_social_write_raw($path, $json);
 }
 
