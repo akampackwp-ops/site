@@ -402,7 +402,7 @@ $assert(str_contains($contentAdmin, "cms_content_render_image_url_is_valid(\$ima
 $assert(str_contains($builder, 'decodeURIComponent(decoded)') && str_contains($builder, 'pass<8'), 'builder checks repeated percent encoding before accepting local image paths');
 $assert(str_contains($builder, 'new TextEncoder().encode(value).length'), 'builder measures UTF-8 bytes consistently with PHP byte limits');
 $assert(str_contains($builder, 'utf8Bytes(s[key])>limit'), 'builder enforces server-equivalent byte limits for section text fields');
-$assert(str_contains($builder, 'const fieldByteLimits={eyebrow:120,heading:360,body:20000,image_url:2048}'), 'builder defines exact per-field UTF-8 byte ceilings');
+$assert(str_contains($builder, 'const fieldByteLimits={eyebrow:120,heading:360,body:20000,image_url:2048,image_alt:500,image_caption:1000,video_url:2048,video_poster:2048}'), 'builder defines exact per-field UTF-8 byte ceilings');
 $assert(str_contains($builder, 'if(limit&&utf8Bytes(v)>limit)'), 'builder blocks over-limit inline edits before syncing source JSON');
 $assert(str_contains($builder, 'if(node)node.textContent=data.sections[i][k]||\'\''), 'builder restores prior inline text when a byte ceiling is exceeded');
 $assert(str_contains($builder, 'input.maxLength=2048'), 'builder image URL field has a browser-side character ceiling');
