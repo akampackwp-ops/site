@@ -925,8 +925,13 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $filename='content-studio-'.$slot.'.json';
         foreach(['orders','status','deliveries'] as $kind){
             $source=cms_order_chatgpt_remote_directory('content_studio',$kind).'/'.$filename;
-            $archive='archive-'.$oldId.'-slot-'.$slot.'-'.$kind.'.json';
-            cms_order_chatgpt_archive_remote_file($source,$archive);
+            $remoteFile=cms_order_chatgpt_github_read_if_exists($source);
+            if($remoteFile!==null){
+                $remoteId=$remoteFile['internal_order_id']??$remoteFile['order_id']??null;
+                if(($remoteFile['module']??null)!=='content_studio'||$remoteId!==$oldId)throw new RuntimeException('هویت فایل قدیمی GitHub با سفارش این جایگاه مطابقت ندارد؛ برای جلوگیری از آرشیو فایل اشتباه، جایگزینی متوقف شد.');
+                $archive='archive-'.$oldId.'-slot-'.$slot.'-'.$kind.'.json';
+                cms_order_chatgpt_archive_remote_file($source,$archive);
+            }
         }
         if($articleFile!==null&&$articleFile!=='')content_studio_article_delete($articleFile,true,true);
         if(($fresh['status']??'')!=='superseded'){
@@ -941,7 +946,7 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $state['github_failed']=array_values(array_unique(array_merge(array_values(array_filter($state['github_failed']??[],static fn($id)=>$id!==$oldId)),[$newId])));
         content_studio_batch_state_write($state);
         content_studio_create_order(1,'both','',[],$newId,$slot);
-        $state=content_studio_batch_state_read();$state['status']='publishing';content_studio_batch_state_write($state);
+        $state=content_studio_batch_state_read();
         $github=content_studio_batch_publish_orders($state);
         $state=content_studio_batch_state_read();$state['status']='active';content_studio_batch_state_write($state);
         return ['slot'=>$slot,'old_order_id'=>$oldId,'new_order_id'=>$newId,'github'=>$github];
