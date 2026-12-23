@@ -238,12 +238,15 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 </head>
 <body class="public-site<?= $escape($menuDisplayClass) ?>">
 <?php if ($showPublicAdminTools): ?>
-<div class="public-admin-tools" dir="rtl">
-  <a href="<?= $escape(CMS_BASE_PATH . '/admin/') ?>">داشبورد</a>
-  <?php if (is_array($item)): ?>
-  <a href="<?= $escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش صفحه</a>
-  <?php endif; ?>
-</div>
+<details class="public-admin-tools" dir="rtl">
+  <summary aria-label="ابزارهای مدیریت" title="ابزارهای مدیریت"><span aria-hidden="true">⌄</span></summary>
+  <div class="public-admin-tools-menu">
+    <a href="<?= $escape(CMS_BASE_PATH . '/admin/') ?>">داشبورد</a>
+    <?php if (is_array($item)): ?>
+    <a href="<?= $escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش صفحه</a>
+    <?php endif; ?>
+  </div>
+</details>
 <?php endif; ?>
 <?php if ($customMenuHtml !== ''): ?>
 <?= $customMenuHtml ?>
