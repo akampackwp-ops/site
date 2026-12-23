@@ -398,6 +398,157 @@ function cms_module_update(string $slug, bool $force = false): void
     });
 }
 
+
+/** Remove one module-owned filesystem path without following links or leaving its owner root. */
+function cms_module_remove_owned_path(string $path, string $allowedRoot): int
+{
+    if (is_link($allowedRoot)) throw new RuntimeException('ریشه فایل‌های ماژول symlink است.');
+    if (!is_dir($allowedRoot)) return 0;
+    $rootReal = realpath($allowedRoot);
+    if ($rootReal === false) throw new RuntimeException('ریشه فایل‌های ماژول قابل بررسی نیست.');
+    clearstatcache(true, $path);
+    if (is_link($path)) throw new RuntimeException('مسیر داده ماژول شامل symlink است و برای امنیت حذف نشد.');
+    if (!file_exists($path)) return 0;
+    $pathReal = realpath($path);
+    $prefix = rtrim($rootReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    if ($pathReal === false || $pathReal === $rootReal || !str_starts_with($pathReal, $prefix)) {
+        throw new RuntimeException('مسیر حذف داده ماژول خارج از محدوده مجاز است.');
+    }
+    $stat = @lstat($pathReal);
+    if (!is_array($stat)) throw new RuntimeException('هویت فایل داده ماژول قابل بررسی نیست.');
+    $type = $stat['mode'] & 0170000;
+    if ($type === 0100000) {
+        if (!@unlink($pathReal)) throw new RuntimeException('حذف یکی از فایل‌های داده ماژول ناموفق بود.');
+        return 1;
+    }
+    if ($type !== 0040000) throw new RuntimeException('نوع یکی از مسیرهای داده ماژول پشتیبانی نمی‌شود.');
+    $deleted = 0;
+    foreach (new DirectoryIterator($pathReal) as $entry) {
+        if ($entry->isDot()) continue;
+        $child = $pathReal . DIRECTORY_SEPARATOR . $entry->getFilename();
+        if ($entry->isLink()) throw new RuntimeException('پوشه داده ماژول شامل symlink است و حذف متوقف شد.');
+        $deleted += cms_module_remove_owned_path($child, $rootReal);
+    }
+    if (!@rmdir($pathReal)) throw new RuntimeException('حذف پوشه داده ماژول ناموفق بود.');
+    return $deleted;
+}
+
+/**
+ * Erase site-owned data while preserving the portable module package.
+ * The lifecycle ledger entry is removed last so the next request reinstalls
+ * the package and creates only its clean, empty baseline.
+ */
+function cms_module_purge_data(PDO $pdo, string $slug): array
+{
+    if (!cms_module_slug_valid($slug)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
+    if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای خصوصی سایت در دسترس نیست.');
+
+    return cms_module_with_state_lock(static function () use ($pdo, $slug): array {
+        $manifest = cms_module_manifest($slug);
+        $privateRoot = realpath(CMS_PRIVATE_PATH);
+        $publicRoot = realpath(dirname(__DIR__));
+        if ($privateRoot === false || $publicRoot === false || is_link(CMS_PRIVATE_PATH)) {
+            throw new RuntimeException('ریشه فایل‌های سایت برای پاک‌سازی معتبر نیست.');
+        }
+
+        $privateModulesRoot = $privateRoot . DIRECTORY_SEPARATOR . 'modules';
+        $privateModulePath = $privateModulesRoot . DIRECTORY_SEPARATOR . $slug;
+        $filesDeleted = cms_module_remove_owned_path($privateModulePath, $privateRoot);
+
+        if ($slug === 'multilingual') {
+            $filesDeleted += cms_module_remove_owned_path(
+                $privateRoot . DIRECTORY_SEPARATOR . 'translations',
+                $privateRoot
+            );
+
+            $tableName = 'mod_multilingual_languages';
+            $exists = $pdo->prepare(
+                'SELECT 1 FROM information_schema.TABLES
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table LIMIT 1'
+            );
+            $exists->execute(['table' => $tableName]);
+            if ($exists->fetchColumn()) {
+                $locales = $pdo->query('SELECT locale FROM ' . chr(96) . $tableName . chr(96))->fetchAll(PDO::FETCH_COLUMN);
+                $publishedRoot = $publicRoot . DIRECTORY_SEPARATOR . 'published';
+                foreach ($locales as $locale) {
+                    if (!is_string($locale)
+                        || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
+                        throw new RuntimeException('کد یکی از زبان‌های ثبت‌شده معتبر نیست؛ پاک‌سازی خروجی عمومی متوقف شد.');
+                    }
+                    $filesDeleted += cms_module_remove_owned_path(
+                        $publishedRoot . DIRECTORY_SEPARATOR . $locale,
+                        $publicRoot
+                    );
+                }
+            }
+            foreach (['locale-map.html', 'locale-redirects.html'] as $generatedFile) {
+                $filesDeleted += cms_module_remove_owned_path(
+                    $publicRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $generatedFile,
+                    $publicRoot
+                );
+            }
+        }
+
+        $tableExists = static function (string $table) use ($pdo): bool {
+            $statement = $pdo->prepare(
+                'SELECT 1 FROM information_schema.TABLES
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND TABLE_TYPE = :type LIMIT 1'
+            );
+            $statement->execute(['table' => $table, 'type' => 'BASE TABLE']);
+            return (bool) $statement->fetchColumn();
+        };
+
+        $tablesDropped = 0;
+        foreach (array_reverse($manifest['tables']) as $table) {
+            if (!$tableExists($table)) continue;
+            $pdo->exec('DROP TABLE ' . chr(96) . $table . chr(96));
+            $tablesDropped++;
+        }
+
+        if ($tableExists('permissions')) {
+            $prefix = $slug . '.';
+            $permissionIds = $pdo->prepare(
+                'SELECT id FROM permissions WHERE LEFT(slug, CHAR_LENGTH(:prefix)) = :prefix'
+            );
+            $permissionIds->execute(['prefix' => $prefix]);
+            $ids = array_map('intval', $permissionIds->fetchAll(PDO::FETCH_COLUMN));
+            if ($ids !== []) {
+                $foreignKeys = $pdo->query(
+                    "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
+                     WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = 'permissions'
+                       AND REFERENCED_COLUMN_NAME = 'id'"
+                )->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($foreignKeys as $foreignKey) {
+                    $childTable = (string) ($foreignKey['TABLE_NAME'] ?? '');
+                    $childColumn = (string) ($foreignKey['COLUMN_NAME'] ?? '');
+                    if ($childTable === '' || $childTable === 'permissions'
+                        || preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $childTable) !== 1
+                        || preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $childColumn) !== 1) continue;
+                    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+                    $deleteAssignments = $pdo->prepare(
+                        'DELETE FROM ' . chr(96) . $childTable . chr(96) . ' WHERE ' . chr(96) . $childColumn . chr(96) . ' IN (' . $placeholders . ')'
+                    );
+                    $deleteAssignments->execute($ids);
+                }
+                $placeholders = implode(',', array_fill(0, count($ids), '?'));
+                $deletePermissions = $pdo->prepare('DELETE FROM permissions WHERE id IN (' . $placeholders . ')');
+                $deletePermissions->execute($ids);
+            }
+        }
+
+        $state = cms_module_state_read();
+        unset($state[$slug]);
+        cms_module_state_write($state);
+
+        return [
+            'module' => (string) $manifest['name'],
+            'slug' => $slug,
+            'tables_dropped' => $tablesDropped,
+            'files_deleted' => $filesDeleted,
+        ];
+    }, true);
+}
+
 /** Discover JSON manifests without executing any module PHP. */
 /** Folder presence activates a package; the private state is only a version ledger. */
 function cms_modules_sync(): void
