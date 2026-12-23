@@ -396,7 +396,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
   };
 
   const closeEventVideo = () => {
-    eventVideos.forEach(resetVideo);
+    eventVideos.forEach(pageResetVideo);
     pageCloseDialog(eventVideoPopup, eventVideoPreviousFocus);
   };
 
