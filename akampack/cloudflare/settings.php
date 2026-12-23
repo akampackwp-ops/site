@@ -234,3 +234,81 @@ function cms_cloudflare_connection_status(string $workerUrl, string $gatewayKey)
             ? 'خطای ارتباط cURL (' . $errorNumber . '): ' . $curlMessage
             : 'Worker پاسخ داد، اما کد HTTP یا ساختار پاسخ معتبر نبود (HTTP ' . $httpCode . ').')];
 }
+
+/** Stable identity for the exact endpoint and Gateway secret that were verified. */
+function cms_cloudflare_connection_fingerprint(string $workerUrl, string $gatewayKey): string
+{
+    return hash('sha256', $workerUrl . "\\0" . hash('sha256', $gatewayKey));
+}
+
+function cms_cloudflare_connection_status_path(): string
+{
+    return dirname(cms_cloudflare_settings_path()) . DIRECTORY_SEPARATOR . 'cloudflare-status.json';
+}
+
+/** Persist the last explicit health-check result without storing credentials. */
+function cms_cloudflare_connection_status_store(array $status): void
+{
+    $config = cms_cloudflare_settings_read();
+    $record = [
+        'schema' => 1,
+        'fingerprint' => cms_cloudflare_connection_fingerprint((string)$config['worker_url'], (string)$config['telegram_gateway_key']),
+        'connected' => ($status['connected'] ?? false) === true,
+        'reachable' => ($status['reachable'] ?? false) === true,
+        'message' => is_string($status['message'] ?? null) ? substr($status['message'], 0, 1200) : '',
+        'checked_at' => gmdate(DATE_ATOM),
+    ];
+    $path = cms_cloudflare_connection_status_path();
+    if (is_link($path) || is_link(dirname($path))) throw new RuntimeException('مسیر وضعیت Cloudflare امن نیست.');
+    $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\\n";
+    $tmp = $path . '.tmp.' . bin2hex(random_bytes(8));
+    $handle = @fopen($tmp, 'x+b');
+    if (!is_resource($handle)) throw new RuntimeException('فایل وضعیت Cloudflare ساخته نشد.');
+    try {
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($tmp, 0600)) throw new RuntimeException('محدودکردن دسترسی فایل وضعیت Cloudflare ناموفق بود.');
+        if (fwrite($handle, $json) !== strlen($json) || !fflush($handle)) throw new RuntimeException('ذخیره وضعیت Cloudflare کامل نشد.');
+        if (function_exists('fsync')) @fsync($handle);
+    } catch (Throwable $e) {
+        fclose($handle);
+        if (!is_link($tmp) && is_file($tmp)) @unlink($tmp);
+        throw $e;
+    }
+    fclose($handle);
+    if (!@rename($tmp, $path)) {
+        if (!is_link($tmp) && is_file($tmp)) @unlink($tmp);
+        throw new RuntimeException('ثبت وضعیت Cloudflare ناموفق بود.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($path, 0600) || ((@fileperms($path) & 0777) !== 0600))) {
+        throw new RuntimeException('مجوز فایل وضعیت Cloudflare معتبر نیست.');
+    }
+}
+
+/** Reuse the last successful check when credentials and endpoint have not changed. */
+function cms_cloudflare_connection_status_cached(): array
+{
+    $config = cms_cloudflare_settings_read();
+    $path = cms_cloudflare_connection_status_path();
+    if (is_link($path) || !is_file($path)) {
+        return ['connected' => false, 'reachable' => false, 'message' => 'برای تأیید اولیه، یک‌بار «بررسی اتصال» را بزن.'];
+    }
+    $size = @filesize($path);
+    if (!is_int($size) || $size < 2 || $size > 8192) {
+        return ['connected' => false, 'reachable' => false, 'message' => 'وضعیت ذخیره‌شده معتبر نیست؛ اتصال را دوباره بررسی کن.'];
+    }
+    $raw = @file_get_contents($path);
+    $data = is_string($raw) ? json_decode($raw, true, 12) : null;
+    $fingerprint = cms_cloudflare_connection_fingerprint((string)$config['worker_url'], (string)$config['telegram_gateway_key']);
+    if (!is_array($data) || ($data['schema'] ?? null) !== 1
+        || !is_string($data['fingerprint'] ?? null) || !hash_equals($fingerprint, $data['fingerprint'])
+        || !is_bool($data['connected'] ?? null) || !is_string($data['message'] ?? null)
+        || !is_string($data['checked_at'] ?? null)) {
+        return ['connected' => false, 'reachable' => false, 'message' => 'تنظیمات اتصال تغییر کرده؛ برای تأیید تنظیمات جدید، اتصال را بررسی کن.'];
+    }
+    return [
+        'connected' => $data['connected'],
+        'reachable' => (bool)($data['reachable'] ?? false),
+        'message' => $data['message'] . ' (آخرین بررسی: ' . $data['checked_at'] . ')',
+        'checked_at' => $data['checked_at'],
+    ];
+}
+
