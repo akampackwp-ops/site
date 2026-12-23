@@ -564,10 +564,10 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
     $deletedFile='20261220-120009-abcdef09-001.json';
     content_studio_json_write(content_studio_deleted_article_path($deletedFile),['schema_version'=>1,'article_file'=>$deletedFile,'order_id'=>'20261220-120009-abcdef09','article_number'=>1,'deleted_at'=>gmdate(DATE_ATOM)]);
     $deletedRecords=content_studio_deleted_article_records();
-    $assert(count($deletedRecords)===1&&($deletedRecords[0]['order_id']??'')==='deleted-order','deleted article tombstone retains its source order identity');
+    $assert(count($deletedRecords)===1&&($deletedRecords[0]['order_id']??'')==='20261220-120009-abcdef09','deleted article tombstone retains its source order identity');
     $archivedPlan=content_studio_slot_order_plan(array_merge($archivedArticles,$deletedRecords),[
         ['order_id'=>'archived-order','status'=>'pending','quantity'=>1],
-        ['order_id'=>'deleted-order','status'=>'pending','quantity'=>1],
+        ['order_id'=>'20261220-120009-abcdef09','status'=>'pending','quantity'=>1],
         ['order_id'=>'20261220-120004-abcdef04','status'=>'queued','quantity'=>1],
         ['order_id'=>'20261220-120005-abcdef05','status'=>'queued','quantity'=>1],
         ['order_id'=>'20261220-120006-abcdef06','status'=>'queued','quantity'=>1],
@@ -1326,12 +1326,12 @@ $batchStateReadOffset=strpos($libSource,'function content_studio_batch_state_rea
     $assert(strpos($createOrderSource,'content_studio_publish_shared_indexes($pdo);')!==false&&strpos($createOrderSource,'content_studio_publish_shared_indexes($pdo);')<strpos($createOrderSource,'cms_order_chatgpt_queue_local('),'shared topic and content indexes are published before the AI order is queued');
     $archivedArticles=[['order_id'=>'archived-order','state'=>[],'feedback'=>['archived'=>true]]];
     $deletedFile='20261220-120009-abcdef09-001.json';
-    content_studio_json_write(content_studio_deleted_article_path($deletedFile),['article_file'=>$deletedFile,'order_id'=>'deleted-order','deleted_at'=>gmdate(DATE_ATOM)]);
+    content_studio_json_write(content_studio_deleted_article_path($deletedFile),['schema_version'=>1,'article_file'=>$deletedFile,'order_id'=>substr($deletedFile,0,-9),'article_number'=>1,'deleted_at'=>gmdate(DATE_ATOM)]);
     $deletedRecords=content_studio_deleted_article_records();
-    $assert(count($deletedRecords)===1&&($deletedRecords[0]['order_id']??'')==='deleted-order','deleted article tombstone retains its source order identity');
+    $assert(count($deletedRecords)===1&&($deletedRecords[0]['order_id']??'')==='20261220-120009-abcdef09','deleted article tombstone retains its source order identity');
     $archivedPlan=content_studio_slot_order_plan(array_merge($archivedArticles,$deletedRecords),[
         ['order_id'=>'archived-order','status'=>'pending','quantity'=>1],
-        ['order_id'=>'deleted-order','status'=>'pending','quantity'=>1],
+        ['order_id'=>'20261220-120009-abcdef09','status'=>'pending','quantity'=>1],
         ['order_id'=>'20261220-120004-abcdef04','status'=>'queued','quantity'=>1],
         ['order_id'=>'20261220-120005-abcdef05','status'=>'queued','quantity'=>1],
         ['order_id'=>'20261220-120006-abcdef06','status'=>'queued','quantity'=>1],
