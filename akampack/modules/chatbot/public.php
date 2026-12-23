@@ -4,6 +4,7 @@ if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) { http_response_code(503); exit; }
 require_once dirname(__DIR__, 2) . '/app/module_manager.php';
+cms_modules_sync();
 require_once __DIR__ . '/lib.php';
 require_once dirname(__DIR__, 2) . '/app/rate_limit.php';
 $moduleState = cms_module_state_read();
