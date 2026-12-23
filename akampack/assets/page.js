@@ -446,7 +446,13 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
 
     const opener = target.closest('[data-open]');
     if (opener) {
-      const modal = document.getElementsByClassName(opener.dataset.open)[0];
+      const modalTarget = opener.dataset.open.trim();
+      let modal = document.getElementById(modalTarget)
+        || document.getElementsByClassName(modalTarget.replace(/^\\./, ''))[0]
+        || null;
+      if (!modal) {
+        try { modal = document.querySelector(modalTarget); } catch (_) {}
+      }
       if (modal && modal.matches('.video-lightbox, .lightbox, .video-popup, .certificate-lightbox, .events-video')) {
         event.preventDefault();
         openModal(modal);
