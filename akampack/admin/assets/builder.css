@@ -441,8 +441,7 @@ body.page-editor .builder-html-source::-webkit-scrollbar-thumb:hover{background:
 
 /* Persian source editing: RTL text flow with no hover/focus decoration. */
 body.page-editor .builder-html-source{
- direction:rtl;
- text-align:right;
+
  unicode-bidi:plaintext;
 }
 body.page-editor .builder-html-source:hover,
