@@ -90,8 +90,13 @@ if (!is_string($sourceId) || preg_match('/\\A[a-zA-Z0-9._:-]{1,128}\\z/D', $sour
     cms_social_ingest_response(422, ['ok' => false, 'message' => 'فیلدهای اصلی بسته ارسال معتبر نیستند.']);
 }
 try {
-    $scheduled = new DateTimeImmutable($scheduleAt);
-    if ($scheduled->getTimestamp() < time() - 300 || $scheduled->getTimestamp() > time() + 31536000) throw new InvalidArgumentException('زمان انتشار باید از اکنون تا یک سال آینده باشد.');
+    $destinationSchedule = cms_social_schedule_read();
+    $destinationScheduleEnabled = !empty($destinationSchedule['enabled']);
+    $producerScheduled = null;
+    if (!$destinationScheduleEnabled) {
+        $producerScheduled = new DateTimeImmutable($scheduleAt);
+        if ($producerScheduled->getTimestamp() < time() - 300 || $producerScheduled->getTimestamp() > time() + 31536000) throw new InvalidArgumentException('زمان انتشار باید از اکنون تا یک سال آینده باشد.');
+    }
     $platforms = cms_social_platforms();
     $summary = cms_social_connections_summary();
     $seen = [];
@@ -141,6 +146,13 @@ try {
             cms_social_ingest_response(200, ['ok' => true, 'duplicate' => true, 'queue_file' => (string)$existing['_file'], 'status' => (string)$existing['status']]);
         }
 
+        if ($destinationScheduleEnabled) {
+            $destinationTimezone = new DateTimeZone((string)($destinationSchedule['timezone'] ?? 'Asia/Tehran'));
+            $scheduled = new DateTimeImmutable(cms_social_schedule_next_slot(), $destinationTimezone);
+        } else {
+            $scheduled = $producerScheduled;
+        }
+        if (!$scheduled instanceof DateTimeImmutable) throw new RuntimeException('زمان نهایی انتشار قابل تعیین نیست.');
         $pdo = cms_auth_db();
         $media = cms_media_repository_create($pdo, (int)$producer['owner_user_id'], $upload, cms_media_alt_text_validate($altText));
 
@@ -163,7 +175,7 @@ try {
             'producer_source_hash' => $sourceHash,
             'created_at' => gmdate(DATE_ATOM),
             'schedule_at' => $scheduled->format(DATE_ATOM),
-            'schedule_policy' => 'absolute',
+            'schedule_policy' => $destinationScheduleEnabled ? 'destination_schedule' : 'absolute',
             'timezone' => $scheduled->getTimezone()->getName(),
             'channels' => array_values($channels),
             'all_channels' => array_values($channels),
