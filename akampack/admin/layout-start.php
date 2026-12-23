@@ -18,6 +18,7 @@ $currentPageKey = match (true) {
     default => '',
 };
 $adminNavigation = [
+    ['key' => 'settings', 'label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage', 'url' => '/admin/settings.php'],
     ['key' => 'pages', 'label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'url' => '/admin/pages.php'],
     ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php'],
     ['key' => 'media', 'label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage', 'url' => '/admin/media.php'],
@@ -26,7 +27,6 @@ $adminNavigation = [
     ['key' => 'users', 'label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage', 'url' => '/admin/users.php'],
     ['key' => 'github', 'label' => 'گیت‌هاب', 'icon' => 'github', 'permission' => 'settings.manage', 'url' => '/admin/github.php'],
     ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
-    ['key' => 'settings', 'label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage', 'url' => '/admin/settings.php'],
     ['key' => 'modules', 'label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'url' => '/admin/modules.php', 'children' => []],
 ];
 try {
