@@ -850,7 +850,7 @@ source.form.addEventListener('submit',event=>{
    const savedHtmlField=source.form.querySelector('[data-menu-html]');
    if(savedHtmlField){
     const savedHtml=htmlFromSections();
-    const hasBuilderMarker=/<div\\b[^>]*\\bdata-cms-builder=["']1["']/i.test(savedHtml);
+    const hasBuilderMarker=/<div\b[^>]*\bdata-cms-builder=["']1["']/i.test(savedHtml);
     savedHtmlField.value=savedHtmlField.name==='footer_html'&&!hasBuilderMarker?'<div data-cms-builder="1">'+savedHtml+'</div>':savedHtml;
    }
   }
