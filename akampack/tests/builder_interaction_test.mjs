@@ -141,6 +141,10 @@ assert.ok(builder.includes("const isVideoElement=element.matches('video')") && b
 assert.ok(page.includes("builder.js?v=unified-only-64-20261221"), 'page editor must load the current unified-only builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
+assert.ok(footer.includes('builder.js?v=footer-builder-parity-1-20261223') && footer.includes('data-content-builder data-builder-raw-html') && footer.includes('data-unified-preview-frame'), 'footer editor must use the same live visual builder and unified preview as the menu editor');
+assert.ok(footer.includes('data-mode-visual') && footer.includes('data-mode-code') && footer.includes('data-menu-html') && footer.includes('name="footer_html"'), 'footer editor must retain visual/code modes and submit sanitized HTML through its existing field');
+assert.ok(footer.includes('footer-save.js?v=footer-builder-parity-1-20261223') && footer.includes('name="csrf"'), 'footer editor must preserve CSRF protection and AJAX save feedback');
+
 
 console.log('OK: section registry, click ownership, shared preview lifecycle, serialization and editor isolation');
 assert.ok(engine.includes("transientBuilderClasses=new Set(['is-builder-selected','is-builder-drag-source'])") && engine.includes("clone.querySelectorAll('[class]')"), 'saved footer and other HTML sections must not retain transient visual-builder selection or drag classes');
