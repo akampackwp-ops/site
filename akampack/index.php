@@ -239,7 +239,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <body class="public-site<?= $escape($menuDisplayClass) ?>">
 <?php if ($showPublicAdminTools): ?>
 <details class="public-admin-tools" dir="rtl">
-  <summary aria-label="ابزارهای مدیریت" title="ابزارهای مدیریت"><span aria-hidden="true">⌄</span></summary>
+  <summary aria-label="ابزارهای مدیریت" title="ابزارهای مدیریت"><span aria-hidden="true"></span></summary>
   <div class="public-admin-tools-menu">
     <a href="<?= $escape(CMS_BASE_PATH . '/admin/') ?>">داشبورد</a>
     <?php if (is_array($item)): ?>
