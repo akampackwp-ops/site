@@ -1,4 +1,4 @@
-.maintenance-page{width:min(1040px,100%);margin:0 auto;padding:32px 22px 60px;display:grid;gap:18px}
+.maintenance-page{width:100%;max-width:none;margin:0;padding:0;display:grid;gap:18px}
 .maintenance-page>header{margin-bottom:4px}
 .maintenance-page h1{margin:0;font-size:23px}
 .maintenance-page .eyebrow{margin:0 0 5px;color:#71808a;font-size:11px}
