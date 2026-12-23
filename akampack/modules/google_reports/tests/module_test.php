@@ -260,9 +260,10 @@ $assert(str_contains($submitSource,'$existingStatus')&&str_contains($submitSourc
     $assert(cms_github_retry_after_timestamp(['retry-after'=>'Tue, 32 Jan 2027 00:00:00 GMT'],$retryNow)===null,'invalid calendar dates in Retry-After are rejected');
 
     $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
-    if(is_string($githubAdminSource))$githubAdminSource=str_replace("\r\n","\n",$githubAdminSource);
-    $disconnectFormLine=is_string($githubAdminSource)?(array_values(array_filter(explode("\n",$githubAdminSource),static fn(string $line):bool=>str_contains($line,'name="confirm_disconnect"')))[0]??''):'';
-    $assert(is_string($githubAdminSource)&&!str_contains($githubAdminSource,'onsubmit=')&&str_contains($disconnectFormLine,'required')&&str_contains($disconnectFormLine,'value="yes"'),'GitHub disconnect relies on the required explicit confirmation checkbox and does not depend on an inline JavaScript handler blocked by strict CSP');
+    $settingsAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/settings.php');
+    if(is_string($settingsAdminSource))$settingsAdminSource=str_replace("\r\n","\n",$settingsAdminSource);
+    $disconnectFormLine=is_string($settingsAdminSource)?(array_values(array_filter(explode("\n",$settingsAdminSource),static fn(string $line):bool=>str_contains($line,'action="\\<?= cms_escape($githubConnectionAction) ?>')&&str_contains($line,'name="confirm_disconnect"')))[0]??''):'';
+    $assert(is_string($githubAdminSource)&&is_string($settingsAdminSource)&&!str_contains($settingsAdminSource,'onsubmit=')&&str_contains($disconnectFormLine,'required')&&str_contains($disconnectFormLine,'value="yes"'),'GitHub disconnect uses the settings-page form with an explicit required confirmation checkbox and no inline JavaScript handler');
     $executionModeStart=is_string($githubAdminSource)?strpos($githubAdminSource,'elseif ($action === \'save_execution_mode\')'):false;
     $executionModeEnd=is_string($githubAdminSource)?strpos($githubAdminSource,'elseif ($action === \'save_github\')',max(0,(int)$executionModeStart)):false;
     $executionModeSource=is_int($executionModeStart)&&is_int($executionModeEnd)?substr($githubAdminSource,$executionModeStart,$executionModeEnd-$executionModeStart):'';
