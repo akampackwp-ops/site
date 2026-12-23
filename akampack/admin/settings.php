@@ -812,7 +812,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </section>
 <?php endif; ?>
 <section class="panel settings-social-panel">
-<?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><p class="notice error">پوشه Content Studio فعال است، اما فایل اجرایی ماژول در دسترس نیست. برای جلوگیری از نمایش یا مدیریت اشتباه حساب‌های شبکه‌های اجتماعی، اتصال‌های مقصد در این نصب پنهان نگه داشته شده‌اند.</p><?php endif; ?>
+<?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><p class="notice error">بسته Content Studio در این نصب وجود دارد، اما وضعیت فعال و قابل‌استفاده بودن آن تأیید نشده است. برای جلوگیری از مدیریت حساب‌های مقصد در نصب محلی، اتصال‌های مستقیم شبکه‌های اجتماعی پنهان نگه داشته شده‌اند.</p><?php endif; ?>
 
 <?php $socialProducerTokenStatus = []; if (!$contentStudioInstalled) { try { $socialProducerTokenStatus = cms_social_producer_token_read(); } catch (Throwable $exception) { $error = $error !== '' ? $error : 'خواندن وضعیت کلید دریافت صف ناموفق بود.'; error_log('Social producer token status read failed: ' . get_class($exception)); } } ?>
 <?php if (!$contentStudioInstalled): ?>
