@@ -269,7 +269,7 @@ $users = $usersQuery->fetchAll();
 <?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'کاربران'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
-<h1>مدیریت کاربران</h1>
+<h2>مدیریت کاربران</h2>
 
 </header>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
