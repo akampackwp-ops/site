@@ -1561,9 +1561,15 @@ function content_studio_daily_schedule_local_datetime(string $schedule): DateTim
     return $local;
 }
 function content_studio_complete_article(PDO $pdo,int $actorId,string $file):array {
+    $destinationConfig=content_studio_social_destination_config();
+    $remoteSocial=$destinationConfig['url']!==''&&$destinationConfig['token']!=='';
     $websiteLock=content_studio_queue_control_lock();
-    $socialLock=cms_social_queue_lock();
-    if($socialLock===false){content_studio_queue_control_unlock($websiteLock);throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');}
+    $socialLock=null;
+    if(!$remoteSocial){
+        try{$socialLock=cms_social_queue_lock();}
+        catch(Throwable $error){content_studio_queue_control_unlock($websiteLock);throw $error;}
+        if($socialLock===false){content_studio_queue_control_unlock($websiteLock);throw new RuntimeException('صف شبکه‌های اجتماعی در حال پردازش است؛ دوباره تلاش کنید.');}
+    }
     try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
@@ -1576,7 +1582,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
         $state=$article['state']??[];
         if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null)||!is_array($state['cms_draft']??null))throw new RuntimeException('اطلاعات تصاویر یا پیش‌نویس مقاله کامل نیست.');
-        $destinationConfig=content_studio_social_destination_config();$remoteSocial=$destinationConfig['url']!==''&&$destinationConfig['token']!=='';$channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
+        $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
         $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
         $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=cms_social_queue_directory().'/'.$socialName;
         foreach($remoteSocial?[$websitePath]:[$websitePath,$socialPath] as $queuePath){
@@ -1646,7 +1652,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         $article['state']['completed_at']=$article['state']['completed_at']??gmdate(DATE_ATOM);
         $article['state']['completion_schedule_at']=$schedule;
         content_studio_json_write($path,$article);
-    }finally{cms_social_queue_unlock($socialLock);content_studio_queue_control_unlock($websiteLock);}
+    }finally{if(is_resource($socialLock))cms_social_queue_unlock($socialLock);content_studio_queue_control_unlock($websiteLock);}
     return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>[]];
 }
 function content_studio_queue_items():array {
