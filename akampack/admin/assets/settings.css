@@ -43,6 +43,8 @@
 .cloudflare-status.is-connected strong{color:#15803d}
 .cloudflare-status.is-disconnected .status-dot{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
 .cloudflare-status.is-disconnected strong{color:#b91c1c}
+.cloudflare-status.is-warning .status-dot{background:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.13)}
+.cloudflare-status.is-warning strong{color:#a16207}
 
 .settings-social-panel{display:grid;gap:18px}
 .settings-social-head h2{margin:0 0 7px;font-size:16px}
