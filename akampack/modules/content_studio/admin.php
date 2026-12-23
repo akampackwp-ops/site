@@ -5,7 +5,6 @@ require_once dirname(__DIR__,2).'/app/authorization.php';
 require_once dirname(__DIR__,2).'/app/content_repository.php';
 require_once dirname(__DIR__,2).'/app/media_repository.php';
 require_once __DIR__.'/lib.php';
-require_once __DIR__.'/publisher.php';
 
 cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
