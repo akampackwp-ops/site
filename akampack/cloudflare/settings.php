@@ -311,7 +311,7 @@ function cms_cloudflare_connection_status_cached(): array
         return $refresh();
     }
     $handle = @fopen($path, 'rb');
-    if (!is_resource($handle)) return ['connected' => false, 'reachable' => false, 'message' => 'فایل وضعیت ذخیره‌شده قابل خواندن نیست.'];
+    if (!is_resource($handle)) return is_link($path) ? ['connected' => false, 'reachable' => false, 'message' => 'فایل وضعیت ذخیره‌شده Cloudflare معتبر نیست.'] : $refresh();
     $opened = @fstat($handle);
     $raw = is_array($opened) && ($opened['dev'] ?? null) === ($before['dev'] ?? null)
         && ($opened['ino'] ?? null) === ($before['ino'] ?? null) ? stream_get_contents($handle, 8193) : false;
@@ -322,7 +322,9 @@ function cms_cloudflare_connection_status_cached(): array
         || ($after['dev'] ?? null) !== ($before['dev'] ?? null) || ($after['ino'] ?? null) !== ($before['ino'] ?? null)
         || ($current['dev'] ?? null) !== ($before['dev'] ?? null) || ($current['ino'] ?? null) !== ($before['ino'] ?? null)
         || is_link($path)) {
-        return ['connected' => false, 'reachable' => false, 'message' => 'هویت فایل وضعیت هنگام خواندن تغییر کرد؛ اتصال را دوباره بررسی کن.'];
+        return is_link($path)
+            ? ['connected' => false, 'reachable' => false, 'message' => 'فایل وضعیت ذخیره‌شده Cloudflare معتبر نیست.']
+            : $refresh();
     }
     $data = json_decode($raw, true, 12);
     $fingerprint = cms_cloudflare_connection_fingerprint((string)$config['worker_url'], (string)$config['telegram_gateway_key']);
