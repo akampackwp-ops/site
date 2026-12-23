@@ -169,6 +169,10 @@ function cms_social_queue_retry(string $file): array
     try {
         $item = cms_social_queue_read($file);
         if (!in_array(($item['status'] ?? ''), ['failed', 'partial_failed'], true)) throw new InvalidArgumentException('فقط ارسال ناموفق یا ناقص قابل تلاش مجدد است.');
+        $queueFile = $file;
+        $expectedArticleFile = substr($queueFile, 0, -strlen('-social.json')) . '.json';
+        $articleFile = $item['article_file'] ?? null;
+        if (!is_string($articleFile) || $articleFile !== $expectedArticleFile) throw new InvalidArgumentException('شناسه مقاله صف اجتماعی با نام فایل صف مطابقت ندارد.');
         $retryCount = $item['retry_count'] ?? 0;
         if (!is_int($retryCount) || $retryCount < 0 || $retryCount >= 3) throw new RuntimeException('حداکثر سه تلاش مجدد برای این پست مجاز است.');
         $all = $item['all_channels'] ?? $item['channels'] ?? null;
@@ -199,7 +203,22 @@ function cms_social_queue_retry(string $file): array
         $item['previous_results'] = $results;
         $item['retry_count'] = $retryCount + 1;
         $item['status'] = 'queued';
-        $item['schedule_at'] = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+2 minutes')->format(DATE_ATOM);
+        $settings = ($item['schedule_policy'] ?? '') === 'daily_content'
+            ? ['enabled' => false, 'timezone' => 'Asia/Tehran']
+            : cms_social_schedule_read();
+        $retryTimezone = ($item['schedule_policy'] ?? '') === 'daily_content'
+            ? 'Asia/Tehran'
+            : (string) ($settings['timezone'] ?? 'UTC');
+        $retryZone = new DateTimeZone($retryTimezone);
+        if (($item['schedule_policy'] ?? '') !== 'daily_content' && !empty($settings['enabled'])) {
+            $nextSlot = cms_social_schedule_next_slot();
+            $retryAt = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i', $nextSlot, $retryZone);
+            if (!$retryAt) throw new RuntimeException('زمان نوبت بعدی تلاش مجدد معتبر نیست.');
+        } else {
+            $retryAt = (new DateTimeImmutable('now', $retryZone))->modify('+2 minutes');
+        }
+        $item['timezone'] = $retryTimezone;
+        $item['schedule_at'] = $retryAt->format(DATE_ATOM);
         $item['manual_retry_at'] = gmdate(DATE_ATOM);
         unset($item['started_at'], $item['completed_at'], $item['last_error'], $item['review_required_at']);
         cms_social_queue_write($file, $item);
