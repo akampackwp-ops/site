@@ -153,12 +153,17 @@ function cms_seo_review_schedule_periodic(int $intervalDays = 14): array
 }
 
 /**
- * Count only distinct first-publication events. Every tenth successful publication
- * queues a deep review of the ten most recently published pages/articles.
+ * Count only distinct first-publication events. Every tenth successful article publication
+ * queues a deep review of the most recently published articles.
  */
 function cms_seo_register_published_content(PDO $pdo, string $contentId, string $publishedAt = '', int $actorId = 1): array
 {
     if (!cms_content_json_id_is_valid($contentId)) throw new InvalidArgumentException('شناسه محتوای منتشرشده معتبر نیست.');
+    $contentTypeLookup = $pdo->prepare("SELECT content_type FROM content_items WHERE public_id = :id LIMIT 1");
+    $contentTypeLookup->execute(['id' => $contentId]);
+    if ($contentTypeLookup->fetchColumn() !== 'article') {
+        return ['status' => 'ignored-non-article', 'batch_queued' => false];
+    }
     $storage = cms_seo_review_storage();
     $lock = @fopen($storage['lock'], 'c+b');
     if (!is_resource($lock)) throw new RuntimeException('قفل شمارنده انتشار سئو باز نشد.');
@@ -189,7 +194,7 @@ function cms_seo_register_published_content(PDO $pdo, string $contentId, string 
             if (isset($state['periods'][(string) $period])) continue;
             $query = $pdo->query(
                 "SELECT public_id FROM content_items
-                 WHERE status = 'published'
+                 WHERE content_type = 'article' AND status = 'published'
                  ORDER BY published_at DESC, id DESC LIMIT " . $batchSize
             );
             $targetIds = array_values(array_filter(array_map('strval', $query->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
@@ -333,7 +338,7 @@ function cms_seo_process_review_queue(PDO $pdo, int $limit = 3): array
                 $targetIds = array_values(array_filter($job['target_ids'], 'is_string'));
             } else {
                 $limitItems = $scope === 'recent_10' ? 10 : ($scope === 'recent_20' ? 20 : 0);
-                $sql = "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY published_at DESC, id DESC";
+                $sql = "SELECT public_id FROM content_items WHERE content_type = 'article' AND status = 'published' ORDER BY published_at DESC, id DESC";
                 if ($limitItems > 0) $sql .= ' LIMIT ' . $limitItems;
                 $statement = $pdo->query($sql);
                 $targetIds = array_values(array_filter(array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
