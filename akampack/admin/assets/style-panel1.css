@@ -13,7 +13,7 @@ body.admin-dashboard .nav a svg,body.admin-dashboard .nav span svg{width:17px;he
 body.admin-dashboard .nav span{color:#78919a}
 body.admin-dashboard .sidebar-note{margin-top:auto;padding:14px 8px 4px;border:0;border-top:1px solid rgba(255,255,255,.13);border-radius:0;background:transparent;color:#b6cbd0;font-size:10px;line-height:2;text-align:center}body.admin-dashboard .sidebar-note a{color:#e1f2ef;text-decoration:none;font-weight:700}body.admin-dashboard .sidebar-note a:hover{text-decoration:underline}
 body.admin-dashboard .main{min-width:0}
-body.admin-dashboard .content{width:min(1240px,100%);padding:42px 38px 64px}
+body.admin-dashboard .content{width:min(1240px,100%);padding:36px}
 body.admin-dashboard .heading{margin-bottom:34px;padding:27px 30px;border:1px solid #e3ebed;border-radius:18px;background:#fff}
 body.admin-dashboard .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:11px;color:var(--panel1-accent);font-size:11px;font-weight:700}
 body.admin-dashboard .eyebrow:before{width:18px;height:2px;border-radius:2px;background:#68aaa1;content:""}
