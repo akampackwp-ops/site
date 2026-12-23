@@ -791,7 +791,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 <?php endif; ?>
 <?php if ($contentStudioAvailable): ?>
 <section class="panel connection-panel producer-destination-panel">
-    <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2><p class="hint">این اتصال فقط در نصب محلی Content Studio نمایش داده می‌شود. محتوای اجتماعی و تصویر از مرکز عملیات به صف سایت مقصد تحویل می‌شود؛ کلیدهای شبکه‌های اجتماعی فقط روی سایت آنلاین می‌مانند.</p></div>
+    <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2><p class="hint">این اتصال فقط در نصب محلی Content Studio نمایش داده می‌شود. محتوای اجتماعی و تصویر از مرکز عملیات به صف سایت مقصد تحویل می‌شود؛ کلیدهای شبکه‌های اجتماعی فقط روی سایت آنلاین می‌مانند. قطع اتصال در این صفحه فقط کلید را از مرکز عملیات پاک می‌کند؛ برای باطل‌کردن کلید قبلی، در سایت مقصد کلید دریافت جدید بساز.</p></div>
     <div class="cloudflare-status <?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'اتصال مقصد تنظیم شده است' : 'اتصال مقصد تنظیم نشده است' ?></strong><span><?= !empty($contentStudioDestinationConfig['last_four']) ? 'کلید مقصد ····' . cms_escape((string)$contentStudioDestinationConfig['last_four']) : '' ?></span></div>
     <form method="post" class="settings-form" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_social_destination">
@@ -807,7 +807,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="disconnect_social_destination">
 <label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف آدرس و کلید سایت مقصد را تأیید می‌کنم.</label>
-<button type="submit" class="danger-button" <?= empty($contentStudioDestinationConfig['url']) && empty($contentStudioDestinationConfig['token']) ? 'disabled' : '' ?>>قطع اتصال سایت آنلاین</button>
+<button type="submit" class="danger-button" <?= empty($contentStudioDestinationConfig['url']) && empty($contentStudioDestinationConfig['token']) ? 'disabled' : '' ?>>حذف اتصال از این مرکز عملیات</button>
 </form>
 </section>
 <?php endif; ?>
