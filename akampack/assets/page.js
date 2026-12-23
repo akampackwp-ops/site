@@ -449,7 +449,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
     if (opener) {
       const modalTarget = opener.dataset.open.trim();
       let modal = document.getElementById(modalTarget)
-        || document.getElementsByClassName(modalTarget.replace(/^\\./, ''))[0]
+        || document.getElementsByClassName(modalTarget.startsWith('.') ? modalTarget.slice(1) : modalTarget)[0]
         || null;
       if (!modal) {
         try { modal = document.querySelector(modalTarget); } catch (_) {}
