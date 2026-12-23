@@ -805,6 +805,7 @@ $syncStart=strpos($libSource,'function content_studio_topic_index_publish_unlock
     $throws(static fn()=>content_studio_queue_cancel($mismatchQueue),'website queue cancellation rejects a type that conflicts with its filename');
     $mismatchItem=content_studio_json_read(content_studio_storage_root().'/queue/'.$mismatchQueue);
     $assert(($mismatchItem['status']??'')==='queued','rejected queue cancellation leaves the mismatched queue unchanged');
+    @unlink(content_studio_storage_root().'/queue/'.$mismatchQueue);
     $cancelledWebsite=content_studio_queue_cancel(basename($queueFile));
     $assert($cancelledWebsite['cancelled']===true&&content_studio_json_read($queueFile)['status']==='cancelled','queued website publication can be cancelled and its terminal status is persisted');
     $cancelled=cms_social_queue_cancel($cancelFile);
@@ -1093,11 +1094,14 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
     $queueRoot=content_studio_storage_root().'/queue';
     $validQueueName='20261220-120011-abcdef11-001-website.json';
     $brokenQueueName='20261220-120012-abcdef12-001-website.json';
-    content_studio_json_write($queueRoot.'/'.$validQueueName,['queue_type'=>'website','status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
+    content_studio_json_write($queueRoot.'/'.$validQueueName,['schema_version'=>1,'article_file'=>'20261220-120011-abcdef11-001.json','queue_type'=>'website','schedule_policy'=>'daily_content','timezone'=>'Asia/Tehran','retry_count'=>0,'status'=>'queued','schedule_at'=>'2026-12-20T11:00:00+03:30']);
     file_put_contents($queueRoot.'/'.$brokenQueueName,'{"queue_type":');
-    $queueItems=content_studio_queue_items();
-    $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available when a separate queue JSON is malformed');
+    $queueStopped=false;
+    try{content_studio_queue_items();}catch(RuntimeException $error){$queueStopped=str_contains($error->getMessage(),'برنامه‌ریزی صف تا بررسی دستی متوقف شد');}
+    $assert($queueStopped,'malformed queue JSON stops planning for manual review instead of being skipped');
     $assert(!is_file($queueRoot.'/'.$brokenQueueName)&&count(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[])===1,'malformed queue JSON is isolated in a preserved quarantine file');
+    $queueItems=content_studio_queue_items();
+    $assert(count(array_filter($queueItems,static fn(array $item):bool=>($item['_file']??'')===$validQueueName))===1,'valid queue items remain available after malformed JSON is quarantined');
     if(PHP_OS_FAMILY!=='Windows'){$quarantineFiles=glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[];$assert(count($quarantineFiles)===1&&(fileperms($quarantineFiles[0])&0777)===0600,'quarantined queue JSON has restrictive 0600 permissions');}
     @unlink($queueRoot.'/'.$validQueueName);
     foreach(glob($queueRoot.'/'.$brokenQueueName.'.invalid-*')?:[]as$quarantined)@unlink($quarantined);
@@ -1110,7 +1114,7 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
     $utcSchedule=content_studio_daily_schedule_local_datetime('2026-12-20T07:30:00Z');
     $assert($utcSchedule->format('Y-m-d\\TH:i:sP')==='2026-12-20T11:00:00+03:30','UTC schedule normalizes to the exact Tehran publication time');
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
-    $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON')===false&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'$beforeQuarantine=@lstat($p)')&&str_contains($libSource,'$verifiedQuarantine=@lstat($quarantine)')&&str_contains($libSource,"$"."queueFileStat['ino']")&&str_contains($libSource,'random_bytes(12)')&&str_contains($libSource,'@rename($p,$quarantine)')&&str_contains($libSource,'}catch(JsonException $error)'),'malformed queue quarantine verifies the original inode before and after move and only quarantines JSON parse failures');
+    $assert(is_string($libSource)&&str_contains($libSource,'function content_studio_queue_items():array')&&str_contains($libSource,'malformed queue JSON filename and left it untouched')&&str_contains($libSource,'error_log(')&&str_contains($libSource,"'.invalid-'")&&str_contains($libSource,'$beforeQuarantine=@lstat($p)')&&str_contains($libSource,'$verifiedQuarantine=@lstat($quarantine)')&&str_contains($libSource,"$"."queueFileStat['ino']")&&str_contains($libSource,'random_bytes(12)')&&str_contains($libSource,'@rename($p,$quarantine)')&&str_contains($libSource,'}catch(JsonException $error)'),'malformed queue quarantine verifies the original inode before and after move and only quarantines JSON parse failures');
     $assert(is_string($libSource)&&str_contains($libSource,'ignored symbolic link in queue directory')&&str_contains($libSource,'malformed queue JSON filename and left it untouched')&&str_contains($libSource,'could not safely read queue file; left it untouched'),'queue scanner logs suspicious links, malformed names, and transient read failures without quarantining them');
     $assert(is_string($libSource)&&str_contains($libSource,'stream_get_contents($handle,CONTENT_STUDIO_MAX_JSON_BYTES+1)')&&str_contains($libSource,'fstat($handle)')&&str_contains($libSource,'lstat($path)')&&str_contains($libSource,"($"."stat['ino']??null)!==($"."pathStat['ino']??null)"),'JSON reads are bounded and reject path-to-handle replacement races');
 $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path);')&&str_contains($libSource,'($after[\'ino\']??null)!==($stat[\'ino\']??null)')&&str_contains($libSource,'($pathAfter[\'ino\']??null)!==($stat[\'ino\']??null)')&&str_contains($libSource,'strlen($raw)!==(int)$stat[\'size\']')&&str_contains($libSource,'($after[\'mtime\']??null)!==($stat[\'mtime\']??null)')&&str_contains($libSource,'($after[\'ctime\']??null)!==($stat[\'ctime\']??null)'),'JSON reads verify the opened file and path identity plus size and timestamps again after consuming the stream');
