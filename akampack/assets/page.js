@@ -616,4 +616,6 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
 
 })();
 
+document.documentElement.dataset.pageInteractionsReady = '1';
+
 })();
