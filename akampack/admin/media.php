@@ -394,7 +394,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="scan_import">
 <?php if ($hasImportMore): ?><input type="hidden" name="cursor" value="<?= cms_escape($importCursor) ?>"><?php endif; ?>
-<button type="submit" class="media-scan-button" data-save-indicator>
+<button type="submit" class="media-scan-button">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
 <?= $hasImportMore ? 'ادامه اسکن' : 'اسکن پوشه مدیا' ?>
 </button>
@@ -411,7 +411,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
 </label>
 <p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
-<button type="submit" class="media-upload-submit" data-save-indicator>بارگذاری</button>
+<button type="submit" class="media-upload-submit">بارگذاری</button>
 </form>
 
 </section>
@@ -446,7 +446,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<button type="submit" data-save-indicator class="danger media-delete-button" aria-label="حذف رسانه" title="حذف رسانه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"></path></svg></button>
+<button type="submit" class="danger media-delete-button" aria-label="حذف رسانه" title="حذف رسانه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"></path></svg></button>
 </form>
 </article>
 <?php endforeach; ?>
