@@ -331,13 +331,20 @@ function chatbot_handle_question(array $data): array {
 function chatbot_log(string $sessionId, array $context, string $question, string $answer): void {
     $pdo = chatbot_db();
     $details = is_array($context['contact_details'] ?? null) ? $context['contact_details'] : [];
-    $name = mb_substr((string)($details['name'] ?? $context['name'] ?? ''), 0, 120);
-    $phone = mb_substr((string)($details['phone'] ?? $context['phone'] ?? ''), 0, 40);
-    $email = mb_substr((string)($details['email'] ?? $context['email'] ?? ''), 0, 254);
-    $stmt = $pdo->prepare('INSERT INTO mod_chatbot_chats (session_id, visitor_name, visitor_phone, visitor_email, visitor_details, user_level, question, answer) VALUES (:session, :name, :phone, :email, :details, :level, :question, :answer)');
-    $stmt->execute(['session' => $sessionId, 'name' => $name, 'phone' => $phone, 'email' => $email, 'details' => json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 'level' => (string)($context['level'] ?? 'PUBLIC'), 'question' => $question, 'answer' => $answer]);
-    $update = $pdo->prepare("UPDATE mod_chatbot_chats SET visitor_name = CASE WHEN :name <> '' THEN :name ELSE visitor_name END, visitor_phone = CASE WHEN :phone <> '' THEN :phone ELSE visitor_phone END, visitor_email = CASE WHEN :email <> '' THEN :email ELSE visitor_email END, visitor_details = CASE WHEN :details <> '{}' THEN :details ELSE visitor_details END WHERE session_id = :session");
-    $update->execute(['name' => $name, 'phone' => $phone, 'email' => $email, 'details' => json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 'session' => $sessionId]);
+    $existingStmt = $pdo->prepare('SELECT visitor_name, visitor_phone, visitor_email, visitor_details FROM mod_chatbot_chats WHERE session_id = :session ORDER BY id DESC LIMIT 1');
+    $existingStmt->execute(['session' => $sessionId]);
+    $existing = $existingStmt->fetch(PDO::FETCH_ASSOC);
+    $previousDetails = is_array($existing) ? json_decode((string)($existing['visitor_details'] ?? '{}'), true) : [];
+    if (!is_array($previousDetails)) $previousDetails = [];
+    $details = array_merge($previousDetails, $details);
+    $name = mb_substr((string)($details['name'] ?? $context['name'] ?? ($existing['visitor_name'] ?? '')), 0, 120);
+    $phone = mb_substr((string)($details['phone'] ?? $context['phone'] ?? ($existing['visitor_phone'] ?? '')), 0, 40);
+    $email = mb_substr((string)($details['email'] ?? $context['email'] ?? ($existing['visitor_email'] ?? '')), 0, 254);
+    $encodedDetails = json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $stmt = $pdo->prepare('INSERT INTO mod_chatbot_chats (session_id, visitor_name, visitor_phone, visitor_email, visitor_details, user_level, question, answer) VALUES (:session, :name, :phone, :email, :details_insert, :level, :question, :answer)');
+    $stmt->execute(['session' => $sessionId, 'name' => $name, 'phone' => $phone, 'email' => $email, 'details_insert' => $encodedDetails, 'level' => (string)($context['level'] ?? 'PUBLIC'), 'question' => $question, 'answer' => $answer]);
+    $update = $pdo->prepare('UPDATE mod_chatbot_chats SET visitor_name = :name_value, visitor_phone = :phone_value, visitor_email = :email_value, visitor_details = :details_value WHERE session_id = :session');
+    $update->execute(['name_value' => $name, 'phone_value' => $phone, 'email_value' => $email, 'details_value' => $encodedDetails, 'session' => $sessionId]);
 }
 function chatbot_private_file_write(string $path,string $content): void {
     $directory=dirname($path);clearstatcache(true,$directory);$dir=@lstat($directory);
