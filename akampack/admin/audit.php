@@ -76,6 +76,7 @@ $eventLabels = [
     'profile_and_password_updated' => 'به‌روزرسانی نمایه و گذرواژه',
     'media_directory_import' => 'درون‌ریزی پوشه رسانه',
     'menu_html_updated' => 'به‌روزرسانی کد HTML منو',
+    'menu_html_and_appearance_updated' => 'به‌روزرسانی کد HTML و نمایش منو',
     'github_connection_csrf_rejected' => 'رد توکن امنیتی اتصال GitHub',
     'github_connection_updated' => 'به‌روزرسانی اتصال GitHub',
     'github_connection_tested' => 'آزمایش اتصال GitHub',
