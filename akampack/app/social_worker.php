@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/social_queue.php';
 require_once __DIR__ . '/social_publisher.php';
+require_once __DIR__ . '/media_repository.php';
 
 function cms_social_worker_process(PDO $pdo, int $limit = 10): array
 {
