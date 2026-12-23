@@ -22,24 +22,27 @@ $workers = @(
     @{
         Name = "Kaveh-CMS-Multilingual-Build"
         File = Join-Path $CmsPath "bin\multilingual-worker.php"
+        Optional = $true
         Description = "Build multilingual HTML, archives, sitemap and language switchers."
         IntervalMinutes = 2
     },
     @{
         Name = "Kaveh-CMS-Content-Studio"
         File = Join-Path $CmsPath "modules\content_studio\worker.php"
+        Optional = $true
         Description = "Run scheduled website publishing jobs for Content Studio; social publishing runs in the independent core worker."
         IntervalMinutes = 1
     },
     @{
         Name = "Kaveh-CMS-Social-Publishing"
-        File = Join-Path $CmsPath "bin\\social-worker.php"
+        File = Join-Path $CmsPath "bin\social-worker.php"
         Description = "Publish destination-owned social queue items using the CMS core connections."
         IntervalMinutes = 1
     },
     @{
         Name = "Kaveh-CMS-Google-Reports"
         File = Join-Path $CmsPath "modules\google_reports\worker.php"
+        Optional = $true
         Description = "Process queued manual and scheduled Google Analytics and Search Console reports and submit analysis packages."
         IntervalMinutes = 5
     }
@@ -49,9 +52,17 @@ $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" 
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $googleReportsSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 60) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 
+$registeredCount = 0
 foreach ($worker in $workers) {
     if (-not (Test-Path -LiteralPath $worker.File -PathType Leaf)) {
-        throw "Worker file was not found: $($worker.File)"
+        if ($worker.Optional) {
+            if (Get-ScheduledTask -TaskName $worker.Name -ErrorAction SilentlyContinue) {
+                Unregister-ScheduledTask -TaskName $worker.Name -Confirm:$false
+            }
+            Write-Host "Skipped unavailable optional module worker: $($worker.Name)"
+            continue
+        }
+        throw "Required core worker file was not found: $($worker.File)"
     }
     $action = New-ScheduledTaskAction -Execute $PhpPath -Argument ('-f "' + $worker.File + '"') -WorkingDirectory $CmsPath
     $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $worker.IntervalMinutes) -RepetitionDuration (New-TimeSpan -Days 3650)
@@ -77,7 +88,8 @@ foreach ($worker in $workers) {
         throw "Task was registered but Windows did not confirm a new execution: $($worker.Name) (state: $taskState). Check Task Scheduler > History and the task's Last Run Result."
     }
     Write-Host "Registered and started: $($worker.Name) (last result: $($taskInfo.LastTaskResult))"
+    $registeredCount++
 }
 
-Write-Host "Kaveh background workers are scheduled while this Windows user is signed in and each task has been started once for an immediate execution check. Order and multilingual workers run every 2 minutes; Content Studio and Social Publishing each run every minute; Google Reports processes queued jobs and checks its schedule every 5 minutes (60-minute execution limit)."
-Write-Host "Check Task Scheduler > Task Scheduler Library for the five Kaveh tasks."
+Write-Host "Kaveh background workers are scheduled while this Windows user is signed in. Social Publishing runs every minute; available optional module workers are installed only when their folders exist."
+Write-Host "Check Task Scheduler > Task Scheduler Library for the $registeredCount registered Kaveh tasks."
