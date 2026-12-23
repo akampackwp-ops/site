@@ -161,9 +161,6 @@
           document.querySelectorAll('input[name="csrf"]').forEach((field) => { field.value = result.csrf; });
         }
         window.cmsAdminSaveState?.(submitter, 'success');
-        if (form.dataset.maintenanceAction === 'purge_module_data') {
-          window.setTimeout(() => window.location.reload(), 900);
-        }
         window.setTimeout(() => {
           if (submitter.dataset.saveState === 'success') window.cmsAdminSaveState?.(submitter, 'idle');
         }, 3200);
