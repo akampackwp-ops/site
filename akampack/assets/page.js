@@ -5,6 +5,7 @@ const pageOpenDialog = (dialog, focusTarget) => {
   const previous = document.activeElement;
   if (!dialog) return previous;
   dialog.classList.add('is-open');
+  dialog.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('lightbox-open');
   const target = focusTarget || dialog.querySelector('button, a[href], video[controls], [tabindex]');
   target?.focus?.();
@@ -13,6 +14,7 @@ const pageOpenDialog = (dialog, focusTarget) => {
 const pageCloseDialog = (dialog, previous) => {
   if (!dialog) return;
   dialog.classList.remove('is-open');
+  dialog.setAttribute('aria-hidden', 'true');
   document.documentElement.classList.remove('lightbox-open');
   if (previous?.isConnected) previous.focus?.();
 };
@@ -31,8 +33,33 @@ const pagePlayVideo = video => {
 const pageBindDialogKeys = (dialog, close, onArrow) => {
   if (!dialog) return;
   dialog.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { event.preventDefault(); close(); }
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') onArrow?.(event);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key === 'Tab') {
+      const focusable = [...dialog.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), video[controls], [tabindex]:not([tabindex="-1"])')]
+        .filter(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden');
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+      && !(event.target instanceof Element && event.target.closest('video, input, textarea, select, [contenteditable="true"]'))) {
+      onArrow?.(event);
+    }
   });
 };
 const pageBindBackdropClose = (dialog, close) => {
