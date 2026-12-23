@@ -138,6 +138,22 @@ $base = CMS_BASE_PATH;
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/modules/chatbot/admin.css?v=github-list-20261223-2')) ?>">
+<style>
+/* Inline fallback: keep the conversations panel styled even if the module CSS is cached or unavailable. */
+.chatbot-page .chatbot-conversations{display:block;width:100%;margin:0 0 18px;overflow:hidden;border:1px solid #e1e9ec;border-radius:14px;background:#fff;box-sizing:border-box}
+.chatbot-page .chatbot-conversations-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0;padding:20px 24px 16px;border-bottom:1px solid #edf1f2;background:#fff;box-sizing:border-box}
+.chatbot-page .chatbot-conversations-head h2{margin:0;color:#203e4a;font-size:16px;font-weight:700}
+.chatbot-page .chatbot-conversations-head p{margin:7px 0 0;color:#71818a;font-size:11px;line-height:1.9}
+.chatbot-page .chatbot-conversation-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.chatbot-page .chatbot-conversation-actions form{display:flex;align-items:center;gap:9px;margin:0}
+.chatbot-page .chatbot-conversation-actions button{min-height:34px;padding:7px 12px;border:1px solid #dce8e7;border-radius:8px;background:#f8fbfb;color:#245f5b;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.chatbot-page .chatbot-conversation-actions .chatbot-delete-all{display:flex;align-items:center;gap:9px;padding:6px 9px;border:1px solid #f0dfdc;border-radius:8px;background:#fffafa}
+.chatbot-page .chatbot-conversation-actions .chatbot-delete-all label{display:flex;align-items:center;gap:7px;color:#8b6661;font-size:10px}
+.chatbot-page .chatbot-conversation-actions .chatbot-delete-all button{border-color:#f0d7d3;background:#fff0ee;color:#a52a22}
+.chatbot-page .chatbot-conversation-list{display:block;min-height:90px;padding:0 20px;background:#fff}
+.chatbot-page .chatbot-conversations-empty{display:block;min-height:90px;padding:30px 16px;border-top:0;background:#fff;color:#71818a;text-align:center;font-size:12px;line-height:1.9;box-sizing:border-box}
+@media(max-width:650px){.chatbot-page .chatbot-conversations-head{align-items:flex-start;flex-direction:column;padding:18px}.chatbot-page .chatbot-conversation-actions{width:100%;align-items:flex-start}.chatbot-page .chatbot-conversation-actions .chatbot-delete-all{flex-wrap:wrap}.chatbot-page .chatbot-conversation-list{padding:0 12px}}
+</style>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'module-chatbot'; $adminTitle = 'چت هوشمند'; require dirname(__DIR__, 2) . '/admin/layout-start.php'; ?>
