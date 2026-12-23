@@ -21,7 +21,7 @@ $homeHtml = (string) file_get_contents($homeHtmlPath);
 $assert(is_array($catalog) && isset($catalog['sections']) && is_array($catalog['sections']), 'section catalog JSON is readable');
 $assert(count($catalog['sections']) === 44, 'catalog contains all 44 extracted sections');
 
-preg_match_all('/\\bclass=["\\']([^"\\']+)["\\']/i', $sourceHtml, $classMatches);
+preg_match_all('/\\bclass="([^"]+)"/i', $sourceHtml, $classMatches);
 $classSets = array_map(
     static fn (string $value): array => preg_split('/\\s+/', trim($value), -1, PREG_SPLIT_NO_EMPTY) ?: [],
     $classMatches[1] ?? []
