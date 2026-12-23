@@ -1,12 +1,12 @@
 {
-  "schema": 1,
-  "generated_at": "2026-12-20T00:00:00Z",
-  "site_url": "",
-  "truncated": false,
-  "articles": [],
-  "social_posts": [],
-  "initialized": false,
-  "articles_truncated": false,
-  "social_posts_truncated": false,
-  "content_inventory_truncated": false
+    "schema": 1,
+    "generated_at": "2026-12-23T18:45:03+00:00",
+    "site_url": "",
+    "initialized": true,
+    "truncated": false,
+    "articles_truncated": false,
+    "social_posts_truncated": false,
+    "content_inventory_truncated": false,
+    "articles": [],
+    "social_posts": []
 }
