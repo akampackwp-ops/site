@@ -272,7 +272,7 @@ $assert(str_contains($router, '$user = cms_require_permission($modulePermission)
 $moduleManager = (string) file_get_contents($root . '/app/module_manager.php');
 $assert(str_contains($moduleManager, "!is_file(\$manifestPath)"), 'module discovery ignores unrelated directories without module.json');
 $assert(str_contains($moduleManager, "\$GLOBALS['cms_module_boot_errors']"), 'module boot failures are isolated and recorded');
-$assert(str_contains($moduleManager, 'CMS module state could not be loaded'), 'corrupt module state does not abort CMS bootstrap');
+$assert(str_contains($moduleManager, 'CMS public module state could not be read'), 'corrupt module state does not abort CMS bootstrap');
 $assert(str_contains($moduleManager, 'genuine broken installation'), 'missing installed packages remain visible to administrators');
 $assert(str_contains($moduleManager, "'boot_error' =>"), 'module catalog exposes isolated boot failures');
 $assert(str_contains($moduleManager, "'installed_status' =>"), 'module catalog distinguishes inactive broken packages from active broken packages');
