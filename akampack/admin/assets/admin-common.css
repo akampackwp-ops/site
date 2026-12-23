@@ -138,5 +138,5 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .admin-layout::-webkit-scrollbar-thumb{background:var(--admin-shell-scroll-thumb);border:1px solid var(--admin-shell-scroll-track);border-radius:8px}
 .admin-layout::-webkit-scrollbar-thumb:hover{background:var(--admin-shell-scroll-hover)}
 
-/* Unified control radius across the administration panel. */
-:where(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],a.button,a[class*="button"]){border-radius:7px!important}
+/* One 7px radius for every admin button and button-like status/action control. */
+:where(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],a.button,a[class*="button"],.github-tabs a,.github-order-view,.github-status,.github-order-state,.system-state,.version-update,.state){border-radius:7px!important}
