@@ -218,6 +218,12 @@ const serializeSection=(frame,key,options={})=>{
  const settings=options&&typeof options==='object'?options:{};
  return roots.map(root=>{
   const clone=root.cloneNode(true);
+  const transientBuilderClasses=new Set(['is-builder-selected','is-builder-drag-source']);
+  [clone,...clone.querySelectorAll('[class]')].forEach(node=>{
+   const classes=(node.getAttribute('class')||'').split(/\\s+/).filter(name=>name&&!transientBuilderClasses.has(name));
+   if(classes.length)node.setAttribute('class',classes.join(' '));
+   else node.removeAttribute('class');
+  });
   clone.removeAttribute('data-section-key');
   clone.removeAttribute('data-page-section-id');
   clone.querySelectorAll('[data-page-section-id]').forEach(node=>node.removeAttribute('data-page-section-id'));
