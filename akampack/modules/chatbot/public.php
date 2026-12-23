@@ -14,11 +14,16 @@ if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
         http_response_code(404);
         exit;
     }
+    $assetContents = @file_get_contents($assetPath);
+    if (!is_string($assetContents)) {
+        http_response_code(404);
+        exit;
+    }
     header('Content-Type: ' . $contentType);
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: public, max-age=' . $maxAge);
-    header('Content-Length: ' . (string) filesize($assetPath));
-    readfile($assetPath);
+    header('Content-Length: ' . (string) strlen($assetContents));
+    echo $assetContents;
     exit;
 }
 
