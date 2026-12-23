@@ -15,6 +15,8 @@ on:
       - ".github/workflows/akampack-public-ui-check.yml"
   pull_request:
     paths:
+      - "theme/home.html"
+      - "akampack/assets/site.js"
       - "akampack/assets/script.js"
       - "akampack/assets/page.js"
       - "akampack/assets/public.js"
