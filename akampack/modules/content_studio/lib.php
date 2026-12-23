@@ -1702,7 +1702,7 @@ function content_studio_queue_cancel(string $queueFile):array {
         try{
             $socialQueue?cms_social_queue_write($queueFile,$item):content_studio_json_write($path,$item);
         }catch(Throwable $e){
-            try{$socialQueue?cms_social_queue_write($queueFile,$originalItem):$socialQueue?cms_social_queue_write($queueFile,$originalItem):content_studio_json_write($path,$originalItem);}
+            try{$socialQueue?cms_social_queue_write($queueFile,$originalItem):content_studio_json_write($path,$originalItem);}
             catch(Throwable $rollbackError){throw new RuntimeException('ثبت لغو صف ناموفق بود و بازگردانی وضعیت اولیه صف تأیید نشد؛ پردازش این مورد نیازمند بررسی دستی است.',0,$rollbackError);}
             throw $e;
         }
@@ -1713,7 +1713,7 @@ function content_studio_queue_cancel(string $queueFile):array {
             }catch(Throwable $e){
                 $rollbackErrors=[];
                 try{content_studio_json_write($articlePath,$originalArticle);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
-                try{content_studio_json_write($path,$originalItem);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
+                try{$socialQueue?cms_social_queue_write($queueFile,$originalItem):content_studio_json_write($path,$originalItem);}catch(Throwable $rollbackError){$rollbackErrors[]=$rollbackError;}
                 if($rollbackErrors!==[])throw new RuntimeException('لغو صف با خطا روبه‌رو شد و بازگردانی کامل مقاله و صف تأیید نشد؛ انتشار متوقف می‌ماند و بررسی دستی لازم است.',0,$rollbackErrors[0]);
                 throw $e;
             }
