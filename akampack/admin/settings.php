@@ -300,6 +300,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = ($keyChanged || $modelChanged) ? 'کلید یا مدل تغییر کرد؛ برای امنیت، OpenAI موقتاً خاموش شد. اتصال را دوباره آزمایش کن و سپس فعالش کن.' : 'تنظیمات OpenAI ذخیره شد.';
             cms_security_audit_log('openai_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (Throwable $exception) { $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات OpenAI انجام نشد.'; $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500; }
+    } elseif ($action === 'disconnect_openai') {
+        try {
+            if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال OpenAI، تأیید صریح لازم است.');
+            cms_openai_disconnect();
+            $notice = 'کلید OpenAI از این نصب حذف شد و استفاده از API غیرفعال شد.';
+            cms_security_audit_log('openai_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (Throwable $exception) {
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'قطع اتصال OpenAI انجام نشد.';
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
+        }
     } elseif ($action === 'test_openai') {
         try {
             $result = cms_openai_test_connection();
@@ -464,7 +474,7 @@ if ($multilingualEnabled) {
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
 }
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
-$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination'], true)
+$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
@@ -636,6 +646,12 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="test_openai">
 <button type="submit" class="secondary-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>تست اتصال API</button>
+</form>
+<form method="post" class="actions connection-disconnect-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="disconnect_openai">
+<label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف کلید ذخیره‌شده OpenAI را تأیید می‌کنم.</label>
+<button type="submit" class="danger-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>قطع اتصال OpenAI</button>
 </form>
 <div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
 <p class="hint">هزینه بر اساس توکن‌های گزارش‌شده و نرخ استاندارد مدل محاسبه می‌شود؛ صورتحساب نهایی را در داشبورد OpenAI بررسی کن.</p>
