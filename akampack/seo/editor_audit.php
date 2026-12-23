@@ -35,7 +35,7 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
     );
     $query->execute(['id' => $contentId]);
     $content = $query->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($content) || ($content['content_type'] ?? '') !== 'article') {
+    if (!is_array($content) || !in_array(($content['content_type'] ?? ''), ['page', 'article'], true)) {
         throw new RuntimeException('محتوای موردنظر برای ثبت گزارش سئو پیدا نشد.');
     }
     $sourceHash = (string) ($report['source_sha256'] ?? '');
