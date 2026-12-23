@@ -114,7 +114,7 @@ if ($isAjax) {
 </head>
 <body class="page-editor footer-builder-page">
 <header class="page-workbar editor-workbar">
-<div class="page-intro"><div class="page-intro-copy"><h2>ویرایش فوتر</h2></div></div>
+<div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1></div></div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions"><a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت" title="بازگشت">←</a><button type="submit" form="footer-form" class="primary page-publish" data-save-indicator>بروزرسانی</button></div>
 
