@@ -34,6 +34,15 @@ $googleAlias = $read('admin/modules.php');
 $assert(str_contains($integrations, "if ((\$entry['scope'] ?? '') === 'hosted') return !cms_integration_module_package_present('content_studio');"),
     'hosted Social integration is unavailable when the local producer module is installed');
 
+
+$assert(substr_count($integrations, "'loader' =>") === 6
+    && substr_count($integrations, "'permission' =>") === 6
+    && substr_count($integrations, "'data_policy' =>") === 6
+    && str_contains($integrations, "if (is_link($loaderPath) || !is_file($loaderPath)) return false;"),
+    'every integration declares its loader, permission, screen and data-retention policy, and unavailable loaders fail closed');
+$assert(str_contains($integrations, "'google_reports' => [")
+    && str_contains($integrations, "'data_policy' => 'preserve_on_module_removal_until_explicit_purge'"),
+    'module-owned Google credentials remain recoverable after folder removal until explicit data purge');
 $assert(str_contains($integrations, 'function cms_integration_module_package_present(string $slug): bool')
     && str_contains($integrations, "manifest['slug'] ?? null"),
     'producer package presence is validated from its manifest independently of lifecycle status');
