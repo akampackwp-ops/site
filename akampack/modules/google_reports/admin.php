@@ -286,11 +286,6 @@ $activeTab=in_array($postedAction,$transientActions,true)?'reports':($postedActi
 $showTransientReport=$flashReportId!==''&&$latestSnapshot!==null;
 
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
-$redirectDefault=(string)($c['redirect_uri']??'');
-if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??'')==='save_settings'&&is_string($_POST['redirect_uri']??null))$redirectDefault=$_POST['redirect_uri'];
-$redirectPlaceholder='https://example.com'.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_callback=1';
-$redirectConfigured=google_reports_redirect_uri_is_valid($redirectDefault);
-$secretConfigured=!empty($c['oauth_client_secret']);
 $reportData=is_array($latestSnapshot['data']??null)?$latestSnapshot['data']:[];
 $gscReport=is_array($reportData['gsc']['reports']??null)?$reportData['gsc']['reports']:[];
 $ga4Report=is_array($reportData['ga4']['reports']??null)?$reportData['ga4']['reports']:[];
