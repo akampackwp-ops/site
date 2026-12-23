@@ -1531,14 +1531,14 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html'], true) : '';
     $customFooterOwnsSemanticRoot = $customFooterHtml !== ''
         && cms_content_render_html_has_root_element($customFooterHtml, 'footer');
-    $footer = $customFooterOwnsSemanticRoot ? $customFooterHtml : '<footer class="public-footer">';
+    $footer = $customFooterOwnsSemanticRoot ? $customFooterHtml : '<footer>';
     if ($customFooterHtml === '') {
         $footer .= '<span>' . cms_content_render_escape($siteName) . '</span>';
         if ($email !== '') $footer .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
         if ($phoneLink !== '') $footer .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
     }
     if ($footerMenuCustomHtml !== '') {
-        $footer .= '<div class="public-footer-nav">' . $footerMenuCustomHtml . '</div>';
+        $footer .= '<div class="footer-nav">' . $footerMenuCustomHtml . '</div>';
     } elseif (is_array($footerMenu) && $footerMenu['items'] !== []) {
         $footerItemsByParent = [];
         foreach ($footerMenu['items'] as $footerItem) {
@@ -1562,7 +1562,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             }
             return $html . '</ul>';
         };
-        $footer .= '<nav class="public-footer-nav" aria-label="پیوندهای فوتر">' . $renderFooterItems($footerItemsByParent['root'] ?? []) . '</nav>';
+        $footer .= '<nav class="footer-nav" aria-label="پیوندهای فوتر">' . $renderFooterItems($footerItemsByParent['root'] ?? []) . '</nav>';
     }
     if (!$customFooterOwnsSemanticRoot) {
         $footer .= '</footer>';
