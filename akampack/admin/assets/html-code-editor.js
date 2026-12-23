@@ -16,7 +16,7 @@ const ensure=()=>{if(ready)return ready;ready=(async()=>{
  await Promise.all([
   loadStyle(base+'codemirror/5.65.16/codemirror.min.css'),
   loadStyle(base+'codemirror/5.65.16/addon/fold/foldgutter.min.css'),
-  loadStyle(new URL('html-code-editor.css?v=1',document.currentScript?.src||location.href).href)
+  loadStyle(new URL('html-code-editor.css?v=1',document.querySelector('script[src*="html-code-editor.js"]')?.src||location.href).href)
  ]);
  for(const key of ['core','mode','fold','gutter','xml','close','beautify'])await loadScript(files[key]);
  if(!window.CodeMirror||typeof window.html_beautify!=='function')throw new Error('کتابخانه ویرایشگر کامل بارگذاری نشد.');
