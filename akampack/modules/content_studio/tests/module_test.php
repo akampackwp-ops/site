@@ -290,7 +290,7 @@ $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path)
     $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)')&&str_contains($libSource,'مجوز فایل قرنطینه امن نشد')&&str_contains($libSource,'clearstatcache(true,$quarantine)')&&str_contains($libSource,'مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست'),'quarantine permission failures or unverifiable modes stop queue processing safely');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
-    $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items(false) as $stale)'):false;
+    $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items() as $stale)'):false;
     $staleEnd=$staleOffset!==false?strpos($workerSource,'global $pdo;',$staleOffset):false;
     $staleSource=$staleOffset!==false&&$staleEnd!==false?substr($workerSource,$staleOffset,$staleEnd-$staleOffset):'';
     $assert($staleOffset!==false&&str_contains($staleSource,"$"."startedAt=$"."stale['started_at']??null")&&str_contains($staleSource,"DateTimeImmutable::createFromFormat('!Y-m-d\\\\TH:i:sP'")&&str_contains($staleSource,'DateTimeImmutable::getLastErrors()')&&str_contains($staleSource,"'status']='needs_review'")&&str_contains($staleSource,'زمان شروع پردازش معتبر نیست'),'processing queues with missing, malformed or impossible start timestamps are moved to manual review instead of remaining stuck');
@@ -389,7 +389,7 @@ $assert(str_contains($socialWorkerSource, '$known = is_array($result[\'channels\
     $workerFeedbackRecoveryOffset=is_string($workerSource)?strpos($workerSource,'content_studio_feedback_index_recover_pending()'):false;
     $assert($feedbackRecoverOffset!==false&&str_contains($feedbackRecoverSource,'feedback-index-sync.json')&&str_contains($feedbackRecoverSource,'hash_equals($marker[\'items_hash\'],$localHash)')&&str_contains($feedbackRecoverSource,'content_studio_feedback_index_publish($index)')&&$workerFeedbackRecoveryOffset!==false&&str_contains($workerSource,'Pending feedback index recovery deferred'),'worker retries pending feedback index publication from the latest validated local snapshot and retains the marker when remote recovery fails');
     $workerRecoveryPosition=strpos($workerSource,'content_studio_feedback_index_recover_pending()');
-$assert(str_contains($workerSource, 'content_studio_queue_items(false)') && !str_contains($workerSource, 'cms_social_schedule_read') && !str_contains($workerSource, 'publisher.php'), 'Content Studio worker processes only its website queue and does not load Social scheduling or publisher code');
+$assert(str_contains($workerSource, 'content_studio_queue_items()') && !str_contains($workerSource, 'cms_social_schedule_read') && !str_contains($workerSource, 'publisher.php'), 'Content Studio worker processes only its website queue and does not load Social scheduling or publisher code');
     $deleteOffset=is_string($libSource)?strpos($libSource,'function content_studio_article_delete('):false;
     $deleteEnd=$deleteOffset!==false?strpos($libSource,"\nfunction ",$deleteOffset+10):false;
     $deleteSource=$deleteOffset!==false&&$deleteEnd!==false?substr($libSource,$deleteOffset,$deleteEnd-$deleteOffset):'';
@@ -1004,7 +1004,7 @@ $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path)
     $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)')&&str_contains($libSource,'مجوز فایل قرنطینه امن نشد')&&str_contains($libSource,'clearstatcache(true,$quarantine)')&&str_contains($libSource,'مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست'),'quarantine permission failures or unverifiable modes stop queue processing safely');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
-    $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items(false) as $stale)'):false;
+    $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items() as $stale)'):false;
     $staleEnd=$staleOffset!==false?strpos($workerSource,'global $pdo;',$staleOffset):false;
     $staleSource=$staleOffset!==false&&$staleEnd!==false?substr($workerSource,$staleOffset,$staleEnd-$staleOffset):'';
     $assert($staleOffset!==false&&str_contains($staleSource,"$"."startedAt=$"."stale['started_at']??null")&&str_contains($staleSource,"DateTimeImmutable::createFromFormat('!Y-m-d\\\\TH:i:sP'")&&str_contains($staleSource,'DateTimeImmutable::getLastErrors()')&&str_contains($staleSource,"'status']='needs_review'")&&str_contains($staleSource,'زمان شروع پردازش معتبر نیست'),'processing queues with missing, malformed or impossible start timestamps are moved to manual review instead of remaining stuck');
@@ -1700,7 +1700,7 @@ $assert(str_contains($libSource,'$after=@fstat($handle);$pathAfter=@lstat($path)
     $assert(is_string($libSource)&&str_contains($libSource,'chmod($quarantine,0600)')&&str_contains($libSource,'مجوز فایل قرنطینه امن نشد')&&str_contains($libSource,'clearstatcache(true,$quarantine)')&&str_contains($libSource,'مجوز فایل قرنطینه پس از تغییر قابل تأیید نیست'),'quarantine permission failures or unverifiable modes stop queue processing safely');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $workerSource=file_get_contents(dirname(__DIR__).'/worker.php');
-    $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items(false) as $stale)'):false;
+    $staleOffset=is_string($workerSource)?strpos($workerSource,'foreach(content_studio_queue_items() as $stale)'):false;
     $staleEnd=$staleOffset!==false?strpos($workerSource,'global $pdo;',$staleOffset):false;
     $staleSource=$staleOffset!==false&&$staleEnd!==false?substr($workerSource,$staleOffset,$staleEnd-$staleOffset):'';
     $assert($staleOffset!==false&&str_contains($staleSource,"$"."startedAt=$"."stale['started_at']??null")&&str_contains($staleSource,"DateTimeImmutable::createFromFormat('!Y-m-d\\\\TH:i:sP'")&&str_contains($staleSource,'DateTimeImmutable::getLastErrors()')&&str_contains($staleSource,"'status']='needs_review'")&&str_contains($staleSource,'زمان شروع پردازش معتبر نیست'),'processing queues with missing, malformed or impossible start timestamps are moved to manual review instead of remaining stuck');
