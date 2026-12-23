@@ -11,6 +11,7 @@ require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
+require_once dirname(__DIR__) . '/app/integrations.php';
 require_once dirname(__DIR__) . '/app/openai.php';
 require_once dirname(__DIR__) . '/app/social.php';
 require_once dirname(__DIR__) . '/app/social_publisher.php';
@@ -29,6 +30,27 @@ try {
     cms_modules_sync();
 } catch (Throwable $exception) {
     error_log('CMS module synchronization before admin page failed: ' . get_class($exception));
+}
+$googleReportsAvailable = cms_integration_is_available('google_reports');
+if ($googleReportsAvailable) {
+    $googleReportsRoot = dirname(__DIR__) . '/modules/google_reports';
+    foreach (['lib.php', 'google.php'] as $googleFile) {
+        $googlePath = $googleReportsRoot . DIRECTORY_SEPARATOR . $googleFile;
+        if (is_link($googlePath) || !is_file($googlePath)) { $googleReportsAvailable = false; break; }
+        require_once $googlePath;
+    }
+    if ($googleReportsAvailable) {
+        try { google_reports_storage_bootstrap(); }
+        catch (Throwable $exception) {
+            $googleReportsAvailable = false;
+            error_log('Google Reports connection integration could not load: ' . get_class($exception));
+        }
+    }
+}
+$googleReportsConfig = [];
+if ($googleReportsAvailable) {
+    try { $googleReportsConfig = google_reports_config(); }
+    catch (Throwable $exception) { error_log('Google Reports connection settings could not be read: ' . get_class($exception)); }
 }
 $pdo = cms_auth_db();
 $systemStatus = cms_system_status($pdo);
