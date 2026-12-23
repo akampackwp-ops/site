@@ -187,20 +187,20 @@ $statusLabel = $statusLabels[$moduleStatus] ?? 'نامشخص';
 <div class="module-row-actions">
 <?php if ($item['installed'] && $item['status'] === 'active' && is_string($manifest['admin_url'] ?? null) && $manifest['admin_url'] !== ''): ?><a class="module-row-view" href="<?= cms_escape(CMS_BASE_PATH . $manifest['admin_url']) ?>">مدیریت ماژول</a><?php endif; ?>
 <?php if ($item['status'] !== 'invalid'): ?>
-<form method="post" data-module-lifecycle>
+<form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
-<?php if (!$item['installed']): ?><button type="submit" name="action" value="install" data-save-indicator>نصب</button>
-<?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken" data-save-indicator>غیرفعال‌سازی اضطراری</button>
-<?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate" data-save-indicator>غیرفعال‌سازی</button>
-<?php else: ?><button type="submit" name="action" value="activate" data-save-indicator>فعال‌سازی</button><?php endif; ?>
+<?php if (!$item['installed']): ?><button type="submit" name="action" value="install">نصب</button>
+<?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
+<?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
+<?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
 
 </form>
 <?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
-<form method="post" data-module-lifecycle onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
+<form method="post" onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
-<button type="submit" name="action" value="deactivate_broken" data-save-indicator>غیرفعال‌سازی اضطراری</button>
+<button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
 </form>
 <?php endif; ?>
 </div>
