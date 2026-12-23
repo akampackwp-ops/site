@@ -36,7 +36,9 @@ if(isset($_GET['oauth_callback'])){
         google_reports_oauth_callback($code,$state);
         $_SESSION['google_reports_notice']='اتصال گوگل انجام شد؛ حالا Property آنالیتیکس مربوط به همین سایت را انتخاب و ذخیره کن.';
     }catch(Throwable $e){$diagnosticId='GRC-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports OAuth callback failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());$_SESSION['google_reports_notice']='اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');}
-    header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports');exit;
+    $returnToSettings = !empty($_SESSION['google_reports_return_to_settings']);
+    unset($_SESSION['google_reports_return_to_settings']);
+    header('Location: '.CMS_BASE_PATH.($returnToSettings?'/admin/settings.php?tab=connections':'/admin/module.php?module=google_reports'),true,303);exit;
 }
 if(isset($_GET['oauth_start'])){
     try{
@@ -75,7 +77,9 @@ if(isset($_GET['oauth_start'])){
         $diagnosticId='GRO-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));
         error_log('Google Reports OAuth start failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());
         $_SESSION['google_reports_notice']='شروع اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');
-        header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports',true,303);
+        $returnToSettings = !empty($_SESSION['google_reports_return_to_settings']);
+        if ($returnToSettings) unset($_SESSION['google_reports_return_to_settings']);
+        header('Location: '.CMS_BASE_PATH.($returnToSettings?'/admin/settings.php?tab=connections':'/admin/module.php?module=google_reports'),true,303);
         exit;
     }
 }
@@ -94,6 +98,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
+            if(($_POST['return_to_settings']??'')==='1')$_SESSION['google_reports_return_to_settings']=true;
             // Save credentials first, then start OAuth on a clean GET request.
             // This avoids losing the browser redirect in a POST response.
             $diagnosticStage='ذخیره اطلاعات اتصال';
@@ -225,6 +230,13 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $actor=cms_require_permission('settings.manage');
         }
     }
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+    && ($_POST['return_to_settings'] ?? '') === '1'
+    && ($action ?? '') !== 'connect_google') {
+    $_SESSION['google_reports_notice'] = $error !== '' ? $error : ($notice !== '' ? $notice : 'اتصال گوگل به‌روزرسانی شد.');
+    header('Location: '.CMS_BASE_PATH.'/admin/settings.php?tab=connections', true, 303);
+    exit;
 }
 // Delivery synchronization runs in the background worker, never during page rendering.
 $snapshotArchive=google_reports_snapshot_archive(5);
