@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/app/content_json.php';
-require_once dirname(__DIR__, 2) . '/app/content_repository.php';
-require_once dirname(__DIR__, 2) . '/app/seo.php';
+require_once dirname(__DIR__) . '/app/content_json.php';
+require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/seo.php';
 require_once __DIR__ . '/audit_service.php';
 
 /**
