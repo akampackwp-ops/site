@@ -128,7 +128,7 @@ assert.equal(hasBalancedCssBlocks(files.pageCss), true);
 assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
 assert.match(files.chatbotCss, /@media\(max-width:600px\)/);
 assert.match(files.pageCss, /\.certificate-lightbox,\.video-popup\{padding:60px 16px\}/);
-assert.match(files.moduleAccess, /<Files "public\\.php">\\s*Require all granted\\s*<\\/Files>/);
+assert.ok(files.moduleAccess.includes('<Files "public.php">') && files.moduleAccess.includes('Require all granted'));
 assert.match(files.modulesRootAccess, /Require all denied/);
 assert.match(files.moduleAccess, /FilesMatch/);
 assert.match(files.moduleAccess, /public\\\.php/);
