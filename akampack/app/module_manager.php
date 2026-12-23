@@ -258,7 +258,7 @@ function cms_module_register_permissions(array $manifest): void
  * Serialize module lifecycle operations so concurrent administrators cannot
  * overwrite each other's installed-module state.
  */
-function cms_module_with_state_lock(callable $operation): mixed
+function cms_module_with_state_lock(callable $operation, bool $wait = false): mixed
 {
     $statePath = cms_module_state_path();
     $directory = dirname($statePath);
@@ -283,7 +283,7 @@ function cms_module_with_state_lock(callable $operation): mixed
         if (PHP_OS_FAMILY !== 'Windows' && !@chmod($lockPath, 0600)) {
             throw new RuntimeException('مجوز فایل قفل وضعیت ماژول‌ها تنظیم نشد.');
         }
-        if (!flock($handle, LOCK_EX | LOCK_NB)) {
+        if (!flock($handle, LOCK_EX | ($wait ? 0 : LOCK_NB))) {
             throw new RuntimeException('عملیات دیگری روی وضعیت ماژول‌ها در حال اجراست؛ کمی بعد دوباره تلاش کنید.');
         }
         $afterLock = @lstat($lockPath);
@@ -453,7 +453,7 @@ function cms_modules_sync(): void
                 error_log('CMS module synchronization failed (' . $slug . '): ' . get_class($exception));
             }
         }
-    });
+    }, true);
 }
 
 function cms_modules_catalog(): array
