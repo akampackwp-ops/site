@@ -8,6 +8,7 @@ const CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES = 900000;
 final class ContentStudioDuplicateDeliveryException extends InvalidArgumentException {}
 
 require_once __DIR__ . '/social.php';
+require_once dirname(__DIR__, 2) . '/app/social_queue.php';
 require_once dirname(__DIR__,2) . '/app/order_chatgpt.php';
 
 function content_studio_storage_root(): string {
@@ -1492,12 +1493,12 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
         if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null)||!is_array($state['cms_draft']??null))throw new RuntimeException('اطلاعات تصاویر یا پیش‌نویس مقاله کامل نیست.');
         $channels=content_studio_social_enabled_channels();if($channels===[])throw new InvalidArgumentException('برای ورود پست به صف، حداقل یک شبکه اجتماعی را در بخش اتصالات فعال کنید.');
         $websiteName=str_replace('.json','',$file).'-website.json';$socialName=str_replace('.json','',$file).'-social.json';
-        $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=content_studio_storage_root().'/queue/'.$socialName;
+        $websitePath=content_studio_storage_root().'/queue/'.$websiteName;$socialPath=cms_social_queue_directory().'/'.$socialName;
         foreach([$websitePath,$socialPath] as $queuePath){
             if(is_link($queuePath)||(file_exists($queuePath)&&!is_file($queuePath)))throw new RuntimeException('مسیر یکی از صف‌های انتشار معتبر یا امن نیست.');
         }
         $existingWebsite=is_file($websitePath)?content_studio_json_read($websitePath):null;
-        $existingSocial=is_file($socialPath)?content_studio_json_read($socialPath):null;
+$existingSocial=is_file($socialPath)?cms_social_queue_read($socialName):null;
         if(!is_array($existingWebsite)&&($state['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً منتشر شده و صف وب‌سایت فعالی برای تکمیل ندارد.');
         $schedule='';$hasManualRetry=false;
         foreach([$existingWebsite,$existingSocial] as $existing){
@@ -1542,7 +1543,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
             content_studio_json_write($websitePath,$base+['queue_type'=>'website','channels'=>[],'social_content'=>[],'image'=>$state['website_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingWebsite['retry_count']??0)===0&&($existingWebsite['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف وب‌سایت با زمان انتشار مشترک مطابقت ندارد.');
         if(!is_file($socialPath)||(($existingSocial['status']??'')==='cancelled')){
-            content_studio_json_write($socialPath,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image'],'cms_draft'=>$state['cms_draft']]);
+            cms_social_queue_write($socialName,$base+['queue_type'=>'social','channels'=>$channels,'social_content'=>$article['social']??[],'image'=>$state['social_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingSocial['retry_count']??0)===0&&($existingSocial['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف شبکه اجتماعی با زمان انتشار مشترک مطابقت ندارد.');
         $article['state']['website_schedule_at']=$localDate;$article['state']['social_schedule_at']=$localDate;
         $article['state']['completed_at']=$article['state']['completed_at']??gmdate(DATE_ATOM);
@@ -1552,13 +1553,14 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
     return ['article_file'=>$file,'schedule_at'=>$schedule,'replacement_orders'=>[]];
 }
 function content_studio_queue_items():array {
-    $items=[];$paths=glob(content_studio_storage_root().'/queue/*.json');
+    $items=[];cms_social_queue_migrate_legacy();$paths=glob(content_studio_storage_root().'/queue/*.json');
     if(!is_array($paths))throw new RuntimeException('فهرست فایل‌های صف انتشار قابل خواندن نیست؛ زمان‌بندی متوقف شد.');
     foreach($paths as$p){
         $name=basename($p);$queueFileStat=@lstat($p);
         if(!is_array($queueFileStat)||(($queueFileStat['mode']??0)&0170000)!==0100000||is_link($p))throw new RuntimeException('یکی از ورودی‌های صف فایل عادی و امن نیست؛ پردازش صف متوقف شد: '.$name);
         $match=[];
         if(preg_match('/\A([0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3})-(social|website)\.json\z/D',$name,$match)!==1)throw new RuntimeException('نام یکی از فایل‌های صف معتبر نیست؛ پردازش صف متوقف شد: '.$name);
+        if($match[2]==='social')continue; // Social queue is owned and read by core.
         try{
             $item=content_studio_json_read($p);
             if(!is_array($item)||array_is_list($item)||($item['schema_version']??null)!==1||($item['article_file']??null)!==$match[1].'.json'||($item['queue_type']??null)!==$match[2])throw new RuntimeException('نسخه ساختار، شناسه مقاله یا نوع صف معتبر نیست: '.$name);
@@ -1594,6 +1596,7 @@ function content_studio_queue_items():array {
         $timeOrder=$aTime<=>$bTime;
         return $timeOrder!==0?$timeOrder:strcmp((string)($a['_file']??''),(string)($b['_file']??''));
     });
+    $items=array_merge($items,cms_social_queue_items());
     return$items;
 }
 function content_studio_queue_control_lock() {
