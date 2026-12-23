@@ -22,11 +22,11 @@ ob_start(static function (string $html) use ($endpoint, $title, $chatbotCss): st
     $widget = '<style id="kaveh-chat-styles">' . $chatbotCss . '</style>'
         . '<div id="kaveh-chat-root" data-endpoint="' . $endpoint . '">'
         . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی" aria-controls="kaveh-chat" aria-expanded="false"><img src="' . $endpoint . '?asset=icon&v=chat-icon-2" alt=""></button>'
-        . '<section id="kaveh-chat" class="closed" aria-label="پشتیبانی آنلاین">'
+        . '<section id="kaveh-chat" class="closed" role="dialog" aria-modal="false" aria-label="پشتیبانی آنلاین">'
         . '<header id="kaveh-chat-header"><strong>' . $title . '</strong><button type="button" id="kaveh-chat-close" aria-label="بستن">×</button></header>'
         . '<div id="kaveh-chat-body" aria-live="polite"></div>'
-        . '<form id="kaveh-chat-user"><input name="name" maxlength="100" placeholder="نام و نام خانوادگی" autocomplete="name" required><input name="phone" maxlength="30" placeholder="شماره موبایل" autocomplete="tel" required><button type="submit">تأیید</button></form>'
-        . '<form id="kaveh-chat-form"><input name="question" maxlength="3000" placeholder="پیام خود را بنویسید..." autocomplete="off" required><button type="submit" aria-label="ارسال">➤</button></form>'
+        . '<form id="kaveh-chat-user"><input name="name" maxlength="100" placeholder="نام و نام خانوادگی" aria-label="نام و نام خانوادگی" autocomplete="name" required><input name="phone" maxlength="30" placeholder="شماره موبایل" aria-label="شماره موبایل" autocomplete="tel" required><button type="submit">تأیید</button></form>'
+        . '<form id="kaveh-chat-form"><input name="question" maxlength="3000" placeholder="پیام خود را بنویسید..." aria-label="پیام خود را بنویسید" autocomplete="off" required><button type="submit" aria-label="ارسال">➤</button></form>'
         . '</section></div><script src="' . $endpoint . '?asset=js&v=blue-chat-7" defer></script>';
     $position = stripos($html, '</body>');
     if ($position === false) return $html . $widget;
