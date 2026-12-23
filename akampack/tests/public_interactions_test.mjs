@@ -31,7 +31,7 @@ assert.match(files.page.trimEnd(), /\}\)\(\);\s*\}\)\(\);$/);
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /global-isolated-4/);
-assert.match(files.index, /page-isolated-7/);
+assert.match(files.index, /page-isolated-8/);
 assert.match(files.index, /public-isolated-2/);
 
 assert.match(files.page, /Build the certificate viewer when page content contains images but no modal shell/);
@@ -39,6 +39,8 @@ assert.match(files.page, /\.cert-grid figure > button/);
 assert.match(files.page, /\.trophy-grid figure > button/);
 assert.match(files.page, /\.video-play/);
 assert.match(files.page, /\.events-list article button/);
+assert.match(files.page, /eventVideoSourceTriggers/);
+assert.match(files.page, /videoTriggers\[0\]\.dataset\.videoSrc/);
 assert.match(files.page, /\[data-open\]/);
 assert.match(files.page, /modalTarget\.startsWith\('\.'\)/);
 assert.match(files.page, /pageBindDialogKeys/);
