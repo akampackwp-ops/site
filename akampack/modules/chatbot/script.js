@@ -41,8 +41,7 @@
       launcher.setAttribute('aria-expanded', 'true');
       launcher.hidden = true;
       window.setTimeout(() => {
-        const focusTarget = visitor ? input : userForm.querySelector('[name="name"]');
-        try { focusTarget?.focus({preventScroll:true}); } catch (_) { focusTarget?.focus(); }
+        try { input.focus({preventScroll:true}); } catch (_) { input.focus(); }
       }, 50);
     };
     const closeChat = () => {
@@ -50,6 +49,16 @@
       launcher.hidden = false; launcher.setAttribute('aria-expanded', 'false'); launcher.focus();
     };
     panel.setAttribute('aria-hidden', 'true');
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a.button[href="#contact"], a.button[href^="mailto:"]');
+      if (!link) return;
+      const label = (link.textContent || '').replace(/\\s+/g, ' ').trim();
+      const href = (link.getAttribute('href') || '').trim().toLowerCase();
+      if (!label.includes('درخواست مشاوره')) return;
+      if (href !== '#contact' && href !== 'mailto:info@akampack.com') return;
+      event.preventDefault();
+      openChat();
+    }, true);
     launcher.addEventListener('click', event => { event.preventDefault(); openChat(); });
     close.addEventListener('click', event => { event.preventDefault(); closeChat(); });
     document.addEventListener('keydown', event => {
