@@ -67,16 +67,10 @@ if ('IntersectionObserver' in window) {
   revealItems.forEach(item => item.classList.add('reveal', 'visible'));
 }
 
-const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button')];
+const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button, .cert-grid figure > a, .cert-grid figure > img')];
 const lightbox = document.querySelector('.certificate-lightbox');
 
-if (lightbox && certificateButtons.length &&
-    lightbox.querySelector('.lightbox-body img') &&
-    lightbox.querySelector('.lightbox-body') &&
-    lightbox.querySelector('.lightbox-count') &&
-    lightbox.querySelector('.lightbox-close') &&
-    lightbox.querySelector('.lightbox-prev') &&
-    lightbox.querySelector('.lightbox-next')) {
+if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-body img') && lightbox.querySelector('.lightbox-body')) {
   const lightboxImage = lightbox.querySelector('.lightbox-body img');
   const lightboxContent = lightbox.querySelector('.lightbox-body');
   const lightboxCount = lightbox.querySelector('.lightbox-count');
@@ -95,7 +89,8 @@ if (lightbox && certificateButtons.length &&
       ? ((requestedIndex % certificateButtons.length) + certificateButtons.length) % certificateButtons.length
       : 0;
     const button = certificateButtons[activeCertificate];
-    const image = button.querySelector('img');
+    const image = button.matches('img') ? button : button.querySelector('img');
+    if (!image) return;
     lightboxImage.classList.remove('slide-next', 'slide-prev');
     lightboxImage.src = image.src;
     lightboxImage.alt = image.alt;
@@ -103,12 +98,12 @@ if (lightbox && certificateButtons.length &&
       void lightboxImage.offsetWidth;
       lightboxImage.classList.add(direction > 0 ? 'slide-next' : 'slide-prev');
     }
-    lightboxCount.textContent = `${activeCertificate + 1} / ${certificateButtons.length}`;
+    if (lightboxCount) lightboxCount.textContent = `${activeCertificate + 1} / ${certificateButtons.length}`;
   };
 
   const openLightbox = index => {
     showCertificate(index);
-    previousFocus = openDialog(lightbox, closeButton);
+    previousFocus = openDialog(lightbox, closeButton || lightbox.querySelector('button') || lightbox);
   };
 
   const closeLightbox = () => closeDialog(lightbox, previousFocus);
@@ -117,9 +112,9 @@ if (lightbox && certificateButtons.length &&
     button.addEventListener('click', () => openLightbox(index));
   });
 
-  closeButton.addEventListener('click', closeLightbox);
-  previousButton.addEventListener('click', () => showCertificate(activeCertificate - 1, -1));
-  nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1, 1));
+  closeButton?.addEventListener('click', closeLightbox);
+  previousButton?.addEventListener('click', () => showCertificate(activeCertificate - 1, -1));
+  nextButton?.addEventListener('click', () => showCertificate(activeCertificate + 1, 1));
 
   lightboxContent.addEventListener('pointerdown', event => {
     if (event.target !== lightboxImage || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -173,12 +168,12 @@ if (lightbox && certificateButtons.length &&
 }
 
 // About video lightbox
-const videoTrigger = document.querySelector('.video-play');
+const videoTriggers = document.querySelectorAll('.video-play');
 const videoLightbox = document.querySelector('.video-popup:not(.events-video)');
 const video = videoLightbox?.querySelector('video');
 const closeVideoButton = videoLightbox?.querySelector(':scope > button:first-child');
 
-if (videoTrigger && video && closeVideoButton) {
+if (videoTriggers.length && video && closeVideoButton) {
   let videoPreviousFocus = null;
 
   const closeVideo = () => {
@@ -186,12 +181,13 @@ if (videoTrigger && video && closeVideoButton) {
     closeDialog(videoLightbox, videoPreviousFocus);
   };
 
-  videoTrigger.addEventListener('click', () => {
+  videoTriggers.forEach(videoTrigger => videoTrigger.addEventListener('click', event => {
+    event.preventDefault();
     videoPreviousFocus = openDialog(videoLightbox, closeVideoButton);
     video.muted = false;
     video.volume = 1;
     playVideo(video);
-  });
+  }));
 
   closeVideoButton.addEventListener('click', closeVideo);
   bindBackdropClose(videoLightbox, closeVideo);
@@ -332,7 +328,7 @@ const eventVideoPrev = eventVideoPopup?.querySelector('.video-prev');
 const eventVideoNext = eventVideoPopup?.querySelector('.video-next');
 
 if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
-  const eventVideoTriggers = document.querySelectorAll('.events-list article > button');
+  const eventVideoTriggers = document.querySelectorAll('.events-list article button, .events-list article a, .events-list [data-video-index]');
   let eventVideoPreviousFocus = null;
   let activeEventVideo = 0;
 
@@ -343,7 +339,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
     activeEventVideo = Number.isInteger(requestedIndex)
       ? ((requestedIndex % eventVideos.length) + eventVideos.length) % eventVideos.length
       : 0;
-    const activeTriggerDate = eventVideoTriggers[activeEventVideo]?.querySelector('small')?.textContent?.trim();
+    const activeTriggerDate = eventVideoTriggers[activeEventVideo]?.closest('article')?.querySelector('small')?.textContent?.trim() || eventVideoTriggers[activeEventVideo]?.querySelector('small')?.textContent?.trim();
     if (eventVideoDate && activeTriggerDate) eventVideoDate.textContent = activeTriggerDate;
     eventVideos.forEach((video, i) => {
       if (i === activeEventVideo) {
@@ -362,7 +358,8 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
     closeDialog(eventVideoPopup, eventVideoPreviousFocus);
   };
 
-  eventVideoTriggers.forEach((trigger, index) => trigger.addEventListener('click', () => {
+  eventVideoTriggers.forEach((trigger, index) => trigger.addEventListener('click', event => {
+    event.preventDefault();
     eventVideoPreviousFocus = openDialog(eventVideoPopup, eventVideoClose);
     showEventVideo(Number(trigger.dataset.videoIndex ?? index));
   }));
