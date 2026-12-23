@@ -114,10 +114,10 @@ $assert(str_contains($menuCss, 'background:var(--admin-surface);border:1px solid
 $assert(str_contains($footerCss, 'background:var(--admin-canvas);color:var(--admin-ink)'), 'footer editor canvas and text use shared tokens');
 $assert(str_contains($footerCss, 'background:var(--admin-surface)'), 'footer preview surface uses shared surface token');
 $assert(str_contains($visualEditorBaseCss, 'background:var(--admin-canvas)') && str_contains($visualEditorBaseCss, 'outline:2px solid var(--admin-focus)'), 'visual editor foundation uses shared canvas and focus tokens');
-$assert(str_contains($menuRoute, 'menus.css?v=menu-tokens-2-20261221') && str_contains($footerRoute, 'footer-builder.css?v=footer-tokens-8-20261221') && str_contains($menuRoute, 'visual-editor-base.css?v=visual-editor-tokens-2-20261221') && str_contains($footerRoute, 'visual-editor-base.css?v=visual-editor-tokens-2-20261221'), 'menu and footer routes refresh tokenized stylesheet caches');
+$assert(str_contains($menuRoute, 'menus.css?v=menu-display-icons-3-20261223') && str_contains($footerRoute, 'footer-builder.css?v=footer-builder-menu-parity-3-20261223') && str_contains($menuRoute, 'visual-editor-base.css?v=visual-editor-tokens-2-20261221') && str_contains($footerRoute, 'visual-editor-base.css?v=visual-editor-tokens-2-20261221'), 'menu and footer routes refresh tokenized stylesheet caches');
 
 $assert(str_contains($footerCss, 'color:var(--admin-muted)') && str_contains($footerCss, 'background:var(--admin-success)'), 'footer workspace uses shared muted and action tokens');
-$assert(str_contains($menuRoute, 'editor-workspace.css?v=workspace-3-20261221') && str_contains($footerRoute, 'editor-workspace.css?v=workspace-3-20261221') && str_contains($contentEditorRoute, 'editor-workspace.css?v=workspace-3-20261221'), 'all editor routes request the shared token stylesheet version');
+$assert(str_contains($menuRoute, 'editor-workspace.css?v=workspace-9-20261223') && str_contains($footerRoute, 'editor-workspace.css?v=workspace-3-20261221') && str_contains($contentEditorRoute, 'editor-workspace.css?v=workspace-3-20261221'), 'all editor routes request the shared token stylesheet version');
 
 
 echo 'Admin CSS token tests passed (' . $assertions . " assertions).\\n";
