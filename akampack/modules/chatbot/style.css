@@ -307,6 +307,7 @@
 
 /* Strong isolation from theme and page-builder form/button defaults. */
 #kaveh-chat-root{position:relative!important;z-index:999999!important;font-family:Dana,Tahoma,Arial,sans-serif!important}
+#kaveh-chat-root #kaveh-chat-launcher[hidden]{display:none!important}
 #kaveh-chat-root #kaveh-chat-launcher{position:fixed!important;right:24px!important;bottom:24px!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;z-index:999999!important}
 #kaveh-chat-root #kaveh-chat-launcher img{display:block!important;max-width:none!important;margin:0!important}
 #kaveh-chat-root #kaveh-chat{position:fixed!important;right:24px!important;bottom:24px!important;display:flex!important;flex-direction:column!important;visibility:visible;z-index:1000000!important}
