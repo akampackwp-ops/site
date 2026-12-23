@@ -10,6 +10,7 @@ final class ContentStudioDuplicateDeliveryException extends InvalidArgumentExcep
 require_once __DIR__ . '/social.php';
 require_once dirname(__DIR__, 2) . '/app/social_queue.php';
 require_once dirname(__DIR__,2) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__,2) . '/app/media_repository.php';
 
 function content_studio_storage_root(): string {
     if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای ذخیره‌سازی خصوصی در دسترس نیست.');
