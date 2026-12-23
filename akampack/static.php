@@ -246,27 +246,31 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
     }
 }
 
-// Resolve the two administrator-selected landing pages before serving generated home/archive files.
+// Resolve the administrator-selected landing pages without exposing their page slugs in the URL.
 if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categorySlug === '')) {
     try {
-        require_once __DIR__ . '/app/bootstrap.php';
         require_once __DIR__ . '/app/settings_repository.php';
-        if (defined('CMS_INSTALLED') && CMS_INSTALLED === true) {
-            $landingPdo = cms_db($config);
-            $landingSettings = cms_settings_repository_get($landingPdo);
-            $landingId = $type === 'home'
-                ? ($landingSettings['homepage_page_id'] ?? null)
-                : ($landingSettings['blog_homepage_page_id'] ?? null);
-            if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
-                $landingQuery = $landingPdo->prepare(
-                    "SELECT slug FROM content_items
-                     WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
-                );
-                $landingQuery->execute(['id' => (int) $landingId]);
-                $landingSlug = $landingQuery->fetchColumn();
-                if (is_string($landingSlug)
-                    && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1) {
-                    $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+        $landingPdo = cms_db($config);
+        $landingSettings = cms_settings_repository_get($landingPdo);
+        $landingId = $type === 'home'
+            ? ($landingSettings['homepage_page_id'] ?? null)
+            : ($landingSettings['blog_homepage_page_id'] ?? null);
+        if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
+            $landingQuery = $landingPdo->prepare(
+                "SELECT slug FROM content_items
+                 WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
+            );
+            $landingQuery->execute(['id' => (int) $landingId]);
+            $landingSlug = $landingQuery->fetchColumn();
+            if (is_string($landingSlug)
+                && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1) {
+                if ($type === 'home') {
+                    // Serve the selected page's generated file at the bare site root.
+                    $type = 'page';
+                    $slug = $landingSlug;
+                } else {
+                    // Keep the separately configured blog landing page behavior unchanged.
+                    $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
                     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
                     $prefix = '';
                     if ($locale !== 'fa-IR') {
