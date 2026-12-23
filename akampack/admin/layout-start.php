@@ -29,6 +29,10 @@ $adminNavigation = [
     ['key' => 'github', 'label' => 'گیت‌هاب', 'icon' => 'github', 'permission' => 'settings.manage', 'url' => '/admin/github.php'],
     ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
 ];
+require_once dirname(__DIR__) . '/app/integrations.php';
+if (cms_integration_is_available('content_studio')) {
+    $adminNavigation = array_values(array_filter($adminNavigation, static fn(array $item): bool => ($item['key'] ?? '') !== 'social'));
+}
 try {
     foreach (cms_modules_catalog() as $moduleItem) {
         if (($moduleItem['status'] ?? '') !== 'active') continue;
