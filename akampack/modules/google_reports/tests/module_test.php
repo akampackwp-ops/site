@@ -4,6 +4,7 @@ declare(strict_types=1);
 $root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'google-reports-module-'.bin2hex(random_bytes(8));
 if(!mkdir($root,0700))throw new RuntimeException('Cannot create Google Reports test root.');
 define('CMS_PRIVATE_PATH',$root);
+define('CMS_BASE_PATH','');
 require_once dirname(__DIR__).'/lib.php';
 require_once dirname(__DIR__).'/google.php';
 require_once dirname(__DIR__,3).'/app/github.php';
