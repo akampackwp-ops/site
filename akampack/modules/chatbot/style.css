@@ -13,6 +13,7 @@
 #kaveh-chat-root *,
 #kaveh-chat-root *::before,
 #kaveh-chat-root *::after{box-sizing:border-box}
+#kaveh-chat-launcher[hidden]{display:none!important}
 #kaveh-chat-launcher{
   position:fixed;
   right:24px;
