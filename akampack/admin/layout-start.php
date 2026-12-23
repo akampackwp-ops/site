@@ -57,8 +57,7 @@ try {
             $children = $navItem['children'] ?? [];
             $parentActive = $activeSection === $navItem['key']
                 || ($navItem['key'] === 'pages' && in_array($currentPageKey, ['page-create', 'page-edit'], true))
-                || ($navItem['key'] === 'articles' && in_array($currentPageKey, ['article-create', 'article-edit'], true))
-
+                || ($navItem['key'] === 'articles' && in_array($currentPageKey, ['article-create', 'article-edit'], true));
             $childActive = false;
             foreach ($children as $childItem) {
                 if ($activeSection === $childItem['key'] || $currentPageKey === $childItem['key']) { $childActive = true; break; }
