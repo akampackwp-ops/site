@@ -27,6 +27,12 @@ try {
     require_once __DIR__ . '/app/module_manager.php';
     cms_modules_public_boot();
 
+    require_once __DIR__ . '/app/auth.php';
+    require_once __DIR__ . '/app/authorization.php';
+    $publicAdminUser = cms_current_user();
+    $showPublicAdminTools = is_array($publicAdminUser)
+        && cms_user_has_permission((int) $publicAdminUser['id'], 'content.manage');
+
     require_once __DIR__ . '/app/content_json.php';
     require_once __DIR__ . '/app/content_repository.php';
     require_once __DIR__ . '/app/content_renderer.php';
@@ -231,6 +237,14 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 
 </head>
 <body class="public-site<?= $escape($menuDisplayClass) ?>">
+<?php if ($showPublicAdminTools): ?>
+<div class="public-admin-tools" dir="rtl">
+  <a href="<?= $escape(CMS_BASE_PATH . '/admin/') ?>">داشبورد</a>
+  <?php if (is_array($item)): ?>
+  <a href="<?= $escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش صفحه</a>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
 <?php if ($customMenuHtml !== ''): ?>
 <?= $customMenuHtml ?>
 <?php else: ?>
