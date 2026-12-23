@@ -13,7 +13,7 @@ $pdo = chatbot_db();
 $error = '';
 $notice = '';
 $tab = is_string($_GET['tab'] ?? null) ? (string)$_GET['tab'] : 'settings';
-$allowedTabs = ['settings', 'chats', 'knowledge', 'access'];
+$allowedTabs = ['settings', 'chats', 'access'];
 if (!in_array($tab, $allowedTabs, true) || $tab === 'overview') $tab = 'settings';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -24,26 +24,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             chatbot_config_save($_POST);
             $notice = 'تنظیمات ذخیره شد.';
             $tab = 'settings';
-        } elseif ($action === 'upload_knowledge') {
-            chatbot_add_knowledge($_FILES['knowledge_file'] ?? [], chatbot_input_string($_POST, 'level', 'PUBLIC'), is_array($_POST['allowed_codes'] ?? null) ? $_POST['allowed_codes'] : []);
-            $notice = 'فایل دانش در فضای خصوصی ذخیره شد.';
-            $tab = 'knowledge';
-        } elseif ($action === 'delete_knowledge') {
-            $name = chatbot_input_string($_POST, 'name');
-            $level = chatbot_input_string($_POST, 'level');
-            if (!isset(CHATBOT_LEVELS[$level]) || preg_match('/\A[a-f0-9]{24}\.txt\z/D', $name) !== 1) throw new InvalidArgumentException('شناسه فایل دانش معتبر نیست.');
-            $path = chatbot_root() . '/knowledge/' . strtolower($level) . '/' . $name;
-            clearstatcache(true,$path);$fileInfo=@lstat($path);
-            if(!is_array($fileInfo)||(($fileInfo['mode']&0170000)!==0100000)||is_link($path))throw new RuntimeException('فایل دانش پیدا نشد.');
-            if(!@unlink($path))throw new RuntimeException('حذف فایل دانش انجام نشد.');
-            clearstatcache(true,$path);if(@lstat($path)!==false)throw new RuntimeException('حذف فایل دانش تأیید نشد.');
-            $metaPath=$path.'.json';clearstatcache(true,$metaPath);$metaInfo=@lstat($metaPath);
-            if($metaInfo!==false){
-                if(!is_array($metaInfo)||(($metaInfo['mode']&0170000)!==0100000)||is_link($metaPath))throw new RuntimeException('فایل مجوز دانش معتبر نیست؛ فایل اصلی حذف شده است.');
-                if(!@unlink($metaPath))throw new RuntimeException('فایل اصلی حذف شد اما پاک‌سازی متادیتا انجام نشد.');
-                clearstatcache(true,$metaPath);if(@lstat($metaPath)!==false)throw new RuntimeException('پاک‌سازی متادیتا تأیید نشد.');
-            }
-            $notice = 'فایل دانش حذف شد.'; $tab = 'knowledge';
         } elseif ($action === 'add_code') {
             $name = trim(chatbot_input_string($_POST, 'full_name'));
             $level = chatbot_input_string($_POST, 'access_level', 'PUBLIC');
@@ -144,21 +124,6 @@ if ($tab === 'chats') {
     $chats = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 $codes = $tab === 'access' ? $pdo->query('SELECT id, display_code, full_name, access_level, gender, active, created_at FROM mod_chatbot_access_codes ORDER BY active DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC) : [];
-$knowledge = [];
-if ($tab === 'knowledge') {
-    foreach (CHATBOT_LEVELS as $level => $rank) {
-        $directory=chatbot_root().'/knowledge/'.strtolower($level);
-        clearstatcache(true,$directory);$directoryInfo=@lstat($directory);
-        if(!is_array($directoryInfo)||(($directoryInfo['mode']&0170000)!==0040000)||is_link($directory))throw new RuntimeException('پوشه دانش برای نمایش معتبر نیست.');
-        $files=glob($directory.'/*.txt');
-        if($files===false)throw new RuntimeException('فهرست فایل‌های دانش خوانده نشد.');
-        foreach($files as $file){
-            clearstatcache(true,$file);$info=@lstat($file);
-            if(!is_array($info)||(($info['mode']&0170000)!==0100000)||is_link($file)||!is_int($info['size']??null)||$info['size']<0)throw new RuntimeException('یکی از فایل‌های دانش معتبر نیست.');
-            $knowledge[]=['name'=>basename($file),'level'=>$level,'size'=>$info['size']];
-        }
-    }
-}
 $newCode = $_SESSION['chatbot_new_code'] ?? '';
 unset($_SESSION['chatbot_new_code']);
 $base = CMS_BASE_PATH;
@@ -196,13 +161,6 @@ $base = CMS_BASE_PATH;
 </label>
 <p><label><input type="checkbox" name="cache_enabled" value="1" <?= !empty($config['cache_enabled']) ? 'checked' : '' ?>> استفاده از کش پرسش‌های پرتکرار</label></p>
 <button type="submit">ذخیره تنظیمات</button></form></div>
-<?php elseif ($tab === 'knowledge'): ?>
-<div class="panel connection-panel chatbot-panel"><h2>افزودن فایل به پایگاه دانش</h2><p>فقط TXT و MD با حجم حداکثر ۱ مگابایت. فایل‌ها در فضای خصوصی سایت ذخیره می‌شوند.</p>
-<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="upload_knowledge">
-<div class="fields"><label>سطح دسترسی<select name="level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>فایل متنی<input type="file" name="knowledge_file" accept=".txt,.md,text/plain" required></label></div>
-<label>کدهای مجاز برای فایل محدود (فقط در سطح RESTRICTED)<select name="allowed_codes[]" multiple size="4"><?php foreach ($pdo->query('SELECT code_hash, full_name, access_level FROM mod_chatbot_access_codes WHERE active = 1 ORDER BY full_name') as $accessCode): ?><option value="<?= cms_escape($accessCode['code_hash']) ?>"><?= cms_escape($accessCode['full_name'] . ' · ' . $accessCode['access_level']) ?></option><?php endforeach; ?></select></label>
-<p><button type="submit">بارگذاری فایل دانش</button></p></form></div>
-<div class="panel connection-panel chatbot-panel"><h2>فایل‌های دانش ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام فایل</th><th>سطح</th><th>حجم</th><th>عملیات</th></tr></thead><tbody><?php foreach ($knowledge as $file): ?><tr><td><?= cms_escape($file['name']) ?></td><td><?= cms_escape($file['level']) ?></td><td><?= number_format((int)$file['size']) ?> بایت</td><td><form method="post" ><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="delete_knowledge"><input type="hidden" name="name" value="<?= cms_escape($file['name']) ?>"><input type="hidden" name="level" value="<?= cms_escape($file['level']) ?>"><button type="submit">حذف</button></form></td></tr><?php endforeach; ?><?php if (!$knowledge): ?><tr><td colspan="4">هنوز فایلی بارگذاری نشده است.</td></tr><?php endif; ?></tbody></table></div>
 <?php elseif ($tab === 'access'): ?>
 <div class="panel connection-panel chatbot-panel"><h2>ایجاد کد دسترسی</h2><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="add_code"><div class="fields"><label>نام و نام خانوادگی<input name="full_name" maxlength="120" required></label><label>کد دلخواه (اختیاری)<input name="access_code" minlength="8" maxlength="32" pattern="[A-Za-z0-9]{8,32}"></label><label>سطح دسترسی<select name="access_level"><?php foreach (CHATBOT_LEVELS as $level=>$rank): if ($level === 'RESTRICTED') continue; ?><option value="<?= cms_escape($level) ?>"><?= cms_escape($level) ?></option><?php endforeach; ?></select></label><label>عنوان خطاب<select name="gender"><option value="">بدون عنوان</option><option value="M">آقای</option><option value="F">خانم</option></select></label></div><p><button type="submit">ایجاد کد دسترسی</button></p></form></div>
 <div class="panel connection-panel chatbot-panel"><h2>کدهای ثبت‌شده</h2><table class="chat-table"><thead><tr><th>نام</th><th>کد</th><th>سطح</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody><?php foreach ($codes as $code): ?><tr><td><?= cms_escape($code['full_name']) ?></td><td><?= cms_escape($code['display_code']) ?></td><td><?= cms_escape($code['access_level']) ?></td><td><?= (int)$code['active'] ? 'فعال' : 'غیرفعال' ?></td><td><?php if ((int)$code['active']): ?><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(chatbot_csrf()) ?>"><input type="hidden" name="action" value="deactivate_code"><input type="hidden" name="id" value="<?= (int)$code['id'] ?>"><button type="submit">غیرفعال‌سازی</button></form><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$codes): ?><tr><td colspan="5">کدی ثبت نشده است.</td></tr><?php endif; ?></tbody></table></div>
