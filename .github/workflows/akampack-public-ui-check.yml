@@ -30,6 +30,7 @@ on:
       - "akampack/modules/chatbot/**"
       - "akampack/modules/chatbot/style.css"
       - "akampack/tests/public_interactions_test.mjs"
+      - "akampack/tests/public_interactions_browser_test.py"
       - ".github/workflows/akampack-public-ui-check.yml"
   workflow_dispatch:
 
