@@ -27,6 +27,8 @@ $workflowSource=(string)file_get_contents(dirname(__DIR__,3).'/order-chatgpt/con
 $orderSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/order.schema.json'),true,64,JSON_THROW_ON_ERROR);
 $assert(($orderSchema['properties']['order_id']['pattern']??'')==='^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$', 'Content Studio order IDs accept readable slots and unique internal IDs');
 $githubAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/github.php');
+$assert(str_contains($adminSource,"$"."action==='sync_deliveries'")&&str_contains($adminSource,"name=\"action\" value=\"sync_deliveries\"")&&!str_contains($adminSource,"REQUEST_METHOD']??'',['GET','HEAD'],true)&&str_contains($adminSource,'content_studio_sync();'),'Content Studio delivery synchronization is an explicit CSRF-protected admin POST and never runs during page GET');
+$assert(str_contains($githubAdminSource,"sync_content_studio_deliveries")&&str_contains($githubAdminSource,"content_studio_sync();")&&str_contains($githubAdminSource,'value=\"sync_content_studio_deliveries\"'),'GitHub dashboard exposes an explicit admin action to import Content Studio deliveries and reconcile completed orders');
 foreach (['workerSource', 'socialWorkerSource', 'socialQueueSource', 'orderSource', 'githubCoreSource', 'publisherSource', 'adminSource', 'bootstrapSource', 'configExampleSource', 'librarySource', 'contentRepositorySource', 'workflowSource', 'githubAdminSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
