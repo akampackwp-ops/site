@@ -437,10 +437,11 @@ function cms_module_remove_owned_path(string $path, string $allowedRoot): int
 /** Remove only this module's entries from the shared OpenAI usage journal. */
 function cms_module_clear_openai_usage(string $slug): int
 {
-    if (!function_exists('cms_github_storage_directory')) return 0;
-    $directory = cms_github_storage_directory();
+    if (!defined('CMS_PRIVATE_PATH')) return 0;
+    $directory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'integrations';
     if (is_link($directory) || !is_dir($directory)) return 0;
     $path = $directory . DIRECTORY_SEPARATOR . 'openai-usage.jsonl';
+    if (!is_file($path)) return 0;
     $lockPath = $directory . DIRECTORY_SEPARATOR . 'openai-usage.lock';
     if (is_link($path) || is_link($lockPath)) throw new RuntimeException('گزارش یا قفل مصرف OpenAI امن نیست.');
     $lock = @fopen($lockPath, 'c+b');
