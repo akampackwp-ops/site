@@ -27,6 +27,8 @@ function cms_social_ingest_response(int $status, array $data): never
     exit;
 }
 
+if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) cms_social_ingest_response(503, ['ok' => false, 'message' => 'CMS is not installed.']);
+
 try {
     cms_modules_sync();
 } catch (Throwable $exception) {
@@ -36,8 +38,6 @@ try {
 if (cms_integration_is_available('content_studio')) {
     cms_social_ingest_response(404, ['ok' => false, 'message' => 'درگاه دریافت صف فقط روی سایت آنلاین مقصد فعال است.']);
 }
-
-if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) cms_social_ingest_response(503, ['ok' => false, 'message' => 'CMS is not installed.']);
 
 if ($requestMethod === 'POST') {
     $contentType = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
