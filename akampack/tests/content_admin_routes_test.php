@@ -29,7 +29,8 @@ $create = $read('admin/content-edit.php');
 $edit = $read('admin/content-edit.php');
 $auditWriter = $read('app/security_audit.php');
 $auditPage = $read('admin/audit.php');
-$dashboard = $read('admin/index.php');
+$dashboard = $read('admin/layout-start.php');
+$dashboardRoute = $read('admin/index.php');
 $auth = $read('app/auth.php');
 $password = $read('admin/password.php');
 $logout = $read('admin/logout.php');
@@ -166,9 +167,9 @@ $assert(strpos($login, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET',
 $assert(strpos($login, 'cms_auth_start();') < strpos($login, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'login route starts session before POST CSRF validation');
 $assert(str_contains($login, "if (\$_SERVER['REQUEST_METHOD'] === 'POST')") && str_contains($login, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'login POST retains CSRF validation');
 
-$assert(str_contains($dashboard, "header('Allow: GET, HEAD')") && str_contains($dashboard, 'http_response_code(405);'), 'dashboard route declares read-only HTTP methods');
-$assert(strpos($dashboard, 'cms_admin_security_headers();') < strpos($dashboard, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))"), 'dashboard applies security headers before method rejection');
-$assert(strpos($dashboard, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($dashboard, "cms_require_permission('dashboard.view')"), 'dashboard rejects unsupported methods before permission checks');
+$assert(str_contains($dashboardRoute, "header('Allow: GET, HEAD')") && str_contains($dashboardRoute, 'http_response_code(405);'), 'dashboard route declares read-only HTTP methods');
+$assert(strpos($dashboardRoute, 'cms_admin_security_headers();') < strpos($dashboardRoute, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))"), 'dashboard applies security headers before method rejection');
+$assert(strpos($dashboard, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($dashboardRoute, "cms_require_permission('dashboard.view')"), 'dashboard rejects unsupported methods before permission checks');
 $assert(strpos($authorization, 'function cms_require_permission') < strpos($authorization, 'cms_require_login()'), 'permission entry point resolves login only after the route invokes it');
 $assert(str_contains($list, "header('Allow: GET, HEAD')") && str_contains($list, 'http_response_code(405);'), 'content list route declares read-only HTTP methods');
 $assert(strpos($list, 'cms_admin_security_headers();') < strpos($list, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))"), 'content list applies security headers before method rejection');
