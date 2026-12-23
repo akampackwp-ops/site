@@ -2884,7 +2884,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
 
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
-    $privatePattern = '/\Atranslations\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[a-z0-9-]+\.html\z/D';
+    $privatePattern = '/\A(?:modules\/multilingual\/)?translations\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[a-z0-9-]+\.html\z/D';
     foreach (array_unique([(string) ($entry['body_html_path'] ?? ''), (string) ($entry['pending_body_html_path'] ?? '')]) as $privatePath) {
         if ($privatePath === '') continue;
         cms_multilingual_purge_generated_file($privateRoot, $privatePath, $privatePattern);
