@@ -491,34 +491,6 @@ if (($settings['updated_at'] ?? null) === null) {
 </section>
 </section>
 <div class="settings-tab-panel" data-settings-panel="general" <?= $activeSettingsTab === 'general' ? '' : 'hidden' ?>>
-<section class="panel" style="margin-bottom:20px">
-<h2>اتصال OpenAI API</h2>
-<p class="hint">این اتصال مستقل از اشتراک ChatGPT است و هزینه مصرف API جداگانه محاسبه می‌شود. کلید فقط در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده نگهداری می‌شود.</p>
-<form method="post" class="settings-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="save_openai">
-<div class="fields">
-<label>کلید API جدید (برای حفظ کلید فعلی خالی بگذار)
-<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' ?>"></label>
-<label>مدل اجرا
-<select name="openai_model">
-<?php foreach (cms_openai_models() as $modelId => $modelLabel): ?>
-<option value="<?= cms_escape($modelId) ?>" <?= ($openaiConfig['model'] ?? 'gpt-6-luna') === $modelId ? 'selected' : '' ?>><?= cms_escape($modelLabel) ?> · <?= cms_escape($modelId) ?></option>
-<?php endforeach; ?>
-</select></label>
-</div>
-<label class="check-row"><input type="checkbox" name="openai_enabled" value="1" <?= !empty($openaiConfig['enabled']) ? 'checked' : '' ?>> اجازه استفاده از OpenAI در حالت خودکار GitHub</label>
-<p class="hint"><?= !empty($openaiConfig['api_key']) ? 'کلید API ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?> <?= !empty($openaiConfig['tested_at']) ? 'آخرین آزمایش موفق: ' . cms_escape((string)$openaiConfig['tested_at']) : 'اتصال هنوز آزمایش نشده است.' ?></p>
-<div class="actions"><button type="submit" data-save-indicator>ذخیره تنظیمات OpenAI</button></div>
-</form>
-<form method="post" class="actions">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="test_openai">
-<button type="submit" class="secondary-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>تست اتصال API</button>
-</form>
-<div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
-<p class="hint">هزینه بر اساس توکن‌های گزارش‌شده و نرخ استاندارد مدل محاسبه می‌شود؛ صورتحساب نهایی را در داشبورد OpenAI بررسی کن.</p>
-</section>
 <form method="post" class="panel settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
@@ -579,6 +551,34 @@ if (($settings['updated_at'] ?? null) === null) {
 </section>
 <?php endif; ?>
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
+<section class="panel connection-panel">
+<h2>اتصال OpenAI API</h2>
+<p class="hint">این اتصال مستقل از اشتراک ChatGPT است و هزینه مصرف API جداگانه محاسبه می‌شود. کلید فقط در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده نگهداری می‌شود.</p>
+<form method="post" class="settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_openai">
+<div class="fields">
+<label>کلید API جدید (برای حفظ کلید فعلی خالی بگذار)
+<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' ?>"></label>
+<label>مدل اجرا
+<select name="openai_model">
+<?php foreach (cms_openai_models() as $modelId => $modelLabel): ?>
+<option value="<?= cms_escape($modelId) ?>" <?= ($openaiConfig['model'] ?? 'gpt-6-luna') === $modelId ? 'selected' : '' ?>><?= cms_escape($modelLabel) ?> · <?= cms_escape($modelId) ?></option>
+<?php endforeach; ?>
+</select></label>
+</div>
+<label class="check-row"><input type="checkbox" name="openai_enabled" value="1" <?= !empty($openaiConfig['enabled']) ? 'checked' : '' ?>> اجازه استفاده از OpenAI در حالت خودکار GitHub</label>
+<p class="hint"><?= !empty($openaiConfig['api_key']) ? 'کلید API ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?> <?= !empty($openaiConfig['tested_at']) ? 'آخرین آزمایش موفق: ' . cms_escape((string)$openaiConfig['tested_at']) : 'اتصال هنوز آزمایش نشده است.' ?></p>
+<div class="actions"><button type="submit" data-save-indicator>ذخیره تنظیمات OpenAI</button></div>
+</form>
+<form method="post" class="actions">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="test_openai">
+<button type="submit" class="secondary-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>تست اتصال API</button>
+</form>
+<div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
+<p class="hint">هزینه بر اساس توکن‌های گزارش‌شده و نرخ استاندارد مدل محاسبه می‌شود؛ صورتحساب نهایی را در داشبورد OpenAI بررسی کن.</p>
+</section>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
 <div class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
