@@ -487,9 +487,8 @@ function cms_module_clear_openai_usage(string $slug): int
 }
 
 /**
- * Erase site-owned data while preserving the portable module package.
- * The lifecycle ledger entry is removed last so the next request reinstalls
- * the package and creates only its clean, empty baseline.
+ * Erase site-owned data while preserving the active portable module package.
+ * Declared tables are emptied in place so the current module stays usable.
  */
 function cms_module_purge_data(PDO $pdo, string $slug): array
 {
@@ -504,7 +503,6 @@ function cms_module_purge_data(PDO $pdo, string $slug): array
             throw new RuntimeException('ریشه فایل‌های سایت برای پاک‌سازی معتبر نیست.');
         }
 
-        $privateModulesRoot = $privateRoot . DIRECTORY_SEPARATOR . 'modules';
         $privateModulePath = $privateModulesRoot . DIRECTORY_SEPARATOR . $slug;
         $filesDeleted = cms_module_remove_owned_path($privateModulePath, $privateRoot);
 
