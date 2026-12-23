@@ -301,12 +301,26 @@ function cms_cloudflare_connection_status_cached(): array
         $initial['message'] .= ' (بررسی اولیه خودکار)';
         return $initial;
     }
-    $size = @filesize($path);
-    if (!is_int($size) || $size < 2 || $size > 8192) {
+    $before = @lstat($path);
+    if (!is_array($before) || (($before['mode'] ?? 0) & 0170000) !== 0100000
+        || !is_int($before['size'] ?? null) || $before['size'] < 2 || $before['size'] > 8192) {
         return ['connected' => false, 'reachable' => false, 'message' => 'وضعیت ذخیره‌شده معتبر نیست؛ اتصال را دوباره بررسی کن.'];
     }
-    $raw = @file_get_contents($path);
-    $data = is_string($raw) ? json_decode($raw, true, 12) : null;
+    $handle = @fopen($path, 'rb');
+    if (!is_resource($handle)) return ['connected' => false, 'reachable' => false, 'message' => 'فایل وضعیت ذخیره‌شده قابل خواندن نیست.'];
+    $opened = @fstat($handle);
+    $raw = is_array($opened) && ($opened['dev'] ?? null) === ($before['dev'] ?? null)
+        && ($opened['ino'] ?? null) === ($before['ino'] ?? null) ? stream_get_contents($handle, 8193) : false;
+    $after = @fstat($handle);
+    fclose($handle);
+    $current = @lstat($path);
+    if (!is_string($raw) || strlen($raw) !== (int)$before['size'] || !is_array($after) || !is_array($current)
+        || ($after['dev'] ?? null) !== ($before['dev'] ?? null) || ($after['ino'] ?? null) !== ($before['ino'] ?? null)
+        || ($current['dev'] ?? null) !== ($before['dev'] ?? null) || ($current['ino'] ?? null) !== ($before['ino'] ?? null)
+        || is_link($path)) {
+        return ['connected' => false, 'reachable' => false, 'message' => 'هویت فایل وضعیت هنگام خواندن تغییر کرد؛ اتصال را دوباره بررسی کن.'];
+    }
+    $data = json_decode($raw, true, 12);
     $fingerprint = cms_cloudflare_connection_fingerprint((string)$config['worker_url'], (string)$config['telegram_gateway_key']);
     if (!is_array($data) || ($data['schema'] ?? null) !== 1
         || !is_string($data['fingerprint'] ?? null) || !hash_equals($fingerprint, $data['fingerprint'])
