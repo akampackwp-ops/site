@@ -26,11 +26,13 @@ for (const [name, source] of Object.entries({
 
 assert.match(files.global, /^\s*\(\(\) => \{/);
 assert.match(files.page, /^\s*\(\(\) => \{/);
+assert.match(files.public, /^\s*\(\(\) => \{/);
 assert.match(files.page.trimEnd(), /\}\)\(\);\s*\}\)\(\);$/);
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /global-isolated-4/);
 assert.match(files.index, /page-isolated-6/);
+assert.match(files.index, /public-isolated-2/);
 
 assert.match(files.page, /Build the certificate viewer when page content contains images but no modal shell/);
 assert.match(files.page, /\.cert-grid figure > button/);
