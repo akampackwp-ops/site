@@ -270,7 +270,7 @@ function content_studio_config():array {
     $path = content_studio_config_path();
     $config = content_studio_json_read($path, ['schema'=>1,'site_url'=>'']);
     $stored = $config['token'] ?? '';
-    $legacyToken = is_array($stored) ? content_studio_social_decrypt($stored) : (is_string($stored) ? $stored : '');
+    $legacyToken = is_array($stored) ? cms_social_decrypt($stored) : (is_string($stored) ? $stored : '');
     if ($legacyToken !== '') cms_github_import_legacy_token($legacyToken);
     $legacyRepository = is_string($config['repository'] ?? null) ? trim($config['repository']) : '';
     $legacyBranch = is_string($config['branch'] ?? null) && trim($config['branch']) !== '' ? trim($config['branch']) : 'main';
