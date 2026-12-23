@@ -25,6 +25,11 @@ require_once __DIR__ . '/app/assets.php';
 require_once __DIR__ . '/app/module_manager.php';
 $hasPublicModuleEntrypoints = cms_modules_public_boot();
 require_once __DIR__ . '/app/seo.php';
+require_once __DIR__ . '/app/auth.php';
+require_once __DIR__ . '/app/authorization.php';
+$staticAdminUser = cms_current_user();
+$showStaticAdminTools = is_array($staticAdminUser)
+    && cms_user_has_permission((int) $staticAdminUser['id'], 'content.manage');
 
 $root = realpath(__DIR__);
 $published = __DIR__ . DIRECTORY_SEPARATOR . 'published';
@@ -450,6 +455,20 @@ if ($canServe) {
         '$1',
         $html
     ) ?? $html;
+    if ($showStaticAdminTools) {
+        $adminTools = '<div class="public-admin-tools" dir="rtl"><a href="'
+            . htmlspecialchars(CMS_BASE_PATH . '/admin/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '">داشبورد</a>';
+        if (in_array($type, ['page', 'article'], true) && $slug !== '') {
+            $editUrl = CMS_BASE_PATH . '/admin/'
+                . ($type === 'article' ? 'article-edit.php' : 'page-edit.php')
+                . '?slug=' . rawurlencode($slug);
+            $adminTools .= '<a href="' . htmlspecialchars($editUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '">ویرایش صفحه</a>';
+        }
+        $adminTools .= '</div>';
+        $html = preg_replace_callback('~<body\\b[^>]*>~i', static fn(array $m): string => $m[0] . $adminTools, $html, 1) ?? $html;
+    }
     $html = cms_asset_version_html($html);
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
