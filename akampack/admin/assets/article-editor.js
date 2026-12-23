@@ -81,6 +81,7 @@ const setMode=async mode=>{
   codeEditor?.hide();
   sync();
  }else{
+  try{await window.CMSHtmlCodeEditor?.ensure();}catch(_){}
   code.value=window.CMSHtmlCodeEditor?.beautify(editor.innerHTML)??editor.innerHTML;
   editor.setAttribute('hidden','');
   editor.hidden=true;
