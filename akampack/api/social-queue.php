@@ -14,6 +14,7 @@ require_once dirname(__DIR__) . '/app/social_queue.php';
 require_once dirname(__DIR__) . '/app/social_publisher.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/integrations.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -24,6 +25,16 @@ function cms_social_ingest_response(int $status, array $data): never
     http_response_code($status);
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     exit;
+}
+
+try {
+    cms_modules_sync();
+} catch (Throwable $exception) {
+    error_log('Social ingest module-state check failed: ' . get_class($exception));
+    cms_social_ingest_response(503, ['ok' => false, 'message' => 'وضعیت ماژول‌های مقصد قابل تأیید نیست.']);
+}
+if (cms_integration_is_available('content_studio')) {
+    cms_social_ingest_response(404, ['ok' => false, 'message' => 'درگاه دریافت صف فقط روی سایت آنلاین مقصد فعال است.']);
 }
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) cms_social_ingest_response(503, ['ok' => false, 'message' => 'CMS is not installed.']);
