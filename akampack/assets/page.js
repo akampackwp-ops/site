@@ -111,7 +111,40 @@ if ('IntersectionObserver' in window) {
 }
 
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button, .cert-grid figure > a, .cert-grid figure > img')];
-const lightbox = document.querySelector('.certificate-lightbox');
+let lightbox = document.querySelector('.certificate-lightbox');
+
+/* Build the certificate viewer when page content contains images but no modal shell. */
+if (!lightbox && certificateButtons.length) {
+  lightbox = document.createElement('div');
+  lightbox.className = 'lightbox certificate-lightbox';
+  lightbox.setAttribute('role', 'dialog');
+  lightbox.setAttribute('aria-modal', 'true');
+  lightbox.setAttribute('aria-label', 'نمایش تصویر');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'lightbox-close';
+  close.setAttribute('aria-label', 'بستن');
+  close.textContent = '×';
+  const previous = document.createElement('button');
+  previous.type = 'button';
+  previous.className = 'lightbox-prev';
+  previous.setAttribute('aria-label', 'تصویر قبلی');
+  previous.textContent = '‹';
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'lightbox-next';
+  next.setAttribute('aria-label', 'تصویر بعدی');
+  next.textContent = '›';
+  const content = document.createElement('div');
+  content.className = 'lightbox-body';
+  const image = document.createElement('img');
+  image.alt = '';
+  content.append(image);
+  const count = document.createElement('span');
+  count.className = 'lightbox-count';
+  lightbox.append(close, previous, next, content, count);
+  document.body.append(lightbox);
+}
 
 if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-body img') && lightbox.querySelector('.lightbox-body')) {
   const lightboxImage = lightbox.querySelector('.lightbox-body img');
