@@ -754,3 +754,5 @@
   .content-studio .cs-view-text-dialog-body{padding:16px 14px 20px}
   .content-studio .cs-view-text-dialog-head{padding-right:54px}
 }
+
+.content-studio .cs-order-counts{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.content-studio .cs-order-counts>div{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #e3e9ee;border-radius:9px;background:#fff}.content-studio .cs-order-counts span{color:#667582;font-size:12px}.content-studio .cs-order-counts strong{font-size:18px;color:#243746}
