@@ -676,6 +676,7 @@ function cms_modules_sync(): void
             try {
                 $manifest = cms_module_manifest($slug);
                 $record = $state[$slug] ?? null;
+                $recordChanged = false;
                 if (!is_array($record)) {
                     cms_module_lifecycle($slug, 'install');
                     cms_module_register_permissions($manifest);
@@ -689,6 +690,7 @@ function cms_modules_sync(): void
                     cms_module_register_permissions($manifest);
                     $record['version'] = $manifest['version'];
                     $record['updated_at'] = gmdate('c');
+                    $recordChanged = true;
                 }
 
                 // Package presence is the activation switch. Migrate legacy inactive
@@ -697,9 +699,12 @@ function cms_modules_sync(): void
                     cms_module_lifecycle($slug, 'activate');
                     $record['status'] = 'active';
                     $record['updated_at'] = gmdate('c');
+                    $recordChanged = true;
                 }
-                $state[$slug] = $record;
-                cms_module_state_write($state);
+                if ($recordChanged) {
+                    $state[$slug] = $record;
+                    cms_module_state_write($state);
+                }
             } catch (Throwable $exception) {
                 $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
                 error_log('CMS module synchronization failed (' . $slug . '): ' . get_class($exception));
