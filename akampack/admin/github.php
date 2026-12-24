@@ -77,38 +77,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 . ($failedCount > 0 ? ' ارسال یک سفارش ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
             if ($publishedCount === 0 && $failedCount === 0 && !$hasMore) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
         } elseif ($action === 'refresh_all_orders') {
-            $retry = cms_order_chatgpt_retry_failed_sends(200);
-            $sentCount = count($retry['published']);
-            $failedCount = count($retry['failed']);
-            $attempted = count($retry['eligible']);
-
-            // Google Reports creates its own retryable source package from the
-            // private snapshot; older direct-submit failures have no central outbox.
-            $googleReportsLib = dirname(__DIR__) . '/modules/google_reports/lib.php';
-            if (is_file($googleReportsLib) && !is_link($googleReportsLib)) {
-                require_once $googleReportsLib;
-            }
-            if (function_exists('google_reports_retry_analysis_package')) foreach (cms_order_chatgpt_local_orders() as $failedOrder) {
-                if (($failedOrder['status'] ?? '') !== 'send_failed'
-                    || !empty($failedOrder['local_outbox'])
-                    || ($failedOrder['module'] ?? '') !== 'google_reports') continue;
-                try {
-                    google_reports_retry_analysis_package((string) $failedOrder['order_id']);
-                    $sentCount++;
-                    $attempted++;
-                } catch (Throwable $retryError) {
-                    $failedCount++;
-                    $attempted++;
-                    error_log('Google Reports GitHub retry failed: ' . get_class($retryError));
-                }
-            }
-
-            $remainingCount = max(0, $attempted - $sentCount);
-            $notice = $sentCount . ' سفارش ناموفق با موفقیت دوباره ارسال شد.'
-                . ($remainingCount > 0 ? ' ' . $remainingCount . ' سفارش هنوز ناموفق است؛ می‌توانید دوباره تلاش کنید.' : '');
-            if ($remainingCount > 0 && $sentCount === 0) $notice = $remainingCount . ' سفارش همچنان ناموفق است؛ جزئیات خطا را در هر سفارش ببینید.';
-            cms_security_audit_log('github_failed_orders_retried', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } elseif ($action === 'refresh_all_orders') {
             if (function_exists('set_time_limit')) @set_time_limit(300);
             cms_order_chatgpt_storage_bootstrap();
             $moduleState = cms_module_state_read();
