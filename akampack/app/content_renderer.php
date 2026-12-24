@@ -213,14 +213,18 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
             }
             $parent->removeChild($wrapper);
         }
-        $allowed = ['section','div','header','footer','main','article','aside','nav','link','style','button','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
-        $drop = ['script','iframe','object','embed','video','source','form','input','textarea','select','option','meta','base','template','math'];
+        $allowed = ['section','div','header','footer','main','article','aside','nav','link','style','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
+        $drop = ['script','iframe','object','embed','form','input','textarea','select','option','meta','base','template','math'];
         $walk = static function (DOMNode $parent) use (&$walk, $allowed, $drop, $root, $preserveBuilderMarker): void {
             for ($node = $parent->firstChild; $node !== null;) {
                 $next = $node->nextSibling;
                 if ($node instanceof DOMElement) {
                     $tag = strtolower($node->tagName);
-                    if (in_array($tag, $drop, true)) {
+                    if ($tag === 'source' && (!($node->parentNode instanceof DOMElement)
+                        || strtolower($node->parentNode->tagName) !== 'video'
+                        || !in_array(strtolower(trim($node->getAttribute('type'))), ['video/mp4', 'video/webm'], true))) {
+                        $parent->removeChild($node);
+                    } elseif (in_array($tag, $drop, true)) {
                         $parent->removeChild($node);
                     } elseif (!in_array($tag, $allowed, true)) {
                         $walk($node);
