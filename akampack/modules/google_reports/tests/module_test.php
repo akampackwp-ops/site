@@ -75,7 +75,12 @@ try {
     $recoverableJob['snapshot_id']=$archiveIds[1];
     google_reports_json_write(google_reports_manual_job_path((string)$recoverableJob['job_id']),$recoverableJob);
     $visibleArchive=google_reports_snapshot_archive(5);
-    $assert(is_file(google_reports_root().'/snapshots/'.$archiveIds[0].'.json')&&is_file(google_reports_root().'/snapshots/'.$archiveIds[1].'.json')&&count($visibleArchive)===5,'snapshot archive preserves queued order payloads and recoverable processing-job dependencies outside the five visible archive entries');
+    $visibleArchiveIds=array_map(static fn(array $item):string=>(string)($item['snapshot_id']??''),$visibleArchive);
+    $assert(is_file(google_reports_root().'/snapshots/'.$archiveIds[0].'.json')&&is_file(google_reports_root().'/snapshots/'.$archiveIds[1].'.json')&&count($visibleArchive)===5
+        &&$visibleArchiveIds===array_reverse(array_slice($archiveIds,1)),
+        'archive always exposes exactly the newest five snapshots while preserving older in-flight dependencies privately');
+    $assert(!in_array($archiveIds[0],$visibleArchiveIds,true)&&($visibleArchiveIds[0]??'')===$archiveIds[5],
+        'an older queued dependency never displaces the newest report or appears in the visible archive');
 
     $oldHistoryPath=google_reports_root().'/history/old-report.json';
     $currentHistoryPath=google_reports_root().'/history/current-report.json';
