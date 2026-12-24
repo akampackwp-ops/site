@@ -6,6 +6,7 @@ on:
     paths:
       - "akampack/**"
       - "theme/**"
+      - "Tools/akam/**"
       - "documents/akam/website-development/tools/**"
       - ".github/workflows/akampack-expanded-checks.yml"
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - "akampack/**"
       - "theme/**"
+      - "Tools/akam/**"
       - "documents/akam/website-development/tools/**"
       - ".github/workflows/akampack-expanded-checks.yml"
   workflow_dispatch:
