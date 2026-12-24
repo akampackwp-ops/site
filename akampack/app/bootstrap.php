@@ -57,6 +57,16 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
+if (!array_key_exists('site_name', $config)
+    || !cms_installation_site_name_is_valid($config['site_name'])) {
+    http_response_code(503);
+    exit('نام نمایشی سایت در تنظیمات نصب معتبر نیست.');
+}
+if (defined('CMS_SITE_NAME') || !define('CMS_SITE_NAME', trim($config['site_name']))) {
+    http_response_code(503);
+    exit('ثبت نام نمایشی سایت در زمان اجرا ممکن نیست.');
+}
+
 // An installed runtime must have an explicit, canonical site identity.
 // Legacy installations without site_id remain blocked until an approved migration assigns ownership.
 if (!array_key_exists('site_id', $config)
