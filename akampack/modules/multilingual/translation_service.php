@@ -2891,7 +2891,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
     $type = (string) $entry['content_type'];
     $slug = (string) $entry['slug'];
     if (!in_array($type, ['page', 'article'], true)
-        || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) {
+        || !cms_multilingual_slug_is_valid($slug)) {
         throw new RuntimeException('فراداده ترجمه برای پاک‌سازی معتبر نیست.');
     }
     $publicPath = (string) ($entry['html_path'] ?? '');
