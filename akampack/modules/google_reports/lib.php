@@ -750,6 +750,7 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         if(!flock($requestLock,LOCK_EX|LOCK_NB)){fclose($requestLock);$requestLock=null;throw new RuntimeException('جایگاه انتخاب‌شده هم‌زمان در حال همگام‌سازی است؛ کمی بعد دوباره تلاش کنید.');}
         $requestLockHeld=true;
         $archivePreviousSlot = false;
+        $archivePreviousOrderId = null;
         if(is_file($local)){
             $oldRequest=google_reports_json_read($local);
             if(($oldRequest['request_id']??'')!==$requestId||($oldRequest['imported']??false)!==true)throw new RuntimeException('جایگاه سفارش پیش از استفاده مجدد دیگر آزاد نیست.');
@@ -758,11 +759,15 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
                 google_reports_json_write($root.'/history/archive-'.$oldInternalId.'.json', $oldRequest);
             }
             $archivePreviousSlot = true;
+            $archivePreviousOrderId = $oldInternalId;
         }
         $package=google_reports_analysis_package_build($snapshot,$requestId,$trigger);
         $package['remote_order_filename']=$file;
         $package['internal_order_id']=$id;
-        if ($archivePreviousSlot) $package['_kaveh_archive_previous_slot'] = true;
+        if ($archivePreviousSlot) {
+            $package['_kaveh_archive_previous_slot'] = true;
+            $package['_kaveh_archive_previous_order_id'] = $archivePreviousOrderId;
+        }
         $request=['request_id'=>$requestId,'order_id'=>$requestId,'internal_order_id'=>$id,'remote_order_filename'=>$file,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'queued','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>$snapshotId];
         google_reports_json_write($local,$request);
         flock($slotLock,LOCK_UN);$slotLockHeld=false;fclose($slotLock);$slotLock=null;
