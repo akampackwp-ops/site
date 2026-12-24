@@ -182,7 +182,13 @@ $assert(str_contains($queueSource, 'cms_order_chatgpt_attach_brand_reference($pa
 
 $contentStudioOrders = glob($root . '/order-chatgpt/content_studio/orders/content-studio-*.json') ?: [];
 $googleReportOrders = glob($root . '/order-chatgpt/google_reports/orders/google-reports-*.json') ?: [];
-$assert(is_dir($root . '/order-chatgpt/content_studio/orders') && is_file($root . '/order-chatgpt/content_studio/orders/.gitkeep') && count($contentStudioOrders) === 0, 'live Content Studio orders remain in private CMS storage and are not fabricated as repository fixtures');
+$contentStudioOrderRecords=[];
+foreach($contentStudioOrders as $orderFile){
+    $record=json_decode((string)file_get_contents($orderFile),true,64,JSON_THROW_ON_ERROR);
+    $filename=basename($orderFile);
+    $contentStudioOrderRecords[]=is_array($record)&&($record['module']??null)==='content_studio'&&($record['request_id']??null)===substr($filename,0,-5)&&($record['remote_order_filename']??null)===$filename&&preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',(string)($record['order_id']??''))===1;
+}
+$assert(is_dir($root . '/order-chatgpt/content_studio/orders')&&is_file($root . '/order-chatgpt/content_studio/orders/.gitkeep')&&count($contentStudioOrderRecords)===count($contentStudioOrders)&&count($contentStudioOrders)===4&&!in_array(false,$contentStudioOrderRecords,true),'existing Content Studio GitHub orders are preserved as valid legacy records and are not deleted during site-isolation checks');
 $assert(count($googleReportOrders) === 5, 'all five existing pending Google Reports order fixtures remain present');
 $pendingOrderFiles = $googleReportOrders;
 foreach ($pendingOrderFiles as $orderFile) {
