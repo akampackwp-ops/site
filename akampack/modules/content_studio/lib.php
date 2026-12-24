@@ -373,7 +373,30 @@ function content_studio_social_destination_enabled_channels():array {
     $config=content_studio_social_destination_config();
     return $config['url']!==''&&$config['token']!==''?$config['channels']:[];
 }
+function content_studio_assert_article_media_site_ownership(PDO $pdo,array $article):void {
+    if(!cms_order_chatgpt_remote_record_belongs_to_site($article))throw new RuntimeException('مالکیت مقاله با سایت جاری تطبیق ندارد؛ استفاده از رسانه متوقف شد.');
+    $state=is_array($article['state']??null)?$article['state']:[];
+    $directories=cms_media_storage_directories();
+    $privateRoots=[];
+    foreach(['files','root'] as $key){
+        $root=realpath($directories[$key]??'');
+        if($root!==false)$privateRoots[$root]=true;
+    }
+    foreach(['website_image','social_image'] as $slot){
+        if(!array_key_exists($slot,$state)||$state[$slot]===null)continue;
+        $reference=$state[$slot];
+        $publicId=is_array($reference)?($reference['public_id']??null):null;
+        if(!is_string($publicId)||!cms_media_public_id_is_valid($publicId))throw new RuntimeException('شناسه رسانه مقاله معتبر نیست؛ استفاده از تصویر متوقف شد.');
+        $media=cms_media_repository_find($pdo,$publicId);
+        if(!is_array($media)||($media['public_id']??null)!==$publicId||!is_string($media['stored_name']??null))throw new RuntimeException('رسانه به کتابخانه خصوصی همین نصب تعلق ندارد؛ استفاده از آن متوقف شد.');
+        $path=cms_media_resolve_stored_file($media['stored_name']);
+        $real=realpath($path);$parent=$real===false?false:realpath(dirname($real));
+        if($real===false||$parent===false||!isset($privateRoots[$parent])||is_link($path)||!is_file($real)||!is_readable($real))throw new RuntimeException('فایل رسانه خارج از فضای خصوصی نصب جاری است؛ استفاده از آن متوقف شد.');
+        if(!in_array((string)($media['mime_type']??''),['image/jpeg','image/png','image/webp'],true))throw new RuntimeException('نوع رسانه مقاله معتبر نیست.');
+    }
+}
 function content_studio_social_destination_deliver(PDO $pdo,array $article,string $articleFile,array $queueItem):array {
+    content_studio_assert_article_media_site_ownership($pdo,$article);
     $config=content_studio_social_destination_config();
     if($config['url']===''||$config['token']==='')throw new RuntimeException('اتصال مرکز عملیات به سایت مقصد تنظیم نشده است.');
     $image=is_array($queueItem['image']??null)?$queueItem['image']:[];
@@ -1773,12 +1796,14 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
     try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
     $article=content_studio_json_read(content_studio_article_path($file));
+    content_studio_assert_article_media_site_ownership($pdo,$article);
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
     if(!is_array($article['state']['website_image']??null)||!is_array($article['state']['social_image']??null))throw new InvalidArgumentException('برای تکمیل، تصویر وب‌سایت و تصویر شبکه اجتماعی را بارگذاری کنید.');
     if(content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('ابتدا اتصال مرکز عملیات به سایت آنلاین را در تنظیمات اتصالات تکمیل و حداقل یک شبکه مجاز انتخاب کن.');
     content_studio_create_cms_draft_unlocked($pdo,$actorId,$article,$file);
         if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تکمیل نیست.');
         $path=content_studio_article_path($file);$article=content_studio_json_read($path);
+        content_studio_assert_article_media_site_ownership($pdo,$article);
         if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تکمیل نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
         $state=$article['state']??[];
         if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null)||!is_array($state['cms_draft']??null))throw new RuntimeException('اطلاعات تصاویر یا پیش‌نویس مقاله کامل نیست.');
