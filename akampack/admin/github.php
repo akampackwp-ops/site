@@ -46,6 +46,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (function_exists('set_time_limit')) @set_time_limit(25);
             $googleReportsLib = dirname(__DIR__) . '/modules/google_reports/lib.php';
             if (is_file($googleReportsLib) && !is_link($googleReportsLib)) require_once $googleReportsLib;
+            // Rebuild at most one pre-outbox Google Reports failure per request.
+            // New failures already have a central outbox and need no module-specific path.
+            if (function_exists('google_reports_retry_analysis_package')) {
+                foreach (cms_order_chatgpt_local_orders('google_reports') as $legacyGoogleOrder) {
+                    if (($legacyGoogleOrder['status'] ?? '') !== 'send_failed' || !empty($legacyGoogleOrder['local_outbox'])) continue;
+                    try {
+                        google_reports_retry_analysis_package((string) ($legacyGoogleOrder['order_id'] ?? ''));
+                    } catch (Throwable $legacyRetryError) {
+                        error_log('Legacy Google Reports order could not be rebuilt locally: ' . get_class($legacyRetryError));
+                    }
+                    break;
+                }
+            }
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             $publishResult = cms_order_chatgpt_publish_queued(1);
             foreach (($publishResult['published_keys'] ?? []) as $publishedKey) {
