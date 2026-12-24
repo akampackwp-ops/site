@@ -53,31 +53,8 @@ function cms_order_chatgpt_worker_run(): string
             $seoPeriodicReview = ['status' => 'failed', 'due' => false];
         }
         $seoReviewQueue = cms_seo_process_review_queue($workerPdo, 3);
+        // Local outbox publication is manual and only runs from /admin/github.php.
         $localQueue = ['published' => [], 'failed' => []];
-        $queuedOrders = cms_order_chatgpt_local_orders();
-        $hasContentStudioQueue = false;
-        foreach ($queuedOrders as $queuedOrder) {
-            if (($queuedOrder['module'] ?? '') === 'content_studio' && ($queuedOrder['status'] ?? '') === 'queued') {
-                $hasContentStudioQueue = true;
-                break;
-            }
-        }
-        $contentStudioReady = true;
-        if ($hasContentStudioQueue) {
-            $moduleState = cms_module_state_read();
-            if (($moduleState['content_studio']['status'] ?? '') !== 'active') {
-                $contentStudioReady = false;
-            } else {
-                try {
-                    require_once dirname(__DIR__) . '/modules/content_studio/lib.php';
-                    content_studio_publish_shared_indexes(cms_auth_db());
-                } catch (Throwable $indexError) {
-                    $contentStudioReady = false;
-                    error_log('Content Studio shared indexes could not be published; article orders remain queued: ' . get_class($indexError));
-                }
-            }
-        }
-        if ($contentStudioReady) $localQueue = cms_order_chatgpt_publish_queued(50);
         $executionConfig = cms_github_config_read();
         $executionMode = (string)($executionConfig['order_execution_mode'] ?? 'manual');
         $openaiSummary = ['processed' => 0, 'failed' => 0];
@@ -86,7 +63,7 @@ function cms_order_chatgpt_worker_run(): string
             if (!empty($aiConfig['enabled']) && !empty($aiConfig['tested_at'])) {
                 foreach (cms_order_chatgpt_local_orders() as $candidate) {
                     if ($openaiSummary['processed'] + $openaiSummary['failed'] >= 10) break;
-                    if (!in_array(($candidate['status'] ?? ''), ['pending', 'queued'], true)) continue;
+                    if (!in_array(($candidate['status'] ?? ''), ['pending', 'queued'], true) || !empty($candidate['local_outbox'])) continue;
                     $moduleName = (string)($candidate['module'] ?? '');
                     $candidateId = (string)($candidate['order_id'] ?? '');
                     if (!cms_order_chatgpt_module_valid($moduleName) || !cms_order_chatgpt_id_valid($candidateId)) continue;
