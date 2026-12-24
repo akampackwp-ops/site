@@ -114,11 +114,15 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
 $contentOrderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/order.schema.json'), true);
 $googleOrderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/analysis-request.schema.json'), true);
 $googleDeliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/delivery.schema.json'), true);
+$orderServiceSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
+$contentStudioSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
+$googleReportsSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
 $assert(is_array($contentOrderSchema) && str_starts_with((string) ($contentOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($contentOrderSchema['properties']['duplicate_index_file']['pattern'] ?? ''), '^sites/'), 'Content Studio order and shared-index schemas accept only site-scoped GitHub paths');
 $assert(is_array($googleOrderSchema) && str_starts_with((string) ($googleOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($googleOrderSchema['properties']['expected_delivery_path']['pattern'] ?? ''), '^sites/'), 'Google Reports order and delivery references use the site-scoped GitHub namespace');
 $assert(isset($contentOrderSchema['properties']['site_name'], $contentOrderSchema['properties']['task']['properties']['site_name']) && isset($googleOrderSchema['properties']['site_name'], $googleOrderSchema['properties']['task']['properties']['site_name']), 'both module schemas accept the trusted human-readable installation label');
 $assert(str_contains((string) ($contentOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand') && str_contains((string) ($googleOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'brand entrypoint schemas support each installation configured docs-brand folder');
 $assert(is_array($googleDeliverySchema) && in_array('site_id', $googleDeliverySchema['required'] ?? [], true) && isset($googleDeliverySchema['properties']['site_id']), 'Google Reports delivery schema requires explicit site ownership');
+$assert(str_contains($orderServiceSource, 'Copy this exact site_id into every delivery and status record') && str_contains($contentStudioSource, "'site_id'=>cms_order_chatgpt_site_id()") && str_contains($googleReportsSource, "'site_id' => cms_order_chatgpt_site_id()"), 'ChatGPT instructions and both module status writers preserve the exact installation owner');
 
 try {
     $siteA = '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10';
