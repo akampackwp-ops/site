@@ -221,6 +221,8 @@ foreach ($contentRows as $contentRow) {
     }
 }
 $seoIssueCount = count($items);
+$activeSeoTab = in_array($_GET['tab'] ?? 'overview', ['overview', 'redirects'], true) ? (string) ($_GET['tab'] ?? 'overview') : 'overview';
+$redirectRules = cms_redirect_rules_read();
 
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -231,6 +233,7 @@ $seoIssueCount = count($items);
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=5-20261223')) ?>">
 <style>
 .seo-page{width:100%;max-width:none;margin:0;padding:36px;box-sizing:border-box}
@@ -284,6 +287,11 @@ $seoIssueCount = count($items);
 <?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="seo-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 
+<nav class="settings-tabs" aria-label="بخش‌های سئو">
+<a class="settings-tab <?= $activeSeoTab === 'overview' ? 'is-active' : '' ?>" href="?tab=overview">بررسی سئو</a>
+<a class="settings-tab <?= $activeSeoTab === 'redirects' ? 'is-active' : '' ?>" href="?tab=redirects">ریدایرکت</a>
+</nav>
+<section class="settings-tab-panel" <?= $activeSeoTab === 'overview' ? '' : 'hidden' ?>>
 <section class="seo-panel">
 <div class="seo-section-head">
 <h2>بررسی سئوی محتوا</h2>
@@ -323,6 +331,27 @@ $seoIssueCount = count($items);
 <button class="seo-order-button" type="submit"<?= $seoPendingOrderCount < 1 ? ' disabled' : '' ?>>ارسال سفارش سئو</button>
 </form>
 </div>
+</section>
+</section>
+<section class="settings-tab-panel" <?= $activeSeoTab === 'redirects' ? '' : 'hidden' ?>>
+<section class="seo-panel">
+<div class="seo-section-head"><h2>مدیریت ریدایرکت‌ها</h2></div>
+<p class="seo-hint">آدرس مبدأ و مقصد را به‌صورت مسیر داخلی وارد کن؛ برای نمونه <bdi dir="ltr">/shrink-film/</bdi>. تغییر آدرس محتوای منتشرشده نیز به‌صورت خودکار با انتقال ۳۰۱ ثبت می‌شود.</p>
+<form method="post" class="seo-redirect-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_redirect">
+<label>آدرس مبدأ<input name="redirect_source" type="text" required maxlength="2048" placeholder="/shrink-film/" dir="ltr"></label>
+<label>آدرس مقصد<input name="redirect_target" type="text" required maxlength="2048" placeholder="/فیلم-شرینک/" dir="ltr"></label>
+<label>نوع انتقال<select name="redirect_status"><option value="301">301 — دائمی</option><option value="302">302 — موقت</option></select></label>
+<button type="submit">افزودن ریدایرکت</button></form>
+<div class="seo-table-wrap" style="margin-top:22px"><table class="seo-table">
+<thead><tr><th>مبدأ</th><th>مقصد</th><th>نوع</th><th>منبع</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+<?php if ($redirectRules === []): ?><tr><td colspan="6">هنوز ریدایرکتی ثبت نشده است.</td></tr><?php endif; ?>
+<?php foreach (array_reverse($redirectRules) as $redirect): ?>
+<tr><td class="seo-redirect-source"><bdi dir="ltr"><?= cms_escape($redirect['source']) ?></bdi></td><td class="seo-redirect-source"><bdi dir="ltr"><?= cms_escape($redirect['target']) ?></bdi></td><td><?= (int) $redirect['status'] ?></td><td><?= $redirect['automatic'] ? 'خودکار' : 'دستی' ?></td><td><?= $redirect['enabled'] ? 'فعال' : 'غیرفعال' ?></td>
+<td><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="toggle_redirect"><input type="hidden" name="redirect_source" value="<?= cms_escape($redirect['source']) ?>"><input type="hidden" name="enabled" value="<?= $redirect['enabled'] ? '0' : '1' ?>"><button type="submit"><?= $redirect['enabled'] ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?></button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete_redirect"><input type="hidden" name="redirect_source" value="<?= cms_escape($redirect['source']) ?>"><button type="submit">حذف</button></form></td></tr>
+<?php endforeach; ?>
+</tbody></table></div></section></section>
 </section>
 
 
