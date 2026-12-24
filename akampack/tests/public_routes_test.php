@@ -6,6 +6,7 @@ $index = file_get_contents($root . '/index.php');
 $repository = file_get_contents($root . '/app/content_repository.php');
 $menuRepository = file_get_contents($root . '/app/menu_repository.php');
 $rewrite = file_get_contents($root . '/.htaccess');
+$slugScript = file_get_contents($root . '/admin/assets/page-slug.js');
 $static = file_get_contents($root . '/static.php');
 $search = file_get_contents($root . '/search.php');
 $assertions = 0;
@@ -31,6 +32,8 @@ $assert($installedGuardPosition !== false && $tryPosition < $installedGuardPosit
 $assert($moduleBootPosition !== false && $tryPosition < $moduleBootPosition && $moduleBootPosition < $catchPosition, 'public module boot runs inside the guarded 503 diagnostic boundary');
 $assert(str_contains($index, 'CMS_INSTALLED !== true'), 'uninstalled site fails closed');
 $assert(str_contains($index, 'cms_content_repository_find_published_by_slug'), 'public page resolves published content by slug');
+$assert(str_contains($slugScript, "input.value.trim() !== makeSlug(title.value)")
+    && !str_contains($slugScript, "cms:content-saved', (event) => {\n    manualAddress = true"), 'automatically generated page slugs remain linked to the title after saves until the user edits the slug manually');
 $assert(str_contains($index, "'page' : 'article'"), 'pages and articles have separate public route types');
 $assert(str_contains($index, 'cms_content_render_document'), 'public route uses the shared safe renderer');
 $assert(str_contains($index, "'seo_title'") || str_contains($index, "['seo_title']"), 'public output uses SEO title metadata');
