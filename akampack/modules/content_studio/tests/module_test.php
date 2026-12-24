@@ -624,6 +624,8 @@ $assert(str_contains($replaceSource,"['cancelled','rejected','superseded']")&&!s
     $throws(static fn()=>cms_order_chatgpt_queue_local('content_studio',$wrongSitePackage['order_id'],$wrongSitePackage,['title'=>'Wrong site']), 'central order queue rejects a payload claiming another site identity');
     $wrongTask=$localPackage;$wrongTask['order_id']='20261220-120098-abcdef98';
     $throws(static fn()=>cms_order_chatgpt_queue_local('content_studio',$wrongTask['order_id'],$wrongTask,['title'=>'Wrong task site','site_id'=>'9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32']), 'central order queue rejects a task whose site identity differs from the installation');
+    $wrongEmbeddedTask=$localPackage;$wrongEmbeddedTask['order_id']='20261220-120097-abcdef97';$wrongEmbeddedTask['task']=['site_id'=>'9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32'];
+    $throws(static fn()=>cms_order_chatgpt_queue_local('content_studio',$wrongEmbeddedTask['order_id'],$wrongEmbeddedTask,['title'=>'Wrong embedded task site']), 'central order queue rejects a nested task whose site identity differs from the installation');
     $moduleOrders=cms_order_chatgpt_local_orders('content_studio');
     $matchingModuleOrders=array_values(array_filter($moduleOrders,static fn(array $item):bool=>($item['order_id']??'')===$localOrderId));
     $assert(count($matchingModuleOrders)===1,'module-specific order lookup reads its private orders directory');
