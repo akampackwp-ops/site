@@ -1,0 +1,17 @@
+name: Runner allocation probe
+
+on:
+  push:
+    branches:
+      - diagnostics/runner-allocation-probe-20261224
+
+permissions: {}
+
+jobs:
+  probe:
+    name: Verify hosted runner allocation
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm runner started
+        run: echo "runner-assigned"
