@@ -532,60 +532,76 @@ function cms_order_chatgpt_brand_reference(): array
 function cms_order_chatgpt_module_reference_documents(string $module): array
 {
     $docs = 'docs-cms/website-development/php-managed-website/';
+    if (!defined('CMS_BRAND_REFERENCE_FOLDER')) {
+        throw new RuntimeException('The active site brand knowledge root is not configured.');
+    }
+
+    $brandFolder = (string) CMS_BRAND_REFERENCE_FOLDER;
+    if (preg_match('#\\A[a-zA-Z0-9_-][a-zA-Z0-9._-]*(?:/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*\\z#D', $brandFolder) !== 1
+        || in_array('..', explode('/', $brandFolder), true)) {
+        throw new RuntimeException('The active site brand knowledge root is invalid.');
+    }
+    $siteRoot = dirname($brandFolder);
+    if ($siteRoot === '.') {
+        $siteRoot = '';
+    }
+    $sitePath = static fn(string $path): string => ($siteRoot === '' ? '' : $siteRoot . '/') . $path;
+    $brandPath = static fn(string $path): string => rtrim($brandFolder, '/') . '/' . $path;
+
     return match ($module) {
         'content_studio' => [
             $docs . 'order-chatgpt/content_studio/README.md',
             $docs . 'modules/content_studio/README.md',
             $docs . 'modules/content_studio/BATCH_WORKFLOW.md',
-            'akampack/modules/content_studio/order.schema.json',
-            'akampack/order-chatgpt/content_studio/README.md',
-            'akampack/order-chatgpt/content_studio/WRITING_RULES.md',
-            'akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md',
-            'akampack/order-chatgpt/content_studio/writing-standards/README.md',
-            'akampack/order-chatgpt/content_studio/writing-standards/EDITORIAL_RULES.md',
-            'akampack/order-chatgpt/content_studio/writing-standards/TOPICS_AND_TITLES.md',
-            'akampack/order-chatgpt/content_studio/writing-standards/RESEARCH_SEO_AND_TAXONOMY.md',
-            'akampack/order-chatgpt/content_studio/writing-standards/SOCIAL_AND_IMAGES.md',
-            'akampack/order-chatgpt/content_studio/writing-standards/SOURCE_REGISTER.md',
-            'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
-            'akampack/docs-brand/company-info/knowledge/README.md',
-            'akampack/docs-brand/company-info/knowledge/INDEX.md',
-            'akampack/docs-brand/company-info/knowledge/company-core/README.md',
-            'akampack/docs-brand/company-info/knowledge/products/README.md',
+            $sitePath('modules/content_studio/order.schema.json'),
+            $sitePath('order-chatgpt/content_studio/README.md'),
+            $sitePath('order-chatgpt/content_studio/WRITING_RULES.md'),
+            $sitePath('order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md'),
+            $sitePath('order-chatgpt/content_studio/writing-standards/README.md'),
+            $sitePath('order-chatgpt/content_studio/writing-standards/EDITORIAL_RULES.md'),
+            $sitePath('order-chatgpt/content_studio/writing-standards/TOPICS_AND_TITLES.md'),
+            $sitePath('order-chatgpt/content_studio/writing-standards/RESEARCH_SEO_AND_TAXONOMY.md'),
+            $sitePath('order-chatgpt/content_studio/writing-standards/SOCIAL_AND_IMAGES.md'),
+            $sitePath('order-chatgpt/content_studio/writing-standards/SOURCE_REGISTER.md'),
+            $brandPath('company-info/COMPANY_KNOWLEDGE.md'),
+            $brandPath('company-info/knowledge/README.md'),
+            $brandPath('company-info/knowledge/INDEX.md'),
+            $brandPath('company-info/knowledge/company-core/README.md'),
+            $brandPath('company-info/knowledge/products/README.md'),
         ],
         'seo' => [
-            'akampack/order-chatgpt/seo/README.md',
+            $sitePath('order-chatgpt/seo/README.md'),
             $docs . 'order-chatgpt/seo/README.md',
-            'akampack/seo/order.schema.json',
-            'akampack/seo/delivery.schema.json',
-            'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
-            'akampack/docs-brand/company-info/knowledge/README.md',
-            'akampack/docs-brand/company-info/knowledge/company-core/README.md',
-            'akampack/docs-brand/company-info/knowledge/products/README.md',
+            $sitePath('seo/order.schema.json'),
+            $sitePath('seo/delivery.schema.json'),
+            $brandPath('company-info/COMPANY_KNOWLEDGE.md'),
+            $brandPath('company-info/knowledge/README.md'),
+            $brandPath('company-info/knowledge/company-core/README.md'),
+            $brandPath('company-info/knowledge/products/README.md'),
         ],
         'multilingual' => [
-            'akampack/order-chatgpt/multilingual/README.md',
+            $sitePath('order-chatgpt/multilingual/README.md'),
             $docs . 'order-chatgpt/multilingual/README.md',
             $docs . 'modules/multilingual/README.md',
-            'akampack/modules/multilingual/order.schema.json',
-            'akampack/modules/multilingual/delivery.schema.json',
-            'akampack/docs-brand/website-development/MULTILINGUAL.md',
-            'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
-            'akampack/docs-brand/company-info/knowledge/README.md',
-            'akampack/docs-brand/company-info/knowledge/company-core/README.md',
-            'akampack/docs-brand/company-info/knowledge/products/README.md',
+            $sitePath('modules/multilingual/order.schema.json'),
+            $sitePath('modules/multilingual/delivery.schema.json'),
+            $brandPath('website-development/MULTILINGUAL.md'),
+            $brandPath('company-info/COMPANY_KNOWLEDGE.md'),
+            $brandPath('company-info/knowledge/README.md'),
+            $brandPath('company-info/knowledge/company-core/README.md'),
+            $brandPath('company-info/knowledge/products/README.md'),
         ],
         'google_reports' => [
-            'akampack/order-chatgpt/google_reports/README.md',
+            $sitePath('order-chatgpt/google_reports/README.md'),
             $docs . 'order-chatgpt/google_reports/README.md',
             $docs . 'modules/google_reports/CHATGPT_WORKFLOW.md',
             $docs . 'modules/google_reports/AI-ANALYSIS-GUIDE.md',
-            'akampack/modules/google_reports/analysis-request.schema.json',
-            'akampack/modules/google_reports/delivery.schema.json',
-            'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
-            'akampack/docs-brand/company-info/knowledge/README.md',
-            'akampack/docs-brand/company-info/knowledge/company-core/README.md',
-            'akampack/docs-brand/company-info/knowledge/products/README.md',
+            $sitePath('modules/google_reports/analysis-request.schema.json'),
+            $sitePath('modules/google_reports/delivery.schema.json'),
+            $brandPath('company-info/COMPANY_KNOWLEDGE.md'),
+            $brandPath('company-info/knowledge/README.md'),
+            $brandPath('company-info/knowledge/company-core/README.md'),
+            $brandPath('company-info/knowledge/products/README.md'),
         ],
         default => [],
     };
