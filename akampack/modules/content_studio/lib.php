@@ -1238,12 +1238,12 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
                 else{if(!content_studio_external_link_is_valid($link['url']))throw new InvalidArgumentException('پیوند خارجی باید HTTP/HTTPS معتبر باشد.');}
             }
         }
-        foreach(array_keys($a['social'])as$providedPlatform)if(!is_string($providedPlatform)||!in_array($providedPlatform,$requestedPlatforms,true))throw new InvalidArgumentException('برای شبکه‌ای خارج از سفارش، محتوای اجتماعی ارسال شده است.');
-        // New deliveries use one shared social payload; expand it internally for the existing per-platform publisher.
+        // New deliveries use one shared social payload; expand it before validating legacy per-platform keys.
         if(array_key_exists('caption',$a['social'])||array_key_exists('hashtags',$a['social'])||array_key_exists('cta',$a['social'])){
             $sharedSocial=$a['social'];
             $a['social']=array_fill_keys($requestedPlatforms,$sharedSocial);
         }
+        foreach(array_keys($a['social'])as$providedPlatform)if(!is_string($providedPlatform)||!in_array($providedPlatform,$requestedPlatforms,true))throw new InvalidArgumentException('برای شبکه‌ای خارج از سفارش، محتوای اجتماعی ارسال شده است.');
         foreach($requestedPlatforms as$platform){
             $entry=$a['social'][$platform]??null;
             if(!is_array($entry)||array_is_list($entry)||array_diff(array_keys($entry),['caption','hashtags','cta'])!==[]||!is_string($entry['caption']??null))throw new InvalidArgumentException('ساختار کپشن شبکه '.$platform.' معتبر نیست.');
