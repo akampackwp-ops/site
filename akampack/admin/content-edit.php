@@ -323,7 +323,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions page-publication-actions">
-<label class="article-publication-date"><input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" aria-label="تاریخ و ساعت انتشار" value="<?= cms_escape($publishedAtLocal) ?>" required></label>
+<div class="page-date-control" data-jalali-picker>
+<input type="hidden" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>" required>
+<button type="button" class="page-date-trigger" data-calendar-open aria-expanded="false">تاریخ انتشار <span class="page-date-current" data-current-date><?= cms_escape($publishedAtLocal) ?></span></button>
+<div class="jalali-calendar" data-calendar hidden>
+<div class="calendar-current"><span>تاریخ انتخاب‌شده</span><strong data-calendar-current><?= cms_escape($publishedAtLocal) ?></strong></div>
+<div class="calendar-heading"><button type="button" data-month-prev aria-label="ماه قبل">‹</button><strong data-month-label></strong><button type="button" data-month-next aria-label="ماه بعد">›</button></div>
+<div class="calendar-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+<div class="calendar-days" data-calendar-days></div>
+<label class="calendar-time"><span>ساعت انتشار</span><input type="time" data-calendar-time value="12:00"></label>
+<div class="calendar-actions"><button type="button" data-calendar-cancel>انصراف</button><button type="button" data-calendar-apply>ثبت تاریخ</button></div>
+</div>
+</div>
 <button class="page-draft" type="submit" name="target_status" value="draft" data-save-indicator>پیش‌نویس</button>
 <button class="primary page-publish" type="submit" name="target_status" value="published" data-save-indicator><?= $formStatus === 'published' ? 'بروزرسانی' : 'انتشار' ?></button>
 
