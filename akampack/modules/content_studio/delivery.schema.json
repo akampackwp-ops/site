@@ -144,45 +144,34 @@
             "maxItems": 30
           },
           "social": {
-            "type": "object",
-            "minProperties": 1,
-            "propertyNames": {
-              "enum": [
-                "instagram",
-                "telegram",
-                "eitaa",
-                "bale",
-                "rubika"
-              ]
-            },
-            "additionalProperties": {
+            "description": "One shared social payload for all requested connected platforms. Legacy per-platform payloads remain accepted for backward compatibility.",
+            "oneOf": [
+              {
               "type": "object",
-              "required": [
-                "caption"
-              ],
+              "required": ["caption"],
               "properties": {
-                "caption": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 2200
-                },
-                "hashtags": {
-                  "type": "array",
-                  "maxItems": 30,
-                  "uniqueItems": true,
-                  "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  }
-                },
-                "cta": {
-                  "type": "string",
-                  "maxLength": 300
-                }
+                "caption": {"type": "string", "minLength": 1, "maxLength": 900},
+                "hashtags": {"type": "array", "maxItems": 30, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
+                "cta": {"type": "string", "maxLength": 300}
+              },
+              "additionalProperties": false
+            },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {"enum": ["instagram", "telegram", "eitaa", "bale", "rubika"]},
+                "additionalProperties": {
+              "type": "object",
+              "required": ["caption"],
+              "properties": {
+                "caption": {"type": "string", "minLength": 1, "maxLength": 900},
+                "hashtags": {"type": "array", "maxItems": 30, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
+                "cta": {"type": "string", "maxLength": 300}
               },
               "additionalProperties": false
             }
+              }
+            ]
           },
           "seo_audit": {
             "type": "object",
