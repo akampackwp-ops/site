@@ -303,7 +303,7 @@ try {
     // but are excluded from the active GitHub order list.
     $orders = array_values(array_filter($orders, static fn(array $order): bool =>
         !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
-            || (($order['module'] ?? '') === 'content_studio' && ($order['status'] ?? '') === 'delivery_received')
+            || (in_array(($order['module'] ?? ''), ['content_studio', 'google_reports'], true) && ($order['status'] ?? '') === 'delivery_received')
             || ($order['queue_status'] ?? '') === 'completed')
     ));
 } catch (Throwable $exception) {
@@ -353,7 +353,8 @@ foreach ($orders as $order) {
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     $orderStatus = (string) ($order['status'] ?? 'pending');
     if (in_array($orderStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
-        || ($order['queue_status'] ?? '') === 'completed') continue;
+        || ($order['queue_status'] ?? '') === 'completed'
+        || (in_array($module, ['content_studio', 'google_reports'], true) && $orderStatus === 'delivery_received')) continue;
     if (!empty($order['local_outbox']) || in_array($orderStatus, ['queued', 'send_failed'], true)) {
         $moduleCounts[$module]['unsent'] += $units;
     } elseif (!empty($order['github_commit']) || in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true)) {
@@ -535,7 +536,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 $moduleState = cms_module_state_read();
 $visibleOrders = array_values(array_filter($orders, static function (array $order) use ($moduleState): bool {
     if (in_array(($order['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected'], true)
-        || (($order['module'] ?? '') === 'content_studio' && ($order['status'] ?? '') === 'delivery_received')
+        || (in_array(($order['module'] ?? ''), ['content_studio', 'google_reports'], true) && ($order['status'] ?? '') === 'delivery_received')
         || ($order['queue_status'] ?? '') === 'completed') return false;
     $module = (string) ($order['module'] ?? '');
     // Orders from optional modules are visible only while their module is active.
