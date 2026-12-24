@@ -28,6 +28,18 @@ function cms_installation_diagnostic_parse_config(string $source): array
     if (!isset($tokens[$index])) {
         throw new RuntimeException('Config does not contain a return statement.');
     }
+    $prefix = array_slice($tokens, 0, $index);
+    $validPrefix = count($prefix) === 7
+        && is_array($prefix[0]) && $prefix[0][0] === T_DECLARE
+        && $prefix[1] === '('
+        && is_array($prefix[2]) && $prefix[2][0] === T_STRING && $prefix[2][1] === 'strict_types'
+        && $prefix[3] === '='
+        && is_array($prefix[4]) && $prefix[4][0] === T_LNUMBER && (int) $prefix[4][1] === 1
+        && $prefix[5] === ')'
+        && $prefix[6] === ';';
+    if (!$validPrefix) {
+        throw new RuntimeException('Config contains unsupported statements before its return array.');
+    }
     $index++;
 
     $next = static function () use (&$tokens, &$index): mixed {
