@@ -149,7 +149,7 @@ if ($privatePath !== false) {
         $markerValid = is_string($marker) && strlen($marker) <= 1024
             && preg_match('/\Ainstalled_at=[^\r\n]{1,80}\n?\z/D', $marker) === 1;
         $add('installed.lock', $markerValid ? 'OK' : 'WARN',
-            $validMarker ? 'Regular marker with the expected format; POSIX owner-only mode is checked, while Windows ACLs require separate review.' : 'Marker exists but its contents do not match the expected format.');
+            $markerValid ? 'Regular marker with the expected format; POSIX owner-only mode is checked, while Windows ACLs require separate review.' : 'Marker exists but its contents do not match the expected format.');
     }
 
     foreach (['json', 'security'] as $directoryName) {
