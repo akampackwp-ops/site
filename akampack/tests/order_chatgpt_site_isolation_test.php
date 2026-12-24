@@ -107,6 +107,11 @@ try {
     $conflictRejected = true;
 }
 $conflictOrderUnchanged = !array_key_exists('site_id', cms_order_chatgpt_json_read($conflictLegacyPath));
+$legacyUpdateId = 'legacy-update-123456';
+$legacyUpdatePath = cms_order_chatgpt_local_path('orders', 'seo', $legacyUpdateId);
+cms_order_chatgpt_json_write($legacyUpdatePath, ['schema_version' => 1, 'module' => 'seo', 'order_id' => $legacyUpdateId, 'status' => 'queued']);
+$legacyUpdated = cms_order_chatgpt_update_local_order('seo', $legacyUpdateId, ['status' => 'processing']);
+$legacyUpdateAdopted = ($legacyUpdated['site_id'] ?? null) === CMS_SITE_ID && ($legacyUpdated['status'] ?? null) === 'processing';
 $localOrderPath = cms_order_chatgpt_local_path('orders', 'content_studio', 'order-123456');
 $localOrder = cms_order_chatgpt_json_read($localOrderPath);
 $localOrder['site_id'] = __OTHER_SITE_ID__;
@@ -130,6 +135,7 @@ echo json_encode([
     'rejects_foreign_owner_write' => $wrongOwnerWriteRejected,
     'rejects_missing_owner_write' => $missingOwnerWriteRejected,
     'rejects_foreign_local_update' => $foreignLocalUpdateRejected,
+    'adopts_legacy_order_before_update' => $legacyUpdateAdopted,
     'adopts_private_legacy_order' => ($adoptedLegacy['site_id'] ?? null) === CMS_SITE_ID,
     'adopts_private_legacy_outbox' => ($adoptedOutbox['site_id'] ?? null) === CMS_SITE_ID && ($adoptedOutbox['task']['site_id'] ?? null) === CMS_SITE_ID,
     'rejects_foreign_legacy_order' => $foreignLegacyRejected && $foreignLegacyUnchanged,
