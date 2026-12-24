@@ -18,6 +18,14 @@ $assert(!cms_installation_site_id_is_valid('7f4a2d91-3c6b-4e8a-7d12-6b5c4a3f2e10
 $assert(!cms_installation_site_id_is_valid('7F4A2D91-3C6B-4E8A-9D12-6B5C4A3F2E10'), 'uppercase UUID is rejected by canonical lowercase policy');
 $assert(!cms_installation_site_id_is_valid('akampack'), 'site name is not accepted as a site identity');
 $assert(!cms_installation_site_id_is_valid(null), 'missing site identity is not a valid UUID');
+
+$generatedSiteIds = [];
+for ($index = 0; $index < 256; $index++) {
+    $generatedSiteId = cms_installation_generate_site_id();
+    $assert(cms_installation_site_id_is_valid($generatedSiteId), 'generated site identity is canonical UUIDv4 #' . $index);
+    $assert(!isset($generatedSiteIds[$generatedSiteId]), 'generated site identity is unique in the sample #' . $index);
+    $generatedSiteIds[$generatedSiteId] = true;
+}
 $failedCheck = static function (array $report, string $label): bool {
     foreach ($report['checks'] as $check) {
         if ($check['label'] === $label && !$check['ok']) {
