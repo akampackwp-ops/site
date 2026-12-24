@@ -31,7 +31,57 @@
 
   if (!input.value && title.value.trim()) setAddress(makeSlug(title.value));
 
-  document.addEventListener('cms:content-saved', () => { manualAddress = true; });
+  document.addEventListener('cms:content-saved', (event) => {
+    manualAddress = true;
+    const detail = event.detail || {};
+    const publicId = typeof detail.publicId === 'string' ? detail.publicId : '';
+    if (!publicId) return;
+
+    let viewLink = area.querySelector('[data-page-slug-view]');
+    if (!viewLink) {
+      viewLink = document.createElement('a');
+      viewLink.className = 'page-tool-icon page-slug-view';
+      viewLink.dataset.pageSlugView = '1';
+      viewLink.target = '_blank';
+      viewLink.rel = 'noopener';
+      viewLink.setAttribute('aria-label', 'مشاهده برگه');
+      viewLink.title = 'مشاهده برگه';
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNamespace, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '18');
+      svg.setAttribute('height', '18');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.8');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(svgNamespace, 'path');
+      path.setAttribute('d', 'M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z');
+      const pupil = document.createElementNS(svgNamespace, 'circle');
+      pupil.setAttribute('cx', '12');
+      pupil.setAttribute('cy', '12');
+      pupil.setAttribute('r', '3');
+      svg.append(path, pupil);
+      viewLink.append(svg);
+      area.querySelector('.page-slug-tool')?.after(viewLink);
+    }
+
+    const pagePath = window.location.pathname;
+    const suffix = '/admin/page-edit.php';
+    if (!pagePath.endsWith(suffix)) return;
+    const cmsBase = pagePath.slice(0, -suffix.length);
+    if (detail.status === 'published') {
+      const slug = input.value.trim();
+      if (!slug) return;
+      viewLink.href = viewLink.dataset.homepageView === '1'
+        ? cmsBase + '/'
+        : cmsBase + '/page/' + encodeURIComponent(slug) + '/';
+    } else {
+      viewLink.href = cmsBase + '/admin/content-preview.php?id=' + encodeURIComponent(publicId);
+    }
+  });
 
   title.addEventListener('input', () => {
     if (manualAddress) return;
