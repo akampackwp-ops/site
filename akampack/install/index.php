@@ -276,6 +276,7 @@ $temporaryConfigIdentity = null;
 $installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
 $installLockCreated = false;
 $installLockIdentity = null;
+$databaseLockAcquired = false;
 
 // Detect an existing or dangling installation marker before touching the DB.
 // The later exclusive create remains authoritative against concurrent changes.
@@ -301,6 +302,12 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
+
+    $databaseLock = $pdo->query("SELECT GET_LOCK('cms_schema_migrations', 10)")->fetchColumn();
+    if ((string) $databaseLock !== '1') {
+        throw new RuntimeException('Database installation lock could not be acquired.');
+    }
+    $databaseLockAcquired = true;
 
     $existingTableCount = (int) $pdo->query(
         'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()'
@@ -571,6 +578,14 @@ try {
         fclose($installLockHandle);
     }
 
+    if ($databaseLockAcquired) {
+        $released = $pdo->query("SELECT RELEASE_LOCK('cms_schema_migrations')")->fetchColumn();
+        if ($released !== 1 && $released !== '1') {
+            throw new RuntimeException('Database installation lock release could not be confirmed.');
+        }
+        $databaseLockAcquired = false;
+    }
+
     // Publish by creating a hard link: unlike rename(), link() fails if the
     // destination already exists, so a concurrent file cannot be overwritten.
     // The temporary file and destination are siblings on the same filesystem.
@@ -677,6 +692,18 @@ try {
                     $cleanupComplete = false;
                     error_log('CMS installer cleanup could not remove its newly-created migration table.');
                 }
+            }
+        }
+        if ($databaseLockAcquired && isset($pdo) && $pdo instanceof PDO) {
+            try {
+                $released = $pdo->query("SELECT RELEASE_LOCK('cms_schema_migrations')")->fetchColumn();
+                if ($released !== 1 && $released !== '1') {
+                    throw new RuntimeException('Database installation lock release was not confirmed.');
+                }
+                $databaseLockAcquired = false;
+            } catch (Throwable) {
+                $cleanupComplete = false;
+                error_log('CMS installer could not confirm release of the database installation lock.');
             }
         }
         // Keep the installation marker until all database rollback attempts
