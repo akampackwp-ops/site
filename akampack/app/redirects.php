@@ -28,7 +28,7 @@ function cms_redirect_normalize_path(string $value): string
     }
     $parts = parse_url($value);
     if (!is_array($parts) || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user'])
-        || isset($parts['pass']) || isset($parts['fragment'])) {
+        || isset($parts['pass']) || isset($parts['fragment']) || array_key_exists('query', $parts)) {
         throw new InvalidArgumentException('فقط آدرس داخلی سایت قابل ثبت است؛ دامنه یا fragment وارد نکنید.');
     }
     $path = (string) ($parts['path'] ?? '');
@@ -88,6 +88,28 @@ function cms_redirect_rules_write(array $rules): void
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
 }
 
+/** Reject a candidate rule when its enabled destination chain can return to its source. */
+function cms_redirect_assert_no_cycle(array $rules, string $source, string $target): void
+{
+    $lookup = [];
+    foreach ($rules as $rule) {
+        if (($rule['enabled'] ?? false) === true && is_string($rule['source'] ?? null)
+            && is_string($rule['target'] ?? null) && $rule['source'] !== $source) {
+            $lookup[$rule['source']] = $rule['target'];
+        }
+    }
+    $cursor = $target;
+    $visited = [];
+    while (true) {
+        if ($cursor === $source || isset($visited[$cursor])) {
+            throw new InvalidArgumentException('این ریدایرکت باعث ایجاد حلقه یا زنجیره نامعتبر می‌شود.');
+        }
+        if (!isset($lookup[$cursor])) return;
+        $visited[$cursor] = true;
+        $cursor = $lookup[$cursor];
+    }
+}
+
 function cms_redirect_rule_save(string $sourceInput, string $targetInput, int $status = 301, bool $automatic = false): array
 {
     if (!in_array($status, [301, 302], true)) throw new InvalidArgumentException('نوع ریدایرکت معتبر نیست.');
@@ -105,19 +127,8 @@ function cms_redirect_rule_save(string $sourceInput, string $targetInput, int $s
     if ($automatic && is_array($existingSource) && !$existingSource['automatic']) return $existingSource;
     $rules = array_values(array_filter($rules, static fn(array $item): bool => $item['source'] !== $source));
 
-    // Reject cycles by following the destination chain before writing.
-    $lookup = [];
-    foreach ($rules as $rule) if ($rule['enabled']) $lookup[$rule['source']] = $rule['target'];
-    $cursor = $target;
-    $visited = [];
-    while (isset($lookup[$cursor])) {
-        if ($cursor === $source || isset($visited[$cursor])) {
-            throw new InvalidArgumentException('این ریدایرکت باعث ایجاد حلقه یا زنجیره نامعتبر می‌شود.');
-        }
-        $visited[$cursor] = true;
-        $cursor = $lookup[$cursor];
-    }
-    if ($cursor === $source) throw new InvalidArgumentException('این ریدایرکت باعث ایجاد حلقه می‌شود.');
+    // Reject cycles by following the enabled destination chain before writing.
+    cms_redirect_assert_no_cycle($rules, $source, $target);
 
     // Keep every older source pointed directly at the newest destination.
     foreach ($rules as &$rule) {
@@ -147,7 +158,15 @@ function cms_redirect_rule_toggle(string $sourceInput, bool $enabled): void
     $rules = cms_redirect_rules_read();
     $found = false;
     foreach ($rules as &$rule) {
-        if ($rule['source'] === $source) { $rule['enabled'] = $enabled; $rule['updated_at'] = gmdate(DATE_ATOM); $found = true; break; }
+        if ($rule['source'] === $source) {
+            if ($enabled && !$rule['enabled']) {
+                cms_redirect_assert_no_cycle($rules, $source, $rule['target']);
+            }
+            $rule['enabled'] = $enabled;
+            $rule['updated_at'] = gmdate(DATE_ATOM);
+            $found = true;
+            break;
+        }
     }
     unset($rule);
     if (!$found) throw new InvalidArgumentException('قانون ریدایرکت پیدا نشد.');
