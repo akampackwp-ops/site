@@ -21,14 +21,12 @@
     .replace(/-+$/g, '');
 
   let manualAddress = input.value.trim() !== '' && input.value.trim() !== makeSlug(title.value);
-  let lastAutoSlug = manualAddress ? '' : input.value.trim();
   let editing = false;
   const showPreview = () => {
     preview.textContent = input.value || 'آدرس پس از واردکردن عنوان ساخته می‌شود';
   };
   const setAddress = (value) => {
     input.value = value;
-    lastAutoSlug = value;
     showPreview();
   };
 
@@ -104,7 +102,6 @@
 
   input.addEventListener('input', (event) => {
     manualAddress = true;
-    lastAutoSlug = '';
     // Do not rewrite the field while a Persian IME is composing a character.
     if (event.isComposing) return;
     normalizeManualInput();
