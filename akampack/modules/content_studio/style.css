@@ -527,3 +527,21 @@
   outline-offset:1px;
   border-color:#94a9b8;
 }
+
+
+/* Prompt controls stay closed; click copies and drag transfers the prompt text. */
+.content-studio .cs-prompt-control{
+  display:inline-flex;
+  min-width:0;
+}
+.content-studio .cs-prompt-trigger{
+  cursor:grab;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.content-studio .cs-prompt-trigger:active{
+  cursor:grabbing;
+}
+.content-studio .cs-prompt-trigger[data-copy-state="copied"]{
+  border-color:#cbd6df;
+}
