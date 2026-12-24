@@ -37,7 +37,12 @@ try {
 
 if (is_array($config) && (!array_key_exists('site_id', $config) || !array_key_exists('installation_id', $config))) {
     http_response_code(503);
-    exit('مهاجرت مالکیت‌محور لازم است؛ نصب قدیمی باید پیش از اجرا به هویت مستقل سایت و نصب مجهز شود.');
+    $migrationMessage = 'مهاجرت مالکیت‌محور لازم است؛ نصب قدیمی باید پیش از اجرا به هویت مستقل سایت و نصب مجهز شود.';
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, $migrationMessage . PHP_EOL);
+        exit(1);
+    }
+    exit($migrationMessage);
 }
 
 if (!cms_installation_runtime_config_is_valid($config)) {
