@@ -426,8 +426,17 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-order-heading>.github-actions{margin-top:0;justify-content:flex-end}
 .github-retry-form{margin:0}
 .github-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 14px;border:1px solid #cbdde8;border-radius:8px;background:#f1f7fc;color:#285d83;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
-.github-action-refresh .github-retry-button{border-color:#c8dff2;background:#edf6ff;color:#24639a}
-.github-action-refresh .github-retry-button:hover:not(:disabled){border-color:#9fc7e8;background:#e1f0ff}
+.github-action-refresh .github-retry-button{
+  border-color:#fdf3e5;
+  background:#fdf3e5;
+  color:#a95a0a;
+}
+.github-action-refresh .github-retry-button:hover:not(:disabled){
+  border-color:#fdf3e5;
+  background:#fdf3e5;
+  color:#a95a0a;
+  opacity:.9;
+}
 .github-action-publish .github-retry-button{border-color:#bfe3d6;background:#edf9f4;color:#217455}
  .github-action-publish .github-retry-button:hover:not(:disabled){border-color:#e0e4e7;background:#f4f5f6!important}
 .github-action-retry .github-retry-button{border-color:#f0d7a8;background:#fff8e9;color:#92600c}
