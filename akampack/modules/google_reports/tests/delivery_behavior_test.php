@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+define('CMS_SITE_ID', '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10');
 require_once dirname(__DIR__) . '/lib.php';
 
 $assertions = 0;
