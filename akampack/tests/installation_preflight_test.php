@@ -87,6 +87,31 @@ $options = [
 ];
 
 try {
+    $brandRepositoryRoot = $base . DIRECTORY_SEPARATOR . 'repository';
+    $brandSiteFolder = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand';
+    if (!mkdir($brandSiteFolder, 0700, true)
+        || file_put_contents($brandSiteFolder . DIRECTORY_SEPARATOR . 'README.md', "# Brand knowledge\\n") === false) {
+        throw new RuntimeException('Could not prepare brand knowledge filesystem fixture.');
+    }
+    $assert(cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-a/docs-brand'), 'canonical brand root with a readable README inside repository is accepted');
+    $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-a/missing'), 'missing brand directory is rejected');
+    $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-a/empty'), 'brand directory without README is rejected');
+    $outsideBrand = $base . DIRECTORY_SEPARATOR . 'outside-brand';
+    mkdir($outsideBrand, 0700);
+    file_put_contents($outsideBrand . DIRECTORY_SEPARATOR . 'README.md', "# Outside\\n");
+    $escapeLink = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'escape';
+    if (@symlink($outsideBrand, $escapeLink)) {
+        $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'escape'), 'symlinked brand root pointing outside repository is rejected');
+        unlink($escapeLink);
+    }
+    $readmeLinkFolder = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-b' . DIRECTORY_SEPARATOR . 'docs-brand';
+    mkdir($readmeLinkFolder, 0700, true);
+    if (@symlink($outsideBrand . DIRECTORY_SEPARATOR . 'README.md', $readmeLinkFolder . DIRECTORY_SEPARATOR . 'README.md')) {
+        $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-b/docs-brand'), 'symlinked brand README is rejected');
+        unlink($readmeLinkFolder . DIRECTORY_SEPARATOR . 'README.md');
+    }
+    $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot . DIRECTORY_SEPARATOR . 'missing-root', 'client-a/docs-brand'), 'missing trusted repository root is rejected');
+
     $report = cms_installation_preflight($options);
     $assert($report['ok'], 'valid fresh-install paths and runtime pass');
     $assert(count($report['checks']) >= 16, 'preflight reports every required category');
@@ -291,6 +316,16 @@ try {
     }
 } finally {
     $paths = [
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand' . DIRECTORY_SEPARATOR . 'README.md',
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand',
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a',
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-b' . DIRECTORY_SEPARATOR . 'docs-brand' . DIRECTORY_SEPARATOR . 'README.md',
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-b' . DIRECTORY_SEPARATOR . 'docs-brand',
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-b',
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'escape',
+        $brandRepositoryRoot,
+        $outsideBrand . DIRECTORY_SEPARATOR . 'README.md',
+        $outsideBrand,
         $privateRoot . DIRECTORY_SEPARATOR . 'json',
         $privateRoot . DIRECTORY_SEPARATOR . 'security',
         $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock',
