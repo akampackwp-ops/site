@@ -1339,6 +1339,7 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-archive-list-card .gr-card-title{margin-bottom:8px}
 .gr-archive-item{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;text-decoration:none;transition:background .15s ease,padding .15s ease}
 .gr-archive-item:hover{padding-inline:10px;background:#f8fbfb}
+.gr-archive-latest{display:inline-flex;align-items:center;margin-inline-start:8px;padding:3px 7px;border-radius:5px;background:#edf5ef;color:#287244;font-size:10px;font-weight:700;vertical-align:middle}
 .gr-archive-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
 .gr-archive-copy{display:grid;gap:6px;min-width:0}
 .gr-archive-copy strong{overflow-wrap:anywhere;color:#2c414b;font-size:13px}
