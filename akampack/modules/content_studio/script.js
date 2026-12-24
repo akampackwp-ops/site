@@ -30,6 +30,45 @@
   }catch(error){if(status)status.textContent=error.message||'ذخیره عنوان انجام نشد؛ دوباره تلاش کنید.';}
   finally{field.disabled=false;field.dataset.saving='0';}
  }
+ document.addEventListener('click',(event)=>{
+  const trigger=event.target.closest('[data-cs-view-text]');
+  if(!trigger)return;
+  const control=trigger.closest('.cs-view-text-control');
+  const source=control&&control.querySelector('[data-cs-view-source]');
+  if(!source)return;
+  const kind=trigger.dataset.csViewText==='social'?'سوشال':'مقاله';
+  const dialog=document.createElement('dialog');
+  dialog.className='cs-view-text-dialog';
+  dialog.setAttribute('aria-label','متن '+kind);
+  const shell=document.createElement('div');
+  shell.className='cs-view-text-dialog-inner';
+  const header=document.createElement('div');
+  header.className='cs-view-text-dialog-head';
+  const title=document.createElement('h2');
+  title.textContent='متن '+kind;
+  const close=document.createElement('button');
+  close.type='button';
+  close.className='cs-icon-action cs-view-text-close';
+  close.textContent='بستن';
+  close.setAttribute('aria-label','بستن پنجره');
+  const body=document.createElement('div');
+  body.className='cs-view-text-dialog-body';
+  body.appendChild(source.cloneNode(true).firstElementChild);
+  header.append(title,close);
+  shell.append(header,body);
+  dialog.appendChild(shell);
+  document.body.appendChild(dialog);
+  const remove=()=>{if(dialog.open)dialog.close();dialog.remove();};
+  close.addEventListener('click',remove);
+  dialog.addEventListener('click',(clickEvent)=>{
+   if(clickEvent.target===dialog)remove();
+  });
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.addEventListener('cancel',()=>dialog.remove(),{once:true});
+  if(typeof dialog.showModal==='function')dialog.showModal();
+  else{dialog.setAttribute('open','');dialog.classList.add('is-fallback-open');}
+  close.focus();
+ });
  document.addEventListener('dragstart',(event)=>{
   const button=event.target.closest('[data-cs-copy-prompt][draggable="true"]');
   if(!button)return;
