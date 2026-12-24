@@ -132,7 +132,8 @@ function cms_redirect_rule_save(string $sourceInput, string $targetInput, int $s
 
     // Keep every older source pointed directly at the newest destination.
     foreach ($rules as &$rule) {
-        if ($rule['enabled'] && $rule['target'] === $source) {
+        if ($rule['target'] === $source && $rule['source'] !== $target) {
+            // Flatten disabled historical rules too, so re-enabling one never restores a redirect chain.
             $rule['target'] = $target;
             $rule['updated_at'] = gmdate(DATE_ATOM);
         }

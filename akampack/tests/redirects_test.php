@@ -18,6 +18,19 @@ try {
     $bySource = [];
     foreach ($rules as $rule) $bySource[$rule['source']] = $rule;
     $assert(($bySource['/old-film']['target'] ?? '') === '/new-film', 'older rules are flattened to the final target');
+    cms_redirect_rule_save('/old-disabled/', '/middle-disabled/', 301, false);
+    cms_redirect_rule_toggle('/old-disabled/', false);
+    cms_redirect_rule_save('/middle-disabled/', '/new-disabled/', 302, false);
+    $disabledHistory = array_values(array_filter(cms_redirect_rules_read(), static fn(array $rule): bool => $rule['source'] === '/old-disabled'))[0] ?? null;
+    $assert(is_array($disabledHistory) && $disabledHistory['target'] === '/new-disabled'
+        && $disabledHistory['enabled'] === false && $disabledHistory['status'] === 301,
+        'disabled historical redirects are flattened without changing their disabled state or original status');
+    cms_redirect_rule_toggle('/old-disabled/', true);
+    $_SERVER['REQUEST_URI'] = '/akampack/old-disabled/';
+    $disabledHistoryDispatch = cms_redirect_dispatch_request();
+    $assert(is_array($disabledHistoryDispatch) && $disabledHistoryDispatch['location'] === '/akampack/new-disabled/'
+        && $disabledHistoryDispatch['status'] === 301,
+        're-enabled historical redirects reach the latest destination in one hop');
     $cycleRejected = false;
     try { cms_redirect_rule_save('/new-film/', '/old-film/', 301, false); }
     catch (InvalidArgumentException) { $cycleRejected = true; }
