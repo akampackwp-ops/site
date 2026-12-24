@@ -47,7 +47,12 @@ if (is_array($config) && (!array_key_exists('site_id', $config) || !array_key_ex
 
 if (!cms_installation_runtime_config_is_valid($config)) {
     http_response_code(503);
-    exit('تنظیمات نصب ناقص یا ناسازگار است؛ سامانه بدون fallback متوقف شد.');
+    $invalidConfigMessage = 'تنظیمات نصب ناقص یا ناسازگار است؛ سامانه بدون fallback متوقف شد.';
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, $invalidConfigMessage . PHP_EOL);
+        exit(1);
+    }
+    exit($invalidConfigMessage);
 }
 
 if (defined('CMS_SITE_NAME') || !define('CMS_SITE_NAME', trim($config['site_name']))) {
