@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/installation_preflight.php';
+require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 $assertions = 0;
 $assert = static function (bool $condition, string $label) use (&$assertions): void {
@@ -280,6 +281,16 @@ $htaccessSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($bootstrapSource) && is_string($htaccessSource), 'preflight and installation sources are readable for contract checks');
 $assert(str_contains($installerSource, "['019_navigation_appearance', 'site_menus', 'createdSiteMenusTable']"), 'fresh installer registers migration 019');
 $assert(str_contains($installerSource, "['020_media_original_filenames', 'media_items', 'createdMediaItemsTable']"), 'fresh installer registers migration 020');
+$installerMigrationVersions = [];
+foreach (cms_migration_load_manifest(dirname(__DIR__)) as $migration) {
+    if ($migration['version'] === '001_create_users') {
+        continue;
+    }
+    $version = $migration['version'];
+    $installerMigrationVersions[] = $version;
+    $assert(str_contains($installerSource, "['" . $version . "',"), 'fresh installer registers manifest migration ' . $version);
+}
+$assert(count($installerMigrationVersions) === 19, 'fresh installer covers every additional registered migration');
 $navigationMigrationGuard = strpos($installerSource, "if (\$version === '019_navigation_appearance')");
 $mediaFilenameMigrationGuard = strpos($installerSource, "if (\$version === '020_media_original_filenames')");
 $migrationLoop = strpos($installerSource, 'foreach ($additionalMigrations');
