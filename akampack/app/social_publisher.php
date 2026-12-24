@@ -131,6 +131,7 @@ function cms_social_caption(array $social,string $platform,string $articleUrl=''
             if(is_array($rawTags))foreach($rawTags as$tag){
                 if(!is_string($tag))continue;
                 $tag=preg_replace('/\s+/u','',trim($tag))??'';
+                $tag=str_replace('-','_',$tag);
                 if($tag==='')continue;
                 if(!str_starts_with($tag,'#'))$tag='#'.$tag;
                 if(preg_match('/\A#[\p{L}\p{N}_]+\z/uD',$tag)===1)$tags[]=$tag;
