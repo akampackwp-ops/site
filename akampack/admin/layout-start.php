@@ -53,10 +53,16 @@ try {
             || !is_string($permission)) {
             continue;
         }
+        $moduleIcons = [
+            'chatbot' => 'message-circle',
+            'content_studio' => 'pen-tool',
+            'google_reports' => 'chart-no-axes-combined',
+            'multilingual' => 'blocks',
+        ];
         $adminNavigation[] = [
             'key' => 'module-' . $slug,
             'label' => $moduleName,
-            'icon' => 'puzzle',
+            'icon' => $moduleIcons[$slug] ?? 'blocks',
             'permission' => $permission,
             'url' => '/admin/module.php?module=' . rawurlencode($slug),
         ];
