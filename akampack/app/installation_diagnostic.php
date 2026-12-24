@@ -53,7 +53,8 @@ function cms_installation_diagnostic_parse_config(string $source): array
                     throw new RuntimeException('Config array is incomplete.');
                 }
                 $first = $parseValue();
-                if ($next() === T_DOUBLE_ARROW) {
+                $arrow = $next();
+                if (is_array($arrow) && $arrow[0] === T_DOUBLE_ARROW) {
                     $index++;
                     $value = $parseValue();
                     if (!is_string($first) && !is_int($first)) {
