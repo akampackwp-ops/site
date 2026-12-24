@@ -95,25 +95,43 @@ function cms_redirect_rule_save(string $sourceInput, string $targetInput, int $s
     $target = cms_redirect_normalize_path($targetInput);
     if ($source === $target) throw new InvalidArgumentException('مبدأ و مقصد نمی‌توانند یکسان باشند.');
     $rules = cms_redirect_rules_read();
+    $existingSource = null;
     foreach ($rules as $rule) {
-        if ($rule['source'] === $source && !$automatic) {
-            // Explicit manual rules may be edited; automatic updates never overwrite manual rules.
-            if ($rule['automatic'] === false) {
-                $rules = array_values(array_filter($rules, static fn(array $item): bool => $item['source'] !== $source));
-                break;
-            }
-        }
-        if ($rule['source'] === $source && $automatic && !$rule['automatic']) return $rule;
-    }
-    foreach ($rules as $rule) {
-        if ($rule['enabled'] && $rule['source'] === $target) {
-            throw new InvalidArgumentException('این مقصد خودش مبدأ یک ریدایرکت فعال است؛ ابتدا زنجیره را اصلاح کنید.');
+        if ($rule['source'] === $source) {
+            $existingSource = $rule;
+            break;
         }
     }
-    $rules[] = ['source'=>$source,'target'=>$target,'status'=>$status,'enabled'=>true,'automatic'=>$automatic,
+    if ($automatic && is_array($existingSource) && !$existingSource['automatic']) return $existingSource;
+    $rules = array_values(array_filter($rules, static fn(array $item): bool => $item['source'] !== $source));
+
+    // Reject cycles by following the destination chain before writing.
+    $lookup = [];
+    foreach ($rules as $rule) if ($rule['enabled']) $lookup[$rule['source']] = $rule['target'];
+    $cursor = $target;
+    $visited = [];
+    while (isset($lookup[$cursor])) {
+        if ($cursor === $source || isset($visited[$cursor])) {
+            throw new InvalidArgumentException('این ریدایرکت باعث ایجاد حلقه یا زنجیره نامعتبر می‌شود.');
+        }
+        $visited[$cursor] = true;
+        $cursor = $lookup[$cursor];
+    }
+    if ($cursor === $source) throw new InvalidArgumentException('این ریدایرکت باعث ایجاد حلقه می‌شود.');
+
+    // Keep every older source pointed directly at the newest destination.
+    foreach ($rules as &$rule) {
+        if ($rule['enabled'] && $rule['target'] === $source) {
+            $rule['target'] = $target;
+            $rule['updated_at'] = gmdate(DATE_ATOM);
+        }
+    }
+    unset($rule);
+    $newRule = ['source'=>$source,'target'=>$target,'status'=>$status,'enabled'=>true,'automatic'=>$automatic,
         'hits'=>0,'updated_at'=>gmdate(DATE_ATOM)];
+    $rules[] = $newRule;
     cms_redirect_rules_write($rules);
-    return end($rules);
+    return $newRule;
 }
 
 function cms_redirect_rule_delete(string $sourceInput): void
@@ -144,7 +162,6 @@ function cms_redirect_record_content_slug_change(array $existing, array $metadat
         || $existing['slug'] === $metadata['slug']) return;
     $type = (string) ($existing['content_type'] ?? '');
     if (!in_array($type, ['page', 'article'], true)) return;
-    $prefix = defined('CMS_BASE_PATH') ? rtrim((string) CMS_BASE_PATH, '/') : '';
     $old = $type === 'article' ? '/article/' . $existing['slug'] : '/' . $existing['slug'];
     $new = $type === 'article' ? '/article/' . $metadata['slug'] : '/' . $metadata['slug'];
     cms_redirect_rule_save($old, $new, 301, true);
