@@ -6,7 +6,11 @@ $security = $private . DIRECTORY_SEPARATOR . 'security';
 $modulesRoot = $private . DIRECTORY_SEPARATOR . 'modules';
 $fixtureSlug = 'test_fixture_' . bin2hex(random_bytes(6));
 $moduleDirectory = $modulesRoot . DIRECTORY_SEPARATOR . $fixtureSlug;
-if (!mkdir($security, 0700, true) || !mkdir($moduleDirectory, 0700, true)) {
+$multilingualDirectory = $modulesRoot . DIRECTORY_SEPARATOR . 'multilingual';
+if (!mkdir($security, 0700, true)
+    || !mkdir($moduleDirectory, 0700, true)
+    || !mkdir($multilingualDirectory, 0700, true)
+    || !copy(dirname(__DIR__) . '/modules/multilingual/module.json', $multilingualDirectory . DIRECTORY_SEPARATOR . 'module.json')) {
     throw new RuntimeException('Could not create isolated module test directories.');
 }
 define('CMS_PRIVATE_PATH', $private);
