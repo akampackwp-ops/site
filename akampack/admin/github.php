@@ -131,7 +131,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     }
                     $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مقاله واردشده، ' . $ignored . ' رد یا تکراری';
                 } catch (Throwable $moduleError) {
-                    $failedModules[] = $moduleName . ' (' . get_class($moduleError) . ')';
+                    $moduleErrorMessage = trim($moduleError->getMessage());
+                    $moduleErrorMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $moduleErrorMessage) ?? '';
+                    $failedModules[] = $moduleName . ' (' . get_class($moduleError) . ')' . ($moduleErrorMessage !== '' ? ' — ' . substr($moduleErrorMessage, 0, 220) : '');
                     $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': خطا';
                     error_log('Manual GitHub refresh failed for ' . $moduleName . ': ' . get_class($moduleError) . ' / ' . $moduleError->getMessage());
                 }
