@@ -15,6 +15,10 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {
+    $throws(static fn()=>cms_github_git_blob_read(str_repeat('a',40),'sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/example.json'),'GitHub blob reads reject a cross-site source path before network access');
+    $blobStart=strpos($githubSource,'function cms_github_git_blob_read(');
+    $blobSource=is_int($blobStart)?substr($githubSource,$blobStart,strpos($githubSource,'function cms_github_workspace_request', $blobStart)-$blobStart):'';
+    $assert(str_contains($blobSource,'string $sourcePath')&&str_contains($blobSource,'CMS_SITE_ID')&&str_contains($blobSource,'خواندن blob فقط برای فایل متعلق به سایت جاری مجاز است.'),'GitHub blob access requires a path owned by the current site');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/example.json'),'central GitHub transport rejects a valid UUID belonging to another site before network access');
     $queuedJob=google_reports_manual_job_create('collect_report',101);
     $queuedStatus=google_reports_manual_job_status((string)$queuedJob['job_id'],101);
