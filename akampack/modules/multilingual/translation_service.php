@@ -1693,18 +1693,14 @@ function cms_multilingual_build_document(
         "SELECT native_name FROM mod_multilingual_languages WHERE locale = 'fa-IR' LIMIT 1"
     )->fetchColumn();
     if ($sourceId !== '') {
-        $sourceQuery = $pdo->prepare('SELECT content_type, slug FROM content_items WHERE public_id = :id LIMIT 1');
+        $sourceQuery = $pdo->prepare('SELECT content_type, slug, status FROM content_items WHERE public_id = :id LIMIT 1');
         $sourceQuery->execute(['id' => $sourceId]);
         $sourceRow = $sourceQuery->fetch(PDO::FETCH_ASSOC);
     }
-    if (is_array($sourceRow)) {
+    if (is_array($sourceRow) && ($sourceRow['status'] ?? '') === 'published') {
         $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
             . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
         $sourceName = is_string($sourceLanguage) ? $sourceLanguage : 'فارسی';
-        $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
-            . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
-        $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
-            . cms_content_render_escape($sourceName) . '</a>';
         $alternates = $pdo->prepare(
             "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix
              FROM mod_multilingual_entries e
@@ -1713,30 +1709,30 @@ function cms_multilingual_build_document(
                AND e.equivalence_verified = 1 ORDER BY e.locale"
         );
         $alternates->execute(['source_id' => $sourceId]);
-        $currentLocaleFound = false;
-        foreach ($alternates->fetchAll(PDO::FETCH_ASSOC) as $alternate) {
-            $isCurrentLocale = (string) $alternate['locale'] === $locale;
-            $path = $isCurrentLocale
-                ? $canonical
-                : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                    . cms_multilingual_content_url_path((string) $alternate['url_prefix'], (string) $alternate['content_type'], (string) $alternate['slug']);
-            if ($isCurrentLocale) $currentLocaleFound = true;
-            $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
-                . '" href="' . cms_content_render_escape($path) . '">';
-            $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
-                . cms_content_render_escape($alternate['locale']) . '">' . cms_content_render_escape($alternate['native_name']) . '</a>';
+        $alternateRows = $alternates->fetchAll(PDO::FETCH_ASSOC);
+        $currentLocaleFound = $locale === 'fa-IR';
+        foreach ($alternateRows as $alternate) {
+            if ((string) $alternate['locale'] === $locale) {
+                $currentLocaleFound = true;
+                break;
+            }
         }
-        if (!$currentLocaleFound && $locale !== 'fa-IR') {
-            $currentLanguage = $pdo->prepare(
-                'SELECT native_name FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 LIMIT 1'
-            );
-            $currentLanguage->execute(['locale' => $locale]);
-            $currentName = $currentLanguage->fetchColumn();
-            if (is_string($currentName)) {
-                $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($locale)
-                    . '" href="' . cms_content_render_escape($canonical) . '">';
-                $languageLinks[] = '<a href="' . cms_content_render_escape($canonical) . '" hreflang="'
-                    . cms_content_render_escape($locale) . '">' . cms_content_render_escape($currentName) . '</a>';
+        // Only a current, verified member of this translation group may expose its sibling links.
+        if ($currentLocaleFound) {
+            $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
+                . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
+            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
+                . cms_content_render_escape($sourceName) . '</a>';
+            foreach ($alternateRows as $alternate) {
+                $isCurrentLocale = (string) $alternate['locale'] === $locale;
+                $path = $isCurrentLocale
+                    ? $canonical
+                    : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                        . cms_multilingual_content_url_path((string) $alternate['url_prefix'], (string) $alternate['content_type'], (string) $alternate['slug']);
+                $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
+                    . '" href="' . cms_content_render_escape($path) . '">';
+                $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
+                    . cms_content_render_escape($alternate['locale']) . '">' . cms_content_render_escape($alternate['native_name']) . '</a>';
             }
         }
     } elseif ($sourceId === '') {
