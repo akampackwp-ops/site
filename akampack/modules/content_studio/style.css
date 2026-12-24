@@ -563,7 +563,6 @@
   background:#fff;
   color:#2c414b;
   direction:rtl;
-  box-shadow:0 24px 70px rgba(24,43,58,.22);
 }
 .content-studio .cs-view-text-dialog::backdrop{background:rgba(20,34,46,.58);backdrop-filter:blur(3px)}
 .content-studio .cs-view-text-dialog-inner{display:flex;flex-direction:column;max-height:min(86vh,820px);min-height:180px}
@@ -575,7 +574,7 @@
   flex:0 0 auto;
   padding:16px 20px;
   border-bottom:1px solid #e8edf1;
-  background:linear-gradient(180deg,#fff 0%,#f8fafb 100%);
+  background:#f7f9fa;
 }
 .content-studio .cs-view-text-dialog-head h2{margin:0;color:#263f53;font-size:15px;font-weight:700}
 .content-studio .cs-view-text-close{
