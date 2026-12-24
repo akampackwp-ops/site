@@ -336,6 +336,31 @@ foreach (cms_modules_catalog() as $modulePackage) {
         $modulePackages[$packageSlug] = true;
     }
 }
+$moduleDefinitions = [
+    'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
+    'seo' => ['label' => 'سئو', 'always' => true],
+    'multilingual' => ['label' => 'ترجمه', 'always' => false],
+    'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
+];
+$moduleCounts = [];
+foreach ($moduleDefinitions as $module => $definition) {
+    if (!$definition['always'] && !isset($modulePackages[$module])) continue;
+    $moduleCounts[$module] = ['label' => $definition['label'], 'unsent' => 0, 'sent' => 0];
+}
+foreach ($orders as $order) {
+    $module = (string) ($order['module'] ?? '');
+    if (!isset($moduleCounts[$module])) continue;
+    $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
+    $orderStatus = (string) ($order['status'] ?? 'pending');
+    if (in_array($orderStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
+        || ($order['queue_status'] ?? '') === 'completed'
+        || (in_array($module, ['content_studio', 'google_reports'], true) && $orderStatus === 'delivery_received')) continue;
+    if (!empty($order['local_outbox']) || in_array($orderStatus, ['queued', 'send_failed'], true)) {
+        $moduleCounts[$module]['unsent'] += $units;
+    } elseif (!empty($order['github_commit']) || in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true)) {
+        $moduleCounts[$module]['sent'] += $units;
+    }
+}
 function cms_github_order_readable_datetime(mixed $value): string {
     if(!is_string($value)||trim($value)==='')return '';
     try{
@@ -446,6 +471,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-module-pending{background:#f1f2f3;color:#555b62}
 .github-module-failed{background:#eaf7ee;color:#18713a}
 .github-module-failed.has-failures{background:#ffeaea;color:#b42318}
+.github-module-summary{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.github-module-summary>span{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #e3e9ee;border-radius:8px;background:#fff;color:#65727b;font-size:11px}.github-module-summary strong{color:#263b48;font-size:12px}
 .github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
 .github-order:hover{padding-inline:10px;background:#f8fbfb}
 .github-order-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
@@ -495,6 +521,13 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <section class="github-card github-card-wide">
 <div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button"<?= (!$canReceiveOrders || $receiveCooldownActive) ? ' disabled title="' . cms_escape(!$canReceiveOrders ? 'سفارش ارسال‌شده و منتظر نتیجه‌ای برای دریافت وجود ندارد.' : 'فعلاً فایل یا سفارش جدیدی برای دریافت پیدا نشده است؛ کمی بعد دوباره بررسی می‌شود.') . '"' : '' ?>>دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
+<?php if (count($moduleCounts) > 0): ?>
+<div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
+<?php foreach ($moduleCounts as $moduleCount): ?>
+<span><strong><?= cms_escape($moduleCount['label']) ?></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
 <?php
 $moduleState = cms_module_state_read();
 $visibleOrders = array_values(array_filter($orders, static function (array $order) use ($moduleState): bool {
