@@ -290,7 +290,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 <?php endif; ?>
 
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-date-control-10-20261224')) ?>">
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
@@ -317,7 +317,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input id="page-slug-input" name="slug" maxlength="190" autocapitalize="off" spellcheck="false" dir="ltr" value="<?= cms_escape($values['slug']) ?>">
 </div>
 </div>
-<?php if ($viewUrl !== null): ?><a class="page-tool-icon page-slug-view" href="<?= cms_escape($viewUrl) ?>" target="_blank" rel="noopener" aria-label="مشاهده برگه" title="مشاهده برگه"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg></a><?php endif; ?>
+<?php if ($viewUrl !== null): ?><a class="page-tool-icon page-slug-view" data-page-slug-view data-homepage-view="<?= $isSelectedHomepage ? 1 : 0 ?>" href="<?= cms_escape($viewUrl) ?>" target="_blank" rel="noopener" aria-label="مشاهده برگه" title="مشاهده برگه"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg></a><?php endif; ?>
 </div>
 </div>
 </div>
@@ -455,9 +455,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه برگه" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-stable-auto-2-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-live-preview-1-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-66-20261224')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-67-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=featured-image-1-20261223')) ?>" defer></script>
 <?php else: ?>
 <section class="article-rich-editor" aria-label="متن مقاله">
@@ -487,6 +487,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 </main>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-slug-lock-4-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-live-preview-5-20261224')) ?>" defer></script>
 </body>
 </html>
