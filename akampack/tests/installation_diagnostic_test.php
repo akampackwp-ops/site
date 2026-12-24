@@ -3,6 +3,15 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/installation_diagnostic.php';
 
+$sideEffectPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'akampack-diagnostic-parser-' . bin2hex(random_bytes(8));
+$GLOBALS['cms_installation_diagnostic_test_side_effect_path'] = $sideEffectPath;
+function cms_installation_diagnostic_test_side_effect(): array
+{
+    $path = $GLOBALS['cms_installation_diagnostic_test_side_effect_path'];
+    file_put_contents($path, 'executed');
+    return ['host' => '127.0.0.1'];
+}
+
 $assertions = 0;
 $assert = static function (bool $condition, string $label) use (&$assertions): void {
     $assertions++;
@@ -45,11 +54,12 @@ $assert(($typed['nested'] ?? null) === ['first', 'second'], 'literal config pars
 
 $rejected = false;
 try {
-    cms_installation_diagnostic_parse_config("<?php return ['db' => make_database_config()];");
+    cms_installation_diagnostic_parse_config("<?php return ['db' => cms_installation_diagnostic_test_side_effect()];");
 } catch (RuntimeException) {
     $rejected = true;
 }
-$assert($rejected, 'function calls in config are rejected without execution');
+$assert($rejected, 'function calls in config are rejected');
+$assert(!file_exists($sideEffectPath), 'rejected config function call has no filesystem side effect');
 
 $rejected = false;
 try {
