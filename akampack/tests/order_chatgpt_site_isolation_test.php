@@ -74,6 +74,27 @@ try {
 } catch (InvalidArgumentException $error) {
     $missingOwnerWriteRejected = true;
 }
+$legacyId = 'legacy-123456';
+$legacyOrderPath = cms_order_chatgpt_local_path('orders', 'seo', $legacyId);
+$legacyOutboxDirectory = CMS_PRIVATE_PATH . '/order-chatgpt/outbox/seo';
+if (!is_dir($legacyOutboxDirectory) && !mkdir($legacyOutboxDirectory, 0700, true) && !is_dir($legacyOutboxDirectory)) {
+    throw new RuntimeException('Could not create legacy outbox fixture.');
+}
+cms_order_chatgpt_json_write($legacyOrderPath, ['schema_version' => 1, 'module' => 'seo', 'order_id' => $legacyId, 'status' => 'queued']);
+$legacyOutboxPath = $legacyOutboxDirectory . '/' . $legacyId . '.json';
+cms_order_chatgpt_json_write($legacyOutboxPath, ['module' => 'seo', 'internal_order_id' => $legacyId, 'task' => ['title' => 'Legacy test']]);
+$adoptedLegacy = cms_order_chatgpt_adopt_legacy_local_order($legacyOrderPath, 'seo', $legacyId);
+$adoptedOutbox = cms_order_chatgpt_json_read($legacyOutboxPath);
+$foreignLegacyId = 'foreign-123456';
+$foreignLegacyPath = cms_order_chatgpt_local_path('orders', 'seo', $foreignLegacyId);
+cms_order_chatgpt_json_write($foreignLegacyPath, ['schema_version' => 1, 'module' => 'seo', 'order_id' => $foreignLegacyId, 'site_id' => __OTHER_SITE_ID__, 'status' => 'queued']);
+$foreignLegacyRejected = false;
+try {
+    cms_order_chatgpt_adopt_legacy_local_order($foreignLegacyPath, 'seo', $foreignLegacyId);
+} catch (RuntimeException $error) {
+    $foreignLegacyRejected = true;
+}
+$foreignLegacyUnchanged = (cms_order_chatgpt_json_read($foreignLegacyPath)['site_id'] ?? null) === __OTHER_SITE_ID__;
 $localOrderPath = cms_order_chatgpt_local_path('orders', 'content_studio', 'order-123456');
 $localOrder = cms_order_chatgpt_json_read($localOrderPath);
 $localOrder['site_id'] = __OTHER_SITE_ID__;
@@ -97,6 +118,9 @@ echo json_encode([
     'rejects_foreign_owner_write' => $wrongOwnerWriteRejected,
     'rejects_missing_owner_write' => $missingOwnerWriteRejected,
     'rejects_foreign_local_update' => $foreignLocalUpdateRejected,
+    'adopts_private_legacy_order' => ($adoptedLegacy['site_id'] ?? null) === CMS_SITE_ID,
+    'adopts_private_legacy_outbox' => ($adoptedOutbox['site_id'] ?? null) === CMS_SITE_ID && ($adoptedOutbox['task']['site_id'] ?? null) === CMS_SITE_ID,
+    'rejects_foreign_legacy_order' => $foreignLegacyRejected && $foreignLegacyUnchanged,
 ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 PHP;
     $source = str_replace(
@@ -164,6 +188,8 @@ $assert(str_contains($orderServiceSource, 'Copy this exact site_id into every de
 $assert(str_contains($orderServiceSource, "'site_id' => cms_order_chatgpt_site_id()") && str_contains($orderServiceSource, 'cms_order_chatgpt_remote_record_belongs_to_site($existingRemote)') && str_contains($orderServiceSource, 'cms_order_chatgpt_remote_record_belongs_to_site($package)'), 'central GitHub writes and publication verify local and remote installation ownership');
 $assert(str_contains($contentStudioSource, '$data[\\'site_id\\']??null)!==$siteId') && str_contains($contentStudioSource, 'فایل موجود Content Studio در GitHub'), 'Content Studio custom GitHub writes validate site ownership and existing-file ownership');
 $assert(str_contains($googleReportsSource, '$data[\\'site_id\\']??null)!==$siteId') && str_contains($googleReportsSource, 'فایل موجود Google Reports متعلق به نصب جاری نیست'), 'Google Reports custom GitHub writes validate site ownership and existing-file ownership');
+$assert(str_contains($orderServiceSource, 'function cms_order_chatgpt_adopt_legacy_local_order') && str_contains($orderServiceSource, 'فقط سفارش محلی داخل فضای خصوصی نصب جاری قابل ارتقا است.'), 'legacy ownership adoption is restricted to the active installation private order directory');
+$assert(str_contains($googleReportsSource, "'site_id' => cms_order_chatgpt_site_id()") && str_contains($googleReportsSource, 'function google_reports_migrate_legacy_orders'), 'Google Reports legacy local order reconstruction records the active installation owner');
 foreach ($brandInstructionPaths as $relativePath) {
     $instruction = file_get_contents(dirname(__DIR__) . '/' . $relativePath);
     $assert(is_string($instruction) && !str_contains($instruction, 'akampack/docs-brand'), 'order instruction uses the active brand reference instead of a hardcoded AkamPack path: ' . $relativePath);
@@ -199,6 +225,9 @@ try {
     $assert(($first['rejects_foreign_owner_write'] ?? false) === true && ($second['rejects_foreign_owner_write'] ?? false) === true, 'GitHub writes reject records owned by another installation before transport');
     $assert(($first['rejects_missing_owner_write'] ?? false) === true && ($second['rejects_missing_owner_write'] ?? false) === true, 'GitHub writes reject records without explicit site ownership');
     $assert(($first['rejects_foreign_local_update'] ?? false) === true && ($second['rejects_foreign_local_update'] ?? false) === true, 'local order updates reject records whose owner differs from the active installation');
+    $assert(($first['adopts_private_legacy_order'] ?? false) === true && ($second['adopts_private_legacy_order'] ?? false) === true, 'legacy local orders are assigned only the active private installation identity');
+    $assert(($first['adopts_private_legacy_outbox'] ?? false) === true && ($second['adopts_private_legacy_outbox'] ?? false) === true, 'legacy outbox packages and embedded tasks receive the same verified installation identity');
+    $assert(($first['rejects_foreign_legacy_order'] ?? false) === true && ($second['rejects_foreign_legacy_order'] ?? false) === true, 'legacy adoption refuses and preserves records already owned by another installation');
 
     echo 'Order ChatGPT site isolation tests passed (' . $checks . " assertions).\n";
 } finally {
