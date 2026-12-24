@@ -13,7 +13,7 @@ const CMS_ORDER_CHATGPT_MAX_BYTES = 12582912;
 
 function cms_order_chatgpt_remote_root(): string
 {
-    return 'akampack/order-chatgpt/sites/' . cms_order_chatgpt_site_id();
+    return 'sites/' . cms_order_chatgpt_site_id() . '/order-chatgpt';
 }
 
 function cms_order_chatgpt_private_root(): string
