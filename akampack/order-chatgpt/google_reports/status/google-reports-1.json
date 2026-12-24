@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "module": "google_reports",
+  "order_id": "google-reports-1",
+  "status": "processing",
+  "updated_at": "2026-12-24T14:15:02.843Z",
+  "note": "تحلیل انجام شد؛ خلاصه اصلی GA4 در داده سفارش خطای اتصال دارد و محدودیت آن در تحویل صریحاً ثبت شده است."
+}
