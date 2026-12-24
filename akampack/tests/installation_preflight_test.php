@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/installation_preflight.php';
+require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 $assertions = 0;
 $assert = static function (bool $condition, string $label) use (&$assertions): void {
