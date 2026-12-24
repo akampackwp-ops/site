@@ -768,7 +768,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     ];
     if ($siteName !== '') {
         $package['task']['site_name'] = $siteName;
-        $package['task']['instructions'] = 'Installation label: ' . $siteName . '. This is a human-readable label only; site_id is the authoritative routing identity.\n\n' . $package['task']['instructions'];
+        $package['task']['instructions'] = 'Installation label: ' . $siteName . ". This is a human-readable label only; site_id is the authoritative routing identity.\n\n" . $package['task']['instructions'];
     }
     $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
     $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
