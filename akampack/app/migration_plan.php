@@ -1060,6 +1060,7 @@ function cms_migration_media_column_state(
         [$type, $nullable, $default, $extra] = $expected[$name];
         $actualType = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
         $typeMatches = $actualType === $type
+            || ($name === 'stored_name' && in_array($actualType, ['char(64)', 'varchar(255)'], true))
             || ($type === 'bigint unsigned' && $actualType === 'bigint(20) unsigned')
             || ($type === 'int unsigned' && $actualType === 'int(10) unsigned');
         $actualDefault = $column['COLUMN_DEFAULT'] ?? null;
