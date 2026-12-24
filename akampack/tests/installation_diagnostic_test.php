@@ -1,0 +1,58 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/installation_diagnostic.php';
+
+$assertions = 0;
+$assert = static function (bool $condition, string $label) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        throw new RuntimeException('Installation diagnostic test failed: ' . $label);
+    }
+};
+
+$configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export([
+    'site_name' => "AkamPack's site",
+    'private_path' => '/srv/private/cms storage',
+    'db' => [
+        'host' => '127.0.0.1',
+        'name' => 'cms_db',
+        'user' => 'cms_user',
+        'password' => "secret\\\\value'quoted",
+    ],
+]) . ";\n";
+$parsed = cms_installation_diagnostic_parse_config($configSource);
+$assert(($parsed['private_path'] ?? null) === '/srv/private/cms storage', 'literal config parser preserves private path');
+$assert(($parsed['db']['password'] ?? null) === "secret\\\\value'quoted", 'literal config parser preserves escaped credentials without evaluating PHP');
+$assert(($parsed['site_name'] ?? null) === "AkamPack's site", 'literal config parser preserves apostrophes');
+
+$rejected = false;
+try {
+    cms_installation_diagnostic_parse_config("<?php return ['db' => make_database_config()];");
+} catch (RuntimeException) {
+    $rejected = true;
+}
+$assert($rejected, 'function calls in config are rejected without execution');
+
+$rejected = false;
+try {
+    cms_installation_diagnostic_parse_config("<?php return ['private_path' => '/tmp']; file_put_contents('/tmp/diagnostic-test', 'x');");
+} catch (RuntimeException) {
+    $rejected = true;
+}
+$assert($rejected, 'trailing executable statements are rejected');
+
+$runner = file_get_contents(dirname(__DIR__) . '/bin/inspect-installation.php');
+$helper = file_get_contents(dirname(__DIR__) . '/app/installation_preflight.php');
+$assert(is_string($runner) && is_string($helper), 'diagnostic runner and shared path helper are readable');
+$assert(str_starts_with(str_replace("\r\n", "\n", (string) $runner), "<?php\ndeclare(strict_types=1);\n\n/*\n * Read-only"), 'diagnostic runner starts with its strict CLI safety contract');
+$assert(str_contains((string) $runner, "if (PHP_SAPI !== 'cli')"), 'diagnostic runner is CLI-only');
+$assert(str_contains((string) $runner, 'SET TRANSACTION READ ONLY'), 'database inspection uses a read-only transaction');
+$assert(str_contains((string) $runner, 'cms_migration_build_plan($manifest, $rows)'), 'diagnostic validates migration history and checksums');
+$assert(str_contains((string) $runner, 'cms_migration_navigation_appearance_schema_state($pdo)'), 'diagnostic inspects migration 019 schema postcondition');
+$assert(str_contains((string) $runner, 'cms_migration_media_original_filename_database_state($pdo)'), 'diagnostic inspects migration 020 schema postcondition');
+$assert(!str_contains((string) $runner, "GET_LOCK(") && !str_contains((string) $runner, 'RELEASE_LOCK('), 'diagnostic never acquires or releases migration locks');
+$assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link|rename)\s*\(/', (string) $runner), 'diagnostic runner does not mutate filesystem state');
+$assert(str_contains((string) $runner, 'was not executed') && str_contains((string) $runner, 'Credentials and SQL values are not printed'), 'diagnostic does not execute config or expose credentials');
+
+echo 'Installation diagnostic tests passed (' . $assertions . " assertions).\n";
