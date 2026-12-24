@@ -480,12 +480,12 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
         }
     }
     $assert($firstRoot===google_reports_base_root(),'all site data uses one shared private module root');
-    $siteRemoteRoot='sites/'.CMS_SITE_ID;
+    $siteRemoteRoot='sites/'.CMS_SITE_ID.'/order-chatgpt';
     $assert(cms_order_chatgpt_remote_root()===$siteRemoteRoot,'central GitHub workspace root is derived from the immutable active site UUID');
     $assert(google_reports_remote_order_directory()===$siteRemoteRoot.'/google_reports/orders','Google Reports orders use a site-isolated GitHub directory');
     $assert(google_reports_remote_delivery_directory()===$siteRemoteRoot.'/google_reports/deliveries','Google Reports deliveries use a site-isolated GitHub directory');
     $assert(cms_order_chatgpt_remote_directory('google_reports','shared')===$siteRemoteRoot.'/google_reports/shared','Google Reports shared indexes and archives use the same site-isolated namespace');
-    $throws(static fn()=>cms_order_chatgpt_github_read_if_exists('sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/google_reports/orders/google-reports-1.json'),'central order reader rejects another site UUID before any GitHub request');
+    $throws(static fn()=>cms_order_chatgpt_github_read_if_exists('sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/google-reports-1.json'),'central order reader rejects another site UUID before any GitHub request');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','sites/{site_id}/order-chatgpt/google_reports/orders/google-reports-1.json'),'central GitHub API rejects the former shared cross-site order namespace');
     $assert(!is_dir($firstRoot.'/users'),'module does not create per-user storage directories');
     cms_order_chatgpt_storage_bootstrap();
