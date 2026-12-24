@@ -304,6 +304,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
     $apiRequestSource=is_int($apiRequestStart)?substr($githubSource,$apiRequestStart):'';
+    $assert(str_contains($apiRequestSource, "$ownedRemoteRoot = 'sites/' . CMS_SITE_ID . '/order-chatgpt/'") && str_contains($apiRequestSource, "!str_starts_with($path, $ownedRemoteRoot)"), 'central GitHub transport binds all site-scoped requests to the current CMS_SITE_ID');
     $assert(str_contains($apiRequestSource,"isset($"."payload['branch'])")&&str_contains($apiRequestSource,"$"."payload['branch'] !== $"."branch")&&str_contains($apiRequestSource,"$"."payload['branch'] = $"."branch"),'GitHub writes reject a payload branch that differs from the fixed configured branch');
 
     $statusStart=strpos($githubSource,'function cms_github_connection_status(');
