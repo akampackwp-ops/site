@@ -4792,3 +4792,4 @@ $assert(str_contains($librarySource,'function content_studio_legacy_delivery_is_
 if($failures!==[]){fwrite(STDERR,"Content Studio module tests failed: ".count($failures)." of ".$checks." assertions.\n");foreach($failures as $index=>$label)fwrite(STDERR,($index+1).". ".$label."\n");throw new RuntimeException("Content Studio test suite failed; all assertion failures are listed above.");}
 echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
+$assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool')&&str_contains($syncSource,'cms_order_chatgpt_remote_record_belongs_to_site($remote)')&&str_contains($syncSource,'cms_order_chatgpt_remote_record_belongs_to_site($orderPackage)'),'central synchronization rejects remote orders, statuses and deliveries without the exact active site_id');
