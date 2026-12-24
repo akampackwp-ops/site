@@ -60,7 +60,7 @@ function cms_update_path_is_managed(string $relative): bool
     foreach ($parts as $part) {
         if ($part === '' || $part === '.' || $part === '..' || str_starts_with($part, '.git')) return false;
     }
-    $rootFiles = ['.htaccess', '.user.ini', 'index.php', 'media.php', 'robots.php', 'search.php', 'sitemap.php', 'static.php', 'config.example.php'];
+    $rootFiles = ['.htaccess', 'index.php', 'media.php', 'robots.php', 'search.php', 'sitemap.php', 'static.php', 'config.example.php'];
     $root = $parts[0];
     $allowedRoots = ['admin', 'api', 'app', 'assets', 'bin', 'cloudflare', 'database', 'install', 'modules', 'seo', 'themes'];
     if (count($parts) === 1) {
@@ -76,7 +76,7 @@ function cms_update_path_is_managed(string $relative): bool
     $base = end($parts);
     $extension = strtolower(pathinfo($base, PATHINFO_EXTENSION));
     if ($base === '.htaccess') return true;
-    if ($base === '.user.ini') return count($parts) === 1;
+    if ($base === '.user.ini') return false;
     if (in_array($base, ['module.json', 'theme.json'], true) || str_ends_with($base, '.schema.json')) return true;
     if ($extension === 'txt' && in_array('prompts', $parts, true)) return true;
     return in_array($extension, ['php', 'css', 'js', 'mjs', 'cjs', 'html', 'htm', 'sql'], true);
@@ -90,7 +90,7 @@ function cms_update_inventory(?string $applicationRoot = null): array
     $root = realpath($input);
     if ($root === false || !is_dir($root)) throw new RuntimeException('ریشه کد سامانه پیدا نشد.');
     $files = [];
-    $rootFiles = ['.htaccess', '.user.ini', 'index.php', 'media.php', 'robots.php', 'search.php', 'sitemap.php', 'static.php', 'config.example.php'];
+    $rootFiles = ['.htaccess', 'index.php', 'media.php', 'robots.php', 'search.php', 'sitemap.php', 'static.php', 'config.example.php'];
     foreach ($rootFiles as $name) {
         $path = $root . DIRECTORY_SEPARATOR . $name;
         if (is_link($path)) throw new RuntimeException('فایل ریشه دارای symlink است: ' . $name);
@@ -462,6 +462,8 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
             'imported_at' => gmdate(DATE_ATOM),
             'rollback_directory' => basename($backup),
         ]);
+        clearstatcache(true);
+        if (function_exists('opcache_reset')) @opcache_reset();
         return ['version_id' => $manifest['version_id'], 'version_name' => $manifest['version_name'], 'files_updated' => count($manifest['files']), 'files_deleted' => count($manifest['deleted_files'])];
     } catch (Throwable $exception) {
         if ($applied && $backup !== null && is_dir($backup)) {

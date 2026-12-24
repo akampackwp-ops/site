@@ -957,7 +957,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="import_update_release">
 <label>فایل بسته نسخه ZIP<input type="file" name="update_package" accept=".zip,application/zip" required></label>
-<p class="hint">حداکثر حجم فایل فشرده: ۵۰ مگابایت. بسته باید متعلق به Kaveh و دارای manifest معتبر باشد.</p>
+<p class="hint">حداکثر حجم بسته ۵۰ مگابایت است؛ محدودیت‌های upload_max_filesize و post_max_size در PHP نیز باید اجازه بارگذاری بدهند.</p>
 <label class="update-confirm"><input type="checkbox" name="confirm_update" value="yes" required> می‌دانم کدهای سامانه جایگزین می‌شوند و پیش از اجرا پشتیبان کدها ساخته می‌شود.</label>
 <button type="submit" <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>اعتبارسنجی و درون‌ریزی نسخه</button>
 </form>

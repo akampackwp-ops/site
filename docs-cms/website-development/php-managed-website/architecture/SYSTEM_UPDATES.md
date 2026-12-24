@@ -11,7 +11,7 @@ A release ZIP contains:
 - manifest.json with schema version, product identifier, release ID/name, creation time, base version, SHA-256 file hashes, and an explicit deleted-file list.
 - files/ containing only approved runtime code and package metadata.
 
-The package inventory is an explicit allowlist, not a recursive copy of the installation. It includes the CMS runtime directories (admin, api, app, assets, bin, cloudflare, database, install, modules, seo, and themes when present) plus selected runtime entrypoints and web-server rules at the installation root.
+The package inventory is an explicit allowlist, not a recursive copy of the installation. It includes the CMS runtime directories (admin, api, app, assets, bin, cloudflare, database, install, modules, seo, and themes when present) plus selected runtime entrypoints and the root .htaccess routing rules. Per-install .user.ini PHP runtime settings are excluded.
 
 Runtime module.json / theme.json manifests and *.schema.json contract files are included because the CMS needs them to load modules and validate payloads. These are package metadata/contracts, not site content. Module runtime prompt text under prompts/ is included. Site-specific knowledge files are excluded.
 
@@ -22,7 +22,7 @@ The updater does not package or replace:
 - config.php, database credentials, encryption keys, API keys, OAuth tokens, or other secrets;
 - private storage, JSON content/settings, queues, orders, reports, user data, and site-specific module storage;
 - media/, uploaded files, generated/published output, images, SVGs, fonts, and other binary assets;
-- test fixtures, test directories, docs, brand reference content, and local operational artifacts.
+- test fixtures, test directories, docs, brand reference content, per-install .user.ini settings, and local operational artifacts.
 
 The current allowlist also excludes JSON files other than module/theme manifests and JSON schema contracts. It does not include arbitrary JSON files.
 
