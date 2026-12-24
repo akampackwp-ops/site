@@ -107,13 +107,13 @@ try {
         throw new RuntimeException('The multilingual manifest must be discoverable without loading its PHP code.');
     }
     cms_module_install($fixtureSlug);
-    if ((cms_module_state_read()[$fixtureSlug]['status'] ?? null) !== 'inactive') {
-        throw new RuntimeException('Newly installed modules must remain inactive.');
+    if ((cms_module_state_read()[$fixtureSlug]['status'] ?? null) !== 'active') {
+        throw new RuntimeException('Newly installed module folders must activate the installed package.');
     }
     $loads = (int) file_get_contents($counterPath);
     cms_modules_boot();
-    if ((int) file_get_contents($counterPath) !== $loads) {
-        throw new RuntimeException('Inactive module code was loaded during bootstrap.');
+    if ((int) file_get_contents($counterPath) <= $loads) {
+        throw new RuntimeException('Installed active module code was not loaded during bootstrap.');
     }
 
     cms_module_activate($fixtureSlug);
