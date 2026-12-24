@@ -89,7 +89,7 @@ async def main() -> None:
 </head>
 <body>
   <div class="cert-grid"><figure><button type="button"><img src="/theme/img/t1.webp" alt="گواهی"></button></figure></div>
-  <button class="video-play" type="button" data-video-src="/eraee/img/final.mp4">ویدئوی معرفی</button>
+  <div style="position:relative;width:320px;height:180px"><button class="video-play" type="button" data-video-src="/eraee/img/final.mp4"><span></span></button></div>
   <div class="events-list">
     <article><button type="button" data-video-index="0" data-video-src="/eraee/img/shahrivar-1403.mp4"><small>شهریور ۱۴۰۳</small></button></article>
     <article><button type="button" data-video-index="1" data-video-src="/eraee/img/dey-1403.mp4"><small>دی ۱۴۰۳</small></button></article>
