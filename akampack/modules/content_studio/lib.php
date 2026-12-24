@@ -778,41 +778,36 @@ function content_studio_batch_state_write(array $state):void {
     content_studio_json_write(content_studio_batch_state_path(),$state);
 }
 function content_studio_batch_publish_orders(array $state,?array $onlyOrderIds=null):array {
-    if(count($state['order_ids']??[])!==5)throw new RuntimeException('برای ارسال به GitHub باید دقیقاً پنج سفارش مستقل ساخته شده باشد.');
-    if(!function_exists('cms_order_chatgpt_publish_queued'))throw new RuntimeException('سرویس ارسال سفارش به GitHub در دسترس نیست.');
+    if(count($state['order_ids']??[])!==5)throw new RuntimeException('برای ثبت پنج سفارش مستقل باید دقیقاً پنج شناسه معتبر وجود داشته باشد.');
     $selectedIds=$onlyOrderIds===null?array_values($state['order_ids']):array_values(array_unique($onlyOrderIds));
     if($selectedIds===[])return ['published'=>[],'failed'=>[],'pending'=>[]];
     foreach($selectedIds as $id)if(!is_string($id)||!in_array($id,$state['order_ids'],true))throw new InvalidArgumentException('شناسه سفارش انتخاب‌شده متعلق به چرخه فعال نیست.');
-    $keys=array_map(static fn(string $id):string=>'content_studio/'.$id,$selectedIds);
     $localById=[];
     foreach(cms_order_chatgpt_local_orders('content_studio') as $local){
         $id=$local['order_id']??null;
         if(is_string($id))$localById[$id]=$local;
     }
+    $published=[];
+    $pending=[];
     foreach($selectedIds as $id){
-        if(($localById[$id]['status']??'')==='send_failed'&&!empty($localById[$id]['local_outbox'])){
-            cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'queued','send_attempts'=>0,'send_error'=>'']);
+        $local=$localById[$id]??null;
+        if(!is_array($local)||!empty($local['local_outbox'])||!in_array(($local['status']??''),['pending','delivery_received','completed','needs_revision'],true)){
+            $pending[]=$id;
+        }else{
+            $published[]=$id;
         }
     }
-    $result=cms_order_chatgpt_publish_queued(count($keys),$keys);
-    $pending=[];
-    $freshById=[];
-    foreach(cms_order_chatgpt_local_orders('content_studio') as $local){
-        $id=$local['order_id']??null;
-        if(is_string($id))$freshById[$id]=$local;
-    }
-    foreach($selectedIds as $id){
-        $local=$freshById[$id]??null;
-        if(!is_array($local)||!in_array(($local['status']??''),['pending','delivery_received','completed','needs_revision'],true)||!empty($local['local_outbox']))$pending[]=$id;
-    }
-    $state['github_published']=array_values(array_unique(array_merge(is_array($state['github_published']??null)?$state['github_published']:[],is_array($result['published']??null)?$result['published']:[])));
-    $existingFailed=is_array($state['github_failed']??null)?$state['github_failed']:[];
-    $failed=$onlyOrderIds===null?($result['failed']??[]):array_values(array_filter($existingFailed,static fn($id)=>!in_array($id,$selectedIds,true)));
-    $state['github_failed']=array_values(array_unique(array_merge($failed,is_array($result['failed']??null)?$result['failed']:[],$pending)));
-    $state['github_last_attempt_at']=gmdate(DATE_ATOM);
+    $state['github_published']=array_values(array_unique(array_merge(
+        array_values(array_filter(is_array($state['github_published']??null)?$state['github_published']:[],static fn($id)=>!in_array($id,$selectedIds,true))),
+        $published
+    )));
+    $state['github_failed']=array_values(array_filter(
+        is_array($state['github_failed']??null)?$state['github_failed']:[],
+        static fn($id)=>!in_array($id,$selectedIds,true)
+    ));
+    $state['github_queued_at']=gmdate(DATE_ATOM);
     content_studio_batch_state_write($state);
-    $result['pending']=$pending;
-    return $result;
+    return ['published'=>[],'failed'=>[],'pending'=>$pending,'queued'=>$pending];
 }
 function content_studio_batch_order_id(array $state,int $slot):string {
     $batchId=$state['batch_id']??null;$createdAt=$state['created_at']??null;
@@ -928,21 +923,8 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $fresh=cms_order_chatgpt_json_read($orderPath);
         if(in_array(($fresh['status']??''),['cancelled','rejected','superseded'],true))throw new RuntimeException('وضعیت سفارش تغییر کرده و جایگزینی آن ایمن نیست.');
         $filename='content-studio-'.$slot.'.json';
-        $remoteFiles=[];
-        foreach(['orders','status','deliveries'] as $kind){
-            $source=cms_order_chatgpt_remote_directory('content_studio',$kind).'/'.$filename;
-            $remoteFile=cms_order_chatgpt_github_read_if_exists($source);
-            if($remoteFile!==null){
-                $remoteId=$remoteFile['internal_order_id']??$remoteFile['order_id']??null;
-                if(($remoteFile['module']??null)!=='content_studio'||$remoteId!==$oldId)throw new RuntimeException('هویت فایل قدیمی GitHub با سفارش این جایگاه مطابقت ندارد؛ برای جلوگیری از آرشیو فایل اشتباه، جایگزینی متوقف شد.');
-                $remoteFiles[$kind]=$source;
-            }
-        }
-        // Validate every remote identity before moving any file, preventing a partial archive on mismatch.
-        foreach($remoteFiles as $kind=>$source){
-            $archive='archive-'.$oldId.'-slot-'.$slot.'-'.$kind.'.json';
-            cms_order_chatgpt_archive_remote_file($source,$archive);
-        }
+        // Remote identity checks and archival are deferred to the central GitHub
+        // publisher; slot replacement itself must remain local-only.
         if($articleFile!==null&&$articleFile!=='')content_studio_article_delete($articleFile,true,true);
         if(($fresh['status']??'')!=='superseded'){
             cms_order_chatgpt_update_local_order_unlocked('content_studio',$oldId,['status'=>'superseded','status_note'=>'این سفارش با درخواست مدیر حذف و با شناسه جدید جایگزین شد.','superseded_at'=>gmdate(DATE_ATOM)],true);
@@ -956,6 +938,12 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $state['github_failed']=array_values(array_unique(array_merge(array_values(array_filter($state['github_failed']??[],static fn($id)=>$id!==$oldId)),[$newId])));
         content_studio_batch_state_write($state);
         content_studio_create_order(1,'both','',[],$newId,$slot);
+        $newOutbox=cms_order_chatgpt_private_root().'/outbox/content_studio/'.$newId.'.json';
+        if(is_link($newOutbox)||!is_file($newOutbox))throw new RuntimeException('بسته محلی سفارش جایگزین برای ثبت آرشیو قابل دسترسی نیست.');
+        $newPackage=cms_order_chatgpt_json_read($newOutbox);
+        $newPackage['_kaveh_archive_previous_order_id']=$oldId;
+        $newPackage['_kaveh_archive_previous_slot']=$slot;
+        cms_order_chatgpt_json_write($newOutbox,$newPackage);
         $state=content_studio_batch_state_read();
         $github=content_studio_batch_publish_orders($state,[$newId]);
         $state=content_studio_batch_state_read();$state['status']='active';content_studio_batch_state_write($state);
