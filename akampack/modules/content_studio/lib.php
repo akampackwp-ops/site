@@ -1514,7 +1514,7 @@ function content_studio_sync_unlocked():array {
             if($duplicateRejected){
                 try{
                     cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$note]);
-                    cms_order_chatgpt_github_write($remoteStatusPath,['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for duplicate Content Studio order '.$id);
+                    cms_order_chatgpt_github_write($remoteStatusPath,['schema_version'=>1,'module'=>'content_studio','site_id'=>cms_order_chatgpt_site_id(),'order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$note],'Request revision for duplicate Content Studio order '.$id);
                 }catch(Throwable $statusError){
                     error_log('Content Studio duplicate order status sync failed: '.get_class($statusError));
                 }
