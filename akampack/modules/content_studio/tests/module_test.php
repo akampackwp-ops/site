@@ -18,8 +18,6 @@ $instagramCaption=cms_social_caption(['instagram'=>['caption'=>'نکته‌ای 
 $otherCaption=cms_social_caption(['telegram'=>['caption'=>'این توضیح نباید برای تلگرام بیاید.','hashtags'=>['#فیلم-بسته‌بندی']]],'telegram',$testArticleUrl,$testSocialTitle);
 $assert(str_contains($instagramCaption,$testSocialTitle)&&str_contains($instagramCaption,'نکته‌ای کوتاه')&&substr_count($instagramCaption,'#')===4&&!str_contains($instagramCaption,$testArticleUrl),'Instagram caption uses a short social title, concise caption and exactly four relevant hashtags without adding the article URL');
 $assert($otherCaption===$testSocialTitle."\\n\\nمشاهده کامل در: ".$testArticleUrl&&!str_contains($otherCaption,'#')&&!str_contains($otherCaption,'توضیح نباید'),'Telegram, Bale, Eitaa and Rubika format uses only the attractive title and complete article URL');
-$assert(str_contains($librarySource,'function content_studio_article_public_url')&&str_contains($librarySource,"'/article/'.rawurlencode($slug)")&&str_contains($librarySource,'cms_content_slug_is_valid($a[\\'slug\\'])'),'Content Studio builds the actual Persian article route using UTF-8-safe percent encoding and accepts Unicode slugs');
-$assert(str_contains($librarySource,'social_title'=>$article['social_title']??$article['title']??'')===false,'');
 
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
 $workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
@@ -33,6 +31,11 @@ $adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php'); $styleSou
 $bootstrapSource=(string)file_get_contents(dirname(__DIR__,3).'/app/bootstrap.php');
 $configExampleSource=(string)file_get_contents(dirname(__DIR__,3).'/config.example.php');
 $librarySource=(string)file_get_contents(dirname(__DIR__).'/lib.php');
+$assert(str_contains($librarySource,'function content_studio_article_public_url')&&str_contains($librarySource,"'/article/'.rawurlencode($slug)")&&str_contains($librarySource,'cms_content_slug_is_valid($a[\\'slug\\'])'),'Content Studio builds the actual Persian article route using UTF-8-safe percent encoding and accepts Unicode slugs');
+$assert(str_contains($librarySource,"'social_title'=>$socialTitle")&&str_contains($librarySource,"'article_url'=>$articleUrl")&&str_contains($librarySource,'حداکثر ۱۲۰ نویسه')&&str_contains($librarySource,'دقیقاً ۴ هشتگ'),'new Content Studio social orders request a short emoji-capable headline, one-line caption and exactly four relevant hashtags while carrying the Persian article URL');
+$assert(str_contains($socialIngestSource,"'article_url' => $articleUrl")&&str_contains($socialIngestSource,"'social_title' => trim($socialTitle)")&&str_contains($socialIngestSource,'/article/'),'social queue validates and persists the article URL and social title before scheduling publication');
+$assert(str_contains($socialWorkerSource,'$item[\\'article_url\\']')&&str_contains($socialWorkerSource,'$item[\\'social_title\\']'),'social worker passes the article URL and social title into platform-specific caption formatting');
+
 $contentRepositorySource=(string)file_get_contents(dirname(__DIR__,3).'/app/content_repository.php');
 $deliveryImporterStart=strpos($librarySource,'function content_studio_import_delivery_unlocked');$deliveryImporterEnd=$deliveryImporterStart===false?false:strpos($librarySource,"\nfunction ",$deliveryImporterStart+10);$deliveryImporterSource=$deliveryImporterStart===false?'':substr($librarySource,$deliveryImporterStart,($deliveryImporterEnd===false?strlen($librarySource):$deliveryImporterEnd)-$deliveryImporterStart);
 $workflowSource=(string)file_get_contents(dirname(__DIR__,3).'/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md');
