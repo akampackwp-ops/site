@@ -79,7 +79,7 @@
       "uniqueItems": true
     },
     "duplicate_index_file": {
-      "const": "akampack/order-chatgpt/content_studio/shared/topic-index.json"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/shared/topic-index\\.json$"
     },
     "duplicate_policy": {
       "type": "object",
@@ -113,13 +113,13 @@
     },
     "delivery_file": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/deliveries/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "contract": {
       "const": "content-studio-delivery-v1"
     },
     "feedback_index_file": {
-      "const": "akampack/order-chatgpt/content_studio/shared/feedback-index.json"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/shared/feedback-index\\.json$"
     },
     "editorial_policy": {
       "type": "object",
@@ -164,13 +164,13 @@
       "additionalProperties": false
     },
     "content_inventory_file": {
-      "const": "akampack/order-chatgpt/content_studio/shared/content-index.json"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/shared/content-index\\.json$"
     },
     "content_registry_file": {
-      "const": "akampack/order-chatgpt/content_studio/shared/content-registry.json"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/shared/content-registry\\.json$"
     },
     "social_duplicate_index_file": {
-      "const": "akampack/order-chatgpt/content_studio/shared/content-registry.json"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/shared/content-registry\\.json$"
     },
     "writing_rules_file": {
       "const": "akampack/order-chatgpt/content_studio/WRITING_RULES.md"
@@ -234,7 +234,7 @@
               "maxLength": 500
             },
             "entrypoint": {
-              "const": "akampack/docs-brand/README.md"
+              "pattern": "^(?:[a-zA-Z0-9_-][a-zA-Z0-9._-]*/)*docs-brand/README\\.md$"
             },
             "instructions": {
               "type": "array",
@@ -252,21 +252,26 @@
         "site_id": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "site_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
         }
       },
       "additionalProperties": false
     },
     "order_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/orders/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/orders/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "status_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/status/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/status/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "expected_delivery_path": {
       "type": "string",
-      "pattern": "^akampack/order-chatgpt/content_studio/deliveries/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/content_studio/deliveries/(?:[0-9]{8}-[0-9]{6}-[a-f0-9]{8}|content-studio-[1-5])\\.json$"
     },
     "brand_reference": {
       "type": "object",
@@ -282,7 +287,7 @@
           "maxLength": 500
         },
         "entrypoint": {
-          "const": "akampack/docs-brand/README.md"
+          "pattern": "^(?:[a-zA-Z0-9_-][a-zA-Z0-9._-]*/)*docs-brand/README\\.md$"
         },
         "instructions": {
           "type": "array",
@@ -385,6 +390,11 @@
     "site_id": {
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "site_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 360
     }
   },
   "additionalProperties": false
