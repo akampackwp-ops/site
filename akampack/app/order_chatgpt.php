@@ -422,7 +422,7 @@ function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiv
     $sha=$source['sha']??null;$encoding=$source['encoding']??null;$encoded=$source['content']??null;
     if(($source['path']??null)!==$sourcePath||($source['type']??null)!=='file'||!is_string($sha)||preg_match('/\\A[a-f0-9]{40}\\z/iD',$sha)!==1)throw new RuntimeException('فایل مبدأ آرشیو در GitHub معتبر نیست.');
     if($encoding==='none'){
-        $blob=cms_github_git_blob_read($sha);
+        $blob=cms_github_git_blob_read($sha, $sourcePath);
         if(($blob['sha']??null)!==$sha||($blob['encoding']??null)!=='base64'||!is_string($blob['content']??null))throw new RuntimeException('محتوای فایل بزرگ برای آرشیو قابل بازیابی نیست.');
         $encoded=$blob['content'];
     }
@@ -465,7 +465,7 @@ function cms_order_chatgpt_github_read_if_exists(string $path): ?array
     }
     if ($encoding === 'none' && ($content === null || $content === '')) {
         // GitHub Contents API omits inline content for files larger than 1 MB.
-        $blob = cms_github_git_blob_read($responseSha);
+        $blob = cms_github_git_blob_read($responseSha, $path);
         if (($blob['sha'] ?? null) !== $responseSha || ($blob['encoding'] ?? null) !== 'base64'
             || !is_string($blob['content'] ?? null) || !is_int($blob['size'] ?? null)
             || $blob['size'] < 0 || $blob['size'] > CMS_ORDER_CHATGPT_MAX_BYTES) {
