@@ -738,6 +738,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
 {
     if ($limit < 1 || $limit > 200) throw new InvalidArgumentException('محدوده ارسال صف سفارش معتبر نیست.');
     $published = [];
+    $publishedKeys = [];
     $failed = [];
     $failedKeys = [];
     $queue = cms_order_chatgpt_local_orders();
@@ -822,6 +823,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             cms_order_chatgpt_json_write($localPath, $fresh);
             if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) error_log('Published ChatGPT order outbox changed before cleanup.');
             $published[] = $orderId;
+            $publishedKeys[] = $orderKey;
         } catch (Throwable $exception) {
             $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
             try {
@@ -839,7 +841,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                         ]);
                     } else {
                         cms_order_chatgpt_update_local_order($module, $orderId, [
-                            'status' => ($fresh['status'] ?? '') === 'superseded' ? 'superseded' : (($fresh['send_attempts'] ?? 0) >= 10 ? 'send_failed' : 'queued'),
+                            'status' => ($fresh['status'] ?? '') === 'superseded' ? 'superseded' : 'send_failed',
                             'send_attempts' => $fresh['send_attempts'] ?? 0,
                             'send_error' => $fresh['send_error'] ?? '',
                         ]);
@@ -857,7 +859,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             }
         }
     }
-    return ['published' => $published, 'failed' => $failed, 'failed_keys' => $failedKeys];
+    return ['published' => $published, 'published_keys' => $publishedKeys, 'failed' => $failed, 'failed_keys' => $failedKeys];
 }
 
 /**
