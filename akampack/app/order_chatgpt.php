@@ -828,11 +828,31 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 }
                 unset($package['_kaveh_archive_previous_slot'], $package['_kaveh_archive_previous_order_id']);
             }
-            $remote = cms_order_chatgpt_github_write(
-                (string) $package['order_path'],
-                $package,
-                'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId
-            );
+            $existingRemote = cms_order_chatgpt_github_read_if_exists((string) $package['order_path']);
+            $acceptedQueueStatus = 'pending';
+            $remoteCommitSha = '';
+            if ($existingRemote !== null) {
+                $expectedRemoteId = $module === 'google_reports'
+                    ? (string) ($package['internal_order_id'] ?? $orderId)
+                    : $orderId;
+                $existingRemoteId = $existingRemote['internal_order_id'] ?? $existingRemote['order_id'] ?? null;
+                $remoteQueueStatus = (string) ($existingRemote['queue_status'] ?? 'pending');
+                if (($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'
+                    || ($existingRemote['module'] ?? '') !== $module
+                    || $existingRemoteId !== $expectedRemoteId
+                    || !in_array($remoteQueueStatus, ['pending', 'processing', 'completed'], true)) {
+                    throw new RuntimeException('فایل هم‌نام در GitHub متعلق به همین سفارش یا وضعیت معتبر نیست؛ از بازنویسی آن جلوگیری شد.');
+                }
+                $acceptedQueueStatus = $remoteQueueStatus;
+            } else {
+                $remote = cms_order_chatgpt_github_write(
+                    (string) $package['order_path'],
+                    $package,
+                    'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId,
+                    true
+                );
+                $remoteCommitSha = (string) ($remote['commit']['sha'] ?? '');
+            }
             $fresh = cms_order_chatgpt_json_read($localPath);
             // Never resurrect an order that was superseded while the GitHub request
             // was in flight. Its remote copy, if already created, is left for audit.
@@ -840,10 +860,10 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) error_log('Superseded ChatGPT order outbox changed before cleanup.');
                 continue;
             }
-            $fresh['status'] = 'pending';
+            $fresh['status'] = $acceptedQueueStatus;
             $fresh['quantity'] = max(1, (int) ($package['quantity'] ?? $fresh['quantity'] ?? 1));
             $fresh['updated_at'] = gmdate(DATE_ATOM);
-            $fresh['github_commit'] = (string) ($remote['commit']['sha'] ?? '');
+            if ($remoteCommitSha !== '') $fresh['github_commit'] = $remoteCommitSha;
             unset($fresh['send_error'], $fresh['local_outbox']);
             cms_order_chatgpt_json_write($localPath, $fresh);
             if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) error_log('Published ChatGPT order outbox changed before cleanup.');
