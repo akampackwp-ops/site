@@ -16,32 +16,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  try{
   $action=$_POST['action']??'';
   if($action==='replace_slot'&&session_status()===PHP_SESSION_ACTIVE)session_write_close();
-  if($action==='sync_deliveries'){
-   content_studio_config();
-   if(function_exists('set_time_limit'))@set_time_limit(180);
-   try{
-    $deliverySync=content_studio_sync();
-   }catch(Throwable $syncError){
-    $safeMessage=trim((string)$syncError->getMessage());
-    $safeMessage=preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i','[REDACTED]',$safeMessage)??'خطای نامشخص';
-    $safeMessage=substr($safeMessage,0,500);
-    error_log('Content Studio synchronization failed: '.get_class($syncError).' / '.$safeMessage);
-    $error='همگام‌سازی GitHub ناموفق بود ('.get_class($syncError).'): '.$safeMessage;
-    $deliverySync=['imported'=>[],'downloaded_deliveries'=>[],'failures'=>[],'sync_errors'=>[['message'=>$safeMessage]],'local_order_statuses'=>[],'local_order_count'=>0,'remote_order_count'=>0];
-   }
-   $importedCount=count($deliverySync['imported']??[]);$downloadedCount=count($deliverySync['downloaded_deliveries']??[]);
-   $syncFailures=is_array($deliverySync['failures']??null)?$deliverySync['failures']:[];
-   $syncErrors=is_array($deliverySync['sync_errors']??null)?$deliverySync['sync_errors']:[];
-   $issues=array_slice(array_merge($syncFailures,$syncErrors),0,5);
-   if($issues!==[]){
-    $details=[];foreach($issues as$issue){$file=(string)($issue['order_id']??$issue['file']??'نامشخص');$details[]=$file.': '.substr((string)($issue['message']??'خطای نامشخص'),0,260);}
-    $error='دانلود '.$downloadedCount.' تحویل؛ ورود '.$importedCount.' مقاله. وضعیت محلی: '.json_encode($deliverySync['local_order_statuses']??[],JSON_UNESCAPED_UNICODE).'. '.count($syncFailures).' خطای ورود و '.count($syncErrors).' خطای خواندن/تطبیق: '.implode(' | ',$details);
-   }elseif($importedCount===0){
-    $error='هیچ مقاله‌ای وارد نشد؛ دانلود تحویل‌ها: '.$downloadedCount.'، سفارش محلی: '.(int)($deliverySync['local_order_count']??0).'، سفارش GitHub: '.(int)($deliverySync['remote_order_count']??0).'، وضعیت سفارش‌های محلی: '.json_encode($deliverySync['local_order_statuses']??[],JSON_UNESCAPED_UNICODE).'.';
-   }else{
-    $notice='همگام‌سازی صریح GitHub انجام شد؛ '.$importedCount.' مقاله وارد استودیو محتوا شد.';
-   }
-  }elseif($action==='save_publish_schedule'){
+  if($action==='save_publish_schedule'){
    $savedSchedule=content_studio_slot_settings_save($_POST);
    $notice='ساعت انتشار روزانه روی '.$savedSchedule['publish_time'].' به وقت تهران تنظیم شد؛ صف‌های قبلی بدون تغییر می‌مانند.';
   }elseif($action==='start_batch'){
@@ -64,11 +39,11 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    content_studio_article_feedback_action($file,$feedbackAction,trim($note),$title);
    $notice=['like'=>'بازخورد مثبت ثبت شد و در حافظه مشترک قرار گرفت.','dislike'=>'بازخورد منفی ثبت شد و برای سفارش‌های بعدی لحاظ می‌شود.','edit_title'=>'عنوان مقاله و حافظه موضوعات به‌روزرسانی شد.','archive'=>'مقاله بایگانی شد؛ سابقه و بازخورد آن حفظ شده است.','restore'=>'مقاله از بایگانی خارج شد.'][$feedbackAction];
   }elseif($action==='upload_image'){
-   cms_require_permission('media.manage');$file=$_POST['article_file']??'';$slot=$_POST['image_slot']??'';$alt=$_POST['alt_text']??'';
-   if(!is_string($file)||!is_string($slot)||!in_array($slot,['website_image','social_image'],true)||!is_string($alt))throw new InvalidArgumentException('اطلاعات تصویر معتبر نیست.');
+   cms_require_permission('media.manage');$file=$_POST['article_file']??'';$slot=$_POST['image_slot']??'';
+   if(!is_string($file)||!is_string($slot)||!in_array($slot,['website_image','social_image'],true))throw new InvalidArgumentException('اطلاعات تصویر معتبر نیست.');
    $queueLock=content_studio_queue_control_lock();
    try{
-    $path=content_studio_article_path($file);$article=content_studio_json_read($path);if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('برای مقاله بایگانی‌شده نمی‌توان تصویر بارگذاری یا جایگزین کرد.');if($slot==='website_image'&&(is_array($article['state']['cms_draft']??null)||!empty($article['state']['website_schedule_at'])))throw new InvalidArgumentException('تصویر وب‌سایت پس از ساخت پیش‌نویس یا ورود به صف قابل‌جایگزینی نیست.');if($slot==='social_image'&&!empty($article['state']['social_schedule_at']))throw new InvalidArgumentException('تصویر شبکه اجتماعی پس از ورود به صف قابل‌جایگزینی نیست.');$upload=$_FILES['image']??null;
+    $path=content_studio_article_path($file);$article=content_studio_json_read($path);$alt=(string)($article['title']??'');if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('برای مقاله بایگانی‌شده نمی‌توان تصویر بارگذاری یا جایگزین کرد.');if($slot==='website_image'&&(is_array($article['state']['cms_draft']??null)||!empty($article['state']['website_schedule_at'])))throw new InvalidArgumentException('تصویر وب‌سایت پس از ساخت پیش‌نویس یا ورود به صف قابل‌جایگزینی نیست.');if($slot==='social_image'&&!empty($article['state']['social_schedule_at']))throw new InvalidArgumentException('تصویر شبکه اجتماعی پس از ورود به صف قابل‌جایگزینی نیست.');$upload=$_FILES['image']??null;
     if(!is_array($upload)||($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new InvalidArgumentException('تصویر به‌درستی دریافت نشد.');
     $media=cms_media_repository_create(cms_auth_db(),(int)$actor['id'],$upload,$alt);
     $article['state'][$slot]=['public_id'=>$media['public_id'],'url'=>CMS_BASE_PATH.'/media.php?id='.rawurlencode($media['public_id']),'alt_text'=>$alt,'mime_type'=>$media['mime_type'],'saved_at'=>gmdate(DATE_ATOM)];
@@ -136,7 +111,6 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=content_st
 </section>
 </div>
 <div class="cs-tab-content" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>>
-<form method="post" class="cs-batch-action cs-sync-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="sync_deliveries"><button class="cs-secondary" type="submit">دریافت مقاله‌های تحویل‌شده از GitHub</button><small>دریافت و ثبت تحویل‌ها فقط با اقدام صریح مدیر انجام می‌شود.</small></form>
 <?php if($retryableWebsiteQueues!==[]):?><section class="cs-queue-recovery"><h2>انتشارهای وب‌سایت نیازمند بررسی</h2><?php foreach($retryableWebsiteQueues as $queueItem):?><form method="post" class="cs-queue-recovery-item"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="retry_website_queue"><input type="hidden" name="queue_file" value="<?=cms_escape((string)$queueItem['_file'])?>"><span><?=cms_escape((string)($queueItem['title']??$queueItem['_file']))?></span><small><?=cms_escape((string)$queueItem['status'])?> · تلاش <?=cms_escape((string)($queueItem['retry_count']??0))?> از ۳</small><button class="cs-secondary" type="submit">بررسی و بازیابی انتشار</button></form><?php endforeach;?></section><?php endif;?>
 <?php if(($slotStatus['status']??'idle')==='idle'):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-primary" type="submit"><?=!$legacyBatchDetected?'شروع ساخت ۵ مقاله':'ادامه چرخه سفارش‌های موجود'?></button><small>پنج سفارش مستقل ساخته یا چرخه قدیمی امن بازیابی می‌شود و سفارش‌ها مستقیماً برای GitHub ارسال می‌شوند.</small></form><?php elseif(in_array(($slotStatus['status']??''),['creating','publishing'],true)):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-primary" type="submit">ادامه ساخت و ارسال سفارش‌ها</button></form><?php elseif(($slotStatus['status']??'')==='active'&&!$batchGithubReady):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-secondary" type="submit">تلاش مجدد ارسال سفارش‌ها به GitHub</button></form><?php elseif(($slotStatus['status']??'')==='active'):?><?php elseif(($slotStatus['status']??'')==='finalizing'):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="finalize_batch"><button class="cs-primary" type="submit">ادامه ثبت نهایی</button></form><?php endif;?>
 <section class="cs-slot-section"><div class="cs-slot-section-head"><div><p class="eyebrow">جایگاه‌های تولید محتوا</p></div><?php if(($slotStatus['status']??'')==='active'):?><form method="post" class="cs-finalize-form cs-finalize-slot-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="finalize_batch"><button class="cs-primary" type="submit" <?=(!$batchReady||!$batchSocialReady)?'disabled':''?>>ثبت نهایی</button></form><?php else:?><span class="cs-slot-count"><?=cms_escape((string)count($slotArticles))?> از <?=cms_escape((string)$slotSettings['capacity'])?> مقاله تحویل‌شده</span><?php endif;?></div>
@@ -148,12 +122,12 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=content_st
 <section class="cs-slot-channel"><div class="cs-slot-channel-head"><span class="cs-channel-mark">W</span><strong>محتوای وب‌سایت</strong></div><div class="cs-slot-title"><small>عنوان مقاله</small><span><?=cms_escape((string)($article['title']??''))?></span></div>
 <details class="cs-slot-tools"><summary class="cs-icon-action">مشاهده متن مقاله</summary><div><?php foreach(($article['sections']??[]) as $section):?><h4><?=cms_escape((string)($section['heading']??''))?></h4><p><?=nl2br(cms_escape((string)($section['body']??'')))?></p><?php endforeach;?></div></details>
 <?php if(is_array($state['website_image']??null)):?><p class="cs-image-ready">تصویر وب‌سایت بارگذاری شده است.</p><?php endif;?>
-<form method="post" enctype="multipart/form-data" class="cs-image-upload"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="upload_image"><input type="hidden" name="article_file" value="<?=cms_escape($file)?>"><input type="hidden" name="image_slot" value="website_image"><label>تصویر مقاله وب‌سایت<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label><label>متن جایگزین تصویر<input name="alt_text" maxlength="500" value="<?=cms_escape((string)($article['title']??''))?>"></label><button class="cs-secondary" type="submit">بارگذاری تصویر سایت</button></form>
+<form method="post" enctype="multipart/form-data" class="cs-image-upload"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="upload_image"><input type="hidden" name="article_file" value="<?=cms_escape($file)?>"><input type="hidden" name="image_slot" value="website_image"><label>تصویر مقاله وب‌سایت<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label><button class="cs-secondary" type="submit">بارگذاری تصویر سایت</button></form>
 </section>
 <section class="cs-slot-channel cs-slot-social"><div class="cs-slot-channel-head"><span class="cs-channel-mark social">S</span><strong>محتوای شبکه اجتماعی</strong></div><details class="cs-slot-tools"><summary class="cs-icon-action">مشاهده متن سوشال</summary><pre><?=cms_escape((string)json_encode($article['social']??[],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT))?></pre></details>
 <?php if(is_array($state['social_image']??null)):?><p class="cs-image-ready">تصویر شبکه اجتماعی بارگذاری شده است.</p><?php endif;?>
 <?php $socialDestinationQueue=is_array($state['social_destination_queue']??null)?$state['social_destination_queue']:[];if($socialDestinationQueue!==[]):?><p class="cs-image-ready">تحویل به سایت مقصد: <?=cms_escape((string)($socialDestinationQueue['status']??'queued'))?> · زمان صف: <?=cms_escape((string)($socialDestinationQueue['schedule_at']??''))?></p><small>مدیریت ارسال، لغو و تلاش مجدد این پست در بخش «شبکه‌های اجتماعی» سایت مقصد انجام می‌شود.</small><?php endif;?>
-<form method="post" enctype="multipart/form-data" class="cs-image-upload"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="upload_image"><input type="hidden" name="article_file" value="<?=cms_escape($file)?>"><input type="hidden" name="image_slot" value="social_image"><label>تصویر شبکه اجتماعی<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label><label>متن جایگزین تصویر<input name="alt_text" maxlength="500" value="<?=cms_escape((string)($article['title']??''))?>"></label><button class="cs-secondary" type="submit">بارگذاری تصویر سوشال</button></form>
+<form method="post" enctype="multipart/form-data" class="cs-image-upload"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="upload_image"><input type="hidden" name="article_file" value="<?=cms_escape($file)?>"><input type="hidden" name="image_slot" value="social_image"><label>تصویر شبکه اجتماعی<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label><button class="cs-secondary" type="submit">بارگذاری تصویر سوشال</button></form>
 </section></div>
 <p class="cs-image-ready">این مقاله پس از آماده‌شدن هر پنج مقاله، همراه با بقیه در مرحله ثبت نهایی وارد CMS و صف‌های انتشار می‌شود.</p>
 <?php else:?><div class="cs-slot-empty"><strong>سفارش در انتظار تحویل</strong><small>پس از تحویل مقاله از ChatGPT، این جایگاه به فرم بارگذاری تصاویر تبدیل می‌شود.</small></div><?php endif;?>
