@@ -789,6 +789,33 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         fclose($snapshotLock);
     }
 }
+
+function google_reports_update_order_transport(string $orderId, string $transportStatus): bool {
+    if (!in_array($transportStatus, ['sent', 'send_failed'], true)
+        || !cms_order_chatgpt_id_valid($orderId)) return false;
+    $orderPath = cms_order_chatgpt_local_path('orders', 'google_reports', $orderId);
+    if (is_link($orderPath) || !is_file($orderPath)) return false;
+    $order = cms_order_chatgpt_json_read($orderPath);
+    $filename = $order['remote_order_filename'] ?? null;
+    if (!is_string($filename) || preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D', $filename) !== 1) return false;
+    $requestPath = google_reports_root() . '/requests/' . $filename;
+    if (is_link($requestPath) || !is_file($requestPath)) return false;
+    $request = google_reports_json_read($requestPath);
+    if (($request['internal_order_id'] ?? '') !== $orderId
+        || ($request['request_id'] ?? '') !== basename($filename, '.json')) return false;
+    $request['status'] = $transportStatus;
+    if ($transportStatus === 'sent') {
+        $request['sent_at'] = gmdate(DATE_ATOM);
+        $request['github_path'] = (string) ($order['order_path'] ?? $request['github_path'] ?? '');
+        unset($request['send_error'], $request['failed_at']);
+    } else {
+        $request['failed_at'] = gmdate(DATE_ATOM);
+        $request['send_error'] = substr((string) ($order['send_error'] ?? 'ارسال به GitHub ناموفق بود.'), 0, 1000);
+    }
+    google_reports_json_write($requestPath, $request);
+    return true;
+}
+
 function google_reports_retry_analysis_package(string $id):array {
     $readable=preg_match('/\\Agoogle-reports-[1-5]\\z/D',$id)===1;$legacy=preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)===1;if(!$readable&&!$legacy)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
     $root=google_reports_root();
