@@ -179,3 +179,14 @@
 .content-studio .cs-image-dropzone:has(.cs-website-image-preview) .cs-image-dropzone-plus{position:absolute;top:10px;left:10px;width:32px;height:32px;font-size:24px}
 .content-studio .cs-image-dropzone.is-uploading{opacity:.65;pointer-events:none}
 .content-studio .cs-image-upload-status{display:block;min-height:0;margin-top:5px;color:#64748b;font-size:11px}
+
+/* Article and social image prompt controls */
+.content-studio .cs-slot-action-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:10px 0}
+.content-studio .cs-prompt-tools{min-width:0;max-width:100%}
+.content-studio .cs-prompt-tools[open]{flex:1 1 100%}
+.content-studio .cs-prompt-tools .cs-prompt-panel{display:grid;gap:9px;max-width:100%;margin-top:9px;padding:12px;border:1px solid var(--cs-border,#dce4ea);border-radius:10px;background:#f8fafb}
+.content-studio .cs-prompt-panel>small{color:var(--cs-muted,#64748b);line-height:1.8}
+.content-studio .cs-prompt-panel textarea{display:block;width:100%;min-height:180px;max-width:100%;padding:12px;border:1px solid #d7e0e6;border-radius:8px;background:#fff;color:#263746;font:inherit;font-size:13px;line-height:1.8;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;user-select:text;-webkit-user-select:text}
+.content-studio .cs-prompt-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.content-studio .cs-prompt-copy{cursor:pointer}
+.content-studio .cs-prompt-actions small{color:#267348}
