@@ -379,6 +379,13 @@ $legacyRetryableCount = count(array_filter($orders, static fn(array $order): boo
     && in_array(($order['module'] ?? ''), ['google_reports', 'content_studio'], true)
 ));
 $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
+// A receive check is useful only while this site has at least one order
+// already accepted by GitHub and still awaiting a result.
+$receiveableOrderCount = count(array_filter($orders, static fn(array $order): bool =>
+    !empty($order['github_commit'])
+    && in_array(($order['status'] ?? ''), ['pending', 'processing', 'needs_revision', 'delivery_received'], true)
+));
+$canReceiveOrders = $receiveableOrderCount > 0;
 $receiveCooldownUntil = max(0, (int) ($_SESSION['github_receive_cooldown_until'] ?? 0));
 $receiveCooldownActive = $receiveCooldownUntil > time();
 if (!$receiveCooldownActive && isset($_SESSION['github_receive_cooldown_until'])) unset($_SESSION['github_receive_cooldown_until']);
@@ -491,7 +498,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button"<?= $receiveCooldownActive ? ' disabled title="فعلاً فایل یا سفارش جدیدی برای دریافت پیدا نشده است؛ کمی بعد دوباره بررسی می‌شود."' : '' ?>>دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button"<?= (!$canReceiveOrders || $receiveCooldownActive) ? ' disabled title="' . cms_escape(!$canReceiveOrders ? 'سفارش ارسال‌شده و منتظر نتیجه‌ای برای دریافت وجود ندارد.' : 'فعلاً فایل یا سفارش جدیدی برای دریافت پیدا نشده است؛ کمی بعد دوباره بررسی می‌شود.') . '"' : '' ?>>دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
