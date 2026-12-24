@@ -25,7 +25,11 @@ async def main() -> None:
         executable_path = os.environ.get("CHROMIUM_EXECUTABLE")
         if executable_path:
             launch_options["executable_path"] = executable_path
-        browser = await playwright.chromium.launch(**launch_options)
+        browser_name = os.environ.get("PLAYWRIGHT_BROWSER", "chromium").strip().lower()
+        if browser_name not in {"chromium", "firefox", "webkit"}:
+            raise ValueError(f"Unsupported Playwright browser: {browser_name}")
+        browser_type = getattr(playwright, browser_name)
+        browser = await browser_type.launch(**launch_options)
         context = await browser.new_context(viewport={"width": 1365, "height": 900})
         page = await context.new_page()
         page_errors: list[str] = []
