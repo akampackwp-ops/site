@@ -33,7 +33,7 @@ function cms_social_safe_ip(string $ip): bool {
     return filter_var($ip,FILTER_VALIDATE_IP,$flags)!==false;
 }
 function cms_social_build_resolve_entries(string $host,array $records):array {
-    if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~iD',$host)!==1||count($records)>64)throw new RuntimeException('پاسخ DNS دامنه سرویس معتبر یا در محدوده مجاز نیست.');
+    if(preg_match('~\A(?=.{1,253}\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\z~iD',$host)!==1||count($records)>64)throw new RuntimeException('پاسخ DNS دامنه سرویس معتبر یا در محدوده مجاز نیست.');
     $resolve=[];
     foreach($records as $record){
         if(!is_array($record)||!is_string($record['type']??null))throw new RuntimeException('ساختار رکورد DNS معتبر نیست.');
@@ -42,7 +42,7 @@ function cms_social_build_resolve_entries(string $host,array $records):array {
             $target=$record['target']??null;
             if(!is_string($target)||$target===''||strlen($target)>254)throw new RuntimeException('رکورد CNAME ناقص است.');
             $target=strtolower($target);if(str_ends_with($target,'.'))$target=substr($target,0,-1);
-            if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~D',$target)!==1)throw new RuntimeException('مقصد رکورد CNAME معتبر نیست.');
+            if(preg_match('~\A(?=.{1,253}\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\z~D',$target)!==1)throw new RuntimeException('مقصد رکورد CNAME معتبر نیست.');
             continue;
         }
         if($type==='A'){$ip=$record['ip']??null;$validFamily=is_string($ip)&&filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4)!==false;}
@@ -64,8 +64,8 @@ function cms_social_resolve_url(string $url): array {
     if(str_starts_with($host,'[')&&str_ends_with($host,']'))$host=substr($host,1,-1);
     if($host!==rtrim($host,'.')||$host===''||$host==='localhost'||str_ends_with($host,'.local')||str_ends_with($host,'.localhost'))throw new RuntimeException('دامنه سرویس انتشار مجاز نیست.');
     if(filter_var($host,FILTER_VALIDATE_IP)){if(!cms_social_safe_ip($host))throw new RuntimeException('IP مقصد خصوصی یا رزروشده است.');return[];}
-    if(preg_match('/\\A(?:0x[0-9a-f]+|[0-9]+)(?:\\.(?:0x[0-9a-f]+|[0-9]+))*\\z/iD',$host)===1)throw new RuntimeException('نمایش عددی مبهم میزبان مجاز نیست.');
-    if(preg_match('~\\A(?=.{1,253}\\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\\z~D',$host)!==1)throw new RuntimeException('نام دامنه سرویس انتشار معتبر نیست.');
+    if(preg_match('/\A(?:0x[0-9a-f]+|[0-9]+)(?:\\.(?:0x[0-9a-f]+|[0-9]+))*\z/iD',$host)===1)throw new RuntimeException('نمایش عددی مبهم میزبان مجاز نیست.');
+    if(preg_match('~\A(?=.{1,253}\z)(?=.*\\.)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*\z~D',$host)!==1)throw new RuntimeException('نام دامنه سرویس انتشار معتبر نیست.');
     $records=@dns_get_record($host,DNS_A|DNS_AAAA);if(!is_array($records))throw new RuntimeException('پاسخ DNS دامنه سرویس قابل خواندن نیست.');return cms_social_build_resolve_entries($host,$records);
 }
 function cms_social_http(string $url,array $options=[],int $timeout=60,int $maxBytes=16777216):array {
@@ -82,7 +82,7 @@ function cms_social_http(string $url,array $options=[],int $timeout=60,int $maxB
     foreach($headers as $header){
         if(!is_string($header)||$header===''||strlen($header)>8192||str_contains($header,"\r")||str_contains($header,"\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی دارای مقدار نامعتبر است.');
         $separator=strpos($header,':');
-        if($separator===false||$separator===0||preg_match('/\\A[A-Za-z0-9!#$%&\\x27*+.^_`|~-]+\\z/D',substr($header,0,$separator))!==1||preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/',$header)===1)throw new InvalidArgumentException('ساختار هدر درخواست شبکه اجتماعی معتبر نیست.');
+        if($separator===false||$separator===0||preg_match('/\A[A-Za-z0-9!#$%&\\x27*+.^_`|~-]+\z/D',substr($header,0,$separator))!==1||preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/',$header)===1)throw new InvalidArgumentException('ساختار هدر درخواست شبکه اجتماعی معتبر نیست.');
     }
     if($maxBytes<1||$maxBytes>16777216)throw new InvalidArgumentException('محدودیت اندازه پاسخ شبکه اجتماعی معتبر نیست.');
     $resolve=cms_social_resolve_url($url);$raw='';$received=0;$tooLarge=false;$ch=curl_init($url);
@@ -98,7 +98,7 @@ function cms_social_http(string $url,array $options=[],int $timeout=60,int $maxB
 class CmsSocialDeliveryUncertainException extends RuntimeException {}
 
 function cms_social_validate_idempotency_key(string $key):void {
-    if($key!==''&&(strlen($key)>191||preg_match('/\\A[A-Za-z0-9._:-]+\\z/D',$key)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
+    if($key!==''&&(strlen($key)>191||preg_match('/\A[A-Za-z0-9._:-]+\z/D',$key)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
 }
 
 function cms_social_decode(array $response):array {
@@ -130,10 +130,10 @@ function cms_social_caption(array $social,string $platform,string $articleUrl=''
             $tags=[];
             if(is_array($rawTags))foreach($rawTags as$tag){
                 if(!is_string($tag))continue;
-                $tag=preg_replace('/\\s+/u','',trim($tag))??'';
+                $tag=preg_replace('/\s+/u','',trim($tag))??'';
                 if($tag==='')continue;
                 if(!str_starts_with($tag,'#'))$tag='#'.$tag;
-                if(preg_match('/\\A#[\\p{L}\\p{N}_]+\\z/uD',$tag)===1)$tags[]=$tag;
+                if(preg_match('/\A#[\p{L}\p{N}_]+\z/uD',$tag)===1)$tags[]=$tag;
             }
             $tags=array_values(array_unique($tags));
             if(count($tags)<4)throw new RuntimeException('برای انتشار اینستاگرام دقیقاً چهار هشتگ مرتبط لازم است؛ سفارش را اصلاح یا دوباره تولید کنید.');
@@ -156,7 +156,7 @@ function cms_social_caption(array $social,string $platform,string $articleUrl=''
 }
 function cms_social_api_json(string $url,array $headers,array $payload,string $idempotencyKey=''):array {
     foreach($headers as $header){if(!is_string($header)||str_contains($header,"\r")||str_contains($header,"\n"))throw new InvalidArgumentException('هدر درخواست شبکه اجتماعی معتبر نیست.');}
-    if($idempotencyKey!==''&&(strlen($idempotencyKey)>200||preg_match('/\\A[A-Za-z0-9._:-]+\\z/D',$idempotencyKey)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
+    if($idempotencyKey!==''&&(strlen($idempotencyKey)>200||preg_match('/\A[A-Za-z0-9._:-]+\z/D',$idempotencyKey)!==1))throw new InvalidArgumentException('کلید یکتاسازی درخواست معتبر نیست.');
     $headers[]='Content-Type: application/json';$headers[]='Accept: application/json';if($idempotencyKey!=='')$headers[]='Idempotency-Key: '.$idempotencyKey;
     $response=cms_social_http($url,[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>$headers,CURLOPT_POSTFIELDS=>json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)],60);
     return cms_social_decode($response);
