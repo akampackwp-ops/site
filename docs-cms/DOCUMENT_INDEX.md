@@ -58,6 +58,7 @@
 - [website-development/php-managed-website/modules/README.md](./website-development/php-managed-website/modules/README.md)
 - [website-development/php-managed-website/modules/chatbot/README.md](./website-development/php-managed-website/modules/chatbot/README.md)
 - [website-development/php-managed-website/modules/content_studio/README.md](./website-development/php-managed-website/modules/content_studio/README.md)
+- [website-development/php-managed-website/modules/content_studio/SOCIAL_CONTENT_STANDARDS.md](./website-development/php-managed-website/modules/content_studio/SOCIAL_CONTENT_STANDARDS.md)
 - [website-development/php-managed-website/modules/google_reports/AI-ANALYSIS-GUIDE.md](./website-development/php-managed-website/modules/google_reports/AI-ANALYSIS-GUIDE.md)
 - [website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md](./website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md)
 - [website-development/php-managed-website/modules/google_reports/README.md](./website-development/php-managed-website/modules/google_reports/README.md)
