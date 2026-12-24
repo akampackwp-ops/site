@@ -35,7 +35,7 @@ $runSite = static function (string $siteId, string $otherSiteId, string $private
         . "  foreach (['orders', 'status', 'deliveries'] as " . "$" . "kind) {\n"
         . "    " . "$" . "path = cms_order_chatgpt_remote_order_path(" . "$" . "module, " . "$" . "kind, 'order-123456', " . "$" . "package);\n"
         . "    " . "$" . "response = cms_github_api_request('akampackwp-ops/site', 'main', 'GET', " . "$" . "path);\n"
-        . "    " . "$" . "paths[" . "$" . "module]['" . "' . " . "$" . "kind . '" . "'] = " . "$" . "response['path'];\n"
+        . '$' . "paths[" . '$' . "module][" . '$' . "kind] = " . '$' . "response['path'];\n"
         . "  }\n"
         . "}\n"
         . "$" . "crossSitePath = 'sites/' . " . var_export($otherSiteId, true) . " . '/order-chatgpt/content_studio/orders/content-studio-1.json';\n"
