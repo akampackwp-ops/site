@@ -59,7 +59,11 @@ try {
     $rejected = true;
 }
 $assert($rejected, 'function calls in config are rejected');
-$assert(!file_exists($sideEffectPath), 'rejected config function call has no filesystem side effect');
+$sideEffectOccurred = file_exists($sideEffectPath);
+if ($sideEffectOccurred) {
+    @unlink($sideEffectPath);
+}
+$assert(!$sideEffectOccurred, 'rejected config function call has no filesystem side effect');
 
 $rejected = false;
 try {
