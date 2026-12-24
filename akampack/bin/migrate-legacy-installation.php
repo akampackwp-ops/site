@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * One-time, local-only upgrade of a pre-site-identity installation.
- * Usage: php bin/migrate-legacy-installation.php docs-brand
+ * Usage: php bin/migrate-legacy-installation.php akampack/docs-brand
  * This never connects to or modifies the database.
  */
 if (PHP_SAPI !== 'cli') {
@@ -23,7 +23,7 @@ require_once $helper;
 $brandFolder = $argv[1] ?? '';
 if (!cms_installation_brand_reference_folder_is_valid($brandFolder)
     || !cms_installation_brand_reference_folder_resolves_safely(dirname($root), $brandFolder)) {
-    fwrite(STDERR, "Pass a valid existing brand folder, for example: docs-brand\n");
+    fwrite(STDERR, "Pass a valid existing brand folder, for example: akampack/docs-brand\n");
     exit(1);
 }
 if (is_link($configFile) || !is_file($configFile) || !is_readable($configFile)) {
