@@ -116,41 +116,47 @@ jobs:
       - name: Check SEO analyzer JavaScript
         run: node --check akampack/admin/assets/seo-audit.js
 
-  mother-ui:
-    name: Mother UI multi-browser and accessibility audits
+  multilingual-sitemap:
+    name: Multilingual sitemap and locale regression tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Playwright
-        run: python -m pip install --upgrade pip playwright
-      - name: Install Chromium, Firefox and WebKit
-        run: python -m playwright install --with-deps chromium firefox webkit
-      - name: Run multilingual sitemap audit
-        run: python theme/tests/test_multilingual_sitemap_audit.py
-      - name: Run shared UI Chromium browser tests
-        run: python theme/tests/run_mother_playwright.py --browser chromium
-      - name: Audit demo pages and responsive renders
-        run: python theme/tests/audit_demo_pages.py
-      - name: Inventory legacy HTML demos
-        run: python theme/tests/audit_legacy_demo_inventory.py
-      - name: Run cross-browser locale, accessibility and motion audit
-        run: python theme/tests/run_cross_browser_audit.py
-      - name: Audit CSS tokens and selector consumers
-        run: python theme/tests/audit_css_consumers.py
-      - name: Audit shared menu lifecycle
-        run: python theme/tests/audit_mother_js.py
-      - name: Audit final page content and component naming
-        run: python theme/tests/audit_final_content.py
-      - name: Upload demo audit reports
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Run offline sitemap and locale tests
+        run: python Tools/akam/test_multilingual_sitemap_audit.py
+
+  mother-ui:
+    name: Mother UI browser regression (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          name: akampack-expanded-demo-audit
-          path: |
-            artifacts/demo-audit/
-            artifacts/legacy-demo-audit/
-          if-no-files-found: warn
+          python-version: "3.12"
+      - name: Install Playwright browser
+        run: |
+          python -m pip install --upgrade pip playwright
+          python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Start local test server
+        shell: bash
+        run: |
+          python -m http.server 8765 --directory . > "$RUNNER_TEMP/public-ui-http.log" 2>&1 &
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:8765/theme/home.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/public-ui-http.log"
+          exit 1
+      - name: Run public interaction suite in ${{ matrix.browser }}
+        env:
+          PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+          PUBLIC_UI_BASE_URL: http://127.0.0.1:8765
+        run: python akampack/tests/public_interactions_browser_test.py
