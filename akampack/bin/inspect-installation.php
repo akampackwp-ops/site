@@ -130,6 +130,7 @@ if (!is_string($privateInput) || !cms_installation_path_input_is_valid($privateI
 }
 
 $markerInfo = null;
+$markerValid = false;
 if ($privatePath !== false) {
     $markerPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
     $markerInfo = $fileInfo($markerPath);
@@ -139,9 +140,9 @@ if ($privatePath !== false) {
         $add('installed.lock', 'FAIL', 'Marker is not a regular owner-only file.');
     } else {
         $marker = @file_get_contents($markerPath);
-        $validMarker = is_string($marker) && strlen($marker) <= 1024
+        $markerValid = is_string($marker) && strlen($marker) <= 1024
             && preg_match('/\Ainstalled_at=[^\r\n]{1,80}\n?\z/D', $marker) === 1;
-        $add('installed.lock', $validMarker ? 'OK' : 'WARN',
+        $add('installed.lock', $markerValid ? 'OK' : 'WARN',
             $validMarker ? 'Regular marker with the expected format.' : 'Marker exists but its contents do not match the expected format.');
     }
 
@@ -205,7 +206,7 @@ try {
 }
 
 $dbAvailable = $config !== null && $privatePath !== false
-    && $markerInfo !== null && $markerInfo['state'] === 'file'
+    && $markerInfo !== null && $markerInfo['state'] === 'file' && $markerValid
     && extension_loaded('pdo_mysql') && in_array('mysql', PDO::getAvailableDrivers(), true);
 
 if (!$dbAvailable) {
