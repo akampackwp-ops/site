@@ -336,31 +336,6 @@ foreach (cms_modules_catalog() as $modulePackage) {
         $modulePackages[$packageSlug] = true;
     }
 }
-$moduleDefinitions = [
-    'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
-    'seo' => ['label' => 'سئو', 'always' => true],
-    'multilingual' => ['label' => 'ترجمه', 'always' => false],
-    'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
-];
-$moduleCounts = [];
-foreach ($moduleDefinitions as $module => $definition) {
-    if (!$definition['always'] && !isset($modulePackages[$module])) continue;
-    $moduleCounts[$module] = ['label' => $definition['label'], 'unsent' => 0, 'sent' => 0];
-}
-foreach ($orders as $order) {
-    $module = (string) ($order['module'] ?? '');
-    if (!isset($moduleCounts[$module])) continue;
-    $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
-    $orderStatus = (string) ($order['status'] ?? 'pending');
-    if (in_array($orderStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
-        || ($order['queue_status'] ?? '') === 'completed'
-        || (in_array($module, ['content_studio', 'google_reports'], true) && $orderStatus === 'delivery_received')) continue;
-    if (!empty($order['local_outbox']) || in_array($orderStatus, ['queued', 'send_failed'], true)) {
-        $moduleCounts[$module]['unsent'] += $units;
-    } elseif (!empty($order['github_commit']) || in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true)) {
-        $moduleCounts[$module]['sent'] += $units;
-    }
-}
 function cms_github_order_readable_datetime(mixed $value): string {
     if(!is_string($value)||trim($value)==='')return '';
     try{
@@ -519,19 +494,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
 <div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button"<?= (!$canReceiveOrders || $receiveCooldownActive) ? ' disabled title="' . cms_escape(!$canReceiveOrders ? 'سفارش ارسال‌شده و منتظر نتیجه‌ای برای دریافت وجود ندارد.' : 'فعلاً فایل یا سفارش جدیدی برای دریافت پیدا نشده است؛ کمی بعد دوباره بررسی می‌شود.') . '"' : '' ?>>دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
-<?php if ($moduleCounts !== []): ?>
-<div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
-<?php foreach ($moduleCounts as $module => $moduleCount): ?>
-<article class="github-module-card">
-<h3><?= cms_escape($moduleCount['label']) ?></h3>
-<div class="github-module-values">
-<div class="github-module-pending"><strong><?= (int) $moduleCount['unsent'] ?></strong><span>ارسال نشده</span></div>
-<div class="github-module-failed"><strong><?= (int) $moduleCount['sent'] ?></strong><span>ارسال شده</span></div>
-</div>
-</article>
-<?php endforeach; ?>
-</div>
-<?php endif; ?>
+
 <?php
 $moduleState = cms_module_state_read();
 $visibleOrders = array_values(array_filter($orders, static function (array $order) use ($moduleState): bool {
@@ -569,7 +532,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <option value="manual" <?= $executionMode === 'manual' ? 'selected' : '' ?>>دستی؛ ارسال بسته به ChatGPT و دریافت خروجی از GitHub</option>
 <option value="openai" <?= $executionMode === 'openai' ? 'selected' : '' ?>>خودکار؛ انجام سفارش با OpenAI API و ثبت نتیجه در GitHub</option>
 </select></label>
-<div class="github-actions field-wide"><button type="submit" data-save-indicator>ذخیره روش اجرا</button></div>
+<div class="github-actions field-wide"><button type="submit">ذخیره روش اجرا</button></div>
 </form>
 <p class="hint">وضعیت OpenAI: <?= !empty(($aiConfig = cms_openai_config_read())['enabled']) && !empty($aiConfig['tested_at']) ? 'فعال و آزمایش‌شده' : 'برای حالت خودکار آماده نیست؛ تنظیمات OpenAI را در تنظیمات اصلی تکمیل کن.' ?></p>
 </section>
