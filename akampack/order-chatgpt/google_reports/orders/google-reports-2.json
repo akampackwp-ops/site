@@ -10965,7 +10965,7 @@
     "order_system": "kaveh-order-chatgpt",
     "order_id": "google-reports-2",
     "status": "pending",
-    "queue_status": "pending",
+    "queue_status": "completed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
@@ -10998,5 +10998,6 @@
     },
     "expected_delivery_path": "akampack/order-chatgpt/google_reports/deliveries/google-reports-2.json",
     "status_path": "akampack/order-chatgpt/google_reports/status/google-reports-2.json",
-    "order_path": "akampack/order-chatgpt/google_reports/orders/google-reports-2.json"
+    "order_path": "akampack/order-chatgpt/google_reports/orders/google-reports-2.json",
+    "completed_at": "2026-12-24T14:20:08+00:00"
 }
