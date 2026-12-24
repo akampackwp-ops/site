@@ -1090,6 +1090,60 @@ function cms_order_chatgpt_retry_failed_sends(int $limit = 200): array
     ];
 }
 
+/**
+ * Adopt legacy records found only in this installation's private order directory.
+ * This never reads or assigns ownership to repository-global/remote legacy files.
+ */
+function cms_order_chatgpt_adopt_legacy_local_order(string $path, string $module, string $orderId): array
+{
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه سفارش قدیمی برای ارتقا معتبر نیست.');
+    }
+    $expectedPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+    if (!hash_equals($expectedPath, $path) || is_link($path) || !is_file($path)) {
+        throw new RuntimeException('فقط سفارش محلی داخل فضای خصوصی نصب جاری قابل ارتقا است.');
+    }
+    $order = cms_order_chatgpt_json_read($path);
+    if (array_is_list($order) || ($order['module'] ?? null) !== $module
+        || ($order['order_id'] ?? null) !== $orderId
+        || !is_string($order['status'] ?? null) || trim($order['status']) === '') {
+        throw new RuntimeException('ساختار یا شناسه سفارش قدیمی برای ارتقا معتبر نیست.');
+    }
+    $siteId = cms_order_chatgpt_site_id();
+    if (array_key_exists('site_id', $order)
+        && (!is_string($order['site_id']) || !hash_equals($siteId, $order['site_id']))) {
+        throw new RuntimeException('سفارش قدیمی دارای مالکیت دیگری است و قابل ارتقا نیست.');
+    }
+
+    $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
+    clearstatcache(true, $outboxPath);
+    $outboxStat = @lstat($outboxPath);
+    $outbox = null;
+    if ($outboxStat !== false) {
+        if (!is_array($outboxStat) || (($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
+            throw new RuntimeException('بسته صف قدیمی فایل عادی و امنی نیست؛ ارتقا متوقف شد.');
+        }
+        $outbox = cms_order_chatgpt_json_read($outboxPath);
+        $outboxId = $outbox['internal_order_id'] ?? $outbox['order_id'] ?? $outbox['request_id'] ?? null;
+        if (array_is_list($outbox) || ($outbox['module'] ?? null) !== $module || $outboxId !== $orderId
+            || (array_key_exists('site_id', $outbox) && (!is_string($outbox['site_id']) || !hash_equals($siteId, $outbox['site_id'])))) {
+            throw new RuntimeException('مالکیت یا شناسه بسته صف قدیمی قابل اثبات نیست؛ ارتقا متوقف شد.');
+        }
+        if (isset($outbox['task'])) {
+            if (!is_array($outbox['task']) || (array_key_exists('site_id', $outbox['task'])
+                && (!is_string($outbox['task']['site_id']) || !hash_equals($siteId, $outbox['task']['site_id'])))) {
+                throw new RuntimeException('مالکیت task در بسته صف قدیمی معتبر نیست؛ ارتقا متوقف شد.');
+            }
+            $outbox['task']['site_id'] = $siteId;
+        }
+        $outbox['site_id'] = $siteId;
+        cms_order_chatgpt_json_write($outboxPath, $outbox);
+    }
+    $order['site_id'] = $siteId;
+    cms_order_chatgpt_json_write($path, $order);
+    return $order;
+}
+
 function cms_order_chatgpt_local_orders(?string $module = null): array
 {
     cms_order_chatgpt_storage_bootstrap();
@@ -1141,7 +1195,7 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
                     continue;
                 }
                 try {
-                    $item = cms_order_chatgpt_json_read($path);
+                    $item = cms_order_chatgpt_adopt_legacy_local_order($path, $moduleName, $fileMatch[1]);
                     if (!is_array($item) || array_is_list($item)
                         || !cms_order_chatgpt_remote_record_belongs_to_site($item)
                         || ($item['module'] ?? null) !== $moduleName
@@ -1161,7 +1215,7 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
                 || !str_ends_with($file, '.json') || !cms_order_chatgpt_id_valid($orderId)) {
                 throw new RuntimeException('یکی از فایل‌های سفارش استودیو محتوا فایل عادی با شناسه معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
             }
-            $item = cms_order_chatgpt_json_read($path);
+            $item = cms_order_chatgpt_adopt_legacy_local_order($path, $moduleName, $orderId);
             if (!is_array($item) || array_is_list($item) || !cms_order_chatgpt_remote_record_belongs_to_site($item) || ($item['module'] ?? null) !== $moduleName
                 || ($item['order_id'] ?? null) !== $orderId || !is_string($item['status'] ?? null) || trim($item['status']) === '') {
                 throw new RuntimeException('محتوای یکی از سفارش‌های استودیو محتوا با نام فایل یا ساختار سفارش سازگار نیست؛ محاسبه ظرفیت متوقف شد.');
