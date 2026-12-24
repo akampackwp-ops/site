@@ -10,6 +10,37 @@ cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
 $actor=cms_require_permission('settings.manage');
 google_reports_storage_bootstrap();
+if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['operation']??'')==='run_manual_job'){
+    if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
+    $jobId=$_POST['job_id']??'';
+    if(!is_string($jobId)||!preg_match('/\\Agrj-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$jobId)){
+        http_response_code(400);exit('شناسه پیگیری معتبر نیست.');
+    }
+    $ownedJob=google_reports_manual_job_status($jobId,(int)$actor['id']);
+    if($ownedJob===null){http_response_code(404);exit('درخواست پیدا نشد.');}
+    if(in_array($ownedJob['status'],['completed','failed'],true)){
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        echo json_encode($ownedJob,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+        exit;
+    }
+    if(session_status()===PHP_SESSION_ACTIVE&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست ممکن نشد.');
+    @set_time_limit(90);
+    try{
+        if(!defined('CMS_SKIP_MODULE_BOOT'))define('CMS_SKIP_MODULE_BOOT',true);
+        if(!defined('GOOGLE_REPORTS_INTERNAL_RUN'))define('GOOGLE_REPORTS_INTERNAL_RUN',true);
+        require_once __DIR__.'/worker.php';
+        $runnerResult=google_reports_worker_process(true);
+        if($runnerResult==='failed')error_log('Google Reports internal runner returned failure for '.$jobId);
+    }catch(Throwable $runnerError){
+        error_log('Google Reports internal runner failed ['.$jobId.']: '.get_class($runnerError).' / '.$runnerError->getMessage());
+    }
+    $freshStatus=google_reports_manual_job_status($jobId,(int)$actor['id']);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, private');
+    echo json_encode($freshStatus??$ownedJob,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    exit;
+}
 if(array_key_exists('job_status',$_GET)){
     if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET'){header('Allow: GET');http_response_code(405);exit;}
     $jobId=$_GET['job_status'];
