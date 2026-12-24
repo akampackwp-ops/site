@@ -1238,6 +1238,10 @@ function google_reports_sync_deliveries_unlocked(): array {
     }
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
+    // The central storage bootstrap creates only the shared deliveries root.
+    // Ensure the module-specific directory exists even when GitHub has no delivery
+    // files yet; otherwise a first-time sync fails while trying to scan an absent folder.
+    cms_order_chatgpt_local_path('deliveries', 'google_reports', 'google-reports-bootstrap');
     $deliveryDirectory = cms_order_chatgpt_private_root() . '/deliveries/google_reports';
     foreach (google_reports_json_files($deliveryDirectory) as $deliveryPath) {
         $name = basename($deliveryPath);
