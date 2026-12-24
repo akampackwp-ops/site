@@ -556,12 +556,17 @@ $runBootstrapFixture = static function (string $case) use ($bootstrapFixtureBase
         unset($config['site_id']);
     } elseif ($case === 'invalid-site-id') {
         $config['site_id'] = 'not-a-uuid';
+    } elseif ($case === 'missing-installation-id') {
+        unset($config['installation_id']);
+    } elseif ($case === 'invalid-installation-id') {
+        $config['installation_id'] = 'not-a-uuid';
     }
     if (file_put_contents($app . '/config.php', "<?php\ndeclare(strict_types=1);\nreturn " . var_export($config, true) . ";\n") === false) {
         throw new RuntimeException('Could not write bootstrap fixture config.');
     }
     $lockSiteId = $case === 'tampered-marker' ? '9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32' : $siteId;
-    $lock = "site_id=" . $lockSiteId . "\ninstallation_id=" . $installationId . "\ninstalled_at=2026-12-24T00:00:00+03:30\n";
+    $lockInstallationId = $case === 'tampered-installation-marker' ? 'ac7d5f14-6e9a-4b1d-8f45-9e8d7c6b5a43' : $installationId;
+    $lock = "site_id=" . $lockSiteId . "\ninstallation_id=" . $lockInstallationId . "\ninstalled_at=2026-12-24T00:00:00+03:30\n";
     if (file_put_contents($private . DIRECTORY_SEPARATOR . 'installed.lock', $lock) === false) {
         throw new RuntimeException('Could not write bootstrap fixture lock.');
     }
@@ -593,7 +598,7 @@ try {
         && ($validBootstrapData['site_id'] ?? null) === '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10'
         && ($validBootstrapData['installation_id'] ?? null) === '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21',
         'real bootstrap accepts valid site and installation identities and publishes runtime constants');
-    foreach (['missing-site-id', 'invalid-site-id', 'tampered-marker'] as $case) {
+    foreach (['missing-site-id', 'invalid-site-id', 'missing-installation-id', 'invalid-installation-id', 'tampered-marker', 'tampered-installation-marker'] as $case) {
         $result = $runBootstrapFixture($case);
         $assert($result['exit'] !== 0 && !str_contains($result['stdout'], '"installed":true'),
             'real bootstrap fails closed for ' . $case);
