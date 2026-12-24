@@ -111,6 +111,16 @@ if(isset($deliverySync)&&$importedCount===0&&($syncFailures??[])===[]&&($syncErr
 if($batchOrderIds!==[])usort($slotArticles,static fn(array $a,array $b):int=>array_search((string)($a['order_id']??''),$batchOrderIds,true)<=>array_search((string)($b['order_id']??''),$batchOrderIds,true));
 $displaySlotCount=in_array(($slotStatus['status']??'idle'),['creating','publishing','active','finalizing'],true)||(($slotStatus['status']??'idle')==='idle'&&count($legacyOrderIds)===5)?5:count($slotArticles);
 $batchReady=count($slotArticles)===5;$batchGithubReady=empty($slotStatus['github_failed']);$batchSocialReady=content_studio_social_enabled_channels()!==[];
+$contentStudioOrders=cms_order_chatgpt_local_orders('content_studio');
+if($batchOrderIds!==[])$contentStudioOrders=array_values(array_filter($contentStudioOrders,static fn(array $order):bool=>in_array((string)($order['order_id']??''),$batchOrderIds,true)));
+$contentStudioOrderCounts=['total'=>count($contentStudioOrders),'pending'=>0,'received'=>0,'completed'=>0,'failed'=>0];
+foreach($contentStudioOrders as $contentStudioOrder){
+ $orderState=(string)($contentStudioOrder['status']??'pending');$queueState=(string)($contentStudioOrder['queue_status']??'');
+ if(in_array($orderState,['completed','superseded','cancelled','rejected'],true)||$queueState==='completed'){$contentStudioOrderCounts['completed']++;continue;}
+ if($orderState==='delivery_received'){$contentStudioOrderCounts['received']++;continue;}
+ if(in_array($orderState,['failed','send_failed'],true)||$queueState==='failed'){$contentStudioOrderCounts['failed']++;continue;}
+ $contentStudioOrderCounts['pending']++;
+}
 $websiteQueueItems=[];$retryableWebsiteQueues=[];
 try{
  $websiteQueueItems=content_studio_queue_items();
@@ -136,6 +146,13 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=content_st
 </section>
 </div>
 <div class="cs-tab-content" data-cs-tab-panel="orders"<?= $activeTab==='orders'?'':' hidden' ?>>
+<div class="cs-order-counts" aria-label="آمار سفارش‌های چرخه فعلی">
+ <div><strong><?=cms_escape((string)$contentStudioOrderCounts['total'])?></strong><span>کل سفارش‌ها</span></div>
+ <div><strong><?=cms_escape((string)$contentStudioOrderCounts['pending'])?></strong><span>در انتظار انجام</span></div>
+ <div><strong><?=cms_escape((string)$contentStudioOrderCounts['received'])?></strong><span>تحویل دریافت‌شده</span></div>
+ <div><strong><?=cms_escape((string)$contentStudioOrderCounts['completed'])?></strong><span>تکمیل‌شده</span></div>
+ <div><strong><?=cms_escape((string)$contentStudioOrderCounts['failed'])?></strong><span>دارای خطا</span></div>
+</div>
 <form method="post" class="cs-batch-action cs-sync-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="sync_deliveries"><button class="cs-secondary" type="submit">دریافت مقاله‌های تحویل‌شده از GitHub</button><small>دریافت و ثبت تحویل‌ها فقط با اقدام صریح مدیر انجام می‌شود.</small></form>
 <?php if($retryableWebsiteQueues!==[]):?><section class="cs-queue-recovery"><h2>انتشارهای وب‌سایت نیازمند بررسی</h2><?php foreach($retryableWebsiteQueues as $queueItem):?><form method="post" class="cs-queue-recovery-item"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="retry_website_queue"><input type="hidden" name="queue_file" value="<?=cms_escape((string)$queueItem['_file'])?>"><span><?=cms_escape((string)($queueItem['title']??$queueItem['_file']))?></span><small><?=cms_escape((string)$queueItem['status'])?> · تلاش <?=cms_escape((string)($queueItem['retry_count']??0))?> از ۳</small><button class="cs-secondary" type="submit">بررسی و بازیابی انتشار</button></form><?php endforeach;?></section><?php endif;?>
 <?php if(($slotStatus['status']??'idle')==='idle'):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-primary" type="submit"><?=!$legacyBatchDetected?'شروع ساخت ۵ مقاله':'ادامه چرخه سفارش‌های موجود'?></button><small>پنج سفارش مستقل ساخته یا چرخه قدیمی امن بازیابی می‌شود و سفارش‌ها مستقیماً برای GitHub ارسال می‌شوند.</small></form><?php elseif(in_array(($slotStatus['status']??''),['creating','publishing'],true)):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-primary" type="submit">ادامه ساخت و ارسال سفارش‌ها</button></form><?php elseif(($slotStatus['status']??'')==='active'&&!$batchGithubReady):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="start_batch"><button class="cs-secondary" type="submit">تلاش مجدد ارسال سفارش‌ها به GitHub</button></form><?php elseif(($slotStatus['status']??'')==='active'):?><?php elseif(($slotStatus['status']??'')==='finalizing'):?><form method="post" class="cs-batch-action"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="finalize_batch"><button class="cs-primary" type="submit">ادامه ثبت نهایی</button></form><?php endif;?>
