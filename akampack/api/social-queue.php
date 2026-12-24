@@ -105,7 +105,7 @@ if (!is_string($sourceId) || preg_match('/\\A[a-zA-Z0-9._:-]{1,128}\\z/D', $sour
     || !is_array($articleUrlParts) || strtolower((string)($articleUrlParts['scheme'] ?? '')) !== 'https'
     || !is_string($articleUrlParts['host'] ?? null) || $articleUrlParts['host'] === ''
     || isset($articleUrlParts['user']) || isset($articleUrlParts['pass']) || isset($articleUrlParts['query']) || isset($articleUrlParts['fragment'])
-    || !str_starts_with((string)($articleUrlParts['path'] ?? ''), '/article/')
+    || preg_match('~(?:^|/)article/[^/]+/?$~D', (string)($articleUrlParts['path'] ?? '')) !== 1
     || !is_string($scheduleAt) || !is_array($channels) || !array_is_list($channels)
     || $channels === [] || count($channels) > 5 || !is_array($socialContent) || array_is_list($socialContent)
     || !is_array($image) || array_is_list($image)) {
