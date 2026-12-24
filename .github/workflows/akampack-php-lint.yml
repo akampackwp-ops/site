@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up PHP 8.5
         uses: shivammathur/setup-php@v2
@@ -109,7 +109,7 @@ jobs:
 
       - name: Upload PHP diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: akampack-php-diagnostics
           path: ${{ runner.temp }}/akampack-test-results/
