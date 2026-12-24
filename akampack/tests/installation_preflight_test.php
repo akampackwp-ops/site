@@ -19,18 +19,25 @@ $assert(!cms_installation_site_id_is_valid('7F4A2D91-3C6B-4E8A-9D12-6B5C4A3F2E10
 $assert(!cms_installation_site_id_is_valid('akampack'), 'site name is not accepted as a site identity');
 $assert(!cms_installation_site_id_is_valid(null), 'missing site identity is not a valid UUID');
 
-$identityLock = "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\ninstalled_at=2026-12-24T00:00:00+00:00\n";
-$assert(cms_installation_site_id_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', $identityLock), 'private installation marker accepts the original site identity');
-$assert(!cms_installation_site_id_matches_lock('8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', $identityLock), 'changing config site identity without changing private marker is rejected');
-$assert(!cms_installation_site_id_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', "installed_at=2026-12-24T00:00:00+00:00\n"), 'legacy marker without site identity is rejected pending migration');
-$assert(!cms_installation_site_id_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', str_replace('site_id=', 'site_id=8', $identityLock)), 'tampered private marker is rejected');
+$identityLock = "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\ninstallation_id=6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d\ninstalled_at=2026-12-24T00:00:00+00:00\n";
+$assert(cms_installation_identity_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'private installation marker accepts the original site and installation identities');
+$assert(!cms_installation_identity_matches_lock('8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'changing config site identity without changing private marker is rejected');
+$assert(!cms_installation_identity_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '7a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'changing installation identity while retaining site identity is rejected');
+$assert(!cms_installation_identity_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\ninstalled_at=2026-12-24T00:00:00+00:00\n"), 'legacy marker without installation identity is rejected pending migration');
+$assert(!cms_installation_identity_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', str_replace('installation_id=', 'installation_id=7', $identityLock)), 'tampered private installation marker is rejected');
 
 $generatedSiteIds = [];
+$generatedInstallationIds = [];
 for ($index = 0; $index < 256; $index++) {
     $generatedSiteId = cms_installation_generate_site_id();
     $assert(cms_installation_site_id_is_valid($generatedSiteId), 'generated site identity is canonical UUIDv4 #' . $index);
     $assert(!isset($generatedSiteIds[$generatedSiteId]), 'generated site identity is unique in the sample #' . $index);
     $generatedSiteIds[$generatedSiteId] = true;
+    $generatedInstallationId = cms_installation_generate_installation_id();
+    $assert(cms_installation_site_id_is_valid($generatedInstallationId), 'generated installation identity is canonical UUIDv4 #' . $index);
+    $assert(!isset($generatedInstallationIds[$generatedInstallationId]), 'generated installation identity is unique in the sample #' . $index);
+    $assert($generatedInstallationId !== $generatedSiteId, 'site and installation identities are independently generated #' . $index);
+    $generatedInstallationIds[$generatedInstallationId] = true;
 }
 $failedCheck = static function (array $report, string $label): bool {
     foreach ($report['checks'] as $check) {
@@ -371,8 +378,11 @@ $assert(str_contains($bootstrapSource, '!array_key_exists(\'site_id\', $config)'
 $assert(str_contains($bootstrapSource, 'cms_installation_site_id_is_valid($config[\'site_id\'])'), 'installed bootstrap rejects malformed site identity');
 $assert(str_contains($bootstrapSource, 'define(\'CMS_SITE_ID\', $config[\'site_id\'])'), 'installed bootstrap publishes the validated site identity as a runtime constant');
 $assert(str_contains($bootstrapSource, 'مهاجرت مالکیت‌محور لازم است'), 'legacy installations receive an explicit migration-required failure');
-$assert(str_contains($bootstrapSource, 'cms_installation_site_id_matches_lock($config[\\'site_id\\'], $installLockContents)'), 'bootstrap compares config identity with the private installation marker');
-$assert(str_contains($installerSource, '$lockContents = "site_id=" . $siteId'), 'installer records site identity in the private install marker');
+$assert(str_contains($bootstrapSource, 'cms_installation_identity_matches_lock($config[\\'site_id\\'], $config[\\'installation_id\\'], $installLockContents)'), 'bootstrap compares both configured identities with the private installation marker');
+$assert(str_contains($bootstrapSource, "define('CMS_INSTALLATION_ID', \\$config['installation_id'])"), 'bootstrap exposes validated installation identity as a runtime constant');
+$assert(str_contains($installerSource, '$installationId = cms_installation_generate_installation_id()'), 'installer generates a fresh installation identity');
+$assert(str_contains($installerSource, '$lockContents = "site_id=" . $siteId . "\\ninstallation_id=" . $installationId'), 'installer records both identities in the private install marker');
+$assert(str_contains($configExampleSource, "'installation_id'"), 'example config documents the independent installation identity');
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 $assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'trim($path)'), 'shared helper validates path input before filesystem APIs');
