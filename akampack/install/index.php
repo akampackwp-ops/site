@@ -131,7 +131,7 @@ $adminUsername = trim($_POST['admin_username']);
 $adminPassword = $_POST['admin_password'];
 $adminPasswordConfirm = $_POST['admin_password_confirm'];
 
-if ($siteName === '' || strlen($siteName) > 360
+if (!cms_installation_site_name_is_valid($siteName)
     || !cms_installation_path_input_is_valid($privateInput) || strlen($privateInput) > 4096
     || $dbHost === '' || !preg_match('/\A[a-zA-Z0-9._:-]{1,255}\z/D', $dbHost)
     || !preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $dbName)
