@@ -99,6 +99,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $totalDownloaded = 0;
             $totalIgnored = 0;
             $failedModules = [];
+            $moduleIssues = [];
             foreach ($modulesToSync as $moduleName => $adapterPath) {
                 try {
                     require_once $adapterPath;
@@ -118,6 +119,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $totalImported += $imported;
                     $totalDownloaded += $downloadedCount;
                     $totalIgnored += $ignored;
+                    foreach (['failures', 'sync_errors', 'errors'] as $issueGroup) {
+                        foreach (($syncResult[$issueGroup] ?? []) as $issue) {
+                            if (!is_array($issue)) continue;
+                            $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? '');
+                            $issueType = (string) ($issue['type'] ?? 'خطای همگام‌سازی');
+                            $issueMessage = trim((string) ($issue['message'] ?? ''));
+                            $issueMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $issueMessage) ?? '';
+                            $moduleIssues[] = ($moduleLabels[$moduleName] ?? $moduleName) . ($issueId !== '' ? ' · ' . $issueId : '') . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . substr($issueMessage, 0, 220) : '');
+                        }
+                    }
                     $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مقاله واردشده، ' . $ignored . ' رد یا تکراری';
                 } catch (Throwable $moduleError) {
                     $failedModules[] = $moduleName . ' (' . get_class($moduleError) . ')';
@@ -127,7 +138,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             $notice = 'بروزرسانی سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد رد یا تکراری بود. ' . implode('؛ ', $results);
-            if ($failedModules !== []) $error = 'بروزرسانی بعضی بخش‌ها ناموفق بود: ' . implode('، ', $failedModules) . '. جزئیات در گزارش خطای سرور ثبت شد.';
+            $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
+            if ($partialProblems !== []) $error = 'بروزرسانی کامل نبود؛ موارد نیازمند بررسی: ' . implode(' | ', $partialProblems);
         } elseif ($action === 'save_execution_mode') {
             $mode = is_string($_POST['execution_mode'] ?? null) ? $_POST['execution_mode'] : 'manual';
             if (!in_array($mode, ['manual', 'openai'], true)) throw new InvalidArgumentException('روش اجرای سفارش معتبر نیست.');
@@ -179,11 +191,10 @@ if ($isAjax) {
     // optional module reports a recoverable failure. Keep the AJAX action
     // successful so the button does not show a false total-failure mark; retain
     // the module diagnostics in the status message and structured response.
-    if (($action ?? '') === 'refresh_all_orders' && $error !== '' && !empty($failedModules) && $notice !== '') {
-        $partialMessage = $notice . ' بخش‌های نیازمند بررسی: ' . implode('، ', $failedModules) . '.';
-        cms_admin_json_response(true, $partialMessage, 200, [
+    if (($action ?? '') === 'refresh_all_orders' && $error !== '' && !empty($partialProblems) && $notice !== '') {
+        cms_admin_json_response(true, $notice . ' ' . $error, 200, [
             'partial' => true,
-            'module_errors' => array_values($failedModules),
+            'module_errors' => array_values($partialProblems),
         ]);
     }
     if ($error !== '') cms_admin_json_response(false, $error, 422);
