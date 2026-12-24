@@ -1,0 +1,175 @@
+<?php
+declare(strict_types=1);
+
+/** Redirect rules are private, installation-local SEO data. */
+function cms_redirect_storage_path(): string
+{
+    if (!defined('CMS_PRIVATE_PATH') || !is_dir(CMS_PRIVATE_PATH) || is_link(CMS_PRIVATE_PATH)) {
+        throw new RuntimeException('فضای خصوصی ریدایرکت در دسترس نیست.');
+    }
+    $directory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'seo';
+    if (is_link($directory)) throw new RuntimeException('مسیر ذخیره ریدایرکت معتبر نیست.');
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('ساخت فضای ذخیره ریدایرکت ناموفق بود.');
+    }
+    $real = realpath($directory);
+    if ($real === false || is_link($directory) || !is_dir($real) || !is_writable($real)) {
+        throw new RuntimeException('فضای ذخیره ریدایرکت امن یا قابل‌نوشتن نیست.');
+    }
+    return $real . DIRECTORY_SEPARATOR . 'redirects.json';
+}
+
+function cms_redirect_normalize_path(string $value): string
+{
+    $value = trim($value);
+    if ($value === '' || strlen($value) > 2048 || preg_match('//u', $value) !== 1
+        || str_contains($value, "\\") || str_contains($value, "\0")) {
+        throw new InvalidArgumentException('آدرس باید یک مسیر داخلی معتبر باشد.');
+    }
+    $parts = parse_url($value);
+    if (!is_array($parts) || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user'])
+        || isset($parts['pass']) || isset($parts['fragment'])) {
+        throw new InvalidArgumentException('فقط آدرس داخلی سایت قابل ثبت است؛ دامنه یا fragment وارد نکنید.');
+    }
+    $path = (string) ($parts['path'] ?? '');
+    if ($path === '') throw new InvalidArgumentException('مسیر آدرس خالی است.');
+    $path = rawurldecode($path);
+    if ($path[0] !== '/') $path = '/' . $path;
+    if (preg_match('/[\x00-\x1F\x7F]/', $path) === 1 || preg_match('~(?:^|/)\.\.(?:/|$)~', $path) === 1) {
+        throw new InvalidArgumentException('مسیر آدرس مجاز نیست.');
+    }
+    $path = preg_replace('~/+~', '/', $path) ?? $path;
+    if ($path !== '/') $path = rtrim($path, '/');
+    return $path;
+}
+
+function cms_redirect_rules_read(): array
+{
+    $path = cms_redirect_storage_path();
+    if (is_link($path)) throw new RuntimeException('فایل ریدایرکت معتبر نیست.');
+    if (!is_file($path)) return [];
+    if (!is_readable($path) || filesize($path) > 2_097_152) throw new RuntimeException('فایل ریدایرکت قابل خواندن نیست.');
+    $raw = file_get_contents($path);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($data) || ($data['schema'] ?? null) !== 1 || !is_array($data['rules'] ?? null)) {
+        throw new RuntimeException('ساختار فایل ریدایرکت معتبر نیست.');
+    }
+    $rules = [];
+    foreach ($data['rules'] as $rule) {
+        if (!is_array($rule) || !is_string($rule['source'] ?? null) || !is_string($rule['target'] ?? null)) continue;
+        try {
+            $source = cms_redirect_normalize_path($rule['source']);
+            $target = cms_redirect_normalize_path($rule['target']);
+        } catch (Throwable) { continue; }
+        if ($source === $target) continue;
+        $rules[$source] = [
+            'source' => $source, 'target' => $target,
+            'status' => in_array((int) ($rule['status'] ?? 301), [301, 302], true) ? (int) ($rule['status'] ?? 301) : 301,
+            'enabled' => ($rule['enabled'] ?? true) === true,
+            'automatic' => ($rule['automatic'] ?? false) === true,
+            'hits' => max(0, (int) ($rule['hits'] ?? 0)),
+            'updated_at' => is_string($rule['updated_at'] ?? null) ? $rule['updated_at'] : '',
+        ];
+    }
+    return array_values($rules);
+}
+
+function cms_redirect_rules_write(array $rules): void
+{
+    $path = cms_redirect_storage_path();
+    $payload = json_encode(['schema' => 1, 'updated_at' => gmdate(DATE_ATOM), 'rules' => array_values($rules)],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+    $temp = $path . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $written = @file_put_contents($temp, $payload, LOCK_EX);
+    if ($written !== strlen($payload) || !@rename($temp, $path)) {
+        @unlink($temp);
+        throw new RuntimeException('ذخیره قوانین ریدایرکت انجام نشد.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+}
+
+function cms_redirect_rule_save(string $sourceInput, string $targetInput, int $status = 301, bool $automatic = false): array
+{
+    if (!in_array($status, [301, 302], true)) throw new InvalidArgumentException('نوع ریدایرکت معتبر نیست.');
+    $source = cms_redirect_normalize_path($sourceInput);
+    $target = cms_redirect_normalize_path($targetInput);
+    if ($source === $target) throw new InvalidArgumentException('مبدأ و مقصد نمی‌توانند یکسان باشند.');
+    $rules = cms_redirect_rules_read();
+    foreach ($rules as $rule) {
+        if ($rule['source'] === $source && !$automatic) {
+            // Explicit manual rules may be edited; automatic updates never overwrite manual rules.
+            if ($rule['automatic'] === false) {
+                $rules = array_values(array_filter($rules, static fn(array $item): bool => $item['source'] !== $source));
+                break;
+            }
+        }
+        if ($rule['source'] === $source && $automatic && !$rule['automatic']) return $rule;
+    }
+    foreach ($rules as $rule) {
+        if ($rule['enabled'] && $rule['source'] === $target) {
+            throw new InvalidArgumentException('این مقصد خودش مبدأ یک ریدایرکت فعال است؛ ابتدا زنجیره را اصلاح کنید.');
+        }
+    }
+    $rules[] = ['source'=>$source,'target'=>$target,'status'=>$status,'enabled'=>true,'automatic'=>$automatic,
+        'hits'=>0,'updated_at'=>gmdate(DATE_ATOM)];
+    cms_redirect_rules_write($rules);
+    return end($rules);
+}
+
+function cms_redirect_rule_delete(string $sourceInput): void
+{
+    $source = cms_redirect_normalize_path($sourceInput);
+    $rules = array_values(array_filter(cms_redirect_rules_read(), static fn(array $rule): bool => $rule['source'] !== $source));
+    cms_redirect_rules_write($rules);
+}
+
+function cms_redirect_rule_toggle(string $sourceInput, bool $enabled): void
+{
+    $source = cms_redirect_normalize_path($sourceInput);
+    $rules = cms_redirect_rules_read();
+    $found = false;
+    foreach ($rules as &$rule) {
+        if ($rule['source'] === $source) { $rule['enabled'] = $enabled; $rule['updated_at'] = gmdate(DATE_ATOM); $found = true; break; }
+    }
+    unset($rule);
+    if (!$found) throw new InvalidArgumentException('قانون ریدایرکت پیدا نشد.');
+    cms_redirect_rules_write($rules);
+}
+
+/** Save a direct redirect after a published content slug changes. */
+function cms_redirect_record_content_slug_change(array $existing, array $metadata, string $targetStatus): void
+{
+    if (($existing['status'] ?? '') !== 'published' || $targetStatus !== 'published'
+        || !is_string($existing['slug'] ?? null) || !is_string($metadata['slug'] ?? null)
+        || $existing['slug'] === $metadata['slug']) return;
+    $type = (string) ($existing['content_type'] ?? '');
+    if (!in_array($type, ['page', 'article'], true)) return;
+    $prefix = defined('CMS_BASE_PATH') ? rtrim((string) CMS_BASE_PATH, '/') : '';
+    $old = $type === 'article' ? '/article/' . $existing['slug'] : '/' . $existing['slug'];
+    $new = $type === 'article' ? '/article/' . $metadata['slug'] : '/' . $metadata['slug'];
+    cms_redirect_rule_save($old, $new, 301, true);
+}
+
+/** Return a redirect response for the current request path, or null when unmatched. */
+function cms_redirect_dispatch_request(): ?array
+{
+    $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+    if (!is_string($requestPath)) return null;
+    $base = defined('CMS_BASE_PATH') ? rtrim((string) CMS_BASE_PATH, '/') : '';
+    if ($base !== '' && ($requestPath === $base || str_starts_with($requestPath, $base . '/'))) {
+        $requestPath = substr($requestPath, strlen($base));
+    }
+    try { $source = cms_redirect_normalize_path($requestPath === '' ? '/' : $requestPath); }
+    catch (Throwable) { return null; }
+    foreach (cms_redirect_rules_read() as $rule) {
+        if (!$rule['enabled'] || $rule['source'] !== $source) continue;
+        if ($rule['target'] === $source) return null;
+        $target = $base . $rule['target'];
+        $query = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+        if (is_string($query) && $query !== '') $target .= '?' . $query;
+        header('Cache-Control: public, max-age=3600');
+        header('X-Redirect-By: Kaveh-CMS');
+        return ['location' => $target, 'status' => (int) $rule['status']];
+    }
+    return null;
+}
