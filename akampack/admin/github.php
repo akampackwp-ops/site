@@ -255,32 +255,6 @@ $moduleLabels = [
     'languages' => 'مدیریت زبان‌ها',
     'articles' => 'مقالات',
 ];
-$moduleDefinitions = [
-    // Card order follows the RTL dashboard from right to left.
-    'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
-    'seo' => ['label' => 'سئو', 'always' => true],
-    'multilingual' => ['label' => 'ترجمه', 'always' => false],
-    'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
-];
-$moduleState = cms_module_state_read();
-$moduleCounts = [];
-foreach ($moduleDefinitions as $module => $definition) {
-    if (!$definition['always'] && ($moduleState[$module]['status'] ?? '') !== 'active') continue;
-    $moduleCounts[$module] = ['label' => $definition['label'], 'pending' => 0, 'send_failed' => 0];
-}
-foreach ($orders as $order) {
-    $module = (string) ($order['module'] ?? '');
-    if (!isset($moduleCounts[$module])) continue;
-    $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
-    $orderStatus = (string) ($order['status'] ?? 'pending');
-    if (in_array($orderStatus, ['completed', 'delivery_received', 'superseded', 'cancelled', 'rejected'], true)
-        || ($module === 'content_studio' && ($order['queue_status'] ?? '') === 'completed')) continue;
-    if (in_array($orderStatus, ['send_failed', 'failed'], true)) {
-        if ($orderStatus === 'send_failed') $moduleCounts[$module]['send_failed'] += $units;
-        continue;
-    }
-    $moduleCounts[$module]['pending'] += $units;
-}
 function cms_github_order_readable_datetime(mixed $value): string {
     if(!is_string($value)||trim($value)==='')return '';
     try{
@@ -399,7 +373,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button" data-save-indicator>بروزرسانی</button></form><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button" data-save-indicator>ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" data-save-indicator <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی</button></form><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php
 $visibleOrders = array_values(array_filter($orders, static function (array $order) use ($moduleState): bool {
     if (($order['status'] ?? '') === 'completed'
