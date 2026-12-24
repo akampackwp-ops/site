@@ -4,9 +4,37 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "akampack/**/*.php"
+      - "akampack/**/*.js"
+      - "akampack/**/*.mjs"
+      - "akampack/**/*.cjs"
+      - "akampack/**/*.json"
+      - "akampack/**/*.md"
+      - "akampack/**/*.css"
+      - "akampack/**/*.html"
+      - "akampack/**/*.bat"
+      - "run-tests.bat"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows-tests.yml"
   pull_request:
     branches:
       - main
+    paths:
+      - "akampack/**/*.php"
+      - "akampack/**/*.js"
+      - "akampack/**/*.mjs"
+      - "akampack/**/*.cjs"
+      - "akampack/**/*.json"
+      - "akampack/**/*.md"
+      - "akampack/**/*.css"
+      - "akampack/**/*.html"
+      - "akampack/**/*.bat"
+      - "run-tests.bat"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/windows-tests.yml"
   workflow_dispatch:
 
 permissions:
