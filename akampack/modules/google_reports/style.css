@@ -1379,3 +1379,50 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
  .gr-archive-detail-head{align-items:flex-start;flex-direction:column}
 }
 
+
+
+/* Google Reports tabs: use the exact shared Settings navigation treatment. */
+.google-reports .gr-tabs{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0 0 20px;
+  padding:6px;
+  border:1px solid #e1e9ec;
+  border-radius:12px;
+  background:#edf3f4;
+}
+.google-reports .gr-tab{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:118px;
+  min-height:42px;
+  padding:8px 18px;
+  border:1px solid transparent;
+  border-bottom:1px solid transparent;
+  border-radius:8px;
+  background:transparent;
+  color:#60737d;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+  cursor:pointer;
+}
+.google-reports .gr-tab:hover:not(:disabled){border-color:transparent;background:#fff;color:#245b62}
+.google-reports .gr-tab.is-active{
+  border-color:#dce8e7;
+  border-bottom-color:#dce8e7;
+  background:#fff;
+  color:#205d5b;
+  font-weight:600;
+  box-shadow:0 2px 7px rgba(27,65,75,.06);
+}
+.google-reports .gr-tab:focus-visible{outline:2px solid #a9c8c4;outline-offset:2px}
+.google-reports .gr-tab:disabled{opacity:.42;cursor:not-allowed;background:transparent!important;color:#89969b!important;box-shadow:none!important}
+@media(max-width:650px){
+  .google-reports .gr-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:5px}
+  .google-reports .gr-tab{min-width:0;padding:8px;font-size:12px}
+}
