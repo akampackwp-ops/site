@@ -74,6 +74,10 @@ function content_studio_json_write(string $path,array $value):void {
     if(!is_array($published)||(($published['mode']??0)&0170000)!==0100000||($published['dev']??null)!==($tempHandleStat['dev']??null)||($published['ino']??null)!==($tempHandleStat['ino']??null)||(int)($published['size']??-1)!==strlen($json)||(PHP_OS_FAMILY!=='Windows'&&(($published['mode']??0)&0777)!==0600))throw new RuntimeException('هویت، اندازه یا مجوز فایل JSON پس از انتشار اتمیک قابل تأیید نیست.');
 }
 
+/** Reject shared index content unless its embedded owner matches this installation. */
+function content_studio_shared_index_assert_site_owner(array $data,string $label):void {
+    if(!isset($data['site_id'])||!is_string($data['site_id'])||!hash_equals(cms_order_chatgpt_site_id(),$data['site_id']))throw new RuntimeException($label.' فاقد مالکیت معتبر سایت جاری است؛ همگام‌سازی متوقف شد.');
+}
 function content_studio_topic_index_path():string{return content_studio_storage_root().'/topic-index.json';}
 function content_studio_topic_normalize(string $value):string {
     $lower=function_exists('mb_strtolower')?mb_strtolower(trim($value),'UTF-8'):strtolower(trim($value));$value=strtr($lower,['ي'=>'ی','ى'=>'ی','ك'=>'ک',"\u{200c}"=>' ',"\u{200f}"=>' ']);
@@ -214,11 +218,13 @@ function content_studio_topic_index_sync_state_clear():void {
 }
 function content_studio_topic_index_publish_unlocked(array $index):void {
     $index=content_studio_topic_index_validate($index);
+    $index['site_id']=cms_order_chatgpt_site_id();
     $itemsJson=json_encode($index['items'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     content_studio_json_write(content_studio_topic_index_sync_state_path(),['schema'=>1,'status'=>'pending','items_hash'=>hash('sha256',$itemsJson),'updated_at'=>gmdate(DATE_ATOM)]);
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
     try{
         $current=content_studio_github_file_read($path);
+        content_studio_shared_index_assert_site_owner($current['data'],'فهرست موضوعات GitHub');
         if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)=== $itemsJson){content_studio_topic_index_sync_state_clear();return;}
         content_studio_github_file_write($path,$index,'content-studio: update topic index',$current['sha']);
     }catch(RuntimeException $e){
@@ -453,12 +459,12 @@ function content_studio_site_content_index_seed(PDO $pdo):array {
         }
     }
     usort($items,static fn(array $a,array $b):int=>strcmp((string)$a['content_type'].'|'.(string)$a['title'],(string)$b['content_type'].'|'.(string)$b['title']));
-    $index=['schema'=>1,'site_url'=>$siteUrl,'base_path'=>$basePath,'generated_at'=>gmdate(DATE_ATOM),'truncated'=>$truncated,'categories_available'=>$categoriesAvailable,'categories'=>$categories,'items'=>$items];
+    $index=['schema'=>1,'site_id'=>cms_order_chatgpt_site_id(),'site_url'=>$siteUrl,'base_path'=>$basePath,'generated_at'=>gmdate(DATE_ATOM),'truncated'=>$truncated,'categories_available'=>$categoriesAvailable,'categories'=>$categories,'items'=>$items];
     content_studio_json_write(content_studio_site_content_index_path(),$index);return $index;
 }
 function content_studio_site_content_index_publish(array $index):void {
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json';
-    try{$current=content_studio_github_file_read($path);if(($current['data']['items']??[])===($index['items']??[])&&($current['data']['categories']??[])===($index['categories']??[])&&($current['data']['categories_available']??false)===($index['categories_available']??false)&&($current['data']['site_url']??'')===($index['site_url']??'')&&($current['data']['base_path']??'')===($index['base_path']??'')&&($current['data']['truncated']??false)===($index['truncated']??false))return;content_studio_github_file_write($path,$index,'content-studio: refresh published content inventory',$current['sha']);}
+    try{$current=content_studio_github_file_read($path);content_studio_shared_index_assert_site_owner($current['data'],'فهرست محتوای سایت در GitHub');if(($current['data']['items']??[])===($index['items']??[])&&($current['data']['categories']??[])===($index['categories']??[])&&($current['data']['categories_available']??false)===($index['categories_available']??false)&&($current['data']['site_url']??'')===($index['site_url']??'')&&($current['data']['base_path']??'')===($index['base_path']??'')&&($current['data']['truncated']??false)===($index['truncated']??false))return;content_studio_github_file_write($path,$index,'content-studio: refresh published content inventory',$current['sha']);}
     catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create published content inventory');}
 }
 function content_studio_registry_remote_path():string {
@@ -561,7 +567,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
     $articlesTruncated=count($articles)>3000;$socialPostsTruncated=count($social)>500;$contentInventoryTruncated=!empty($contentIndex['truncated']);
     $articles=array_slice($articles,0,3000);$social=array_slice($social,0,500);
     $truncated=$articlesTruncated||$socialPostsTruncated||$contentInventoryTruncated;
-    $registry=['schema'=>1,'generated_at'=>gmdate(DATE_ATOM),'site_url'=>(string)($contentIndex['site_url']??''),'initialized'=>true,'truncated'=>$truncated,'articles_truncated'=>$articlesTruncated,'social_posts_truncated'=>$socialPostsTruncated,'content_inventory_truncated'=>$contentInventoryTruncated,'articles'=>$articles,'social_posts'=>$social];
+    $registry=['schema'=>1,'site_id'=>cms_order_chatgpt_site_id(),'generated_at'=>gmdate(DATE_ATOM),'site_url'=>(string)($contentIndex['site_url']??''),'initialized'=>true,'truncated'=>$truncated,'articles_truncated'=>$articlesTruncated,'social_posts_truncated'=>$socialPostsTruncated,'content_inventory_truncated'=>$contentInventoryTruncated,'articles'=>$articles,'social_posts'=>$social];
     $json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     while(strlen($json)>850000&&$social!==[]) {$social=array_slice($social,0,max(0,count($social)-max(1,(int)ceil(count($social)/10))));$socialPostsTruncated=true;$truncated=true;$registry['social_posts']=$social;$registry['social_posts_truncated']=true;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
     while(strlen($json)>850000&&$articles!==[]) {$articles=array_slice($articles,0,max(0,count($articles)-max(1,(int)ceil(count($articles)/10))));$articlesTruncated=true;$truncated=true;$registry['articles']=$articles;$registry['articles_truncated']=true;$registry['truncated']=true;$json=json_encode($registry,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);}
@@ -572,6 +578,7 @@ function content_studio_registry_publish(array $registry):void {
     $path=content_studio_registry_remote_path();
     try {
         $current=content_studio_github_file_read($path);
+        content_studio_shared_index_assert_site_owner($current['data'],'Registry محتوای مشترک GitHub');
         $same=($current['data']['articles']??null)===($registry['articles']??null)
             &&($current['data']['social_posts']??null)===($registry['social_posts']??null)
             &&($current['data']['site_url']??'')===($registry['site_url']??'')
@@ -1587,11 +1594,13 @@ function content_studio_feedback_index_sync_state_clear():void {
 }
 function content_studio_feedback_index_publish(array $index):void {
     $index=content_studio_feedback_index_validate($index);
+    $index['site_id']=cms_order_chatgpt_site_id();
     $itemsJson=json_encode($index['items'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     content_studio_json_write(content_studio_feedback_index_sync_state_path(),['schema'=>1,'status'=>'pending','items_hash'=>hash('sha256',$itemsJson),'updated_at'=>gmdate(DATE_ATOM)]);
     $path=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
     try{
         $current=content_studio_github_file_read($path);
+        content_studio_shared_index_assert_site_owner($current['data'],'فهرست بازخورد GitHub');
         if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===$itemsJson){content_studio_feedback_index_sync_state_clear();return;}
         content_studio_github_file_write($path,$index,'content-studio: publish editorial feedback index',$current['sha']);
     }catch(RuntimeException $e){
