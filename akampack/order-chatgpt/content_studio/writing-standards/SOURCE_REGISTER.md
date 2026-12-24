@@ -1,7 +1,7 @@
 # ثبت منابع و یافته‌های پاک‌سازی
 
 ## مبدأ و روش انتقال
-مخزن مبدأ و مقصد هر دو akampackwp-ops/site و شاخه main هستند. مبدأ فایل‌ها زیر s/ و مقصد کپی خام زیر akampack/order-chatgpt/content_studio/writing-standards/source/ است.
+مخزن مبدأ و مقصد هر دو akampackwp-ops/site و شاخه main هستند. مبدأ فایل‌ها زیر s/ است؛ مقصد کپی خام، مسیر نسبی `writing-standards/source/` در کنار همین سند و در نصب جاری است.
 
 ## فایل‌های منتقل‌شده
 | مسیر مبدأ | مسیر مقصد |
