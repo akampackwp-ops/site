@@ -86,6 +86,38 @@ if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $omittedSha
     throw new RuntimeException('A delivery that omits a requested shared segment must be rejected.');
 }
 
+// Exercise the real redirect writer: successive slug changes must flatten old URLs to one hop.
+$redirectTestRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-redirect-' . bin2hex(random_bytes(6));
+if (!mkdir($redirectTestRoot, 0700, true)) {
+    throw new RuntimeException('Could not create multilingual redirect test directory.');
+}
+try {
+    cms_multilingual_record_slug_redirect($redirectTestRoot, 'en', 'page', 'alpha', 'beta', 302);
+    cms_multilingual_record_slug_redirect($redirectTestRoot, 'en', 'page', 'beta', 'gamma', 301);
+    $redirectMapPath = $redirectTestRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html';
+    $redirectMap = json_decode((string) file_get_contents($redirectMapPath), true, 32, JSON_THROW_ON_ERROR);
+    if (($redirectMap['page:alpha']['status'] ?? null) !== 302
+        || ($redirectMap['page:alpha']['slug'] ?? null) !== 'gamma'
+        || ($redirectMap['page:beta']['status'] ?? null) !== 301
+        || ($redirectMap['page:beta']['slug'] ?? null) !== 'gamma') {
+        throw new RuntimeException('Historical translated slugs must redirect directly to the latest slug and preserve their status.');
+    }
+    cms_multilingual_record_slug_redirect($redirectTestRoot, 'en', 'article', 'alpha', 'delta', 301);
+    $redirectMap = json_decode((string) file_get_contents($redirectMapPath), true, 32, JSON_THROW_ON_ERROR);
+    if (($redirectMap['page:alpha']['slug'] ?? null) !== 'gamma'
+        || ($redirectMap['article:alpha']['slug'] ?? null) !== 'delta') {
+        throw new RuntimeException('Page and article redirect namespaces must remain isolated.');
+    }
+} finally {
+    $redirectMapPath = $redirectTestRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html';
+    if (is_file($redirectMapPath)) @unlink($redirectMapPath);
+    $localeDir = dirname($redirectMapPath);
+    if (is_dir($localeDir)) @rmdir($localeDir);
+    $publishedDir = dirname($localeDir);
+    if (is_dir($publishedDir)) @rmdir($publishedDir);
+    if (is_dir($redirectTestRoot)) @rmdir($redirectTestRoot);
+}
+
 $metadataHash = cms_multilingual_source_metadata_hash($metadataSource);
 if (preg_match('/\\A[a-f0-9]{64}\\z/D', $metadataHash) !== 1) {
     throw new RuntimeException('Source metadata fingerprint must be a SHA-256 digest.');

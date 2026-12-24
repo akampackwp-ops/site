@@ -1876,6 +1876,19 @@ function cms_multilingual_record_slug_redirect(
         }
         $redirects = $decoded;
     }
+    if ($status !== 410) {
+        // Keep every historical URL pointed at the newest canonical slug (one redirect hop).
+        foreach ($redirects as $key => &$redirect) {
+            if (!is_string($key) || !str_starts_with($key, $contentType . ':')
+                || !is_array($redirect)
+                || !in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
+                || (string) ($redirect['slug'] ?? '') !== $oldSlug) {
+                continue;
+            }
+            $redirect['slug'] = $newSlug;
+        }
+        unset($redirect);
+    }
     $redirects[$contentType . ':' . $oldSlug] = $status === 410
         ? ['status' => 410]
         : ['status' => $status, 'slug' => $newSlug];
@@ -2463,13 +2476,11 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     if (is_file($journalPath) && !is_link($journalPath) && !@unlink($journalPath)) {
         error_log('Multilingual publish journal cleanup failed: ' . $journalPath);
     }
-    // Clear a stale redirect only after the new public file and SQL metadata commit.
-    if (!$slugChanged) {
-        try {
-            cms_multilingual_clear_slug_redirect($publicRoot, $locale, (string) $entry['content_type'], $publishSlug);
-        } catch (Throwable $exception) {
-            error_log('Multilingual stale slug redirect cleanup failed: ' . $exception->getMessage());
-        }
+    // The newly published canonical slug must never retain an older redirect target.
+    try {
+        cms_multilingual_clear_slug_redirect($publicRoot, $locale, (string) $entry['content_type'], $publishSlug);
+    } catch (Throwable $exception) {
+        error_log('Multilingual stale slug redirect cleanup failed: ' . $exception->getMessage());
     }
     $redirectCreated = !$slugChanged;
     if ($slugChanged) {
