@@ -48,6 +48,27 @@ try {
     $assert(is_array($automatic) && $automatic['target'] === '/new-page' && $automatic['automatic'] === true,
         'published page slug changes create automatic permanent redirects');
 
+    cms_redirect_record_content_slug_change(
+        ['status' => 'published', 'content_type' => 'page', 'slug' => 'صفحه-قدیمی'],
+        ['slug' => 'صفحه-جدید'],
+        'published'
+    );
+    $unicodeAutomatic = array_values(array_filter(
+        cms_redirect_rules_read(),
+        static fn(array $rule): bool => $rule['source'] === '/صفحه-قدیمی'
+    ))[0] ?? null;
+    $assert(is_array($unicodeAutomatic) && $unicodeAutomatic['target'] === '/صفحه-جدید'
+        && $unicodeAutomatic['status'] === 301 && $unicodeAutomatic['automatic'] === true,
+        'published Persian slug changes create automatic permanent redirects');
+
+    cms_redirect_rule_save('/article/مقاله-قدیمی/', '/article/مقاله-جدید/', 302, false);
+    $_SERVER['REQUEST_URI'] = '/akampack/article/' . rawurlencode('مقاله-قدیمی') . '/?campaign=fa';
+    $unicodeDispatch = cms_redirect_dispatch_request();
+    $assert(is_array($unicodeDispatch)
+        && $unicodeDispatch['location'] === '/akampack/article/' . rawurlencode('مقاله-جدید') . '/?campaign=fa'
+        && $unicodeDispatch['status'] === 302,
+        'Unicode article redirects URL-encode the final path, preserve query strings and retain temporary status');
+
     cms_redirect_rule_save('/manual-source/', '/manual-target/', 301, false);
     $manual = cms_redirect_rule_save('/manual-source/', '/auto-target/', 301, true);
     $assert(($manual['target'] ?? '') === '/manual-target', 'automatic rules never overwrite manual rules');
