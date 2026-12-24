@@ -2693,7 +2693,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
             $pdo, $locale, $direction,
             ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . $siteName,
             (string) $settings['site_tagline'], $body, $canonicalPath, 'article', '', null,
-            ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? 0) : 0]
+            ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
         $segments = ['published', $locale, 'articles'];
         if ($category !== null) {
@@ -2822,7 +2822,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
             $pdo, 'fa-IR', 'rtl',
             ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . (string) $settings['site_name'],
             (string) $settings['site_tagline'], $body, $canonicalPath, 'article', '', null,
-            ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? 0) : 0]
+            ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
         $segments = ['published', 'fa-IR', 'articles'];
         if ($category !== null) {
