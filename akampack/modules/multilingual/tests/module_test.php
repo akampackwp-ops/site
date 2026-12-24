@@ -73,5 +73,12 @@ foreach (['translation.export_package', 'translation.import_package', 'translati
 }
 $assert(in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest registers translation job storage');
 $assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], true), 'manifest registers generated source output storage');
+$translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
+$seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
+$centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
+$assert(substr_count($translationOrderSource, "cms_order_chatgpt_submit_readable('multilingual'") === 3, 'all multilingual order creation paths use the shared readable sequential slot allocator');
+$assert(substr_count($seoOrderSource, "cms_order_chatgpt_submit_readable('seo'") === 2, 'both SEO order creation paths use the shared readable sequential slot allocator');
+$assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_submit_readable') && str_contains($centralOrderSource, 'cms_order_chatgpt_readable_order_prefix($module)'), 'central order service allocates and validates module-prefixed JSON filenames');
+
 
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
