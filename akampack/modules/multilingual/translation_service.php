@@ -1769,6 +1769,15 @@ function cms_multilingual_build_document(
             ? (int) $archiveContext['source_category_id'] : 0;
         $sourceArchivePath = '/';
         $archiveSourceValid = true;
+        if (!$isArticleArchive) {
+            $homepageSettings = cms_settings_repository_get($pdo);
+            $selectedHomepageId = $homepageSettings['homepage_page_id'] ?? null;
+            // A locale-root archive is not an equivalent homepage when a specific page is selected.
+            if ($selectedHomepageId !== null && ctype_digit((string) $selectedHomepageId)
+                && (int) $selectedHomepageId > 0) {
+                $archiveSourceValid = false;
+            }
+        }
         if ($isArticleArchive) {
             $sourceArchivePath = '/blog' . ($archivePage > 1 ? '/page/' . $archivePage : '') . '/';
             if ($archiveCategoryId > 0) {

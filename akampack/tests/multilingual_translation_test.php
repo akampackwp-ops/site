@@ -444,6 +444,7 @@ if (!str_contains($staticSource, 'e.equivalence_verified = 1')
     throw new RuntimeException('Locale roots must resolve the verified selected homepage translation and keep canonical page paths consistent.');
 }
 if (!str_contains($serviceSource, '$isSelectedHomepage = false;')
+    || !str_contains($serviceSource, 'A locale-root archive is not an equivalent homepage when a specific page is selected.')
     || !str_contains($serviceSource, 's.homepage_page_id')
     || !str_contains($serviceSource, 'equivalence_verified = 1')
     || !str_contains($serviceSource, "if (\$isSelectedHomepage) \$canonicalPath = \$urlPrefix !== '' ? \$urlPrefix . '/' : '';")
