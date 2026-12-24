@@ -409,7 +409,7 @@ $assert(str_contains($bootstrapSource, "dirname(\$applicationRoot)"), 'brand roo
 $assert(str_contains($helperSource, 'function cms_installation_brand_reference_folder_resolves_safely') && str_contains($helperSource, 'is_link($entrypoint)'), 'shared resolver rejects symlinked roots and README entrypoints');
 $assert(str_contains($installerSource, "'brand_reference_folder' => \$brandReferenceFolder"), 'fresh installer persists the selected brand knowledge root');
 $assert(str_contains($installerSource, 'cms_installation_brand_reference_folder_is_valid($brandReferenceFolder)'), 'fresh installer validates the brand knowledge root');
-$assert(str_contains($installerSource, 'name=\"brand_reference_folder\"'), 'fresh installer provides a brand knowledge root input');
+$assert(str_contains($installerSource, 'name="brand_reference_folder"'), 'fresh installer provides a brand knowledge root input');
 $assert(str_contains($orderChatgptSource, 'The active site brand knowledge root is not configured.') && !str_contains($orderChatgptSource, "'akampack/docs-brand'"), 'order packaging fails closed instead of falling back to the AkamPack brand root');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_NAME', trim(\$config['site_name']))"), 'bootstrap exposes display-only site name as CMS_SITE_NAME');
 $assert(str_contains($installerSource, 'cms_installation_site_name_is_valid($siteName)'), 'fresh installer uses the shared display-name validator');
