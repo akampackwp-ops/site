@@ -386,7 +386,7 @@ $receiveableOrderCount = count(array_filter($orders, static fn(array $order): bo
     !empty($order['github_commit'])
     && in_array(($order['status'] ?? ''), ['pending', 'processing', 'needs_revision'], true)
 ));
-$canReceiveOrders = $receiveableOrderCount > 0;
+$canReceiveOrders = $receiveableOrderCount > 0 && !$receiveCooldownActive;
 $receiveCooldownUntil = max(0, (int) ($_SESSION['github_receive_cooldown_until'] ?? 0));
 $receiveCooldownActive = $receiveCooldownUntil > time();
 if (!$receiveCooldownActive && isset($_SESSION['github_receive_cooldown_until'])) unset($_SESSION['github_receive_cooldown_until']);
