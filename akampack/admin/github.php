@@ -454,7 +454,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
       try { result = JSON.parse(raw.replace(/^\\uFEFF/, '').trim()); }
       catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست (HTTP ' + response.status + ').'); }
       if (!response.ok || result.ok !== true) throw new Error(result.message || 'بروزرسانی انجام نشد.');
-      setStatus(result.message || 'بروزرسانی انجام شد.', false);
+      setStatus(result.message || 'بروزرسانی انجام شد.', result.partial === true);
       const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
       if (page.ok) {
         const markup = await page.text();
