@@ -25,7 +25,7 @@ function cms_installation_site_name_is_valid(mixed $siteName): bool
 function cms_installation_brand_reference_folder_is_valid(mixed $folder): bool
 {
     if (!is_string($folder) || $folder === '' || strlen($folder) > 512
-        || str_contains($folder, '\\\\') || str_contains($folder, ':')) {
+        || str_contains($folder, '\\') || str_contains($folder, ':')) {
         return false;
     }
 
