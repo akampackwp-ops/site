@@ -19,7 +19,7 @@ $socialQueueSource=(string)file_get_contents(dirname(__DIR__,3).'/app/social_que
 $orderSource=(string)file_get_contents(dirname(__DIR__,3).'/app/order_chatgpt.php');
 $githubCoreSource=(string)file_get_contents(dirname(__DIR__,3).'/app/github.php');
 $publisherSource=(string)file_get_contents(dirname(__DIR__,3).'/app/social_publisher.php');
-$adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php'); $scriptSource=(string)file_get_contents(dirname(__DIR__).'/script.js');
+$adminSource=(string)file_get_contents(dirname(__DIR__).'/admin.php'); $styleSource=(string)file_get_contents(dirname(__DIR__).'/style.css'); $scriptSource=(string)file_get_contents(dirname(__DIR__).'/script.js');
 $bootstrapSource=(string)file_get_contents(dirname(__DIR__,3).'/app/bootstrap.php');
 $configExampleSource=(string)file_get_contents(dirname(__DIR__,3).'/config.example.php');
 $librarySource=(string)file_get_contents(dirname(__DIR__).'/lib.php');
@@ -32,6 +32,8 @@ $githubAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/github.p
 $centralOrderWorkerSource=(string)file_get_contents(dirname(__DIR__,3).'/bin/order-chatgpt-worker.php');
 $workerInstallSource=(string)file_get_contents(dirname(__DIR__,3).'/bin/install-workers-task.ps1');
 $moduleAdapterSource=(string)file_get_contents(dirname(__DIR__).'/order-chatgpt.php');
+$assert(!str_contains($adminSource,'cs-slot-state')&&!str_contains($adminSource,'در انتظار ثبت نهایی'),'article slot state label is omitted');
+$assert(str_contains($adminSource,'<svg viewBox="0 0 24 24"')&&str_contains($adminSource,'class="cs-slot-delete"')&&!str_contains($adminSource,'>🗑</button>')&&str_contains($styleSource,'background:transparent!important;color:#8791a3')&&str_contains($styleSource,'cursor:pointer'),'slot delete control uses a transparent line SVG icon with pointer cursor');
 $assert(str_contains($adminSource,"'cs-order-counts'")&&str_contains($adminSource,"'تحویل دریافت‌شده'")&&str_contains($adminSource,"'تکمیل‌شده'")&&str_contains($adminSource,'$contentStudioOrderCounts'),'Content Studio order tab displays lifecycle counters for the current five-order cycle');
 $assert(!str_contains($adminSource,'sync_deliveries')&&!str_contains($adminSource,'دریافت مقاله‌های تحویل‌شده از GitHub')&&!str_contains($adminSource,'name="alt_text"')&&str_contains($adminSource,"$".'$alt=(string)($article[\'title\']??\'\')'),'Content Studio has no manual delivery-sync action or editable image alt field and derives image alt text from the article title');
 $assert(str_contains($githubAdminSource,"$"."action === 'refresh_all_orders'")&&str_contains($githubAdminSource,"cms_order_chatgpt_storage_bootstrap();")&&str_contains($githubAdminSource,"modules/*/order-chatgpt.php")&&str_contains($githubAdminSource,"cms_order_chatgpt_import_' . "."$"."moduleName")&&str_contains($githubAdminSource,"$"."moduleState[$"."moduleName]['status'] ?? '') !== 'active'"),'GitHub dashboard refreshes all active order modules through their adapters after bootstrapping central order storage');
