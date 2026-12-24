@@ -57,16 +57,16 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
-// Transitional rollout: validate and expose site identity when present.
-// Fresh-install generation and mandatory enforcement are introduced in later stages.
-if (array_key_exists('site_id', $config)) {
-    if (!cms_installation_site_id_is_valid($config['site_id'])) {
-        http_response_code(503);
-        exit('شناسه سایت در تنظیمات نصب معتبر نیست.');
-    }
-    if (!defined('CMS_SITE_ID')) {
-        define('CMS_SITE_ID', $config['site_id']);
-    }
+// An installed runtime must have an explicit, canonical site identity.
+// Legacy installations without site_id remain blocked until an approved migration assigns ownership.
+if (!array_key_exists('site_id', $config)
+    || !cms_installation_site_id_is_valid($config['site_id'])) {
+    http_response_code(503);
+    exit('شناسه معتبر سایت در تنظیمات نصب وجود ندارد؛ مهاجرت مالکیت‌محور لازم است.');
+}
+if (defined('CMS_SITE_ID') || !define('CMS_SITE_ID', $config['site_id'])) {
+    http_response_code(503);
+    exit('ثبت هویت سایت در زمان اجرا ممکن نیست.');
 }
 
 $brandReferenceFolder=$config['brand_reference_folder']??'akampack/docs-brand';
