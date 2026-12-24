@@ -19,6 +19,39 @@ $assert(!cms_installation_site_id_is_valid('7F4A2D91-3C6B-4E8A-9D12-6B5C4A3F2E10
 $assert(!cms_installation_site_id_is_valid('akampack'), 'site name is not accepted as a site identity');
 $assert(!cms_installation_site_id_is_valid(null), 'missing site identity is not a valid UUID');
 
+$validRuntimeConfig = [
+    'private_path' => DIRECTORY_SEPARATOR . 'var' . DIRECTORY_SEPARATOR . 'private-site',
+    'db' => ['host' => '127.0.0.1', 'name' => 'site_db', 'user' => 'site_user', 'password' => 'secret'],
+    'site_name' => 'آکام‌پک',
+    'site_id' => '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10',
+    'installation_id' => '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21',
+    'brand_reference_folder' => 'client-a/docs-brand',
+];
+$assert(cms_installation_runtime_config_is_valid($validRuntimeConfig), 'complete and internally consistent runtime config is accepted');
+$missingRuntimeConfig = $validRuntimeConfig;
+unset($missingRuntimeConfig['site_id']);
+$assert(!cms_installation_runtime_config_is_valid($missingRuntimeConfig), 'runtime config missing site identity is rejected');
+$missingInstallIdConfig = $validRuntimeConfig;
+unset($missingInstallIdConfig['installation_id']);
+$assert(!cms_installation_runtime_config_is_valid($missingInstallIdConfig), 'runtime config missing installation identity is rejected');
+$sameIdentityConfig = $validRuntimeConfig;
+$sameIdentityConfig['installation_id'] = $sameIdentityConfig['site_id'];
+$assert(!cms_installation_runtime_config_is_valid($sameIdentityConfig), 'site and installation identities must be independent');
+$invalidPrivatePathConfig = $validRuntimeConfig;
+$invalidPrivatePathConfig['private_path'] = 'relative/private';
+$assert(!cms_installation_runtime_config_is_valid($invalidPrivatePathConfig), 'relative private storage path is rejected');
+$missingDatabaseFieldConfig = $validRuntimeConfig;
+unset($missingDatabaseFieldConfig['db']['password']);
+$assert(!cms_installation_runtime_config_is_valid($missingDatabaseFieldConfig), 'incomplete database credentials are rejected');
+$blankDatabaseHostConfig = $validRuntimeConfig;
+$blankDatabaseHostConfig['db']['host'] = '  ';
+$assert(!cms_installation_runtime_config_is_valid($blankDatabaseHostConfig), 'blank database host is rejected');
+$missingBrandRootConfig = $validRuntimeConfig;
+unset($missingBrandRootConfig['brand_reference_folder']);
+$assert(!cms_installation_runtime_config_is_valid($missingBrandRootConfig), 'missing site brand knowledge root is rejected');
+$nonArrayRuntimeConfig = cms_installation_runtime_config_is_valid('not-an-array');
+$assert(!$nonArrayRuntimeConfig, 'non-array runtime config is rejected');
+
 $assert(cms_installation_site_name_is_valid('آکام‌پک'), 'Persian site display name is accepted');
 $assert(cms_installation_site_name_is_valid('  My Website  '), 'trimmed non-empty display name is accepted');
 $assert(!cms_installation_site_name_is_valid(''), 'empty site display name is rejected');
@@ -364,12 +397,11 @@ $configExampleSource = file_get_contents(dirname(__DIR__) . '/config.example.php
 $htaccessSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $orderChatgptSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
 $assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($migrationRunnerSource) && is_string($bootstrapSource) && is_string($configExampleSource) && is_string($htaccessSource) && is_string($orderChatgptSource), 'preflight and installation sources are readable for contract checks');
-$assert(str_contains($bootstrapSource, "array_key_exists('site_id', \$config)"), 'bootstrap reads site identity only from the local installation config');
-$assert(str_contains($bootstrapSource, "cms_installation_site_id_is_valid(\$config['site_id'])"), 'bootstrap validates configured site identity before exposing it');
+$assert(str_contains($bootstrapSource, 'try {') && str_contains($bootstrapSource, 'catch (Throwable $error)'), 'bootstrap converts config loading failures into a controlled fail-closed response');
+$assert(str_contains($bootstrapSource, 'cms_installation_runtime_config_is_valid($config)'), 'bootstrap validates the complete runtime config before using any site values');
+$assert(str_contains($helperSource, 'function cms_installation_runtime_config_is_valid') && str_contains($helperSource, "hash_equals(\$config['site_id'], \$config['installation_id'])"), 'shared config validator rejects missing fields and duplicate site/install identities');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_ID', \$config['site_id'])"), 'bootstrap exposes validated site identity as a runtime constant');
 $assert(str_contains($configExampleSource, "'site_id' => 'REPLACE-WITH-UUIDV4'"), 'example installation config documents the site identity field');
-$assert(str_contains($bootstrapSource, "array_key_exists('brand_reference_folder', \\$config)"), 'bootstrap requires the brand knowledge root from local config');
-$assert(str_contains($bootstrapSource, 'cms_installation_brand_reference_folder_is_valid(\\$config[\'brand_reference_folder\'])'), 'bootstrap validates the configured brand knowledge root');
 $assert(str_contains($bootstrapSource, "define('CMS_BRAND_REFERENCE_FOLDER', \\$brandReferenceFolder)"), 'bootstrap exposes the validated site-owned brand root');
 $assert(str_contains($bootstrapSource, 'cms_installation_brand_reference_folder_resolves_safely($repositoryRoot, $brandReferenceFolder)'), 'bootstrap requires canonical filesystem validation for the brand root');
 $assert(str_contains($bootstrapSource, "define('CMS_BRAND_REFERENCE_PATH', \\$brandReferenceRealPath)"), 'bootstrap exposes the canonical resolved brand root path');
@@ -379,8 +411,6 @@ $assert(str_contains($installerSource, "'brand_reference_folder' => \\$brandRefe
 $assert(str_contains($installerSource, 'cms_installation_brand_reference_folder_is_valid($brandReferenceFolder)'), 'fresh installer validates the brand knowledge root');
 $assert(str_contains($installerSource, 'name=\"brand_reference_folder\"'), 'fresh installer provides a brand knowledge root input');
 $assert(str_contains($orderChatgptSource, 'The active site brand knowledge root is not configured.') && !str_contains($orderChatgptSource, "'akampack/docs-brand'"), 'order packaging fails closed instead of falling back to the AkamPack brand root');
-$assert(str_contains($bootstrapSource, "array_key_exists('site_name', \\$config)"), 'bootstrap requires a display name from local installation config');
-$assert(str_contains($bootstrapSource, "cms_installation_site_name_is_valid(\\$config['site_name'])"), 'bootstrap validates site display name before exposing it');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_NAME', trim(\\$config['site_name']))"), 'bootstrap exposes display-only site name as CMS_SITE_NAME');
 $assert(str_contains($installerSource, 'cms_installation_site_name_is_valid($siteName)'), 'fresh installer uses the shared display-name validator');
 $assert(str_contains($installerSource, "'site_name' => \\$siteName"), 'fresh installer stores the submitted display name in local config');
