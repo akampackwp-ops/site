@@ -31,6 +31,10 @@ if (is_array($redirectResponse)) {
     header('Location: ' . $redirectResponse['location'], true, $redirectResponse['status']);
     exit;
 }
+$appendRequestQuery = static function (string $target): string {
+    $query = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+    return is_string($query) && $query !== '' ? $target . '?' . $query : $target;
+};
 require_once __DIR__ . '/app/auth.php';
 require_once __DIR__ . '/app/authorization.php';
 $staticAdminUser = cms_current_user();
@@ -144,6 +148,7 @@ if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
         }
     }
     $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '') . rawurlencode($slug) . '/';
+    $target = $appendRequestQuery($target);
     header('Location: ' . $target, true, 301);
     exit;
 }
@@ -185,6 +190,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
         $target = $basePath . '/' . $prefixRedirectTarget . '/'
             . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
     }
+    $target = $appendRequestQuery($target);
     header('Location: ' . $target, true, $prefixRedirectStatus);
     exit;
 }
@@ -211,6 +217,7 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
             $target = $basePath . '/' . $currentPrefix . '/'
                 . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
         }
+        $target = $appendRequestQuery($target);
         header('Location: ' . $target, true, 301);
         exit;
     }
@@ -272,8 +279,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
                     : $basePath . '/article/' . $encodedRedirectSlug . '/')
                 : $basePath . '/' . $prefix . '/'
                     . ($type === 'article' ? 'article/' : '') . $encodedRedirectSlug . '/';
-            $redirectQuery = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
-            if (is_string($redirectQuery) && $redirectQuery !== '') $target .= '?' . $redirectQuery;
+            $target = $appendRequestQuery($target);
             header('Location: ' . $target, true, (int) $redirect['status']);
             exit;
         }
@@ -313,6 +319,7 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
                         }
                     }
                     $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '') . 'page/' . rawurlencode($landingSlug) . '/';
+                    $target = $appendRequestQuery($target);
                     header('Location: ' . $target, true, 302);
                     exit;
                 }
