@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "module": "google_reports",
+  "order_id": "google-reports-2",
+  "status": "processing",
+  "updated_at": "2026-12-24T14:15:02.843Z",
+  "note": "تحلیل کامل بر اساس داده‌های موجود GA4 و Search Console آماده ورود است؛ محدودیت پوشش روزانه و منطقه زمانی در تحویل ثبت شده است."
+}
