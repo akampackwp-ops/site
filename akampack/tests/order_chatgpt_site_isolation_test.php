@@ -39,7 +39,7 @@ $GLOBALS['cms_github_test_transport'] = static function ($method, $path, $payloa
     return ['method' => $method, 'path' => $path];
 };
 $paths = [];
-foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'google-reports-1.json'] as $module => $filename) {
+foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'google-reports-1.json', 'seo' => 'seo-1.json', 'multilingual' => 'multilingual-1.json'] as $module => $filename) {
     $package = ['remote_order_filename' => $filename];
     foreach (['orders', 'status', 'deliveries'] as $kind) {
         $path = cms_order_chatgpt_remote_order_path($module, $kind, 'order-123456', $package);
@@ -47,11 +47,11 @@ foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'goog
         $paths[$module][$kind] = $response['path'];
     }
 }
-foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567'] as $module => $orderId) {
+foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567', 'seo' => 'seo-345678', 'multilingual' => 'ml-456789'] as $module => $orderId) {
     cms_order_chatgpt_queue_local($module, $orderId, ['module' => $module, 'internal_order_id' => $orderId, 'package_type' => 'isolation-test'], ['title' => 'Isolation test', 'instructions' => 'Verify installation routing.']);
 }
 $queuedPackages = [];
-foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567'] as $module => $orderId) {
+foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567', 'seo' => 'seo-345678', 'multilingual' => 'ml-456789'] as $module => $orderId) {
     $outboxPath = CMS_PRIVATE_PATH . '/order-chatgpt/outbox/' . $module . '/' . $orderId . '.json';
     $queuedPackages[$module] = json_decode((string) file_get_contents($outboxPath), true, 64, JSON_THROW_ON_ERROR);
 }
@@ -65,8 +65,8 @@ try {
 echo json_encode([
     'site_id' => CMS_SITE_ID,
     'site_name' => CMS_SITE_NAME,
-    'queued_site_names' => ['content_studio' => $queuedPackages['content_studio']['site_name'] ?? null, 'google_reports' => $queuedPackages['google_reports']['site_name'] ?? null],
-    'queued_task_site_names' => ['content_studio' => $queuedPackages['content_studio']['task']['site_name'] ?? null, 'google_reports' => $queuedPackages['google_reports']['task']['site_name'] ?? null],
+    'queued_site_names' => array_map(static fn(array $package): mixed => $package['site_name'] ?? null, $queuedPackages),
+    'queued_task_site_names' => array_map(static fn(array $package): mixed => $package['task']['site_name'] ?? null, $queuedPackages),
     'private_root' => cms_order_chatgpt_private_root(),
     'paths' => $paths,
     'owns_self' => cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => CMS_SITE_ID]),
@@ -141,10 +141,10 @@ try {
     $expectedNameA = 'Test Site ' . substr($siteA, 0, 8);
     $expectedNameB = 'Test Site ' . substr($siteB, 0, 8);
     $assert(($first['site_name'] ?? null) === $expectedNameA && ($second['site_name'] ?? null) === $expectedNameB, 'each installation has a distinct human-readable label');
-    $assert(($first['queued_site_names']['content_studio'] ?? null) === $expectedNameA && ($first['queued_site_names']['google_reports'] ?? null) === $expectedNameA && ($second['queued_site_names']['content_studio'] ?? null) === $expectedNameB && ($second['queued_site_names']['google_reports'] ?? null) === $expectedNameB, 'queued Content Studio and Google Reports packages carry the trusted installation label');
-    $assert(($first['queued_task_site_names']['content_studio'] ?? null) === $expectedNameA && ($first['queued_task_site_names']['google_reports'] ?? null) === $expectedNameA && ($second['queued_task_site_names']['content_studio'] ?? null) === $expectedNameB && ($second['queued_task_site_names']['google_reports'] ?? null) === $expectedNameB, 'both module tasks carry the same trusted installation label');
+    $assert(count($first['queued_site_names'] ?? []) === 4 && count($second['queued_site_names'] ?? []) === 4 && !in_array(null, $first['queued_site_names'], true) && !in_array(null, $second['queued_site_names'], true) && !array_diff(array_values($first['queued_site_names']), [$expectedNameA]) && !array_diff(array_values($second['queued_site_names']), [$expectedNameB]), 'all four module order packages carry the trusted installation label');
+    $assert(count($first['queued_task_site_names'] ?? []) === 4 && count($second['queued_task_site_names'] ?? []) === 4 && !in_array(null, $first['queued_task_site_names'], true) && !in_array(null, $second['queued_task_site_names'], true) && !array_diff(array_values($first['queued_task_site_names']), [$expectedNameA]) && !array_diff(array_values($second['queued_task_site_names']), [$expectedNameB]), 'all four module tasks carry the same trusted installation label');
     $assert(($first['private_root'] ?? null) !== ($second['private_root'] ?? null), 'independent installations resolve to different private order roots');
-    foreach (['content_studio', 'google_reports'] as $module) {
+    foreach (['content_studio', 'google_reports', 'seo', 'multilingual'] as $module) {
         foreach (['orders', 'status', 'deliveries'] as $kind) {
             $pathA = $first['paths'][$module][$kind] ?? null;
             $pathB = $second['paths'][$module][$kind] ?? null;
