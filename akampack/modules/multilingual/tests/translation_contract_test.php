@@ -58,7 +58,7 @@ $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_
 $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"), 'legacy translated page URLs redirect without a /page/ segment while articles keep /article/');
 $assert(str_contains($staticSource, "\$encodedRedirectSlug = rawurlencode((string) \$redirect['slug']);"), 'multilingual redirect destinations URL-encode Persian, Arabic and other Unicode slugs');
 $assert(str_contains($staticSource, "\$appendRequestQuery = static function (string \$target): string") && str_contains($staticSource, "return is_string(\$query) && \$query !== '' ? \$target . '?' . \$query : \$target;"), 'all multilingual canonical redirects use a shared query-preservation helper');
-$assert(substr_count($staticSource, '\$target = \$appendRequestQuery(\$target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
+$assert(substr_count($staticSource, '$target = $appendRequestQuery($target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
 $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'), 'shared primary navigation exposes a page-specific language switcher slot');
 $assert(str_contains($serviceSource, '<ul class="public-language-switcher" aria-label="Language">'), 'language switcher is rendered as a primary navigation list');
 $assert(str_contains($serviceSource, "elseif (\$sourceId === '')"), 'only home and archive documents may use language-home fallbacks; orphaned content gets no homepage links');
