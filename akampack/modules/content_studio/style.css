@@ -87,7 +87,7 @@
 .content-studio .cs-image-prompt{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:10px;border:1px solid #edf0f6;border-radius:10px;background:#fff;min-width:0}
 .content-studio .cs-prompt-button{width:100%;padding:8px 9px;border:1px solid #e8eaf2;background:#f7f8fc;color:#929bad;font-size:10px;line-height:1.7;white-space:normal}
 .content-studio .cs-slot-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
-.content-studio .cs-icon-action{gap:7px;padding:7px 11px;border:1px solid #e8eaf2;background:#fff;color:#8992a5;font-size:11px};cursor:pointer
+.content-studio .cs-icon-action{gap:7px;padding:7px 11px;border:1px solid #e8eaf2;background:#fff;color:#8992a5;font-size:11px;cursor:pointer}
 .content-studio .cs-icon-action span{font-size:15px;color:#7667f5}
 .content-studio .cs-icon-action:disabled,.content-studio .cs-prompt-button:disabled{opacity:1;cursor:default}
 .content-studio .cs-notice.success{background:#eafaf3;border:1px solid #c8f0df;color:#08744e}
