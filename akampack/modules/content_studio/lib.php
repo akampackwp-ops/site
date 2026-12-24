@@ -1814,6 +1814,7 @@ function content_studio_complete_article(PDO $pdo,int $actorId,string $file):arr
             if(is_link($queuePath)||(file_exists($queuePath)&&!is_file($queuePath)))throw new RuntimeException('مسیر یکی از صف‌های انتشار معتبر یا امن نیست.');
         }
         $existingWebsite=is_file($websitePath)?content_studio_json_read($websitePath):null;
+        if(is_array($existingWebsite))content_studio_assert_queue_site_ownership($existingWebsite,$article,$file,'website');
         $remoteState=is_array($state['social_destination_queue']??null)?$state['social_destination_queue']:[];
         $existingSocial=$remoteState!==[]?['article_file'=>$file,'queue_type'=>'social','schedule_policy'=>'daily_content','schedule_at'=>(string)($remoteState['schedule_at']??''),'status'=>(string)($remoteState['status']??'queued'),'retry_count'=>0]:null;
         if(!is_array($existingWebsite)&&($state['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً منتشر شده و صف وب‌سایت فعالی برای تکمیل ندارد.');
@@ -1861,7 +1862,7 @@ $schedule='';$socialSchedule='';$hasManualRetry=false;
         }
         if($socialSchedule==='')$socialSchedule=$schedule;
         $date=content_studio_daily_schedule_local_datetime($schedule);$localDate=$date->format('Y-m-d\TH:i');
-        $base=['schema_version'=>1,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$schedule,'timezone'=>$zone->getName(),'schedule_policy'=>'daily_content','status'=>'queued','updated_at'=>gmdate(DATE_ATOM)];
+        $base=['schema_version'=>1,'site_id'=>cms_order_chatgpt_site_id(),'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$schedule,'timezone'=>$zone->getName(),'schedule_policy'=>'daily_content','status'=>'queued','updated_at'=>gmdate(DATE_ATOM)];
         if(!is_file($websitePath)||(($existingWebsite['status']??'')==='cancelled')){
             content_studio_json_write($websitePath,$base+['queue_type'=>'website','channels'=>[],'social_content'=>[],'image'=>$state['website_image'],'cms_draft'=>$state['cms_draft']]);
         }elseif(($existingWebsite['retry_count']??0)===0&&($existingWebsite['schedule_at']??'')!==$schedule)throw new RuntimeException('زمان صف وب‌سایت با زمان انتشار مشترک مطابقت ندارد.');
@@ -1921,6 +1922,13 @@ function content_studio_queue_items():array {
     });
     return$items;
 }
+function content_studio_assert_queue_site_ownership(array $queue,array $article,string $articleFile,string $queueType):void {
+    if(!cms_order_chatgpt_remote_record_belongs_to_site($queue)||!cms_order_chatgpt_remote_record_belongs_to_site($article))throw new RuntimeException('مالکیت صف یا مقاله با نصب جاری تطبیق ندارد؛ عملیات صف متوقف شد.');
+    if(($queue['article_file']??null)!==$articleFile||($queue['queue_type']??null)!==$queueType)throw new RuntimeException('هویت مقاله یا نوع صف با رکورد صف مطابقت ندارد.');
+    $queueDraft=is_array($queue['cms_draft']??null)?$queue['cms_draft']:[];
+    $articleDraft=is_array($article['state']['cms_draft']??null)?$article['state']['cms_draft']:[];
+    if(($queueDraft['public_id']??null)!==($articleDraft['public_id']??null)||!is_string($queueDraft['source_hash']??null)||!is_string($articleDraft['source_hash']??null)||!hash_equals($articleDraft['source_hash'],$queueDraft['source_hash'])||($queueDraft['content_type']??null)!=='article'||($articleDraft['content_type']??null)!=='article')throw new RuntimeException('مرجع پیش‌نویس صف با مقاله متعلق به سایت جاری مطابقت ندارد.');
+}
 function content_studio_queue_control_lock() {
     $path=content_studio_storage_root().'/queue/.queue-worker.lock';
     if(is_link(dirname($path))||!is_dir(dirname($path))||is_link($path))throw new RuntimeException('مسیر قفل صف انتشار معتبر نیست.');
@@ -1960,6 +1968,7 @@ function content_studio_queue_website_retry(PDO $pdo,string $queueFile):array {
         $articlePath=content_studio_article_path($articleFile);
         if(is_link($articlePath)||!is_file($articlePath))throw new RuntimeException('فایل مقاله مبدأ پیدا نشد.');
         $article=content_studio_json_read($articlePath);
+        content_studio_assert_queue_site_ownership($item,$article,$articleFile,'website');
         if(!empty($article['feedback']['archived']))throw new RuntimeException('مقاله بایگانی شده و قابل بازیابی خودکار نیست.');
         $draft=is_array($item['cms_draft']??null)?$item['cms_draft']:[];
         $publicId=(string)($draft['public_id']??'');
