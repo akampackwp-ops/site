@@ -5,6 +5,13 @@ require_once dirname(__DIR__) . '/app/installation_preflight.php';
 require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 $assertions = 0;
+$assert(cms_installation_site_id_is_valid('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10'), 'canonical lowercase UUIDv4 site identity is accepted');
+$assert(!cms_installation_site_id_is_valid('7f4a2d91-3c6b-1e8a-9d12-6b5c4a3f2e10'), 'non-v4 UUID is rejected');
+$assert(!cms_installation_site_id_is_valid('7f4a2d91-3c6b-4e8a-7d12-6b5c4a3f2e10'), 'invalid UUID variant is rejected');
+$assert(!cms_installation_site_id_is_valid('7F4A2D91-3C6B-4E8A-9D12-6B5C4A3F2E10'), 'uppercase UUID is rejected by canonical lowercase policy');
+$assert(!cms_installation_site_id_is_valid('akampack'), 'site name is not accepted as a site identity');
+$assert(!cms_installation_site_id_is_valid(null), 'missing site identity is not a valid UUID');
+
 $assert = static function (bool $condition, string $label) use (&$assertions): void {
     $assertions++;
     if (!$condition) {
@@ -278,6 +285,7 @@ $cliSource = file_get_contents(dirname(__DIR__) . '/install/preflight.php');
 $installerSource = file_get_contents(dirname(__DIR__) . '/install/index.php');
 $migrationRunnerSource = file_get_contents(dirname(__DIR__) . '/bin/migrate.php');
 $bootstrapSource = file_get_contents(dirname(__DIR__) . '/app/bootstrap.php');
+$configExampleSource = file_get_contents(dirname(__DIR__) . '/config.example.php');
 $htaccessSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($migrationRunnerSource) && is_string($bootstrapSource) && is_string($htaccessSource), 'preflight and installation sources are readable for contract checks');
 $installerDatabaseLock = strpos($installerSource, "GET_LOCK('cms_schema_migrations', 10)");
