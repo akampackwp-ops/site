@@ -12,6 +12,43 @@ function cms_installation_site_id_is_valid(mixed $siteId): bool
 }
 
 /** Validate a display-only site label; it is never an ownership or routing key. */
+/** Validate the minimum complete and internally consistent installed runtime configuration. */
+function cms_installation_runtime_config_is_valid(mixed $config): bool
+{
+    if (!is_array($config)
+        || !array_key_exists('private_path', $config)
+        || !is_string($config['private_path'])
+        || trim($config['private_path']) === ''
+        || !cms_installation_path_input_is_valid($config['private_path'])
+        || !isset($config['db'])
+        || !is_array($config['db'])
+        || !array_key_exists('site_name', $config)
+        || !cms_installation_site_name_is_valid($config['site_name'])
+        || !array_key_exists('site_id', $config)
+        || !cms_installation_site_id_is_valid($config['site_id'])
+        || !array_key_exists('installation_id', $config)
+        || !cms_installation_site_id_is_valid($config['installation_id'])
+        || hash_equals($config['site_id'], $config['installation_id'])
+        || !array_key_exists('brand_reference_folder', $config)
+        || !cms_installation_brand_reference_folder_is_valid($config['brand_reference_folder'])) {
+        return false;
+    }
+
+    foreach (['host', 'name', 'user', 'password'] as $dbKey) {
+        if (!array_key_exists($dbKey, $config['db']) || !is_string($config['db'][$dbKey])) {
+            return false;
+        }
+    }
+
+    foreach (['host', 'name', 'user'] as $dbKey) {
+        if (trim($config['db'][$dbKey]) === '') {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 function cms_installation_site_name_is_valid(mixed $siteName): bool
 {
     return is_string($siteName)
