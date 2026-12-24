@@ -156,7 +156,18 @@ $moduleReferenceSets = [
 ];
 foreach ($moduleReferenceSets as $module => $references) {
     foreach ($references as $reference) {
-        $assert(str_contains($orderServiceForChecks, $reference), "{$module}: reference list includes {$reference}");
+        if (str_starts_with($reference, 'docs-cms/')) {
+            $included = str_contains($orderServiceForChecks, $reference);
+        } elseif (str_starts_with($reference, 'akampack/docs-brand/')) {
+            $relative = substr($reference, strlen('akampack/docs-brand/'));
+            $included = str_contains($orderServiceForChecks, "$" . "brandPath('" . $relative . "')");
+        } elseif (str_starts_with($reference, 'akampack/')) {
+            $relative = substr($reference, strlen('akampack/'));
+            $included = str_contains($orderServiceForChecks, "$" . "sitePath('" . $relative . "')");
+        } else {
+            $included = false;
+        }
+        $assert($included, "{$module}: reference list includes {$reference}");
         $assert(is_file(dirname($root) . '/' . $reference), "{$module}: referenced file exists {$reference}");
     }
 }
