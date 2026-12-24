@@ -1,0 +1,156 @@
+name: AkamPack expanded UI and SEO regression suites
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "akampack/**"
+      - "theme/**"
+      - "documents/akam/website-development/tools/**"
+      - ".github/workflows/akampack-expanded-checks.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "akampack/**"
+      - "theme/**"
+      - "documents/akam/website-development/tools/**"
+      - ".github/workflows/akampack-expanded-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: akampack-expanded-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  builder:
+    name: Builder and editor JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check builder and editor syntax
+        run: |
+          node --check akampack/admin/assets/builder.js
+          node --check akampack/admin/assets/visual-preview.js
+          node --check akampack/admin/assets/article-editor.js
+      - name: Run editor and menu regression tests
+        run: |
+          node akampack/tests/article_editor_link_test.mjs
+          node akampack/tests/menu_appearance_test.mjs
+          node akampack/tests/builder_interaction_test.mjs
+          node akampack/tests/visual_preview_test.mjs
+
+  public-ui:
+    name: Public UI browser interactions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check public JavaScript syntax
+        run: |
+          node --check akampack/assets/script.js
+          node --check akampack/assets/page.js
+          node --check akampack/assets/public.js
+          node --check akampack/modules/chatbot/script.js
+      - name: Run public interaction contracts
+        run: node akampack/tests/public_interactions_test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip playwright
+          python -m playwright install --with-deps chromium
+      - name: Start static test server
+        shell: bash
+        run: |
+          python -m http.server 8765 --directory . > "$RUNNER_TEMP/public-ui-http.log" 2>&1 &
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:8765/theme/home.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/public-ui-http.log"
+          exit 1
+      - name: Run real browser interaction checks
+        run: python akampack/tests/public_interactions_browser_test.py
+
+  seo:
+    name: SEO editor and package checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: curl, mbstring, pdo_mysql, pdo_sqlite, fileinfo, zip, dom
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check SEO PHP syntax
+        run: |
+          php -l akampack/admin/content-edit.php
+          php -l akampack/admin/seo.php
+          php -l akampack/admin/seo-audit-save.php
+          php -l akampack/seo/editor_audit.php
+          php -l akampack/tests/seo_editor_audit_test.php
+          php -l akampack/seo/audit_service.php
+          php -l akampack/seo/tests/module_test.php
+          php -l akampack/seo/review_service.php
+          php -l akampack/seo/order-chatgpt.php
+          php -l akampack/seo/package_service.php
+      - name: Run SEO regression tests
+        run: |
+          php akampack/tests/seo_editor_audit_test.php
+          php akampack/seo/tests/module_test.php
+      - name: Check SEO analyzer JavaScript
+        run: node --check akampack/admin/assets/seo-audit.js
+
+  mother-ui:
+    name: Mother UI multi-browser and accessibility audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: python -m pip install --upgrade pip playwright
+      - name: Install Chromium, Firefox and WebKit
+        run: python -m playwright install --with-deps chromium firefox webkit
+      - name: Run multilingual sitemap audit
+        run: python theme/tests/test_multilingual_sitemap_audit.py
+      - name: Run shared UI Chromium browser tests
+        run: python theme/tests/run_mother_playwright.py --browser chromium
+      - name: Audit demo pages and responsive renders
+        run: python theme/tests/audit_demo_pages.py
+      - name: Inventory legacy HTML demos
+        run: python theme/tests/audit_legacy_demo_inventory.py
+      - name: Run cross-browser locale, accessibility and motion audit
+        run: python theme/tests/run_cross_browser_audit.py
+      - name: Audit CSS tokens and selector consumers
+        run: python theme/tests/audit_css_consumers.py
+      - name: Audit shared menu lifecycle
+        run: python theme/tests/audit_mother_js.py
+      - name: Audit final page content and component naming
+        run: python theme/tests/audit_final_content.py
+      - name: Upload demo audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: akampack-expanded-demo-audit
+          path: |
+            artifacts/demo-audit/
+            artifacts/legacy-demo-audit/
+          if-no-files-found: warn
