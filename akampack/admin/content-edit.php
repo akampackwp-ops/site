@@ -324,7 +324,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-tools">
 <div class="page-workbar-actions page-publication-actions">
 <div class="page-date-control" data-jalali-picker>
-<input type="hidden" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>" required>
+<input type="hidden" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>">
 <button type="button" class="page-date-trigger" data-calendar-open aria-expanded="false">تاریخ انتشار <span class="page-date-current" data-current-date><?= cms_escape($publishedAtLocal) ?></span></button>
 <div class="jalali-calendar" data-calendar hidden>
 <div class="calendar-current"><span>تاریخ انتخاب‌شده</span><strong data-calendar-current><?= cms_escape($publishedAtLocal) ?></strong></div>
