@@ -1110,7 +1110,7 @@ function cms_order_chatgpt_update_local_order(string $module, string $orderId, a
     }
 }
 
-function cms_order_chatgpt_update_local_order_unlocked(string $module, string $orderId, array $changes): array
+function cms_order_chatgpt_update_local_order_unlocked(string $module, string $orderId, array $changes, bool $allowCompletedSupersede = false): array
 {
     $path = cms_order_chatgpt_local_path('orders', $module, $orderId);
     $order = cms_order_chatgpt_json_read($path);
@@ -1119,7 +1119,7 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
     if ($currentStatus === 'superseded' && $requestedStatus !== 'superseded') {
         throw new RuntimeException('سفارش جایگزین‌شده قابل احیا یا تغییر وضعیت نیست.');
     }
-    if ($currentStatus === 'completed' && $requestedStatus !== 'completed') {
+    if ($currentStatus === 'completed' && $requestedStatus !== 'completed' && !($allowCompletedSupersede && $requestedStatus === 'superseded')) {
         throw new RuntimeException('سفارش تکمیل‌شده قابل بازگشت به وضعیت قبلی نیست.');
     }
     $remoteFilename=$changes['remote_order_filename']??$order['remote_order_filename']??null;
