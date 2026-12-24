@@ -481,8 +481,8 @@ $assert(str_contains($helperSource, '&& cms_installation_directory_permissions_s
 $assert(str_contains($installerSource, 'chmod($privatePath, 0700)') && str_contains($installerSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'installer tightens and verifies POSIX private root permissions');
 $assert(strpos($installerSource, 'cms_installation_path_is_root($privatePath)') < strpos($installerSource, 'chmod($privatePath, 0700)') && strpos($installerSource, 'cms_installation_path_is_within($privatePath, $documentRoot)') < strpos($installerSource, 'chmod($privatePath, 0700)'), 'installer verifies root and shared DocumentRoot isolation before changing permissions');
 $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstrapSource, '$config = require $rootConfig;'), 'bootstrap checks config symlink before loading configuration');
-$assert(str_contains($bootstrapSource, '!array_key_exists(\'site_id\', $config)'), 'installed bootstrap rejects a missing site identity');
-$assert(str_contains($bootstrapSource, 'cms_installation_site_id_is_valid($config[\'site_id\'])'), 'installed bootstrap rejects malformed site identity');
+$assert(str_contains($helperSource, 'array_key_exists(\'site_id\', $config)') && str_contains($helperSource, 'cms_installation_site_id_is_valid($config[\'site_id\'])'), 'runtime configuration validator rejects a missing site identity');
+$assert(str_contains($helperSource, 'cms_installation_site_id_is_valid($config[\'site_id\'])'), 'runtime configuration validator rejects malformed site identity');
 $assert(str_contains($bootstrapSource, 'define(\'CMS_SITE_ID\', $config[\'site_id\'])'), 'installed bootstrap publishes the validated site identity as a runtime constant');
 $assert(str_contains($bootstrapSource, 'مهاجرت مالکیت‌محور لازم است'), 'legacy installations receive an explicit migration-required failure');
 $assert(str_contains($bootstrapSource, 'cms_installation_identity_matches_lock($config[\'site_id\'], $config[\'installation_id\'], $installLockContents)'), 'bootstrap compares both configured identities with the private installation marker');
