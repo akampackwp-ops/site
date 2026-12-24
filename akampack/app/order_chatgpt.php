@@ -1115,7 +1115,14 @@ function cms_order_chatgpt_adopt_legacy_local_order(string $path, string $module
         throw new RuntimeException('سفارش قدیمی دارای مالکیت دیگری است و قابل ارتقا نیست.');
     }
 
-    $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
+    $outboxDirectory = cms_order_chatgpt_private_root() . '/outbox/' . $module;
+    clearstatcache(true, $outboxDirectory);
+    $outboxDirectoryStat = @lstat($outboxDirectory);
+    if ($outboxDirectoryStat !== false
+        && (!is_array($outboxDirectoryStat) || (($outboxDirectoryStat['mode'] & 0170000) !== 0040000) || is_link($outboxDirectory))) {
+        throw new RuntimeException('پوشه Outbox قدیمی معتبر نیست؛ ارتقا متوقف شد.');
+    }
+    $outboxPath = $outboxDirectory . '/' . $orderId . '.json';
     clearstatcache(true, $outboxPath);
     $outboxStat = @lstat($outboxPath);
     $outbox = null;
