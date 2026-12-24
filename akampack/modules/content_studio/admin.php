@@ -15,6 +15,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
  try{
   $action=$_POST['action']??'';
+  if($action==='replace_slot'&&session_status()===PHP_SESSION_ACTIVE)session_write_close();
   if($action==='sync_deliveries'){
    content_studio_config();
    if(function_exists('set_time_limit'))@set_time_limit(180);
