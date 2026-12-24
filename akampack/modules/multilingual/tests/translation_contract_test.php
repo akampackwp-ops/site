@@ -44,6 +44,16 @@ $assert(cms_multilingual_content_url_path('', 'article', 'مقاله') === 'arti
 $throws(static function (): void {
     cms_multilingual_content_url_path('en', 'page', '../outside');
 }, 'canonical URL builder rejects path traversal');
+
+$rewriteSource = (string) file_get_contents(dirname(__DIR__, 3) . '/.htaccess');
+$staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
+$serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,END]'), 'translated page URLs route from /{prefix}/{slug}/');
+$assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
+$assert(str_contains($staticSource, "($type === 'article' ? 'article/' : '')"), 'legacy translated page URLs redirect without a /page/ segment while articles keep /article/');
+$assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'), 'shared primary navigation exposes a page-specific language switcher slot');
+$assert(str_contains($serviceSource, '<ul class="public-language-switcher" aria-label="Language">'), 'language switcher is rendered as a primary navigation list');
+$assert(str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START') && str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_SLOT'), 'static delivery injects the matching page translation links into the primary menu');
 $metadataHash = cms_multilingual_source_metadata_hash($metadata);
 $assert(preg_match('/\A[a-f0-9]{64}\z/D', $metadataHash) === 1, 'metadata fingerprint is a SHA-256 digest');
 $assert(cms_multilingual_source_metadata_hash($metadata) === $metadataHash, 'metadata fingerprint is deterministic');
