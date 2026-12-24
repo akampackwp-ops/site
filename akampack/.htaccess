@@ -31,7 +31,8 @@ Options -Indexes
 
   # Public SEO endpoints are generated from the current published content.
   RewriteRule ^robots\.txt$ robots.php [END]
-  RewriteRule ^sitemap\.xml$ sitemap.php [END]
+  RewriteRule ^sitemap_index\.xml$ sitemap.php?map=index [END]
+  RewriteRule ^sitemap\.xml$ sitemap_index.xml [R=301,END]
   RewriteRule ^(post|page|category)-sitemap\.xml$ sitemap.php?map=$1 [END]
   RewriteRule ^main-sitemap\.xsl$ sitemap.php?map=xsl [END]
 
