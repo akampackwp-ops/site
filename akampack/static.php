@@ -265,12 +265,15 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
                     exit('زبان موردنظر فعال نیست.');
                 }
             }
+            $encodedRedirectSlug = rawurlencode((string) $redirect['slug']);
             $target = $prefix === ''
                 ? ($type === 'page'
-                    ? $basePath . '/' . $redirect['slug'] . '/'
-                    : $basePath . '/article/' . $redirect['slug'] . '/')
+                    ? $basePath . '/' . $encodedRedirectSlug . '/'
+                    : $basePath . '/article/' . $encodedRedirectSlug . '/')
                 : $basePath . '/' . $prefix . '/'
-                    . ($type === 'article' ? 'article/' : '') . rawurlencode((string) $redirect['slug']) . '/';
+                    . ($type === 'article' ? 'article/' : '') . $encodedRedirectSlug . '/';
+            $redirectQuery = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+            if (is_string($redirectQuery) && $redirectQuery !== '') $target .= '?' . $redirectQuery;
             header('Location: ' . $target, true, (int) $redirect['status']);
             exit;
         }
