@@ -11,9 +11,14 @@ require_once __DIR__ . '/github.php';
 const CMS_ORDER_CHATGPT_SCHEMA = 1;
 const CMS_ORDER_CHATGPT_MAX_BYTES = 12582912;
 
+function cms_order_chatgpt_remote_site_root(): string
+{
+    return 'sites/' . cms_order_chatgpt_site_id();
+}
+
 function cms_order_chatgpt_remote_root(): string
 {
-    return 'sites/' . cms_order_chatgpt_site_id() . '/order-chatgpt';
+    return cms_order_chatgpt_remote_site_root() . '/order-chatgpt';
 }
 
 function cms_order_chatgpt_private_root(): string
@@ -408,7 +413,7 @@ function cms_order_chatgpt_git_blob_sha(string $content): string
 
 function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiveFilename):bool
 {
-    if(preg_match('#\\Aakampack/order-chatgpt/sites/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries)/([a-z][a-z0-9-]*-[1-5]\\.json)\\z#D',$sourcePath,$sourceMatch)!==1
+    if(preg_match('#\\Asites/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/order-chatgpt/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries)/([a-z][a-z0-9-]*-[1-5]\\.json)\\z#D',$sourcePath,$sourceMatch)!==1
         || !hash_equals(cms_order_chatgpt_site_id(), $sourceMatch[1])
         ||basename($sourcePath)!==cms_order_chatgpt_readable_order_prefix($sourceMatch[2]).'-'.substr(basename($sourcePath),-6)
         ||preg_match('/\\Aarchive-[a-zA-Z0-9-]{6,80}\\.json\\z/D',$archiveFilename)!==1)throw new InvalidArgumentException('مسیر آرشیو سفارش معتبر نیست.');
