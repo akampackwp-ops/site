@@ -326,8 +326,22 @@ function cms_update_copy_atomic(string $source, string $target): void
 
 function cms_update_remove_managed_file(string $root, string $relative): void
 {
-    $target = cms_update_safe_target($root, $relative, false);
-    if (is_file($target) && !@unlink($target)) throw new RuntimeException('حذف فایل قدیمی کد ناموفق بود: ' . $relative);
+    if (!cms_update_path_is_managed($relative)) throw new RuntimeException('مسیر حذف خارج از فهرست مجاز است.');
+    $base = realpath($root);
+    if ($base === false || is_link($root)) throw new RuntimeException('ریشه نصب مقصد معتبر نیست.');
+    $parts = explode('/', $relative);
+    $filename = array_pop($parts);
+    $current = $base;
+    foreach ($parts as $part) {
+        $current .= DIRECTORY_SEPARATOR . $part;
+        if (!file_exists($current)) return;
+        if (is_link($current) || !is_dir($current)) throw new RuntimeException('مسیر حذف شامل ورودی غیرمجاز است.');
+    }
+    $target = $current . DIRECTORY_SEPARATOR . $filename;
+    if (!file_exists($target)) return;
+    if (is_link($target) || !is_file($target) || !@unlink($target)) {
+        throw new RuntimeException('حذف فایل قدیمی کد ناموفق بود: ' . $relative);
+    }
 }
 
 function cms_update_copy_inventory_to_directory(string $root, array $inventory, string $destination): void
@@ -436,6 +450,7 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
             cms_update_copy_atomic($source, $target);
         }
         foreach ($manifest['deleted_files'] as $relative) cms_update_remove_managed_file($root, $relative);
+        cms_update_json_write($workspace['baseline'], ['version_id' => $manifest['version_id'], 'files' => $manifest['files']]);
         cms_update_json_write($workspace['state'], [
             'version_id' => $manifest['version_id'],
             'version_name' => $manifest['version_name'],
