@@ -454,8 +454,18 @@ function content_studio_github_file_read(string $path):array {
     return ['data'=>$data,'sha'=>(string)($file['sha']??'')];
 }
 function content_studio_github_file_write(string $path,array $data,string $message,?string $sha=null):array {
+    $siteId=cms_order_chatgpt_site_id();
+    if(preg_match('#\\Asites/'.preg_quote($siteId,'#').'/order-chatgpt/content_studio/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\\.json\\z#D',$path)!==1
+        ||($data['site_id']??null)!==$siteId
+        ||(isset($data['module'])&&$data['module']!=='content_studio'))throw new InvalidArgumentException('ثبت فایل Content Studio فقط برای هویت نصب جاری مجاز است.');
+    $existing=null;
+    try{$existing=content_studio_github_file_read($path);}catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;}
+    if($existing!==null){
+        content_studio_shared_index_assert_site_owner($existing['data'],'فایل موجود Content Studio در GitHub');
+        if($sha===null||$sha===''||!hash_equals($existing['sha'],$sha))throw new RuntimeException('نسخه فایل موجود Content Studio یا مالکیت آن قابل تأیید نیست؛ بازنویسی متوقف شد.');
+    }elseif($sha!==null&&$sha!=='')throw new RuntimeException('نسخه فایل Content Studio برای به‌روزرسانی پیدا نشد.');
     $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";if(strlen($json)>CONTENT_STUDIO_MAX_GITHUB_FILE_BYTES)throw new InvalidArgumentException('هر فایل سفارش یا تحویل باید کمتر از ۹۰۰ کیلوبایت باشد.');$payload=['message'=>$message,'content'=>base64_encode($json)];
-    if($sha!==null&&$sha!=='')$payload['sha']=$sha;return content_studio_github_request('PUT',$path,$payload);
+    if($existing!==null)$payload['sha']=$existing['sha'];return content_studio_github_request('PUT',$path,$payload);
 }
 function content_studio_github_directory(string $path):array {
     try{$items=content_studio_github_request('GET',$path);}catch(RuntimeException $e){if(str_contains($e->getMessage(),'پیدا نشد'))return[];throw$e;}
