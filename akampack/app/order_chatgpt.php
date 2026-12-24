@@ -1585,7 +1585,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 && ($entry['type'] ?? null) === 'file'
                 && ($entry['name'] ?? null) === '.gitkeep'
                 && ($entry['path'] ?? null) === $directory . '/.gitkeep') {
-                $result['ignored'][] = '.gitkeep';
+                // Repository housekeeping marker; do not count it as a rejected order.
                 continue;
             }
             if (!is_array($entry)) {
