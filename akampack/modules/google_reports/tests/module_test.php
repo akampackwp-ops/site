@@ -30,13 +30,15 @@ try {
     $waitingWorkerJob['status']='failed';
     google_reports_json_write(google_reports_manual_job_path((string)$waitingWorkerJob['job_id']),$waitingWorkerJob);
 
-    $throws(static fn()=>google_reports_manual_job_create('collect_report',101),'duplicate active manual jobs are rejected');
+    $duplicateSubmission=google_reports_manual_job_create('collect_report',101);
+    $assert(($duplicateSubmission['job_id']??'')===($queuedJob['job_id']??'')&&($duplicateSubmission['status']??'')==='pending','repeated manual submissions reuse the existing pending job instead of creating duplicates');
     $staleDuplicateJob=google_reports_manual_job_create('collect_gsc_report',105);
     $staleDuplicateJob['status']='processing';
     $staleDuplicateJob['attempts']=2;
     $staleDuplicateJob['updated_at']=gmdate(DATE_ATOM,time()-7200);
     google_reports_json_write(google_reports_manual_job_path((string)$staleDuplicateJob['job_id']),$staleDuplicateJob);
-    $throws(static fn()=>google_reports_manual_job_create('collect_gsc_report',105),'stale processing jobs remain duplicate-protected until worker recovery resolves them');
+    $staleDuplicateReuse=google_reports_manual_job_create('collect_gsc_report',105);
+    $assert(($staleDuplicateReuse['job_id']??'')===($staleDuplicateJob['job_id']??'')&&($staleDuplicateReuse['status']??'')==='processing','repeated submissions reuse a stale processing job for worker recovery');
     $differentJob=google_reports_manual_job_create('collect_ga4_report',101);
     $assert(($differentJob['status']??'')==='pending','different manual actions can be queued while another job is pending');
     $claimedJob=google_reports_manual_job_claim();
