@@ -162,7 +162,7 @@ $displayDate = $item['status'] === 'published'
 <tr data-status-form="<?= cms_escape($statusFormId) ?>">
 <td class="content-select-cell"><input type="checkbox" name="selected_ids[]" value="<?= cms_escape((string) $item['public_id']) ?>" data-select-item aria-label="انتخاب <?= cms_escape((string) $item['title']) ?>"><input type="hidden" name="source_hash[<?= cms_escape((string) $item['public_id']) ?>]" value="<?= cms_escape((string) $item['source_hash']) ?>"></td>
 <th scope="row" class="content-title-cell">
-<a class="content-title-edit" href="<?= cms_escape($editUrl) ?>"><?= cms_escape((string) $item['title']) ?></a>
+<a class="content-title-edit" href="<?= cms_escape($editUrl) ?>"><?= cms_ui_icon('pencil') ?><?= cms_escape((string) $item['title']) ?></a>
 <a class="content-title-view" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">نمایش</a>
 </th>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?>
