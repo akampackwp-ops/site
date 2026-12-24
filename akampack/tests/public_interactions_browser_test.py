@@ -35,7 +35,7 @@ async def main() -> None:
         page_errors: list[str] = []
         page_console_errors: list[str] = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
-        page.on("console", lambda message: page_console_errors.append(message.text) if message.type == "error" else None)
+        # The static fixture intentionally omits some production media; keep resource 404s separate from JavaScript console errors.\n        page.on("console", lambda message: page_console_errors.append(message.text) if message.type == "error" and not message.text.startswith("Failed to load resource:") else None)
 
         response = await page.goto(f"{BASE_URL}/theme/home.html", wait_until="domcontentloaded")
         assert response is not None and response.status == 200, "Homepage template did not load"
