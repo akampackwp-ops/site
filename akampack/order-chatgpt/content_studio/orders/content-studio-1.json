@@ -45,7 +45,7 @@
     "order_path": "akampack/order-chatgpt/content_studio/orders/content-studio-1.json",
     "contract": "content-studio-delivery-v1",
     "order_system": "kaveh-order-chatgpt",
-    "queue_status": "pending",
+    "queue_status": "completed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
@@ -76,5 +76,6 @@
             ]
         }
     },
-    "received_at": "2026-12-24T10:29:32+00:00"
+    "received_at": "2026-12-24T10:29:32+00:00",
+    "completed_at": "2026-12-24T10:29:34+00:00"
 }
