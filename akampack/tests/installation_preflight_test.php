@@ -434,9 +434,14 @@ foreach (cms_migration_load_manifest(dirname(__DIR__)) as $migration) {
     $installerMigrationVersions[] = $version;
     $assert(str_contains($installerSource, "['" . $version . "',"), 'fresh installer registers manifest migration ' . $version);
 }
-$installerMigrationMatchCount = preg_match_all("/\\['([0-9]{3}_[a-z0-9_]+)',/", $installerSource, $installerMigrationMatches);
+$additionalMigrationStart = strpos($installerSource, '$additionalMigrations = [');
+$additionalMigrationEnd = $additionalMigrationStart === false ? false : strpos($installerSource, '];', $additionalMigrationStart);
+$additionalMigrationSource = $additionalMigrationStart !== false && $additionalMigrationEnd !== false
+    ? substr($installerSource, $additionalMigrationStart, $additionalMigrationEnd - $additionalMigrationStart)
+    : '';
+$installerMigrationMatchCount = preg_match_all("/\\['([0-9]{3}_[a-z0-9_]+)',/", $additionalMigrationSource, $installerMigrationMatches);
 $assert(
-    $installerMigrationMatchCount === 20
+    $installerMigrationMatchCount === count($installerMigrationVersions)
         && ($installerMigrationMatches[1] ?? []) === $installerMigrationVersions,
     'fresh installer migration list exactly matches the ordered manifest'
 );
