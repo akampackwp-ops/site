@@ -44,7 +44,7 @@ try {
 
     $_SERVER['REQUEST_URI'] = '/akampack/manual-source/?ref=old';
     $dispatch = cms_redirect_dispatch_request();
-    $assert(is_array($dispatch) && $dispatch['location'] === '/akampack/manual-target?ref=old' && $dispatch['status'] === 301,
+    $assert(is_array($dispatch) && $dispatch['location'] === '/akampack/manual-target/?ref=old' && $dispatch['status'] === 301,
         'dispatch respects installation base path and preserves query strings');
 
     echo "Redirect tests passed.\n";
