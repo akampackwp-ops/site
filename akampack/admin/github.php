@@ -649,7 +649,10 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         }
         sent += Number(result.published_count || 0);
         failed += Number(result.failed_count || 0);
-        keepGoing = result.has_more === true && failed === 0;
+        // Continue after every successful one-order batch. The next short request
+        // confirms whether the queue is empty; do not rely only on a potentially
+        // stale remaining-order count when several modules enqueue at once.
+        keepGoing = Number(result.published_count || 0) > 0 && failed === 0;
         setStatus(keepGoing
           ? 'ارسال مرحله‌ای ادامه دارد؛ ' + sent + ' سفارش ثبت شد…'
           : (failed > 0
