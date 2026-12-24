@@ -431,6 +431,22 @@ return [
                 cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
                 cms_multilingual_queue_locale_url_rebuild($pdo, (string) $locale);
             }
+            if ($activeLocales === []) {
+                // Source pages also need their new root-page canonical URLs when no target locale is enabled yet.
+                $sourceQueue = $pdo->prepare(
+                    "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                     SELECT 'entry', public_id, 'fa-IR', 'module-upgrade', 'pending'
+                     FROM content_items WHERE status = 'published'
+                     ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+                );
+                $sourceQueue->execute();
+                $sourceChromeQueue = $pdo->prepare(
+                    "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                     VALUES ('site', 'source-chrome', 'fa-IR', 'module-upgrade', 'pending')
+                     ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+                );
+                $sourceChromeQueue->execute();
+            }
             // Re-evaluate every saved draft and published item once after the metadata-aware translation schema migration.
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
             $upgradeRevision = 'multilingual-upgrade-' . gmdate('YmdHis');
