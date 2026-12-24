@@ -19,6 +19,14 @@ $assert(!cms_installation_site_id_is_valid('7F4A2D91-3C6B-4E8A-9D12-6B5C4A3F2E10
 $assert(!cms_installation_site_id_is_valid('akampack'), 'site name is not accepted as a site identity');
 $assert(!cms_installation_site_id_is_valid(null), 'missing site identity is not a valid UUID');
 
+$assert(cms_installation_site_name_is_valid('آکام‌پک'), 'Persian site display name is accepted');
+$assert(cms_installation_site_name_is_valid('  My Website  '), 'trimmed non-empty display name is accepted');
+$assert(!cms_installation_site_name_is_valid(''), 'empty site display name is rejected');
+$assert(!cms_installation_site_name_is_valid('   '), 'whitespace-only site display name is rejected');
+$assert(!cms_installation_site_name_is_valid(str_repeat('a', 361)), 'oversized site display name is rejected');
+$assert(!cms_installation_site_name_is_valid("Invalid\\xFF"), 'invalid UTF-8 site display name is rejected');
+$assert(!cms_installation_site_name_is_valid("Bad\\nName"), 'control characters in site display name are rejected');
+
 $identityLock = "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\ninstallation_id=6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d\ninstalled_at=2026-12-24T00:00:00+00:00\n";
 $assert(cms_installation_identity_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'private installation marker accepts the original site and installation identities');
 $assert(!cms_installation_identity_matches_lock('8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'changing config site identity without changing private marker is rejected');
@@ -313,6 +321,12 @@ $assert(str_contains($bootstrapSource, "array_key_exists('site_id', \$config)"),
 $assert(str_contains($bootstrapSource, "cms_installation_site_id_is_valid(\$config['site_id'])"), 'bootstrap validates configured site identity before exposing it');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_ID', \$config['site_id'])"), 'bootstrap exposes validated site identity as a runtime constant');
 $assert(str_contains($configExampleSource, "'site_id' => 'REPLACE-WITH-UUIDV4'"), 'example installation config documents the site identity field');
+$assert(str_contains($bootstrapSource, "array_key_exists('site_name', \\$config)"), 'bootstrap requires a display name from local installation config');
+$assert(str_contains($bootstrapSource, "cms_installation_site_name_is_valid(\\$config['site_name'])"), 'bootstrap validates site display name before exposing it');
+$assert(str_contains($bootstrapSource, "define('CMS_SITE_NAME', trim(\\$config['site_name']))"), 'bootstrap exposes display-only site name as CMS_SITE_NAME');
+$assert(str_contains($installerSource, 'cms_installation_site_name_is_valid($siteName)'), 'fresh installer uses the shared display-name validator');
+$assert(str_contains($installerSource, "'site_name' => \\$siteName"), 'fresh installer stores the submitted display name in local config');
+$assert(str_contains($configExampleSource, "'site_name' => 'My Website'"), 'example config documents the display-only site name');
 $installerDatabaseLock = strpos($installerSource, "GET_LOCK('cms_schema_migrations', 10)");
 $installerDatabaseCheck = strpos($installerSource, '$existingTableCount =');
 $installerDatabaseRelease = strpos($installerSource, "RELEASE_LOCK('cms_schema_migrations')");
