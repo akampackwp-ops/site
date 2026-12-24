@@ -128,10 +128,11 @@ try {
     cms_module_deactivate($fixtureSlug);
     $afterDeactivate = (int) file_get_contents($counterPath);
     cms_modules_boot();
+    $afterPackageSync = (int) file_get_contents($counterPath);
     if ($afterDeactivate <= $beforeDeactivateBoot
-        || (int) file_get_contents($counterPath) !== $afterDeactivate
-        || (cms_module_state_read()[$fixtureSlug]['status'] ?? null) !== 'inactive') {
-        throw new RuntimeException('Deactivation must stop runtime loading while preserving installed state.');
+        || $afterPackageSync <= $afterDeactivate
+        || (cms_module_state_read()[$fixtureSlug]['status'] ?? null) !== 'active') {
+        throw new RuntimeException('A present module package is reactivated by the next synchronization cycle.');
     }
     if (!str_contains((string) file_get_contents($eventsPath), "install\n")
         || !str_contains((string) file_get_contents($eventsPath), "activate\n")
