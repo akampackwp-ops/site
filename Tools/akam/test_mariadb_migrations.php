@@ -124,11 +124,26 @@ try {
          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
 
+    require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'migration_plan.php';
+    $manifest = cms_migration_load_manifest($project);
+    $recordBaseMigration = $pdo->prepare(
+        'INSERT INTO schema_migrations (version, checksum) VALUES (:version, :checksum)'
+    );
+    foreach (array_slice($manifest, 0, 5) as $baseMigration) {
+        $pdo->exec($baseMigration['sql']);
+        $recordBaseMigration->execute([
+            'version' => $baseMigration['version'],
+            'checksum' => $baseMigration['checksum'],
+        ]);
+    }
+
     [$planExit, $planOut, $planErr] = $runMigration();
-    $assert($planExit === 0, 'read-only migration plan succeeds on a clean MariaDB schema: ' . $planErr);
-    $assert(str_contains($planOut, 'Pending migrations: 20'), 'read-only plan discovers all 20 registered migrations');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 0,
-        'read-only plan does not write migration history');
+    $assert($planExit === 0, 'read-only upgrade plan succeeds against the installed 001-005 base schema: ' . $planErr);
+    $assert(str_contains($planOut, 'Applied migrations: 5')
+        && str_contains($planOut, 'Pending migrations: 15'),
+        'upgrade plan distinguishes the five installer-owned migrations from 15 supported upgrades');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 5,
+        'read-only upgrade plan does not change the five existing history rows');
 
     [$applyExit, $applyOut, $applyErr] = $runMigration(['--apply']);
     $assert($applyExit === 0, 'all 20 migrations apply on MariaDB: ' . $applyErr);
@@ -136,8 +151,6 @@ try {
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 20,
         'all 20 migrations are recorded exactly once');
 
-    require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'migration_plan.php';
-    $manifest = cms_migration_load_manifest($project);
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
     $assert(count($manifest) === 20 && count($history) === 20, 'code manifest and MariaDB history have matching lengths');
     foreach ($manifest as $index => $migration) {
