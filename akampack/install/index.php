@@ -559,7 +559,7 @@ try {
         if (!@chmod($installLockPath, 0600)) {
             throw new RuntimeException('Install marker permissions could not be secured.');
         }
-        $lockContents = "installed_at=" . gmdate('c') . "\n";
+        $lockContents = "site_id=" . $siteId . "\ninstalled_at=" . gmdate('c') . "\n";
         $offset = 0;
         $length = strlen($lockContents);
         while ($offset < $length) {
