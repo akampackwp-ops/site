@@ -1260,6 +1260,10 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         // New deliveries use one shared social payload; expand it before validating legacy per-platform keys.
         if(array_key_exists('caption',$a['social'])||array_key_exists('hashtags',$a['social'])||array_key_exists('cta',$a['social'])){
             $sharedSocial=$a['social'];
+            if(!is_string($sharedSocial['caption']??null)||trim($sharedSocial['caption'])===''||content_studio_text_length($sharedSocial['caption'])>120)throw new InvalidArgumentException('کپشن مشترک سوشال باید کوتاه و حداکثر ۱۲۰ نویسه باشد.');
+            $sharedHashtags=content_studio_delivery_string_list_validate($sharedSocial['hashtags']??[],4,80,'چهار هشتگ سوشال');
+            if(count($sharedHashtags)!==4)throw new InvalidArgumentException('برای محتوای سوشال دقیقاً چهار هشتگ مرتبط لازم است.');
+            $sharedSocial['hashtags']=$sharedHashtags;
             $a['social']=array_fill_keys($requestedPlatforms,$sharedSocial);
         }
         foreach(array_keys($a['social'])as$providedPlatform)if(!is_string($providedPlatform)||!in_array($providedPlatform,$requestedPlatforms,true))throw new InvalidArgumentException('برای شبکه‌ای خارج از سفارش، محتوای اجتماعی ارسال شده است.');
