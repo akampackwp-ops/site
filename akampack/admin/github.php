@@ -350,7 +350,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-action-retry .github-retry-button{border-color:#f0d7a8;background:#fff8e9;color:#92600c}
 .github-action-retry .github-retry-button:hover:not(:disabled){border-color:#e7c47b;background:#fff1cf}
 .github-retry-button:disabled{border-color:#e3e8ec;background:#f4f6f8;color:#a0a9b1;cursor:not-allowed;opacity:1}
-.github-execution-mode{order:-1;flex:0 0 auto;padding:7px 11px;border:1px solid #dce5eb;border-radius:8px;background:#f5f8fa;color:#536b7b;font-size:12px;font-weight:700}
+.github-execution-mode{flex:0 0 auto;padding:0;border:0;border-radius:0;background:transparent;color:#18834b;font-size:12px;font-weight:700}.github-execution-mode::before{content:'|';display:inline-block;margin-inline:0 9px;color:#8a9891;font-weight:400}
 
 .github-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .github-fields label{display:grid;gap:7px}
