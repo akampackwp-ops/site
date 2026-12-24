@@ -119,7 +119,7 @@ assert.ok(footerPage.includes('data-content-builder') && footerPage.includes('da
 assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-21') && menuPage.includes('builder.js?v=menu-builder-library-2-20261224'), 'menu page must load the current shared preview assets');
 assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-21') && footerPage.includes('builder.js?v=footer-builder-library-2-20261224'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-21'), 'page editor must load the current shared preview engine');
-assert.ok(contentEdit.includes('builder.js?v=unified-only-66-20261224'), 'page editor must load the builder with shared edit lifecycle');
+assert.ok(contentEdit.includes('builder.js?v=unified-only-67-20261224'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html, true)'), 'custom menu HTML must pass through the server-side sanitizer while retaining the trusted builder wrapper');
 assert.ok(footerPage.includes('cms_content_render_sanitize_html($posted, true)'), 'footer HTML must pass through the server-side sanitizer');
