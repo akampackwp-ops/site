@@ -480,6 +480,7 @@ if (!str_contains($staticSource, '$nestedFooterPattern')
 
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
+$settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
 $orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
@@ -515,6 +516,23 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
     || !str_contains($serviceSource, "cms_multilingual_write_html(\$outputDirectory, 'index.html', \$stageHtml)")) {
     throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
 }
+$homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
+$homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(?array $source, array $translations)');
+$staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
+$staticArchiveStart = strpos($staticSource, "} elseif ($type === 'archive' && $archivePage === 1");
+$staticHomeBlock = $staticHomeStart !== false && $staticArchiveStart !== false && $staticArchiveStart > $staticHomeStart
+    ? substr($staticSource, $staticHomeStart, $staticArchiveStart - $staticHomeStart) : '';
+if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
+    || !str_contains($serviceSource, "'locale-home-map.html'")
+    || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($staticHomeBlock, 'locale-home-map.html')
+    || !str_contains($staticHomeBlock, "$homeMap['locales'][$locale]")
+    || str_contains($staticHomeBlock, 'cms_db($config)')
+    || !str_contains($staticHomeBlock, 'برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد')) {
+    throw new RuntimeException('Locale homepage routing must use a generated DB-free map and must not fall back to another locale.');
+}
+
 if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
     || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
     || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
@@ -582,6 +600,42 @@ if (array_keys($registry['components']) !== ['navigation', 'footer']
     throw new RuntimeException('Shared component registration must follow the module manifest.');
 }
 
+
+$selectedHomepageMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => 'page-home-001', 'slug' => 'صفحه-اصلی'],
+    [
+        ['locale' => 'en', 'slug' => 'english-home'],
+        ['locale' => 'ar', 'slug' => 'الصفحة-الرئيسية'],
+    ]
+);
+if (($selectedHomepageMap['schema'] ?? null) !== 1
+    || ($selectedHomepageMap['selected'] ?? null) !== true
+    || ($selectedHomepageMap['locales']['fa-IR'] ?? null) !== 'صفحه-اصلی'
+    || ($selectedHomepageMap['locales']['en'] ?? null) !== 'english-home'
+    || ($selectedHomepageMap['locales']['ar'] ?? null) !== 'الصفحة-الرئيسية') {
+    throw new RuntimeException('The generated homepage map must use each verified locale-specific slug.');
+}
+$missingHomepageTranslationMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => 'page-home-001', 'slug' => 'صفحه-اصلی'],
+    [['locale' => 'en', 'slug' => 'english-home']]
+);
+if (isset($missingHomepageTranslationMap['locales']['ar'])) {
+    throw new RuntimeException('A locale without a verified homepage translation must not receive a fallback homepage slug.');
+}
+$noSelectedHomepageMap = cms_multilingual_homepage_map_payload(null, []);
+if (($noSelectedHomepageMap['selected'] ?? null) !== false
+    || ($noSelectedHomepageMap['locales'] ?? null) !== []) {
+    throw new RuntimeException('No selected homepage must produce an explicit empty map.');
+}
+try {
+    cms_multilingual_homepage_map_payload(
+        ['public_id' => 'page-home-001', 'slug' => 'صفحه-اصلی'],
+        [['locale' => 'en', 'slug' => '../unsafe']]
+    );
+    throw new RuntimeException('Invalid homepage translation slugs must be rejected.');
+} catch (RuntimeException $exception) {
+    if ($exception->getMessage() === 'Invalid homepage translation slugs must be rejected.') throw $exception;
+}
 
 $homeSource = [
     'template_assets' => 'akampack-home',

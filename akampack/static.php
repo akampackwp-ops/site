@@ -286,16 +286,40 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
     }
 }
 
-// Resolve the administrator-selected landing pages without exposing their page slugs in the URL.
+// Resolve the selected homepage from a generated map; static page requests stay database-free.
 $resolvedSelectedHomepage = false;
-if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categorySlug === '')) {
+if ($type === 'home' && $moduleActive) {
+    $homeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-home-map.html';
+    if (is_link($homeMapFile) || !is_file($homeMapFile)
+        || filesize($homeMapFile) > 65536 || !is_readable($homeMapFile)) {
+        http_response_code(503);
+        exit('نقشه صفحه اصلی چندزبانه در دسترس نیست؛ بازسازی خروجی لازم است.');
+    }
+    $homeMapRaw = file_get_contents($homeMapFile);
+    $homeMap = is_string($homeMapRaw) ? json_decode($homeMapRaw, true) : null;
+    if (!is_array($homeMap) || ($homeMap['schema'] ?? null) !== 1
+        || !is_bool($homeMap['selected'] ?? null) || !is_array($homeMap['locales'] ?? null)) {
+        http_response_code(503);
+        exit('نقشه صفحه اصلی چندزبانه معتبر نیست.');
+    }
+    if ($homeMap['selected']) {
+        $landingSlug = $homeMap['locales'][$locale] ?? null;
+        if (!is_string($landingSlug)
+            || preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $landingSlug) !== 1
+            || strlen($landingSlug) > 190) {
+            http_response_code(404);
+            exit('برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد.');
+        }
+        $type = 'page';
+        $slug = $landingSlug;
+        $resolvedSelectedHomepage = true;
+    }
+} elseif ($type === 'archive' && $archivePage === 1 && $categorySlug === '') {
     try {
         require_once __DIR__ . '/app/settings_repository.php';
         $landingPdo = cms_db($config);
         $landingSettings = cms_settings_repository_get($landingPdo);
-        $landingId = $type === 'home'
-            ? ($landingSettings['homepage_page_id'] ?? null)
-            : ($landingSettings['blog_homepage_page_id'] ?? null);
+        $landingId = $landingSettings['blog_homepage_page_id'] ?? null;
         if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
             if ($locale !== 'fa-IR') {
                 $landingQuery = $landingPdo->prepare(
@@ -315,41 +339,30 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
                 $landingQuery->execute(['id' => (int) $landingId]);
             }
             $landingSlug = $landingQuery->fetchColumn();
-            if (is_string($landingSlug)
-                && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1) {
-                if ($type === 'home') {
-                    // Serve only the selected page's verified translation at the locale root.
-                    $type = 'page';
-                    $slug = $landingSlug;
-                    $resolvedSelectedHomepage = true;
-                } else {
-                    // Redirect the archive alias directly to the selected page's canonical locale URL.
-                    $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
-                    $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
-                    $prefix = '';
-                    if ($locale !== 'fa-IR') {
-                        foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
-                            if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
-                        }
+            if (is_string($landingSlug) && cms_multilingual_slug_is_valid($landingSlug)) {
+                $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+                $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
+                $prefix = '';
+                if ($locale !== 'fa-IR') {
+                    foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
+                        if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
                     }
-                    $sameAsSiteHomepage = $landingId !== null
-                        && (int) $landingId > 0
-                        && (int) $landingId === (int) ($landingSettings['homepage_page_id'] ?? 0);
-                    $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '')
-                        . ($sameAsSiteHomepage ? '' : rawurlencode($landingSlug) . '/');
-                    $target = $appendRequestQuery($target);
-                    header('Location: ' . $target, true, 302);
-                    exit;
                 }
+                $sameAsSiteHomepage = (int) $landingId > 0
+                    && (int) $landingId === (int) ($landingSettings['homepage_page_id'] ?? 0);
+                $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '')
+                    . ($sameAsSiteHomepage ? '' : rawurlencode($landingSlug) . '/');
+                $target = $appendRequestQuery($target);
+                header('Location: ' . $target, true, 302);
+                exit;
             }
         }
     } catch (Throwable $exception) {
-        error_log('Landing page resolution failed: ' . $exception->getMessage());
+        error_log('Blog landing page resolution failed: ' . $exception->getMessage());
         http_response_code(503);
-        exit('صفحه ورودی سایت در دسترس نیست.');
+        exit('صفحه ورودی بلاگ در دسترس نیست.');
     }
 }
-
 $segments = ['published', $locale];
 if ($type === 'archive') {
     $segments[] = 'articles';

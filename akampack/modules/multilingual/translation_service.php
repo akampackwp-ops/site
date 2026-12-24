@@ -464,7 +464,74 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
         if (strlen($redirectJson) > 1_048_576) throw new RuntimeException('تاریخچه پیشوندهای زبان از اندازه مجاز عبور کرده است.');
         cms_multilingual_write_html($directory, 'locale-redirects.html', $redirectJson);
     }
+    cms_multilingual_build_homepage_map($pdo);
     return $mapPath;
+}
+
+/** Build the public locale-root mapping for the selected, published homepage only. */
+function cms_multilingual_homepage_map_payload(?array $source, array $translations): array
+{
+    $locales = [];
+    $selected = is_array($source)
+        && cms_content_json_id_is_valid((string) ($source['public_id'] ?? ''))
+        && cms_multilingual_slug_is_valid((string) ($source['slug'] ?? ''));
+    if ($selected) {
+        $locales['fa-IR'] = (string) $source['slug'];
+        foreach ($translations as $translation) {
+            if (!is_array($translation)) continue;
+            $locale = $translation['locale'] ?? null;
+            $slug = $translation['slug'] ?? null;
+            if (!is_string($locale)
+                || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
+                || $locale === 'fa-IR'
+                || !is_string($slug)
+                || !cms_multilingual_slug_is_valid($slug)) {
+                throw new RuntimeException('فراداده صفحه اصلی ترجمه‌شده معتبر نیست.');
+            }
+            if (isset($locales[$locale])) {
+                throw new RuntimeException('برای صفحه اصلی بیش از یک ترجمه هم‌زبان ثبت شده است.');
+            }
+            $locales[$locale] = $slug;
+        }
+    }
+    return ['schema' => 1, 'selected' => $selected, 'locales' => $locales];
+}
+
+/** Persist the DB-free route map consumed by static.php for locale homepage requests. */
+function cms_multilingual_build_homepage_map(PDO $pdo): string
+{
+    $sourceQuery = $pdo->query(
+        "SELECT c.public_id, c.slug
+         FROM site_settings s
+         INNER JOIN content_items c ON c.id = s.homepage_page_id
+         WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
+         LIMIT 1"
+    );
+    $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+    $translations = [];
+    if (is_array($source)) {
+        $query = $pdo->prepare(
+            "SELECT e.locale, e.slug
+             FROM mod_multilingual_entries e
+             INNER JOIN mod_multilingual_languages l
+               ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+             WHERE e.source_content_id = :source_id
+               AND e.content_type = 'page' AND e.status = 'published'
+               AND e.equivalence_verified = 1
+             ORDER BY e.locale"
+        );
+        $query->execute(['source_id' => (string) $source['public_id']]);
+        $translations = $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+    $payload = cms_multilingual_homepage_map_payload(is_array($source) ? $source : null, $translations);
+    $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($json) > 65536) {
+        throw new RuntimeException('نقشه صفحه اصلی چندزبانه از اندازه مجاز عبور کرده است.');
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory($root, ['published']);
+    return cms_multilingual_write_html($directory, 'locale-home-map.html', $json);
 }
 
 /** Remove a generated locale directory without following symlinks or leaving its allowed root. */
@@ -2547,6 +2614,11 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         if (!is_link($oldFile) && is_file($oldFile)
             && cms_multilingual_path_within(realpath($oldFile) ?: '', $privateRoot)) @unlink($oldFile);
     }
+    try {
+        cms_multilingual_build_homepage_map($pdo);
+    } catch (Throwable $exception) {
+        error_log('Multilingual homepage map refresh after publish failed: ' . $exception->getMessage());
+    }
     if (!$deferRelatedBuilds) {
         try {
             cms_multilingual_build_sitemap($pdo);
@@ -3536,6 +3608,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                 cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             }
+            cms_multilingual_build_homepage_map($pdo);
             $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                 ->execute(['id' => (int) $job['id']]);
             if ($entryTransaction) $pdo->commit();

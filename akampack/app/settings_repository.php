@@ -125,6 +125,7 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
     if (function_exists('cms_multilingual_queue_shared_refresh')) {
         try {
             cms_multilingual_queue_shared_refresh($pdo);
+            cms_multilingual_build_homepage_map($pdo);
             $homepageIds = array_values(array_unique(array_filter(
                 [(int) $previousHomepageId, (int) ($settings['homepage_page_id'] ?? 0)],
                 static fn (int $id): bool => $id > 0
