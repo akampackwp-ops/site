@@ -165,6 +165,14 @@ function cms_order_chatgpt_site_id(): string
     return $siteId;
 }
 
+/** Require every remote order/status/delivery record to carry this installation's immutable owner. */
+function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool
+{
+    return isset($record['site_id'])
+        && is_string($record['site_id'])
+        && hash_equals(cms_order_chatgpt_site_id(), $record['site_id']);
+}
+
 function cms_order_chatgpt_readable_order_prefix(string $module):string
 {
     $known=['content_studio'=>'content-studio','google_reports'=>'google-reports'];
@@ -916,7 +924,8 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     $identityMatches = is_string($remoteId)
                         ? $remoteId === $previousOrderId
                         : (($oldRemote['order_id'] ?? null) === $readableSlotId || ($oldRemote['order_id'] ?? null) === $previousOrderId);
-                    if (($oldRemote['module'] ?? null) !== $module || !$identityMatches) {
+                    if (!cms_order_chatgpt_remote_record_belongs_to_site($oldRemote)
+                        || ($oldRemote['module'] ?? null) !== $module || !$identityMatches) {
                         throw new RuntimeException('هویت فایل قبلی GitHub با سفارش جایگزین‌شونده مطابقت ندارد؛ آرشیو و ارسال متوقف شد.');
                     }
                     $archiveName = 'archive-' . $previousOrderId . '-slot-' . $slotMatch[1] . '-' . $kind . '.json';
@@ -1514,6 +1523,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $packageMatches = ($orderPackage['module'] ?? null) === $module
                             && ($orderPackage['remote_order_filename'] ?? null) === $name
                             && ($orderPackage['order_path'] ?? null) === $expectedOrderPath
+                            && cms_order_chatgpt_remote_record_belongs_to_site($orderPackage)
                             && ($orderPackage['delivery_file'] ?? null) === $expectedDeliveryPath
                             && ($orderPackage['status_path'] ?? null) === $expectedStatusPath;
                         if (is_string($candidateId) && cms_order_chatgpt_id_valid($candidateId) && $packageMatches) $id = $candidateId;
@@ -1531,7 +1541,8 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
                 $remoteModule = $remote['module'] ?? null;
                 $remoteId = array_key_exists('internal_order_id', $remote) ? $remote['internal_order_id'] : (array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null));
-                $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
+                $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!cms_order_chatgpt_remote_record_belongs_to_site($remote)
+                    || !is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
                     $result['ignored'][] = $name;
                     $result['errors'][] = ['file' => $name, 'type' => 'IdentityMismatch', 'message' => 'شناسه داخلی فایل وضعیت/تحویل با نام فایل یا ماژول تطبیق ندارد.'];
                     continue;
@@ -1732,7 +1743,8 @@ function cms_order_chatgpt_archive_completed_content_studio_order(string $orderI
     $remoteOrder = cms_order_chatgpt_github_read_if_exists($sourcePath);
     if ($remoteOrder !== null) {
         $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-        if (($remoteOrder['module'] ?? null) !== 'content_studio' || $remoteId !== $orderId) {
+        if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+            || ($remoteOrder['module'] ?? null) !== 'content_studio' || $remoteId !== $orderId) {
             throw new RuntimeException('هویت سفارش GitHub برای انتقال به بایگانی مطابقت ندارد.');
         }
         if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
@@ -1747,7 +1759,8 @@ function cms_order_chatgpt_archive_completed_content_studio_order(string $orderI
     }
     $archivedOrder = cms_order_chatgpt_github_read_if_exists($archivePath);
     $archivedId = is_array($archivedOrder) ? ($archivedOrder['internal_order_id'] ?? $archivedOrder['order_id'] ?? null) : null;
-    if (!is_array($archivedOrder) || ($archivedOrder['module'] ?? null) !== 'content_studio'
+    if (!is_array($archivedOrder) || !cms_order_chatgpt_remote_record_belongs_to_site($archivedOrder)
+        || ($archivedOrder['module'] ?? null) !== 'content_studio'
         || $archivedId !== $orderId || ($archivedOrder['queue_status'] ?? null) !== 'completed') {
         throw new RuntimeException('نسخه بایگانی‌شده سفارش در GitHub تأیید نشد؛ وضعیت تکمیل برای بازیابی حفظ شد.');
     }
@@ -1784,7 +1797,8 @@ function cms_order_chatgpt_sync_completed_markers(string $module): array
                 $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
                 $remoteOrder = cms_order_chatgpt_github_read($remotePath);
                 $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-                if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
+                if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                    || ($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
                     throw new RuntimeException('Remote order identity does not match the completed local order.');
                 }
                 if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
