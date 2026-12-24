@@ -89,7 +89,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست؛ اعتبارسنجی CSRF رد شد.');}
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     $action=is_string($postedOperation)?$postedOperation:'';
-    $releaseSessionLock=in_array($action,['refresh_gsc_site','refresh_ga4_properties','collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','retry_request','sync_analysis_status'],true)
+    $releaseSessionLock=in_array($action,['refresh_gsc_site','refresh_ga4_properties','collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'],true)
         &&session_status()===PHP_SESSION_ACTIVE;
     try{
         if($releaseSessionLock&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست پیش از عملیات طولانی ممکن نشد.');
@@ -197,7 +197,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         }elseif($action==='send_analysis_order'){
             $snapshotId=$_POST['snapshot_id']??'';
             if(!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه گزارش برای ثبت سفارش معتبر نیست.');
-            if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
             $targetSnapshot=null;foreach(google_reports_snapshot_archive(5) as $candidate){if(($candidate['snapshot_id']??'')===$snapshotId){$targetSnapshot=$candidate;break;}}
             if(!is_array($targetSnapshot))throw new RuntimeException('گزارش انتخاب‌شده دیگر در آرشیو پنج‌گانه موجود نیست؛ گزارش را دوباره دریافت کنید.');
             foreach(google_reports_requests() as $existingRequest){if(($existingRequest['snapshot_id']??'')===$snapshotId&&!in_array((string)($existingRequest['status']??''),['send_failed'],true))throw new RuntimeException('برای این گزارش قبلاً سفارش تحلیل ثبت شده است. وضعیت همان سفارش را بررسی کنید.');}
@@ -209,12 +208,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
             $job=google_reports_manual_job_create('collect_and_send',(int)$actor['id']);$createdJobId=(string)$job['job_id'];
             $notice='درخواست گزارش‌گیری ثبت شد و در صف پردازش پس‌زمینه قرار گرفت. شناسه پیگیری: '.$job['job_id'];
-        }elseif($action==='retry_request'){
-            $id=$_POST['request_id']??'';
-            if(!is_string($id)||preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
-            $job=google_reports_manual_job_create('retry_request',(int)$actor['id'],['request_id'=>$id]);
-            $createdJobId=(string)$job['job_id'];
-            $notice='ارسال مجدد بسته تحلیل در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='sync_analysis_status'){
             $job=google_reports_manual_job_create('sync_analysis_status',(int)$actor['id']);
             $createdJobId=(string)$job['job_id'];
