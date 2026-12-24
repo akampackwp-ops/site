@@ -1,8 +1,8 @@
 {
     "schema": 1,
     "site_url": "",
-    "base_path": "",
-    "generated_at": "2026-12-23T18:42:56+00:00",
+    "base_path": "/akampack",
+    "generated_at": "2026-12-24T09:28:40+00:00",
     "truncated": false,
     "categories_available": false,
     "categories": [],
@@ -12,8 +12,8 @@
             "title": "آکامپک",
             "slug": "آکامپک",
             "status": "published",
-            "path": "/page/%D8%A2%DA%A9%D8%A7%D9%85%D9%BE%DA%A9",
-            "url": "/page/%D8%A2%DA%A9%D8%A7%D9%85%D9%BE%DA%A9",
+            "path": "/akampack/page/%D8%A2%DA%A9%D8%A7%D9%85%D9%BE%DA%A9",
+            "url": "/akampack/page/%D8%A2%DA%A9%D8%A7%D9%85%D9%BE%DA%A9",
             "updated_at": "2026-12-23 13:44:45"
         }
     ]
