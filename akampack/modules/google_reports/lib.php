@@ -1560,6 +1560,44 @@ function google_reports_sync_deliveries_unlocked(): array {
             $ignored[] = $name;
         }
     }
+    // Recover completion for reports imported by an earlier version/run where the
+    // delivery file was already removed but the local order remained pending.
+    // The local request + validated history must agree on both readable and internal IDs.
+    foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
+        $centralId = (string) ($centralOrder['order_id'] ?? '');
+        if (!cms_order_chatgpt_id_valid($centralId) || ($centralOrder['status'] ?? '') === 'completed') continue;
+        $filename = (string) ($centralOrder['remote_order_filename'] ?? '');
+        if (!preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D', $filename)) continue;
+        $readableId = substr($filename, 0, -5);
+        $requestPath = google_reports_root() . '/requests/' . $filename;
+        $historyPath = google_reports_root() . '/history/' . $readableId . '.json';
+        if (is_link($requestPath) || !is_file($requestPath) || is_link($historyPath) || !is_file($historyPath)) continue;
+        try {
+            $request = google_reports_json_read($requestPath);
+            $history = google_reports_json_read($historyPath);
+            $snapshotId = (string) ($request['snapshot_id'] ?? '');
+            $historyAnalysis = $history['analysis'] ?? null;
+            $historySource = cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $filename;
+            $verifiedImportedHistory = !empty($request['imported'])
+                && ($request['request_id'] ?? null) === $readableId
+                && (string) ($request['internal_order_id'] ?? $request['order_id'] ?? '') === $centralId
+                && preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) === 1
+                && ($history['schema_version'] ?? null) === 1
+                && ($history['request_id'] ?? null) === $readableId
+                && ($history['order_id'] ?? null) === $readableId
+                && ($history['internal_order_id'] ?? null) === $centralId
+                && ($history['snapshot_id'] ?? null) === $snapshotId
+                && ($history['source_file'] ?? null) === $historySource
+                && is_array($historyAnalysis)
+                && is_string($historyAnalysis['overview'] ?? null)
+                && trim($historyAnalysis['overview']) !== '';
+            if ($verifiedImportedHistory) {
+                cms_order_chatgpt_mark_completed('google_reports', $centralId, ['history_file' => $readableId . '.json', 'recovered_from_imported_history' => true]);
+            }
+        } catch (Throwable $recoveryError) {
+            error_log('Google Reports imported-order completion recovery deferred for ' . $centralId . ': ' . get_class($recoveryError) . ' / ' . $recoveryError->getMessage());
+        }
+    }
     return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $synced['statuses'] ?? []];
 }
 function google_reports_sync_deliveries(): array {
