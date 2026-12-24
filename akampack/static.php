@@ -339,7 +339,9 @@ if ($type === 'home' && $moduleActive) {
                 $landingQuery->execute(['id' => (int) $landingId]);
             }
             $landingSlug = $landingQuery->fetchColumn();
-            if (is_string($landingSlug) && cms_multilingual_slug_is_valid($landingSlug)) {
+            if (is_string($landingSlug)
+                && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1
+                && strlen($landingSlug) <= 190) {
                 $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
                 $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
                 $prefix = '';
