@@ -173,6 +173,7 @@
 .content-studio .cs-image-dropzone-plus{display:grid;place-items:center;width:42px;height:42px;border:1px solid #dce5e9;border-radius:50%;background:#fff;color:#527987;font-size:30px;font-weight:400;line-height:1}
 .content-studio .cs-image-dropzone small{font-size:11px;line-height:1.8;color:#73838d}
 .content-studio .cs-website-image-preview{display:block;max-width:100%;width:auto;height:auto;max-height:210px;object-fit:contain;border-radius:8px}
+.content-studio .cs-social-image-preview{display:block;max-width:100%;width:auto;height:auto;max-height:210px;object-fit:contain;border-radius:8px}
 .content-studio .cs-image-dropzone:has(.cs-website-image-preview){min-height:170px}
 .content-studio .cs-image-dropzone:has(.cs-website-image-preview) .cs-image-dropzone-plus{position:absolute;top:10px;left:10px;width:32px;height:32px;font-size:24px}
 .content-studio .cs-image-dropzone.is-uploading{opacity:.65;pointer-events:none}
