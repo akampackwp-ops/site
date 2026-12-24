@@ -175,6 +175,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     exit;
 }
 if ($isAjax) {
+    // A dashboard refresh may successfully import some modules while another
+    // optional module reports a recoverable failure. Keep the AJAX action
+    // successful so the button does not show a false total-failure mark; retain
+    // the module diagnostics in the status message and structured response.
+    if (($action ?? '') === 'refresh_all_orders' && $error !== '' && !empty($failedModules) && $notice !== '') {
+        $partialMessage = $notice . ' بخش‌های نیازمند بررسی: ' . implode('، ', $failedModules) . '.';
+        cms_admin_json_response(true, $partialMessage, 200, [
+            'partial' => true,
+            'module_errors' => array_values($failedModules),
+        ]);
+    }
     if ($error !== '') cms_admin_json_response(false, $error, 422);
     cms_admin_json_response(true, $notice !== '' ? $notice : 'عملیات انجام شد.');
 }
