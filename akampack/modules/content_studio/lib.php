@@ -921,7 +921,7 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $orderLock=cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root().'/locks/content_studio-'.$oldId.'.lock');
         if(!flock($orderLock,LOCK_EX|LOCK_NB))throw new RuntimeException('این سفارش هم‌اکنون در حال همگام‌سازی است؛ کمی بعد دوباره تلاش کنید.');
         $fresh=cms_order_chatgpt_json_read($orderPath);
-        if(in_array(($fresh['status']??''),['completed','cancelled','rejected'],true))throw new RuntimeException('وضعیت سفارش تغییر کرده و جایگزینی آن ایمن نیست.');
+        if(in_array(($fresh['status']??''),['cancelled','rejected','superseded'],true))throw new RuntimeException('وضعیت سفارش تغییر کرده و جایگزینی آن ایمن نیست.');
         $filename='content-studio-'.$slot.'.json';
         $remoteFiles=[];
         foreach(['orders','status','deliveries'] as $kind){
