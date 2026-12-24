@@ -291,6 +291,23 @@
       },
       "additionalProperties": false
     },
+    "google_reports_context": {
+      "type": "object",
+      "required": ["schema_version", "source", "available", "report_count", "retention_limit", "reports"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "source": {"const": "google_reports"},
+        "available": {"type": "boolean"},
+        "report_count": {"type": "integer", "minimum": 0, "maximum": 5},
+        "retention_limit": {"const": 5},
+        "primary_report_id": {"type": "string", "maxLength": 80},
+        "primary_report_created_at": {"type": "string", "maxLength": 80},
+        "reports": {"type": "array", "maxItems": 5, "items": {"type": "object"}},
+        "usage_policy": {"type": "object"},
+        "message": {"type": "string", "maxLength": 500}
+      },
+      "additionalProperties": true
+    },
     "request_id": {
       "type": "string",
       "pattern": "^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$"
