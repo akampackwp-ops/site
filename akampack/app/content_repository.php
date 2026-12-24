@@ -362,6 +362,13 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
     }
 
     try {
+        require_once __DIR__ . '/redirects.php';
+        cms_redirect_record_content_slug_change($existing, $metadata, $targetStatus);
+    } catch (Throwable $redirectError) {
+        error_log('Automatic content redirect could not be recorded for ' . $publicId . ': ' . get_class($redirectError));
+    }
+
+    try {
         require_once __DIR__ . '/order_chatgpt_automation.php';
         $publicationEvent = $targetStatus === 'published' ? 'publication:' . (string) $source['hash'] : null;
         cms_order_chatgpt_enqueue_content_event($pdo, $id, $publicationEvent);
