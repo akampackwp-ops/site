@@ -1739,7 +1739,7 @@ function cms_multilingual_build_document(
                     . cms_content_render_escape($locale) . '">' . cms_content_render_escape($currentName) . '</a>';
             }
         }
-    } else {
+    } elseif ($sourceId === '') {
         $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/';
         $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
             . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
