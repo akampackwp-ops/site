@@ -510,6 +510,7 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             $docs . 'order-chatgpt/content_studio/README.md',
             $docs . 'modules/content_studio/README.md',
             $docs . 'modules/content_studio/BATCH_WORKFLOW.md',
+            'akampack/modules/content_studio/order.schema.json',
             'akampack/order-chatgpt/content_studio/README.md',
             'akampack/order-chatgpt/content_studio/WRITING_RULES.md',
             'akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md',
