@@ -447,7 +447,8 @@ if (!str_contains($serviceSource, '$isSelectedHomepage = false;')
     || !str_contains($serviceSource, 's.homepage_page_id')
     || !str_contains($serviceSource, 'equivalence_verified = 1')
     || !str_contains($serviceSource, "if (\$isSelectedHomepage) \$canonicalPath = \$urlPrefix !== '' ? \$urlPrefix . '/' : '';")
-    || !str_contains($serviceSource, '$isSelectedHomepage\n                    ?')) {
+    || !str_contains($serviceSource, '? rtrim(cms_multilingual_site_origin(), \'/\') . rtrim($basePath, \'/\') . \'/\'')
+    || !str_contains($serviceSource, '(string) $alternate[\'url_prefix\'] . \'/\'')) {
     throw new RuntimeException('Selected homepage translation documents must use locale-root canonical and reciprocal alternate links.');
 }
 
