@@ -21,6 +21,7 @@ $assert(cms_update_path_is_managed('modules/chatbot/prompts/company-assistant.tx
 $assert(!cms_update_path_is_managed('modules/chatbot/defaults/knowledge/public/moarefi-panter.txt'), 'site-specific default knowledge is excluded');
 $assert(!cms_update_path_is_managed('modules/test_fixture_b35265342b65/module.json'), 'test fixture modules are excluded');
 $assert(cms_update_path_is_managed('admin/assets/settings.css'), 'admin styles are transferable');
+$assert(!cms_update_path_is_managed('.user.ini'), 'per-install PHP runtime configuration is excluded');
 foreach ([
     'config.php', 'private/config.json', 'app/storage/state.json', 'modules/chatbot/storage/data.json',
     'modules/chatbot/tests/module_test.php', 'media/photo.jpg', 'published/page.html',
@@ -51,7 +52,10 @@ try {
         file_put_contents($root . '/media/site-photo.jpg', 'site-specific-photo');
         file_put_contents($root . '/app/core.php', 'old-core');
         file_put_contents($root . '/modules/demo/module.json', '{"slug":"demo"}');
+        file_put_contents($root . '/modules/demo/schema.schema.json', '{"type":"object"}');
         file_put_contents($root . '/modules/demo/module.php', 'old-module');
+        file_put_contents($root . '/modules/.htaccess', 'Deny from all');
+        file_put_contents($root . '/.user.ini', 'upload_max_filesize=8M');
         file_put_contents($root . '/app/site-data.json', '{"site":"unique"}');
     }
     file_put_contents($source . '/app/obsolete.php', 'obsolete');
@@ -65,6 +69,15 @@ try {
     $listedReleases = cms_update_release_list($privateSource);
     $assert(($listedReleases[0]['version_name'] ?? '') === 'نسخه آزمایشی اول', 'release history exposes its display name');
     $package1 = $privateSource . '/updates/releases/' . $first['file_name'];
+    $packageZip = new ZipArchive();
+    $assert($packageZip->open($package1) === true, 'created package can be inspected');
+    $assert($packageZip->locateName('files/modules/demo/module.json') !== false, 'module runtime manifest is packaged');
+    $assert($packageZip->locateName('files/modules/demo/schema.schema.json') !== false, 'runtime schema contract is packaged');
+    $assert($packageZip->locateName('files/modules/.htaccess') !== false, 'nested web access rules are packaged');
+    $assert($packageZip->locateName('files/app/site-data.json') === false, 'site JSON is not packaged');
+    $assert($packageZip->locateName('files/media/site-photo.jpg') === false, 'media files are not packaged');
+    $assert($packageZip->locateName('files/.user.ini') === false, 'site PHP runtime settings are not packaged');
+    $packageZip->close();
     $import1 = cms_update_package_import($package1, $target, $privateTarget);
     $assert($import1['version_id'] === $first['version_id'], 'target imports exact package version');
     $assert(file_get_contents($target . '/app/core.php') === 'old-core', 'managed core file is installed');
