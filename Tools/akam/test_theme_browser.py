@@ -74,6 +74,10 @@ def test_page(browser, browser_name: str, page_name: str) -> int:
         mobile_menu = page.locator("details.mobilenav")
         check(mobile_menu.count() == 1,
               f"{browser_name}/{page_name}: no supported mobile navigation control")
+        check(mobile_menu.is_visible(),
+              f"{browser_name}/{page_name}: native mobile navigation is hidden")
+        check(page.locator("header .mainnav").is_hidden(),
+              f"{browser_name}/{page_name}: desktop navigation remains visible on mobile")
         summary = mobile_menu.locator("summary")
         summary.click()
         check(mobile_menu.evaluate("(node) => node.open"),

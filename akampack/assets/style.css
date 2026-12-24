@@ -275,3 +275,73 @@ header .primary-nav{width:min(340px,calc(100vw - 28px));padding:76px 16px 24px}
 }
 p:not(:first-child){margin-block-start:12px}
 :is(h1,h2,h3,h4,h5,h6):not(:last-child){margin-block-end:11px}
+
+
+/* Accessible compact navigation for the element-library page on narrow screens. */
+@media (max-width: 900px) {
+  body:has(.sitehead) .mainnav {
+    display: none;
+  }
+
+  body:has(.sitehead) .mobilenav {
+    display: block;
+    position: relative;
+  }
+
+  body:has(.sitehead) .mobilenav > summary {
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #dce7e7;
+    color: #126d85;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  body:has(.sitehead) .mobilenav > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  body:has(.sitehead) .mobilenav > summary::marker {
+    content: "";
+  }
+
+  body:has(.sitehead) .mobilenav > summary span {
+    display: block;
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  body:has(.sitehead) .mobilenav > summary:focus-visible {
+    outline: 2px solid #087d99;
+    outline-offset: 3px;
+  }
+
+  body:has(.sitehead) .mobilenav > nav {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-end: 0;
+    z-index: 40;
+    display: grid;
+    gap: 3px;
+    min-width: min(260px, calc(100vw - 32px));
+    padding: 8px;
+    border: 1px solid #dce7e7;
+    background: #fff;
+  }
+
+  body:has(.sitehead) .mobilenav > nav a {
+    display: block;
+    padding: 10px 12px;
+    color: #294257;
+  }
+
+  body:has(.sitehead) .mobilenav > nav a:focus-visible {
+    outline: 2px solid #087d99;
+    outline-offset: -2px;
+  }
+}
