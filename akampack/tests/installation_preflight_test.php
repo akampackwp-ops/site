@@ -278,6 +278,29 @@ $installerSource = file_get_contents(dirname(__DIR__) . '/install/index.php');
 $bootstrapSource = file_get_contents(dirname(__DIR__) . '/app/bootstrap.php');
 $htaccessSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($bootstrapSource) && is_string($htaccessSource), 'preflight and installation sources are readable for contract checks');
+$assert(str_contains($installerSource, "['019_navigation_appearance', 'site_menus', 'createdSiteMenusTable']"), 'fresh installer registers migration 019');
+$assert(str_contains($installerSource, "['020_media_original_filenames', 'media_items', 'createdMediaItemsTable']"), 'fresh installer registers migration 020');
+$installerMigrationVersions = [];
+foreach (cms_migration_load_manifest(dirname(__DIR__)) as $migration) {
+    if ($migration['version'] === '001_create_users') {
+        continue;
+    }
+    $version = $migration['version'];
+    $installerMigrationVersions[] = $version;
+    $assert(str_contains($installerSource, "['" . $version . "',"), 'fresh installer registers manifest migration ' . $version);
+}
+$assert(count($installerMigrationVersions) === 19, 'fresh installer covers every additional registered migration');
+$navigationMigrationGuard = strpos($installerSource, "if (\$version === '019_navigation_appearance')");
+$mediaFilenameMigrationGuard = strpos($installerSource, "if (\$version === '020_media_original_filenames')");
+$migrationLoop = strpos($installerSource, 'foreach ($additionalMigrations');
+$migrationExecution = $migrationLoop === false ? false : strpos($installerSource, '$pdo->exec($migrationSql);', $migrationLoop);
+$assert($navigationMigrationGuard !== false && $migrationExecution !== false && $navigationMigrationGuard < $migrationExecution, 'migration 019 marks both affected tables for cleanup before executing SQL');
+$navigationCleanupBlock = $navigationMigrationGuard === false || $migrationExecution === false
+    ? ''
+    : substr($installerSource, $navigationMigrationGuard, $migrationExecution - $navigationMigrationGuard);
+$assert(str_contains($navigationCleanupBlock, '$createdSiteMenusTable = true;'), 'migration 019 marks site_menus for cleanup before either ALTER');
+$assert(str_contains($navigationCleanupBlock, '$createdSiteSettingsTable = true;'), 'migration 019 marks site_settings for cleanup before either ALTER');
+$assert($mediaFilenameMigrationGuard !== false && $migrationExecution !== false && $mediaFilenameMigrationGuard < $migrationExecution, 'migration 020 marks media table for cleanup before executing SQL');
 $normalizedCliSource = str_replace("\r\n", "\n", $cliSource);
 $assert(str_starts_with($normalizedCliSource, "<?php\ndeclare(strict_types=1);\n\nif (PHP_SAPI !== 'cli')"), 'CLI-only guard runs before loading the preflight helper');
 $assert(str_contains($htaccessSource, 'RewriteRule ^install/preflight\\.php$ - [F,L,NC]'), 'Apache denies HTTP access to the CLI-only preflight script');
