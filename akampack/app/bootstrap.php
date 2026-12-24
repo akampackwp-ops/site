@@ -151,6 +151,12 @@ if (is_link($installLockPath) || !is_file($installLockPath) || !is_readable($ins
     exit('نصب سامانه کامل نشده یا نشانگر نصب معتبر نیست.');
 }
 
+$installLockContents = @file_get_contents($installLockPath);
+if (!cms_installation_site_id_matches_lock($config['site_id'], $installLockContents)) {
+    http_response_code(503);
+    exit('شناسه سایت با هویت ثبت‌شده و تغییرناپذیر نصب مطابقت ندارد؛ تغییر هویت فقط از مسیر مهاجرت مجاز است.');
+}
+
 if ($documentRoot !== false
     && cms_installation_path_is_within($privatePath, $documentRoot)) {
     http_response_code(503);
