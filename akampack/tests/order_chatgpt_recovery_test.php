@@ -6,6 +6,7 @@ if (!mkdir($root, 0700)) {
     throw new RuntimeException('Cannot create order recovery test root.');
 }
 define('CMS_PRIVATE_PATH', $root);
+define('CMS_SITE_ID', '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10');
 define('CMS_GITHUB_TEST_TRANSPORT', true);
 
 $remoteFiles = [];
