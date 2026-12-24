@@ -27,6 +27,15 @@ $assert(!cms_installation_site_name_is_valid(str_repeat('a', 361)), 'oversized s
 $assert(!cms_installation_site_name_is_valid("Invalid\xFF"), 'invalid UTF-8 site display name is rejected');
 $assert(!cms_installation_site_name_is_valid("Bad\nName"), 'control characters in site display name are rejected');
 
+$assert(cms_installation_brand_reference_folder_is_valid('your-site/docs-brand'), 'site-relative brand knowledge root is accepted');
+$assert(cms_installation_brand_reference_folder_is_valid('client_42/brand.docs'), 'nested portable brand root is accepted');
+$assert(!cms_installation_brand_reference_folder_is_valid(''), 'empty brand knowledge root is rejected');
+$assert(!cms_installation_brand_reference_folder_is_valid('/var/private/brand'), 'absolute brand knowledge path is rejected');
+$assert(!cms_installation_brand_reference_folder_is_valid('../other-site/docs-brand'), 'parent traversal in brand knowledge path is rejected');
+$assert(!cms_installation_brand_reference_folder_is_valid('site\\\\docs-brand'), 'backslash in brand knowledge path is rejected');
+$assert(!cms_installation_brand_reference_folder_is_valid('site//docs-brand'), 'empty path segment in brand knowledge path is rejected');
+$assert(!cms_installation_brand_reference_folder_is_valid(str_repeat('a', 513)), 'oversized brand knowledge path is rejected');
+
 $identityLock = "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\ninstallation_id=6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d\ninstalled_at=2026-12-24T00:00:00+00:00\n";
 $assert(cms_installation_identity_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'private installation marker accepts the original site and installation identities');
 $assert(!cms_installation_identity_matches_lock('8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'changing config site identity without changing private marker is rejected');
@@ -321,6 +330,12 @@ $assert(str_contains($bootstrapSource, "array_key_exists('site_id', \$config)"),
 $assert(str_contains($bootstrapSource, "cms_installation_site_id_is_valid(\$config['site_id'])"), 'bootstrap validates configured site identity before exposing it');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_ID', \$config['site_id'])"), 'bootstrap exposes validated site identity as a runtime constant');
 $assert(str_contains($configExampleSource, "'site_id' => 'REPLACE-WITH-UUIDV4'"), 'example installation config documents the site identity field');
+$assert(str_contains($bootstrapSource, "array_key_exists('brand_reference_folder', \\$config)"), 'bootstrap requires the brand knowledge root from local config');
+$assert(str_contains($bootstrapSource, 'cms_installation_brand_reference_folder_is_valid(\\$config[\'brand_reference_folder\'])'), 'bootstrap validates the configured brand knowledge root');
+$assert(str_contains($bootstrapSource, "define('CMS_BRAND_REFERENCE_FOLDER', \\$brandReferenceFolder)"), 'bootstrap exposes the validated site-owned brand root');
+$assert(str_contains($installerSource, "'brand_reference_folder' => \\$brandReferenceFolder"), 'fresh installer persists the selected brand knowledge root');
+$assert(str_contains($installerSource, 'cms_installation_brand_reference_folder_is_valid($brandReferenceFolder)'), 'fresh installer validates the brand knowledge root');
+$assert(str_contains($installerSource, 'name=\"brand_reference_folder\"'), 'fresh installer provides a brand knowledge root input');
 $assert(str_contains($bootstrapSource, "array_key_exists('site_name', \\$config)"), 'bootstrap requires a display name from local installation config');
 $assert(str_contains($bootstrapSource, "cms_installation_site_name_is_valid(\\$config['site_name'])"), 'bootstrap validates site display name before exposing it');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_NAME', trim(\\$config['site_name']))"), 'bootstrap exposes display-only site name as CMS_SITE_NAME');
