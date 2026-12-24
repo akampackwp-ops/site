@@ -57,6 +57,18 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
+// Transitional rollout: validate and expose site identity when present.
+// Fresh-install generation and mandatory enforcement are introduced in later stages.
+if (array_key_exists('site_id', $config)) {
+    if (!cms_installation_site_id_is_valid($config['site_id'])) {
+        http_response_code(503);
+        exit('شناسه سایت در تنظیمات نصب معتبر نیست.');
+    }
+    if (!defined('CMS_SITE_ID')) {
+        define('CMS_SITE_ID', $config['site_id']);
+    }
+}
+
 $brandReferenceFolder=$config['brand_reference_folder']??'akampack/docs-brand';
 if(!is_string($brandReferenceFolder)||preg_match('/\\A[a-zA-Z0-9_-][a-zA-Z0-9._-]*(?:\\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*\\z/D',$brandReferenceFolder)!==1||in_array('..',explode('/',$brandReferenceFolder),true)){
     http_response_code(503);
