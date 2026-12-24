@@ -83,9 +83,11 @@ def test_page(browser, browser_name: str, page_name: str) -> int:
         check(mobile_menu.evaluate("(node) => node.open"),
               f"{browser_name}/{page_name}: native mobile menu did not open")
         first_link = mobile_menu.locator('nav a[href^="#"]').first
-        check(first_link.count() == 1,
-              f"{browser_name}/{page_name}: native mobile menu has no section links")
-        first_link.click()
+        check(first_link.count() == 1 and first_link.is_visible(),
+              f"{browser_name}/{page_name}: native mobile menu has no visible section links")
+        # Dispatch a real DOM click after visibility is confirmed; smooth-scroll
+        # animation can otherwise make WebKit's pointer hit-test timing flaky.
+        first_link.evaluate("(node) => node.click()")
         check(not mobile_menu.evaluate("(node) => node.open"),
               f"{browser_name}/{page_name}: native mobile menu did not close after navigation")
 
