@@ -9,6 +9,10 @@ const article = read('akampack/admin/article-edit.php');
 const menus = read('akampack/admin/menus.php');
 const footer = read('akampack/admin/footer.php');
 const pageStyles = read('akampack/admin/assets/builder.css');
+const save = read('akampack/admin/assets/content-save.js');
+const slug = read('akampack/admin/assets/page-slug.js');
+const workspace = read('akampack/admin/assets/editor-workspace.css');
+const home = read('theme/home.html');
 
 for (const marker of [
   'const sectionKeys=new WeakMap()',
@@ -117,6 +121,11 @@ for (const marker of [
 assert.ok(page.includes("visual-preview.js?v=shared-preview-21"), 'page editor must load the current shared preview engine');
 assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && !page.includes('data-unified-preview aria-pressed'), 'page editor must expose only the always-visible full-page preview frame');
 assert.ok(!page.includes('builder-preview-controls') && !page.includes('data-builder-canvas'), 'legacy canvas and top preview controls must be removed from page editor markup');
+assert.ok(save.includes('status: result.status') && slug.includes("detail.status === 'published'") && slug.includes('content-preview.php?id='), 'new page preview link is created immediately after AJAX save for both draft and published states');
+assert.ok(page.includes('data-page-slug-view') && page.includes('data-homepage-view'), 'existing page preview link exposes stable live-update markers');
+assert.ok(workspace.includes('body.page-editor .page-workbar-actions .page-date-control') && workspace.includes('.jalali-calendar[hidden]{display:none!important}'), 'publication date trigger and popup have isolated non-nested editor styles');
+assert.ok(builder.includes('.product-hero{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}'), 'product hero height is reset only inside the unified builder preview document');
+assert.ok(home.includes('src="/akampack/media/header.mp4"') && home.includes('href="/akampack/#about"') && home.includes('href="/akampack/#process"'), 'home hero keeps its installation-local video path and section links');
 assert.ok(builder.includes("const palette=[['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']]"), 'unified preview section tools must retain background palette options');
 assert.ok(builder.includes("makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن')") && builder.includes("makeButton('remove','×','حذف سکشن')"), 'unified preview must expose in-preview drag and delete tools');
 assert.ok(builder.includes("makeButton('duplicate','▣','تکثیر سکشن')") && builder.includes("makeButton('insert','+','افزودن سکشن از کتابخانه')") && builder.includes('libraryPicker(current.index)') && builder.includes("sectionOperation(data.sections,'insert',Math.min(insertAt,data.sections.length),{type:'html',html:active.html})"), 'unified preview must expose duplication and plus controls that insert reusable HTML templates from the section library');
