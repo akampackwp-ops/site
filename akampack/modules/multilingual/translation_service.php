@@ -3232,7 +3232,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         $xml .= '</url>';
     }
     $archiveUrls = [];
-    if ($includeSource) $archiveUrls['fa-IR'] = $homeUrls['fa-IR'];
+    if ($includeSource) $archiveUrls['fa-IR'] = $origin . $basePath . '/blog/';
     foreach ($languages as $language) {
         $archiveUrls[(string) $language['locale']] = $origin . $basePath . '/'
             . $language['url_prefix'] . '/articles/';
