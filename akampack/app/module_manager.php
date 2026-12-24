@@ -315,8 +315,9 @@ function cms_module_install(string $slug): void
         if (isset($state[$slug])) throw new RuntimeException('ماژول قبلاً نصب شده است.');
         cms_module_lifecycle($slug, 'install');
         cms_module_register_permissions($manifest);
+        cms_module_lifecycle($slug, 'activate');
         $now = gmdate('c');
-        $state[$slug] = ['version' => $manifest['version'], 'status' => 'inactive', 'installed_at' => $now, 'updated_at' => $now];
+        $state[$slug] = ['version' => $manifest['version'], 'status' => 'active', 'installed_at' => $now, 'updated_at' => $now];
         cms_module_state_write($state);
     });
 }
