@@ -76,6 +76,7 @@ $assert(str_contains($runtimeSeoSource, '/sitemap_index.xml'), 'robots.txt adver
 $assert(str_contains($sitemapEndpointSource, "cms_seo_sitemap_xml(\$pdo, \$settings, \$map)") && str_contains($sitemapEndpointSource, "require_once __DIR__ . '/app/content_repository.php'"), 'the public sitemap endpoint loads the content schema helpers and renders real XML maps');
 $assert(str_contains($sitemapEndpointSource, "['index', 'post', 'page', 'category', 'xsl']") && str_contains($sitemapEndpointSource, "['GET', 'HEAD']"), 'the sitemap endpoint allowlists map types and supports GET and HEAD only');
 $assert(str_contains($sitemapEndpointSource, "'application/xml; charset=utf-8'") && str_contains($sitemapEndpointSource, "'text/xsl; charset=utf-8'"), 'the sitemap endpoint serves XML and its stylesheet with their correct content types');
+$assert(str_contains($runtimeSeoSource, '$urlCount > 50000') && str_contains($runtimeSeoSource, '45 * 1024 * 1024'), 'sitemap generation refuses to publish XML that exceeds the protocol URL-count or safe byte limits');
 
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');

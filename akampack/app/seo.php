@@ -371,9 +371,14 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         }
         $xml .= '>' . "\n";
         $imageScans = 0;
+        $urlCount = 0;
         foreach ($rows as $row) {
             $loc = (string) ($row['loc'] ?? '');
             if ($loc === '') continue;
+            $urlCount++;
+            if ($urlCount > 50000) {
+                throw new RuntimeException('تعداد نشانی‌های نقشه سایت از سقف استاندارد ۵۰٬۰۰۰ عبور کرد؛ این نقشه باید به چند فایل تقسیم شود.');
+            }
             $xml .= "  <url>\n    <loc>" . $escape($loc) . "</loc>\n";
             $lastmod = $formatDate($row['last_modified'] ?? null);
             if ($lastmod !== null) $xml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
@@ -398,6 +403,9 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
                 }
             }
             $xml .= "  </url>\n";
+            if (strlen($xml) > 45 * 1024 * 1024) {
+                throw new RuntimeException('اندازه نقشه سایت از سقف امن ۴۵ مگابایت عبور کرد؛ این نقشه باید به چند فایل تقسیم شود.');
+            }
         }
         $xml .= "</urlset>\n";
         return $xml;
