@@ -200,7 +200,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد رد یا تکراری بود. ' . implode('؛ ', $results);
             $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
-            $hasReceiveUpdates = ($totalDownloaded + $totalImported) > 0;
+            // Re-listed or re-downloaded files may already be known locally; only a newly imported order counts as a receive update.
+            $hasReceiveUpdates = $totalImported > 0;
             $hasReceiveFailures = $partialProblems !== [];
             $ajaxExtra = ['has_updates' => $hasReceiveUpdates, 'has_failures' => $hasReceiveFailures];
             // Persist a short no-new-files cooldown in the PHP session so a page reload
