@@ -133,6 +133,8 @@ async def main() -> None:
         await fallback.locator(".events-list article [data-video-src]").nth(1).click()
         await fallback.locator(".events-video.is-open").wait_for()
         assert await fallback.locator(".events-video .video-list video").count() == 2
+        await fallback.keyboard.press("Escape")
+        await expect_closed(fallback, ".events-video")
 
         await fallback.locator("[data-open='.custom-lightbox']").click()
         await fallback.locator(".custom-lightbox.is-open").wait_for()
