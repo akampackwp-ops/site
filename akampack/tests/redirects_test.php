@@ -21,7 +21,23 @@ try {
     $cycleRejected = false;
     try { cms_redirect_rule_save('/new-film/', '/old-film/', 301, false); }
     catch (InvalidArgumentException) { $cycleRejected = true; }
-    $assert($cycleRejected, 'redirect cycles are rejected');
+    $assert(cycleRejected, 'redirect cycles are rejected');
+
+    // A disabled rule may become cyclic after another rule is added; enabling it must be rejected.
+    cms_redirect_rule_save('/cycle-a/', '/cycle-b/', 301, false);
+    cms_redirect_rule_toggle('/cycle-a/', false);
+    cms_redirect_rule_save('/cycle-b/', '/cycle-a/', 301, false);
+    $reenableCycleRejected = false;
+    try { cms_redirect_rule_toggle('/cycle-a/', true); }
+    catch (InvalidArgumentException) { $reenableCycleRejected = true; }
+    $cycleA = array_values(array_filter(cms_redirect_rules_read(), static fn(array $rule): bool => $rule['source'] === '/cycle-a'))[0] ?? null;
+    $assert($reenableCycleRejected && is_array($cycleA) && $cycleA['enabled'] === false,
+        'reenabling a disabled rule cannot introduce a redirect cycle');
+
+    $queryRejected = false;
+    try { cms_redirect_rule_save('/query-source/?page=1', '/query-target/', 301, false); }
+    catch (InvalidArgumentException) { $queryRejected = true; }
+    $assert($queryRejected, 'query strings are rejected instead of silently discarded');
 
     cms_redirect_record_content_slug_change(
         ['status' => 'published', 'content_type' => 'page', 'slug' => 'old-page'],
