@@ -723,11 +723,18 @@ function google_reports_display_number(mixed $value):string {
 function google_reports_round_display_decimals(string $text):string {
     $digits=['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9'];
     $ascii=strtr($text,$digits);
+    $protected=[];
+    $ascii=preg_replace_callback('/(?<![\\p{L}\\d])(?:v\\d+(?:\\.\\d+)+|\\/\\d+(?:\\.\\d+)+)/iu',static function(array $match)use(&$protected):string {
+        $key='KAVEHPROTECTED'.count($protected).'TOKEN';
+        $protected[$key]=$match[0];
+        return $key;
+    },$ascii)??$ascii;
     $rounded=preg_replace_callback('/(?<![\\p{L}\\d\\/])([+-]?\\d+)[.٫](\\d+)(?!\\d)/u',static function(array $match):string {
         return (string)(int)round((float)($match[1].'.'.$match[2]),0,PHP_ROUND_HALF_UP);
     },$ascii);
     if(!is_string($rounded))return $text;
-    return strtr($rounded,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+    $rounded=strtr($rounded,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+    return $protected?strtr($rounded,$protected):$rounded;
 }
 function google_reports_analysis_package_build(array $snapshot,string $id,string $trigger):array {
     if(!in_array($trigger,['manual','scheduled'],true))throw new InvalidArgumentException('منشأ سفارش تحلیل معتبر نیست.');
