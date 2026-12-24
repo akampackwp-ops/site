@@ -444,6 +444,13 @@ if (!str_contains($staticSource, 'if ($locale !== \'fa-IR\') {')
     || !str_contains($staticSource, 'existingCanonicalPath')) {
     throw new RuntimeException('Locale roots must resolve the verified selected homepage translation and keep canonical page paths consistent.');
 }
+if (!str_contains($serviceSource, '$homeRootUrls = [];')
+    || !str_contains($serviceSource, '$homeAlternateUrls = [];')
+    || !str_contains($serviceSource, '$homepagePublicId')
+    || !str_contains($serviceSource, "(\$type === 'page' && is_string(\$homepagePublicId)")) {
+    throw new RuntimeException('Generated multilingual sitemap must list locale roots separately and only connect verified selected-homepage translations.');
+}
+
 if (!str_contains($serviceSource, '$isSelectedHomepage = false;')
     || !str_contains($serviceSource, 'A locale-root archive is not an equivalent homepage when a specific page is selected.')
     || !str_contains($serviceSource, 's.homepage_page_id')

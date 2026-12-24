@@ -3290,6 +3290,21 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     $origin = cms_multilingual_site_origin();
     if ($origin === '') throw new RuntimeException('دامنه اصلی سایت برای ساخت sitemap تنظیم نشده است.');
     $basePath = cms_multilingual_base_path();
+    require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
+    $homepageSettings = cms_settings_repository_get($pdo);
+    $homepageId = (int) ($homepageSettings['homepage_page_id'] ?? 0);
+    $homepagePublicId = null;
+    if ($homepageId > 0) {
+        $homepageSource = $pdo->prepare(
+            "SELECT public_id FROM content_items
+             WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
+        );
+        $homepageSource->execute(['id' => $homepageId]);
+        $homepagePublicId = $homepageSource->fetchColumn();
+        if (!is_string($homepagePublicId) || !cms_content_json_id_is_valid($homepagePublicId)) {
+            $homepagePublicId = null;
+        }
+    }
     $sourceRobots = $pdo->query(
         "SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1"
     )->fetchColumn();
@@ -3319,20 +3334,40 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
         . ' xmlns:xhtml="http://www.w3.org/1999/xhtml">';
-    $homeUrls = [];
-    if ($includeSource) $homeUrls['fa-IR'] = $origin . $basePath . '/';
-    foreach ($languages as $language) {
-        $homeUrls[(string) $language['locale']] = $origin . $basePath . '/' . $language['url_prefix'] . '/';
+    $homeRootUrls = [];
+    $homeAlternateUrls = [];
+    if ($includeSource) {
+        $homeRootUrls['fa-IR'] = $origin . $basePath . '/';
+        $homeAlternateUrls['fa-IR'] = $homeRootUrls['fa-IR'];
     }
-    $homeDefault = $homeUrls['fa-IR'] ?? (reset($homeUrls) ?: '');
-    foreach ($homeUrls as $locale => $url) {
-        $xml .= '<url><loc>' . $escape($url) . '</loc>';
-        foreach ($homeUrls as $alternateLocale => $alternateUrl) {
-            $xml .= '<xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
-                . '" href="' . $escape($alternateUrl) . '"/>';
+    $homepageTranslation = $pdo->prepare(
+        "SELECT 1 FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND locale = :locale
+           AND content_type = 'page' AND status = 'published' AND equivalence_verified = 1
+         LIMIT 1"
+    );
+    foreach ($languages as $language) {
+        $locale = (string) $language['locale'];
+        $url = $origin . $basePath . '/' . $language['url_prefix'] . '/';
+        $homeRootUrls[$locale] = $url;
+        if ($homepagePublicId === null) {
+            $homeAlternateUrls[$locale] = $url;
+        } else {
+            $homepageTranslation->execute(['source_id' => $homepagePublicId, 'locale' => $locale]);
+            if ($homepageTranslation->fetchColumn() !== false) $homeAlternateUrls[$locale] = $url;
         }
-        if ($homeDefault !== '') {
-            $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($homeDefault) . '"/>';
+    }
+    $homeDefault = $homeAlternateUrls['fa-IR'] ?? (reset($homeAlternateUrls) ?: '');
+    foreach ($homeRootUrls as $locale => $url) {
+        $xml .= '<url><loc>' . $escape($url) . '</loc>';
+        if (isset($homeAlternateUrls[$locale])) {
+            foreach ($homeAlternateUrls as $alternateLocale => $alternateUrl) {
+                $xml .= '<xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
+                    . '" href="' . $escape($alternateUrl) . '"/>';
+            }
+            if ($homeDefault !== '') {
+                $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($homeDefault) . '"/>';
+            }
         }
         $xml .= '</url>';
     }
@@ -3357,7 +3392,9 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
 
     foreach ($sourceRows as $source) {
         $type = (string) $source['content_type'];
-        if (!in_array($type, ['page', 'article'], true)) continue;
+        if (!in_array($type, ['page', 'article'], true)
+            || ($type === 'page' && is_string($homepagePublicId)
+                && (string) $source['public_id'] === $homepagePublicId)) continue;
         $versions = [];
         if ($includeSource) {
             $versions['fa-IR'] = $origin . $basePath . '/'
