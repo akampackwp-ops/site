@@ -932,6 +932,8 @@ function google_reports_snapshot_archive(int $limit=5): array {
     });
     $keep=[];
     foreach(array_slice($files,0,$limit) as $path)$keep[basename($path,'.json')]=true;
+    $visibleSnapshotIds=[];
+    foreach(array_slice($files,0,$limit) as $visiblePath)$visibleSnapshotIds[basename($visiblePath,'.json')]=true;
 
     // Hold the queue lock through pruning so a new queued order cannot acquire
     // a snapshot reference between the reference scan and deletion.
@@ -977,6 +979,24 @@ function google_reports_snapshot_archive(int $limit=5): array {
                 if(!@unlink($path)&&is_file($path))throw new RuntimeException('حذف گزارش خام قدیمی از آرشیو ممکن نشد: '.$id);
             }finally{flock($snapshotLock,LOCK_UN);fclose($snapshotLock);}
         }
+        // Rotate the analysis history with the same five visible source reports.
+        // Pending/unimported orders retain their source snapshot as a private dependency,
+        // but an older report is no longer available to the archive or future consumers.
+        foreach(google_reports_json_files(google_reports_root().'/history') as $historyPath){
+            $history=google_reports_json_read($historyPath,[]);
+            $historySnapshotId=$history['snapshot_id']??null;
+            if(!is_string($historySnapshotId)||preg_match('/\\\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\\\z/D',$historySnapshotId)!==1||isset($visibleSnapshotIds[$historySnapshotId]))continue;
+            $internalOrderId=$history['internal_order_id']??null;
+            if(is_string($internalOrderId)&&cms_order_chatgpt_id_valid($internalOrderId)&&function_exists('cms_order_chatgpt_artifact_path')){
+                foreach(is_array($history['artifacts']??null)?$history['artifacts']:[] as $artifact){
+                    $artifactName=is_array($artifact)?($artifact['name']??null):null;
+                    if(!is_string($artifactName)||preg_match('/\\\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\\\.(png|jpg|jpeg|webp)\\\\z/D',$artifactName)!==1)continue;
+                    $artifactPath=cms_order_chatgpt_artifact_path('google_reports',$internalOrderId,$artifactName);
+                    if(!is_link($artifactPath)&&is_file($artifactPath)&&!@unlink($artifactPath))throw new RuntimeException('حذف فایل پیوست گزارش خارج از پنج گزارش آخر ممکن نشد.');
+                }
+            }
+            if(!@unlink($historyPath)&&is_file($historyPath))throw new RuntimeException('حذف تحلیل قدیمی خارج از پنج گزارش آخر ممکن نشد.');
+        }
         usort($archive,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
         return array_slice($archive,0,$limit);
     } finally {
@@ -984,6 +1004,81 @@ function google_reports_snapshot_archive(int $limit=5): array {
         fclose($queueLock);
     }
 }
+
+/**
+ * Return the single, bounded Google Reports context shared by SEO and Content Studio.
+ * reports[0] is always the newest report; the other four are comparison-only context.
+ */
+function google_reports_recent_context(int $limit=5): array {
+    $limit=max(1,min(5,$limit));
+    $snapshotDirectory=google_reports_root().'/snapshots';
+    if(!is_dir($snapshotDirectory)||is_link($snapshotDirectory)){
+        return ['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'message'=>'هنوز گزارش معتبری در دسترس نیست.'];
+    }
+    $snapshots=google_reports_snapshot_archive($limit);
+    if($snapshots===[])return ['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'message'=>'هنوز گزارش معتبری در دسترس نیست.'];
+    $historyBySnapshot=[];
+    foreach(google_reports_history() as $history){
+        $snapshotId=$history['snapshot_id']??null;
+        if(is_string($snapshotId)&&preg_match('/\\\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\\\z/D',$snapshotId)===1&&!isset($historyBySnapshot[$snapshotId]))$historyBySnapshot[$snapshotId]=$history;
+    }
+    $compactSource=static function(array $source,array $keys):array{
+        $reports=is_array($source['reports']??null)?$source['reports']:[];
+        $selected=[];
+        foreach($keys as $key){
+            $report=is_array($reports[$key]??null)?$reports[$key]:[];
+            $rowLimit=match($key){'daily'=>14,'landing_pages','pages'=>12,'queries','page_queries'=>15,'channels','events'=>10,default=>1};
+            $selected[$key]=[
+                'dimension_headers'=>array_slice(is_array($report['dimensionHeaders']??null)?$report['dimensionHeaders']:[],0,12),
+                'metric_headers'=>array_slice(is_array($report['metricHeaders']??null)?$report['metricHeaders']:[],0,12),
+                'rows'=>array_slice(is_array($report['rows']??null)?$report['rows']:[],0,$rowLimit),
+                'error'=>is_string($report['_error']??null)?substr($report['_error'],0,500):null,
+            ];
+        }
+        return ['status'=>(string)($source['status']??'unavailable'),'reports'=>$selected,'message'=>is_string($source['message']??null)?substr($source['message'],0,500):''];
+    };
+    $reports=[];
+    foreach($snapshots as $index=>$snapshot){
+        $snapshotId=(string)($snapshot['snapshot_id']??'');
+        $history=$historyBySnapshot[$snapshotId]??null;
+        $data=is_array($snapshot['data']??null)?$snapshot['data']:[];
+        $ga4=is_array($data['ga4']??null)?$data['ga4']:[];
+        $gsc=is_array($data['gsc']??null)?$data['gsc']:[];
+        $reports[]=[
+            'snapshot_id'=>$snapshotId,
+            'is_latest'=>$index===0,
+            'created_at'=>(string)($snapshot['created_at']??''),
+            'site'=>is_array($snapshot['site']??null)?$snapshot['site']:[],
+            'period'=>is_array($snapshot['period']??null)?$snapshot['period']:[],
+            'sources'=>[
+                'google_analytics'=>$compactSource($ga4,['summary','summary_extra','daily','landing_pages','channels','events']),
+                'google_search_console'=>$compactSource($gsc,['summary','daily','pages','queries','page_queries','devices','sitemaps']),
+            ],
+            'collection_warnings'=>array_slice(is_array($snapshot['collection_warnings']??null)?$snapshot['collection_warnings']:[],0,30),
+            'analysis'=>is_array($history['analysis']??null)?$history['analysis']:null,
+            'analysis_evidence'=>is_array($history['evidence']??null)?array_slice($history['evidence'],0,100):[],
+            'analysis_actions'=>is_array($history['actions']??null)?array_slice($history['actions'],0,100):[],
+            'analysis_received_at'=>is_string($history['received_at']??null)?$history['received_at']:null,
+        ];
+    }
+    return [
+        'schema_version'=>1,
+        'source'=>'google_reports',
+        'available'=>true,
+        'retention_limit'=>5,
+        'report_count'=>count($reports),
+        'primary_report_id'=>(string)($reports[0]['snapshot_id']??''),
+        'primary_report_created_at'=>(string)($reports[0]['created_at']??''),
+        'reports'=>$reports,
+        'usage_policy'=>[
+            'primary'=>'فقط reports[0] جدیدترین گزارش و مبنای اصلی تصمیم‌گیری است.',
+            'comparison'=>'گزارش‌های بعدی فقط برای مقایسه روند و تغییرات استفاده شوند.',
+            'evidence'=>'هر پیشنهاد باید به snapshot_id، بازه زمانی و داده واقعی همین مجموعه متصل باشد.',
+            'unknown'=>'اگر داده یا تحلیل برای یک موضوع موجود نیست، آن را نامشخص اعلام کن و حدس نزن.',
+        ],
+    ];
+}
+
 function google_reports_delivery_string_length(string $value): int {
     $matches=[];
     $length=preg_match_all('/./us',$value,$matches);
