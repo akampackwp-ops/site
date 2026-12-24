@@ -114,7 +114,6 @@
     toggle.textContent = 'ویرایش آدرس';
     toggle.setAttribute('aria-expanded', editing ? 'true' : 'false');
     if (editing) {
-      manualAddress = true;
       input.focus();
       input.select();
     } else {
