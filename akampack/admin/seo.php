@@ -98,6 +98,29 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $error = 'ذخیره تنظیمات بازنگری سئو انجام نشد.';
             $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
         }
+    } elseif ($action === 'save_redirect') {
+        try {
+            cms_redirect_rule_save(
+                is_string($_POST['redirect_source'] ?? null) ? $_POST['redirect_source'] : '',
+                is_string($_POST['redirect_target'] ?? null) ? $_POST['redirect_target'] : '',
+                (int) ($_POST['redirect_status'] ?? 301),
+                false
+            );
+            cms_security_audit_log('seo_redirect_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $notice = 'قانون ریدایرکت ذخیره شد.';
+        } catch (Throwable $exception) {
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره ریدایرکت انجام نشد.';
+        }
+    } elseif ($action === 'delete_redirect') {
+        try {
+            cms_redirect_rule_delete(is_string($_POST['redirect_source'] ?? null) ? $_POST['redirect_source'] : '');
+            $notice = 'قانون ریدایرکت حذف شد.';
+        } catch (Throwable $exception) { $error = 'حذف قانون ریدایرکت انجام نشد.'; }
+    } elseif ($action === 'toggle_redirect') {
+        try {
+            cms_redirect_rule_toggle(is_string($_POST['redirect_source'] ?? null) ? $_POST['redirect_source'] : '', ($_POST['enabled'] ?? '') === '1');
+            $notice = 'وضعیت ریدایرکت تغییر کرد.';
+        } catch (Throwable $exception) { $error = 'تغییر وضعیت ریدایرکت انجام نشد.'; }
     } elseif ($action === 'enqueue_editor_audits') {
         try {
             $pdo->beginTransaction();
@@ -221,7 +244,8 @@ foreach ($contentRows as $contentRow) {
     }
 }
 $seoIssueCount = count($items);
-$activeSeoTab = in_array($_GET['tab'] ?? 'overview', ['overview', 'redirects'], true) ? (string) ($_GET['tab'] ?? 'overview') : 'overview';
+$requestedSeoTab = $_GET['tab'] ?? (in_array($_POST['action'] ?? '', ['save_redirect', 'delete_redirect', 'toggle_redirect'], true) ? 'redirects' : 'overview');
+$activeSeoTab = in_array($requestedSeoTab, ['overview', 'redirects'], true) ? (string) $requestedSeoTab : 'overview';
 $redirectRules = cms_redirect_rules_read();
 
 ?><!doctype html>
@@ -240,7 +264,7 @@ $redirectRules = cms_redirect_rules_read();
 .seo-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
 .seo-head h1{margin:4px 0;font-size:23px}
 .seo-head p,.seo-hint{color:#71808a;font-size:12px;line-height:1.9}
-.seo-panel{margin-top:18px;padding:20px;border:1px solid #e5ecef;border-radius:12px;background:#fff}
+.seo-page .settings-tabs{margin-top:4px}.seo-page .settings-tab-panel[hidden]{display:none!important}.seo-redirect-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.seo-redirect-form label{display:grid;gap:7px;color:#425763;font-size:12px}.seo-redirect-form input,.seo-redirect-form select{width:100%;min-width:0;padding:10px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:inherit}.seo-redirect-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 16px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}.seo-redirect-source{direction:ltr;text-align:left;overflow-wrap:anywhere}.seo-panel{margin-top:18px;padding:20px;border:1px solid #e5ecef;border-radius:12px;background:#fff}
 .seo-panel h2{margin:0;font-size:16px}
 .seo-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
 .seo-score-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 18px}
@@ -277,7 +301,7 @@ $redirectRules = cms_redirect_rules_read();
 .seo-order-button:disabled{background:#aab8bf;border:1px solid #d5dde1;color:#e8edef;cursor:not-allowed;opacity:.65}
 .seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}.seo-proposal-list{padding-right:18px;margin:0}.seo-proposal-list li{margin:0 0 8px}.seo-proposal-value{max-width:360px;max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#657780}
 @media(max-width:900px){.seo-score-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-order-action{align-items:stretch;flex-direction:column}.seo-order-button{width:100%}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
+@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-order-action{align-items:stretch;flex-direction:column}.seo-order-button{width:100%}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}.seo-redirect-form{grid-template-columns:1fr}.seo-redirect-form button{grid-column:auto}}
 </style>
 </head>
 <body>
