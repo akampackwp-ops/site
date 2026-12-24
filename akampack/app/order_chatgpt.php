@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Shared order and delivery contract for all Kaveh modules.
- * Remote files live in akampack/order-chatgpt; local state stays outside
+ * Remote files live under an immutable per-site GitHub namespace; local state stays outside
  * the document root in CMS_PRIVATE_PATH/order-chatgpt.
  */
 require_once __DIR__ . '/github.php';
@@ -13,7 +13,7 @@ const CMS_ORDER_CHATGPT_MAX_BYTES = 12582912;
 
 function cms_order_chatgpt_remote_root(): string
 {
-    return 'akampack/order-chatgpt';
+    return 'akampack/order-chatgpt/sites/' . cms_order_chatgpt_site_id();
 }
 
 function cms_order_chatgpt_private_root(): string
@@ -408,8 +408,9 @@ function cms_order_chatgpt_git_blob_sha(string $content): string
 
 function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiveFilename):bool
 {
-    if(preg_match('#\\Aakampack/order-chatgpt/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries)/([a-z][a-z0-9-]*-[1-5]\\.json)\\z#D',$sourcePath,$sourceMatch)!==1
-        ||basename($sourcePath)!==cms_order_chatgpt_readable_order_prefix($sourceMatch[1]).'-'.substr(basename($sourcePath),-6)
+    if(preg_match('#\\Aakampack/order-chatgpt/sites/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries)/([a-z][a-z0-9-]*-[1-5]\\.json)\\z#D',$sourcePath,$sourceMatch)!==1
+        || !hash_equals(cms_order_chatgpt_site_id(), $sourceMatch[1])
+        ||basename($sourcePath)!==cms_order_chatgpt_readable_order_prefix($sourceMatch[2]).'-'.substr(basename($sourcePath),-6)
         ||preg_match('/\\Aarchive-[a-zA-Z0-9-]{6,80}\\.json\\z/D',$archiveFilename)!==1)throw new InvalidArgumentException('مسیر آرشیو سفارش معتبر نیست.');
     $source=cms_github_workspace_request('GET',$sourcePath);
     if($source===[])return false;
@@ -423,7 +424,10 @@ function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiv
     if(($encoding!=='base64'&&$encoding!=='none')||!is_string($encoded)||$encoded==='')throw new RuntimeException('کدگذاری فایل مبدأ آرشیو معتبر نیست.');
     $encoded=preg_replace('/\\s+/','',$encoded);
     if(!is_string($encoded)||$encoded==='')throw new RuntimeException('محتوای رمزگذاری‌شده فایل آرشیو خالی است.');
-    $archivePath=cms_order_chatgpt_remote_directory($sourceMatch[1],'shared').'/'.$archiveFilename;
+    $sourceRaw=base64_decode($encoded,true);
+    $sourcePackage=is_string($sourceRaw)?json_decode($sourceRaw,true):null;
+    if(!is_array($sourcePackage)||($sourcePackage['site_id']??null)!==cms_order_chatgpt_site_id())throw new RuntimeException('مالکیت بسته مبدأ برای آرشیو با سایت جاری تطبیق ندارد.');
+    $archivePath=cms_order_chatgpt_remote_directory($sourceMatch[2],'shared').'/'.$archiveFilename;
     $existing=cms_github_workspace_request('GET',$archivePath);
     if($existing!==[]){
         if(($existing['path']??null)!==$archivePath||($existing['type']??null)!=='file'||!is_string($existing['sha']??null)||!hash_equals($sha,(string)$existing['sha']))throw new RuntimeException('فایل آرشیو هم‌نام با محتوای دیگری وجود دارد؛ حذف مبدأ متوقف شد.');
@@ -438,7 +442,8 @@ function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiv
 
 function cms_order_chatgpt_github_read_if_exists(string $path): ?array
 {
-    if (preg_match('#\\Aakampack/order-chatgpt/[a-zA-Z0-9_-]+/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z#D', $path) !== 1) {
+    $siteRoot = preg_quote(cms_order_chatgpt_remote_root(), '#');
+    if (preg_match('#\\A' . $siteRoot . '/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\\.json\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر خواندن سفارش GitHub معتبر نیست.');
     }
     $response = cms_github_workspace_request('GET', $path);
