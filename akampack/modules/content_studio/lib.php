@@ -681,7 +681,9 @@ function content_studio_requeue_legacy_failed_order(string $orderId): bool {
         $local = cms_order_chatgpt_json_read($orderPath);
         if (($local['status'] ?? '') !== 'send_failed' || !empty($local['local_outbox'])) return false;
         content_studio_create_order(1, 'both', '', [], $orderId, $position + 1);
-        content_studio_update_order_transport($orderId, 'queued');
+        $state['github_published'] = array_values(array_filter($state['github_published'] ?? [], static fn($id) => $id !== $orderId));
+        $state['github_failed'] = array_values(array_filter($state['github_failed'] ?? [], static fn($id) => $id !== $orderId));
+        content_studio_batch_state_write($state);
         return true;
     } finally {
         content_studio_batch_unlock($lock);
