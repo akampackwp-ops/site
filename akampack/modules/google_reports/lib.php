@@ -701,7 +701,14 @@ function google_reports_github_read(string $path): array {
     return $decoded;
 }
 function google_reports_github_write(string $path,array $data,string $message): array {
+    $siteId=cms_order_chatgpt_site_id();
+    if(preg_match('#\\Asites/'.preg_quote($siteId,'#').'/order-chatgpt/google_reports/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\\.json\\z#D',$path)!==1
+        ||($data['site_id']??null)!==$siteId||($data['module']??null)!=='google_reports')throw new InvalidArgumentException('ثبت فایل Google Reports فقط برای هویت نصب جاری مجاز است.');
     $existing=google_reports_github_request('GET',$path);
+    if($existing!==[]){
+        $current=google_reports_github_read($path);
+        if(($current['site_id']??null)!==$siteId||($current['module']??null)!=='google_reports')throw new RuntimeException('فایل موجود Google Reports متعلق به نصب جاری نیست؛ بازنویسی متوقف شد.');
+    }
     $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";
     if(strlen($json)>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
     $payload=['message'=>$message,'content'=>base64_encode($json)];
