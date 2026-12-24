@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "schema_version",
+    "site_id",
     "contract",
     "module",
     "order_id",
@@ -147,29 +148,74 @@
             "description": "One shared social payload for all requested connected platforms. Legacy per-platform payloads remain accepted for backward compatibility.",
             "oneOf": [
               {
-              "type": "object",
-              "required": ["caption"],
-              "properties": {
-                "caption": {"type": "string", "minLength": 1, "maxLength": 120},
-                "hashtags": {"type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
-                "cta": {"type": "string", "maxLength": 300}
+                "type": "object",
+                "required": [
+                  "caption"
+                ],
+                "properties": {
+                  "caption": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "hashtags": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "cta": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "additionalProperties": false
               },
-              "additionalProperties": false
-            },
               {
                 "type": "object",
                 "minProperties": 1,
-                "propertyNames": {"enum": ["instagram", "telegram", "eitaa", "bale", "rubika"]},
+                "propertyNames": {
+                  "enum": [
+                    "instagram",
+                    "telegram",
+                    "eitaa",
+                    "bale",
+                    "rubika"
+                  ]
+                },
                 "additionalProperties": {
-              "type": "object",
-              "required": ["caption"],
-              "properties": {
-                "caption": {"type": "string", "minLength": 1, "maxLength": 900},
-                "hashtags": {"type": "array", "maxItems": 30, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
-                "cta": {"type": "string", "maxLength": 300}
-              },
-              "additionalProperties": false
-            }
+                  "type": "object",
+                  "required": [
+                    "caption"
+                  ],
+                  "properties": {
+                    "caption": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 900
+                    },
+                    "hashtags": {
+                      "type": "array",
+                      "maxItems": 30,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    },
+                    "cta": {
+                      "type": "string",
+                      "maxLength": 300
+                    }
+                  },
+                  "additionalProperties": false
+                }
               }
             ]
           },
@@ -254,6 +300,10 @@
     },
     "seo_policy_version": {
       "type": "string"
+    },
+    "site_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
   },
   "$defs": {
