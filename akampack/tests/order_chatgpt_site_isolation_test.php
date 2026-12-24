@@ -23,25 +23,46 @@ $remove = static function (string $path) use (&$remove): void {
 
 $runSite = static function (string $siteId, string $otherSiteId, string $privatePath) use ($root): array {
     $runner = $root . DIRECTORY_SEPARATOR . 'site-' . substr($siteId, 0, 8) . '.php';
-    $source = "<?php\ndeclare(strict_types=1);\n"
-        . "define('CMS_SITE_ID', " . var_export($siteId, true) . ");\n"
-        . "define('CMS_PRIVATE_PATH', " . var_export($privatePath, true) . ");\n"
-        . "define('CMS_GITHUB_TEST_TRANSPORT', true);\n"
-        . "require " . var_export(dirname(__DIR__) . '/app/order_chatgpt.php', true) . ";\n"
-        . "$" . "GLOBALS['cms_github_test_transport'] = static function (" . "$" . "method, " . "$" . "path, " . "$" . "payload): array { return ['method' => " . "$" . "method, 'path' => " . "$" . "path]; };\n"
-        . "$" . "paths = [];\n"
-        . "foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'google-reports-1.json'] as " . "$" . "module => " . "$" . "filename) {\n"
-        . "  " . "$" . "package = ['remote_order_filename' => " . "$" . "filename];\n"
-        . "  foreach (['orders', 'status', 'deliveries'] as " . "$" . "kind) {\n"
-        . "    " . "$" . "path = cms_order_chatgpt_remote_order_path(" . "$" . "module, " . "$" . "kind, 'order-123456', " . "$" . "package);\n"
-        . "    " . "$" . "response = cms_github_api_request('akampackwp-ops/site', 'main', 'GET', " . "$" . "path);\n"
-        . '$' . "paths[" . '$' . "module][" . '$' . "kind] = " . '$' . "response['path'];\n"
-        . "  }\n"
-        . "}\n"
-        . "$" . "crossSitePath = 'sites/' . " . var_export($otherSiteId, true) . " . '/order-chatgpt/content_studio/orders/content-studio-1.json';\n"
-        . "$" . "crossSiteRejected = false;\n"
-        . "try { cms_github_api_request('akampackwp-ops/site', 'main', 'GET', " . "$" . "crossSitePath); } catch (InvalidArgumentException " . "$" . "error) { " . "$" . "crossSiteRejected = true; }\n"
-        . "echo json_encode(['site_id' => CMS_SITE_ID, 'private_root' => cms_order_chatgpt_private_root(), 'paths' => " . "$" . "paths, 'owns_self' => cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => CMS_SITE_ID]), 'rejects_other_record' => !cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => " . var_export($otherSiteId, true) . "]), 'rejects_other_path' => " . "$" . "crossSiteRejected], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);\n";
+    $source = <<<'PHP'
+<?php
+declare(strict_types=1);
+define('CMS_SITE_ID', __SITE_ID__);
+define('CMS_PRIVATE_PATH', __PRIVATE_PATH__);
+define('CMS_GITHUB_TEST_TRANSPORT', true);
+require __ORDER_SERVICE__;
+$GLOBALS['cms_github_test_transport'] = static function ($method, $path, $payload): array {
+    return ['method' => $method, 'path' => $path];
+};
+$paths = [];
+foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'google-reports-1.json'] as $module => $filename) {
+    $package = ['remote_order_filename' => $filename];
+    foreach (['orders', 'status', 'deliveries'] as $kind) {
+        $path = cms_order_chatgpt_remote_order_path($module, $kind, 'order-123456', $package);
+        $response = cms_github_api_request('akampackwp-ops/site', 'main', 'GET', $path);
+        $paths[$module][$kind] = $response['path'];
+    }
+}
+$crossSitePath = 'sites/' . __OTHER_SITE_ID__ . '/order-chatgpt/content_studio/orders/content-studio-1.json';
+$crossSiteRejected = false;
+try {
+    cms_github_api_request('akampackwp-ops/site', 'main', 'GET', $crossSitePath);
+} catch (InvalidArgumentException $error) {
+    $crossSiteRejected = true;
+}
+echo json_encode([
+    'site_id' => CMS_SITE_ID,
+    'private_root' => cms_order_chatgpt_private_root(),
+    'paths' => $paths,
+    'owns_self' => cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => CMS_SITE_ID]),
+    'rejects_other_record' => !cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => __OTHER_SITE_ID__]),
+    'rejects_other_path' => $crossSiteRejected,
+], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+PHP;
+    $source = str_replace(
+        ['__SITE_ID__', '__PRIVATE_PATH__', '__ORDER_SERVICE__', '__OTHER_SITE_ID__'],
+        [var_export($siteId, true), var_export($privatePath, true), var_export(dirname(__DIR__) . '/app/order_chatgpt.php', true), var_export($otherSiteId, true)],
+        $source
+    )
     if (file_put_contents($runner, $source) === false) {
         throw new RuntimeException('Could not write isolated site runner.');
     }
