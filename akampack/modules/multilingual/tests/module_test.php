@@ -12,8 +12,6 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
         throw new RuntimeException('Multilingual schema contract failed: ' . $message);
     }
 };
-$brandEntry = 'akampack/docs-brand/README.md';
-$brandFolder = 'akampack/docs-brand';
 $bundleRequired = ['format', 'schema', 'source_locale', 'content_packages', 'shared_packages'];
 
 $assert(($order['$schema'] ?? null) === 'https://json-schema.org/draft/2020-12/schema', 'order schema uses JSON Schema 2020-12');
@@ -22,11 +20,13 @@ $assert(($order['type'] ?? null) === 'object' && ($delivery['type'] ?? null) ===
 $assert(($order['properties']['module']['const'] ?? null) === 'multilingual', 'order is bound to multilingual module');
 $assert(($delivery['properties']['module']['const'] ?? null) === 'multilingual', 'delivery is bound to multilingual module');
 $assert(($order['properties']['schema_version']['const'] ?? null) === 1, 'order schema version is fixed');
+$assert(isset($order['properties']['site_id'], $order['properties']['site_name']) && in_array('site_id', $order['properties']['task']['required'] ?? [], true), 'order binds site ownership and optional human-readable installation label');
+$assert(isset($delivery['properties']['site_id']) && in_array('site_id', $delivery['required'] ?? [], true), 'delivery requires the same site ownership as its source order');
 $assert(($delivery['properties']['schema_version']['const'] ?? null) === 1, 'delivery schema version is fixed');
-foreach (['schema_version', 'module', 'order_id', 'package_type', 'order_system', 'queue_status', 'task', 'order_path', 'status_path', 'expected_delivery_path', 'status', 'bundle_sha256', 'bundle', 'brand_reference'] as $field) {
+foreach (['schema_version', 'module', 'order_id', 'package_type', 'order_system', 'queue_status', 'task', 'order_path', 'status_path', 'expected_delivery_path', 'status', 'bundle_sha256', 'bundle', 'brand_reference', 'site_id'] as $field) {
     $assert(in_array($field, $order['required'] ?? [], true), 'order requires ' . $field);
 }
-foreach (['schema_version', 'module', 'order_id', 'package_type', 'delivery_type', 'status', 'source_bundle_sha256', 'bundle'] as $field) {
+foreach (['schema_version', 'module', 'order_id', 'package_type', 'delivery_type', 'status', 'source_bundle_sha256', 'bundle', 'site_id'] as $field) {
     $assert(in_array($field, $delivery['required'] ?? [], true), 'delivery requires ' . $field);
 }
 $idPattern = '^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$';
@@ -61,8 +61,8 @@ foreach ([$rootBrand, $taskBrand] as $brand) {
     $assert(in_array('folder', $brand['required'] ?? [], true), 'brand reference requires its folder');
     $assert(in_array('entrypoint', $brand['required'] ?? [], true), 'brand reference requires its entrypoint');
     $assert(in_array('instructions', $brand['required'] ?? [], true), 'brand reference requires module instructions');
-    $assert(($brand['properties']['folder']['const'] ?? null) === $brandFolder, 'brand reference folder is site-specific');
-    $assert(($brand['properties']['entrypoint']['const'] ?? null) === $brandEntry, 'brand reference entrypoint is site-specific');
+    $assert(($brand['properties']['folder']['type'] ?? null) === 'string', 'brand reference folder is installation-configurable');
+    $assert(str_contains((string) ($brand['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'brand reference entrypoint is installation-configurable');
     $assert(($brand['properties']['instructions']['minItems'] ?? 0) >= 1, 'brand reference has at least one instruction');
     $assert(($brand['additionalProperties'] ?? null) === false, 'brand reference rejects unknown fields');
 }
