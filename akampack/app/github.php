@@ -1204,6 +1204,16 @@ function cms_github_api_request(string $repository, string $branch, string $meth
             throw new InvalidArgumentException('بخش مسیر GitHub معتبر نیست.');
         }
     }
+    if (str_starts_with($path, 'sites/')) {
+        if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
+            || preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', CMS_SITE_ID) !== 1) {
+            throw new RuntimeException('هویت سایت برای دسترسی به فضای سفارش‌های GitHub معتبر نیست.');
+        }
+        $ownedRemoteRoot = 'sites/' . CMS_SITE_ID . '/order-chatgpt/';
+        if (!str_starts_with($path, $ownedRemoteRoot)) {
+            throw new InvalidArgumentException('دسترسی به فضای سفارش‌های سایت دیگر مجاز نیست.');
+        }
+    }
     if (PHP_SAPI === 'cli' && defined('CMS_GITHUB_TEST_TRANSPORT') && CMS_GITHUB_TEST_TRANSPORT === true) {
         $transport = $GLOBALS['cms_github_test_transport'] ?? null;
         if (!is_callable($transport)) {
