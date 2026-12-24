@@ -26,7 +26,8 @@ try {
     require_once __DIR__ . '/app/seo.php';
 
     $map = $_GET['map'] ?? 'index';
-    if (!is_string($map) || !in_array($map, ['index', 'post', 'page', 'category', 'xsl'], true)) {
+    $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100000]]);
+    if (!is_string($map) || !in_array($map, ['index', 'post', 'page', 'category', 'xsl'], true) || $page === false) {
         http_response_code(404);
         header('Content-Type: text/plain; charset=utf-8');
         if ($method !== 'HEAD') echo "نقشه سایت موردنظر پیدا نشد.\n";
@@ -44,7 +45,7 @@ try {
         $contentType = 'text/xsl; charset=utf-8';
     } else {
         $pdo = cms_db($config);
-        $body = cms_seo_sitemap_xml($pdo, $settings, $map);
+        $body = cms_seo_sitemap_xml($pdo, $settings, $map, $page);
         $contentType = 'application/xml; charset=utf-8';
     }
 

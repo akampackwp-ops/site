@@ -244,7 +244,7 @@ function cms_seo_canonical_url(array $settings, string $type = 'home', string $s
     return $base . $path;
 }
 
-function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): string
+function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', int $page = 1): string
 {
     $base = rtrim((string) ($settings['site_url'] ?? ''), '/');
     if ($base === '') {
@@ -252,6 +252,9 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
     }
     if (!in_array($map, ['index', 'post', 'page', 'category'], true)) {
         throw new InvalidArgumentException('نوع نقشه سایت معتبر نیست.');
+    }
+    if ($page < 1 || $page > 100000) {
+        throw new InvalidArgumentException('شماره بخش نقشه سایت معتبر نیست.');
     }
 
     $siteSettings = function_exists('cms_settings_repository_get') ? cms_settings_repository_get($pdo) : [];
@@ -311,6 +314,9 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         if (isset($versions['fa-IR'])) $versions['x-default'] = $versions['fa-IR'];
         return $versions;
     };
+    // Reserve room for every enabled locale's translated URL in each child sitemap.
+    $sourceBatchSize = max(1, intdiv(45000, max(1, count($localePrefixes) + 1)));
+    $sourceOffset = ($page - 1) * $sourceBatchSize;
 
     $imageUrlsForDocument = static function (array $document) use ($base, $pdo): array {
         $found = [];
@@ -415,8 +421,12 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         $groups = [];
         $postLastmod = $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
         $pageLastmod = $pdo->query("SELECT MAX(updated_at) FROM content_items WHERE content_type = 'page' AND status = 'published'")->fetchColumn();
-        $groups[] = ['name' => 'post', 'lastmod' => $postLastmod];
-        $groups[] = ['name' => 'page', 'lastmod' => $pageLastmod];
+        $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
+        $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND (:home_check = 0 OR id <> :home_id) AND (:blog_check = 0 OR id <> :blog_id)");
+        $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId, 'blog_check' => $blogHomepageId, 'blog_id' => $blogHomepageId]);
+        $pageCount = (int) $pageCountStatement->fetchColumn() + 2;
+        $groups[] = ['name' => 'post', 'count' => $postCount, 'lastmod' => $postLastmod];
+        $groups[] = ['name' => 'page', 'count' => $pageCount, 'lastmod' => $pageLastmod];
         $categoryLastmod = null;
         $categoryReady = function_exists('cms_content_category_schema_ready')
             ? cms_content_category_schema_ready($pdo)
@@ -429,15 +439,23 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
                  WHERE i.content_type = 'article' AND i.status = 'published'"
             )->fetchColumn();
         }
-        $groups[] = ['name' => 'category', 'lastmod' => $categoryLastmod];
+        $categoryCount = 0;
+        if ($categoryReady) {
+            $categoryCount = (int) $pdo->query("SELECT COUNT(DISTINCT c.id) FROM content_categories c INNER JOIN content_item_categories ic ON ic.category_id = c.id INNER JOIN content_items i ON i.id = ic.content_item_id WHERE i.content_type = 'article' AND i.status = 'published'")->fetchColumn();
+        }
+        $groups[] = ['name' => 'category', 'count' => $categoryCount, 'lastmod' => $categoryLastmod];
 
         $xml = $xmlHeader . $stylesheet . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($groups as $group) {
-            $loc = $base . '/' . $group['name'] . '-sitemap.xml';
-            $xml .= "  <sitemap>\n    <loc>" . $escape($loc) . "</loc>\n";
-            $lastmod = $formatDate($group['lastmod']);
-            if ($lastmod !== null) $xml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
-            $xml .= "  </sitemap>\n";
+            $parts = max(1, (int) ceil($group['count'] / $sourceBatchSize));
+            for ($part = 1; $part <= $parts; $part++) {
+                $suffix = $part === 1 ? '' : '-' . $part;
+                $loc = $base . '/' . $group['name'] . '-sitemap' . $suffix . '.xml';
+                $xml .= "  <sitemap>\n    <loc>" . $escape($loc) . "</loc>\n";
+                $lastmod = $formatDate($group['lastmod']);
+                if ($lastmod !== null) $xml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
+                $xml .= "  </sitemap>\n";
+            }
         }
         return $xml . "</sitemapindex>\n";
     }
@@ -446,7 +464,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
         $statement = $pdo->query(
             "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'article' AND status = 'published'
-             ORDER BY published_at DESC, id DESC LIMIT 50000"
+             ORDER BY published_at DESC, id DESC LIMIT ' . $sourceBatchSize . ' OFFSET ' . $sourceOffset"
         );
         $rows = [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
@@ -473,7 +491,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
              FROM content_items WHERE content_type = 'page' AND status = 'published'
              AND (:homepage_id_check = 0 OR id <> :homepage_id_exclude)
              AND (:blog_id_check = 0 OR id <> :blog_id_exclude)
-             ORDER BY published_at DESC, id DESC LIMIT 49998"
+             ORDER BY published_at DESC, id DESC LIMIT ' . $sourceBatchSize . ' OFFSET ' . $sourceOffset"
         );
         $statement->execute([
             'homepage_id_check' => $homepageId,
@@ -509,12 +527,12 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
                 $archiveVersions[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
             }
         }
-        $rows = [
+        $rows = $page === 1 ? [
             ['loc' => $base . '/', 'last_modified' => $homeLastmod, 'public_id' => $homePublicId ?? null,
                 'alternates' => $makeAlternates($homeVersions)],
             ['loc' => $base . '/blog/', 'last_modified' => $blogLastmod, 'public_id' => $blogPublicId,
                 'alternates' => $makeAlternates($archiveVersions)],
-        ];
+        ] : [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = (string) ($row['slug'] ?? '');
             if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
@@ -543,7 +561,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
          INNER JOIN content_items i ON i.id = ic.content_item_id
          WHERE i.content_type = 'article' AND i.status = 'published'
          GROUP BY c.id, c.slug
-         ORDER BY c.name ASC, c.id ASC LIMIT 50000"
+         ORDER BY c.name ASC, c.id ASC LIMIT ' . $sourceBatchSize . ' OFFSET ' . $sourceOffset"
     );
     $rows = [];
     $categoryVersions = [];
