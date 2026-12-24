@@ -76,12 +76,6 @@ document.addEventListener('keydown', event => {
 
 const bindDialogKeys = (dialog, close, onArrow) => {
   dialogKeyHandlers.push({ dialog, close, onArrow });
-  dialog.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
-    close();
-  });
 };
 
 const bindBackdropClose = (dialog, close) => {
