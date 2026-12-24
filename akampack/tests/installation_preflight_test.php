@@ -378,8 +378,8 @@ $assert(str_contains($bootstrapSource, '!array_key_exists(\'site_id\', $config)'
 $assert(str_contains($bootstrapSource, 'cms_installation_site_id_is_valid($config[\'site_id\'])'), 'installed bootstrap rejects malformed site identity');
 $assert(str_contains($bootstrapSource, 'define(\'CMS_SITE_ID\', $config[\'site_id\'])'), 'installed bootstrap publishes the validated site identity as a runtime constant');
 $assert(str_contains($bootstrapSource, 'مهاجرت مالکیت‌محور لازم است'), 'legacy installations receive an explicit migration-required failure');
-$assert(str_contains($bootstrapSource, 'cms_installation_identity_matches_lock($config[\\'site_id\\'], $config[\\'installation_id\\'], $installLockContents)'), 'bootstrap compares both configured identities with the private installation marker');
-$assert(str_contains($bootstrapSource, "define('CMS_INSTALLATION_ID', \\$config['installation_id'])"), 'bootstrap exposes validated installation identity as a runtime constant');
+$assert(str_contains($bootstrapSource, 'cms_installation_identity_matches_lock($config[\'site_id\'], $config[\'installation_id\'], $installLockContents)'), 'bootstrap compares both configured identities with the private installation marker');
+$assert(str_contains($bootstrapSource, "define('CMS_INSTALLATION_ID', \$config['installation_id'])"), 'bootstrap exposes validated installation identity as a runtime constant');
 $assert(str_contains($installerSource, '$installationId = cms_installation_generate_installation_id()'), 'installer generates a fresh installation identity');
 $assert(str_contains($installerSource, '$lockContents = "site_id=" . $siteId . "\\ninstallation_id=" . $installationId'), 'installer records both identities in the private install marker');
 $assert(str_contains($configExampleSource, "'installation_id'"), 'example config documents the independent installation identity');
