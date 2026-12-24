@@ -702,7 +702,9 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $readableOrderId = is_string($readableFilename) && preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-[1-5]\\.json\\z/D', $readableFilename) === 1
         ? substr($readableFilename, 0, -5)
         : null;
-    $package['order_id'] = $readableOrderId ?? ($module === 'google_reports' && is_string($requestId) && preg_match('/\\Agoogle-reports-[1-5]\\z/D', $requestId) === 1 ? $requestId : $orderId);
+    $package['order_id'] = $module === 'google_reports'
+        ? ($readableOrderId ?? (is_string($requestId) && preg_match('/\\Agoogle-reports-[1-5]\\z/D', $requestId) === 1 ? $requestId : $orderId))
+        : $orderId;
     if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
     $package['queue_status'] = 'pending';
     cms_order_chatgpt_attach_brand_reference($package, $task);
