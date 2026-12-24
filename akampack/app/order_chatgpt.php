@@ -1695,28 +1695,8 @@ function cms_order_chatgpt_sync_module(string $module): array
                             error_log('ChatGPT duplicate-rejection delivery ignored: invalid remote timestamp for ' . $module . '/' . $id);
                             continue;
                         }
-                        // A completed Google Reports delivery is authoritative in the
-                        // site-scoped order record. Its status marker must not be discarded
-                        // merely because an unrelated local status write has a newer clock.
-                        $authoritativeCompletedDelivery = false;
-                        if ($module === 'google_reports' && $status === 'delivery_received') {
-                            try {
-                                $remoteOrderPath = cms_order_chatgpt_remote_order_path($module, 'orders', $id, $currentOrder);
-                                $remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath);
-                                $remoteOrderId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-                                $authoritativeCompletedDelivery = cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
-                                    && ($remoteOrder['module'] ?? null) === 'google_reports'
-                                    && $remoteOrderId === $id
-                                    && ($remoteOrder['request_id'] ?? null) === ($currentOrder['request_id'] ?? null)
-                                    && ($remoteOrder['status'] ?? null) === 'delivery_received'
-                                    && ($remoteOrder['queue_status'] ?? null) === 'completed';
-                            } catch (Throwable $orderStateError) {
-                                error_log('Google Reports authoritative completion check deferred for ' . $id . ': ' . get_class($orderStateError));
-                            }
-                        }
                         $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
-                        if (!$authoritativeCompletedDelivery
-                            && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
+                        if (is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
                             $result['ignored'][] = $name;
                             continue;
@@ -1759,8 +1739,28 @@ function cms_order_chatgpt_sync_module(string $module): array
                             error_log('ChatGPT remote status ignored: invalid timestamp for ' . $module . '/' . $id);
                             continue;
                         }
+                        // A completed Google Reports delivery is authoritative in the
+                        // site-scoped order record. Its status marker must not be discarded
+                        // merely because an unrelated local status write has a newer clock.
+                        $authoritativeCompletedDelivery = false;
+                        if ($module === 'google_reports' && $status === 'delivery_received') {
+                            try {
+                                $remoteOrderPath = cms_order_chatgpt_remote_order_path($module, 'orders', $id, $currentOrder);
+                                $remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath);
+                                $remoteOrderId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+                                $authoritativeCompletedDelivery = cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                                    && ($remoteOrder['module'] ?? null) === 'google_reports'
+                                    && $remoteOrderId === $id
+                                    && ($remoteOrder['request_id'] ?? null) === ($currentOrder['request_id'] ?? null)
+                                    && ($remoteOrder['status'] ?? null) === 'delivery_received'
+                                    && ($remoteOrder['queue_status'] ?? null) === 'completed';
+                            } catch (Throwable $orderStateError) {
+                                error_log('Google Reports authoritative completion check deferred for ' . $id . ': ' . get_class($orderStateError));
+                            }
+                        }
                         $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
-                        if (is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
+                        if (!$authoritativeCompletedDelivery
+                            && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
                             $result['ignored'][] = $name;
                             continue;
