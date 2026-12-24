@@ -28,58 +28,24 @@ if (!is_file($rootConfig)) {
     return;
 }
 
-$config = require $rootConfig;
-$configIsValid = is_array($config)
-    && isset($config['private_path'])
-    && is_string($config['private_path'])
-    && trim($config['private_path']) !== ''
-    && isset($config['db'])
-    && is_array($config['db']);
-
-if ($configIsValid) {
-    foreach (['host', 'name', 'user', 'password'] as $dbKey) {
-        if (!array_key_exists($dbKey, $config['db']) || !is_string($config['db'][$dbKey])) {
-            $configIsValid = false;
-            break;
-        }
-    }
-
-    foreach (['host', 'name', 'user'] as $dbKey) {
-        if ($configIsValid && trim($config['db'][$dbKey]) === '') {
-            $configIsValid = false;
-            break;
-        }
-    }
-}
-
-if (!$configIsValid) {
+try {
+    $config = require $rootConfig;
+} catch (Throwable $error) {
     http_response_code(503);
-    exit('تنظیمات سامانه معتبر نیست.');
+    exit('بارگذاری تنظیمات نصب ممکن نیست؛ فایل تنظیمات باید اصلاح یا از نسخه پشتیبان معتبر بازیابی شود.');
 }
 
-if (!array_key_exists('site_name', $config)
-    || !cms_installation_site_name_is_valid($config['site_name'])) {
+if (!cms_installation_runtime_config_is_valid($config)) {
     http_response_code(503);
-    exit('نام نمایشی سایت در تنظیمات نصب معتبر نیست.');
+    exit('تنظیمات نصب ناقص یا ناسازگار است؛ سامانه بدون fallback متوقف شد.');
 }
+
 if (defined('CMS_SITE_NAME') || !define('CMS_SITE_NAME', trim($config['site_name']))) {
     http_response_code(503);
     exit('ثبت نام نمایشی سایت در زمان اجرا ممکن نیست.');
 }
 
-// An installed runtime must have an explicit, canonical site identity.
-// Legacy installations without site_id remain blocked until an approved migration assigns ownership.
-if (!array_key_exists('site_id', $config)
-    || !cms_installation_site_id_is_valid($config['site_id'])) {
-    http_response_code(503);
-    exit('شناسه معتبر سایت در تنظیمات نصب وجود ندارد؛ مهاجرت مالکیت‌محور لازم است.');
-}
 
-if (!array_key_exists('installation_id', $config)
-    || !cms_installation_site_id_is_valid($config['installation_id'])) {
-    http_response_code(503);
-    exit('شناسه معتبر نصب در تنظیمات وجود ندارد؛ نصب یا مهاجرت کنترل‌شده لازم است.');
-}
 if (defined('CMS_SITE_ID') || !define('CMS_SITE_ID', $config['site_id'])) {
     http_response_code(503);
     exit('ثبت هویت سایت در زمان اجرا ممکن نیست.');
@@ -90,11 +56,6 @@ if (defined('CMS_INSTALLATION_ID') || !define('CMS_INSTALLATION_ID', $config['in
     exit('ثبت هویت نصب در زمان اجرا ممکن نیست.');
 }
 
-if (!array_key_exists('brand_reference_folder', $config)
-    || !cms_installation_brand_reference_folder_is_valid($config['brand_reference_folder'])) {
-    http_response_code(503);
-    exit('مسیر ریشه بانک دانش برند در تنظیمات نصب معتبر نیست؛ تنظیم مالکیت‌دار لازم است.');
-}
 $brandReferenceFolder = $config['brand_reference_folder'];
 $repositoryRoot = dirname($applicationRoot);
 if (!cms_installation_brand_reference_folder_resolves_safely($repositoryRoot, $brandReferenceFolder)) {
