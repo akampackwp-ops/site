@@ -20,7 +20,7 @@ $assert(!cms_installation_site_id_is_valid('akampack'), 'site name is not accept
 $assert(!cms_installation_site_id_is_valid(null), 'missing site identity is not a valid UUID');
 
 $validRuntimeConfig = [
-    'private_path' => DIRECTORY_SEPARATOR . 'var' . DIRECTORY_SEPARATOR . 'private-site',
+    'private_path' => DIRECTORY_SEPARATOR === '\\' ? 'C:\\private\\site' : '/var/private-site',
     'db' => ['host' => '127.0.0.1', 'name' => 'site_db', 'user' => 'site_user', 'password' => 'secret'],
     'site_name' => 'آکام‌پک',
     'site_id' => '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10',
