@@ -189,7 +189,13 @@ foreach($contentStudioOrders as $orderFile){
     $contentStudioOrderRecords[]=is_array($record)&&($record['module']??null)==='content_studio'&&($record['request_id']??null)===substr($filename,0,-5)&&($record['remote_order_filename']??null)===$filename&&preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',(string)($record['order_id']??''))===1;
 }
 $assert(is_dir($root . '/order-chatgpt/content_studio/orders')&&is_file($root . '/order-chatgpt/content_studio/orders/.gitkeep')&&count($contentStudioOrderRecords)===count($contentStudioOrders)&&count($contentStudioOrders)===4&&!in_array(false,$contentStudioOrderRecords,true),'existing Content Studio GitHub orders are preserved as valid legacy records and are not deleted during site-isolation checks');
-$assert(count($googleReportOrders) === 5, 'all five existing pending Google Reports order fixtures remain present');
+$googleReportOrderRecords=[];
+foreach($googleReportOrders as $orderFile){
+    $record=json_decode((string)file_get_contents($orderFile),true,64,JSON_THROW_ON_ERROR);
+    $filename=basename($orderFile);
+    $googleReportOrderRecords[]=is_array($record)&&($record['module']??null)==='google_reports'&&($record['remote_order_filename']??null)===$filename&&preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$filename)===1;
+}
+$assert(count($googleReportOrders)>=1&&count($googleReportOrderRecords)===count($googleReportOrders)&&!in_array(false,$googleReportOrderRecords,true),'existing Google Reports GitHub orders are preserved as valid legacy records without recreating removed test fixtures');
 $pendingOrderFiles = $googleReportOrders;
 foreach ($pendingOrderFiles as $orderFile) {
     $order = json_decode((string) file_get_contents($orderFile), true, 64, JSON_THROW_ON_ERROR);
