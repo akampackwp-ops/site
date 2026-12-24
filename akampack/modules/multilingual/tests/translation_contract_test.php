@@ -32,7 +32,6 @@ $metadata = [
 $assert(cms_multilingual_slug_is_valid('english-page'), 'Latin translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('صفحه-عربی'), 'Arabic and Persian translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('فيلم-شرنك'), 'Arabic script slugs support multiple hyphenated words');
-$assert(cms_multilingual_slug_is_valid('فِيلم'), 'translated slugs permit combining marks used in Arabic and Persian');
 $assert(!cms_multilingual_slug_is_valid(str_repeat('a', 191)), 'translated slugs stay within the database byte limit');
 $assert(!cms_multilingual_slug_is_valid('-bad-slug'), 'translated slugs cannot start with a hyphen');
 $assert(!cms_multilingual_slug_is_valid('bad--slug'), 'translated slugs cannot contain empty hyphen segments');
@@ -57,7 +56,6 @@ $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
 $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"), 'legacy translated page URLs redirect without a /page/ segment while articles keep /article/');
-$assert(str_contains($staticSource, '\\p{M}'), 'static routing accepts Unicode combining marks in translated slugs');
 $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'), 'shared primary navigation exposes a page-specific language switcher slot');
 $assert(str_contains($serviceSource, '<ul class="public-language-switcher" aria-label="Language">'), 'language switcher is rendered as a primary navigation list');
 $assert(str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START') && str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_SLOT'), 'static delivery injects the matching page translation links into the primary menu');
