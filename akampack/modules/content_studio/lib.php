@@ -623,7 +623,6 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     $translationTargets=content_studio_translation_targets_validate($translationTargets);
     $id=$orderId??content_studio_order_id();
     if(!cms_order_chatgpt_id_valid($id))throw new InvalidArgumentException('شناسه سفارش معتبر نیست.');
-    $pdo=cms_auth_db();
     $socialPlatforms=content_studio_social_enabled_channels();
     if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
     if($slotNumber!==null&&($slotNumber<1||$slotNumber>5))throw new InvalidArgumentException('شماره جایگاه سفارش معتبر نیست.');
