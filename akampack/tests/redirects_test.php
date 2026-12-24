@@ -21,7 +21,7 @@ try {
     $cycleRejected = false;
     try { cms_redirect_rule_save('/new-film/', '/old-film/', 301, false); }
     catch (InvalidArgumentException) { $cycleRejected = true; }
-    $assert(cycleRejected, 'redirect cycles are rejected');
+    $assert($cycleRejected, 'redirect cycles are rejected');
 
     // A disabled rule may become cyclic after another rule is added; enabling it must be rejected.
     cms_redirect_rule_save('/cycle-a/', '/cycle-b/', 301, false);
