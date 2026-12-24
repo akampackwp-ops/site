@@ -168,7 +168,7 @@ async def main() -> None:
         )
         assert await chatbot.locator("#kaveh-chat-root").evaluate(
             "(root) => getComputedStyle(root).getPropertyValue('--chat-blue').trim()"
-        ) == "#1769c2"
+        ) == "#2f66fd"
         await chatbot.set_viewport_size({"width": 390, "height": 844})
         await chatbot.locator("#kaveh-chat-launcher").click()
         await chatbot.wait_for_function(
