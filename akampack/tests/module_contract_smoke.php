@@ -87,9 +87,12 @@ $brandReferences = [
 ];
 foreach ($brandReferences as $reference) {
     $assert(is_file(dirname($root) . '/' . $reference), "ChatGPT brand reference exists: {$reference}");
+    $relativeBrandPath = str_starts_with($reference, 'akampack/docs-brand/')
+        ? substr($reference, strlen('akampack/docs-brand/'))
+        : '';
     $attached = $reference === 'akampack/docs-brand/README.md'
-        ? str_contains($orderService, "'akampack/docs-brand'") && str_contains($orderService, "\$folder.'/README.md'")
-        : str_contains($orderService, $reference);
+        ? str_contains($orderService, 'CMS_BRAND_REFERENCE_FOLDER') && str_contains($orderService, "'entrypoint' => \$folder.'/README.md'")
+        : ($relativeBrandPath !== '' && str_contains($orderService, "\$brandPath('" . $relativeBrandPath . "')"));
     $assert($attached, "central order service attaches brand reference: {$reference}");
 }
 foreach (['content_studio', 'seo', 'multilingual', 'google_reports'] as $module) {
