@@ -1358,86 +1358,9 @@ function content_studio_legacy_delivery_is_current(array $delivery,string $order
     return true;
 }
 function content_studio_migrate_legacy_orders():array {
-    cms_order_chatgpt_storage_bootstrap();
-    $result=['migrated'=>0,'registered'=>0,'legacy_deliveries'=>0];
-    $repository=cms_github_repository_settings();
-    $connected=!empty(cms_github_connection_status()['connected']);
-    if(!$connected||$repository['repository']==='')return$result;
-    foreach(content_studio_github_directory('.kaveh/orders')as$file){
-        $name=(string)($file['name']??'');
-        if(preg_match('/\\Acontent-studio-([0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D',$name,$matches)!==1)continue;
-        $id=(string)$matches[1];
-        $localPath=cms_order_chatgpt_local_path('orders','content_studio',$id);
-        if(is_file($localPath)&&!is_link($localPath))continue;
-        try{
-            $legacy=content_studio_github_file_read((string)$file['path'])['data'];
-            if(($legacy['order_id']??'')!==$id||($legacy['module']??'')!=='content_studio')continue;
-            $orderPath=cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json';
-            $deliveryPath=cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json';
-            $legacy['duplicate_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/topic-index.json';
-            $legacy['content_inventory_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/content-index.json';
-            $legacy['feedback_index_file']=cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json';
-            $legacy['content_registry_file']=content_studio_registry_remote_path();
-            $legacy['social_duplicate_index_file']=content_studio_registry_remote_path();
-            $legacy['writing_rules_file']=content_studio_order_reference_path('WRITING_RULES.md');
-            $legacy['production_workflow_file']=content_studio_order_reference_path('PRODUCTION_WORKFLOW.md');
-            $legacyQuantity=filter_var($legacy['quantity']??1,FILTER_VALIDATE_INT);
-            if($legacyQuantity!==1)throw new RuntimeException('سفارش قدیمی چندمقاله‌ای با قرارداد فعلی یک‌مقاله‌ای سازگار نیست و خودکار مهاجرت نمی‌شود.');
-            $legacy['quantity']=1;$legacy['content_type']='both';$legacy['contract']='content-studio-delivery-v1';
-            $legacyPlatforms=is_array($legacy['social_platforms']??null)&&array_is_list($legacy['social_platforms'])?$legacy['social_platforms']:[];
-            $legacyPlatforms=array_values(array_unique(array_filter($legacyPlatforms,static fn($platform):bool=>is_string($platform)&&isset(content_studio_social_platforms()[$platform]))));
-            $legacy['social_platforms']=$legacyPlatforms!==[]?$legacyPlatforms:array_keys(content_studio_social_platforms());
-            $legacy['translation_targets']=content_studio_translation_targets_validate(is_array($legacy['translation_targets']??null)?$legacy['translation_targets']:[]);
-            $legacy['notes']=is_string($legacy['notes']??null)?$legacy['notes']:'';
-            $legacy['registry_policy']=['instruction'=>'content_registry_file فقط وقتی معتبر است که initialized=true باشد؛ اگر false یا غایب است، تولید را متوقف کن. اگر social_posts_truncated=true است، بخشی از سابقه در متن قابل مشاهده مدل نیست؛ این محدودیت را در seo_audit اعلام کن و بدان که importer کپشن‌ها را با آرشیو کامل محلی تطبیق می‌دهد. اگر articles_truncated=true است، برای بررسی موضوع از topic-index کامل استفاده کن. اگر content_inventory_truncated=true است، لینک داخلی نساز.'];
-            $legacy['duplicate_policy']=is_array($legacy['duplicate_policy']??null)?$legacy['duplicate_policy']:[];
-            $legacy['duplicate_policy']['exact']='reject identical normalized title, slug or full-content hash';
-            $legacy['duplicate_policy']['similarity']='review and reject topic-token Jaccard similarity >= 0.72';
-            $legacy['duplicate_policy']['instruction']='موضوع و نیت جست‌وجو را با duplicate_index_file و سابقه مقاله‌ها و نتایج وب مقایسه کن؛ صفحات واقعی مرتبط را برای شناخت زاویه رقبا و خلأ محتوایی بررسی کن؛ متن و ساختار رقبا را کپی یا بازنویسی سطحی نکن و ارزش افزوده متمایز بساز.';
-            $legacy['social_policy']=['instruction'=>'برای هر شبکه درخواستی یک کپشن مستقل و متناسب با همان شبکه بنویس؛ متن با مقاله سازگار باشد و زاویه پست‌های قبلی همان شبکه را تکرار نکند.'];
-            $legacy['editorial_policy']=['instruction'=>'writing_rules_file و production_workflow_file مرجع قواعد هستند؛ تحقیق وب و سئوی پایه شامل focus_keyword، related_keywords، seo_title، meta_description و slug باید هنگام مقاله‌نویسی تا حد امکان کامل شود؛ seo_audit موارد ناقص را مشخص کند تا ماژول سئو بعداً نهایی کند.'];
-            unset($legacy['brand_reference']);
-            $legacy['delivery_file']=$deliveryPath;
-            $legacyInstructions='ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را بخوان؛ فایل مفقود را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار قرار بده. writing_rules_file و production_workflow_file را بخوان. پیش از نگارش نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ در صورت دسترسی به وب، نتایج و صفحات واقعی منابع را بررسی و خلأ محتوایی را پیدا کن؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، این محدودیت را در seo_audit بنویس. focus_keyword، related_keywords، seo_title، meta_description و slug را از ابتدا تا حد امکان کامل کن؛ ماژول سئو بعداً موارد ناقص را نهایی می‌کند. دقیقاً quantity مقاله و برای هر social_platforms کپشن مستقل تولید کن؛ منابع واقعی را در external_links ثبت کن؛ خروجی را مطابق قرارداد content-studio-delivery-v1 ثبت و وضعیت تحقیق، سئو و موارد نیازمند بازبینی را در seo_audit گزارش کن.';
-            $status=(string)($legacy['status']??'open');
-            if(!in_array($status,['received','duplicate_rejected'],true))$legacy['status']='open';
-            if($status==='received'){
-                cms_order_chatgpt_json_write($localPath,['schema_version'=>CMS_ORDER_CHATGPT_SCHEMA,'module'=>'content_studio','order_id'=>$id,'status'=>'completed','created_at'=>(string)($legacy['created_at']??gmdate(DATE_ATOM)),'updated_at'=>gmdate(DATE_ATOM),'completed_at'=>(string)($legacy['received_at']??gmdate(DATE_ATOM)),'order_path'=>(string)$file['path'],'delivery_path'=>$deliveryPath,'task_title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','migrated_from_legacy'=>true]);
-                $result['registered']++;continue;
-            }
-            if($status==='duplicate_rejected'){
-                $revisionNote='سفارش قدیمی به دلیل محتوای تکراری رد شده است؛ زاویه و موضوع مقاله را به‌طور معنادار تغییر بده.';
-                $legacy['status']='open';$legacy['revision_note']=$revisionNote;
-                cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'اصلاح سفارش محتوای تکراری','instructions'=>$legacyInstructions.' گزارش duplicate_report را بررسی کن و موضوعی واقعاً متفاوت بساز؛ متن قبلی را با واژه‌های دیگر بازنویسی نکن.']);
-                cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'needs_revision','status_note'=>$revisionNote,'migrated_from_legacy'=>true]);
-                cms_order_chatgpt_github_write(cms_order_chatgpt_remote_directory('content_studio','status').'/'.$id.'.json',['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'needs_revision','updated_at'=>gmdate(DATE_ATOM),'note'=>$revisionNote],'Reopen duplicate Content Studio order '.$id);
-                $result['registered']++;continue;
-            }
-            cms_order_chatgpt_submit('content_studio',$id,$legacy,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$legacyInstructions]);
-            $legacyDeliveryPath='.kaveh/deliveries/content_studio/'.$id.'.json';
-            try{
-                $oldDelivery=content_studio_github_file_read($legacyDeliveryPath)['data'];
-                if(content_studio_legacy_delivery_is_current($oldDelivery,$id)){
-                    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries','content_studio',$id),$oldDelivery);
-                    cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'delivery_received','migrated_legacy_delivery'=>true]);
-                    $result['legacy_deliveries']++;
-                }else{
-                    error_log('Content Studio legacy delivery ignored because it does not match the current delivery contract: '.$id);
-                    cms_order_chatgpt_update_local_order('content_studio',$id,['status'=>'open','status_note'=>'تحویل قدیمی با قرارداد فعلی سازگار نبود؛ نسخه جدید مطابق قرارداد جاری تولید می‌شود.','legacy_delivery_ignored'=>true]);
-                }
-            }catch(Throwable $legacyDeliveryError){}
-            $result['migrated']++;
-        }catch(Throwable $migrationError){
-            error_log('Content Studio legacy order migration skipped: '.get_class($migrationError));
-        }
-    }
-    if ($result['migrated'] > 0 || $result['registered'] > 0 || $result['legacy_deliveries'] > 0) {
-        content_studio_topic_index_publish(content_studio_topic_index_read());
-        content_studio_feedback_index_publish(content_studio_feedback_index_read());
-        $contentIndex = content_studio_site_content_index_seed(cms_auth_db());
-        content_studio_site_content_index_publish($contentIndex);
-    }
-    return$result;
+    // The historical .kaveh workspace is repository-global and has no trustworthy
+    // site ownership. Never enumerate or import its orders/deliveries into a site.
+    return ['migrated'=>0,'registered'=>0,'legacy_deliveries'=>0];
 }
 function content_studio_order_accepts_delivery(array $order):bool {
     return !in_array((string)($order['status']??''),['completed','cancelled','rejected','superseded'],true);
