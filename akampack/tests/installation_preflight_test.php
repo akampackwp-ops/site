@@ -509,4 +509,100 @@ $assert(cms_installation_path_input_is_valid('C:\\' . str_repeat('a', 4093), tru
 $assert(!cms_installation_path_input_is_valid('C:\\' . str_repeat('a', 4094), true), 'oversized Windows path input is rejected');
 
 
+// Exercise the real bootstrap in isolated copied installations; each case runs in a fresh PHP process.
+$bootstrapFixtureBase = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-bootstrap-' . bin2hex(random_bytes(6));
+$removeFixture = static function (string $path) use (&$removeFixture): void {
+    if (is_link($path) || is_file($path)) {
+        @unlink($path);
+        return;
+    }
+    if (!is_dir($path)) {
+        return;
+    }
+    foreach (new DirectoryIterator($path) as $entry) {
+        if (!$entry->isDot()) {
+            $removeFixture($entry->getPathname());
+        }
+    }
+    @rmdir($path);
+};
+$runBootstrapFixture = static function (string $case) use ($bootstrapFixtureBase, $removeFixture): array {
+    $base = $bootstrapFixtureBase . DIRECTORY_SEPARATOR . $case;
+    $app = $base . DIRECTORY_SEPARATOR . 'akampack';
+    $private = $base . DIRECTORY_SEPARATOR . 'private';
+    $brand = $base . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand';
+    foreach ([$app . DIRECTORY_SEPARATOR . 'app', $private . DIRECTORY_SEPARATOR . 'json', $private . DIRECTORY_SEPARATOR . 'security', $brand] as $dir) {
+        if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+            throw new RuntimeException('Could not create bootstrap fixture directory: ' . $dir);
+        }
+        @chmod($dir, 0700);
+    }
+    if (!copy(dirname(__DIR__) . '/app/bootstrap.php', $app . '/app/bootstrap.php')
+        || !copy(dirname(__DIR__) . '/app/installation_preflight.php', $app . '/app/installation_preflight.php')
+        || file_put_contents($brand . '/README.md', "# Fixture brand knowledge\n") === false) {
+        throw new RuntimeException('Could not prepare bootstrap fixture files.');
+    }
+    $siteId = '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10';
+    $installationId = '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21';
+    $config = [
+        'site_name' => 'Fixture Site',
+        'site_id' => $siteId,
+        'installation_id' => $installationId,
+        'brand_reference_folder' => 'client-a/docs-brand',
+        'private_path' => $private,
+        'db' => ['host' => '127.0.0.1', 'name' => 'fixture_db', 'user' => 'fixture_user', 'password' => 'fixture-secret'],
+    ];
+    if ($case === 'missing-site-id') {
+        unset($config['site_id']);
+    } elseif ($case === 'invalid-site-id') {
+        $config['site_id'] = 'not-a-uuid';
+    }
+    if (file_put_contents($app . '/config.php', "<?php\ndeclare(strict_types=1);\nreturn " . var_export($config, true) . ";\n") === false) {
+        throw new RuntimeException('Could not write bootstrap fixture config.');
+    }
+    $lockSiteId = $case === 'tampered-marker' ? '9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32' : $siteId;
+    $lock = "site_id=" . $lockSiteId . "\ninstallation_id=" . $installationId . "\ninstalled_at=2026-12-24T00:00:00+03:30\n";
+    if (file_put_contents($private . DIRECTORY_SEPARATOR . 'installed.lock', $lock) === false) {
+        throw new RuntimeException('Could not write bootstrap fixture lock.');
+    }
+    @chmod($private . DIRECTORY_SEPARATOR . 'installed.lock', 0600);
+    $runner = $base . DIRECTORY_SEPARATOR . 'run.php';
+    $runnerSource = "<?php\ndefine('CMS_SKIP_MODULE_BOOT', true);\nrequire " . var_export($app . '/app/bootstrap.php', true) . ";\necho json_encode(['installed' => CMS_INSTALLED, 'site_id' => defined('CMS_SITE_ID') ? CMS_SITE_ID : null, 'installation_id' => defined('CMS_INSTALLATION_ID') ? CMS_INSTALLATION_ID : null]);\n";
+    if (file_put_contents($runner, $runnerSource) === false) {
+        throw new RuntimeException('Could not write bootstrap fixture runner.');
+    }
+    $pipes = [];
+    $process = proc_open([PHP_BINARY, $runner], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    if (!is_resource($process)) {
+        throw new RuntimeException('Could not start isolated bootstrap process.');
+    }
+    fclose($pipes[0]);
+    $stdout = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    $stderr = stream_get_contents($pipes[2]);
+    fclose($pipes[2]);
+    $exitCode = proc_close($process);
+    $removeFixture($base);
+    return ['exit' => $exitCode, 'stdout' => trim((string) $stdout), 'stderr' => trim((string) $stderr)];
+};
+try {
+    $validBootstrap = $runBootstrapFixture('valid');
+    $validBootstrapData = json_decode($validBootstrap['stdout'], true);
+    $assert($validBootstrap['exit'] === 0 && is_array($validBootstrapData)
+        && ($validBootstrapData['installed'] ?? false) === true
+        && ($validBootstrapData['site_id'] ?? null) === '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10'
+        && ($validBootstrapData['installation_id'] ?? null) === '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21',
+        'real bootstrap accepts valid site and installation identities and publishes runtime constants');
+    foreach (['missing-site-id', 'invalid-site-id', 'tampered-marker'] as $case) {
+        $result = $runBootstrapFixture($case);
+        $assert($result['exit'] !== 0 && !str_contains($result['stdout'], '"installed":true'),
+            'real bootstrap fails closed for ' . $case);
+    }
+} finally {
+    $removeFixture($bootstrapFixtureBase);
+}
+
+$assert(str_contains($bootstrapSource, "if (!cms_installation_identity_matches_lock(\$config['site_id'], \$config['installation_id'], \$installLockContents))"),
+    'bootstrap binds both runtime identities to the private immutable installation marker');
+
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
