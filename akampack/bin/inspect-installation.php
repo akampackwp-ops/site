@@ -101,9 +101,11 @@ if ($configInfo['state'] === 'missing') {
                 && is_string($db['name'] ?? null)
                 && is_string($db['user'] ?? null)
                 && is_string($db['password'] ?? null)
-                && trim($db['host']) !== ''
-                && trim($db['name']) !== ''
-                && trim($db['user']) !== '';
+                && preg_match('/\\A[a-zA-Z0-9._:-]{1,255}\\z/D', $db['host']) === 1
+                && preg_match('/\\A[a-zA-Z0-9_]{1,64}\\z/D', $db['name']) === 1
+                && trim($db['user']) !== ''
+                && strlen($db['user']) <= 128
+                && strlen($db['password']) <= 1024;
             if (!$configValid) {
                 $config = null;
                 $add('config.php', 'FAIL', 'Config literal structure is incomplete or invalid.');
