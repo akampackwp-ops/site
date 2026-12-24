@@ -22,6 +22,11 @@ $assert(!cms_update_path_is_managed('modules/chatbot/defaults/knowledge/public/m
 $assert(!cms_update_path_is_managed('modules/test_fixture_b35265342b65/module.json'), 'test fixture modules are excluded');
 $assert(cms_update_path_is_managed('admin/assets/settings.css'), 'admin styles are transferable');
 $assert(!cms_update_path_is_managed('.user.ini'), 'per-install PHP runtime configuration is excluded');
+$assert(!cms_update_path_is_managed('app/CON.php'), 'Windows reserved device names are excluded');
+$assert(!cms_update_path_is_managed('app/trailing. /core.php'), 'Windows trailing dot and space segments are excluded');
+$assert($throws(static fn () => cms_update_package_paths_validate(['app/Core.php', 'app/core.php'])), 'case-insensitive file path collisions are rejected');
+$assert($throws(static fn () => cms_update_package_paths_validate(['app/node.php', 'app/node.php/child.php'])), 'file and directory prefix collisions are rejected');
+$assert($throws(static fn () => cms_update_package_paths_validate(['app/core.php'], ['app/CORE.php'])), 'case-insensitive update/delete collisions are rejected');
 foreach ([
     'config.php', 'private/config.json', 'app/storage/state.json', 'modules/chatbot/storage/data.json',
     'modules/chatbot/tests/module_test.php', 'media/photo.jpg', 'published/page.html',
@@ -107,6 +112,23 @@ try {
     $assert(isset($targetBaseline['files']['app/new-core.php']), 'imported package becomes the next release baseline');
     cms_update_remove_managed_file($target, 'app/not-present.php');
     $assert(true, 'missing deleted code paths are harmless');
+
+    $badCollision = $base . DIRECTORY_SEPARATOR . 'bad-collision.zip';
+    $collisionZip = new ZipArchive();
+    $collisionZip->open($badCollision, ZipArchive::CREATE);
+    $collisionManifest = [
+        'schema' => CMS_UPDATE_PACKAGE_SCHEMA,
+        'product' => 'kaveh-cms',
+        'version_id' => '20261225-120000-aabbccdd',
+        'version_name' => 'تعارض مسیر',
+        'files' => ['app/core.php' => hash('sha256', 'one')],
+        'deleted_files' => ['app/CORE.php'],
+    ];
+    $collisionZip->addFromString('manifest.json', json_encode($collisionManifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    $collisionZip->addFromString('files/app/core.php', 'one');
+    $collisionZip->close();
+    $assert($throws(static fn () => cms_update_package_import($badCollision, $target, $privateTarget)), 'package with case-insensitive update/delete collision is rejected before install');
+    $assert(file_get_contents($target . '/app/core.php') === 'new-core', 'path-collision rejection leaves installed code unchanged');
 
     $bad = $base . DIRECTORY_SEPARATOR . 'bad.zip';
     $badZip = new ZipArchive();

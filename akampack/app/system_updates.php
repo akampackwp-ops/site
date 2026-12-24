@@ -57,8 +57,12 @@ function cms_update_path_is_managed(string $relative): bool
         || str_contains($relative, '\\') || str_starts_with($relative, '/')
         || preg_match('/\A[A-Za-z]:/', $relative) === 1) return false;
     $parts = explode('/', $relative);
+    if (preg_match('//u', $relative) !== 1) return false;
     foreach ($parts as $part) {
-        if ($part === '' || $part === '.' || $part === '..' || str_starts_with($part, '.git')) return false;
+        if ($part === '' || $part === '.' || $part === '..' || str_starts_with($part, '.git')
+            || preg_match('/[<>:"|?*\\x00-\\x1F]/u', $part) === 1
+            || preg_match('/[. ]\\z/u', $part) === 1
+            || preg_match('/\\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\.|\\z)/iu', $part) === 1) return false;
     }
     $rootFiles = ['.htaccess', 'index.php', 'media.php', 'robots.php', 'search.php', 'sitemap.php', 'static.php', 'config.example.php'];
     $root = $parts[0];
@@ -80,6 +84,33 @@ function cms_update_path_is_managed(string $relative): bool
     if (in_array($base, ['module.json', 'theme.json'], true) || str_ends_with($base, '.schema.json')) return true;
     if ($extension === 'txt' && in_array('prompts', $parts, true)) return true;
     return in_array($extension, ['php', 'css', 'js', 'mjs', 'cjs', 'html', 'htm', 'sql'], true);
+}
+
+/** Reject case-insensitive and file/directory path collisions on Windows and other portable targets. */
+function cms_update_package_paths_validate(array $filePaths, array $deletedPaths = []): void
+{
+    $seen = [];
+    foreach (array_merge($filePaths, $deletedPaths) as $relative) {
+        if (!is_string($relative) || !cms_update_path_is_managed($relative)) {
+            throw new InvalidArgumentException('مسیر فایل‌های بسته برای سیستم‌عامل مقصد معتبر نیست.');
+        }
+        $key = function_exists('mb_strtolower') ? mb_strtolower($relative, 'UTF-8') : strtolower($relative);
+        if (isset($seen[$key])) {
+            throw new InvalidArgumentException('بسته شامل دو مسیر متعارض است: ' . $relative);
+        }
+        $seen[$key] = $relative;
+    }
+    foreach (array_keys($seen) as $key) {
+        $segments = explode('/', $key);
+        array_pop($segments);
+        $prefix = '';
+        foreach ($segments as $segment) {
+            $prefix = $prefix === '' ? $segment : $prefix . '/' . $segment;
+            if (isset($seen[$prefix])) {
+                throw new InvalidArgumentException('بسته شامل تعارض فایل و پوشه است: ' . $seen[$prefix]);
+            }
+        }
+    }
 }
 
 /** Return a sorted inventory of approved code files and their SHA-256 digests. */
@@ -131,6 +162,7 @@ function cms_update_inventory(?string $applicationRoot = null): array
         }
     }
     ksort($files, SORT_STRING);
+    cms_update_package_paths_validate(array_keys($files));
     if ($files === [] || count($files) > CMS_UPDATE_PACKAGE_MAX_FILES) {
         throw new RuntimeException('تعداد فایل‌های کد برای ساخت بسته نسخه معتبر نیست.');
     }
@@ -423,6 +455,7 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
             }
             $deletedSeen[$relative] = true;
         }
+        cms_update_package_paths_validate(array_keys($manifest['files']), $manifest['deleted_files']);
         if ($zip->numFiles !== count($expectedEntries)) throw new InvalidArgumentException('بسته شامل فایل ناشناخته یا خارج از قرارداد است.');
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = $zip->getNameIndex($i);
