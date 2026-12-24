@@ -726,7 +726,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $siteChanged=google_reports_json_read(google_reports_config_path());
     $assert(empty($siteChanged['selected_gsc_site']),'changing the configured site clears the old Search Console property');
 
-    $delivery=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'google-reports-1','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
+    $delivery=['schema_version'=>1,'site_id'=>CMS_SITE_ID,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'google-reports-1','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
     $assert(google_reports_delivery_is_valid($delivery,'google-reports-1.json'),'valid analysis delivery accepted');
     $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
     $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
@@ -924,7 +924,7 @@ $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belo
     $siteChanged=google_reports_json_read(google_reports_config_path());
     $assert(empty($siteChanged['selected_gsc_site']),'changing the configured site clears the old Search Console property');
 
-    $delivery=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'google-reports-1','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
+    $delivery=['schema_version'=>1,'site_id'=>CMS_SITE_ID,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'google-reports-1','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
     $assert(google_reports_delivery_is_valid($delivery,'google-reports-1.json'),'valid analysis delivery accepted');
     $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
     $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
