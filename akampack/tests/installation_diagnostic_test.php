@@ -42,6 +42,14 @@ try {
 }
 $assert($rejected, 'trailing executable statements are rejected');
 
+$rejected = false;
+try {
+    cms_installation_diagnostic_parse_config("<?php file_put_contents('/tmp/diagnostic-prefix-test', 'x'); return array('private_path' => '/tmp');");
+} catch (RuntimeException) {
+    $rejected = true;
+}
+$assert($rejected, 'executable statements before config return are rejected');
+
 $runner = file_get_contents(dirname(__DIR__) . '/bin/inspect-installation.php');
 $helper = file_get_contents(dirname(__DIR__) . '/app/installation_preflight.php');
 $assert(is_string($runner) && is_string($helper), 'diagnostic runner and shared path helper are readable');
