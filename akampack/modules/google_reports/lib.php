@@ -930,10 +930,11 @@ function google_reports_snapshot_archive(int $limit=5): array {
         $timeB=(int)(filemtime($b)?:0);
         return $timeB<=>$timeA ?: strcmp(basename($b),basename($a));
     });
-    $keep=[];
-    foreach(array_slice($files,0,$limit) as $path)$keep[basename($path,'.json')]=true;
     $visibleSnapshotIds=[];
     foreach(array_slice($files,0,$limit) as $visiblePath)$visibleSnapshotIds[basename($visiblePath,'.json')]=true;
+    // The visible archive is always the newest five snapshots, regardless of
+    // whether an older snapshot is temporarily retained for an in-flight order.
+    $keep=$visibleSnapshotIds;
 
     // Hold the queue lock through pruning so a new queued order cannot acquire
     // a snapshot reference between the reference scan and deletion.
@@ -960,10 +961,17 @@ function google_reports_snapshot_archive(int $limit=5): array {
         $archive=[];
         foreach($files as $path){
             $id=basename($path,'.json');
-            if(isset($keep[$id])){
+            if(isset($visibleSnapshotIds[$id])){
                 $snapshot=google_reports_json_read($path);
                 if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot آرشیو معتبر نیست: '.$id);
-                if(count($archive)<$limit)$archive[]=$snapshot;
+                $archive[]=$snapshot;
+                continue;
+            }
+            // Older snapshots referenced by pending work remain private dependencies;
+            // they must never occupy a slot in the five-report visible archive.
+            if(isset($keep[$id])){
+                $snapshot=google_reports_json_read($path);
+                if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot وابسته معتبر نیست: '.$id);
                 continue;
             }
             // Coordinate pruning with package creation/retry for this exact snapshot.
