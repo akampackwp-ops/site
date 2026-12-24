@@ -115,17 +115,39 @@ function cms_social_decode(array $response):array {
     }
     return$data;
 }
-function cms_social_caption(array $social,string $platform):string {
+function cms_social_caption(array $social,string $platform,string $articleUrl='',string $socialTitle=''):string {
     $entry=$social[$platform]??null;
     if(!is_array($entry)&&!is_string($entry))$entry=$social['telegram']??$social['default']??'';
-    if(is_string($entry))$caption=trim($entry);
-    elseif(is_array($entry)){
-        $parts=[];$main=trim((string)($entry['caption']??$entry['text']??$entry['content']??''));
-        if($main!=='')$parts[]=$main;
+    if(is_string($entry))$main=trim($entry);
+    elseif(is_array($entry))$main=trim((string)($entry['caption']??$entry['text']??$entry['content']??''));
+    else $main='';
+    $socialTitle=trim($socialTitle);
+    if($socialTitle!==''&&$articleUrl!==''){
+        if($platform==='instagram'){
+            $parts=[$socialTitle];
+            if($main!==''&&$main!==$socialTitle)$parts[]=$main;
+            $rawTags=is_array($entry)?($entry['hashtags']??[]):[];
+            $tags=[];
+            if(is_array($rawTags))foreach($rawTags as$tag){
+                if(!is_string($tag))continue;
+                $tag=preg_replace('/\\s+/u','',trim($tag))??'';
+                if($tag==='')continue;
+                if(!str_starts_with($tag,'#'))$tag='#'.$tag;
+                if(preg_match('/\\A#[\\p{L}\\p{N}_]+\\z/uD',$tag)===1)$tags[]=$tag;
+            }
+            $tags=array_values(array_unique($tags));
+            if(count($tags)<4)throw new RuntimeException('برای انتشار اینستاگرام دقیقاً چهار هشتگ مرتبط لازم است؛ سفارش را اصلاح یا دوباره تولید کنید.');
+            $parts[]=implode(' ',array_slice($tags,0,4));
+            $caption=implode("\n\n",$parts);
+        }else{
+            $caption=$socialTitle."\n\nمشاهده کامل در: ".$articleUrl;
+        }
+    }elseif(is_array($entry)){
+        $parts=[];if($main!=='')$parts[]=$main;
         $cta=trim((string)($entry['cta']??''));if($cta!==''&&stripos($main,$cta)===false)$parts[]=$cta;
         $hashtags=$entry['hashtags']??[];if(is_array($hashtags)){$tags=[];foreach($hashtags as$tag)if(is_string($tag)&&trim($tag)!=='')$tags[]=trim($tag);if($tags)$parts[]=implode(' ',array_unique($tags));}
         $caption=trim(implode("\n\n",$parts));
-    }else $caption='';
+    }else $caption=$main;
     if($caption===''||preg_match('//u',$caption)!==1)throw new RuntimeException('کپشن شبکه '.$platform.' خالی یا نامعتبر است.');
     $max=$platform==='instagram'?2200:1024;
     $length=function_exists('mb_strlen')?mb_strlen($caption,'UTF-8'):strlen($caption);
