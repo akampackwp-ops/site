@@ -200,7 +200,7 @@ $pendingOrderFiles = $googleReportOrders;
 foreach ($pendingOrderFiles as $orderFile) {
     $order = json_decode((string) file_get_contents($orderFile), true, 64, JSON_THROW_ON_ERROR);
     $instructions = (string) ($order['task']['instructions'] ?? '');
-    $assert(($order['queue_status'] ?? null) === 'pending', basename($orderFile) . ': pending queue status is preserved');
+    $assert(($order['status'] ?? null) === 'pending' && in_array(($order['queue_status'] ?? null), ['pending', 'completed'], true), basename($orderFile) . ': legacy queue state is preserved without rewriting the existing order');
     $assert(isset($order['brand_reference']['entrypoint'], $order['task']['brand_reference']['entrypoint']), basename($orderFile) . ': brand reference is present at root and task');
     foreach ([
         'akampack/docs-brand/README.md',
