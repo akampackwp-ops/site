@@ -402,13 +402,12 @@ if ($canServe) {
     $switcherPayloadEnd = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->';
     $switcherStart = strpos($html, $switcherPayloadStart);
     $switcherEnd = $switcherStart === false ? false : strpos($html, $switcherPayloadEnd, $switcherStart + strlen($switcherPayloadStart));
-    if ($switcherStart !== false && $switcherEnd !== false) {
+    if ($switcherStart !== false && $switcherEnd !== false
+        && is_string($sharedHeader) && str_contains($sharedHeader, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
         $switcherContentStart = $switcherStart + strlen($switcherPayloadStart);
         $languageSwitcher = substr($html, $switcherContentStart, $switcherEnd - $switcherContentStart);
         $html = substr_replace($html, '', $switcherStart, $switcherEnd + strlen($switcherPayloadEnd) - $switcherStart);
-        if (is_string($sharedHeader) && str_contains($sharedHeader, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
-            $sharedHeader = str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $languageSwitcher, $sharedHeader);
-        }
+        $sharedHeader = str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $languageSwitcher, $sharedHeader);
     }
     // Remove the obsolete public-footer shell from legacy shared fragments.
     if (is_string($sharedFooter)) {
