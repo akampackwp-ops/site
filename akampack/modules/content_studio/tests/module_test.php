@@ -618,7 +618,8 @@ $assert(str_contains($replaceSource,"['cancelled','rejected','superseded']")&&!s
     $localPackage=['schema_version'=>1,'module'=>'content_studio','order_id'=>$localOrderId,'created_at'=>'2026-12-20T12:00:00+00:00','quantity'=>1,'package_type'=>'article','contract'=>'content-studio-delivery-v1'];
     $localQueued=cms_order_chatgpt_queue_local('content_studio',$localOrderId,$localPackage,['title'=>'Regression test order']);
     $assert(($localQueued['status']??'')==='queued'&&!empty($localQueued['local_outbox']),'local article order is queued without a GitHub request');
-    $assert(($localQueued['site_id']??'')===CMS_SITE_ID&&($localQueued['task']['site_id']??'')===CMS_SITE_ID,'central local outbox binds the authoritative site identity at the order root and task level');
+    $localOutboxPackage=cms_order_chatgpt_json_read(cms_order_chatgpt_private_root().'/outbox/content_studio/'.$localOrderId.'.json');
+    $assert(($localQueued['site_id']??'')===CMS_SITE_ID&&($localOutboxPackage['site_id']??'')===CMS_SITE_ID&&($localOutboxPackage['task']['site_id']??'')===CMS_SITE_ID,'central local outbox binds the authoritative site identity at the local record, order root and task level');
     $wrongSitePackage=$localPackage;$wrongSitePackage['order_id']='20261220-120099-abcdef99';$wrongSitePackage['site_id']='9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32';
     $throws(static fn()=>cms_order_chatgpt_queue_local('content_studio',$wrongSitePackage['order_id'],$wrongSitePackage,['title'=>'Wrong site']), 'central order queue rejects a payload claiming another site identity');
     $wrongTask=$localPackage;$wrongTask['order_id']='20261220-120098-abcdef98';
