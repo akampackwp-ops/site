@@ -16,7 +16,8 @@
     "status",
     "package_sha256",
     "seo_package",
-    "brand_reference"
+    "brand_reference",
+    "site_id"
   ],
   "properties": {
     "schema_version": {
@@ -52,7 +53,8 @@
       "required": [
         "title",
         "instructions",
-        "brand_reference"
+        "brand_reference",
+        "site_id"
       ],
       "properties": {
         "title": {
@@ -70,10 +72,13 @@
           ],
           "properties": {
             "folder": {
-              "const": "akampack/docs-brand"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
             },
             "entrypoint": {
-              "const": "akampack/docs-brand/README.md"
+              "type": "string",
+              "pattern": "^(?:[a-zA-Z0-9_-][a-zA-Z0-9._-]*/)*docs-brand/README\\.md$"
             },
             "instructions": {
               "type": "array",
@@ -84,17 +89,29 @@
             }
           },
           "additionalProperties": false
+        },
+        "site_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "site_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
         }
       }
     },
     "order_path": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/seo/orders/[A-Za-z0-9][A-Za-z0-9-]{5,95}\\.json$"
     },
     "status_path": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/seo/status/[A-Za-z0-9][A-Za-z0-9-]{5,95}\\.json$"
     },
     "expected_delivery_path": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/seo/deliveries/[A-Za-z0-9][A-Za-z0-9-]{5,95}\\.json$"
     },
     "chunk_index": {
       "type": "integer",
@@ -259,10 +276,13 @@
       ],
       "properties": {
         "folder": {
-          "const": "akampack/docs-brand"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
         },
         "entrypoint": {
-          "const": "akampack/docs-brand/README.md"
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-][a-zA-Z0-9._-]*/)*docs-brand/README\\.md$"
         },
         "instructions": {
           "type": "array",
@@ -273,6 +293,15 @@
         }
       },
       "additionalProperties": false
+    },
+    "site_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "site_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 360
     }
   },
   "additionalProperties": true
