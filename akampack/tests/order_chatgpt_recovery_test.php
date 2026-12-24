@@ -180,14 +180,11 @@ try {
     $collisionPath = cms_order_chatgpt_remote_order_path('google_reports', 'orders', $collisionId, $collisionPackage);
     $remoteFiles[$collisionPath] = json_encode($collisionPackage, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $beforeCollisionPuts = $putCount;
-    $collisionFailed = false;
-    try {
-        cms_order_chatgpt_submit('google_reports', $collisionId, $collisionPackage, ['title' => 'Create-only collision test']);
-        $collisionPublish = cms_order_chatgpt_publish_queued();
-        $collisionFailed = in_array($collisionId, $collisionPublish['failed'] ?? [], true);
-    } catch (RuntimeException $exception) {
-        $collisionFailed = str_contains($exception->getMessage(), 'مالکیت') || str_contains($exception->getMessage(), 'از قبل در GitHub وجود دارد');
-    $assert($collisionFailed, 'first-time submit refuses to overwrite a pre-existing remote file when local state is absent');
+    cms_order_chatgpt_submit('google_reports', $collisionId, $collisionPackage, ['title' => 'Create-only collision test']);
+    $collisionPublish = cms_order_chatgpt_publish_queued();
+    $collisionFailed = in_array($collisionId, $collisionPublish['failed'] ?? [], true);
+    $collisionLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', $collisionId));
+    $assert($collisionFailed, 'first-time publisher refuses a pre-existing remote file with foreign or missing site ownership');
     $assert($putCount === $beforeCollisionPuts, 'create-only collision does not issue a remote PUT');
     $assert(($collisionLocal['status'] ?? '') === 'send_failed', 'collision is retained as a recoverable local failure without changing the remote file');
 
