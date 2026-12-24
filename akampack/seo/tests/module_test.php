@@ -69,6 +69,10 @@ $assert(str_contains($reviewSource, 'min(10000, $limit)'), 'SEO report retrieval
 $assert(str_contains($adminSource, 'seo-audit-stats') && str_contains($adminSource, '$seoPendingOrderCount') && !str_contains($adminSource, "array_slice(\$audit['findings']"), 'SEO admin shows article audit counts without exposing finding details');
 $assert(str_contains($editorAuditSource, "(\$report['content_type'] ?? '') !== 'article'") && str_contains($orderSource, "(\$row['content_type'] ?? '') !== 'article'") && str_contains($packageSource, "if (\$aiReady && \$type !== 'article') continue;"), 'AI SEO submission paths exclude page-builder pages');
 $assert(str_contains($runtimeSeoSource, 'cms_seo_detect_request_site_url') && str_contains($runtimeSeoSource, 'cms_seo_robots_directive') && str_contains($runtimeSeoSource, "'sitemap_enabled' => true"), 'SEO domain, robots and sitemap policy are automatic');
+$assert(str_contains($runtimeSeoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"') && str_contains($runtimeSeoSource, 'equivalence_verified = 1') && str_contains($runtimeSeoSource, "'alternates' =>"), 'multilingual sitemaps include only verified published translations with hreflang alternates');
+$assert(str_contains($runtimeSeoSource, '/articles/category/') && str_contains($runtimeSeoSource, 'mod_multilingual_categories'), 'translated article categories are included in the shared category sitemap');
+$assert(str_contains($runtimeSeoSource, '/sitemap_index.xml'), 'robots.txt advertises the standard sitemap index URL');
+
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');
 $assert(str_contains($packageSource, "\$entry['audit_context'] = [") && str_contains($orderSource, 'cms_seo_build_package($pdo, true, $targetIds)'), 'single and batch SEO orders use the shared package builder with structured heading, image and link context');
