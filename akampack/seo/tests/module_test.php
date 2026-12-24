@@ -16,12 +16,13 @@ $orderSource = (string) file_get_contents($root . '/order-chatgpt.php');
 $reviewSource = (string) file_get_contents($root . '/review_service.php');
 $editorAuditSource = (string) file_get_contents($root . '/editor_audit.php');
 $runtimeSeoSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/seo.php');
+$sitemapEndpointSource = (string) file_get_contents(dirname(__DIR__, 2) . '/sitemap.php');
 $auditSource = (string) file_get_contents($root . '/audit_service.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/content_repository.php');
 $adminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/seo.php');
 $workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/order-chatgpt-worker.php');
-foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
+foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'sitemapEndpointSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
 $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
@@ -72,6 +73,9 @@ $assert(str_contains($runtimeSeoSource, 'cms_seo_detect_request_site_url') && st
 $assert(str_contains($runtimeSeoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"') && str_contains($runtimeSeoSource, 'equivalence_verified = 1') && str_contains($runtimeSeoSource, "'alternates' =>"), 'multilingual sitemaps include only verified published translations with hreflang alternates');
 $assert(str_contains($runtimeSeoSource, '/articles/category/') && str_contains($runtimeSeoSource, 'mod_multilingual_categories'), 'translated article categories are included in the shared category sitemap');
 $assert(str_contains($runtimeSeoSource, '/sitemap_index.xml'), 'robots.txt advertises the standard sitemap index URL');
+$assert(str_contains($sitemapEndpointSource, "cms_seo_sitemap_xml(\$pdo, \$settings, \$map)") && str_contains($sitemapEndpointSource, "require_once __DIR__ . '/app/content_repository.php'"), 'the public sitemap endpoint loads the content schema helpers and renders real XML maps');
+$assert(str_contains($sitemapEndpointSource, "['index', 'post', 'page', 'category', 'xsl']") && str_contains($sitemapEndpointSource, "['GET', 'HEAD']"), 'the sitemap endpoint allowlists map types and supports GET and HEAD only');
+$assert(str_contains($sitemapEndpointSource, "'application/xml; charset=utf-8'") && str_contains($sitemapEndpointSource, "'text/xsl; charset=utf-8'"), 'the sitemap endpoint serves XML and its stylesheet with their correct content types');
 
 $assert(str_contains($packageSource, 'cms_seo_store_inventory_snapshot') && str_contains($packageSource, 'inventory-'), 'SEO site inventory is versioned and stored privately');
 $assert(str_contains($packageSource, 'content_item_categories') && str_contains($packageSource, "'categories' =>"), 'the global SEO inventory includes real CMS article categories');

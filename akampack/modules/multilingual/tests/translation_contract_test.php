@@ -68,8 +68,11 @@ $assert(str_contains($serviceSource, "if (\$currentLocaleFound) {") && str_conta
 $assert(str_contains($serviceSource, "\$archiveUrls['fa-IR'] = \$origin . \$basePath . '/blog/'"), 'multilingual sitemap uses the Persian blog archive rather than the homepage as its archive hreflang target');
 $assert(str_contains($serviceSource, "\$job['locale'] !== 'fa-IR' && (int) \$localeEnabled->fetchColumn() !== 1"), 'Persian source rebuild jobs do not depend on a target-language enablement row');
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
+$sitemapEndpointSource = (string) file_get_contents(dirname(__DIR__, 3) . '/sitemap.php');
 $assert(str_contains($rewriteSource, 'RewriteRule ^sitemap_index\\.xml$ sitemap.php?map=index [END]') && str_contains($rewriteSource, 'RewriteRule ^sitemap\\.xml$ sitemap_index.xml [R=301,END]'), 'the canonical sitemap index endpoint follows the standard sitemap_index.xml convention');
 $assert(str_contains($seoSource, 'sitemap_index.xml'), 'robots.txt advertises the canonical sitemap index');
+$assert(str_contains($sitemapEndpointSource, 'cms_seo_sitemap_xml') && str_contains($sitemapEndpointSource, "\$map = \$_GET['map'] ?? 'index';"), 'the canonical sitemap rewrite resolves to an implemented public endpoint');
+$assert(str_contains($sitemapEndpointSource, "'category', 'xsl'") && str_contains($sitemapEndpointSource, 'cms_seo_sitemap_xsl'), 'the sitemap endpoint serves category maps and the XSL browser view');
 $assert(str_contains($seoSource, 'equivalence_verified = 1') && str_contains($seoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'shared content-type sitemaps include verified translated URLs and hreflang annotations');
 $assert(str_contains($seoSource, 'mod_multilingual_categories') && str_contains($seoSource, '/articles/category/'), 'translated categories join their source category in the shared category sitemap');
 $assert(str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START') && str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_SLOT'), 'static delivery injects the matching page translation links into the primary menu');
