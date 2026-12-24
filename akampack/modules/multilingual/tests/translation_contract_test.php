@@ -59,6 +59,7 @@ $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"),
 $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'), 'shared primary navigation exposes a page-specific language switcher slot');
 $assert(str_contains($serviceSource, '<ul class="public-language-switcher" aria-label="Language">'), 'language switcher is rendered as a primary navigation list');
 $assert(str_contains($serviceSource, "elseif (\$sourceId === '')"), 'only home and archive documents may use language-home fallbacks; orphaned content gets no homepage links');
+$assert(str_contains($serviceSource, "if (\$currentLocaleFound) {") && str_contains($serviceSource, 'AND e.equivalence_verified = 1'), 'only verified translation groups expose sibling language links and hreflang');
 $assert(str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START') && str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_SLOT'), 'static delivery injects the matching page translation links into the primary menu');
 $assert(str_contains($serviceSource, "translations\\\\/' . preg_quote") && str_contains($serviceSource, '[\\p{L}\\p{N}-]+\\\\.html\\\\z/uD'), 'private translated HTML filenames accept Unicode target-language slugs safely');
 $metadataHash = cms_multilingual_source_metadata_hash($metadata);
