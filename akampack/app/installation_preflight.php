@@ -257,7 +257,7 @@ function cms_installation_path_is_within(string $candidate, string $parent, bool
     $candidateKey = cms_installation_path_comparison_key($candidate, $windows);
     $parentKey = cms_installation_path_comparison_key($parent, $windows);
     if ($candidateKey === null || $parentKey === null) {
-        return true;
+        return false;
     }
     if ($candidateKey === $parentKey) {
         return true;
