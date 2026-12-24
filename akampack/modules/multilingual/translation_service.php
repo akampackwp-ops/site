@@ -3359,7 +3359,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                 'SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1'
             );
             $localeEnabled->execute(['locale' => $job['locale']]);
-            if ((int) $localeEnabled->fetchColumn() !== 1) {
+            if ($job['locale'] !== 'fa-IR' && (int) $localeEnabled->fetchColumn() !== 1) {
                 $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                     ->execute(['id' => (int) $job['id']]);
                 if ($entryTransaction) $pdo->commit();
