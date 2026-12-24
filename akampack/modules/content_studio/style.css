@@ -190,3 +190,10 @@
 .content-studio .cs-prompt-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .content-studio .cs-prompt-copy{cursor:pointer}
 .content-studio .cs-prompt-actions small{color:#267348}
+
+/* Inline social title editor */
+.content-studio .cs-social-title-field{display:grid;gap:6px;margin:12px 0}
+.content-studio .cs-social-title-field input{width:100%;max-width:100%;min-height:40px;padding:8px 11px;border:1px solid #dce4ea;border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:14px}
+.content-studio .cs-social-title-field input:focus{outline:2px solid #2f66fd;outline-offset:1px}
+.content-studio .cs-social-title-field input:disabled{opacity:.7}
+.content-studio .cs-social-title-status{font-size:11px;color:var(--cs-muted,#64748b)}
