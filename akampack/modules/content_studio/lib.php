@@ -618,7 +618,7 @@ function content_studio_order_reference_path(string $file):string {
     return $root.'/'.$file;
 }
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
-function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null,?int $slotNumber=null):array {
+function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null,?int $slotNumber=null,?string $archivePreviousOrderId=null):array {
     if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=content_studio_translation_targets_validate($translationTargets);
     $id=$orderId??content_studio_order_id();
@@ -628,6 +628,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
     if($slotNumber!==null&&($slotNumber<1||$slotNumber>5))throw new InvalidArgumentException('شماره جایگاه سفارش معتبر نیست.');
     $remoteFilename=$slotNumber!==null?'content-studio-'.$slotNumber.'.json':null;
+    if ($archivePreviousOrderId !== null && ($slotNumber === null || !cms_order_chatgpt_id_valid($archivePreviousOrderId))) throw new InvalidArgumentException('شناسه سفارش قبلی برای آرشیو معتبر نیست.');
     $order=[
         'schema_version'=>1,
         'module'=>'content_studio',
@@ -663,6 +664,10 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'order_path'=>$remoteFilename!==null?cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$remoteFilename:cms_order_chatgpt_remote_directory('content_studio','orders').'/'.$id.'.json',
         'contract'=>'content-studio-delivery-v1'
     ];
+    if ($archivePreviousOrderId !== null) {
+        $order['_kaveh_archive_previous_order_id'] = $archivePreviousOrderId;
+        $order['_kaveh_archive_previous_slot'] = $slotNumber;
+    }
     $instructions='ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file را بخوان و اجرا کن. پیش از نگارش، نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ اگر جست‌وجوی وب در دسترس است، عبارت‌ها را جست‌وجو کن، صفحات واقعی منابع و نتایج مرتبط را بازبینی کن، خلأ محتوایی و زاویه رقبا را بشناس و مقاله‌ای اصیل و متمایز بنویس؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، صریحاً در seo_audit ثبت کن و تحقیق انجام‌نشده را ادعا نکن. از ابتدا مقاله را سئو‌محور بنویس و focus_keyword، related_keywords، seo_title، meta_description و slug را تا حد امکان تکمیل کن؛ کلیدواژه طبیعی باشد و تکرار مصنوعی ممنوع است. ماژول سئو بعداً موارد ناقص را ممیزی و نهایی می‌کند، اما سئوی پایه را عمداً ناقص نگذار. دقیقاً quantity مقاله بساز و برای هر social_platforms کپشن مستقل تولید کن. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ منابع واقعی استفاده‌شده را در external_links ثبت کن؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. وضعیت تحقیق، سئو، محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$instructions]);
     return$order;
@@ -888,15 +893,21 @@ function content_studio_batch_generate_locked(array $state):array {
         if(is_string($id))$localById[$id]=$local;
     }
     foreach($state['order_ids'] as $slot=>$id){
-        if(!isset($localById[$id]))content_studio_create_order(1,'both','',[],$id,$slot+1);
         $previousId=$previousOrderIds[$slot]??null;
-        if(is_string($previousId)){
+        if(!isset($localById[$id])) {
+            content_studio_create_order(1,'both','',[],$id,$slot+1,is_string($previousId)?$previousId:null);
+        } elseif(is_string($previousId)) {
+            // Recover a prior interrupted generation if the local order exists
+            // but its deferred archive metadata was not yet persisted.
             $outboxPath=cms_order_chatgpt_private_root().'/outbox/content_studio/'.$id.'.json';
-            if(is_link($outboxPath)||!is_file($outboxPath))throw new RuntimeException('بسته محلی سفارش جدید برای آرشیو چرخه قبلی پیدا نشد.');
-            $package=cms_order_chatgpt_json_read($outboxPath);
-            $package['_kaveh_archive_previous_order_id']=$previousId;
-            $package['_kaveh_archive_previous_slot']=$slot+1;
-            cms_order_chatgpt_json_write($outboxPath,$package);
+            if(!is_link($outboxPath)&&is_file($outboxPath)){
+                $package=cms_order_chatgpt_json_read($outboxPath);
+                if(empty($package['_kaveh_archive_previous_order_id'])){
+                    $package['_kaveh_archive_previous_order_id']=$previousId;
+                    $package['_kaveh_archive_previous_slot']=$slot+1;
+                    cms_order_chatgpt_json_write($outboxPath,$package);
+                }
+            }
         }
     }
     $state['status']='publishing';
@@ -986,13 +997,7 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $state['github_published']=array_values(array_filter($state['github_published']??[],static fn($id)=>$id!==$oldId));
         $state['github_failed']=array_values(array_unique(array_merge(array_values(array_filter($state['github_failed']??[],static fn($id)=>$id!==$oldId)),[$newId])));
         content_studio_batch_state_write($state);
-        content_studio_create_order(1,'both','',[],$newId,$slot);
-        $newOutbox=cms_order_chatgpt_private_root().'/outbox/content_studio/'.$newId.'.json';
-        if(is_link($newOutbox)||!is_file($newOutbox))throw new RuntimeException('بسته محلی سفارش جایگزین برای ثبت آرشیو قابل دسترسی نیست.');
-        $newPackage=cms_order_chatgpt_json_read($newOutbox);
-        $newPackage['_kaveh_archive_previous_order_id']=$oldId;
-        $newPackage['_kaveh_archive_previous_slot']=$slot;
-        cms_order_chatgpt_json_write($newOutbox,$newPackage);
+        content_studio_create_order(1,'both','',[],$newId,$slot,$oldId);
         $state=content_studio_batch_state_read();
         $github=content_studio_batch_publish_orders($state,[$newId]);
         $state=content_studio_batch_state_read();$state['status']='active';content_studio_batch_state_write($state);
