@@ -31,11 +31,38 @@ $adminNavigation = [
 ];
 require_once dirname(__DIR__) . '/app/integrations.php';
 if (cms_integration_is_available('content_studio')) {
-    $adminNavigation = array_values(array_filter($adminNavigation, static fn(array $item): bool => ($item['key'] ?? '') !== 'social'));
+    $adminNavigation = array_values(array_filter(
+        $adminNavigation,
+        static fn(array $item): bool => ($item['key'] ?? '') !== 'social'
+    ));
 }
-require_once dirname(__DIR__) . '/app/integrations.php';
-if (cms_integration_is_available('content_studio')) {
-    $adminNavigation = array_values(array_filter($adminNavigation, static fn(array $item): bool => ($item['key'] ?? '') !== 'social'));
+
+// Add active module pages to the shared sidebar. Build the route from the
+// validated slug rather than trusting a URL supplied by a module manifest.
+try {
+    foreach (cms_modules_catalog() as $moduleItem) {
+        $manifest = $moduleItem['manifest'] ?? null;
+        if (($moduleItem['status'] ?? '') !== 'active' || !is_array($manifest)) {
+            continue;
+        }
+        $slug = $manifest['slug'] ?? null;
+        $moduleName = $manifest['name'] ?? null;
+        $permission = $manifest['admin_permission'] ?? 'settings.manage';
+        if (!is_string($slug) || !cms_module_slug_valid($slug)
+            || !is_string($moduleName) || trim($moduleName) === ''
+            || !is_string($permission)) {
+            continue;
+        }
+        $adminNavigation[] = [
+            'key' => 'module-' . $slug,
+            'label' => $moduleName,
+            'icon' => 'puzzle',
+            'permission' => $permission,
+            'url' => '/admin/module.php?module=' . rawurlencode($slug),
+        ];
+    }
+} catch (Throwable $moduleNavigationError) {
+    error_log('CMS module sidebar navigation could not be loaded: ' . get_class($moduleNavigationError));
 }
 ?>
 <div class="admin-layout">
