@@ -903,7 +903,7 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         $orderPath=cms_order_chatgpt_local_path('orders','content_studio',$oldId);
         if(is_link($orderPath)||!is_file($orderPath))throw new RuntimeException('سفارش فعلی این جایگاه پیدا نشد.');
         $local=cms_order_chatgpt_json_read($orderPath);
-        if(in_array(($local['status']??''),['completed','cancelled','rejected'],true))throw new RuntimeException('سفارش تکمیل‌شده یا بسته‌شده قابل جایگزینی نیست.');
+        if(in_array(($local['status']??''),['cancelled','rejected'],true))throw new RuntimeException('سفارش لغوشده یا ردشده قابل جایگزینی نیست.');
         if($articleFile!==null&&$articleFile!==''){
             $articlePath=content_studio_article_path($articleFile);
             if(is_link($articlePath)||!is_file($articlePath))throw new InvalidArgumentException('مقاله این جایگاه پیدا نشد.');
@@ -940,7 +940,7 @@ function content_studio_batch_replace_slot(int $slot,?string $articleFile=null):
         }
         if($articleFile!==null&&$articleFile!=='')content_studio_article_delete($articleFile,true,true);
         if(($fresh['status']??'')!=='superseded'){
-            cms_order_chatgpt_update_local_order_unlocked('content_studio',$oldId,['status'=>'superseded','status_note'=>'این سفارش با درخواست مدیر حذف و با شناسه جدید جایگزین شد.','superseded_at'=>gmdate(DATE_ATOM)]);
+            cms_order_chatgpt_update_local_order_unlocked('content_studio',$oldId,['status'=>'superseded','status_note'=>'این سفارش با درخواست مدیر حذف و با شناسه جدید جایگزین شد.','superseded_at'=>gmdate(DATE_ATOM)],true);
         }
         $known=[];foreach(cms_order_chatgpt_local_orders('content_studio') as $item){$id=$item['order_id']??null;if(is_string($id))$known[$id]=true;}
         $newId='';
