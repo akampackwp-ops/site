@@ -23,6 +23,15 @@ try {
     catch (InvalidArgumentException) { $cycleRejected = true; }
     $assert($cycleRejected, 'redirect cycles are rejected');
 
+    cms_redirect_record_content_slug_change(
+        ['status' => 'published', 'content_type' => 'page', 'slug' => 'old-page'],
+        ['slug' => 'new-page'],
+        'published'
+    );
+    $automatic = array_values(array_filter(cms_redirect_rules_read(), static fn(array $rule): bool => $rule['source'] === '/old-page'))[0] ?? null;
+    $assert(is_array($automatic) && $automatic['target'] === '/new-page' && $automatic['automatic'] === true,
+        'published page slug changes create automatic permanent redirects');
+
     cms_redirect_rule_save('/manual-source/', '/manual-target/', 301, false);
     $manual = cms_redirect_rule_save('/manual-source/', '/auto-target/', 301, true);
     $assert(($manual['target'] ?? '') === '/manual-target', 'automatic rules never overwrite manual rules');
