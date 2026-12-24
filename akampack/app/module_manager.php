@@ -17,6 +17,12 @@ function cms_module_slug_valid(string $slug): bool
 
 function cms_module_root(): string
 {
+    if (defined('CMS_MODULES_ROOT')) {
+        $testRoot = constant('CMS_MODULES_ROOT');
+        if (is_string($testRoot) && $testRoot !== '') {
+            return $testRoot;
+        }
+    }
     return dirname(__DIR__) . DIRECTORY_SEPARATOR . 'modules';
 }
 

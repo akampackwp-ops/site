@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 $private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-module-test-' . bin2hex(random_bytes(6));
 $security = $private . DIRECTORY_SEPARATOR . 'security';
+$modulesRoot = $private . DIRECTORY_SEPARATOR . 'modules';
 $fixtureSlug = 'test_fixture_' . bin2hex(random_bytes(6));
-$moduleDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . $fixtureSlug;
+$moduleDirectory = $modulesRoot . DIRECTORY_SEPARATOR . $fixtureSlug;
 if (!mkdir($security, 0700, true) || !mkdir($moduleDirectory, 0700, true)) {
     throw new RuntimeException('Could not create isolated module test directories.');
 }
 define('CMS_PRIVATE_PATH', $private);
+define('CMS_MODULES_ROOT', $modulesRoot);
 define('CMS_INSTALLED', true);
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
