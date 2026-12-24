@@ -689,9 +689,17 @@ function cms_modules_sync(): void
                     cms_module_register_permissions($manifest);
                     $record['version'] = $manifest['version'];
                     $record['updated_at'] = gmdate('c');
-                    $state[$slug] = $record;
-                    cms_module_state_write($state);
                 }
+
+                // Package presence is the activation switch. Migrate legacy inactive
+                // records automatically and run the activation lifecycle exactly once.
+                if (($record['status'] ?? '') !== 'active') {
+                    cms_module_lifecycle($slug, 'activate');
+                    $record['status'] = 'active';
+                    $record['updated_at'] = gmdate('c');
+                }
+                $state[$slug] = $record;
+                cms_module_state_write($state);
             } catch (Throwable $exception) {
                 $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
                 error_log('CMS module synchronization failed (' . $slug . '): ' . get_class($exception));
