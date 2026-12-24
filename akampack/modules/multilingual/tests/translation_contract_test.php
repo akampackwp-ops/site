@@ -56,6 +56,12 @@ $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
 $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"), 'legacy translated page URLs redirect without a /page/ segment while articles keep /article/');
+$assert(str_contains($staticSource, "e.equivalence_verified = 1")
+    && str_contains($staticSource, "AND e.locale = :locale")
+    && str_contains($staticSource, '$resolvedSelectedHomepage = true;'), 'locale root resolves only a published and verified translation of the selected homepage');
+$assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
+    && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
+
 $assert(str_contains($staticSource, "\$encodedRedirectSlug = rawurlencode((string) \$redirect['slug']);"), 'multilingual redirect destinations URL-encode Persian, Arabic and other Unicode slugs');
 $assert(str_contains($staticSource, "\$appendRequestQuery = static function (string \$target): string") && str_contains($staticSource, "return is_string(\$query) && \$query !== '' ? \$target . '?' . \$query : \$target;"), 'all multilingual canonical redirects use a shared query-preservation helper');
 $assert(substr_count($staticSource, '$target = $appendRequestQuery($target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
