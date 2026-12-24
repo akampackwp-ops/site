@@ -28,6 +28,21 @@ $assert(($parsed['windows_path'] ?? null) === 'C:\\xampp\\private storage', 'lit
 $assert(($parsed['db']['password'] ?? null) === "secret\\\\value'quoted", 'literal config parser preserves escaped credentials without evaluating PHP');
 $assert(($parsed['site_name'] ?? null) === "AkamPack's site", 'literal config parser preserves apostrophes');
 
+$typed = cms_installation_diagnostic_parse_config("<?php\\ndeclare(strict_types=1);\\nreturn " . var_export([
+    'enabled' => true,
+    'disabled' => false,
+    'optional' => null,
+    'attempts' => 3,
+    'ratio' => 1.25,
+    'nested' => ['first', 'second'],
+], true) . ";");
+$assert(($typed['enabled'] ?? null) === true, 'literal config parser preserves booleans');
+$assert(($typed['disabled'] ?? null) === false, 'literal config parser preserves false');
+$assert(array_key_exists('optional', $typed) && $typed['optional'] === null, 'literal config parser preserves null');
+$assert(($typed['attempts'] ?? null) === 3 && ($typed['ratio'] ?? null) === 1.25, 'literal config parser preserves numeric values');
+$assert(($typed['nested'] ?? null) === ['first', 'second'], 'literal config parser preserves nested numeric arrays');
+
+
 $rejected = false;
 try {
     cms_installation_diagnostic_parse_config("<?php return ['db' => make_database_config()];");
