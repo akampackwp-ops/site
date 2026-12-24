@@ -121,12 +121,25 @@ $multilingualDeliverySchema = json_decode((string) file_get_contents(dirname(__D
 $orderServiceSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
 $contentStudioSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
 $googleReportsSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
+$brandInstructionPaths = [
+    'order-chatgpt/content_studio/README.md',
+    'order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md',
+    'order-chatgpt/content_studio/WRITING_RULES.md',
+    'order-chatgpt/content_studio/writing-standards/EDITORIAL_RULES.md',
+    'order-chatgpt/google_reports/README.md',
+    'order-chatgpt/seo/README.md',
+    'order-chatgpt/multilingual/README.md',
+];
 $assert(is_array($contentOrderSchema) && str_starts_with((string) ($contentOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($contentOrderSchema['properties']['duplicate_index_file']['pattern'] ?? ''), '^sites/'), 'Content Studio order and shared-index schemas accept only site-scoped GitHub paths');
 $assert(is_array($googleOrderSchema) && str_starts_with((string) ($googleOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($googleOrderSchema['properties']['expected_delivery_path']['pattern'] ?? ''), '^sites/'), 'Google Reports order and delivery references use the site-scoped GitHub namespace');
 $assert(isset($contentOrderSchema['properties']['site_name'], $contentOrderSchema['properties']['task']['properties']['site_name']) && isset($googleOrderSchema['properties']['site_name'], $googleOrderSchema['properties']['task']['properties']['site_name']), 'both module schemas accept the trusted human-readable installation label');
 $assert(str_contains((string) ($contentOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand') && str_contains((string) ($googleOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'brand entrypoint schemas support each installation configured docs-brand folder');
 $assert(is_array($googleDeliverySchema) && in_array('site_id', $googleDeliverySchema['required'] ?? [], true) && isset($googleDeliverySchema['properties']['site_id']), 'Google Reports delivery schema requires explicit site ownership');
 $assert(str_contains($orderServiceSource, 'Copy this exact site_id into every delivery and status record') && str_contains($contentStudioSource, "'site_id'=>cms_order_chatgpt_site_id()") && str_contains($googleReportsSource, "'site_id' => cms_order_chatgpt_site_id()"), 'ChatGPT instructions and both module status writers preserve the exact installation owner');
+foreach ($brandInstructionPaths as $relativePath) {
+    $instruction = file_get_contents(dirname(__DIR__) . '/' . $relativePath);
+    $assert(is_string($instruction) && !str_contains($instruction, 'akampack/docs-brand'), 'order instruction uses the active brand reference instead of a hardcoded AkamPack path: ' . $relativePath);
+}
 $assert(is_array($seoOrderSchema) && str_starts_with((string) ($seoOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($multilingualOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/'), 'SEO and multilingual orders also use site-scoped GitHub paths');
 $assert(in_array('site_id', $seoOrderSchema['required'] ?? [], true) && in_array('site_id', $seoDeliverySchema['required'] ?? [], true) && in_array('site_id', $multilingualOrderSchema['required'] ?? [], true) && in_array('site_id', $multilingualDeliverySchema['required'] ?? [], true), 'SEO and multilingual order and delivery schemas require explicit site ownership');
 $assert(str_contains((string) ($seoOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand') && str_contains((string) ($multilingualOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'SEO and multilingual brand references are installation-configurable');
