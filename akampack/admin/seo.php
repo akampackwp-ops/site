@@ -376,7 +376,6 @@ $redirectRules = cms_redirect_rules_read();
 <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="delete_redirect"><input type="hidden" name="redirect_source" value="<?= cms_escape($redirect['source']) ?>"><button type="submit">حذف</button></form></td></tr>
 <?php endforeach; ?>
 </tbody></table></div></section></section>
-</section>
 
 
 </main>
