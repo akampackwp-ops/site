@@ -1760,7 +1760,9 @@ function cms_multilingual_build_document(
         }
     }
     $languageSwitcher = count($languageLinks) > 1
-        ? '<div class="public-language-switcher" role="group" aria-label="Language">' . implode('', $languageLinks) . '</div>'
+        ? '<ul class="public-language-switcher" aria-label="Language">'
+            . implode('', array_map(static fn (string $link): string => '<li>' . $link . '</li>', $languageLinks))
+            . '</ul>'
         : '';
     cms_multilingual_build_shared_chrome($pdo, $locale);
     $sharedChromeUsesBuilder = cms_multilingual_shared_chrome_uses_builder($pdo);
