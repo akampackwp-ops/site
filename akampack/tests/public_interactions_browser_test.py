@@ -14,7 +14,8 @@ async def expect_closed(page, selector: str) -> None:
             const node = document.querySelector(selector);
             return node && !node.classList.contains('is-open');
         }""",
-        selector,
+        arg=selector,
+        timeout=3000,
     )
 
 
