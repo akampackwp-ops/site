@@ -1,5 +1,35 @@
 (() => {
  'use strict';
+ const socialTitleTimers=new WeakMap();
+ document.addEventListener('input',(event)=>{
+  const field=event.target;
+  if(!(field instanceof HTMLInputElement)||!field.matches('[data-cs-social-title]'))return;
+  const status=field.closest('.cs-social-title-field')?.querySelector('[data-cs-social-title-status]');
+  if(status)status.textContent='در انتظار ذخیره…';
+  const previous=socialTitleTimers.get(field);if(previous)clearTimeout(previous);
+  socialTitleTimers.set(field,setTimeout(()=>saveSocialTitle(field,status),500));
+ });
+ document.addEventListener('change',(event)=>{
+  const field=event.target;
+  if(!(field instanceof HTMLInputElement)||!field.matches('[data-cs-social-title]'))return;
+  const previous=socialTitleTimers.get(field);if(previous)clearTimeout(previous);
+  saveSocialTitle(field,field.closest('.cs-social-title-field')?.querySelector('[data-cs-social-title-status]'));
+ });
+ async function saveSocialTitle(field,status){
+  if(field.dataset.saving==='1')return;
+  const value=field.value.trim();
+  if(value.length>180){if(status)status.textContent='عنوان حداکثر ۱۸۰ نویسه باشد.';return;}
+  field.dataset.saving='1';field.disabled=true;
+  try{
+   const body=new URLSearchParams({csrf:field.dataset.csCsrf||'',tab:'orders',action:'update_social_title',article_file:field.dataset.articleFile||'',social_title:value});
+   const response=await fetch(window.location.href,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest','Accept':'application/json'},body:body.toString()});
+   const result=await response.json();
+   if(!response.ok||!result.ok)throw new Error(result.message||'ذخیره عنوان انجام نشد.');
+   field.dataset.savedValue=result.social_title;
+   if(status)status.textContent='عنوان سوشال ذخیره شد.';
+  }catch(error){if(status)status.textContent=error.message||'ذخیره عنوان انجام نشد؛ دوباره تلاش کنید.';}
+  finally{field.disabled=false;field.dataset.saving='0';}
+ }
  document.addEventListener('click',async(event)=>{
   const button=event.target.closest('[data-cs-copy-prompt]');
   if(!button)return;
