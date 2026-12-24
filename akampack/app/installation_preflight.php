@@ -33,6 +33,44 @@ function cms_installation_brand_reference_folder_is_valid(mixed $folder): bool
         && !in_array('..', explode('/', $folder), true);
 }
 
+/** Resolve a site brand root only when its canonical directory and README stay inside the trusted repository root. */
+function cms_installation_brand_reference_folder_resolves_safely(string $repositoryRoot, mixed $folder): bool
+{
+    if (!cms_installation_brand_reference_folder_is_valid($folder)
+        || !cms_installation_path_input_is_valid($repositoryRoot)
+        || cms_installation_path_has_symlink_component($repositoryRoot)
+        || !is_dir($repositoryRoot)) {
+        return false;
+    }
+
+    $repositoryReal = realpath($repositoryRoot);
+    if ($repositoryReal === false || cms_installation_path_is_root($repositoryReal)) {
+        return false;
+    }
+
+    $candidate = rtrim($repositoryReal, DIRECTORY_SEPARATOR)
+        . DIRECTORY_SEPARATOR
+        . str_replace('/', DIRECTORY_SEPARATOR, $folder);
+    if (cms_installation_path_has_symlink_component($candidate) || !is_dir($candidate)) {
+        return false;
+    }
+
+    $candidateReal = realpath($candidate);
+    if ($candidateReal === false || !cms_installation_path_is_within($candidateReal, $repositoryReal)) {
+        return false;
+    }
+
+    $entrypoint = $candidateReal . DIRECTORY_SEPARATOR . 'README.md';
+    if (is_link($entrypoint) || !is_file($entrypoint) || !is_readable($entrypoint)) {
+        return false;
+    }
+
+    $entrypointReal = realpath($entrypoint);
+    return $entrypointReal !== false
+        && cms_installation_path_is_within($entrypointReal, $candidateReal)
+        && !cms_installation_path_has_symlink_component($entrypointReal);
+}
+
 /** Confirm that the private installation marker permanently binds this install to its site identity. */
 function cms_installation_identity_matches_lock(mixed $siteId, mixed $installationId, mixed $lockContents): bool
 {
