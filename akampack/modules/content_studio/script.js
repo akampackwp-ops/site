@@ -1,5 +1,21 @@
 (() => {
  'use strict';
+ document.addEventListener('click',async(event)=>{
+  const button=event.target.closest('[data-cs-copy-prompt]');
+  if(!button)return;
+  const panel=button.closest('.cs-prompt-panel');
+  const field=panel&&panel.querySelector('[data-cs-prompt-text]');
+  const status=panel&&panel.querySelector('[data-cs-copy-status]');
+  if(!field)return;
+  try{
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(field.value);
+   else{field.focus();field.select();if(!document.execCommand('copy'))throw new Error('copy failed');}
+   if(status)status.textContent='پرامپت کپی شد.';
+  }catch(error){
+   field.focus();field.select();
+   if(status)status.textContent='کپی خودکار ممکن نشد؛ متن انتخاب شده است، Ctrl+C را بزنید.';
+  }
+ });
  document.addEventListener('submit',(event)=>{
   const form=event.target;
   if(!(form instanceof HTMLFormElement)||!form.classList.contains('cs-image-form'))return;
