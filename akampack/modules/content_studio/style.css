@@ -227,3 +227,217 @@
 .content-studio .cs-order-counts strong{color:#203e4a}
 .content-studio .cs-order-counts span{color:#71838a}
 
+
+
+/* Content Studio: match the Google Reports workspace palette and surfaces. */
+.content-studio{
+  --cs-accent:#405f75;
+  --cs-ink:#2c414b;
+  --cs-muted:#71808d;
+  --cs-line:#e4e9ed;
+  color:#2c414b;
+}
+.content-studio .cs-head h1,
+.content-studio .cs-panel-head h2,
+.content-studio .cs-slot-section-head h2,
+.content-studio .cs-slot-heading strong,
+.content-studio .cs-panel h3{color:#2c414b}
+.content-studio .cs-head p:not(.eyebrow),
+.content-studio .cs-panel-head p:not(.eyebrow),
+.content-studio .cs-panel small,
+.content-studio .cs-meta,
+.content-studio .cs-slot-heading small,
+.content-studio .cs-slot-title small,
+.content-studio .cs-image-prompt>span{color:#71808d}
+.content-studio .eyebrow{color:#536777}
+.content-studio .cs-panel,
+.content-studio .cs-article,
+.content-studio .cs-slot-card,
+.content-studio .cs-batch-action,
+.content-studio .cs-publish-schedule,
+.content-studio .cs-social-queue-item{
+  border-color:#e4e9ed;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:none;
+}
+.content-studio .cs-panel-head h2{font-size:17px}
+.content-studio .cs-capacity{
+  border-color:#e6ebef;
+  background:#f6f8f9;
+  color:#405f75;
+}
+.content-studio .cs-capacity strong{color:#263f53}
+.content-studio .cs-capacity small{color:#71808d}
+.content-studio .cs-slot-count{
+  border-color:#e4e9ed;
+  background:#eef2f5;
+  color:#536777;
+}
+.content-studio .cs-slot-head{border-bottom-color:#edf0f2}
+.content-studio .cs-slot-number,
+.content-studio .cs-channel-mark,
+.content-studio .cs-channel-mark.social,
+.content-studio .cs-image-symbol{
+  border-color:#e4e9ed;
+  background:#edf2f5;
+  color:#536777;
+}
+.content-studio .cs-slot-channel,
+.content-studio .cs-image-prompt,
+.content-studio .cs-image-form,
+.content-studio .cs-editorial,
+.content-studio .cs-cron-note,
+.content-studio .cs-prompt-panel{
+  border-color:#e4e9ed;
+  background:#f7f9fa;
+  box-shadow:none;
+}
+.content-studio .cs-slot-channel-head strong,
+.content-studio .cs-image-form h4,
+.content-studio .cs-schedule-summary strong,
+.content-studio .cs-publish-schedule strong{color:#30485b}
+.content-studio .cs-slot-title>span,
+.content-studio .cs-image-placeholder,
+.content-studio .cs-prompt-button,
+.content-studio .cs-schedule-summary,
+.content-studio .cs-cron-note code{
+  border-color:#dce3e8;
+  background:#f6f8f9;
+  color:#536777;
+}
+.content-studio .cs-image-placeholder strong{color:#536170}
+.content-studio .cs-image-placeholder small,
+.content-studio .cs-publish-schedule small,
+.content-studio .cs-publish-schedule label{color:#71808d}
+.content-studio .cs-primary{
+  border:1px solid #263f53;
+  border-radius:8px;
+  background:#263f53;
+  color:#fff;
+  box-shadow:none;
+}
+.content-studio .cs-primary:hover:not(:disabled){
+  border-color:#1d3445;
+  background:#1d3445;
+}
+.content-studio .cs-secondary,
+.content-studio .cs-icon-action,
+.content-studio .cs-prompt-button{
+  border:1px solid #d8e0e6;
+  border-radius:8px;
+  background:#f7f9fa;
+  color:#344553;
+}
+.content-studio .cs-secondary:hover:not(:disabled),
+.content-studio .cs-icon-action:hover,
+.content-studio .cs-prompt-button:hover:not(:disabled){
+  border-color:#cbd6df;
+  background:#eef2f5;
+  color:#263f53;
+}
+.content-studio .cs-icon-action span{color:#405f75}
+.content-studio .cs-link{
+  border:1px solid #dce8e7;
+  border-radius:8px;
+  background:#edf5f4;
+  color:#34716c;
+}
+.content-studio .cs-link:hover{background:#e5f0ef}
+.content-studio .cs-status{
+  border:1px solid #e4e9ed;
+  background:#eef2f5;
+  color:#536777;
+}
+.content-studio .cs-status.completed,
+.content-studio .cs-image-ready,
+.content-studio .cs-saved{
+  border-color:#dcebe1;
+  background:#eef6f0;
+  color:#287044;
+}
+.content-studio .cs-notice.success{
+  border:1px solid #dcebe1;
+  background:#eef6f0;
+  color:#315b3d;
+}
+.content-studio .cs-notice.error{
+  border:1px solid #f0dada;
+  background:#fbefef;
+  color:#873b3b;
+}
+.content-studio .cs-empty,
+.content-studio .cs-slot-empty{
+  border-color:#e4e9ed;
+  background:#f7f9fa;
+  color:#71808d;
+}
+.content-studio input,
+.content-studio select,
+.content-studio textarea,
+.content-studio .cs-social-title-field input{
+  border-color:#dce3e8;
+  border-radius:8px;
+  background:#fff;
+  color:#24313c;
+}
+.content-studio input:focus,
+.content-studio select:focus,
+.content-studio textarea:focus,
+.content-studio .cs-social-title-field input:focus{
+  outline:2px solid #d7e4ed;
+  outline-offset:1px;
+  border-color:#94a9b8;
+}
+.content-studio .cs-image-dropzone{
+  border-color:#cbd6df;
+  background:#f7f9fa;
+  color:#536777;
+}
+.content-studio .cs-image-dropzone:hover,
+.content-studio .cs-image-dropzone:focus-visible,
+.content-studio .cs-image-dropzone.is-dragover{
+  border-color:#94a9b8;
+  background:#eef3f6;
+}
+.content-studio .cs-image-dropzone-plus{
+  border-color:#dce3e8;
+  background:#fff;
+  color:#536777;
+}
+.content-studio .cs-order-counts>div{
+  border-color:#e4e9ed;
+  border-radius:10px;
+  background:#fbfcfd;
+}
+.content-studio .cs-order-counts strong{color:#263f53}
+.content-studio .cs-order-counts span{color:#71808d}
+.content-studio .cs-delete-form button{
+  border-color:#f0dada;
+  background:#fff7f7;
+  color:#a23a3a;
+}
+.content-studio .cs-delete-form button:hover{background:#fbefef}
+.content-studio .cs-duplicate-note{color:#a23a3a}
+.content-studio .cs-preview{border-top-color:#edf0f2}
+.content-studio .cs-preview summary{color:#435d70}
+.content-studio .cs-preview-body{color:#43525e}
+.content-studio .cs-preview-body pre{
+  background:#f6f8f9;
+  color:#24313c;
+}
+.content-studio .github-tabs{
+  border-color:#e3eaed;
+  background:#f1f5f6;
+}
+.content-studio .github-tabs a{color:#657781}
+.content-studio .github-tabs a:hover{color:#2d5961;background:#fff}
+.content-studio .github-tabs a.active{
+  border-color:#dbe7e7;
+  background:#fff;
+  color:#245b5b;
+  box-shadow:0 2px 8px rgba(30,65,75,.06);
+}
+@media(max-width:560px){
+  .content-studio .cs-panel{padding:16px}
+}
