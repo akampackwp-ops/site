@@ -1845,7 +1845,8 @@ function cms_order_chatgpt_mark_completed(string $module, string $orderId, array
                 $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $local);
                 $remoteOrder = cms_order_chatgpt_github_read($remotePath);
                 $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-                if (($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
+                if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                    || ($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
                     throw new RuntimeException('Remote order identity does not match the completed local order.');
                 }
                 if (($remoteOrder['queue_status'] ?? null) !== 'completed') {
