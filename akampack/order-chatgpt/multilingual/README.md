@@ -6,7 +6,7 @@
 - `docs-cms/website-development/php-managed-website/order-chatgpt/multilingual/README.md` — قرارداد بسته ترجمه و تحویل.
 - `docs-cms/website-development/php-managed-website/modules/multilingual/README.md` — معماری و چرخه ترجمه سایت.
 - `akampack/modules/multilingual/order.schema.json` و `delivery.schema.json` — schemaهای دقیق.
-- `akampack/docs-brand/website-development/MULTILINGUAL.md` — قواعد زبان و ترجمه برند.
+- `website-development/MULTILINGUAL.md` را نسبت به `brand_reference.folder` باز کن؛ این فایل مرجع قواعد زبان و ترجمه نصب جاری است، اگر موجود باشد.
 
 ## داده‌های سفارش
 
