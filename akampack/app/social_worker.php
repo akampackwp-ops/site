@@ -85,7 +85,12 @@ function cms_social_worker_process(PDO $pdo, int $limit = 10): array
                 foreach ($channels as $platform) {
                     try {
                         $connection = $platformRows[$platform] ?? [];
-                        $caption = cms_social_caption(is_array($item['social_content'] ?? null) ? $item['social_content'] : [], $platform);
+                        $caption = cms_social_caption(
+                            is_array($item['social_content'] ?? null) ? $item['social_content'] : [],
+                            $platform,
+                            is_string($item['article_url'] ?? null) ? $item['article_url'] : '',
+                            is_string($item['social_title'] ?? null) ? $item['social_title'] : (string)($item['title'] ?? '')
+                        );
                         $altText = (string)($image['alt_text'] ?? '');
                         $idempotencyKey = hash('sha256', 'kaveh-social:' . $file . ':' . $platform . ':attempt:' . $retryCount);
                         $sent = cms_social_send_platform($platform, is_array($connection) ? $connection : [], $imagePath, $caption, $altText, $idempotencyKey);
