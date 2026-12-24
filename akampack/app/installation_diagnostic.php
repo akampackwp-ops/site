@@ -79,9 +79,9 @@ function cms_installation_diagnostic_parse_config(string $source): array
             $index++;
             $literal = $token[1];
             if ($literal[0] === "'") {
-                return preg_replace_callback(
-                    '/\\\\\\\\([\\\\\\\\\\'])/',
-                    static fn (array $match): string => $match[1],
+                return str_replace(
+                    ["\\\\", "\\'"],
+                    ["\\", "'"],
                     substr($literal, 1, -1)
                 );
             }
