@@ -73,9 +73,10 @@ function google_reports_manual_job_create(string $action,int $ownerUserId,array 
                 &&(int)($job['owner_user_id']??0)===$ownerUserId
                 &&($job['payload']??[])===$payload;
             if($sameRequest&&in_array((string)($job['status']??''),['pending','processing'],true)){
-                // A stale processing job is still recoverable by the worker.
-                // Never create a duplicate while that durable job remains active.
-                throw new RuntimeException('درخواست مشابهی در صف انتظار یا در وضعیت بازیابی است؛ از ثبت تکراری آن خودداری شد.');
+                // Reuse the durable active job. Repeated form submissions become
+                // a safe resume action instead of trapping the user behind a
+                // duplicate-request error while the internal runner is pending.
+                return $job;
             }
         }
         $jobId='grj-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
