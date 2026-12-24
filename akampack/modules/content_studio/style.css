@@ -158,3 +158,9 @@
 .content-studio .cs-slot-replace-form{margin-right:8px;display:flex;align-items:center}
 .content-studio .cs-slot-delete{width:36px;height:36px;padding:0!important;border:1px solid #f0d7d4!important;border-radius:9px!important;background:#fff8f7!important;color:#a33f38!important;font-size:17px;line-height:1}
 .content-studio .cs-slot-delete:hover{background:#ffefed!important;border-color:#e8b8b3!important}
+
+.cs-order-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.cs-order-counts>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 15px;border:1px solid var(--cs-line,#e7eaf3);border-radius:11px;background:#fff}
+.cs-order-counts strong{font-size:21px;line-height:1;color:var(--cs-ink,#202642);font-variant-numeric:tabular-nums}
+.cs-order-counts span{font-size:11px;color:var(--cs-muted,#74809a)}
+@media(max-width:760px){.cs-order-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-order-counts>div:last-child{grid-column:1/-1}}
