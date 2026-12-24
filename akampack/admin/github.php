@@ -257,7 +257,14 @@ $moduleLabels = [
     'languages' => 'مدیریت زبان‌ها',
     'articles' => 'مقالات',
 ];
-$moduleState = cms_module_state_read();
+// Valid package folders are the module availability switch; legacy state is not.
+$modulePackages = [];
+foreach (cms_modules_catalog() as $modulePackage) {
+    $packageSlug = $modulePackage['manifest']['slug'] ?? '';
+    if (is_string($packageSlug) && $packageSlug !== '' && ($modulePackage['status'] ?? '') !== 'invalid') {
+        $modulePackages[$packageSlug] = true;
+    }
+}
 $moduleDefinitions = [
     'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
     'seo' => ['label' => 'سئو', 'always' => true],
@@ -266,7 +273,7 @@ $moduleDefinitions = [
 ];
 $moduleCounts = [];
 foreach ($moduleDefinitions as $module => $definition) {
-    if (!$definition['always'] && ($moduleState[$module]['status'] ?? '') !== 'active') continue;
+    if (!$definition['always'] && !isset($modulePackages[$module])) continue;
     $moduleCounts[$module] = ['label' => $definition['label'], 'pending' => 0, 'send_failed' => 0];
 }
 foreach ($orders as $order) {
@@ -408,7 +415,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>وضعیت سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار' : 'روش اجرا: دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form><form method="post" class="github-retry-form github-action-retry"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form><form method="post" class="github-retry-form github-action-retry"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
