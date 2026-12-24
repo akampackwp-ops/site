@@ -88,6 +88,10 @@ $assert(str_starts_with(str_replace("\r\n", "\n", (string) $runner), "<?php\ndec
 $assert(str_contains((string) $runner, "if (PHP_SAPI !== 'cli')"), 'diagnostic runner is CLI-only');
 $assert(str_contains((string) $runner, "\$markerValid ? 'Regular marker'") && !str_contains((string) $runner, '$validMarker'), 'valid marker report uses the initialized marker state');
 $assert(str_contains((string) $runner, 'SET TRANSACTION READ ONLY'), 'database inspection uses a read-only transaction');
+$assert(!str_contains((string) $runner, 'require $configPath')
+    && !str_contains((string) $runner, 'include $configPath')
+    && !str_contains((string) $runner, 'eval('), 'diagnostic never executes or evaluates config source');
+$assert(!preg_match('/\\b(?:INSERT\\s+INTO|UPDATE\\s+|DELETE\\s+FROM|REPLACE\\s+INTO|CREATE\\s+|ALTER\\s+|DROP\\s+|TRUNCATE\\s+)\\b/i', (string) $runner), 'database diagnostic contains no data or schema mutation statements');
 $assert(str_contains((string) $runner, 'cms_migration_build_plan($manifest, $rows)'), 'diagnostic validates migration history and checksums');
 $assert(str_contains((string) $runner, 'cms_migration_navigation_appearance_schema_state($pdo)'), 'diagnostic inspects migration 019 schema postcondition');
 $assert(str_contains((string) $runner, 'cms_migration_media_original_filename_database_state($pdo)'), 'diagnostic inspects migration 020 schema postcondition');
