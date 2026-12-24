@@ -266,6 +266,16 @@ $publicIndex = (string) file_get_contents($root . '/index.php');
 $assert(str_contains($publicIndex, "!empty(\$settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
 $assert(str_contains($publicIndex, "!is_array(\$item) && \$pageSlug === null && \$articleSlug === null"), 'Configured homepage does not override explicit content URLs');
 
+$adminLayout = (string) file_get_contents($root . '/admin/layout-start.php');
+$assert(str_contains($adminLayout, 'foreach (cms_modules_catalog() as $moduleItem)')
+    && str_contains($adminLayout, "($moduleItem['status'] ?? '') !== 'active'")
+    && str_contains($adminLayout, "'key' => 'module-' . $slug")
+    && str_contains($adminLayout, "'url' => '/admin/module.php?module=' . rawurlencode($slug)")
+    && str_contains($adminLayout, "'permission' => $permission"),
+    'shared admin sidebar discovers active modules and builds permission-protected routes from validated module slugs');
+$assert(substr_count($adminLayout, "require_once dirname(__DIR__) . '/app/integrations.php';") === 1,
+    'shared admin sidebar loads the integration registry once');
+
 $router = (string) file_get_contents($root . '/admin/module.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
 $assert(strpos($router, "\$modulePermission = (string)") > strpos($router, "isset(\$_GET['module'])"), 'module permission is resolved from the requested module manifest after route identification');
