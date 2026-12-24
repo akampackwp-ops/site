@@ -519,7 +519,7 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
 $homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
 $homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(?array $source, array $translations)');
 $staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
-$staticArchiveStart = strpos($staticSource, "} elseif ($type === 'archive' && $archivePage === 1");
+$staticArchiveStart = strpos($staticSource, "} elseif (\$type === 'archive' && \$archivePage === 1");
 $staticHomeBlock = $staticHomeStart !== false && $staticArchiveStart !== false && $staticArchiveStart > $staticHomeStart
     ? substr($staticSource, $staticHomeStart, $staticArchiveStart - $staticHomeStart) : '';
 if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
