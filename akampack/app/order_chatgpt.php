@@ -386,11 +386,18 @@ function cms_order_chatgpt_json_read(string $path): array
 
 function cms_order_chatgpt_github_write(string $path, array $data, string $message, bool $createOnly = false): array
 {
+    $pathMatch = [];
+    if (preg_match('#\\Asites/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/order-chatgpt/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries)/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\\.json\\z#D', $path, $pathMatch) !== 1 || !hash_equals(cms_order_chatgpt_site_id(), $pathMatch[1]) || ($data['site_id'] ?? null) !== cms_order_chatgpt_site_id() || ($data['module'] ?? null) !== $pathMatch[2]) {
+        throw new InvalidArgumentException('ثبت فایل GitHub فقط با هویت و ماژول نصب جاری مجاز است.');
+    }
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('حجم سفارش از حد مجاز GitHub بیشتر است.');
     }
     $existing = cms_github_workspace_request('GET', $path);
+    if ($existing !== [] && (!cms_order_chatgpt_remote_record_belongs_to_site($existing) || ($existing['module'] ?? null) !== $pathMatch[2])) {
+        throw new RuntimeException('فایل موجود GitHub متعلق به همین نصب و ماژول نیست؛ بازنویسی متوقف شد.');
+    }
     if ($createOnly && $existing !== []) {
         throw new RuntimeException('فایل مقصد از قبل در GitHub وجود دارد؛ از بازنویسی سفارش موجود جلوگیری شد.');
     }
@@ -778,7 +785,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     if (is_file($localPath)) {
         $existing = cms_order_chatgpt_json_read($localPath);
         if (($existing['module'] ?? '') !== $module || ($existing['order_id'] ?? '') !== $orderId
-            || (isset($existing['site_id']) && $existing['site_id'] !== $siteId)) {
+            || !cms_order_chatgpt_remote_record_belongs_to_site($existing)) {
             throw new RuntimeException('شناسه سفارش محلی از قبل استفاده شده است.');
         }
         if (!empty($existing['local_outbox'])) return $existing;
@@ -894,6 +901,9 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             // Re-read immediately before publishing: slot reconciliation may have
             // superseded this order after the worker built its initial queue snapshot.
             $current = cms_order_chatgpt_json_read($localPath);
+            if (!cms_order_chatgpt_remote_record_belongs_to_site($current) || ($current['module'] ?? null) !== $module || ($current['order_id'] ?? null) !== $orderId) {
+                throw new RuntimeException('مالکیت سفارش محلی برای ارسال با نصب جاری مطابقت ندارد.');
+            }
             if (!in_array(($current['status'] ?? ''), ['queued', 'send_failed'], true) || empty($current['local_outbox'])) {
                 continue;
             }
@@ -908,7 +918,8 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 throw new RuntimeException('هویت فایل بسته صف قابل تأیید نیست.');
             }
             $outboxIdentity = ['dev' => (int) $outboxStat['dev'], 'ino' => (int) $outboxStat['ino']];
-            if (($package['module'] ?? '') !== $module || (string) ($package['internal_order_id'] ?? $package['order_id'] ?? '') !== $orderId
+            if (!cms_order_chatgpt_remote_record_belongs_to_site($package)
+                || ($package['module'] ?? '') !== $module || (string) ($package['internal_order_id'] ?? $package['order_id'] ?? '') !== $orderId
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package)) {
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
@@ -950,7 +961,8 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 $expectedRemoteId = (string) ($package['internal_order_id'] ?? $orderId);
                 $existingRemoteId = $existingRemote['internal_order_id'] ?? $existingRemote['order_id'] ?? null;
                 $remoteQueueStatus = (string) ($existingRemote['queue_status'] ?? 'pending');
-                if (($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'
+                if (!cms_order_chatgpt_remote_record_belongs_to_site($existingRemote)
+                    || ($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'
                     || ($existingRemote['module'] ?? '') !== $module
                     || $existingRemoteId !== $expectedRemoteId
                     || !in_array($remoteQueueStatus, ['pending', 'processing', 'completed'], true)) {
@@ -1131,6 +1143,7 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
                 try {
                     $item = cms_order_chatgpt_json_read($path);
                     if (!is_array($item) || array_is_list($item)
+                        || !cms_order_chatgpt_remote_record_belongs_to_site($item)
                         || ($item['module'] ?? null) !== $moduleName
                         || ($item['order_id'] ?? null) !== $fileMatch[1]
                         || !is_string($item['status'] ?? null) || trim($item['status']) === '') {
@@ -1149,7 +1162,7 @@ function cms_order_chatgpt_local_orders(?string $module = null): array
                 throw new RuntimeException('یکی از فایل‌های سفارش استودیو محتوا فایل عادی با شناسه معتبر نیست؛ محاسبه ظرفیت متوقف شد.');
             }
             $item = cms_order_chatgpt_json_read($path);
-            if (!is_array($item) || array_is_list($item) || ($item['module'] ?? null) !== $moduleName
+            if (!is_array($item) || array_is_list($item) || !cms_order_chatgpt_remote_record_belongs_to_site($item) || ($item['module'] ?? null) !== $moduleName
                 || ($item['order_id'] ?? null) !== $orderId || !is_string($item['status'] ?? null) || trim($item['status']) === '') {
                 throw new RuntimeException('محتوای یکی از سفارش‌های استودیو محتوا با نام فایل یا ساختار سفارش سازگار نیست؛ محاسبه ظرفیت متوقف شد.');
             }
@@ -1199,6 +1212,9 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
 {
     $path = cms_order_chatgpt_local_path('orders', $module, $orderId);
     $order = cms_order_chatgpt_json_read($path);
+    if (!cms_order_chatgpt_remote_record_belongs_to_site($order) || ($order['module'] ?? null) !== $module || ($order['order_id'] ?? null) !== $orderId) {
+        throw new RuntimeException('مالکیت سفارش محلی با نصب جاری و شناسه درخواستی مطابقت ندارد.');
+    }
     $currentStatus = $order['status'] ?? '';
     $requestedStatus = $changes['status'] ?? $currentStatus;
     if ($currentStatus === 'superseded' && $requestedStatus !== 'superseded') {
@@ -1702,7 +1718,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                             try {
                                 cms_order_chatgpt_github_write(
                                     cms_order_chatgpt_remote_order_path($module, 'status', $id, $currentOrder),
-                                    ['schema_version' => CMS_ORDER_CHATGPT_SCHEMA, 'module' => $module, 'order_id' => $id, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $revisionNote],
+                                    ['schema_version' => CMS_ORDER_CHATGPT_SCHEMA, 'site_id' => cms_order_chatgpt_site_id(), 'module' => $module, 'order_id' => $id, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $revisionNote],
                                     'Request valid image artifacts for order ' . $id
                                 );
                             } catch (Throwable $statusError) {
