@@ -164,3 +164,16 @@
 .cs-order-counts strong{font-size:21px;line-height:1;color:var(--cs-ink,#202642);font-variant-numeric:tabular-nums}
 .cs-order-counts span{font-size:11px;color:var(--cs-muted,#74809a)}
 @media(max-width:760px){.cs-order-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-order-counts>div:last-child{grid-column:1/-1}}
+
+/* Website image picker: click, keyboard and desktop drag/drop with automatic upload. */
+.content-studio .cs-website-image-upload{display:block;padding:0;border:0;background:transparent;margin-top:12px}
+.content-studio .cs-image-dropzone{position:relative;display:flex;min-height:150px;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:14px;border:1px dashed #cbd6df;border-radius:12px;background:#fafcfd;color:#64748b;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.content-studio .cs-image-dropzone:hover,.content-studio .cs-image-dropzone:focus-visible,.content-studio .cs-image-dropzone.is-dragover{outline:none;border-color:#64899a;background:#f1f7f8}
+.content-studio .cs-image-dropzone input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.content-studio .cs-image-dropzone-plus{display:grid;place-items:center;width:42px;height:42px;border:1px solid #dce5e9;border-radius:50%;background:#fff;color:#527987;font-size:30px;font-weight:400;line-height:1}
+.content-studio .cs-image-dropzone small{font-size:11px;line-height:1.8;color:#73838d}
+.content-studio .cs-website-image-preview{display:block;max-width:100%;width:auto;height:auto;max-height:210px;object-fit:contain;border-radius:8px}
+.content-studio .cs-image-dropzone:has(.cs-website-image-preview){min-height:170px}
+.content-studio .cs-image-dropzone:has(.cs-website-image-preview) .cs-image-dropzone-plus{position:absolute;top:10px;left:10px;width:32px;height:32px;font-size:24px}
+.content-studio .cs-image-dropzone.is-uploading{opacity:.65;pointer-events:none}
+.content-studio .cs-image-upload-status{display:block;min-height:0;margin-top:5px;color:#64748b;font-size:11px}
