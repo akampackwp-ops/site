@@ -728,6 +728,8 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
 
     $delivery=['schema_version'=>1,'site_id'=>CMS_SITE_ID,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'google-reports-1','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
     $assert(google_reports_delivery_is_valid($delivery,'google-reports-1.json'),'valid analysis delivery accepted');
+    $missingSiteDelivery=$delivery;unset($missingSiteDelivery['site_id']);$assert(!google_reports_delivery_is_valid($missingSiteDelivery,'google-reports-1.json'),'Google Reports delivery rejects a missing site owner');
+    $crossSiteDelivery=$delivery;$crossSiteDelivery['site_id']='9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32';$assert(!google_reports_delivery_is_valid($crossSiteDelivery,'google-reports-1.json'),'Google Reports delivery rejects a different site owner');
     $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
     $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
     $assert(!google_reports_delivery_is_valid($badDelivery,'google-reports-1.json'),'invalid action priority rejected');
@@ -926,6 +928,8 @@ $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belo
 
     $delivery=['schema_version'=>1,'site_id'=>CMS_SITE_ID,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'google-reports-1','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
     $assert(google_reports_delivery_is_valid($delivery,'google-reports-1.json'),'valid analysis delivery accepted');
+    $missingSiteDelivery=$delivery;unset($missingSiteDelivery['site_id']);$assert(!google_reports_delivery_is_valid($missingSiteDelivery,'google-reports-1.json'),'Google Reports delivery rejects a missing site owner');
+    $crossSiteDelivery=$delivery;$crossSiteDelivery['site_id']='9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32';$assert(!google_reports_delivery_is_valid($crossSiteDelivery,'google-reports-1.json'),'Google Reports delivery rejects a different site owner');
     $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
     $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
     $assert(!google_reports_delivery_is_valid($badDelivery,'google-reports-1.json'),'invalid action priority rejected');
