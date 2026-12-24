@@ -72,6 +72,11 @@ $assert(str_contains($adminSource, 'seo-audit-stats') && str_contains($adminSour
 $assert(str_contains($editorAuditSource, "(\$report['content_type'] ?? '') !== 'article'") && str_contains($orderSource, "(\$row['content_type'] ?? '') !== 'article'") && str_contains($packageSource, "if (\$aiReady && \$type !== 'article') continue;"), 'AI SEO submission paths exclude page-builder pages');
 $assert(str_contains($runtimeSeoSource, 'cms_seo_detect_request_site_url') && str_contains($runtimeSeoSource, 'cms_seo_robots_directive') && str_contains($runtimeSeoSource, "'sitemap_enabled' => true"), 'SEO domain, robots and sitemap policy are automatic');
 $assert(str_contains($runtimeSeoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"') && str_contains($runtimeSeoSource, 'equivalence_verified = 1') && str_contains($runtimeSeoSource, "'alternates' =>"), 'multilingual sitemaps include only verified published translations with hreflang alternates');
+$assert(str_contains($runtimeSeoSource, '$homeRootCount')
+    && str_contains($runtimeSeoSource, '$homeRootUrls')
+    && str_contains($runtimeSeoSource, '$hasVerifiedHomepage')
+    && str_contains($runtimeSeoSource, '$homeTranslation'),
+    'locale homepage sitemap URLs are listed individually and only verified homepage translations share hreflang alternates');
 $assert(str_contains($runtimeSeoSource, '/articles/category/') && str_contains($runtimeSeoSource, 'mod_multilingual_categories'), 'translated article categories are included in the shared category sitemap');
 $assert(str_contains($runtimeSeoSource, '/sitemap_index.xml'), 'robots.txt advertises the standard sitemap index URL');
 $assert(str_contains($sitemapEndpointSource, "cms_seo_sitemap_xml(\$pdo, \$settings, \$map, \$page)") && str_contains($sitemapEndpointSource, "require_once __DIR__ . '/app/content_repository.php'"), 'the public sitemap endpoint loads content helpers and passes the validated sitemap page');
