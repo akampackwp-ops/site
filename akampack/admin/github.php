@@ -285,7 +285,7 @@ foreach ($orders as $order) {
         || ($module === 'content_studio' && ($order['queue_status'] ?? '') === 'completed')) continue;
     if (!empty($order['local_outbox']) || in_array($orderStatus, ['queued', 'send_failed'], true)) {
         $moduleCounts[$module]['unsent'] += $units;
-    } elseif (in_array($orderStatus, ['pending', 'processing', 'needs_revision'], true)) {
+    } elseif (!empty($order['github_commit']) || in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'failed'], true)) {
         $moduleCounts[$module]['sent'] += $units;
     }
 }
