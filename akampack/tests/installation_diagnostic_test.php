@@ -14,6 +14,7 @@ $assert = static function (bool $condition, string $label) use (&$assertions): v
 $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export([
     'site_name' => "AkamPack's site",
     'private_path' => '/srv/private/cms storage',
+    'windows_path' => 'C:\\\\xampp\\\\private storage',
     'db' => [
         'host' => '127.0.0.1',
         'name' => 'cms_db',
@@ -23,6 +24,7 @@ $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export([
 ]) . ";\n";
 $parsed = cms_installation_diagnostic_parse_config($configSource);
 $assert(($parsed['private_path'] ?? null) === '/srv/private/cms storage', 'literal config parser preserves private path');
+$assert(($parsed['windows_path'] ?? null) === 'C:\\xampp\\private storage', 'literal config parser preserves Windows path separators');
 $assert(($parsed['db']['password'] ?? null) === "secret\\\\value'quoted", 'literal config parser preserves escaped credentials without evaluating PHP');
 $assert(($parsed['site_name'] ?? null) === "AkamPack's site", 'literal config parser preserves apostrophes');
 
