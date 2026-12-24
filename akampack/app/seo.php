@@ -597,6 +597,6 @@ function cms_seo_robots_text(array $settings): string
     foreach (['admin/', 'app/', 'storage/', 'private/', 'modules/', 'install/', 'api/', 'index.php', 'static.php', 'search.php'] as $path) {
         $lines[] = 'Disallow: ' . $basePath . '/' . $path;
     }
-    if ($url !== '') $lines[] = 'Sitemap: ' . rtrim($url, '/') . '/sitemap.xml';
+    if ($url !== '') $lines[] = 'Sitemap: ' . rtrim($url, '/') . '/sitemap_index.xml';
     return implode("\n", $lines) . "\n";
 }
