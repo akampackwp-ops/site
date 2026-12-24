@@ -48,9 +48,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (is_file($googleReportsLib) && !is_link($googleReportsLib)) require_once $googleReportsLib;
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             $publishResult = cms_order_chatgpt_publish_queued(1);
-            foreach (($publishResult['published'] ?? []) as $publishedOrderId) {
+            foreach (($publishResult['published_keys'] ?? []) as $publishedKey) {
+                if (!is_string($publishedKey) || !str_starts_with($publishedKey, 'google_reports/')) continue;
+                $publishedOrderId = substr($publishedKey, strlen('google_reports/'));
                 if (function_exists('google_reports_update_order_transport')) {
-                    try { google_reports_update_order_transport((string) $publishedOrderId, 'sent'); }
+                    try { google_reports_update_order_transport($publishedOrderId, 'sent'); }
                     catch (Throwable $stateError) { error_log('Google Reports sent state update failed: ' . get_class($stateError)); }
                 }
             }
