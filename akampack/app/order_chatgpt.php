@@ -604,97 +604,9 @@ function cms_order_chatgpt_submit(string $module, string $orderId, array $packag
 
 function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, array $package, array $task = []): array
 {
-    cms_order_chatgpt_storage_bootstrap();
-    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
-        throw new InvalidArgumentException('شناسه ماژول یا سفارش معتبر نیست.');
-    }
-    $packageModule = (string) ($package['module'] ?? '');
-    $packageId = (string) ($package['internal_order_id'] ?? $package['order_id'] ?? $package['request_id'] ?? '');
-    if ($packageModule !== $module || $packageId !== $orderId) {
-        throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
-    }
-    $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
-    $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
-    if (is_file($localPath) || is_link($localPath)) {
-        $existingLocal = cms_order_chatgpt_json_read($localPath);
-        if (($existingLocal['module'] ?? '') !== $module || ($existingLocal['order_id'] ?? '') !== $orderId) {
-            throw new RuntimeException('شناسه سفارش محلی از قبل برای سفارش دیگری استفاده شده است.');
-        }
-        $existingStatus = (string) ($existingLocal['status'] ?? '');
-        if (!in_array($existingStatus, ['sending', 'send_failed'], true)) {
-            // An accepted order must never be reset to pending by a duplicate submit.
-            return $existingLocal;
-        }
-        $existingRemote = cms_order_chatgpt_github_read_if_exists($remotePath);
-        if (is_array($existingRemote)) {
-            if (($existingRemote['module'] ?? '') !== $module
-                || (string) ($existingRemote['internal_order_id'] ?? $existingRemote['order_id'] ?? '') !== $orderId
-                || ($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt') {
-                throw new RuntimeException('سفارش موجود در GitHub با شناسه و مالکیت مورد انتظار مطابقت ندارد.');
-            }
-            // GitHub already accepted this exact order ID; reconcile local state without rewriting the remote queue.
-            $remoteQueueStatus = (string) ($existingRemote['queue_status'] ?? 'pending');
-            if (!in_array($remoteQueueStatus, ['pending', 'processing', 'completed'], true)) {
-                throw new RuntimeException('وضعیت صف سفارش موجود در GitHub معتبر نیست.');
-            }
-            $existingLocal['status'] = $remoteQueueStatus;
-            $existingLocal['updated_at'] = gmdate(DATE_ATOM);
-            cms_order_chatgpt_json_write($localPath, $existingLocal);
-            return $existingLocal;
-        }
-    }
-    $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
-    $package['order_system'] = 'kaveh-order-chatgpt';
-    $package['internal_order_id'] = $orderId;
-    if (in_array($module, ['content_studio', 'google_reports'], true) && is_string($package['request_id'] ?? null) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\z/D', $package['request_id']) === 1) {
-        $package['order_id'] = $package['request_id'];
-    } else {
-        $package['order_id'] = $orderId;
-    }
-    if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
-    $package['queue_status'] = 'pending';
-    cms_order_chatgpt_attach_brand_reference($package, $task);
-    $package['task'] = [
-        'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
-        'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
-        'brand_reference' => $task['brand_reference'],
-    ];
-    $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
-    $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
-    $package['order_path'] = $remotePath;
-    $local = [
-        'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
-        'module' => $module,
-        'order_id' => $orderId,
-        'status' => 'sending',
-        'created_at' => (string) ($package['created_at'] ?? gmdate(DATE_ATOM)),
-        'updated_at' => gmdate(DATE_ATOM),
-        'order_path' => $remotePath,
-        'delivery_path' => $package['expected_delivery_path'],
-        'remote_order_filename' => $package['remote_order_filename'] ?? null,
-        'task_title' => $package['task']['title'],
-        'source_package_type' => (string) ($package['package_type'] ?? ''),
-        'quantity' => max(1, (int) ($package['quantity'] ?? 1)),
-    ];
-    cms_order_chatgpt_json_write($localPath, $local);
-    try {
-        $remote = cms_order_chatgpt_github_write($remotePath, $package, 'Create Kaveh ChatGPT order ' . $module . ' ' . $orderId, true);
-        $local['status'] = 'pending';
-        $local['updated_at'] = gmdate(DATE_ATOM);
-        $local['github_commit'] = (string) ($remote['commit']['sha'] ?? '');
-        cms_order_chatgpt_json_write($localPath, $local);
-        return $local;
-    } catch (Throwable $exception) {
-        $local['status'] = 'send_failed';
-        $local['error'] = substr($exception->getMessage(), 0, 2000);
-        $local['failed_at'] = gmdate(DATE_ATOM);
-        try {
-            cms_order_chatgpt_json_write($localPath, $local);
-        } catch (Throwable $writeError) {
-            error_log('ChatGPT order local failure state could not be saved: ' . get_class($writeError));
-        }
-        throw $exception;
-    }
+    // Compatibility entry point: creating an order is always local-only.
+    // GitHub publication is deliberately centralized in the GitHub dashboard.
+    return cms_order_chatgpt_queue_local_unlocked($module, $orderId, $package, $task);
 }
 
 /**
@@ -732,7 +644,12 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
-    $package['order_id'] = $orderId;
+    $requestId = $package['request_id'] ?? null;
+    $package['order_id'] = in_array($module, ['content_studio', 'google_reports'], true)
+        && is_string($requestId)
+        && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\z/D', $requestId) === 1
+        ? $requestId
+        : $orderId;
     if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
     $package['queue_status'] = 'pending';
     cms_order_chatgpt_attach_brand_reference($package, $task);
@@ -825,13 +742,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
     $failedKeys = [];
     foreach (cms_order_chatgpt_local_orders() as $local) {
         if (count($published) + count($failed) >= $limit) break;
-        if (($local['status'] ?? '') !== 'queued' || empty($local['local_outbox'])) continue;
-        $sendAttempts = max(0, (int) ($local['send_attempts'] ?? 0));
-        if ($sendAttempts > 0) {
-            $lastAttempt = strtotime((string) ($local['updated_at'] ?? ''));
-            $delay = min(1800, 120 * (2 ** min(4, $sendAttempts - 1)));
-            if ($lastAttempt !== false && time() < $lastAttempt + $delay) continue;
-        }
+        if (!in_array(($local['status'] ?? ''), ['queued', 'send_failed'], true) || empty($local['local_outbox'])) continue;
         $module = (string) ($local['module'] ?? '');
         $orderId = (string) ($local['order_id'] ?? '');
         if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) continue;
@@ -852,19 +763,12 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             // Re-read immediately before publishing: slot reconciliation may have
             // superseded this order after the worker built its initial queue snapshot.
             $current = cms_order_chatgpt_json_read($localPath);
-            if (($current['status'] ?? '') !== 'queued' || empty($current['local_outbox'])) {
+            if (!in_array(($current['status'] ?? ''), ['queued', 'send_failed'], true) || empty($current['local_outbox'])) {
                 continue;
             }
             $currentAttempts = $current['send_attempts'] ?? 0;
             if (!is_int($currentAttempts) || $currentAttempts < 0 || $currentAttempts > 255) {
                 throw new RuntimeException('تعداد تلاش‌های ارسال سفارش معتبر نیست.');
-            }
-            if ($currentAttempts > 0) {
-                $currentAttemptAt = strtotime((string) ($current['updated_at'] ?? ''));
-                $currentDelay = min(1800, 120 * (2 ** min(4, $currentAttempts - 1)));
-                if ($currentAttemptAt === false || time() < $currentAttemptAt + $currentDelay) {
-                    continue;
-                }
             }
             $package = cms_order_chatgpt_json_read($outboxPath);
             clearstatcache(true, $outboxPath);
@@ -873,7 +777,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 throw new RuntimeException('هویت فایل بسته صف قابل تأیید نیست.');
             }
             $outboxIdentity = ['dev' => (int) $outboxStat['dev'], 'ino' => (int) $outboxStat['ino']];
-            if (($package['module'] ?? '') !== $module || ($package['order_id'] ?? '') !== $orderId
+            if (($package['module'] ?? '') !== $module || (string) ($package['internal_order_id'] ?? $package['order_id'] ?? '') !== $orderId
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package)) {
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
