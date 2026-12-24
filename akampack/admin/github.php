@@ -269,7 +269,7 @@ try {
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
 }
 $labels = [
-    'queued' => 'در صف ارسال خودکار به GitHub',
+    'queued' => 'ارسال نشده',
     'pending' => 'در انتظار انجام',
     'processing' => 'در حال انجام',
     'needs_revision' => 'نیازمند اصلاح',
@@ -395,7 +395,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-module-values>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px}
 .github-module-values strong{font-size:22px;line-height:1}
 .github-module-values span{font-size:11px;font-weight:600}
-.github-module-pending{background:#fff3e5;color:#b85b08}
+.github-module-pending{background:#f1f2f3;color:#555b62}
 .github-module-failed{background:#eaf7ee;color:#18713a}
 .github-module-failed.has-failures{background:#ffeaea;color:#b42318}
 .github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
@@ -484,7 +484,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <section class="github-tab-panel github-settings-grid">
 <section class="github-card github-card-wide">
 <h2>روش انجام سفارش‌ها</h2>
-<p class="hint">این انتخاب فقط روش انجام سفارش را تعیین می‌کند؛ ثبت سفارش، نگهداری تاریخچه، دریافت خروجی و همگام‌سازی همچنان از GitHub انجام می‌شود.</p>
+<p class="hint">این انتخاب فقط روش انجام سفارش را تعیین می‌کند؛ ثبت سفارش ابتدا در فضای خصوصی سایت ذخیره می‌شود؛ ارسال به GitHub فقط از همین صفحه انجام می‌شود و دریافت خروجی با بروزرسانی سفارش‌هاست.</p>
 <?php $executionMode = (string)($githubConfig['order_execution_mode'] ?? 'manual'); ?>
 <form method="post" class="github-fields">
 <input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>">
