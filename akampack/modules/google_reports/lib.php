@@ -985,12 +985,12 @@ function google_reports_snapshot_archive(int $limit=5): array {
         foreach(google_reports_json_files(google_reports_root().'/history') as $historyPath){
             $history=google_reports_json_read($historyPath,[]);
             $historySnapshotId=$history['snapshot_id']??null;
-            if(!is_string($historySnapshotId)||preg_match('/\\\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\\\z/D',$historySnapshotId)!==1||isset($visibleSnapshotIds[$historySnapshotId]))continue;
+            if(!is_string($historySnapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$historySnapshotId)!==1||isset($visibleSnapshotIds[$historySnapshotId]))continue;
             $internalOrderId=$history['internal_order_id']??null;
             if(is_string($internalOrderId)&&cms_order_chatgpt_id_valid($internalOrderId)&&function_exists('cms_order_chatgpt_artifact_path')){
                 foreach(is_array($history['artifacts']??null)?$history['artifacts']:[] as $artifact){
                     $artifactName=is_array($artifact)?($artifact['name']??null):null;
-                    if(!is_string($artifactName)||preg_match('/\\\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\\\.(png|jpg|jpeg|webp)\\\\z/D',$artifactName)!==1)continue;
+                    if(!is_string($artifactName)||preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\\\\.(png|jpg|jpeg|webp)\\z/D',$artifactName)!==1)continue;
                     $artifactPath=cms_order_chatgpt_artifact_path('google_reports',$internalOrderId,$artifactName);
                     if(!is_link($artifactPath)&&is_file($artifactPath)&&!@unlink($artifactPath))throw new RuntimeException('حذف فایل پیوست گزارش خارج از پنج گزارش آخر ممکن نشد.');
                 }
@@ -1020,7 +1020,7 @@ function google_reports_recent_context(int $limit=5): array {
     $historyBySnapshot=[];
     foreach(google_reports_history() as $history){
         $snapshotId=$history['snapshot_id']??null;
-        if(is_string($snapshotId)&&preg_match('/\\\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\\\z/D',$snapshotId)===1&&!isset($historyBySnapshot[$snapshotId]))$historyBySnapshot[$snapshotId]=$history;
+        if(is_string($snapshotId)&&preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)===1&&!isset($historyBySnapshot[$snapshotId]))$historyBySnapshot[$snapshotId]=$history;
     }
     $compactSource=static function(array $source,array $keys):array{
         $reports=is_array($source['reports']??null)?$source['reports']:[];
