@@ -62,6 +62,28 @@ try {
 } catch (InvalidArgumentException $error) {
     $crossSiteRejected = true;
 }
+$wrongOwnerWriteRejected = false;
+try {
+    cms_order_chatgpt_github_write('sites/' . CMS_SITE_ID . '/order-chatgpt/content_studio/orders/content-studio-1.json', ['site_id' => __OTHER_SITE_ID__, 'module' => 'content_studio'], 'must reject foreign owner');
+} catch (InvalidArgumentException $error) {
+    $wrongOwnerWriteRejected = true;
+}
+$missingOwnerWriteRejected = false;
+try {
+    cms_order_chatgpt_github_write('sites/' . CMS_SITE_ID . '/order-chatgpt/content_studio/status/content-studio-1.json', ['module' => 'content_studio'], 'must reject missing owner');
+} catch (InvalidArgumentException $error) {
+    $missingOwnerWriteRejected = true;
+}
+$localOrderPath = cms_order_chatgpt_local_path('orders', 'content_studio', 'order-123456');
+$localOrder = cms_order_chatgpt_json_read($localOrderPath);
+$localOrder['site_id'] = __OTHER_SITE_ID__;
+cms_order_chatgpt_json_write($localOrderPath, $localOrder);
+$foreignLocalUpdateRejected = false;
+try {
+    cms_order_chatgpt_update_local_order('content_studio', 'order-123456', ['status' => 'processing']);
+} catch (RuntimeException $error) {
+    $foreignLocalUpdateRejected = true;
+}
 echo json_encode([
     'site_id' => CMS_SITE_ID,
     'site_name' => CMS_SITE_NAME,
@@ -72,6 +94,9 @@ echo json_encode([
     'owns_self' => cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => CMS_SITE_ID]),
     'rejects_other_record' => !cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => __OTHER_SITE_ID__]),
     'rejects_other_path' => $crossSiteRejected,
+    'rejects_foreign_owner_write' => $wrongOwnerWriteRejected,
+    'rejects_missing_owner_write' => $missingOwnerWriteRejected,
+    'rejects_foreign_local_update' => $foreignLocalUpdateRejected,
 ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 PHP;
     $source = str_replace(
@@ -136,6 +161,7 @@ $assert(isset($contentOrderSchema['properties']['site_name'], $contentOrderSchem
 $assert(str_contains((string) ($contentOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand') && str_contains((string) ($googleOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'brand entrypoint schemas support each installation configured docs-brand folder');
 $assert(is_array($googleDeliverySchema) && in_array('site_id', $googleDeliverySchema['required'] ?? [], true) && isset($googleDeliverySchema['properties']['site_id']), 'Google Reports delivery schema requires explicit site ownership');
 $assert(str_contains($orderServiceSource, 'Copy this exact site_id into every delivery and status record') && str_contains($contentStudioSource, "'site_id'=>cms_order_chatgpt_site_id()") && str_contains($googleReportsSource, "'site_id' => cms_order_chatgpt_site_id()"), 'ChatGPT instructions and both module status writers preserve the exact installation owner');
+$assert(str_contains($orderServiceSource, "'site_id' => cms_order_chatgpt_site_id()") && str_contains($orderServiceSource, 'cms_order_chatgpt_remote_record_belongs_to_site($existingRemote)') && str_contains($orderServiceSource, 'cms_order_chatgpt_remote_record_belongs_to_site($package)'), 'central GitHub writes and publication verify local and remote installation ownership');
 foreach ($brandInstructionPaths as $relativePath) {
     $instruction = file_get_contents(dirname(__DIR__) . '/' . $relativePath);
     $assert(is_string($instruction) && !str_contains($instruction, 'akampack/docs-brand'), 'order instruction uses the active brand reference instead of a hardcoded AkamPack path: ' . $relativePath);
@@ -168,6 +194,9 @@ try {
     $assert(($first['owns_self'] ?? false) === true && ($second['owns_self'] ?? false) === true, 'each installation accepts records carrying its own site identity');
     $assert(($first['rejects_other_record'] ?? false) === true && ($second['rejects_other_record'] ?? false) === true, 'each installation rejects records owned by the other site');
     $assert(($first['rejects_other_path'] ?? false) === true && ($second['rejects_other_path'] ?? false) === true, 'GitHub transport rejects cross-site paths in both directions');
+    $assert(($first['rejects_foreign_owner_write'] ?? false) === true && ($second['rejects_foreign_owner_write'] ?? false) === true, 'GitHub writes reject records owned by another installation before transport');
+    $assert(($first['rejects_missing_owner_write'] ?? false) === true && ($second['rejects_missing_owner_write'] ?? false) === true, 'GitHub writes reject records without explicit site ownership');
+    $assert(($first['rejects_foreign_local_update'] ?? false) === true && ($second['rejects_foreign_local_update'] ?? false) === true, 'local order updates reject records whose owner differs from the active installation');
 
     echo 'Order ChatGPT site isolation tests passed (' . $checks . " assertions).\n";
 } finally {
