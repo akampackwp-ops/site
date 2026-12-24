@@ -725,7 +725,7 @@ function google_reports_round_display_decimals(string $text):string {
     $ascii=strtr($text,$digits);
     $protected=[];
     $ascii=preg_replace_callback('/(?<![\\p{L}\\d])(?:v\\d+(?:\\.\\d+)+|\\/\\d+(?:\\.\\d+)+)/iu',static function(array $match)use(&$protected):string {
-        $key='KAVEHPROTECTED'.count($protected).'TOKEN';
+        $key='KAVEHPROTECTED'.str_repeat('X',count($protected)+1).'TOKEN';
         $protected[$key]=$match[0];
         return $key;
     },$ascii)??$ascii;
