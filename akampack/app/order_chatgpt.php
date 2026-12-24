@@ -702,8 +702,10 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
     $siteId = cms_order_chatgpt_site_id();
+    $embeddedTask = $package['task'] ?? null;
     if ((array_key_exists('site_id', $package) && $package['site_id'] !== $siteId)
-        || (array_key_exists('site_id', $task) && $task['site_id'] !== $siteId)) {
+        || (array_key_exists('site_id', $task) && $task['site_id'] !== $siteId)
+        || (is_array($embeddedTask) && array_key_exists('site_id', $embeddedTask) && $embeddedTask['site_id'] !== $siteId)) {
         throw new InvalidArgumentException('هویت سایت سفارش با نصب جاری مطابقت ندارد.');
     }
     $package['site_id'] = $siteId;
