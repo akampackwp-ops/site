@@ -436,7 +436,7 @@ if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element(\
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 
 if (!str_contains($staticSource, '$sameAsSiteHomepage')
-    || !str_contains($staticSource, "($sameAsSiteHomepage ? '' : rawurlencode(\$landingSlug) . '/')")) {
+    || !str_contains($staticSource, "(\$sameAsSiteHomepage ? '' : rawurlencode(\$landingSlug) . '/')")) {
     throw new RuntimeException('A page selected as both home and blog must redirect the archive alias to the locale root.');
 }
 
