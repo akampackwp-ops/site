@@ -15,6 +15,11 @@ $throws = static function (callable $callback): bool {
 
 $assert(cms_update_path_is_managed('app/bootstrap.php'), 'core PHP is transferable');
 $assert(cms_update_path_is_managed('modules/chatbot/module.json'), 'module manifest is transferable');
+$assert(cms_update_path_is_managed('modules/.htaccess'), 'nested runtime access rules are transferable');
+$assert(cms_update_path_is_managed('modules/content_studio/order.schema.json'), 'runtime JSON schemas are transferable as code contracts');
+$assert(cms_update_path_is_managed('modules/chatbot/prompts/company-assistant.txt'), 'module runtime prompts are transferable');
+$assert(!cms_update_path_is_managed('modules/chatbot/defaults/knowledge/public/moarefi-panter.txt'), 'site-specific default knowledge is excluded');
+$assert(!cms_update_path_is_managed('modules/test_fixture_b35265342b65/module.json'), 'test fixture modules are excluded');
 $assert(cms_update_path_is_managed('admin/assets/settings.css'), 'admin styles are transferable');
 foreach ([
     'config.php', 'private/config.json', 'app/storage/state.json', 'modules/chatbot/storage/data.json',

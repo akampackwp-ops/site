@@ -68,14 +68,17 @@ function cms_update_path_is_managed(string $relative): bool
     } elseif (!in_array($root, $allowedRoots, true)) {
         return false;
     }
-    $blockedSegments = ['tests', 'test', 'storage', 'data', 'private', 'media', 'uploads', 'cache', 'logs', 'backups', 'published', 'generated', 'archive', 'archives', 'queue', 'queues', 'output', 'exports', 'sessions'];
+    if ($root === 'modules' && isset($parts[1]) && str_starts_with($parts[1], 'test_fixture_')) return false;
+    $blockedSegments = ['tests', 'test', 'storage', 'data', 'private', 'media', 'uploads', 'cache', 'logs', 'backups', 'published', 'generated', 'archive', 'archives', 'queue', 'queues', 'output', 'exports', 'sessions', 'knowledge'];
     foreach (array_slice($parts, 1, -1) as $segment) {
         if (in_array(strtolower($segment), $blockedSegments, true)) return false;
     }
     $base = end($parts);
     $extension = strtolower(pathinfo($base, PATHINFO_EXTENSION));
-    if (in_array($base, ['.htaccess', '.user.ini'], true)) return count($parts) === 1;
-    if (in_array($base, ['module.json', 'theme.json'], true)) return true;
+    if ($base === '.htaccess') return true;
+    if ($base === '.user.ini') return count($parts) === 1;
+    if (in_array($base, ['module.json', 'theme.json'], true) || str_ends_with($base, '.schema.json')) return true;
+    if ($extension === 'txt' && in_array('prompts', $parts, true)) return true;
     return in_array($extension, ['php', 'css', 'js', 'mjs', 'cjs', 'html', 'htm', 'sql'], true);
 }
 
