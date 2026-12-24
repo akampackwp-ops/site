@@ -90,12 +90,16 @@ if (defined('CMS_INSTALLATION_ID') || !define('CMS_INSTALLATION_ID', $config['in
     exit('ثبت هویت نصب در زمان اجرا ممکن نیست.');
 }
 
-$brandReferenceFolder=$config['brand_reference_folder']??'akampack/docs-brand';
-if(!is_string($brandReferenceFolder)||preg_match('/\\A[a-zA-Z0-9_-][a-zA-Z0-9._-]*(?:\\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*\\z/D',$brandReferenceFolder)!==1||in_array('..',explode('/',$brandReferenceFolder),true)){
+if (!array_key_exists('brand_reference_folder', $config)
+    || !cms_installation_brand_reference_folder_is_valid($config['brand_reference_folder'])) {
     http_response_code(503);
-    exit('مسیر پوشه مرجع برند در تنظیمات معتبر نیست.');
+    exit('مسیر ریشه بانک دانش برند در تنظیمات نصب معتبر نیست؛ تنظیم مالکیت‌دار لازم است.');
 }
-if(!defined('CMS_BRAND_REFERENCE_FOLDER'))define('CMS_BRAND_REFERENCE_FOLDER',$brandReferenceFolder);
+$brandReferenceFolder = $config['brand_reference_folder'];
+if (defined('CMS_BRAND_REFERENCE_FOLDER') || !define('CMS_BRAND_REFERENCE_FOLDER', $brandReferenceFolder)) {
+    http_response_code(503);
+    exit('ثبت مسیر بانک دانش برند در زمان اجرا ممکن نیست.');
+}
 
 $privatePath = !cms_installation_path_input_is_valid($config['private_path'])
     || cms_installation_path_has_symlink_component($config['private_path'])
