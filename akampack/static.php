@@ -127,13 +127,24 @@ if (!is_string($locale)
 }
 
 if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
-    if (preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1) {
+    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
     $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
-    header('Location: ' . $basePath . '/' . $slug . '/', true, 301);
+    $prefix = '';
+    if ($locale !== 'fa-IR') {
+        foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
+            if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
+        }
+        if ($prefix === '') {
+            http_response_code(404);
+            exit('زبان موردنظر فعال نیست.');
+        }
+    }
+    $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '') . rawurlencode($slug) . '/';
+    header('Location: ' . $target, true, 301);
     exit;
 }
 
@@ -171,7 +182,8 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     } elseif ($type === 'archive') {
         $target = $basePath . '/' . $prefixRedirectTarget . '/' . $archiveRouteSuffix;
     } else {
-        $target = $basePath . '/' . $prefixRedirectTarget . '/' . $type . '/' . rawurlencode($slug) . '/';
+        $target = $basePath . '/' . $prefixRedirectTarget . '/'
+            . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
     }
     header('Location: ' . $target, true, $prefixRedirectStatus);
     exit;
@@ -196,7 +208,8 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
         } elseif ($type === 'archive') {
             $target = $basePath . '/' . $currentPrefix . '/' . $archiveRouteSuffix;
         } else {
-            $target = $basePath . '/' . $currentPrefix . '/' . $type . '/' . rawurlencode($slug) . '/';
+            $target = $basePath . '/' . $currentPrefix . '/'
+                . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
         }
         header('Location: ' . $target, true, 301);
         exit;
