@@ -60,6 +60,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            if (($_POST['prepare_shared_indexes'] ?? '1') === '1') {
+                $contentStudioQueue = cms_order_chatgpt_local_orders('content_studio');
+                $hasContentStudioOutbox = false;
+                foreach ($contentStudioQueue as $queuedContentOrder) {
+                    if (!empty($queuedContentOrder['local_outbox']) && in_array(($queuedContentOrder['status'] ?? ''), ['queued', 'send_failed'], true)) {
+                        $hasContentStudioOutbox = true;
+                        break;
+                    }
+                }
+                if ($hasContentStudioOutbox) {
+                    $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
+                    if (is_link($contentStudioLib) || !is_file($contentStudioLib)) throw new RuntimeException('ماژول استودیو محتوا برای آماده‌سازی فایل‌های مرجع در دسترس نیست.');
+                    require_once $contentStudioLib;
+                    content_studio_publish_shared_indexes(cms_auth_db());
+                }
+            }
             $publishResult = cms_order_chatgpt_publish_queued(1);
             foreach (($publishResult['published_keys'] ?? []) as $publishedKey) {
                 if (!is_string($publishedKey) || !str_starts_with($publishedKey, 'google_reports/')) continue;
@@ -428,7 +444,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
@@ -526,10 +542,17 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     let sent = 0;
     let failed = 0;
     let keepGoing = true;
+    let prepareSharedIndexes = true;
     try {
       while (keepGoing) {
+        const payload = new FormData(form);
+        if (publishing) {
+          payload.set('prepare_shared_indexes', prepareSharedIndexes ? '1' : '0');
+          prepareSharedIndexes = false;
+        }
+        if (publishing && sent === 0) setStatus('در حال آماده‌سازی و ارسال سفارش‌ها…');
         const response = await fetch(window.location.pathname + window.location.search, {
-          method: 'POST', body: new FormData(form), credentials: 'same-origin', cache: 'no-store',
+          method: 'POST', body: payload, credentials: 'same-origin', cache: 'no-store',
           headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
         });
         const raw = await response.text();
