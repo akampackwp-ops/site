@@ -64,6 +64,13 @@ document.addEventListener('DOMContentLoaded',()=>{
         return;
       }
       try{
+        const runUrl=manualJob.dataset.jobRunUrl||'';
+        const jobId=manualJob.dataset.jobId||'';
+        const csrf=manualJob.dataset.csrf||'';
+        if(runUrl&&jobId&&csrf){
+          const runResponse=await fetch(runUrl,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',Accept:'application/json'},body:new URLSearchParams({operation:'run_manual_job',job_id:jobId,csrf})});
+          if(!runResponse.ok)throw new Error('runner unavailable');
+        }
         const response=await fetch(endpoint,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
         if(!response.ok)throw new Error('status unavailable');
         const data=await response.json();
