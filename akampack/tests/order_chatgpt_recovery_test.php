@@ -183,10 +183,10 @@ try {
     $collisionFailed = false;
     try {
         cms_order_chatgpt_submit('google_reports', $collisionId, $collisionPackage, ['title' => 'Create-only collision test']);
+        $collisionPublish = cms_order_chatgpt_publish_queued();
+        $collisionFailed = in_array($collisionId, $collisionPublish['failed'] ?? [], true);
     } catch (RuntimeException $exception) {
-        $collisionFailed = str_contains($exception->getMessage(), 'از قبل در GitHub وجود دارد');
-    }
-    $collisionLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', $collisionId));
+        $collisionFailed = str_contains($exception->getMessage(), 'مالکیت') || str_contains($exception->getMessage(), 'از قبل در GitHub وجود دارد');
     $assert($collisionFailed, 'first-time submit refuses to overwrite a pre-existing remote file when local state is absent');
     $assert($putCount === $beforeCollisionPuts, 'create-only collision does not issue a remote PUT');
     $assert(($collisionLocal['status'] ?? '') === 'send_failed', 'collision is retained as a recoverable local failure without changing the remote file');
