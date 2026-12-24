@@ -143,7 +143,7 @@ function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
             'bundle' => $chunk,
         ];
         try {
-            cms_order_chatgpt_submit('multilingual', $id, $order, [
+            cms_order_chatgpt_submit_readable('multilingual', $id, $order, [
                 'title' => 'ترجمه محتوای سایت · بخش ' . ($index + 1) . ' از ' . $chunkCount,
                 'instructions' => 'بسته bundle را طبق ai_instructions کامل کن. همه شناسه‌ها و source hashها باید بدون تغییر بمانند. خروجی ترجمه‌شده را در delivery با همان order_id و source_bundle_sha256 ثبت کن.',
             ]);
@@ -248,7 +248,7 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
                 'bundle' => $chunk,
             ];
             try {
-                cms_order_chatgpt_submit('multilingual', $orderId, $order, [
+                cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, [
                     'title' => 'ترجمه خودکار اجزای مشترک سایت · ' . $locale,
                     'instructions' => 'فقط رشته‌های مشترک بسته را به زبان مقصد ترجمه کن و شناسه‌ها و source hashها را بدون تغییر نگه دار.',
                 ]);
@@ -392,7 +392,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
             'bundle' => $chunk,
         ];
         try {
-            cms_order_chatgpt_submit('multilingual', $orderId, $order, [
+            cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, [
                 'title' => 'ترجمه خودکار · ' . (string) $source['title'] . ' · بخش ' . ($index + 1) . ' از ' . count($chunks),
                 'instructions' => 'متن، ساختار و همه فیلدهای سئو را به زبان مقصد هر بسته ترجمه کن؛ شناسه‌ها و source hashها نباید تغییر کنند.',
             ]);
