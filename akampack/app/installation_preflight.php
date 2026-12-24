@@ -11,6 +11,25 @@ function cms_installation_site_id_is_valid(mixed $siteId): bool
         && preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', $siteId) === 1;
 }
 
+/** Confirm that the private installation marker permanently binds this install to its site identity. */
+function cms_installation_site_id_matches_lock(mixed $siteId, mixed $lockContents): bool
+{
+    if (!cms_installation_site_id_is_valid($siteId) || !is_string($lockContents) || strlen($lockContents) > 512) {
+        return false;
+    }
+    $values = [];
+    foreach (preg_split('/\\r?\\n/', trim($lockContents)) ?: [] as $line) {
+        if (preg_match('/\\A(site_id|installed_at)=([^\\r\\n]+)\\z/D', $line, $matches) !== 1 || array_key_exists($matches[1], $values)) {
+            return false;
+        }
+        $values[$matches[1]] = $matches[2];
+    }
+    return isset($values['site_id'], $values['installed_at'])
+        && cms_installation_site_id_is_valid($values['site_id'])
+        && hash_equals($values['site_id'], $siteId)
+        && $values['installed_at'] !== '';
+}
+
 /** Generate a fresh canonical UUIDv4 using cryptographically secure randomness. */
 function cms_installation_generate_site_id(): string
 {
