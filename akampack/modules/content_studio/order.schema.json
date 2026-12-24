@@ -6,6 +6,7 @@
   "required": [
     "schema_version",
     "module",
+    "site_id",
     "order_id",
     "request_id",
     "status",
@@ -206,6 +207,7 @@
     "task": {
       "type": "object",
       "required": [
+        "site_id",
         "title",
         "instructions",
         "brand_reference"
@@ -246,6 +248,10 @@
             }
           },
           "additionalProperties": false
+        },
+        "site_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         }
       },
       "additionalProperties": false
@@ -293,18 +299,54 @@
     },
     "google_reports_context": {
       "type": "object",
-      "required": ["schema_version", "source", "available", "report_count", "retention_limit", "reports"],
+      "required": [
+        "schema_version",
+        "source",
+        "available",
+        "report_count",
+        "retention_limit",
+        "reports"
+      ],
       "properties": {
-        "schema_version": {"const": 1},
-        "source": {"const": "google_reports"},
-        "available": {"type": "boolean"},
-        "report_count": {"type": "integer", "minimum": 0, "maximum": 5},
-        "retention_limit": {"const": 5},
-        "primary_report_id": {"type": "string", "maxLength": 80},
-        "primary_report_created_at": {"type": "string", "maxLength": 80},
-        "reports": {"type": "array", "maxItems": 5, "items": {"type": "object"}},
-        "usage_policy": {"type": "object"},
-        "message": {"type": "string", "maxLength": 500}
+        "schema_version": {
+          "const": 1
+        },
+        "source": {
+          "const": "google_reports"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "report_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "retention_limit": {
+          "const": 5
+        },
+        "primary_report_id": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "primary_report_created_at": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "reports": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object"
+          }
+        },
+        "usage_policy": {
+          "type": "object"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        }
       },
       "additionalProperties": true
     },
@@ -339,6 +381,10 @@
     "completed_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "site_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
   },
   "additionalProperties": false
