@@ -65,8 +65,12 @@ $fileInfo = static function (string $path): array {
     ];
 };
 $modeSafe = static function (array $info): bool {
-    return ($info['state'] ?? null) === 'file'
-        && ((int) ($info['mode'] ?? 0777) & 0077) === 0;
+    if (($info['state'] ?? null) !== 'file') {
+        return false;
+    }
+    // PHP mode bits do not expose Windows ACLs reliably.
+    return PHP_OS_FAMILY === 'Windows'
+        || (((int) ($info['mode'] ?? 0777) & 0077) === 0);
 };
 
 if (PHP_VERSION_ID < 80500) {
@@ -104,7 +108,7 @@ if ($configInfo['state'] === 'missing') {
                 $config = null;
                 $add('config.php', 'FAIL', 'Config literal structure is incomplete or invalid.');
             } else {
-                $add('config.php', 'OK', 'Regular owner-only config; parsed as literal data without executing PHP.');
+                $add('config.php', 'OK', 'Regular config; parsed as literal data without executing PHP. POSIX owner-only mode is checked; Windows ACLs require separate review.');
             }
         } catch (Throwable) {
             $config = null;
@@ -143,7 +147,7 @@ if ($privatePath !== false) {
         $markerValid = is_string($marker) && strlen($marker) <= 1024
             && preg_match('/\Ainstalled_at=[^\r\n]{1,80}\n?\z/D', $marker) === 1;
         $add('installed.lock', $markerValid ? 'OK' : 'WARN',
-            $validMarker ? 'Regular marker with the expected format.' : 'Marker exists but its contents do not match the expected format.');
+            $validMarker ? 'Regular marker with the expected format; POSIX owner-only mode is checked, while Windows ACLs require separate review.' : 'Marker exists but its contents do not match the expected format.');
     }
 
     foreach (['json', 'security'] as $directoryName) {
@@ -162,7 +166,7 @@ if ($privatePath !== false) {
         $add($lockName, $safe ? 'OK' : 'WARN',
             $info['state'] === 'missing'
                 ? 'Lock file is absent.'
-                : ($safe ? 'Regular owner-only lock file exists; this report does not infer whether it is currently held.' : 'Lock path is not a regular owner-only file.'));
+                : ($safe ? 'Regular lock file exists; POSIX owner-only mode is checked, Windows ACLs require separate review, and this report does not infer whether it is held.' : 'Lock path is not a regular owner-only file.'));
     }
 } else {
     $add('installed.lock', 'WARN', 'Not inspected because private storage could not be resolved.');
