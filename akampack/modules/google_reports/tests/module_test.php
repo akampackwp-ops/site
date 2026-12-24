@@ -793,8 +793,10 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
 
     $contentStudioSource=file_get_contents(dirname(__DIR__,2).'/content_studio/lib.php');
     $seoPackageSource=file_get_contents(dirname(__DIR__,3).'/seo/package_service.php');
+    $contentStudioSchema=file_get_contents(dirname(__DIR__,2).'/content_studio/order.schema.json');
     $assert(is_string($contentStudioSource)&&str_contains($contentStudioSource,"google_reports_recent_context(5)")&&str_contains($contentStudioSource,"'google_reports_context'=>\$googleReportsContext")&&str_contains($contentStudioSource,'reports[0] جدیدترین گزارش'),'Content Studio receives the structured latest-five report context and prioritizes the newest report');
     $assert(is_string($seoPackageSource)&&str_contains($seoPackageSource,"google_reports_recent_context(5)")&&str_contains($seoPackageSource,"\$package['google_reports_context']")&&str_contains($seoPackageSource,'reports[0] جدیدترین گزارش'),'SEO packages receive the structured latest-five report context and prioritize the newest report');
+    $assert(is_string($contentStudioSchema)&&str_contains($contentStudioSchema,'"google_reports_context"')&&str_contains($orderSource,"akampack/modules/content_studio/order.schema.json"),'Content Studio order schema and ChatGPT reference list explicitly allow the shared Google Reports context');
 
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
 } finally {
