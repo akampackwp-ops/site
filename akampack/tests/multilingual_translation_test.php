@@ -268,6 +268,14 @@ try {
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'resurrected', null, 410);
     cms_multilingual_clear_slug_redirect($tempRoot, 'en', 'article', 'resurrected');
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'old-slug', 'new-slug', 301);
+    cms_multilingual_record_slug_redirect($tempRoot, 'ar', 'page', 'صفحه-قدیمی', 'صفحه-جدید', 301);
+    $arabicRedirectFile = $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar'
+        . DIRECTORY_SEPARATOR . '_redirects.html';
+    $arabicRedirects = json_decode((string) file_get_contents($arabicRedirectFile), true);
+    if (($arabicRedirects['page:صفحه-قدیمی']['status'] ?? null) !== 301
+        || ($arabicRedirects['page:صفحه-قدیمی']['slug'] ?? null) !== 'صفحه-جدید') {
+        throw new RuntimeException('Unicode translated page slugs must retain their permanent redirect.');
+    }
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'new-slug', null, 410);
     cms_multilingual_clear_slug_redirect($tempRoot, 'en', 'article', 'new-slug');
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'still-unpublished', null, 410);
