@@ -470,8 +470,10 @@ try {
 
     // A new installation always receives a fresh identity; it is never derived from its domain or name.
     $siteId = cms_installation_generate_site_id();
+    $installationId = cms_installation_generate_installation_id();
     $config = [
         'site_id' => $siteId,
+        'installation_id' => $installationId,
         'site_name' => $siteName,
         'site_origin' => $siteOrigin,
         'base_path' => $basePath,
@@ -559,7 +561,7 @@ try {
         if (!@chmod($installLockPath, 0600)) {
             throw new RuntimeException('Install marker permissions could not be secured.');
         }
-        $lockContents = "site_id=" . $siteId . "\ninstalled_at=" . gmdate('c') . "\n";
+        $lockContents = "site_id=" . $siteId . "\ninstallation_id=" . $installationId . "\ninstalled_at=" . gmdate('c') . "\n";
         $offset = 0;
         $length = strlen($lockContents);
         while ($offset < $length) {
