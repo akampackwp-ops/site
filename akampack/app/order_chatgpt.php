@@ -146,6 +146,20 @@ function cms_order_chatgpt_id_valid(string $id): bool
     return preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\z/D', $id) === 1;
 }
 
+/** Return the immutable site identity established by the local installation bootstrap. */
+function cms_order_chatgpt_site_id(): string
+{
+    if (!defined('CMS_SITE_ID')) {
+        throw new RuntimeException('هویت سایت برای ثبت سفارش در دسترس نیست.');
+    }
+    $siteId = constant('CMS_SITE_ID');
+    if (!is_string($siteId)
+        || preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', $siteId) !== 1) {
+        throw new RuntimeException('هویت سایت برای ثبت سفارش معتبر نیست.');
+    }
+    return $siteId;
+}
+
 function cms_order_chatgpt_readable_order_prefix(string $module):string
 {
     $known=['content_studio'=>'content-studio','google_reports'=>'google-reports'];
@@ -682,6 +696,13 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         || (string) ($package['internal_order_id'] ?? $package['order_id'] ?? $package['request_id'] ?? '') !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
+    $siteId = cms_order_chatgpt_site_id();
+    if ((array_key_exists('site_id', $package) && $package['site_id'] !== $siteId)
+        || (array_key_exists('site_id', $task) && $task['site_id'] !== $siteId)) {
+        throw new InvalidArgumentException('هویت سایت سفارش با نصب جاری مطابقت ندارد.');
+    }
+    $package['site_id'] = $siteId;
+    $task['site_id'] = $siteId;
     $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
@@ -701,6 +722,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'title' => is_string($task['title'] ?? null) ? $task['title'] : ('سفارش ' . $module),
         'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
         'brand_reference' => $task['brand_reference'],
+        'site_id' => $siteId,
     ];
     $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
     $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
@@ -736,6 +758,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
         'module' => $module,
         'order_id' => $orderId,
+        'site_id' => $siteId,
         'status' => 'queued',
         'created_at' => (string) ($existingLocal['created_at'] ?? $package['created_at'] ?? gmdate(DATE_ATOM)),
         'updated_at' => gmdate(DATE_ATOM),
