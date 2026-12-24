@@ -276,6 +276,15 @@ $assert(str_contains($adminLayout, 'foreach (cms_modules_catalog() as $moduleIte
 $assert(substr_count($adminLayout, "require_once dirname(__DIR__) . '/app/integrations.php';") === 1,
     'shared admin sidebar loads the integration registry once');
 
+$uiSource = (string) file_get_contents($root . '/app/ui.php');
+$assert(str_contains($adminLayout, "'chatbot' => 'message-circle'")
+    && str_contains($adminLayout, "'content_studio' => 'pen-tool'")
+    && str_contains($adminLayout, "'google_reports' => 'chart-no-axes-combined'")
+    && str_contains($uiSource, "'message-circle'")
+    && str_contains($uiSource, "'pen-tool'")
+    && str_contains($uiSource, "'chart-no-axes-combined'"),
+    'active modules use existing registered sidebar icons');
+
 $router = (string) file_get_contents($root . '/admin/module.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
 $assert(strpos($router, "\$modulePermission = (string)") > strpos($router, "isset(\$_GET['module'])"), 'module permission is resolved from the requested module manifest after route identification');
