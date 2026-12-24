@@ -791,17 +791,31 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package)) {
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
-            if (!empty($package['_kaveh_archive_previous_slot']) && $module === 'google_reports') {
+            if (!empty($package['_kaveh_archive_previous_slot'])) {
+                if (!in_array($module, ['content_studio', 'google_reports'], true)) {
+                    throw new RuntimeException('آرشیو جایگاه برای این ماژول مجاز نیست.');
+                }
                 $slotFilename = (string) ($package['remote_order_filename'] ?? '');
-                if (preg_match('/\\Agoogle-reports-([1-5])\\.json\\z/D', $slotFilename, $slotMatch) !== 1) {
-                    throw new RuntimeException('شناسه جایگاه قبلی گزارش گوگل معتبر نیست.');
+                $slotPrefix = $module === 'content_studio' ? 'content-studio-' : 'google-reports-';
+                if (preg_match('/\\A' . preg_quote($slotPrefix, '/') . '([1-5])\\.json\\z/D', $slotFilename, $slotMatch) !== 1) {
+                    throw new RuntimeException('شناسه جایگاه قبلی سفارش معتبر نیست.');
                 }
-                $archiveId = preg_replace('/[^a-zA-Z0-9-]/', '-', $orderId);
+                $previousOrderId = $package['_kaveh_archive_previous_order_id'] ?? null;
+                if (!is_string($previousOrderId) || !cms_order_chatgpt_id_valid($previousOrderId)) {
+                    throw new RuntimeException('شناسه سفارش قبلی برای آرشیو معتبر نیست.');
+                }
                 foreach (['orders', 'status', 'deliveries'] as $kind) {
-                    $oldRemotePath = cms_order_chatgpt_remote_directory('google_reports', $kind) . '/' . $slotFilename;
-                    cms_order_chatgpt_archive_remote_file($oldRemotePath, 'archive-' . $archiveId . '-slot-' . $slotMatch[1] . '-' . $kind . '.json');
+                    $oldRemotePath = cms_order_chatgpt_remote_directory($module, $kind) . '/' . $slotFilename;
+                    $oldRemote = cms_order_chatgpt_github_read_if_exists($oldRemotePath);
+                    if ($oldRemote === null) continue;
+                    $remoteId = $oldRemote['internal_order_id'] ?? $oldRemote['order_id'] ?? null;
+                    if (($oldRemote['module'] ?? null) !== $module || $remoteId !== $previousOrderId) {
+                        throw new RuntimeException('هویت فایل قبلی GitHub با سفارش جایگزین‌شونده مطابقت ندارد؛ آرشیو و ارسال متوقف شد.');
+                    }
+                    $archiveName = 'archive-' . $previousOrderId . '-slot-' . $slotMatch[1] . '-' . $kind . '.json';
+                    cms_order_chatgpt_archive_remote_file($oldRemotePath, $archiveName);
                 }
-                unset($package['_kaveh_archive_previous_slot']);
+                unset($package['_kaveh_archive_previous_slot'], $package['_kaveh_archive_previous_order_id']);
             }
             $remote = cms_order_chatgpt_github_write(
                 (string) $package['order_path'],
