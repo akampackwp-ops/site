@@ -1636,7 +1636,8 @@ function cms_multilingual_build_document(
     string $canonicalPath,
     string $contentType,
     string $sourceId,
-    ?string $robots = null
+    ?string $robots = null,
+    ?array $archiveContext = null
 ): string {
     if ($robots === null) {
         static $robotsCache = [];
@@ -1738,26 +1739,83 @@ function cms_multilingual_build_document(
     } elseif ($sourceId === '') {
         $isArticleArchive = str_starts_with($canonicalPath, '/blog')
             || str_contains($canonicalPath, '/articles/');
-        $sourceArchivePath = $isArticleArchive ? '/blog/' : '/';
-        $archiveSuffix = $isArticleArchive ? '/articles/' : '/';
-        $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . $sourceArchivePath;
-        $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
-            . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
-        $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
-            . cms_content_render_escape(is_string($sourceLanguage) ? $sourceLanguage : 'فارسی') . '</a>';
-        $alternates = $pdo->query(
-            "SELECT locale, native_name, url_prefix FROM mod_multilingual_languages
-             WHERE is_enabled = 1 AND is_source = 0 ORDER BY native_name"
-        )->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($alternates as $alternate) {
-            $path = (string) $alternate['locale'] === $locale
-                ? $canonical
-                : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                    . $alternate['url_prefix'] . $archiveSuffix;
-            $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
-                . '" href="' . cms_content_render_escape($path) . '">';
-            $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
-                . cms_content_render_escape($alternate['locale']) . '">' . cms_content_render_escape($alternate['native_name']) . '</a>';
+        $archivePage = max(1, (int) ($archiveContext['page'] ?? 1));
+        $archiveCategoryId = isset($archiveContext['source_category_id'])
+            ? (int) $archiveContext['source_category_id'] : 0;
+        $sourceArchivePath = '/';
+        $archiveSourceValid = true;
+        if ($isArticleArchive) {
+            $sourceArchivePath = '/blog' . ($archivePage > 1 ? '/page/' . $archivePage : '') . '/';
+            if ($archiveCategoryId > 0) {
+                $sourceCategory = $pdo->prepare('SELECT slug FROM content_categories WHERE id = :id LIMIT 1');
+                $sourceCategory->execute(['id' => $archiveCategoryId]);
+                $sourceCategorySlug = $sourceCategory->fetchColumn();
+                if (!is_string($sourceCategorySlug) || $sourceCategorySlug === '') {
+                    $archiveSourceValid = false;
+                } else {
+                    $sourceArchivePath = '/blog/category/' . rawurlencode($sourceCategorySlug)
+                        . ($archivePage > 1 ? '/page/' . $archivePage : '') . '/';
+                }
+            }
+        }
+        if ($archiveSourceValid) {
+            $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . $sourceArchivePath;
+            $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
+                . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
+            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
+                . cms_content_render_escape(is_string($sourceLanguage) ? $sourceLanguage : 'فارسی') . '</a>';
+            $alternates = $pdo->query(
+                "SELECT locale, native_name, url_prefix FROM mod_multilingual_languages
+                 WHERE is_enabled = 1 AND is_source = 0 ORDER BY native_name"
+            )->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($alternates as $alternate) {
+                $targetPath = $canonical;
+                if ($isArticleArchive) {
+                    if ($archiveCategoryId > 0) {
+                        $targetCategory = $pdo->prepare(
+                            'SELECT c.slug, c.id FROM mod_multilingual_categories c
+                             WHERE c.locale = :locale AND c.source_category_id = :source_category_id LIMIT 1'
+                        );
+                        $targetCategory->execute([
+                            'locale' => (string) $alternate['locale'],
+                            'source_category_id' => $archiveCategoryId,
+                        ]);
+                        $targetCategoryRow = $targetCategory->fetch(PDO::FETCH_ASSOC);
+                        if (!is_array($targetCategoryRow)) continue;
+                        $targetCount = $pdo->prepare(
+                            "SELECT COUNT(*) FROM mod_multilingual_entries
+                             WHERE locale = :locale AND content_type = 'article' AND status = 'published' AND category_id = :category_id"
+                        );
+                        $targetCount->execute([
+                            'locale' => (string) $alternate['locale'],
+                            'category_id' => (int) $targetCategoryRow['id'],
+                        ]);
+                        if ($archivePage > max(1, (int) ceil((int) $targetCount->fetchColumn() / 12))) continue;
+                        $targetPath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                            . (string) $alternate['url_prefix'] . '/articles/category/'
+                            . rawurlencode((string) $targetCategoryRow['slug'])
+                            . ($archivePage > 1 ? '/page/' . $archivePage : '') . '/';
+                    } else {
+                        $targetCount = $pdo->prepare(
+                            "SELECT COUNT(*) FROM mod_multilingual_entries
+                             WHERE locale = :locale AND content_type = 'article' AND status = 'published'"
+                        );
+                        $targetCount->execute(['locale' => (string) $alternate['locale']]);
+                        if ($archivePage > max(1, (int) ceil((int) $targetCount->fetchColumn() / 12))) continue;
+                        $targetPath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                            . (string) $alternate['url_prefix'] . '/articles/'
+                            . ($archivePage > 1 ? 'page/' . $archivePage . '/' : '');
+                    }
+                } else {
+                    $targetPath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                        . (string) $alternate['url_prefix'] . '/';
+                }
+                $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape((string) $alternate['locale'])
+                    . '" href="' . cms_content_render_escape($targetPath) . '">';
+                $languageLinks[] = '<a href="' . cms_content_render_escape($targetPath) . '" hreflang="'
+                    . cms_content_render_escape((string) $alternate['locale']) . '">'
+                    . cms_content_render_escape((string) $alternate['native_name']) . '</a>';
+            }
         }
     }
     $languageSwitcher = count($languageLinks) > 1
@@ -2549,7 +2607,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $previousLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:previous', 'مطالب جدیدتر');
     $nextLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:next', 'مطالب قدیمی‌تر');
     $categoryQuery = $pdo->prepare(
-        "SELECT DISTINCT c.id, c.name, c.slug FROM mod_multilingual_categories c
+        "SELECT DISTINCT c.id, c.source_category_id, c.name, c.slug FROM mod_multilingual_categories c
          INNER JOIN mod_multilingual_entries e ON e.category_id = c.id
          WHERE c.locale = :locale AND e.locale = :entry_locale AND e.content_type = 'article' AND e.status = 'published'
          ORDER BY c.name ASC"
@@ -2634,7 +2692,8 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $document = cms_multilingual_build_document(
             $pdo, $locale, $direction,
             ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . $siteName,
-            (string) $settings['site_tagline'], $body, $canonicalPath, 'article', ''
+            (string) $settings['site_tagline'], $body, $canonicalPath, 'article', '', null,
+            ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? 0) : 0]
         );
         $segments = ['published', $locale, 'articles'];
         if ($category !== null) {
@@ -2762,7 +2821,8 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
         $document = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl',
             ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . (string) $settings['site_name'],
-            (string) $settings['site_tagline'], $body, $canonicalPath, 'article', ''
+            (string) $settings['site_tagline'], $body, $canonicalPath, 'article', '', null,
+            ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? 0) : 0]
         );
         $segments = ['published', 'fa-IR', 'articles'];
         if ($category !== null) {
