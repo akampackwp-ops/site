@@ -89,6 +89,9 @@ $sourceId = $payload['source_id'] ?? null;
 $sourceArticle = $payload['source_article'] ?? null;
 $sourceHash = $payload['source_hash'] ?? null;
 $title = $payload['title'] ?? null;
+$socialTitle = $payload['social_title'] ?? null;
+$articleUrl = $payload['article_url'] ?? null;
+$articleUrlParts = is_string($articleUrl) ? parse_url($articleUrl) : false;
 $scheduleAt = $payload['schedule_at'] ?? null;
 $channels = $payload['channels'] ?? null;
 $socialContent = $payload['social_content'] ?? null;
@@ -97,6 +100,12 @@ if (!is_string($sourceId) || preg_match('/\\A[a-zA-Z0-9._:-]{1,128}\\z/D', $sour
     || !is_string($sourceArticle) || preg_match('/\\A[a-zA-Z0-9._-]{1,120}\\.json\\z/D', $sourceArticle) !== 1
     || !is_string($sourceHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
     || !is_string($title) || trim($title) === '' || strlen($title) > 500
+    || !is_string($socialTitle) || trim($socialTitle) === '' || strlen($socialTitle) > 720
+    || !is_string($articleUrl) || strlen($articleUrl) > 2048 || preg_match('/[\\x00-\\x20\\x7f]/', $articleUrl) === 1
+    || !is_array($articleUrlParts) || strtolower((string)($articleUrlParts['scheme'] ?? '')) !== 'https'
+    || !is_string($articleUrlParts['host'] ?? null) || $articleUrlParts['host'] === ''
+    || isset($articleUrlParts['user']) || isset($articleUrlParts['pass']) || isset($articleUrlParts['query']) || isset($articleUrlParts['fragment'])
+    || !str_starts_with((string)($articleUrlParts['path'] ?? ''), '/article/')
     || !is_string($scheduleAt) || !is_array($channels) || !array_is_list($channels)
     || $channels === [] || count($channels) > 5 || !is_array($socialContent) || array_is_list($socialContent)
     || !is_array($image) || array_is_list($image)) {
@@ -117,7 +126,7 @@ try {
         if (!is_string($channel) || !isset($platforms[$channel]) || isset($seen[$channel])) throw new InvalidArgumentException('فهرست شبکه‌های مقصد معتبر نیست.');
         $seen[$channel] = true;
         if (empty($summary[$channel]['enabled']) || empty($summary[$channel]['configured'])) throw new InvalidArgumentException('یکی از شبکه‌های مقصد فعال یا متصل نیست: ' . $platforms[$channel]['label']);
-        cms_social_caption($socialContent, $channel);
+        cms_social_caption($socialContent, $channel, $articleUrl, $socialTitle);
     }
     $upload = $_FILES['image'] ?? null;
     $filename = is_array($upload) ? ($upload['name'] ?? null) : null;
@@ -211,6 +220,8 @@ try {
             'schema_version' => 1,
             'queue_type' => 'social',
             'title' => trim($title),
+            'social_title' => trim($socialTitle),
+            'article_url' => $articleUrl,
             'article_file' => 'remote-' . substr(hash('sha256', $sourceId), 0, 24) . '.json',
             'producer_id' => (string)$producer['producer_id'],
             'producer_source_id' => $sourceId,
