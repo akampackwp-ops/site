@@ -69,7 +69,21 @@ document.addEventListener('DOMContentLoaded',()=>{
         const csrf=manualJob.dataset.csrf||'';
         if(runUrl&&jobId&&csrf){
           const runResponse=await fetch(runUrl,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',Accept:'application/json'},body:new URLSearchParams({operation:'run_manual_job',job_id:jobId,csrf})});
-          if(!runResponse.ok)throw new Error('runner unavailable');
+          if(!runResponse.ok){
+            const detail=(await runResponse.text()).replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/g,' ').replace(/\\s+/g,' ').trim().slice(0,320);
+            if(message)message.textContent='اجرای پردازشگر انجام نشد (HTTP '+runResponse.status+'). '+(detail||'پاسخ سرور خالی بود.');
+            return;
+          }
+          const runData=await runResponse.json();
+          if(runData&&typeof runData==='object'){
+            const runValue=Math.max(0,Math.min(100,Number(runData.progress)||0));
+            if(message)message.textContent=String(runData.message||'پردازشگر اجرا شد؛ وضعیت در حال بررسی است.');
+            if(percent)percent.textContent=new Intl.NumberFormat('fa-IR').format(runValue)+'٪';
+            if(bar)bar.style.width=runValue+'%';
+            if(track)track.setAttribute('aria-valuenow',String(runValue));
+            manualJob.dataset.jobStatus=String(runData.status||'');
+            if(terminal.has(runData.status))return;
+          }
         }
         const response=await fetch(endpoint,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
         if(!response.ok)throw new Error('status unavailable');
