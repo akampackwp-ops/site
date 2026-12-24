@@ -436,7 +436,7 @@ foreach (cms_migration_load_manifest(dirname(__DIR__)) as $migration) {
 }
 $installerMigrationMatchCount = preg_match_all("/\\['([0-9]{3}_[a-z0-9_]+)',/", $installerSource, $installerMigrationMatches);
 $assert(
-    $installerMigrationMatchCount === 19
+    $installerMigrationMatchCount === 20
         && ($installerMigrationMatches[1] ?? []) === $installerMigrationVersions,
     'fresh installer migration list exactly matches the ordered manifest'
 );
