@@ -455,7 +455,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="builder-unified-preview" data-unified-preview-container><iframe data-unified-preview-frame title="پیش‌نمایش یکپارچه برگه" referrerpolicy="no-referrer" sandbox="allow-same-origin" scrolling="no"></iframe></div>
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-unicode-auto-3-20261224')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-auto-persist-4-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-67-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=featured-image-1-20261223')) ?>" defer></script>
@@ -479,7 +479,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="source_json" value="<?= cms_escape($sourceText) ?>">
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.js?rev=article-mode-switch-12-20261222')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-unicode-auto-3-20261224')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-auto-persist-4-20261224')) ?>" defer></script>
 
 <?php endif; ?>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-9-20261221')) ?>" defer></script>
