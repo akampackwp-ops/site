@@ -59,14 +59,14 @@ $assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/</loc>(.*?)</url>~s
 $assert(str_contains($xml, '<loc>https://example.test/other-persian/</loc>')
     && str_contains($xml, '<loc>https://example.test/en/other-english/</loc>'), 'ordinary page and independently named translation are both included');
 
-$index = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'index');
-$assert(str_contains($index, 'https://example.test/page-sitemap.xml'), 'sitemap index publishes the first page chunk');
-$assert(str_contains($index, 'https://example.test/page-sitemap-2.xml'), 'sitemap index publishes a second page chunk when the source count exceeds the locale-aware limit; index=' . $index);
-
 $insert = $pdo->prepare("INSERT INTO content_items VALUES (:id, :public_id, 'page', 'published', :slug, '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
 for ($id = 3; $id <= 11252; $id++) {
     $insert->execute(['id' => $id, 'public_id' => 'source-' . $id, 'slug' => 'page-' . $id]);
 }
+$index = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'index');
+$assert(str_contains($index, 'https://example.test/page-sitemap.xml'), 'sitemap index publishes the first page chunk');
+$assert(str_contains($index, 'https://example.test/page-sitemap-2.xml'), 'sitemap index publishes a second page chunk when the source count exceeds the locale-aware limit');
+
 $secondPage = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page', 2);
 $assert(str_contains($secondPage, '<loc>https://example.test/page-2/</loc>'), 'the second sitemap chunk begins after the exact locale-aware source batch');
 $assert(!str_contains($secondPage, '<loc>https://example.test/page-3/</loc>'), 'the second sitemap chunk does not repeat the preceding page');
