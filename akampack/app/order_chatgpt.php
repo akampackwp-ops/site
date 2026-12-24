@@ -486,7 +486,10 @@ function cms_order_chatgpt_github_read(string $path): array
  */
 function cms_order_chatgpt_brand_reference(): array
 {
-    $folder=defined('CMS_BRAND_REFERENCE_FOLDER')?(string)CMS_BRAND_REFERENCE_FOLDER:'akampack/docs-brand';
+    if (!defined('CMS_BRAND_REFERENCE_FOLDER')) {
+        throw new RuntimeException('The active site brand knowledge root is not configured.');
+    }
+    $folder = (string) CMS_BRAND_REFERENCE_FOLDER;
     return [
         'folder' => $folder,
         'entrypoint' => $folder.'/README.md',
