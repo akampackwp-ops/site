@@ -1208,7 +1208,7 @@ function cms_multilingual_store_source_output(
     if (preg_match('/\\A[a-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
-        || preg_match('/\\Apublished\\/fa-IR\\/(?:page|article)\\/[\p{L}\p{N}-]+\\/index\\.html\\z/uD', $relativePath) !== 1
+        || preg_match('/\\Apublished\\/fa-IR\\/(?:page|article)\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
             && $relativePath !== 'published/fa-IR/index.html') {
         throw new InvalidArgumentException('فراداده خروجی فارسی معتبر نیست.');
     }
@@ -2431,7 +2431,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     // Retire old generated files only after the new output, metadata and redirect are committed.
     $oldPublic = (string) ($entry['html_path'] ?? '');
     if ($redirectCreated && $oldPublic !== '' && $oldPublic !== $publicRelative
-        && preg_match('/\\Apublished\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\/index\\.html\\z/uD', $oldPublic) === 1) {
+        && preg_match('/\\Apublished\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $oldPublic) === 1) {
         $oldFile = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPublic);
         if (!is_link($oldFile) && is_file($oldFile)
             && cms_multilingual_path_within(realpath($oldFile) ?: '', $publicRoot)) @unlink($oldFile);
@@ -2868,13 +2868,13 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
         $output->execute(['output_key' => 'entry:' . $sourceId]);
         $relative = $output->fetchColumn();
         if (is_string($relative)) {
-            if (preg_match('/\Apublished\/fa-IR\/(page|article)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/index\.html\z/D', $relative, $match) !== 1) {
+            if (preg_match('/\Apublished\/fa-IR\/(page|article)\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
             cms_multilingual_purge_generated_file(
                 $root,
                 $relative,
-                '/\Apublished\/fa-IR\/(?:page|article)\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html\z/D'
+                '/\Apublished\/fa-IR\/(?:page|article)\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\/index\.html\z/uD'
             );
         }
         $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
@@ -2898,7 +2898,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
     }
     $publicPath = (string) ($entry['html_path'] ?? '');
     if ($publicPath !== '') {
-        $publicPattern = '/\Apublished\/' . preg_quote($locale, '/') . '\/(?:page|article)\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html\z/D';
+        $publicPattern = '/\Apublished\/' . preg_quote($locale, '/') . '\/(?:page|article)\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\/index\.html\z/uD';
         if (preg_match($publicPattern, $publicPath) !== 1) {
             throw new RuntimeException('مسیر HTML عمومی ترجمه معتبر نیست.');
         }
@@ -2973,7 +2973,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $oldOutputPath = $oldOutputQuery->fetchColumn();
     $oldSlug = null;
     if (is_string($oldOutputPath)
-        && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\/index\\.html\\z/D', $oldOutputPath, $oldMatch) === 1
+        && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
         && $oldMatch[1] === $item['content_type']) {
         $oldSlug = $oldMatch[2];
     }
@@ -3116,7 +3116,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         )->execute(['id' => (int) $entry['id']]);
         $oldPath = (string) ($entry['html_path'] ?? '');
         $root = realpath(dirname(__DIR__, 2));
-        if ($root !== false && preg_match('/\\Apublished\\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\/(?:page|article)\\/[\p{L}\p{N}-]+\\/index\\.html\\z/uD', $oldPath) === 1) {
+        if ($root !== false && preg_match('/\\Apublished\\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\/(?:page|article)\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $oldPath) === 1) {
             cms_multilingual_record_slug_redirect(
                 $root,
                 (string) $entry['locale'],
