@@ -606,7 +606,7 @@ if (array_keys($registry['components']) !== ['navigation', 'footer']
 
 
 $selectedHomepageMap = cms_multilingual_homepage_map_payload(
-    ['public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'slug' => 'صفحه-اصلی'],
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
     [
         ['locale' => 'en', 'slug' => 'english-home'],
         ['locale' => 'ar', 'slug' => 'الصفحة-الرئيسية'],
@@ -617,10 +617,10 @@ if (($selectedHomepageMap['schema'] ?? null) !== 1
     || ($selectedHomepageMap['locales']['fa-IR'] ?? null) !== 'صفحه-اصلی'
     || ($selectedHomepageMap['locales']['en'] ?? null) !== 'english-home'
     || ($selectedHomepageMap['locales']['ar'] ?? null) !== 'الصفحة-الرئيسية') {
-    throw new RuntimeException('The generated homepage map must use each verified locale-specific slug.');
+    throw new RuntimeException('The generated homepage map must use each verified locale-specific slug: ' . json_encode($selectedHomepageMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 }
 $missingHomepageTranslationMap = cms_multilingual_homepage_map_payload(
-    ['public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'slug' => 'صفحه-اصلی'],
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
     [['locale' => 'en', 'slug' => 'english-home']]
 );
 if (isset($missingHomepageTranslationMap['locales']['ar'])) {
@@ -633,7 +633,7 @@ if (($noSelectedHomepageMap['selected'] ?? null) !== false
 }
 try {
     cms_multilingual_homepage_map_payload(
-        ['public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'slug' => 'صفحه-اصلی'],
+        ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
         [['locale' => 'en', 'slug' => '../unsafe']]
     );
     throw new RuntimeException('Invalid homepage translation slugs must be rejected.');
