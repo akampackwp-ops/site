@@ -818,20 +818,15 @@ function content_studio_batch_order_id(array $state,int $slot):string {
 }
 
 function content_studio_batch_archive_previous_cycle_files(array $state):void {
-    $history=is_array($state['completed_batches']??null)?$state['completed_batches']:[];
-    if($history===[])return;
-    $previous=$history[count($history)-1];$previousId=is_array($previous)?($previous['batch_id']??null):null;
-    if(!is_string($previousId)||preg_match('/\\A[a-f0-9]{16}\\z/D',$previousId)!==1)throw new RuntimeException('شناسه چرخه قبلی برای آرشیو معتبر نیست.');
-    foreach(['orders','status','deliveries'] as $kind){
-        for($slot=1;$slot<=5;$slot++){
-            $source=cms_order_chatgpt_remote_directory('content_studio',$kind).'/content-studio-'.$slot.'.json';
-            $archive='archive-'.$previousId.'-slot-'.$slot.'-'.$kind.'.json';
-            cms_order_chatgpt_archive_remote_file($source,$archive);
-        }
-    }
+    // GitHub archival is intentionally deferred to the central publisher.
+    // Local batch generation must never perform remote requests.
 }
 function content_studio_batch_generate_locked(array $state):array {
-    content_studio_batch_archive_previous_cycle_files($state);
+    $history=is_array($state['completed_batches']??null)?$state['completed_batches']:[];
+    $previousBatch=$history!==[]?$history[count($history)-1]:[];
+    $previousOrderIds=is_array($previousBatch['order_ids']??null)?array_values($previousBatch['order_ids']):[];
+    if($previousOrderIds!==[]&&count($previousOrderIds)!==5)throw new RuntimeException('شناسه‌های چرخه قبلی برای آرشیو امن کامل نیستند.');
+    foreach($previousOrderIds as $previousId)if(!is_string($previousId)||!cms_order_chatgpt_id_valid($previousId))throw new RuntimeException('شناسه یکی از سفارش‌های چرخه قبلی برای آرشیو معتبر نیست.');
     $state['status']='creating';
     $state['batch_id']=$state['batch_id']?:bin2hex(random_bytes(8));
     $state['created_at']=$state['created_at']?:gmdate(DATE_ATOM);
@@ -849,6 +844,15 @@ function content_studio_batch_generate_locked(array $state):array {
     }
     foreach($state['order_ids'] as $slot=>$id){
         if(!isset($localById[$id]))content_studio_create_order(1,'both','',[],$id,$slot+1);
+        $previousId=$previousOrderIds[$slot]??null;
+        if(is_string($previousId)){
+            $outboxPath=cms_order_chatgpt_private_root().'/outbox/content_studio/'.$id.'.json';
+            if(is_link($outboxPath)||!is_file($outboxPath))throw new RuntimeException('بسته محلی سفارش جدید برای آرشیو چرخه قبلی پیدا نشد.');
+            $package=cms_order_chatgpt_json_read($outboxPath);
+            $package['_kaveh_archive_previous_order_id']=$previousId;
+            $package['_kaveh_archive_previous_slot']=$slot+1;
+            cms_order_chatgpt_json_write($outboxPath,$package);
+        }
     }
     $state['status']='publishing';
     content_studio_batch_state_write($state);
