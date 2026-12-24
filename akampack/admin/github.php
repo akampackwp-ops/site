@@ -330,8 +330,10 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-card{min-width:0;padding:24px;border:1px solid #e1e9ec;border-radius:14px;background:#fff}
 .github-card h2{margin:0 0 16px;color:#203e4a;font-size:16px}
 .github-card-wide{width:100%}
-.github-order-heading{display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.github-order-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.github-order-title{display:flex;align-items:center;gap:12px;min-width:0}
 .github-order-heading h2{margin:0}
+.github-order-heading>.github-actions{margin-top:0;justify-content:flex-end}
 .github-retry-form{margin:0}
 .github-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 14px;border:1px solid #cbdde8;border-radius:8px;background:#f1f7fc;color:#285d83;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .github-action-refresh .github-retry-button{border-color:#c8dff2;background:#edf6ff;color:#24639a}
@@ -406,7 +408,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار' : 'روش اجرا: دستی' ?></span><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form><form method="post" class="github-retry-form github-action-retry"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>وضعیت سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار' : 'روش اجرا: دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form><form method="post" class="github-retry-form github-action-retry"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
