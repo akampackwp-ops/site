@@ -293,8 +293,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             throw new InvalidArgumentException('عنوان و نامک زبان مقصد الزامی است.');
         }
     }
-    if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $target['slug']) !== 1
-        || strlen($target['slug']) > 190) {
+    if (!cms_multilingual_slug_is_valid($target['slug'])) {
         throw new InvalidArgumentException('نامک زبان مقصد معتبر نیست.');
     }
     $metadataLimits = [
@@ -386,6 +385,25 @@ function cms_multilingual_language_prefix(PDO $pdo, string $locale): string
     }
     return $cache[$cacheKey] = $prefix;
 }
+
+/** Validate a public content slug, including Unicode letters used by Persian and Arabic. */
+function cms_multilingual_slug_is_valid(string $slug): bool
+{
+    return strlen($slug) <= 190
+        && preg_match('/\A[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:-[\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*\z/uD', $slug) === 1;
+}
+
+/** Build the canonical public path: pages live at the locale root; articles retain /article/. */
+function cms_multilingual_content_url_path(string $prefix, string $contentType, string $slug): string
+{
+    if (!in_array($contentType, ['page', 'article'], true) || !cms_multilingual_slug_is_valid($slug)) {
+        throw new InvalidArgumentException('مسیر محتوای چندزبانه معتبر نیست.');
+    }
+    $path = $prefix !== '' ? trim($prefix, '/') . '/' : '';
+    if ($contentType === 'article') $path .= 'article/';
+    return $path . rawurlencode($slug) . '/';
+}
+
 /** Write the small public-prefix to locale map consumed by static.php without bootstrapping PHP. */
 function cms_multilingual_build_locale_map(PDO $pdo): string
 {
@@ -1678,7 +1696,7 @@ function cms_multilingual_build_document(
     }
     if (is_array($sourceRow)) {
         $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-            . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/';
+            . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
         $sourceName = is_string($sourceLanguage) ? $sourceLanguage : 'فارسی';
         $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
             . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
@@ -1698,7 +1716,7 @@ function cms_multilingual_build_document(
             $path = $isCurrentLocale
                 ? $canonical
                 : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                    . $alternate['url_prefix'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
+                    . cms_multilingual_content_url_path((string) $alternate['url_prefix'], (string) $alternate['content_type'], (string) $alternate['slug']);
             if ($isCurrentLocale) $currentLocaleFound = true;
             $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                 . '" href="' . cms_content_render_escape($path) . '">';
@@ -2143,7 +2161,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     if (!is_string($direction)) throw new RuntimeException('زبان مقصد غیرفعال است.');
 
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
-    $canonicalPath = ($urlPrefix !== '' ? $urlPrefix . '/' : '') . $entry['content_type'] . '/' . $publishSlug . '/';
+    $canonicalPath = cms_multilingual_content_url_path($urlPrefix, (string) $entry['content_type'], (string) $publishSlug);
     $document = cms_multilingual_build_document(
         $pdo,
         $locale,
@@ -3130,7 +3148,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $direction = $language->fetchColumn();
     if (!is_string($direction)) return false;
     $entryPrefix = cms_multilingual_language_prefix($pdo, (string) $entry['locale']);
-    $canonicalPath = ($entryPrefix !== '' ? $entryPrefix . '/' : '') . $entry['content_type'] . '/' . $entry['slug'] . '/';
+    $canonicalPath = cms_multilingual_content_url_path($entryPrefix, (string) $entry['content_type'], (string) $entry['slug']);
     $document = cms_multilingual_build_document(
         $pdo,
         (string) $entry['locale'],
@@ -3232,12 +3250,13 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         if (!in_array($type, ['page', 'article'], true)) continue;
         $versions = [];
         if ($includeSource) {
-            $versions['fa-IR'] = $origin . $basePath . '/' . $type . '/' . $source['slug'] . '/';
+            $versions['fa-IR'] = $origin . $basePath . '/'
+                . cms_multilingual_content_url_path('', $type, (string) $source['slug']);
         }
         foreach ($translationsBySource[(string) $source['public_id']] ?? [] as $translation) {
             if ($translation['content_type'] !== $type) continue;
             $versions[(string) $translation['locale']] = $origin . $basePath . '/'
-                . $translation['url_prefix'] . '/' . $type . '/' . $translation['slug'] . '/';
+                . cms_multilingual_content_url_path((string) $translation['url_prefix'], $type, (string) $translation['slug']);
         }
         if ($versions === []) continue;
         $versionDefault = $versions['fa-IR'] ?? (reset($versions) ?: '');
