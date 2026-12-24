@@ -731,7 +731,8 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $existingLocal = null;
     if (is_file($localPath)) {
         $existing = cms_order_chatgpt_json_read($localPath);
-        if (($existing['module'] ?? '') !== $module || ($existing['order_id'] ?? '') !== $orderId) {
+        if (($existing['module'] ?? '') !== $module || ($existing['order_id'] ?? '') !== $orderId
+            || (isset($existing['site_id']) && $existing['site_id'] !== $siteId)) {
             throw new RuntimeException('شناسه سفارش محلی از قبل استفاده شده است.');
         }
         if (!empty($existing['local_outbox'])) return $existing;
@@ -1171,7 +1172,7 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
         if(isset($changes['order_path'])&&$changes['order_path']!==$expectedOrder)throw new InvalidArgumentException('مسیر سفارش با نام فایل خوانا همخوانی ندارد.');
         if(isset($changes['delivery_path'])&&$changes['delivery_path']!==$expectedDelivery)throw new InvalidArgumentException('مسیر تحویل با نام فایل خوانا همخوانی ندارد.');
     }
-    foreach (['schema_version', 'module', 'order_id', 'created_at'] as $locked) {
+    foreach (['schema_version', 'module', 'order_id', 'site_id', 'created_at'] as $locked) {
         unset($changes[$locked]);
     }
     $order = array_merge($order, $changes);
