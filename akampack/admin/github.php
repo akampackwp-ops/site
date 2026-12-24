@@ -307,7 +307,7 @@ try {
                 || ($order['queue_status'] ?? '') === 'completed'))
     ));
 } catch (Throwable $exception) {
-    error_log('CMS ChatGPT order list unavailable: ' . get_class($exception));
+    error_log('CMS ChatGPT order list unavailable: ' . get_class($exception) . ' / ' . $exception->getMessage());
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
 }
 $labels = [
