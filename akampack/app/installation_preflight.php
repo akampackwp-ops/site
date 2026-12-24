@@ -1,6 +1,16 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Validate the canonical lowercase UUIDv4 site identity used by installation config.
+ * This validates shape only; it does not generate an identity or prove ownership.
+ */
+function cms_installation_site_id_is_valid(mixed $siteId): bool
+{
+    return is_string($siteId)
+        && preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', $siteId) === 1;
+}
+
 /** Reject Windows namespace paths, invalid components, ADS, and reserved DOS device names. */
 function cms_installation_windows_path_is_safe(string $normalized): bool
 {
