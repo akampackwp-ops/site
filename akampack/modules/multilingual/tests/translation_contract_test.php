@@ -65,7 +65,12 @@ $assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode
 $assert(str_contains($staticSource, "\$encodedRedirectSlug = rawurlencode((string) \$redirect['slug']);"), 'multilingual redirect destinations URL-encode Persian, Arabic and other Unicode slugs');
 $assert(str_contains($staticSource, "\$appendRequestQuery = static function (string \$target): string") && str_contains($staticSource, "return is_string(\$query) && \$query !== '' ? \$target . '?' . \$query : \$target;"), 'all multilingual canonical redirects use a shared query-preservation helper');
 $assert(substr_count($staticSource, '$target = $appendRequestQuery($target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
+$publicCssSource = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/public.css');
 $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'), 'shared primary navigation exposes a page-specific language switcher slot');
+$assert(str_contains($publicCssSource, '.public-nav>.public-language-switcher')
+    && str_contains($publicCssSource, '.public-header>.public-language-switcher')
+    && str_contains($publicCssSource, 'align-self:flex-start'),
+    'language switcher has styled desktop navigation and no-menu mobile header layouts');
 $assert(str_contains($serviceSource, '<ul class="public-language-switcher" aria-label="Language">'), 'language switcher is rendered as a primary navigation list');
 $assert(str_contains($serviceSource, "elseif (\$sourceId === '')"), 'only home and archive documents may use language-home fallbacks; orphaned content gets no homepage links');
 $assert(str_contains($serviceSource, "\$isArticleArchive = str_starts_with(\$canonicalPath, '/blog')") && str_contains($serviceSource, "str_contains(\$canonicalPath, '/articles/')"), 'Persian and translated article category archives are detected separately from homepage documents');

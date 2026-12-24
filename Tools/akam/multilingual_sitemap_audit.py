@@ -56,6 +56,25 @@ def classify_url(url: str) -> tuple[str, str]:
     return language, route_key
 
 
+LANGUAGE_HREFLANG = {"fa": "fa-IR", "en": "en", "ar": "ar"}
+HREFLANG_LANGUAGE = {value: key for key, value in LANGUAGE_HREFLANG.items()}
+
+
+def is_safe_hreflang_url(url: str) -> bool:
+    """Accept only canonical HTTPS URLs on the site host and standard port."""
+    try:
+        parts = urllib.parse.urlsplit(url)
+        return (
+            parts.scheme.lower() == "https"
+            and (parts.hostname or "").lower() in ALLOWED_HOSTS
+            and parts.username is None
+            and parts.password is None
+            and parts.port in (None, 443)
+        )
+    except ValueError:
+        return False
+
+
 def validate_sitemap_url(url: str) -> None:
     """Allow only HTTPS sitemap URLs on the official host and default port."""
     parts = urllib.parse.urlsplit(url)
@@ -99,14 +118,26 @@ def fetch_xml(url: str, timeout: int = 20) -> bytes:
         return decode_sitemap_payload(payload, url)
 
 
-def parse_sitemap(xml_bytes: bytes) -> tuple[str, list[dict[str, str]]]:
+def parse_sitemap(xml_bytes: bytes) -> tuple[str, list[dict[str, object]]]:
     root = ET.fromstring(xml_bytes)
     kind = local_name(root.tag)
     if kind not in {"sitemapindex", "urlset"}:
         raise ValueError(f"Unsupported XML root: {root.tag}")
-    entries = []
+    entries: list[dict[str, object]] = []
     for node in root:
-        fields = {local_name(child.tag): (child.text or "").strip() for child in node}
+        fields: dict[str, object] = {}
+        alternates = []
+        for child in node:
+            name = local_name(child.tag)
+            if name == "link" and (child.attrib.get("rel", "").lower() == "alternate"):
+                alternates.append({
+                    "hreflang": child.attrib.get("hreflang", "").strip(),
+                    "href": child.attrib.get("href", "").strip(),
+                })
+            else:
+                fields[name] = (child.text or "").strip()
+        if alternates:
+            fields["alternates"] = alternates
         if fields.get("loc"):
             entries.append(fields)
     return kind, entries
@@ -141,19 +172,100 @@ def collect_sitemaps(start_url: str, fetcher=fetch_xml) -> tuple[list[dict[str, 
                         "url": normalized,
                         "lastmod": item.get("lastmod", ""),
                         "source_sitemap": sitemap_url,
+                        "alternates": item.get("alternates", []),
                     })
         except (OSError, urllib.error.URLError, ET.ParseError, ValueError, gzip.BadGzipFile) as exc:
             errors.append({"sitemap": sitemap_url, "error": str(exc)})
     return sorted(urls.values(), key=lambda row: row["url"]), sitemap_records + errors
 
 
-def build_inventory(url_rows: list[dict[str, str]]) -> dict:
-    grouped: dict[str, dict[str, dict[str, str]]] = defaultdict(dict)
-    rows = []
+def build_inventory(url_rows: list[dict[str, object]]) -> dict:
+    grouped: dict[str, dict[str, dict[str, object]]] = defaultdict(dict)
+    normalized_source: dict[str, dict[str, object]] = {}
+    parsed_alternates: dict[str, dict[str, str]] = {}
+    parsed_x_default: dict[str, str] = {}
+    issues_by_url: dict[str, list[str]] = {}
+
     for row in url_rows:
-        language, route_key = classify_url(row["url"])
+        url = normalize_url(str(row["url"]))
+        normalized_source.setdefault(url, row)
+        language, _ = classify_url(url)
+        alternates: dict[str, str] = {}
+        x_default = ""
+        issues: list[str] = []
+        raw_alternates = row.get("alternates", [])
+        if isinstance(raw_alternates, list):
+            for alternate in raw_alternates:
+                if not isinstance(alternate, dict):
+                    issues.append("alternate entry is not an object")
+                    continue
+                hreflang = str(alternate.get("hreflang", "")).strip()
+                href = str(alternate.get("href", "")).strip()
+                if not hreflang or not href:
+                    issues.append("alternate is missing hreflang or href")
+                    continue
+                if not is_safe_hreflang_url(href):
+                    issues.append(f"untrusted or non-HTTPS alternate URL: {hreflang}")
+                    continue
+                normalized_href = normalize_url(href)
+                if hreflang == "x-default":
+                    if x_default:
+                        issues.append("duplicate x-default alternate")
+                    x_default = normalized_href
+                    continue
+                if hreflang not in HREFLANG_LANGUAGE:
+                    issues.append(f"unsupported hreflang locale: {hreflang}")
+                    continue
+                if hreflang in alternates:
+                    issues.append(f"duplicate hreflang locale: {hreflang}")
+                    continue
+                alternates[hreflang] = normalized_href
+        parsed_alternates[url] = alternates
+        parsed_x_default[url] = x_default
+        issues_by_url[url] = issues
+
+    rows = []
+    hreflang_groups: dict[tuple[str, ...], dict[str, object]] = {}
+    for url, row in normalized_source.items():
+        language, route_key = classify_url(url)
         grouped[route_key].setdefault(language, row)
-        rows.append({**row, "language": language, "direction": LANGUAGES[language], "route_key": route_key})
+        alternates = parsed_alternates.get(url, {})
+        x_default = parsed_x_default.get(url, "")
+        issues = issues_by_url.get(url, [])
+        if not is_safe_hreflang_url(url):
+            issues.append("sitemap URL is not an allowed HTTPS site URL")
+        expected_locale = LANGUAGE_HREFLANG[language]
+        if alternates and alternates.get(expected_locale) != url:
+            issues.append(f"missing or incorrect self-reference for {expected_locale}")
+        for alternate_locale, alternate_url in alternates.items():
+            if alternate_url not in normalized_source:
+                issues.append(f"alternate target is absent from fetched sitemaps: {alternate_locale}")
+                continue
+            reciprocal_locale = expected_locale
+            reciprocal = parsed_alternates.get(alternate_url, {})
+            if reciprocal.get(reciprocal_locale) != url:
+                issues.append(f"alternate is not reciprocal: {alternate_locale}")
+        if x_default and alternates.get("fa-IR") != x_default:
+            issues.append("x-default does not match the Persian alternate")
+        rows.append({
+            **row,
+            "url": url,
+            "language": language,
+            "direction": LANGUAGES[language],
+            "route_key": route_key,
+            "hreflang_alternates": alternates,
+            "hreflang_x_default": x_default,
+            "hreflang_issues": sorted(set(issues)),
+        })
+        group_urls = tuple(sorted({url, *alternates.values()}))
+        if len(group_urls) > 1:
+            group = hreflang_groups.setdefault(group_urls, {
+                "urls": list(group_urls),
+                "source_urls": [],
+                "languages": alternates,
+            })
+            group["source_urls"].append(url)
+
     matches = []
     for route_key, locales in sorted(grouped.items()):
         available = sorted(locales)
@@ -167,16 +279,21 @@ def build_inventory(url_rows: list[dict[str, str]]) -> dict:
             "review_required": True,
         })
     counts = Counter(row["language"] for row in rows)
+    issue_count = sum(len(row["hreflang_issues"]) for row in rows)
     return {
         "source": DEFAULT_SITEMAP,
         "unique_url_count": len(rows),
         "language_counts": {lang: counts.get(lang, 0) for lang in LANGUAGES},
+        "hreflang_relationship_groups": list(hreflang_groups.values()),
+        "hreflang_issue_count": issue_count,
         "sitemap_and_errors": [],
         "urls": rows,
         "route_groups": matches,
         "notes": [
             "Language assignment is route-prefix based: /en/ and /ar/ are explicit; unprefixed URLs are classified as fa by the current site convention.",
             "Matching route keys are candidates only; identical paths do not prove equivalent translated content.",
+            "The actual xhtml:link hreflang relationships are audited independently, so translated pages may use different slugs.",
+            "Hreflang links must be reciprocal, self-referencing, HTTPS, and hosted on the official site.",
             "A missing language means no URL with the same normalized route key was found in the fetched sitemap, not that no translation exists.",
             "Translation group IDs remain blank until a human verifies page equivalence.",
         ],
@@ -245,8 +362,7 @@ def build_hreflang_links(records: list[dict], requested_group: str) -> list[dict
             and item.get("translation_status") == "published"
             and item.get("equivalence_verified") is True
             and locale in LANGUAGES
-            and is_site_url(url)
-            and urllib.parse.urlsplit(url).scheme == "https"
+            and is_safe_hreflang_url(url)
             and locale not in valid
         ):
             valid[locale] = normalize_url(url)
@@ -320,10 +436,21 @@ def write_outputs(result: dict, output_dir: Path, sitemap_records: list[dict[str
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     with (output_dir / "multilingual-url-inventory.csv").open("w", newline="", encoding="utf-8-sig") as handle:
-        fields = ["url", "language", "direction", "route_key", "lastmod", "source_sitemap"]
+        fields = ["url", "language", "direction", "route_key", "lastmod", "source_sitemap", "hreflang_alternates", "hreflang_x_default", "hreflang_issues"]
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(result["urls"])
+        for row in result["urls"]:
+            writer.writerow({
+                "url": row["url"],
+                "language": row["language"],
+                "direction": row["direction"],
+                "route_key": row["route_key"],
+                "lastmod": row.get("lastmod", ""),
+                "source_sitemap": row.get("source_sitemap", ""),
+                "hreflang_alternates": json.dumps(row.get("hreflang_alternates", {}), ensure_ascii=False),
+                "hreflang_x_default": row.get("hreflang_x_default", ""),
+                "hreflang_issues": "|".join(row.get("hreflang_issues", [])),
+            })
     with (output_dir / "translation-route-candidates.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         fields = ["route_key", "translation_group_id", "languages_found", "candidate_equivalents", "missing_languages", "match_status", "review_required"]
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -349,11 +476,13 @@ def main() -> int:
     print(json.dumps({
         "unique_url_count": result["unique_url_count"],
         "language_counts": result["language_counts"],
+        "hreflang_relationship_groups": len(result["hreflang_relationship_groups"]),
+        "hreflang_issue_count": result["hreflang_issue_count"],
         "sitemaps_read": sum(item.get("type") in {"sitemapindex", "urlset"} for item in records),
         "errors": [item for item in records if "error" in item],
         "output_dir": str(args.output_dir),
     }, ensure_ascii=False, indent=2))
-    return 0 if urls and not any("error" in item for item in records) else 1
+    return 0 if urls and not any("error" in item for item in records) and result["hreflang_issue_count"] == 0 else 1
 
 
 if __name__ == "__main__":

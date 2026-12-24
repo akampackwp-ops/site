@@ -323,7 +323,7 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
                     $slug = $landingSlug;
                     $resolvedSelectedHomepage = true;
                 } else {
-                    // Keep the separately configured blog landing page behavior unchanged.
+                    // Redirect the archive alias directly to the selected page's canonical locale URL.
                     $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
                     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
                     $prefix = '';
@@ -332,7 +332,11 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
                             if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
                         }
                     }
-                    $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '') . 'page/' . rawurlencode($landingSlug) . '/';
+                    $sameAsSiteHomepage = $landingId !== null
+                        && (int) $landingId > 0
+                        && (int) $landingId === (int) ($landingSettings['homepage_page_id'] ?? 0);
+                    $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '')
+                        . ($sameAsSiteHomepage ? '' : rawurlencode($landingSlug) . '/');
                     $target = $appendRequestQuery($target);
                     header('Location: ' . $target, true, 302);
                     exit;

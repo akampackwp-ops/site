@@ -85,6 +85,13 @@ try {
     $packageZip->close();
     $import1 = cms_update_package_import($package1, $target, $privateTarget);
     $assert($import1['version_id'] === $first['version_id'], 'target imports exact package version');
+    $targetStateAfterImport = cms_update_json_read($privateTarget . '/updates/current.json');
+    $rollbackDirectory = (string) ($targetStateAfterImport['rollback_directory'] ?? '');
+    $rollbackPath = $privateTarget . '/updates/rollback/' . $rollbackDirectory;
+    $assert($rollbackDirectory !== '' && is_dir($rollbackPath), 'pre-update code backup is retained in the private rollback workspace');
+    $assert(file_get_contents($rollbackPath . '/app/core.php') === 'old-core', 'rollback backup contains the original core before replacement');
+    $assert(!file_exists($rollbackPath . '/app/site-data.json') && !file_exists($rollbackPath . '/media/site-photo.jpg'),
+        'rollback backup excludes site-specific JSON and media as well as the update package');
     $assert(file_get_contents($target . '/app/core.php') === 'old-core', 'managed core file is installed');
     $assert(file_get_contents($target . '/app/site-data.json') === '{"site":"target-data"}', 'target JSON site data is preserved');
     $assert(file_get_contents($target . '/media/site-photo.jpg') === 'target-photo', 'target media is preserved');

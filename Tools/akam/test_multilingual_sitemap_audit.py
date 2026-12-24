@@ -2,8 +2,11 @@
 """Offline regression tests for the AkamPack multilingual sitemap audit."""
 from __future__ import annotations
 
+import csv
 import gzip
+import tempfile
 import unittest
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import multilingual_sitemap_audit as audit
@@ -36,10 +39,14 @@ class SitemapAuditTests(unittest.TestCase):
         kind, entries = audit.parse_sitemap(index)
         self.assertEqual(kind, "sitemapindex")
         self.assertEqual(entries[0]["loc"], "https://akampack.com/pages.xml")
-        urlset = b'''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://akampack.com/en/film/</loc><lastmod>2026-12-01</lastmod></url></urlset>'''
+        urlset = b'''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"><url><loc>https://akampack.com/en/film/</loc><lastmod>2026-12-01</lastmod><xhtml:link rel="alternate" hreflang="fa-IR" href="https://akampack.com/film/"/><xhtml:link rel="alternate" hreflang="en" href="https://akampack.com/en/film/"/></url></urlset>'''
         kind, entries = audit.parse_sitemap(urlset)
         self.assertEqual(kind, "urlset")
         self.assertEqual(entries[0]["lastmod"], "2026-12-01")
+        self.assertEqual(entries[0]["alternates"], [
+            {"hreflang": "fa-IR", "href": "https://akampack.com/film/"},
+            {"hreflang": "en", "href": "https://akampack.com/en/film/"},
+        ])
 
     def test_parse_sitemap_rejects_unknown_root(self):
         with self.assertRaises(ValueError):
@@ -56,6 +63,7 @@ class SitemapAuditTests(unittest.TestCase):
         }
         urls, records = audit.collect_sitemaps("https://akampack.com/index.xml", fetcher=lambda url: documents[url])
         self.assertEqual([row["url"] for row in urls], ["https://akampack.com/en/film/"])
+        self.assertEqual(urls[0]["alternates"], [])
         self.assertEqual(len(records), 2)
 
     def test_build_inventory_groups_fa_en_ar_as_candidate_equivalents(self):
@@ -68,6 +76,75 @@ class SitemapAuditTests(unittest.TestCase):
         self.assertEqual(result["language_counts"], {"fa": 1, "en": 1, "ar": 1})
         self.assertEqual(result["route_groups"][0]["languages_found"], ["ar", "en", "fa"])
         self.assertTrue(result["route_groups"][0]["review_required"])
+
+    def test_inventory_flags_non_https_source_urls(self):
+        result = audit.build_inventory([{
+            "url": "http://akampack.com/page/",
+            "lastmod": "", "source_sitemap": "x",
+        }])
+        self.assertIn("sitemap URL is not an allowed HTTPS site URL", result["urls"][0]["hreflang_issues"])
+        self.assertEqual(result["hreflang_issue_count"], 1)
+
+    def test_hreflang_groups_support_different_translated_slugs(self):
+        fa = "https://akampack.com/stretch-film/"
+        en = "https://akampack.com/en/stretch-film-product/"
+        ar = "https://akampack.com/ar/film-stretch/"
+        links = [
+            {"hreflang": "fa-IR", "href": fa},
+            {"hreflang": "en", "href": en},
+            {"hreflang": "ar", "href": ar},
+            {"hreflang": "x-default", "href": fa},
+        ]
+        rows = [
+            {"url": fa, "lastmod": "", "source_sitemap": "x", "alternates": links},
+            {"url": en, "lastmod": "", "source_sitemap": "x", "alternates": links},
+            {"url": ar, "lastmod": "", "source_sitemap": "x", "alternates": links},
+        ]
+        result = audit.build_inventory(rows)
+        self.assertEqual(len(result["hreflang_relationship_groups"]), 1)
+        self.assertEqual(result["hreflang_relationship_groups"][0]["urls"], sorted([fa, en, ar]))
+        self.assertEqual(result["hreflang_issue_count"], 0)
+        self.assertTrue(all(not row["hreflang_issues"] for row in result["urls"]))
+        self.assertEqual(len(result["route_groups"]), 3)
+
+    def test_hreflang_audit_flags_offsite_missing_and_nonreciprocal_targets(self):
+        fa = "https://akampack.com/stretch-film/"
+        en = "https://akampack.com/en/stretch-film-product/"
+        rows = [
+            {"url": fa, "lastmod": "", "source_sitemap": "x", "alternates": [
+                {"hreflang": "fa-IR", "href": fa},
+                {"hreflang": "en", "href": en},
+                {"hreflang": "ar", "href": "https://evil.example/ar/film/"},
+            ]},
+            {"url": en, "lastmod": "", "source_sitemap": "x", "alternates": [
+                {"hreflang": "en", "href": en},
+            ]},
+        ]
+        result = audit.build_inventory(rows)
+        issues = " ".join(result["urls"][0]["hreflang_issues"])
+        self.assertIn("untrusted or non-HTTPS alternate URL: ar", issues)
+        self.assertIn("alternate is not reciprocal: en", issues)
+        self.assertGreaterEqual(result["hreflang_issue_count"], 2)
+
+    def test_hreflang_url_allowlist_rejects_credentials_and_nonstandard_ports(self):
+        self.assertFalse(audit.is_safe_hreflang_url("https://user:pass@akampack.com/page/"))
+        self.assertFalse(audit.is_safe_hreflang_url("https://akampack.com:8443/page/"))
+        self.assertTrue(audit.is_safe_hreflang_url("https://www.akampack.com/page/"))
+
+    def test_write_outputs_exports_hreflang_audit_fields(self):
+        url = "https://akampack.com/en/film-product/"
+        result = audit.build_inventory([{
+            "url": url, "lastmod": "", "source_sitemap": "x",
+            "alternates": [{"hreflang": "en", "href": url}],
+        }])
+        with tempfile.TemporaryDirectory() as directory:
+            audit.write_outputs(result, Path(directory), [])
+            with (Path(directory) / "multilingual-url-inventory.csv").open(
+                newline="", encoding="utf-8-sig"
+            ) as handle:
+                row = next(csv.DictReader(handle))
+            self.assertEqual(row["hreflang_alternates"], '{"en": "https://akampack.com/en/film-product/"}')
+            self.assertEqual(row["hreflang_issues"], "")
 
     def test_locale_selection_never_falls_back_to_another_language(self):
         records = audit.localized_demo_records()

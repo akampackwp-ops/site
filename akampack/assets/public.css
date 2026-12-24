@@ -19,6 +19,10 @@
 @media(max-width:600px){.public-header{align-items:flex-start;flex-direction:column;gap:4px}}
 
 .public-header{flex-wrap:wrap}
+.public-header>.public-language-switcher{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-block:0;margin-inline-start:auto;padding:0;list-style:none}
+.public-header>.public-language-switcher a{display:block;color:#294657;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
+.public-header>.public-language-switcher a:hover{text-decoration:underline}
+@media(max-width:600px){.public-header>.public-language-switcher{align-self:flex-start;margin-inline-start:0}}
 .public-nav{display:flex;align-items:center;flex:1 1 100%;min-width:0;gap:12px}
 .public-nav ul{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0;padding:0;list-style:none}
 .public-nav li{position:relative}
@@ -66,7 +70,7 @@
 
 /* Authored navigation markup with optional overlay or sticky positioning. */
 .public-site.menu-overlay .public-header{position:absolute;inset-block-start:0;inset-inline:0;z-index:30;background:transparent;color:#fff}
-.public-site.menu-overlay .public-brand,.public-site.menu-overlay .public-nav a,.public-site.menu-overlay .public-header p{color:#fff}
+.public-site.menu-overlay .public-brand,.public-site.menu-overlay .public-nav a,.public-site.menu-overlay .public-header p,.public-site.menu-overlay .public-header>.public-language-switcher a{color:#fff}
 .public-site.menu-overlay .public-menu-toggle{border-color:#ffffff66;background:#ffffff1a;color:#fff}
 .public-site.menu-sticky .public-header{position:sticky;inset-block-start:0;z-index:30}
 .footer-nav{flex:1 1 100%;width:100%}

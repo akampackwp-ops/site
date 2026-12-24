@@ -72,6 +72,11 @@ $assert(str_contains($adminSource, 'seo-audit-stats') && str_contains($adminSour
 $assert(str_contains($editorAuditSource, "(\$report['content_type'] ?? '') !== 'article'") && str_contains($orderSource, "(\$row['content_type'] ?? '') !== 'article'") && str_contains($packageSource, "if (\$aiReady && \$type !== 'article') continue;"), 'AI SEO submission paths exclude page-builder pages');
 $assert(str_contains($runtimeSeoSource, 'cms_seo_detect_request_site_url') && str_contains($runtimeSeoSource, 'cms_seo_robots_directive') && str_contains($runtimeSeoSource, "'sitemap_enabled' => true"), 'SEO domain, robots and sitemap policy are automatic');
 $assert(str_contains($runtimeSeoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"') && str_contains($runtimeSeoSource, 'equivalence_verified = 1') && str_contains($runtimeSeoSource, "'alternates' =>"), 'multilingual sitemaps include only verified published translations with hreflang alternates');
+$assert(str_contains($runtimeSeoSource, '$archiveRootUrls')
+    && str_contains($runtimeSeoSource, '$archiveRootCount')
+    && str_contains($runtimeSeoSource, '$blogPublicId')
+    && !str_contains($runtimeSeoSource, 'id <> :blog_id'),
+    'selected blog landing pages are indexed as pages while only non-redirecting locale archives remain in the sitemap');
 $assert(str_contains($runtimeSeoSource, '$homeRootCount')
     && str_contains($runtimeSeoSource, '$homeRootUrls')
     && str_contains($runtimeSeoSource, '$hasVerifiedHomepage')

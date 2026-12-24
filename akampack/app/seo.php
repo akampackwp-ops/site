@@ -425,15 +425,36 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $postLastmod = $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
         $pageLastmod = $pdo->query("SELECT MAX(updated_at) FROM content_items WHERE content_type = 'page' AND status = 'published'")->fetchColumn();
         $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
-        $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND (:home_check = 0 OR id <> :home_id) AND (:blog_check = 0 OR id <> :blog_id)");
-        $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId, 'blog_check' => $blogHomepageId, 'blog_id' => $blogHomepageId]);
+        $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND (:home_check = 0 OR id <> :home_id)");
+        $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId]);
+        $blogPublicId = null;
+        if ($blogHomepageId > 0) {
+            $blogSource = $pdo->prepare("SELECT public_id FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1");
+            $blogSource->execute(['id' => $blogHomepageId]);
+            $blogPublicId = $blogSource->fetchColumn();
+            if (!is_string($blogPublicId) || $blogPublicId === '') $blogPublicId = null;
+        }
         $homeRootCount = 1;
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
                 if ($locale !== 'fa-IR' && $prefix !== '') $homeRootCount++;
             }
         }
-        $pageCount = (int) $pageCountStatement->fetchColumn() + $homeRootCount + 1;
+        $archiveRootCount = 0;
+        if ($blogHomepageId <= 0 || !is_string($blogPublicId)) {
+            $archiveRootCount = 1;
+            if ($multilingualReady) {
+                foreach ($localePrefixes as $locale => $prefix) {
+                    if ($locale !== 'fa-IR' && $prefix !== '') $archiveRootCount++;
+                }
+            }
+        } elseif ($multilingualReady) {
+            foreach ($localePrefixes as $locale => $prefix) {
+                if ($locale !== 'fa-IR' && $prefix !== ''
+                    && !isset($translationGroups[$blogPublicId]['page'][$locale])) $archiveRootCount++;
+            }
+        }
+        $pageCount = (int) $pageCountStatement->fetchColumn() + $homeRootCount + $archiveRootCount;
         $groups[] = ['name' => 'post', 'count' => $postCount, 'lastmod' => $postLastmod];
         $groups[] = ['name' => 'page', 'count' => $pageCount, 'lastmod' => $pageLastmod];
         $categoryLastmod = null;
@@ -499,14 +520,11 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'page' AND status = 'published'
              AND (:homepage_id_check = 0 OR id <> :homepage_id_exclude)
-             AND (:blog_id_check = 0 OR id <> :blog_id_exclude)
              ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
         $statement->execute([
             'homepage_id_check' => $homepageId,
             'homepage_id_exclude' => $homepageId,
-            'blog_id_check' => $blogHomepageId,
-            'blog_id_exclude' => $blogHomepageId,
         ]);
         $rows = [];
         $homeLastmod = null;
@@ -518,18 +536,15 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $homeLastmod = is_array($homeRow) ? ($homeRow['updated_at'] ?? null) : null;
             $homePublicId = is_array($homeRow) ? ($homeRow['public_id'] ?? null) : null;
         }
-        $blogLastmod = null;
         $blogPublicId = null;
         if ($blogHomepageId > 0) {
-            $blog = $pdo->prepare("SELECT public_id, updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+            $blog = $pdo->prepare("SELECT public_id FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
             $blog->execute(['id' => $blogHomepageId]);
-            $blogRow = $blog->fetch(PDO::FETCH_ASSOC);
-            $blogLastmod = is_array($blogRow) ? ($blogRow['updated_at'] ?? null) : null;
-            $blogPublicId = is_array($blogRow) ? ($blogRow['public_id'] ?? null) : null;
+            $blogPublicId = $blog->fetchColumn();
+            if (!is_string($blogPublicId) || $blogPublicId === '') $blogPublicId = null;
         }
         $homeVersions = ['fa-IR' => $base . '/'];
         $homeRootUrls = ['fa-IR' => $base . '/'];
-        $archiveVersions = ['fa-IR' => $base . '/blog/'];
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
                 if ($locale === 'fa-IR' || $prefix === '') continue;
@@ -538,10 +553,30 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 $hasVerifiedHomepage = $homepageId <= 0
                     || (is_string($homePublicId) && isset($translationGroups[$homePublicId]['page'][$locale]));
                 if ($hasVerifiedHomepage) $homeVersions[$locale] = $localeHomeUrl;
-                $archiveVersions[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
             }
         }
         $homeAlternates = $makeAlternates($homeVersions);
+        $archiveRootUrls = [];
+        $archiveAlternates = [];
+        if ($blogHomepageId <= 0 || !is_string($blogPublicId)) {
+            $archiveRootUrls['fa-IR'] = $base . '/blog/';
+            if ($multilingualReady) {
+                foreach ($localePrefixes as $locale => $prefix) {
+                    if ($locale === 'fa-IR' || $prefix === '') continue;
+                    $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
+                }
+            }
+            $archiveAlternates = $makeAlternates($archiveRootUrls);
+        } elseif ($multilingualReady) {
+            foreach ($localePrefixes as $locale => $prefix) {
+                if ($locale === 'fa-IR' || $prefix === ''
+                    || isset($translationGroups[$blogPublicId]['page'][$locale])) continue;
+                $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
+            }
+        }
+        $archiveLastmod = $archiveRootUrls !== []
+            ? $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn()
+            : null;
         $rows = [];
         if ($page === 1) {
             foreach ($homeRootUrls as $homeLocale => $homeUrl) {
@@ -557,8 +592,14 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                     'alternates' => $hasVerifiedHomepage ? $homeAlternates : [],
                 ];
             }
-            $rows[] = ['loc' => $base . '/blog/', 'last_modified' => $blogLastmod, 'public_id' => $blogPublicId,
-                'alternates' => $makeAlternates($archiveVersions)];
+            foreach ($archiveRootUrls as $archiveUrl) {
+                $rows[] = [
+                    'loc' => $archiveUrl,
+                    'last_modified' => $archiveLastmod,
+                    'public_id' => null,
+                    'alternates' => $archiveAlternates,
+                ];
+            }
         }
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = (string) ($row['slug'] ?? '');
