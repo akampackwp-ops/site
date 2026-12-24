@@ -662,10 +662,16 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
     $package['order_path'] = $remotePath;
     $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+    $existingLocal = null;
     if (is_file($localPath)) {
         $existing = cms_order_chatgpt_json_read($localPath);
-        if (($existing['module'] ?? '') === $module && ($existing['order_id'] ?? '') === $orderId) return $existing;
-        throw new RuntimeException('شناسه سفارش محلی از قبل استفاده شده است.');
+        if (($existing['module'] ?? '') !== $module || ($existing['order_id'] ?? '') !== $orderId) {
+            throw new RuntimeException('شناسه سفارش محلی از قبل استفاده شده است.');
+        }
+        if (!empty($existing['local_outbox'])) return $existing;
+        if (($existing['status'] ?? '') !== 'send_failed') return $existing;
+        // Legacy direct-send failures can be reconstructed by their module adapter.
+        $existingLocal = $existing;
     }
     $outboxDirectory = cms_order_chatgpt_private_root() . '/outbox/' . $module;
     if (is_link(dirname($outboxDirectory)) || is_link($outboxDirectory)) {
@@ -682,12 +688,12 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         throw new RuntimeException('فایل بسته صف پس از ذخیره قابل تأیید نیست.');
     }
     $outboxIdentity = ['dev' => (int) $outboxStat['dev'], 'ino' => (int) $outboxStat['ino']];
-    $local = [
+    $local = array_merge($existingLocal ?? [], [
         'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
         'module' => $module,
         'order_id' => $orderId,
         'status' => 'queued',
-        'created_at' => (string) ($package['created_at'] ?? gmdate(DATE_ATOM)),
+        'created_at' => (string) ($existingLocal['created_at'] ?? $package['created_at'] ?? gmdate(DATE_ATOM)),
         'updated_at' => gmdate(DATE_ATOM),
         'order_path' => $remotePath,
         'delivery_path' => $package['expected_delivery_path'],
@@ -698,7 +704,8 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'quantity' => max(1, (int) ($package['quantity'] ?? 1)),
         'local_outbox' => true,
         'send_attempts' => 0,
-    ];
+        'send_error' => '',
+    ]);
     try {
         cms_order_chatgpt_json_write($localPath, $local);
     } catch (Throwable $exception) {
