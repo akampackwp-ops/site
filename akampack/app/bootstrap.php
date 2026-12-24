@@ -96,9 +96,19 @@ if (!array_key_exists('brand_reference_folder', $config)
     exit('مسیر ریشه بانک دانش برند در تنظیمات نصب معتبر نیست؛ تنظیم مالکیت‌دار لازم است.');
 }
 $brandReferenceFolder = $config['brand_reference_folder'];
-if (defined('CMS_BRAND_REFERENCE_FOLDER') || !define('CMS_BRAND_REFERENCE_FOLDER', $brandReferenceFolder)) {
+$repositoryRoot = dirname($applicationRoot);
+if (!cms_installation_brand_reference_folder_resolves_safely($repositoryRoot, $brandReferenceFolder)) {
     http_response_code(503);
-    exit('ثبت مسیر بانک دانش برند در زمان اجرا ممکن نیست.');
+    exit('مسیر بانک دانش برند وجود ندارد، از ریشه مجاز خارج می‌شود یا شامل symlink است.');
+}
+$brandReferenceRealPath = realpath($repositoryRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $brandReferenceFolder));
+if ($brandReferenceRealPath === false
+    || defined('CMS_BRAND_REFERENCE_FOLDER')
+    || defined('CMS_BRAND_REFERENCE_PATH')
+    || !define('CMS_BRAND_REFERENCE_FOLDER', $brandReferenceFolder)
+    || !define('CMS_BRAND_REFERENCE_PATH', $brandReferenceRealPath)) {
+    http_response_code(503);
+    exit('ثبت مسیر canonical بانک دانش برند در زمان اجرا ممکن نیست.');
 }
 
 $privatePath = !cms_installation_path_input_is_valid($config['private_path'])
