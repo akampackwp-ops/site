@@ -179,7 +179,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $notice='دسترسی Search Console تأیید شد و Property همین سایت انتخاب شد.';
         }elseif($action==='refresh_ga4_properties'){
             $properties=google_reports_discover_ga4_properties();
-            $ga4Error='این حساب گوگل هیچ Property قابل دسترسی در Google Analytics 4 ندارد.';
+            $ga4Error='این حساب گوگل هیچ Property قابل دسترسی در گوگل آنالیتیکس ندارد.';
             google_reports_config_update(static function(array $stored)use($properties,$ga4Error):array{
                 $oldSelected=(string)($stored['selected_ga4_property']??'');$selectedValid=false;
                 foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$selectedValid=true;break;}}
@@ -539,7 +539,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <script src="<?=cms_escape($asset.'script.js')?>" defer></script></head><body>
 <?php $adminUser=$actor;$activeSection='module-google_reports';$adminTitle='گزارش و تحلیل گوگل';require dirname(__DIR__,2).'/admin/layout-start.php';?>
 <main class="google-reports">
-<header class="gr-head"><div></div><div class="gr-head-actions"><span class="gr-status <?= $connected?'is-on':'is-off' ?>"><?= $connected?'حساب گوگل متصل':'گوگل متصل نیست' ?></span><span class="gr-status <?= $gscReady?'is-on':'is-off' ?>"><?= $gscReady?'Search Console آماده':'Search Console در دسترس نیست' ?></span><span class="gr-status <?= $ga4Ready?'is-on':'is-off' ?>"><?= $ga4Ready?'Analytics آماده':'Analytics در دسترس نیست' ?></span></div></header>
+<header class="gr-head"><div></div><div class="gr-head-actions"><span class="gr-status <?= $connected?'is-on':'is-off' ?>"><?= $connected?'حساب گوگل متصل':'گوگل متصل نیست' ?></span><span class="gr-status <?= $gscReady?'is-on':'is-off' ?>"><?= $gscReady?'گوگل کنسول آماده':'گوگل کنسول در دسترس نیست' ?></span><span class="gr-status <?= $ga4Ready?'is-on':'is-off' ?>"><?= $ga4Ready?'گوگل آنالیتیکس آماده':'گوگل آنالیتیکس در دسترس نیست' ?></span></div></header>
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
 <nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>">
 <button type="button" class="gr-tab <?= $activeTab==='archive'?'is-active':'' ?>" id="gr-tab-archive" role="tab" aria-selected="<?= $activeTab==='archive'?'true':'false' ?>" aria-controls="gr-archive-panel">آرشیو گزارش‌ها</button>
@@ -556,7 +556,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 </section>
 <section class="gr-panel" id="gr-reports-panel" role="tabpanel" aria-labelledby="gr-tab-reports" <?= $activeTab==='reports' ? '' : 'hidden' ?>>
 <article class="gr-card gr-report-toolbar">
-<div class="gr-report-toolbar-head"><div><h2>گزارش‌گیری سایت</h2><p>دریافت و ذخیره آمار Google Analytics و Search Console</p></div></div>
+<div class="gr-report-toolbar-head"><div><h2>گزارش‌گیری سایت</h2><p>دریافت و ذخیره آمار گوگل آنالیتیکس و گوگل کنسول</p></div></div>
 <div class="gr-report-actions">
 <form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button type="submit" <?=(!$connected||!$sourceReady||!empty($schedule['enabled']))?'disabled':''?>>دریافت گزارش و ثبت سفارش تحلیل</button></form>
 </div>
@@ -655,7 +655,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <a class="gr-archive-item" href="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=archive&report='.$archiveId)?>">
 <span class="gr-archive-icon">↗</span>
 <span class="gr-archive-copy"><strong><?=cms_escape($archiveSite)?></strong><small><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($archivePeriod['end_date']??'')))?> · <?=cms_escape(cms_content_admin_tehran_datetime($archiveItem['created_at']??null))?></small></span>
-<span class="gr-archive-meta"><span><?=!empty($archiveData['ga4']['status'])&&$archiveData['ga4']['status']==='ok'?'GA4 ✓':'GA4 —'?></span><span><?=!empty($archiveData['gsc']['status'])&&$archiveData['gsc']['status']==='ok'?'GSC ✓':'GSC —'?></span><?php if($archiveWarnings):?><em><?=$progressFa($archiveWarnings)?> هشدار</em><?php endif;?></span>
+<span class="gr-archive-meta"><span><?=!empty($archiveData['ga4']['status'])&&$archiveData['ga4']['status']==='ok'?'گوگل آنالیتیکس ✓':'گوگل آنالیتیکس —'?></span><span><?=!empty($archiveData['gsc']['status'])&&$archiveData['gsc']['status']==='ok'?'گوگل کنسول ✓':'گوگل کنسول —'?></span><?php if($archiveWarnings):?><em><?=$progressFa($archiveWarnings)?> هشدار</em><?php endif;?></span>
 <span class="gr-archive-open">مشاهده گزارش</span>
 </a>
 <?php endforeach;endif;?>
