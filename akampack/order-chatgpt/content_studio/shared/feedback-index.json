@@ -1,6 +1,6 @@
 {
     "schema": 1,
-    "updated_at": "2026-12-24T12:55:36+00:00",
+    "updated_at": "2026-12-24T13:10:08+00:00",
     "items": [
         {
             "article_file": "20261219-205730-55a1bd4b-001.json",
@@ -103,6 +103,18 @@
                     "at": "2026-12-24T12:55:36+00:00"
                 }
             ]
+        },
+        {
+            "article_file": "20261224-125541-74a91f84-001.json",
+            "order_id": "20261224-125541-74a91f84",
+            "title": "قیمت رول پایین‌تر همیشه به‌صرفه‌تر نیست؛ هزینه واقعی پالت‌بندی را بسنجید",
+            "slug": "stretch-film-cost-per-pallet",
+            "rating": "unrated",
+            "archived": false,
+            "deleted": false,
+            "note": "",
+            "updated_at": "2026-12-24T13:10:08+00:00",
+            "history": []
         }
     ]
 }
