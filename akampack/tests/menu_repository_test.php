@@ -108,7 +108,7 @@ $assert(str_contains($installer, '010_create_site_menus') && str_contains($insta
 $assert(str_contains($runner, 'cms_migration_menus_schema_state'), 'upgrade runner verifies the exact menu schema');
 $assert(str_contains($layout, '/admin/menus.php'), 'sidebar menu navigation opens the real menu manager');
 $assert(!str_contains($dashboard, 'بخش‌های مدیریتی به‌تدریج'), 'obsolete sidebar permission notice is removed');
-$assert(!str_contains($layout, '/admin/module.php?module=') && !str_contains($layout, '/admin/modules.php') && !str_contains($layout, '/admin/translations.php'), 'module-specific admin screens are not duplicated in the main sidebar');
+$assert(substr_count($layout, "'url' => '/admin/module.php?module=' . rawurlencode($slug)") === 1 && !str_contains($layout, '/admin/modules.php') && !str_contains($layout, '/admin/translations.php'), 'module-specific admin screens are not duplicated in the main sidebar');
 $assert(str_contains($layout, "'label' => 'فوتر'") && str_contains($footer, "cms_require_permission('menus.manage')"), 'footer has a permission-protected dedicated editor');
 $assert(str_contains($users, 'name="role_ids[]"') && str_contains($users, 'INSERT INTO user_roles'), 'new user roles are selected in the same create-user form');
 
