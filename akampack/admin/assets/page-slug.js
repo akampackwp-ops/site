@@ -11,6 +11,7 @@
 
   const makeSlug = (value) => value
     .normalize('NFC')
+    .toLowerCase()
     .trim()
     .replace(/[\s\u00a0]+/gu, '-')
     .replace(/[^\p{L}\p{N}-]/gu, '-')
