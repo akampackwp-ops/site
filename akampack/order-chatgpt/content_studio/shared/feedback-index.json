@@ -1,6 +1,6 @@
 {
     "schema": 1,
-    "updated_at": "2026-12-24T09:28:34+00:00",
+    "updated_at": "2026-12-24T09:29:22+00:00",
     "items": [
         {
             "article_file": "20261219-205730-55a1bd4b-001.json",
@@ -25,11 +25,16 @@
             "title": "کیفیت فیلم استرچ را با چه آزمون‌هایی ارزیابی کنیم؟",
             "slug": "stretch-film-quality-tests-and-evaluation",
             "rating": "unrated",
-            "archived": false,
-            "deleted": false,
+            "archived": true,
+            "deleted": true,
             "note": "",
-            "updated_at": "2026-12-23T18:45:19+00:00",
-            "history": []
+            "updated_at": "2026-12-24T09:29:22+00:00",
+            "history": [
+                {
+                    "action": "delete",
+                    "at": "2026-12-24T09:29:22+00:00"
+                }
+            ]
         },
         {
             "article_file": "20261219-205730-7b89abde-001.json",
