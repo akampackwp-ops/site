@@ -57,7 +57,7 @@
           "social_title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 180
+            "maxLength": 120
           },
           "slug": {
             "type": "string",
