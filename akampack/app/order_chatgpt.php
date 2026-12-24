@@ -1672,7 +1672,12 @@ function cms_order_chatgpt_sync_module(string $module): array
                 }
                 // Superseded Content Studio orders are terminal locally. Ignore any
                 // late status or delivery files so synchronization cannot revive them.
-                if (in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected'], true)) {
+                if (($currentOrder['status'] ?? '') === 'completed') {
+                    // A completed local order is terminal; late remote markers are expected
+                    // and must not be reported as rejected/duplicate files.
+                    continue;
+                }
+                if (in_array(($currentOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) {
                     $result['ignored'][] = $name;
                     continue;
                 }
