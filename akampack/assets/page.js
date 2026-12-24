@@ -1,9 +1,11 @@
 (() => {
 /* Page-only interactions. Loaded only for published pages. */
 /* Keep lightboxes operational even if the global site script fails to initialize. */
+const pageDialogFocus = new WeakMap();
 const pageOpenDialog = (dialog, focusTarget) => {
   const previous = document.activeElement;
   if (!dialog) return previous;
+  pageDialogFocus.set(dialog, previous);
   dialog.classList.add('is-open');
   dialog.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('lightbox-open');
@@ -15,8 +17,12 @@ const pageCloseDialog = (dialog, previous) => {
   if (!dialog) return;
   dialog.classList.remove('is-open');
   dialog.setAttribute('aria-hidden', 'true');
-  document.documentElement.classList.remove('lightbox-open');
-  if (previous?.isConnected) previous.focus?.();
+  const restoreFocus = previous || pageDialogFocus.get(dialog);
+  pageDialogFocus.delete(dialog);
+  if (!document.querySelector('.certificate-lightbox.is-open, .video-popup.is-open, .events-video.is-open, .video-lightbox.is-open, .lightbox.is-open')) {
+    document.documentElement.classList.remove('lightbox-open');
+  }
+  if (restoreFocus?.isConnected) restoreFocus.focus?.();
 };
 const pageResetVideo = video => {
   if (!video) return;
@@ -68,6 +74,16 @@ const pageBindBackdropClose = (dialog, close) => {
     if (event.target === dialog) close();
   });
 };
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+  const dialog = [...document.querySelectorAll('.certificate-lightbox.is-open, .video-popup.is-open, .events-video.is-open, .video-lightbox.is-open, .lightbox.is-open')].at(-1);
+  if (!dialog) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  pageCloseDialog(dialog);
+  const video = dialog.querySelector('video');
+  if (video) pageResetVideo(video);
+}, true);
 
 const runPageFeature = (name, setup) => {
   try {
