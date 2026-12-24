@@ -1,0 +1,57 @@
+# Kaveh System Updates
+
+## Purpose
+
+The Settings > System Updates tab creates and imports code-only Kaveh release packages. Each installation keeps its own version state in private storage; creating or importing a release does not synchronize content or site settings between installations.
+
+## Release package
+
+A release ZIP contains:
+
+- manifest.json with schema version, product identifier, release ID/name, creation time, base version, SHA-256 file hashes, and an explicit deleted-file list.
+- files/ containing only approved runtime code and package metadata.
+
+The package inventory is an explicit allowlist, not a recursive copy of the installation. It includes the CMS runtime directories (admin, api, app, assets, bin, cloudflare, database, install, modules, seo, and themes when present) plus selected runtime entrypoints and web-server rules at the installation root.
+
+Runtime module.json / theme.json manifests and *.schema.json contract files are included because the CMS needs them to load modules and validate payloads. These are package metadata/contracts, not site content. Module runtime prompt text under prompts/ is included. Site-specific knowledge files are excluded.
+
+## Never packaged
+
+The updater does not package or replace:
+
+- config.php, database credentials, encryption keys, API keys, OAuth tokens, or other secrets;
+- private storage, JSON content/settings, queues, orders, reports, user data, and site-specific module storage;
+- media/, uploaded files, generated/published output, images, SVGs, fonts, and other binary assets;
+- test fixtures, test directories, docs, brand reference content, and local operational artifacts.
+
+The current allowlist also excludes JSON files other than module/theme manifests and JSON schema contracts. It does not include arbitrary JSON files.
+
+## Import safety
+
+Before import, the package is checked for:
+
+- ZIP integrity and the exact Kaveh product/schema identifiers;
+- safe relative paths, allowlisted destinations, duplicate/unknown entries, file count and expanded-size limits;
+- SHA-256 equality for every file;
+- an explicit list of deleted code paths.
+
+The importer stages files in private storage, snapshots the existing managed code into a private rollback directory, then applies the package. Only paths explicitly listed in deleted_files are removed. A target-only code file not named in that list is preserved. Site JSON, media, configuration, users, database rows, and secrets are outside the managed path set.
+
+If applying the package fails, the importer attempts to restore the previous managed code inventory. The rollback snapshot remains in private storage.
+
+## Version state
+
+The current release ID, display name, timestamp, and managed-file baseline are stored in the installation's private updates/ directory. The built-in CMS_VERSION constant is only a fallback for installations without a private release state.
+
+Creating a release updates the source installation's displayed version. Importing it updates only the destination installation's displayed version. Other installations remain unchanged until they import a package.
+
+## Migration policy
+
+Database migration files are included as code when they are in approved migration paths, but the code-only importer does not execute SQL or modify site data. Any schema migration must be reviewed and run through the CMS's controlled migration process; a release package must not silently mutate site-specific data.
+
+## Operational notes
+
+- ZIP support must be enabled in PHP.
+- The upload limit is 50 MB compressed; the package has a bounded expanded size and per-file size.
+- Release ZIPs, current version metadata, staging files, and rollback snapshots live under private storage, never under the public document root.
+- A release package is an executable code update. Import only packages created by a trusted Kaveh installation and confirm the operation in the admin UI.

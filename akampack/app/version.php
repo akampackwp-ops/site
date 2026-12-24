@@ -2,9 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Release identity for the CMS core and the unified update channel.
- * Keep this value synchronized with the signed release manifest when the
- * centralized updater is implemented.
+ * Built-in fallback release identity.
+ * Each installed site may override the displayed version through private
+ * updater state; this constant remains the fallback for installations that
+ * have not created or imported a Kaveh release package.
  */
 const CMS_VERSION = '1.0.0';
 const CMS_UPDATE_CHANNEL = 'stable';
