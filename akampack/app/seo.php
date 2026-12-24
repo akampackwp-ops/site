@@ -427,7 +427,13 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
         $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND (:home_check = 0 OR id <> :home_id) AND (:blog_check = 0 OR id <> :blog_id)");
         $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId, 'blog_check' => $blogHomepageId, 'blog_id' => $blogHomepageId]);
-        $pageCount = (int) $pageCountStatement->fetchColumn() + 2;
+        $homeRootCount = 1;
+        if ($multilingualReady) {
+            foreach ($localePrefixes as $locale => $prefix) {
+                if ($locale !== 'fa-IR' && $prefix !== '') $homeRootCount++;
+            }
+        }
+        $pageCount = (int) $pageCountStatement->fetchColumn() + $homeRootCount + 1;
         $groups[] = ['name' => 'post', 'count' => $postCount, 'lastmod' => $postLastmod];
         $groups[] = ['name' => 'page', 'count' => $pageCount, 'lastmod' => $pageLastmod];
         $categoryLastmod = null;
@@ -522,20 +528,38 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $blogPublicId = is_array($blogRow) ? ($blogRow['public_id'] ?? null) : null;
         }
         $homeVersions = ['fa-IR' => $base . '/'];
+        $homeRootUrls = ['fa-IR' => $base . '/'];
         $archiveVersions = ['fa-IR' => $base . '/blog/'];
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
                 if ($locale === 'fa-IR' || $prefix === '') continue;
-                $homeVersions[$locale] = $base . '/' . rawurlencode($prefix) . '/';
+                $localeHomeUrl = $base . '/' . rawurlencode($prefix) . '/';
+                $homeRootUrls[$locale] = $localeHomeUrl;
+                $hasVerifiedHomepage = $homepageId <= 0
+                    || (is_string($homePublicId) && isset($translationGroups[$homePublicId]['page'][$locale]));
+                if ($hasVerifiedHomepage) $homeVersions[$locale] = $localeHomeUrl;
                 $archiveVersions[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
             }
         }
-        $rows = $page === 1 ? [
-            ['loc' => $base . '/', 'last_modified' => $homeLastmod, 'public_id' => $homePublicId ?? null,
-                'alternates' => $makeAlternates($homeVersions)],
-            ['loc' => $base . '/blog/', 'last_modified' => $blogLastmod, 'public_id' => $blogPublicId,
-                'alternates' => $makeAlternates($archiveVersions)],
-        ] : [];
+        $homeAlternates = $makeAlternates($homeVersions);
+        $rows = [];
+        if ($page === 1) {
+            foreach ($homeRootUrls as $homeLocale => $homeUrl) {
+                $homeTranslation = $homeLocale !== 'fa-IR' && is_string($homePublicId)
+                    ? ($translationGroups[$homePublicId]['page'][$homeLocale] ?? null) : null;
+                $hasVerifiedHomepage = $homepageId <= 0 || $homeLocale === 'fa-IR'
+                    || is_array($homeTranslation);
+                $rows[] = [
+                    'loc' => $homeUrl,
+                    'last_modified' => $homeLocale === 'fa-IR'
+                        ? $homeLastmod : (is_array($homeTranslation) ? ($homeTranslation['last_modified'] ?? null) : null),
+                    'public_id' => $homePublicId ?? null,
+                    'alternates' => $hasVerifiedHomepage ? $homeAlternates : [],
+                ];
+            }
+            $rows[] = ['loc' => $base . '/blog/', 'last_modified' => $blogLastmod, 'public_id' => $blogPublicId,
+                'alternates' => $makeAlternates($archiveVersions)];
+        }
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = (string) ($row['slug'] ?? '');
             if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
