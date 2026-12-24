@@ -310,19 +310,22 @@ try {
     $redirectFile = $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
         . DIRECTORY_SEPARATOR . '_redirects.html';
     if (is_file($redirectFile) && !is_link($redirectFile)) unlink($redirectFile);
-    foreach ([
-        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'removed',
-        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'article',
-        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR',
-        $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article',
-        $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en',
-        $tempRoot . DIRECTORY_SEPARATOR . 'translations',
-        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en',
-        $tempRoot . DIRECTORY_SEPARATOR . 'published',
-    ] as $directory) {
-        if (is_dir($directory) && !is_link($directory)) rmdir($directory);
-    }
-    if (is_dir($tempRoot)) rmdir($tempRoot);
+    $removeTemporaryTree = static function (string $directory) use (&$removeTemporaryTree): void {
+        if (is_link($directory) || !is_dir($directory)) {
+            if (is_file($directory) || is_link($directory)) @unlink($directory);
+            return;
+        }
+        foreach (new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS) as $entry) {
+            $path = $entry->getPathname();
+            if ($entry->isLink() || !$entry->isDir()) {
+                @unlink($path);
+            } else {
+                $removeTemporaryTree($path);
+            }
+        }
+        @rmdir($directory);
+    };
+    $removeTemporaryTree($tempRoot);
 }
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
