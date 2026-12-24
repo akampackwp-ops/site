@@ -1794,10 +1794,10 @@ function cms_multilingual_record_slug_redirect(
     int $status = 301
 ): void {
     if (!in_array($contentType, ['page', 'article'], true)
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldSlug) !== 1
+        || !cms_multilingual_slug_is_valid($oldSlug)
         || !in_array($status, [301, 302, 410], true)
         || ($status !== 410 && (!is_string($newSlug)
-            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $newSlug) !== 1
+            || !cms_multilingual_slug_is_valid($newSlug)
             || $oldSlug === $newSlug))
         || ($status === 410 && $newSlug !== null)) {
         throw new InvalidArgumentException('اطلاعات تغییر مسیر چندزبانه معتبر نیست.');
