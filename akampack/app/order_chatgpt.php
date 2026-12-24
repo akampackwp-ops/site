@@ -156,7 +156,8 @@ function cms_order_chatgpt_remote_order_filename(string $module,string $orderId,
     $filename=$package['remote_order_filename']??null;
     if($filename===null||$filename==='')return $orderId.'.json';
     $prefix=cms_order_chatgpt_readable_order_prefix($module);
-    $valid=is_string($filename)&&preg_match('/\\A'.preg_quote($prefix,'/').'-[1-5]\\.json\\z/D',$filename)===1;
+    $numberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';
+    $valid=is_string($filename)&&preg_match('/\\A'.preg_quote($prefix,'/').'-'.$numberPattern.'\\.json\\z/D',$filename)===1;
     if(!$valid)throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
     return $filename;
 }
@@ -616,44 +617,28 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
 }
 
 /**
- * Submit an order using a reusable, module-prefixed public slot (module-1..5).
- * The internal ID remains immutable and is retained in internal_order_id.
+ * Submit an order with a monotonically increasing, module-prefixed public filename.
+ * The immutable internal order ID remains separate from the readable sequence.
  */
 function cms_order_chatgpt_submit_readable(string $module,string $orderId,array $package,array $task=[]):array
 {
-    if(in_array($module,['content_studio','google_reports'],true))throw new InvalidArgumentException('این ماژول تخصیص جایگاه اختصاصی خودش را دارد.');
+    if(in_array($module,['content_studio','google_reports'],true))throw new InvalidArgumentException('این ماژول تخصیص شناسه اختصاصی خودش را دارد.');
     cms_order_chatgpt_storage_bootstrap();
-    $lockPath=cms_order_chatgpt_private_root().'/locks/readable-slots-'.$module.'.lock';
+    $lockPath=cms_order_chatgpt_private_root().'/locks/readable-sequence-'.$module.'.lock';
     $lock=cms_order_chatgpt_open_submit_lock($lockPath);
     try{
-        if(!flock($lock,LOCK_EX))throw new RuntimeException('قفل تخصیص شناسه سفارش دریافت نشد.');
+        if(!flock($lock,LOCK_EX))throw new RuntimeException('قفل شماره‌گذاری سفارش دریافت نشد.');
         $prefix=cms_order_chatgpt_readable_order_prefix($module);
-        $bySlot=[];
+        $lastNumber=0;
         foreach(cms_order_chatgpt_local_orders($module) as $existing){
             $filename=$existing['remote_order_filename']??null;
-            if(!is_string($filename)||preg_match('/\\A'.preg_quote($prefix,'/').'-([1-5])\\.json\\z/D',$filename,$match)!==1)continue;
-            $slot=(int)$match[1];
-            if(isset($bySlot[$slot]))throw new RuntimeException('برای یکی از جایگاه‌های سفارش بیش از یک سابقه محلی پیدا شد؛ تخصیص متوقف شد.');
-            $bySlot[$slot]=$existing;
+            if(!is_string($filename)||preg_match('/\\A'.preg_quote($prefix,'/').'-([1-9][0-9]{0,8})\\.json\\z/D',$filename,$match)!==1)continue;
+            $lastNumber=max($lastNumber,(int)$match[1]);
         }
-        $selected=0;$previous=null;
-        for($candidate=1;$candidate<=5;$candidate++){
-            $existing=$bySlot[$candidate]??null;
-            if($existing===null){$selected=$candidate;break;}
-            $status=(string)($existing['status']??'');
-            $terminal=in_array($status,['completed','superseded','cancelled','rejected','failed','send_failed'],true);
-            if($terminal&&empty($existing['local_outbox'])){$selected=$candidate;$previous=$existing;break;}
-        }
-        if($selected===0)throw new RuntimeException('هر پنج جایگاه سفارش این ماژول درگیر هستند؛ ابتدا سفارش‌های قبلی را تکمیل یا همگام‌سازی کنید.');
-        $filename=$prefix.'-'.$selected.'.json';
+        $nextNumber=$lastNumber+1;
+        if($nextNumber>999999999)throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های این ماژول تکمیل شده است.');
         $package['internal_order_id']=$orderId;
-        $package['remote_order_filename']=$filename;
-        if(is_array($previous)){
-            $previousId=(string)($previous['order_id']??'');
-            if(!cms_order_chatgpt_id_valid($previousId))throw new RuntimeException('شناسه سفارش قبلی برای آرشیو معتبر نیست.');
-            $package['_kaveh_archive_previous_slot']=true;
-            $package['_kaveh_archive_previous_order_id']=$previousId;
-        }
+        $package['remote_order_filename']=$prefix.'-'.$nextNumber.'.json';
         return cms_order_chatgpt_submit($module,$orderId,$package,$task);
     }finally{
         flock($lock,LOCK_UN);
@@ -1150,8 +1135,9 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
     $remoteFilename=$changes['remote_order_filename']??$order['remote_order_filename']??null;
     if(array_key_exists('remote_order_filename',$changes)||array_key_exists('order_path',$changes)||array_key_exists('delivery_path',$changes)){
         $readablePrefix = cms_order_chatgpt_readable_order_prefix($module);
+        $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
         $validReadableFilename = is_string($remoteFilename)
-            && preg_match('/\\A' . preg_quote($readablePrefix, '/') . '-[1-5]\\.json\\z/D', $remoteFilename) === 1;
+            && preg_match('/\\A' . preg_quote($readablePrefix, '/') . '-' . $readableNumberPattern . '\\.json\\z/D', $remoteFilename) === 1;
         if (!$validReadableFilename) throw new InvalidArgumentException('مسیر خوانای سفارش معتبر نیست.');
         $expectedOrder=cms_order_chatgpt_remote_directory($module,'orders').'/'.$remoteFilename;
         $expectedDelivery=cms_order_chatgpt_remote_directory($module,'deliveries').'/'.$remoteFilename;
@@ -1414,7 +1400,8 @@ function cms_order_chatgpt_sync_module(string $module): array
             if (in_array(($localOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) continue;
             $filename = $localOrder['remote_order_filename'] ?? null;
             $localId = $localOrder['order_id'] ?? null;
-            if (!is_string($filename) || preg_match('/\\A'.$prefix.'-[1-5]\\.json\\z/D', $filename) !== 1
+            $numberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
+            if (!is_string($filename) || preg_match('/\\A'.preg_quote($prefix,'/').'-'.$numberPattern.'\\.json\\z/D', $filename) !== 1
                 || !is_string($localId) || !cms_order_chatgpt_id_valid($localId)) continue;
             if (isset($readableOrderIds[$filename])) { unset($readableOrderIds[$filename]); $ambiguousReadableNames[$filename] = true; continue; }
             if (!isset($ambiguousReadableNames[$filename])) $readableOrderIds[$filename] = $localId;
@@ -1458,7 +1445,8 @@ function cms_order_chatgpt_sync_module(string $module): array
                 continue;
             }
             $id = substr($name, 0, -5);
-            if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-[1-5]\\.json\\z/D', $name) === 1) {
+            $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
+            if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . $readableNumberPattern . '\\.json\\z/D', $name) === 1) {
                 $id = $readableOrderIds[$name] ?? '';
                 if (!cms_order_chatgpt_id_valid($id)) {
                     try {
@@ -1499,7 +1487,8 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-[1-5]\\.json\\z/D',$name)===1) {
+                $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
+                if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . $readableNumberPattern . '\\.json\\z/D',$name)===1) {
                     $knownFilename=$currentOrder['remote_order_filename']??null;
                     if (is_string($knownFilename) && $knownFilename !== $name) { $result['ignored'][] = $name; $result['errors'][] = ['file' => $name, 'type' => 'RemoteFilenameMismatch', 'message' => 'نام فایل GitHub با نام فایل ثبت‌شده برای سفارش محلی یکسان نیست.']; continue; }
                     if ($knownFilename === null) {
