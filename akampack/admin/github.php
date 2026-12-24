@@ -450,7 +450,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-module-values strong{font-size:22px;line-height:1}
 .github-module-values span{font-size:11px;font-weight:600}
 .github-module-pending{background:#f1f2f3;color:#555b62}
-.github-module-failed{background:#fff3e5;color:#a95a0a}
+.github-module-failed{background:#eaf7ee;color:#18713a}
 .github-module-failed.has-failures{background:#ffeaea;color:#b42318}
 .github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
 .github-order:hover{padding-inline:10px;background:#f8fbfb}
