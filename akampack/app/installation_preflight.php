@@ -11,6 +11,16 @@ function cms_installation_site_id_is_valid(mixed $siteId): bool
         && preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', $siteId) === 1;
 }
 
+/** Validate a display-only site label; it is never an ownership or routing key. */
+function cms_installation_site_name_is_valid(mixed $siteName): bool
+{
+    return is_string($siteName)
+        && trim($siteName) !== ''
+        && strlen($siteName) <= 360
+        && preg_match('//u', $siteName) === 1
+        && preg_match('/[\\p{Cc}]/u', $siteName) !== 1;
+}
+
 /** Confirm that the private installation marker permanently binds this install to its site identity. */
 function cms_installation_identity_matches_lock(mixed $siteId, mixed $installationId, mixed $lockContents): bool
 {
