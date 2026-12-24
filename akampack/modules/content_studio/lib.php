@@ -681,6 +681,31 @@ function content_studio_requeue_legacy_failed_order(string $orderId): bool {
         $local = cms_order_chatgpt_json_read($orderPath);
         if (($local['status'] ?? '') !== 'send_failed' || !empty($local['local_outbox'])) return false;
         content_studio_create_order(1, 'both', '', [], $orderId, $position + 1);
+        content_studio_update_order_transport($orderId, 'queued');
+        return true;
+    } finally {
+        content_studio_batch_unlock($lock);
+    }
+}
+
+
+function content_studio_update_order_transport(string $orderId, string $transportStatus): bool {
+    if (!in_array($transportStatus, ['queued', 'sent', 'send_failed'], true)
+        || !cms_order_chatgpt_id_valid($orderId)) return false;
+    $lock = content_studio_batch_lock();
+    try {
+        $state = content_studio_batch_state_read();
+        if (!in_array($orderId, $state['order_ids'] ?? [], true)) return false;
+        $published = is_array($state['github_published'] ?? null) ? $state['github_published'] : [];
+        $failed = is_array($state['github_failed'] ?? null) ? $state['github_failed'] : [];
+        $published = array_values(array_filter($published, static fn($id) => $id !== $orderId));
+        $failed = array_values(array_filter($failed, static fn($id) => $id !== $orderId));
+        if ($transportStatus === 'sent') $published[] = $orderId;
+        if ($transportStatus === 'send_failed') $failed[] = $orderId;
+        $state['github_published'] = array_values(array_unique($published));
+        $state['github_failed'] = array_values(array_unique($failed));
+        $state['github_last_transport_at'] = gmdate(DATE_ATOM);
+        content_studio_batch_state_write($state);
         return true;
     } finally {
         content_studio_batch_unlock($lock);
