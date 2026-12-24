@@ -94,12 +94,18 @@ try {
         );
     }
     $buildResult = $buildService($pdo, $limit);
+    // The service's failed count is limited to this batch; expose persisted failures too,
+    // otherwise a queue with only failed rows can misleadingly look empty.
+    $failedTotal = (int) $pdo->query(
+        "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'failed'"
+    )->fetchColumn();
     fwrite(
         STDOUT,
         sprintf(
-            "Multilingual build queue: processed=%d failed=%d pending=%d. Content translation is handled by the central GitHub ChatGPT order worker.\n",
+            "Multilingual build queue: processed=%d failed_this_run=%d failed_total=%d pending=%d. Content translation is handled by the central GitHub ChatGPT order worker.\\n",
             (int) ($buildResult['processed'] ?? 0),
             (int) ($buildResult['failed'] ?? 0),
+            $failedTotal,
             (int) ($buildResult['remaining'] ?? 0)
         )
     );
