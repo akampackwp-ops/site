@@ -520,7 +520,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <section class="github-tab-panel github-settings-grid">
 <section class="github-card github-card-wide">
 <h2>روش انجام سفارش‌ها</h2>
-<p class="hint">این انتخاب فقط روش انجام سفارش را تعیین می‌کند؛ ثبت سفارش ابتدا در فضای خصوصی سایت ذخیره می‌شود؛ ارسال به GitHub فقط از همین صفحه انجام می‌شود و دریافت خروجی با بروزرسانی سفارش‌هاست.</p>
+<p class="hint">این انتخاب فقط روش انجام سفارش را تعیین می‌کند؛ ثبت سفارش ابتدا در فضای خصوصی سایت ذخیره می‌شود؛ ارسال به GitHub فقط از همین صفحه انجام می‌شود و دریافت خروجی با دکمه «دریافت سفارش‌ها» انجام می‌شود.</p>
 <?php $executionMode = (string)($githubConfig['order_execution_mode'] ?? 'manual'); ?>
 <form method="post" class="github-fields">
 <input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>">
