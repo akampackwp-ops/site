@@ -85,7 +85,7 @@ function installer_form(string $error = ''): never
 {
     $csrf = installer_escape((string) $_SESSION['installer_csrf']);
     $errorHtml = $error !== '' ? '<p class="error">' . installer_escape($error) . '</p>' : '';
-    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نصب سامانه مدیریت محتوا</title><style>*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:#f2f5f7;color:#20303a;font:15px Tahoma,Arial,sans-serif}main{max-width:680px;margin:auto;padding:28px;background:#fff;border:1px solid #dce4e9;border-radius:12px}h1{font-size:23px}p{line-height:1.9;color:#52636d}label{display:block;margin:16px 0 6px}input{width:100%;padding:11px;border:1px solid #cbd6dc;border-radius:7px;font:inherit}button{margin-top:22px;padding:12px 22px;border:0;border-radius:7px;background:#203d50;color:white;font:inherit;cursor:pointer}.error{padding:12px;background:#fff0f0;color:#8b2020;border-radius:7px}</style></head><body><main><h1>نصب سامانه مدیریت محتوا</h1><p>اطلاعات اتصال دیتابیس و حساب مدیر اولیه را وارد کنید. دیتابیس باید از قبل در MariaDB ساخته شده باشد.</p>' . $errorHtml . '<form method="post" autocomplete="off"><input type="hidden" name="csrf" value="' . $csrf . '"><label for="site_name">نام سایت</label><input id="site_name" name="site_name" maxlength="360" required value="My Website"><label for="private_path">مسیر کامل فضای ذخیره‌سازی خصوصی</label><input id="private_path" name="private_path" maxlength="4096" required ><label for="db_host">میزبان دیتابیس</label><input id="db_host" name="db_host" autocapitalize="none" spellcheck="false" maxlength="255" required value="127.0.0.1"><label for="db_name">نام دیتابیس</label><input id="db_name" name="db_name" autocapitalize="none" spellcheck="false" maxlength="64" required><label for="db_user">نام کاربری دیتابیس</label><input id="db_user" name="db_user" autocapitalize="none" spellcheck="false" maxlength="128" required><label for="db_password">گذرواژه دیتابیس</label><input id="db_password" name="db_password" type="password" maxlength="1024"><label for="admin_username">نام کاربری مدیر</label><input id="admin_username" name="admin_username" autocapitalize="none" spellcheck="false" autocomplete="username" minlength="3" maxlength="64" required><label for="admin_password">گذرواژه مدیر (حداقل 14 نویسه)</label><input id="admin_password" name="admin_password" type="password" autocomplete="new-password" minlength="14" maxlength="4096" required><label for="admin_password_confirm">تکرار گذرواژه مدیر</label><input id="admin_password_confirm" name="admin_password_confirm" type="password" autocomplete="new-password" minlength="14" maxlength="4096" required><button type="submit">بررسی و نصب</button></form></main></body></html>';
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نصب سامانه مدیریت محتوا</title><style>*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:#f2f5f7;color:#20303a;font:15px Tahoma,Arial,sans-serif}main{max-width:680px;margin:auto;padding:28px;background:#fff;border:1px solid #dce4e9;border-radius:12px}h1{font-size:23px}p{line-height:1.9;color:#52636d}label{display:block;margin:16px 0 6px}input{width:100%;padding:11px;border:1px solid #cbd6dc;border-radius:7px;font:inherit}button{margin-top:22px;padding:12px 22px;border:0;border-radius:7px;background:#203d50;color:white;font:inherit;cursor:pointer}.error{padding:12px;background:#fff0f0;color:#8b2020;border-radius:7px}</style></head><body><main><h1>نصب سامانه مدیریت محتوا</h1><p>اطلاعات اتصال دیتابیس و حساب مدیر اولیه را وارد کنید. دیتابیس باید از قبل در MariaDB ساخته شده باشد.</p>' . $errorHtml . '<form method="post" autocomplete="off"><input type="hidden" name="csrf" value="' . $csrf . '"><label for="site_name">نام سایت</label><input id="site_name" name="site_name" maxlength="360" required value="My Website"><label for="brand_reference_folder">مسیر نسبی بانک دانش برند (نسبت به ریشه مخزن)</label><input id="brand_reference_folder" name="brand_reference_folder" maxlength="512" required value="your-site/docs-brand"><label for="private_path">مسیر کامل فضای ذخیره‌سازی خصوصی</label><input id="private_path" name="private_path" maxlength="4096" required ><label for="db_host">میزبان دیتابیس</label><input id="db_host" name="db_host" autocapitalize="none" spellcheck="false" maxlength="255" required value="127.0.0.1"><label for="db_name">نام دیتابیس</label><input id="db_name" name="db_name" autocapitalize="none" spellcheck="false" maxlength="64" required><label for="db_user">نام کاربری دیتابیس</label><input id="db_user" name="db_user" autocapitalize="none" spellcheck="false" maxlength="128" required><label for="db_password">گذرواژه دیتابیس</label><input id="db_password" name="db_password" type="password" maxlength="1024"><label for="admin_username">نام کاربری مدیر</label><input id="admin_username" name="admin_username" autocapitalize="none" spellcheck="false" autocomplete="username" minlength="3" maxlength="64" required><label for="admin_password">گذرواژه مدیر (حداقل 14 نویسه)</label><input id="admin_password" name="admin_password" type="password" autocomplete="new-password" minlength="14" maxlength="4096" required><label for="admin_password_confirm">تکرار گذرواژه مدیر</label><input id="admin_password_confirm" name="admin_password_confirm" type="password" autocomplete="new-password" minlength="14" maxlength="4096" required><button type="submit">بررسی و نصب</button></form></main></body></html>';
     exit;
 }
 
@@ -106,6 +106,7 @@ $_SESSION['installer_csrf'] = bin2hex(random_bytes(32));
 
 $requiredStringFields = [
     'site_name',
+    'brand_reference_folder',
     'private_path',
     'db_host',
     'db_name',
@@ -122,6 +123,7 @@ foreach ($requiredStringFields as $fieldName) {
 }
 
 $siteName = trim($_POST['site_name']);
+$brandReferenceFolder = trim($_POST['brand_reference_folder']);
 $privateInput = $_POST['private_path'];
 $dbHost = trim($_POST['db_host']);
 $dbName = trim($_POST['db_name']);
@@ -132,6 +134,7 @@ $adminPassword = $_POST['admin_password'];
 $adminPasswordConfirm = $_POST['admin_password_confirm'];
 
 if (!cms_installation_site_name_is_valid($siteName)
+    || !cms_installation_brand_reference_folder_is_valid($brandReferenceFolder)
     || !cms_installation_path_input_is_valid($privateInput) || strlen($privateInput) > 4096
     || $dbHost === '' || !preg_match('/\A[a-zA-Z0-9._:-]{1,255}\z/D', $dbHost)
     || !preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $dbName)
@@ -475,6 +478,7 @@ try {
         'site_id' => $siteId,
         'installation_id' => $installationId,
         'site_name' => $siteName,
+        'brand_reference_folder' => $brandReferenceFolder,
         'site_origin' => $siteOrigin,
         'base_path' => $basePath,
         'private_path' => $privatePath,
