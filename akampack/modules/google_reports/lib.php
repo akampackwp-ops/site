@@ -1105,7 +1105,7 @@ function google_reports_delivery_datetime_is_valid(string $value): bool {
     return $date->format('Y-m-d\\TH:i:sP')===$matches[1].$zone;
 }
 function google_reports_delivery_is_valid(array $delivery,string $filename):bool {
-    $allowedFields=['schema_version','module','package_type','request_id','created_at','site','period','analysis','evidence','actions','artifacts'];
+    $allowedFields=['schema_version','module','package_type','request_id','site_id','created_at','site','period','analysis','evidence','actions','artifacts'];
     if(array_diff(array_keys($delivery),$allowedFields))return false;
     $id=$delivery['request_id']??null;
     $analysis=$delivery['analysis']??null;
@@ -1113,6 +1113,8 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
         ||($delivery['module']??'')!=='google_reports'
         ||($delivery['package_type']??'')!=='analysis_delivery'
         ||!is_string($id)
+        ||!is_string($delivery['site_id']??null)
+        ||!hash_equals(cms_order_chatgpt_site_id(),$delivery['site_id'])
         ||!(preg_match('/\\Agoogle-reports-[1-5]\\z/D',$id)===1||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)===1)
         ||$id.'.json'!==$filename
         ||(array_key_exists('created_at',$delivery)&&(!is_string($delivery['created_at'])||!google_reports_delivery_datetime_is_valid($delivery['created_at'])))
