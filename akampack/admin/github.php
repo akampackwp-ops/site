@@ -302,8 +302,8 @@ try {
     // Superseded Content Studio duplicates stay in private storage for audit,
     // but are excluded from the active GitHub order list.
     $orders = array_values(array_filter($orders, static fn(array $order): bool =>
-        (in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
-            || ($order['module'] ?? '') === 'content_studio' && ($order['status'] ?? '') === 'delivery_received'
+        !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
+            || (($order['module'] ?? '') === 'content_studio' && ($order['status'] ?? '') === 'delivery_received')
             || ($order['queue_status'] ?? '') === 'completed')
     ));
 } catch (Throwable $exception) {
