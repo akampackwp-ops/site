@@ -1376,6 +1376,17 @@ function google_reports_sync_deliveries_unlocked(): array {
             fclose($requestLock);
         }
     }
+    // The first pass may run before legacy readable filenames have been mapped
+    // onto their central local orders. Once the mapping above is persisted, retry
+    // status/delivery synchronization in the same manual refresh so the first
+    // click can apply terminal remote states instead of requiring a second refresh.
+    $mappingRetry = cms_order_chatgpt_sync_module('google_reports');
+    foreach (['statuses', 'deliveries', 'ignored', 'errors', 'completion_markers'] as $group) {
+        if (!isset($synced[$group]) || !is_array($synced[$group])) $synced[$group] = [];
+        if (isset($mappingRetry[$group]) && is_array($mappingRetry[$group])) {
+            $synced[$group] = array_values(array_unique(array_merge($synced[$group], $mappingRetry[$group]), SORT_REGULAR));
+        }
+    }
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
     // The central storage bootstrap creates only the shared deliveries root.
