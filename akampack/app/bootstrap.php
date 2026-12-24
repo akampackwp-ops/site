@@ -64,9 +64,20 @@ if (!array_key_exists('site_id', $config)
     http_response_code(503);
     exit('شناسه معتبر سایت در تنظیمات نصب وجود ندارد؛ مهاجرت مالکیت‌محور لازم است.');
 }
+
+if (!array_key_exists('installation_id', $config)
+    || !cms_installation_site_id_is_valid($config['installation_id'])) {
+    http_response_code(503);
+    exit('شناسه معتبر نصب در تنظیمات وجود ندارد؛ نصب یا مهاجرت کنترل‌شده لازم است.');
+}
 if (defined('CMS_SITE_ID') || !define('CMS_SITE_ID', $config['site_id'])) {
     http_response_code(503);
     exit('ثبت هویت سایت در زمان اجرا ممکن نیست.');
+}
+
+if (defined('CMS_INSTALLATION_ID') || !define('CMS_INSTALLATION_ID', $config['installation_id'])) {
+    http_response_code(503);
+    exit('ثبت هویت نصب در زمان اجرا ممکن نیست.');
 }
 
 $brandReferenceFolder=$config['brand_reference_folder']??'akampack/docs-brand';
@@ -152,9 +163,9 @@ if (is_link($installLockPath) || !is_file($installLockPath) || !is_readable($ins
 }
 
 $installLockContents = @file_get_contents($installLockPath);
-if (!cms_installation_site_id_matches_lock($config['site_id'], $installLockContents)) {
+if (!cms_installation_identity_matches_lock($config['site_id'], $config['installation_id'], $installLockContents)) {
     http_response_code(503);
-    exit('شناسه سایت با هویت ثبت‌شده و تغییرناپذیر نصب مطابقت ندارد؛ تغییر هویت فقط از مسیر مهاجرت مجاز است.');
+    exit('شناسه سایت یا نصب با هویت ثبت‌شده و تغییرناپذیر نصب مطابقت ندارد؛ تغییر هویت فقط از مسیر مهاجرت مجاز است.');
 }
 
 if ($documentRoot !== false
