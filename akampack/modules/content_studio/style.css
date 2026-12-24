@@ -70,7 +70,6 @@
 .content-studio .cs-slot-heading{display:grid;gap:3px;min-width:0}
 .content-studio .cs-slot-heading strong{font-size:14px;color:#303854}
 .content-studio .cs-slot-heading small{font-size:11px;color:#8a93a8}
-.content-studio .cs-slot-state{margin-right:auto;white-space:nowrap;padding:6px 10px;border-radius:999px;background:#f5f6fa;color:#818ba0;font-size:11px}
 .content-studio .cs-slot-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
 .content-studio .cs-slot-channel{min-width:0;padding:14px;border:1px solid #edf0f6;border-radius:12px;background:#fcfcff}
 .content-studio .cs-slot-channel-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
@@ -107,7 +106,6 @@
  .content-studio .cs-capacity strong{font-size:22px}
  .content-studio .cs-slot-card{padding:12px}
  .content-studio .cs-slot-head{gap:9px;flex-wrap:wrap}
- .content-studio .cs-slot-state{margin-right:0}
  .content-studio .cs-slot-heading{flex:1}
  .content-studio .cs-slot-image{grid-template-columns:1fr 1fr}
  .content-studio .cs-slot-section-head{align-items:flex-start;flex-direction:column}
@@ -156,8 +154,10 @@
 /* Replace a single production slot and request a fresh order. */
 .content-studio .cs-slot-head{position:relative}
 .content-studio .cs-slot-replace-form{margin-right:8px;display:flex;align-items:center}
-.content-studio .cs-slot-delete{width:36px;height:36px;padding:0!important;border:1px solid #f0d7d4!important;border-radius:9px!important;background:#fff8f7!important;color:#a33f38!important;font-size:17px;line-height:1}
-.content-studio .cs-slot-delete:hover{background:#ffefed!important;border-color:#e8b8b3!important}
+.content-studio .cs-slot-delete{width:34px;height:34px;display:grid;place-items:center;padding:0!important;border:0!important;border-radius:6px!important;background:transparent!important;color:#8791a3!important;cursor:pointer;line-height:1;transition:color .15s ease,transform .15s ease}
+.content-studio .cs-slot-delete svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.content-studio .cs-slot-delete:hover{background:transparent!important;color:#c34d4d!important;transform:scale(1.08)}
+.content-studio .cs-slot-delete:focus-visible{outline:2px solid #c34d4d;outline-offset:2px}
 
 .cs-order-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
 .cs-order-counts>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 15px;border:1px solid var(--cs-line,#e7eaf3);border-radius:11px;background:#fff}
