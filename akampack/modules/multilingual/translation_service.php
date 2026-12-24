@@ -396,7 +396,9 @@ function cms_multilingual_slug_is_valid(string $slug): bool
 /** Build the canonical public path: pages live at the locale root; articles retain /article/. */
 function cms_multilingual_content_url_path(string $prefix, string $contentType, string $slug): string
 {
-    if (!in_array($contentType, ['page', 'article'], true) || !cms_multilingual_slug_is_valid($slug)) {
+    if (!in_array($contentType, ['page', 'article'], true) || !cms_multilingual_slug_is_valid($slug)
+        || ($prefix !== '' && (strlen($prefix) > 35
+            || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $prefix) !== 1))) {
         throw new InvalidArgumentException('مسیر محتوای چندزبانه معتبر نیست.');
     }
     $path = $prefix !== '' ? trim($prefix, '/') . '/' : '';
@@ -1408,7 +1410,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     if (is_array($oldEntry)) {
         $oldPendingPath = (string) ($oldEntry['pending_body_html_path'] ?? '');
         if ($oldPendingPath !== '' && $oldPendingPath !== $relative
-            && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldPendingPath) === 1) {
+            && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $oldPendingPath) === 1) {
             $oldPendingFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPendingPath);
             if (!is_link($oldPendingFile) && is_file($oldPendingFile)
                 && cms_multilingual_path_within(realpath($oldPendingFile) ?: '', $privateRoot)) @unlink($oldPendingFile);
@@ -2147,7 +2149,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
     $relative = (string) (($entry['pending_body_html_path'] ?? '') !== '' ? $entry['pending_body_html_path'] : $entry['body_html_path']);
-    if (preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
+    if (preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $relative) !== 1) {
         throw new RuntimeException('مسیر HTML ترجمه معتبر نیست.');
     }
     $sourceHtml = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
@@ -2438,7 +2440,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     }
     $oldBody = (string) ($entry['body_html_path'] ?? '');
     if ($oldBody !== '' && $oldBody !== $relative
-        && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldBody) === 1) {
+        && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $oldBody) === 1) {
         $oldFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldBody);
         if (!is_link($oldFile) && is_file($oldFile)
             && cms_multilingual_path_within(realpath($oldFile) ?: '', $privateRoot)) @unlink($oldFile);
@@ -2907,7 +2909,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
 
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
-    $privatePattern = '/\A(?:modules\/multilingual\/)?translations\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[a-z0-9-]+\.html\z/D';
+    $privatePattern = '/\A(?:modules\/multilingual\/)?translations\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[\p{L}\p{N}-]+\.html\z/uD';
     foreach (array_unique([(string) ($entry['body_html_path'] ?? ''), (string) ($entry['pending_body_html_path'] ?? '')]) as $privatePath) {
         if ($privatePath === '') continue;
         cms_multilingual_purge_generated_file($privateRoot, $privatePath, $privatePattern);
@@ -3136,7 +3138,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     $bodyPath = (string) ($entry['body_html_path'] ?? '');
     if ($privateRoot === false
-        || preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote((string) $entry['locale'], '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $bodyPath) !== 1) {
+        || preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote((string) $entry['locale'], '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $bodyPath) !== 1) {
         throw new RuntimeException('مسیر بدنه HTML ترجمه معتبر نیست.');
     }
     $bodyFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $bodyPath);
