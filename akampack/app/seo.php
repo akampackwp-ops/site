@@ -538,11 +538,58 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index'): 
          ORDER BY c.name ASC, c.id ASC LIMIT 50000"
     );
     $rows = [];
+    $categoryVersions = [];
     foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $slug = (string) ($row['slug'] ?? '');
         if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) continue;
         $row['loc'] = $base . '/blog/category/' . rawurlencode($slug) . '/';
+        $categoryVersions[(string) $row['id']]['fa-IR'] = $row['loc'];
         $rows[] = $row;
+    }
+    if ($multilingualReady) {
+        try {
+            $translatedCategories = $pdo->query(
+                "SELECT mc.source_category_id, mc.locale, mc.slug,
+                        MAX(COALESCE(e.updated_at, e.published_at)) AS last_modified,
+                        l.url_prefix
+                 FROM mod_multilingual_categories mc
+                 INNER JOIN mod_multilingual_languages l
+                    ON l.locale = mc.locale AND l.is_enabled = 1 AND l.robots NOT LIKE 'noindex%'
+                 INNER JOIN mod_multilingual_entries e
+                    ON e.category_id = mc.id AND e.content_type = 'article'
+                   AND e.status = 'published' AND e.equivalence_verified = 1
+                 INNER JOIN content_items source
+                    ON source.public_id = e.source_content_id AND source.status = 'published'
+                 WHERE mc.source_category_id IS NOT NULL
+                 GROUP BY mc.source_category_id, mc.locale, mc.slug, l.url_prefix
+                 ORDER BY mc.source_category_id, mc.locale"
+            )->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($translatedCategories as $category) {
+                $sourceCategoryId = (string) $category['source_category_id'];
+                $slug = (string) $category['slug'];
+                $prefix = (string) $category['url_prefix'];
+                if (!isset($categoryVersions[$sourceCategoryId])
+                    || preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
+                $loc = $base . '/' . rawurlencode($prefix) . '/articles/category/' . rawurlencode($slug) . '/';
+                $categoryVersions[$sourceCategoryId][(string) $category['locale']] = $loc;
+                $rows[] = [
+                    'loc' => $loc,
+                    'last_modified' => $category['last_modified'] ?? null,
+                    'alternates' => [],
+                ];
+            }
+            foreach ($rows as &$categoryRow) {
+                foreach ($categoryVersions as $versions) {
+                    if (in_array((string) ($categoryRow['loc'] ?? ''), $versions, true)) {
+                        $categoryRow['alternates'] = $makeAlternates($versions);
+                        break;
+                    }
+                }
+            }
+            unset($categoryRow);
+        } catch (Throwable $exception) {
+            // A missing multilingual taxonomy table must not break core category sitemaps.
+        }
     }
     return $renderUrlset($rows, 'category');
 }
