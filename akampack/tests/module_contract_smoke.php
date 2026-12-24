@@ -23,6 +23,12 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 
+$assert(is_file($root . '/app/seo.php') && !is_dir($root . '/modules/seo')
+    && is_file($root . '/app/redirects.php')
+    && is_file($root . '/app/system_updates.php')
+    && is_file($root . '/modules/multilingual/translation_service.php'),
+    'SEO, redirects and system updates remain core services while multilingual routing remains an explicit module');
+
 $installer = (string) file_get_contents($root . '/bin/install-workers-task.ps1');
 $assert(str_contains($installer, 'Start-ScheduledTask -TaskName $worker.Name')
     && str_contains($installer, 'Get-ScheduledTaskInfo -TaskName $worker.Name')

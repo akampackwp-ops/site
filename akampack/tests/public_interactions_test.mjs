@@ -7,6 +7,7 @@ const files = {
   global: read('../assets/script.js'),
   page: read('../assets/page.js'),
   public: read('../assets/public.js'),
+  publicCss: read('../assets/public.css'),
   chatbot: read('../modules/chatbot/script.js'),
   index: read('../index.php'),
   home: read('../../theme/home.html'),
@@ -125,9 +126,13 @@ assert.match(files.endpoint, /file_get_contents\(\$assetPath\)/);
 assert.match(files.endpoint, /echo \$assetContents/);
 assert.match(files.chatbotCss, /#kaveh-chat-launcher\[hidden\],#kaveh-chat-user\[hidden\]\{display:none!important\}/);
 assert.equal(hasBalancedCssBlocks(files.pageCss), true);
+assert.equal(hasBalancedCssBlocks(files.publicCss), true);
 assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
 assert.match(files.chatbotCss, /@media\(max-width:600px\)/);
 assert.match(files.pageCss, /\.certificate-lightbox,\.video-popup\{padding:60px 16px\}/);
+assert.ok(files.publicCss.includes('.public-nav>.public-language-switcher')
+  && files.publicCss.includes('.public-header>.public-language-switcher'),
+  'language switcher has styled primary-navigation and no-menu header layouts');
 assert.ok(files.moduleAccess.includes('<Files "public.php">') && files.moduleAccess.includes('Require all granted'));
 assert.match(files.modulesRootAccess, /Require all denied/);
 assert.match(files.moduleAccess, /FilesMatch/);
