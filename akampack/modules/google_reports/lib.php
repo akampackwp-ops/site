@@ -1265,6 +1265,7 @@ function google_reports_migrate_legacy_orders(): array
             'schema_version' => CMS_ORDER_CHATGPT_SCHEMA,
             'module' => 'google_reports',
             'order_id' => $id,
+            'site_id' => cms_order_chatgpt_site_id(),
             'status' => !empty($request['imported']) ? 'completed' : 'pending',
             'created_at' => $createdAt,
             'updated_at' => gmdate(DATE_ATOM),
