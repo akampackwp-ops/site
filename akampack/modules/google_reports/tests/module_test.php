@@ -1022,3 +1022,5 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
 } finally {
     $remove($root);
 }
+
+$assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($archivedOrder)'),'Google Reports remote completion and archive paths require exact site ownership');
