@@ -386,10 +386,11 @@ $receiveableOrderCount = count(array_filter($orders, static fn(array $order): bo
     !empty($order['github_commit'])
     && in_array(($order['status'] ?? ''), ['pending', 'processing', 'needs_revision'], true)
 ));
-$canReceiveOrders = $receiveableOrderCount > 0 && !$receiveCooldownActive;
+$canReceiveOrders = $receiveableOrderCount > 0;
 $receiveCooldownUntil = max(0, (int) ($_SESSION['github_receive_cooldown_until'] ?? 0));
 $receiveCooldownActive = $receiveCooldownUntil > time();
 if (!$receiveCooldownActive && isset($_SESSION['github_receive_cooldown_until'])) unset($_SESSION['github_receive_cooldown_until']);
+$canReceiveOrders = $receiveableOrderCount > 0 && !$receiveCooldownActive;
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
