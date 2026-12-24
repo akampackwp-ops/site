@@ -372,7 +372,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $remoteReadStart=strpos($orderSource,'function cms_order_chatgpt_github_read_if_exists(');
     $remoteReadEnd=strpos($orderSource,'function cms_order_chatgpt_github_read(',max(0,(int)$remoteReadStart));
     $remoteReadBlock=is_int($remoteReadStart)&&is_int($remoteReadEnd)?substr($orderSource,$remoteReadStart,$remoteReadEnd-$remoteReadStart):'';
-    $assert(str_contains($remoteReadBlock,'if ($response === []) return null;')&&str_contains($submitSource,'cms_order_chatgpt_github_read_if_exists($remotePath)')&&!str_contains($submitSource,'منبع در GitHub پیدا نشد.'),'central order retry distinguishes a genuine missing remote order from GitHub transport or content errors');
+    $assert(str_contains($remoteReadBlock,'if ($response === []) return null;')&&str_contains($orderSource,'cms_order_chatgpt_github_read_if_exists((string) $package[\'order_path\'])')&&!str_contains($submitSource,'منبع در GitHub پیدا نشد.'),'central publisher distinguishes a genuine missing remote order from GitHub transport or content errors');
     $optionalListStart=is_string($libSource)?strpos($libSource,'function google_reports_github_list_optional(string $path): array {'):false;
     $optionalListEnd=is_string($libSource)?strpos($libSource,'function google_reports_github_request',max(0,(int)$optionalListStart)):false;
     $optionalListSource=is_int($optionalListStart)&&is_int($optionalListEnd)?substr($libSource,$optionalListStart,$optionalListEnd-$optionalListStart):'';
