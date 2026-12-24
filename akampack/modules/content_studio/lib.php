@@ -289,6 +289,22 @@ function content_studio_config():array {
     return $config;
 }
 
+
+function content_studio_article_public_url(array $article):string {
+    $slug=$article['slug']??null;
+    if(!is_string($slug)||!cms_content_slug_is_valid($slug)||strtolower($slug)!==$slug)throw new InvalidArgumentException('نامک مقاله برای ساخت پیوند عمومی معتبر نیست.');
+    $siteConfig=content_studio_config();
+    $siteUrl=rtrim((string)($siteConfig['site_url']??''),'/');
+    if($siteUrl===''){
+        $destination=content_studio_social_destination_config();
+        $parts=parse_url((string)($destination['url']??''));
+        if(is_array($parts)&&strtolower((string)($parts['scheme']??''))==='https'&&is_string($parts['host']??null)&&$parts['host']!=='')$siteUrl='https://'.$parts['host'].(isset($parts['port'])?':'.(int)$parts['port']:'');
+    }
+    if($siteUrl==='')throw new RuntimeException('نشانی اصلی سایت برای ساخت لینک مقاله در تنظیمات استودیو محتوا ثبت نشده است.');
+    $basePath=defined('CMS_BASE_PATH')?trim((string)CMS_BASE_PATH,'/'):'';
+    $path=($basePath!==''?'/'.$basePath:'').'/article/'.rawurlencode($slug);
+    return $siteUrl.$path;
+}
 function content_studio_social_destination_path():string {
     return content_studio_storage_root().'/social-destination.json';
 }
@@ -367,8 +383,11 @@ function content_studio_social_destination_deliver(PDO $pdo,array $article,strin
     $schedule=(string)($queueItem['schedule_at']??'');
     $imageHash=hash_file('sha256',$imagePath);
     if(!is_string($imageHash))throw new RuntimeException('محاسبه شناسه تصویر برای ارسال مقصد ناموفق بود.');
-    $sourceHash=hash('sha256',json_encode(['article_file'=>$articleFile,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image_sha256'=>$imageHash,'image_alt'=>(string)($image['alt_text']??'')],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-    $payload=['schema_version'=>1,'source_id'=>'content-studio:'.$articleFile.':'.substr($sourceHash,0,12),'source_article'=>$articleFile,'source_hash'=>$sourceHash,'title'=>(string)($article['title']??''),'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image'=>['filename'=>$filename,'mime_type'=>$mime,'alt_text'=>(string)($image['alt_text']??''),'sha256'=>$imageHash]];
+    $articleUrl=content_studio_article_public_url($article);
+    $socialTitle=trim((string)($article['social_title']??$article['title']??''));
+    if($socialTitle==='')throw new RuntimeException('عنوان سوشال برای انتشار خالی است.');
+    $sourceHash=hash('sha256',json_encode(['article_file'=>$articleFile,'title'=>(string)($article['title']??''),'social_title'=>$socialTitle,'article_url'=>$articleUrl,'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image_sha256'=>$imageHash,'image_alt'=>(string)($image['alt_text']??'')],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+    $payload=['schema_version'=>1,'source_id'=>'content-studio:'.$articleFile.':'.substr($sourceHash,0,12),'source_article'=>$articleFile,'source_hash'=>$sourceHash,'title'=>(string)($article['title']??''),'social_title'=>$socialTitle,'article_url'=>$articleUrl,'schedule_at'=>$schedule,'channels'=>$channels,'social_content'=>$social,'image'=>['filename'=>$filename,'mime_type'=>$mime,'alt_text'=>(string)($image['alt_text']??''),'sha256'=>$imageHash]];
     $endpoint=rtrim($config['url'],'/').'/api/social-queue.php';
     $curlFile=curl_file_create($imagePath,$mime,$filename);
     $handle=curl_init($endpoint);
@@ -641,7 +660,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'content_type'=>$contentType,
         'translation_targets'=>$translationTargets,
         'social_platforms'=>$socialPlatforms,
-        'social_policy'=>['instruction'=>'فقط یک محتوای مشترک و واحد برای همه شبکه‌های اجتماعی سفارش تولید کن؛ ساختار social باید دقیقاً شامل caption (متن اصلی فارسی)، hashtags (آرایه هشتگ‌های مرتبط) و cta (دعوت به اقدام کوتاه) باشد و کلیدهای نام شبکه مانند instagram یا telegram نداشته باشد. کپشن را حداکثر ۹۰۰ نویسه بنویس تا برای شبکه‌های متصل قابل استفاده باشد. برای هر شبکه متن جداگانه، بازنویسی اختصاصی یا نسخه تکراری تولید نکن؛ CMS همین محتوای واحد را هنگام انتشار به شبکه‌های انتخاب‌شده ارسال می‌کند. متن با مقاله سازگار و از نظر لحن رسانه‌ای و حرفه‌ای باشد.'],
+        'social_policy'=>['instruction'=>'برای هر مقاله یک social_title مستقل، کوتاه، جذاب و مرتبط (حداکثر ۱۲۰ نویسه) بساز؛ می‌تواند با یک یا دو ایموجی/نشانه مرتبط با موضوع شروع شود، اما از کلیک‌بیت و ادعای بی‌پشتوانه پرهیز کن. ساختار social باید فقط یک شیء مشترک با caption کوتاه و حداکثر یک جمله (حداکثر ۱۲۰ نویسه)، hashtags دقیقاً شامل ۴ هشتگ فارسی یا انگلیسی مرتبط و cta اختیاری باشد؛ کلیدهای نام شبکه مانند instagram یا telegram نساز. هنگام انتشار، CMS عنوان و کپشن کوتاه را برای اینستاگرام همراه چهار هشتگ می‌فرستد؛ برای تلگرام، بله، ایتا و روبیکا فقط عنوان جذاب و پیوند کامل مقاله ارسال می‌شود و هشتگ‌ها و کپشن توضیحی اضافه نمی‌شوند. برای هر شبکه متن جداگانه یا نسخه تکراری تولید نکن.'],
         'social_duplicate_index_file'=>content_studio_registry_remote_path(),
         'writing_rules_file'=>content_studio_order_reference_path('WRITING_RULES.md'),
         'production_workflow_file'=>content_studio_order_reference_path('PRODUCTION_WORKFLOW.md'),
@@ -667,7 +686,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         $order['_kaveh_archive_previous_order_id'] = $archivePreviousOrderId;
         $order['_kaveh_archive_previous_slot'] = $slotNumber;
     }
-    $instructions='ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file را بخوان و اجرا کن. پیش از نگارش، نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ اگر جست‌وجوی وب در دسترس است، عبارت‌ها را جست‌وجو کن، صفحات واقعی منابع و نتایج مرتبط را بازبینی کن، خلأ محتوایی و زاویه رقبا را بشناس و مقاله‌ای اصیل و متمایز بنویس؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، صریحاً در seo_audit ثبت کن و تحقیق انجام‌نشده را ادعا نکن. از ابتدا مقاله را سئو‌محور بنویس و focus_keyword، related_keywords، seo_title، meta_description و slug را تا حد امکان تکمیل کن؛ کلیدواژه طبیعی باشد و تکرار مصنوعی ممنوع است. ماژول سئو بعداً موارد ناقص را ممیزی و نهایی می‌کند، اما سئوی پایه را عمداً ناقص نگذار. دقیقاً quantity مقاله بساز و برای هر مقاله فقط یک متن سوشال مشترک تولید کن؛ فیلد social باید یک شیء با caption، hashtags و cta باشد، نه آبجکتی با کلیدهای جداگانه شبکه‌ها. کپشن حداکثر ۹۰۰ نویسه باشد تا برای شبکه‌های متصل قابل انتشار بماند. متن واحد برای همه شبکه‌هاست و CMS هنگام انتشار آن را به مقصدهای انتخاب‌شده می‌فرستد؛ برای هر شبکه کپشن جداگانه نساز. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ منابع واقعی استفاده‌شده را در external_links ثبت کن؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. وضعیت تحقیق، سئو، محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
+    $instructions='ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file را بخوان و اجرا کن. پیش از نگارش، نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ اگر جست‌وجوی وب در دسترس است، عبارت‌ها را جست‌وجو کن، صفحات واقعی منابع و نتایج مرتبط را بازبینی کن، خلأ محتوایی و زاویه رقبا را بشناس و مقاله‌ای اصیل و متمایز بنویس؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، صریحاً در seo_audit ثبت کن و تحقیق انجام‌نشده را ادعا نکن. از ابتدا مقاله را سئو‌محور بنویس و focus_keyword، related_keywords، seo_title، meta_description و slug را تا حد امکان تکمیل کن؛ کلیدواژه طبیعی باشد و تکرار مصنوعی ممنوع است. ماژول سئو بعداً موارد ناقص را ممیزی و نهایی می‌کند، اما سئوی پایه را عمداً ناقص نگذار. دقیقاً quantity مقاله بساز. برای هر مقاله social_title کوتاه، جذاب و موضوعی با حداکثر یک یا دو ایموجی مرتبط بساز. social فقط یک شیء مشترک با caption یک‌جمله‌ای بسیار کوتاه (حداکثر ۱۲۰ نویسه)، دقیقاً ۴ هشتگ مرتبط در hashtags و cta اختیاری باشد؛ برای شبکه‌ها کلید جداگانه نساز. CMS برای اینستاگرام عنوان، کپشن کوتاه و ۴ هشتگ را منتشر می‌کند و برای سایر شبکه‌ها فقط عنوان و پیوند مقاله را می‌فرستد. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ منابع واقعی استفاده‌شده را در external_links ثبت کن؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. وضعیت تحقیق، سئو، محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$instructions]);
     return$order;
 }
@@ -1208,7 +1227,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
     if(count(array_unique($requestedPlatforms))!==count($requestedPlatforms))throw new InvalidArgumentException('فهرست شبکه‌های درخواستی سفارش دارای مورد تکراری است.');
     foreach($delivery['articles']as$i=>$a){
         $allowedArticleKeys=['title','social_title','slug','excerpt','seo_title','meta_description','focus_keyword','related_keywords','translation_targets','category_ids','sections','internal_links','external_links','social','seo_audit','readability'];
-        if(!is_array($a)||array_is_list($a)||array_diff(array_keys($a),$allowedArticleKeys)!==[]||!is_string($a['title']??null)||trim($a['title'])===''||content_studio_text_length($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??null)||array_is_list($a['social'])||$a['social']===[])throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
+        if(!is_array($a)||array_is_list($a)||array_diff(array_keys($a),$allowedArticleKeys)!==[]||!is_string($a['title']??null)||trim($a['title'])===''||content_studio_text_length($a['title'])>360||!is_string($a['slug']??null)||!cms_content_slug_is_valid($a['slug'])||strtolower($a['slug'])!==$a['slug']||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??null)||array_is_list($a['social'])||$a['social']===[])throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         if(array_key_exists('social_title',$a)&&(!is_string($a['social_title'])||trim($a['social_title'])===''||content_studio_text_length($a['social_title'])>180))throw new InvalidArgumentException('عنوان سوشال معتبر نیست.');
         foreach($a['sections']as$s){
             if(!is_array($s)||array_is_list($s)||array_diff(array_keys($s),['level','heading','body'])!==[]||!is_string($s['body']??null)||trim($s['body'])===''||content_studio_text_length($s['body'])>20000||!is_string($s['heading']??null)||trim($s['heading'])===''||content_studio_text_length($s['heading'])>500||isset($s['level'])&&!in_array($s['level'],[2,3],true))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
