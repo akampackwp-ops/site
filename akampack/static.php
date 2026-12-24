@@ -25,6 +25,12 @@ require_once __DIR__ . '/app/assets.php';
 require_once __DIR__ . '/app/module_manager.php';
 $hasPublicModuleEntrypoints = cms_modules_public_boot();
 require_once __DIR__ . '/app/seo.php';
+require_once __DIR__ . '/app/redirects.php';
+$redirectResponse = cms_redirect_dispatch_request();
+if (is_array($redirectResponse)) {
+    header('Location: ' . $redirectResponse['location'], true, $redirectResponse['status']);
+    exit;
+}
 require_once __DIR__ . '/app/auth.php';
 require_once __DIR__ . '/app/authorization.php';
 $staticAdminUser = cms_current_user();
