@@ -64,7 +64,7 @@ try {
     $archiveIds=[];
     for($i=1;$i<=6;$i++){
         $snapshotId='snap-20261222-17000'.($i===6?'6':(string)$i).'-'.str_pad(dechex($i),6,'0',STR_PAD_LEFT);
-        $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>$snapshotId,'created_at'=>gmdate(DATE_ATOM),'trigger'=>'test','site'=>[],'period'=>[],'data'=>[]];
+        $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>$snapshotId,'created_at'=>gmdate(DATE_ATOM,time()-(7-$i)),'trigger'=>'test','site'=>[],'period'=>[],'data'=>[]];
         google_reports_json_write(google_reports_root().'/snapshots/'.$snapshotId.'.json',$snapshot);
         touch(google_reports_root().'/snapshots/'.$snapshotId.'.json',time()-(7-$i));
         $archiveIds[]=$snapshotId;
@@ -76,6 +76,20 @@ try {
     google_reports_json_write(google_reports_manual_job_path((string)$recoverableJob['job_id']),$recoverableJob);
     $visibleArchive=google_reports_snapshot_archive(5);
     $assert(is_file(google_reports_root().'/snapshots/'.$archiveIds[0].'.json')&&is_file(google_reports_root().'/snapshots/'.$archiveIds[1].'.json')&&count($visibleArchive)===5,'snapshot archive preserves queued order payloads and recoverable processing-job dependencies outside the five visible archive entries');
+
+    $oldHistoryPath=google_reports_root().'/history/old-report.json';
+    $currentHistoryPath=google_reports_root().'/history/current-report.json';
+    google_reports_json_write($oldHistoryPath,['schema_version'=>1,'snapshot_id'=>$archiveIds[0],'internal_order_id'=>'gr-20261222-170001-00000001','created_at'=>gmdate(DATE_ATOM,time()-20),'analysis'=>['overview'=>'old'],'artifacts'=>[]]);
+    google_reports_json_write($currentHistoryPath,['schema_version'=>1,'snapshot_id'=>$archiveIds[1],'internal_order_id'=>'gr-20261222-170002-00000002','created_at'=>gmdate(DATE_ATOM,time()-10),'analysis'=>['overview'=>'current'],'artifacts'=>[]]);
+    $visibleArchive=google_reports_snapshot_archive(5);
+    $sharedReportContext=google_reports_recent_context(5);
+    $assert(!is_file($oldHistoryPath)&&is_file($currentHistoryPath),'analysis history outside the latest five reports is removed while retained report analysis remains available');
+    $assert(($sharedReportContext['available']??false)===true&&($sharedReportContext['report_count']??0)===5
+        &&($sharedReportContext['primary_report_id']??'')===$archiveIds[5]
+        &&($sharedReportContext['reports'][0]['is_latest']??false)===true
+        &&($sharedReportContext['reports'][1]['is_latest']??true)===false,
+        'shared report context exposes exactly five reports and explicitly marks the newest report as primary');
+
 
     $pendingRetentionJob=google_reports_manual_job_create('collect_report',304);
     $oldTerminalJob=google_reports_manual_job_create('collect_gsc_report',303);
@@ -776,6 +790,12 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $assert(google_reports_next_due($disabled)===false,'disabled schedule never becomes due');
     $reEnabled=google_reports_schedule_save(['enabled'=>'1','interval_days'=>'14','start_date'=>$futureJalali]);
     $assert(!empty($reEnabled['enabled']),'explicit ON switch re-enables automatic collection');
+
+    $contentStudioSource=file_get_contents(dirname(__DIR__,2).'/content_studio/lib.php');
+    $seoPackageSource=file_get_contents(dirname(__DIR__,3).'/seo/package_service.php');
+    $assert(is_string($contentStudioSource)&&str_contains($contentStudioSource,"google_reports_recent_context(5)")&&str_contains($contentStudioSource,"'google_reports_context'=>\$googleReportsContext")&&str_contains($contentStudioSource,'reports[0] جدیدترین گزارش'),'Content Studio receives the structured latest-five report context and prioritizes the newest report');
+    $assert(is_string($seoPackageSource)&&str_contains($seoPackageSource,"google_reports_recent_context(5)")&&str_contains($seoPackageSource,"\$package['google_reports_context']")&&str_contains($seoPackageSource,'reports[0] جدیدترین گزارش'),'SEO packages receive the structured latest-five report context and prioritize the newest report');
+
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
 } finally {
     $remove($root);
