@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' && !defined('GOOGLE_REPORTS_INTERNAL_RUN')) {
     http_response_code(404);
     exit;
 }
@@ -28,7 +28,7 @@ function google_reports_worker_finalize_schedule(string $requestId,string $compl
     });
 }
 
-function google_reports_worker_process(): string {
+function google_reports_worker_process(bool $manualOnly = false): string {
     google_reports_storage_bootstrap();
     $lockPath=google_reports_root().'/worker.lock';
     $lock=google_reports_open_private_lock($lockPath);
@@ -166,6 +166,7 @@ function google_reports_worker_process(): string {
                 return $recoverableSending?'manual job awaiting safe recovery '.$jobId:'manual job failed '.$jobId;
             }
         }
+        if($manualOnly)return 'no-manual-job';
         $schedule=google_reports_schedule();
         // Delivery and status imports belong exclusively to the central order worker.
         // This worker only collects and submits scheduled Google reports.
@@ -243,6 +244,7 @@ function google_reports_worker_process(): string {
     }
 }
 
+if(PHP_SAPI==='cli'){
 try {
     google_reports_storage_bootstrap();
     $result=google_reports_worker_process();
@@ -251,4 +253,5 @@ try {
     error_log('Google Reports site worker bootstrap failed: '.get_class($error).' / '.$error->getMessage());
     fwrite(STDERR,'Google Reports site worker failed to initialize.'.PHP_EOL);
     exit(1);
+}
 }
