@@ -282,7 +282,8 @@ $assert(str_contains($installerSource, "['019_navigation_appearance', 'site_menu
 $assert(str_contains($installerSource, "['020_media_original_filenames', 'media_items', 'createdMediaItemsTable']"), 'fresh installer registers migration 020');
 $navigationMigrationGuard = strpos($installerSource, "if (\$version === '019_navigation_appearance')");
 $mediaFilenameMigrationGuard = strpos($installerSource, "if (\$version === '020_media_original_filenames')");
-$migrationExecution = strpos($installerSource, '$pdo->exec($migrationSql);');
+$migrationLoop = strpos($installerSource, 'foreach ($additionalMigrations');
+$migrationExecution = $migrationLoop === false ? false : strpos($installerSource, '$pdo->exec($migrationSql);', $migrationLoop);
 $assert($navigationMigrationGuard !== false && $migrationExecution !== false && $navigationMigrationGuard < $migrationExecution, 'migration 019 marks both affected tables for cleanup before executing SQL');
 $assert($mediaFilenameMigrationGuard !== false && $migrationExecution !== false && $mediaFilenameMigrationGuard < $migrationExecution, 'migration 020 marks media table for cleanup before executing SQL');
 $normalizedCliSource = str_replace("\r\n", "\n", $cliSource);
