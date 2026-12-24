@@ -59,6 +59,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     break;
                 }
             }
+            $contentStudioLib = dirname(__DIR__) . '/modules/content_studio/lib.php';
+            if (is_file($contentStudioLib) && !is_link($contentStudioLib)) require_once $contentStudioLib;
+            if (function_exists('content_studio_requeue_legacy_failed_order')) {
+                foreach (cms_order_chatgpt_local_orders('content_studio') as $legacyContentOrder) {
+                    if (($legacyContentOrder['status'] ?? '') !== 'send_failed' || !empty($legacyContentOrder['local_outbox'])) continue;
+                    try {
+                        content_studio_requeue_legacy_failed_order((string) ($legacyContentOrder['order_id'] ?? ''));
+                    } catch (Throwable $legacyRetryError) {
+                        error_log('Legacy Content Studio order could not be rebuilt locally: ' . get_class($legacyRetryError));
+                    }
+                    break;
+                }
+            }
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             if (($_POST['prepare_shared_indexes'] ?? '1') === '1') {
                 $contentStudioQueue = cms_order_chatgpt_local_orders('content_studio');
