@@ -20,6 +20,8 @@ try {
     $assert(google_reports_round_display_decimals('رتبه 2.1 و درصد ۳۵٫۵۰٪')==='رتبه ۲ و درصد ۳۶٪','AI narrative decimal values are normalized in both Latin and Persian digit forms');
     $assert(google_reports_round_display_decimals('نسخه v2.1 و مسیر /2.1')==='نسخه v2.1 و مسیر /2.1','display normalization preserves version identifiers and slash-delimited paths');
     $throws(static fn()=>cms_github_git_blob_read(str_repeat('a',40),'sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/example.json'),'GitHub blob reads reject a cross-site source path before network access');
+    $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
+    if(is_string($githubSource))$githubSource=str_replace("\r\n","\n",$githubSource);
     $blobStart=strpos($githubSource,'function cms_github_git_blob_read(');
     $blobSource=is_int($blobStart)?substr($githubSource,$blobStart,strpos($githubSource,'function cms_github_workspace_request', $blobStart)-$blobStart):'';
     $assert(str_contains($blobSource,'string $sourcePath')&&str_contains($blobSource,'CMS_SITE_ID')&&str_contains($blobSource,'خواندن blob فقط برای فایل متعلق به سایت جاری مجاز است.'),'GitHub blob access requires a path owned by the current site');
