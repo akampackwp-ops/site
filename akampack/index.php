@@ -38,6 +38,12 @@ try {
     require_once __DIR__ . '/app/content_renderer.php';
     require_once __DIR__ . '/app/settings_repository.php';
     require_once __DIR__ . '/app/seo.php';
+    require_once __DIR__ . '/app/redirects.php';
+    $redirectResponse = cms_redirect_dispatch_request();
+    if (is_array($redirectResponse)) {
+        header('Location: ' . $redirectResponse['location'], true, $redirectResponse['status']);
+        exit;
+    }
     require_once __DIR__ . '/app/menu_repository.php';
 
     $pdo = cms_db($config);
