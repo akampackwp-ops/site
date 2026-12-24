@@ -15,6 +15,7 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {
+    $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/example.json'),'central GitHub transport rejects a valid UUID belonging to another site before network access');
     $queuedJob=google_reports_manual_job_create('collect_report',101);
     $queuedStatus=google_reports_manual_job_status((string)$queuedJob['job_id'],101);
     $assert(($queuedJob['status']??'')==='pending'&&is_array($queuedStatus)&&($queuedStatus['status']??'')==='pending','manual report jobs are stored privately and readable by their owner');
