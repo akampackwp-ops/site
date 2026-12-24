@@ -821,6 +821,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $assert(is_string($seoPackageSource)&&str_contains($seoPackageSource,"google_reports_recent_context(5)")&&str_contains($seoPackageSource,"\$package['google_reports_context']")&&str_contains($seoPackageSource,'reports[0] جدیدترین گزارش'),'SEO packages receive the structured latest-five report context and prioritize the newest report');
     $assert(is_string($contentStudioSchema)&&str_contains($contentStudioSchema,'"google_reports_context"')&&str_contains($orderSource,"akampack/modules/content_studio/order.schema.json"),'Content Studio order schema and ChatGPT reference list explicitly allow the shared Google Reports context');
 
+$assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($archivedOrder)'),'Google Reports remote completion and archive paths require exact site ownership');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
 } finally {
     $remove($root);
@@ -1022,5 +1023,3 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
 } finally {
     $remove($root);
 }
-
-$assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($archivedOrder)'),'Google Reports remote completion and archive paths require exact site ownership');
