@@ -23,11 +23,16 @@ $remove = static function (string $path) use (&$remove): void {
 
 $runSite = static function (string $siteId, string $otherSiteId, string $privatePath) use ($root): array {
     $runner = $root . DIRECTORY_SEPARATOR . 'site-' . substr($siteId, 0, 8) . '.php';
+    if (!is_dir($privatePath) && !mkdir($privatePath, 0700, true) && !is_dir($privatePath)) {
+        throw new RuntimeException('Could not create independent private site fixture.');
+    }
     $source = <<<'PHP'
 <?php
 declare(strict_types=1);
 define('CMS_SITE_ID', __SITE_ID__);
 define('CMS_PRIVATE_PATH', __PRIVATE_PATH__);
+define('CMS_SITE_NAME', 'Test Site ' . substr(CMS_SITE_ID, 0, 8));
+define('CMS_BRAND_REFERENCE_FOLDER', 'site-' . substr(CMS_SITE_ID, 0, 8) . '/docs-brand');
 define('CMS_GITHUB_TEST_TRANSPORT', true);
 require __ORDER_SERVICE__;
 $GLOBALS['cms_github_test_transport'] = static function ($method, $path, $payload): array {
@@ -42,6 +47,14 @@ foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'goog
         $paths[$module][$kind] = $response['path'];
     }
 }
+foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567'] as $module => $orderId) {
+    cms_order_chatgpt_queue_local($module, $orderId, ['module' => $module, 'internal_order_id' => $orderId, 'package_type' => 'isolation-test'], ['title' => 'Isolation test', 'instructions' => 'Verify installation routing.']);
+}
+$queuedPackages = [];
+foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567'] as $module => $orderId) {
+    $outboxPath = CMS_PRIVATE_PATH . '/order-chatgpt/outbox/' . $module . '/' . $orderId . '.json';
+    $queuedPackages[$module] = json_decode((string) file_get_contents($outboxPath), true, 64, JSON_THROW_ON_ERROR);
+}
 $crossSitePath = 'sites/' . __OTHER_SITE_ID__ . '/order-chatgpt/content_studio/orders/content-studio-1.json';
 $crossSiteRejected = false;
 try {
@@ -51,6 +64,9 @@ try {
 }
 echo json_encode([
     'site_id' => CMS_SITE_ID,
+    'site_name' => CMS_SITE_NAME,
+    'queued_site_names' => ['content_studio' => $queuedPackages['content_studio']['site_name'] ?? null, 'google_reports' => $queuedPackages['google_reports']['site_name'] ?? null],
+    'queued_task_site_names' => ['content_studio' => $queuedPackages['content_studio']['task']['site_name'] ?? null, 'google_reports' => $queuedPackages['google_reports']['task']['site_name'] ?? null],
     'private_root' => cms_order_chatgpt_private_root(),
     'paths' => $paths,
     'owns_self' => cms_order_chatgpt_remote_record_belongs_to_site(['site_id' => CMS_SITE_ID]),
@@ -111,6 +127,11 @@ try {
     $second = $runSite($siteB, $siteA, $root . DIRECTORY_SEPARATOR . 'private-b');
 
     $assert(($first['site_id'] ?? null) === $siteA && ($second['site_id'] ?? null) === $siteB, 'each isolated PHP process uses its own immutable site identity');
+    $expectedNameA = 'Test Site ' . substr($siteA, 0, 8);
+    $expectedNameB = 'Test Site ' . substr($siteB, 0, 8);
+    $assert(($first['site_name'] ?? null) === $expectedNameA && ($second['site_name'] ?? null) === $expectedNameB, 'each installation has a distinct human-readable label');
+    $assert(($first['queued_site_names']['content_studio'] ?? null) === $expectedNameA && ($first['queued_site_names']['google_reports'] ?? null) === $expectedNameA && ($second['queued_site_names']['content_studio'] ?? null) === $expectedNameB && ($second['queued_site_names']['google_reports'] ?? null) === $expectedNameB, 'queued Content Studio and Google Reports packages carry the trusted installation label');
+    $assert(($first['queued_task_site_names']['content_studio'] ?? null) === $expectedNameA && ($first['queued_task_site_names']['google_reports'] ?? null) === $expectedNameA && ($second['queued_task_site_names']['content_studio'] ?? null) === $expectedNameB && ($second['queued_task_site_names']['google_reports'] ?? null) === $expectedNameB, 'both module tasks carry the same trusted installation label');
     $assert(($first['private_root'] ?? null) !== ($second['private_root'] ?? null), 'independent installations resolve to different private order roots');
     foreach (['content_studio', 'google_reports'] as $module) {
         foreach (['orders', 'status', 'deliveries'] as $kind) {
