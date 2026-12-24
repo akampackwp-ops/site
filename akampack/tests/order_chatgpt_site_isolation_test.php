@@ -95,6 +95,18 @@ try {
     $foreignLegacyRejected = true;
 }
 $foreignLegacyUnchanged = (cms_order_chatgpt_json_read($foreignLegacyPath)['site_id'] ?? null) === __OTHER_SITE_ID__;
+$conflictLegacyId = 'conflict-123456';
+$conflictLegacyPath = cms_order_chatgpt_local_path('orders', 'seo', $conflictLegacyId);
+cms_order_chatgpt_json_write($conflictLegacyPath, ['schema_version' => 1, 'module' => 'seo', 'order_id' => $conflictLegacyId, 'status' => 'queued']);
+$conflictOutboxPath = $legacyOutboxDirectory . '/' . $conflictLegacyId . '.json';
+cms_order_chatgpt_json_write($conflictOutboxPath, ['module' => 'seo', 'internal_order_id' => $conflictLegacyId, 'site_id' => __OTHER_SITE_ID__]);
+$conflictRejected = false;
+try {
+    cms_order_chatgpt_adopt_legacy_local_order($conflictLegacyPath, 'seo', $conflictLegacyId);
+} catch (RuntimeException $error) {
+    $conflictRejected = true;
+}
+$conflictOrderUnchanged = !array_key_exists('site_id', cms_order_chatgpt_json_read($conflictLegacyPath));
 $localOrderPath = cms_order_chatgpt_local_path('orders', 'content_studio', 'order-123456');
 $localOrder = cms_order_chatgpt_json_read($localOrderPath);
 $localOrder['site_id'] = __OTHER_SITE_ID__;
@@ -121,6 +133,7 @@ echo json_encode([
     'adopts_private_legacy_order' => ($adoptedLegacy['site_id'] ?? null) === CMS_SITE_ID,
     'adopts_private_legacy_outbox' => ($adoptedOutbox['site_id'] ?? null) === CMS_SITE_ID && ($adoptedOutbox['task']['site_id'] ?? null) === CMS_SITE_ID,
     'rejects_foreign_legacy_order' => $foreignLegacyRejected && $foreignLegacyUnchanged,
+    'rejects_foreign_outbox_without_partial_adoption' => $conflictRejected && $conflictOrderUnchanged,
 ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 PHP;
     $source = str_replace(
@@ -228,6 +241,7 @@ try {
     $assert(($first['adopts_private_legacy_order'] ?? false) === true && ($second['adopts_private_legacy_order'] ?? false) === true, 'legacy local orders are assigned only the active private installation identity');
     $assert(($first['adopts_private_legacy_outbox'] ?? false) === true && ($second['adopts_private_legacy_outbox'] ?? false) === true, 'legacy outbox packages and embedded tasks receive the same verified installation identity');
     $assert(($first['rejects_foreign_legacy_order'] ?? false) === true && ($second['rejects_foreign_legacy_order'] ?? false) === true, 'legacy adoption refuses and preserves records already owned by another installation');
+    $assert(($first['rejects_foreign_outbox_without_partial_adoption'] ?? false) === true && ($second['rejects_foreign_outbox_without_partial_adoption'] ?? false) === true, 'a foreign-owned legacy outbox blocks adoption before the local order is modified');
 
     echo 'Order ChatGPT site isolation tests passed (' . $checks . " assertions).\n";
 } finally {
