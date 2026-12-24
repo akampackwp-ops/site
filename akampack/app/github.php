@@ -1196,7 +1196,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
     if (!in_array($method, ['GET', 'PUT', 'DELETE'], true)
-        || preg_match('#\\A(?:\\.kaveh/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|akampack/order-chatgpt/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*)\\z#D', $path) !== 1) {
+        || preg_match('#\\A(?:\\.kaveh/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|akampack/order-chatgpt/sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*)\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
     }
     foreach (explode('/', $path) as $segment) {
