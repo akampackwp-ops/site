@@ -369,6 +369,10 @@ $assert(str_contains($configExampleSource, "'site_id' => 'REPLACE-WITH-UUIDV4'")
 $assert(str_contains($bootstrapSource, "array_key_exists('brand_reference_folder', \\$config)"), 'bootstrap requires the brand knowledge root from local config');
 $assert(str_contains($bootstrapSource, 'cms_installation_brand_reference_folder_is_valid(\\$config[\'brand_reference_folder\'])'), 'bootstrap validates the configured brand knowledge root');
 $assert(str_contains($bootstrapSource, "define('CMS_BRAND_REFERENCE_FOLDER', \\$brandReferenceFolder)"), 'bootstrap exposes the validated site-owned brand root');
+$assert(str_contains($bootstrapSource, 'cms_installation_brand_reference_folder_resolves_safely($repositoryRoot, $brandReferenceFolder)'), 'bootstrap requires canonical filesystem validation for the brand root');
+$assert(str_contains($bootstrapSource, "define('CMS_BRAND_REFERENCE_PATH', \\$brandReferenceRealPath)"), 'bootstrap exposes the canonical resolved brand root path');
+$assert(str_contains($bootstrapSource, "dirname(\\$applicationRoot)"), 'brand root is resolved relative to the trusted repository root');
+$assert(str_contains($helperSource, 'function cms_installation_brand_reference_folder_resolves_safely') && str_contains($helperSource, 'is_link($entrypoint)'), 'shared resolver rejects symlinked roots and README entrypoints');
 $assert(str_contains($installerSource, "'brand_reference_folder' => \\$brandReferenceFolder"), 'fresh installer persists the selected brand knowledge root');
 $assert(str_contains($installerSource, 'cms_installation_brand_reference_folder_is_valid($brandReferenceFolder)'), 'fresh installer validates the brand knowledge root');
 $assert(str_contains($installerSource, 'name=\"brand_reference_folder\"'), 'fresh installer provides a brand knowledge root input');
