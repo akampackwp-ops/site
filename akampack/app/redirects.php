@@ -181,7 +181,9 @@ function cms_redirect_dispatch_request(): ?array
     foreach (cms_redirect_rules_read() as $rule) {
         if (!$rule['enabled'] || $rule['source'] !== $source) continue;
         if ($rule['target'] === $source) return null;
-        $target = $base . $rule['target'];
+        $targetPath = $rule['target'] === '/' ? '/' : $rule['target'] . '/';
+        $encodedTarget = implode('/', array_map('rawurlencode', explode('/', $targetPath)));
+        $target = $base . $encodedTarget;
         $query = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
         if (is_string($query) && $query !== '') $target .= '?' . $query;
         header('Cache-Control: public, max-age=3600');
