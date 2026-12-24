@@ -94,6 +94,8 @@ $eventLabels = [
     'database_tables_optimized' => 'بهینه‌سازی جدول‌های پایگاه داده',
     'content_revision_history_purged' => 'پاک‌سازی تاریخچه بازبینی محتوا',
     'multilingual_target_languages_updated' => 'به‌روزرسانی زبان‌های مقصد',
+    'system_update_release_created' => 'ساخت نسخه جدید سامانه',
+    'system_update_package_imported' => 'درون‌ریزی نسخه سامانه',
 ];
 
 if (is_dir($directory) && !is_link($directory) && is_readable($directory)
