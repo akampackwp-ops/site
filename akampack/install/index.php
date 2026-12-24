@@ -468,7 +468,10 @@ try {
     $siteOrigin = $host !== '' && filter_var($scheme . '://' . $host, FILTER_VALIDATE_URL) !== false
         ? $scheme . '://' . $host : '';
 
+    // A new installation always receives a fresh identity; it is never derived from its domain or name.
+    $siteId = cms_installation_generate_site_id();
     $config = [
+        'site_id' => $siteId,
         'site_name' => $siteName,
         'site_origin' => $siteOrigin,
         'base_path' => $basePath,
