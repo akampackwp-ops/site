@@ -17,12 +17,13 @@ $reviewSource = (string) file_get_contents($root . '/review_service.php');
 $editorAuditSource = (string) file_get_contents($root . '/editor_audit.php');
 $runtimeSeoSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/seo.php');
 $sitemapEndpointSource = (string) file_get_contents(dirname(__DIR__, 2) . '/sitemap.php');
+$rewriteSource = (string) file_get_contents(dirname(__DIR__, 2) . '/.htaccess');
 $auditSource = (string) file_get_contents($root . '/audit_service.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/content_repository.php');
 $adminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/seo.php');
 $workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/order-chatgpt-worker.php');
-foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'sitemapEndpointSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
+foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'sitemapEndpointSource', 'rewriteSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
 $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
