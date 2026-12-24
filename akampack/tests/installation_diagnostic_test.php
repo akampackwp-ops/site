@@ -57,6 +57,7 @@ $helper = file_get_contents(dirname(__DIR__) . '/app/installation_preflight.php'
 $assert(is_string($runner) && is_string($helper), 'diagnostic runner and shared path helper are readable');
 $assert(str_starts_with(str_replace("\r\n", "\n", (string) $runner), "<?php\ndeclare(strict_types=1);\n\n/*\n * Read-only"), 'diagnostic runner starts with its strict CLI safety contract');
 $assert(str_contains((string) $runner, "if (PHP_SAPI !== 'cli')"), 'diagnostic runner is CLI-only');
+$assert(str_contains((string) $runner, "$markerValid ? 'Regular marker") && !str_contains((string) $runner, '$validMarker'), 'valid marker report uses the initialized marker state');
 $assert(str_contains((string) $runner, 'SET TRANSACTION READ ONLY'), 'database inspection uses a read-only transaction');
 $assert(str_contains((string) $runner, 'cms_migration_build_plan($manifest, $rows)'), 'diagnostic validates migration history and checksums');
 $assert(str_contains((string) $runner, 'cms_migration_navigation_appearance_schema_state($pdo)'), 'diagnostic inspects migration 019 schema postcondition');
