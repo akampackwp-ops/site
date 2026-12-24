@@ -5,6 +5,7 @@
   "type": "object",
   "required": [
     "schema",
+    "site_id",
     "generated_at",
     "site_url",
     "truncated",
@@ -226,6 +227,10 @@
     },
     "content_inventory_truncated": {
       "type": "boolean"
+    },
+    "site_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
   },
   "additionalProperties": false
