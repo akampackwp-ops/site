@@ -113,6 +113,19 @@ try {
     cms_update_remove_managed_file($target, 'app/not-present.php');
     $assert(true, 'missing deleted code paths are harmless');
 
+    file_put_contents($source . '/app/a-before-blocker.php', 'new-before-blocker');
+    file_put_contents($source . '/app/z-blocker.php', 'new-blocker-file');
+    $third = cms_update_release_create('نسخه آزمایشی سوم', $source, $privateSource);
+    $package3 = $privateSource . '/updates/releases/' . $third['file_name'];
+    mkdir($target . '/app/z-blocker.php', 0700);
+    $assert($throws(static fn () => cms_update_package_import($package3, $target, $privateTarget)), 'mid-apply filesystem conflict aborts the import');
+    $assert(!file_exists($target . '/app/a-before-blocker.php'), 'partially copied new code is removed during rollback');
+    $assert(file_get_contents($target . '/app/core.php') === 'new-core', 'previous code is restored after mid-apply failure');
+    $assert(cms_update_current_version($privateTarget)['version'] === $second['version_id'], 'failed import does not advance destination version');
+    $rollbackBaseline = json_decode((string) file_get_contents($privateTarget . '/updates/last-release.json'), true);
+    $assert(($rollbackBaseline['version_id'] ?? '') === $second['version_id'], 'failed import preserves destination release baseline');
+    $assert(file_get_contents($target . '/app/target-only.php') === 'target-only-custom-code', 'rollback preserves target-specific code');
+
     $badCollision = $base . DIRECTORY_SEPARATOR . 'bad-collision.zip';
     $collisionZip = new ZipArchive();
     $collisionZip->open($badCollision, ZipArchive::CREATE);
