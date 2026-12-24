@@ -199,7 +199,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             if(!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه گزارش برای ثبت سفارش معتبر نیست.');
             $targetSnapshot=null;foreach(google_reports_snapshot_archive(5) as $candidate){if(($candidate['snapshot_id']??'')===$snapshotId){$targetSnapshot=$candidate;break;}}
             if(!is_array($targetSnapshot))throw new RuntimeException('گزارش انتخاب‌شده دیگر در آرشیو پنج‌گانه موجود نیست؛ گزارش را دوباره دریافت کنید.');
-            foreach(google_reports_requests() as $existingRequest){if(($existingRequest['snapshot_id']??'')===$snapshotId&&!in_array((string)($existingRequest['status']??''),['send_failed'],true))throw new RuntimeException('برای این گزارش قبلاً سفارش تحلیل ثبت شده است. وضعیت همان سفارش را بررسی کنید.');}
+            foreach(google_reports_requests() as $existingRequest){if(($existingRequest['snapshot_id']??'')===$snapshotId)throw new RuntimeException('برای این گزارش قبلاً سفارش تحلیل ثبت شده است؛ وضعیت و ارسال مجدد همان سفارش را از صفحه گیت‌هاب پیگیری کنید.');}
             $job=google_reports_manual_job_create('send_analysis_order',(int)$actor['id'],['snapshot_id'=>$snapshotId]);
             $createdJobId=(string)$job['job_id'];
             $latestSnapshot=$targetSnapshot;$notice='ثبت سفارش تحلیل این گزارش در صف پردازش پس‌زمینه قرار گرفت.';
