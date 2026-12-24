@@ -283,7 +283,7 @@ $assert(is_string($helperSource) && is_string($cliSource) && is_string($installe
 $installerDatabaseLock = strpos($installerSource, "GET_LOCK('cms_schema_migrations', 10)");
 $installerDatabaseCheck = strpos($installerSource, '$existingTableCount =');
 $installerDatabaseRelease = strpos($installerSource, "RELEASE_LOCK('cms_schema_migrations')");
-$installerConfigPublish = strpos($installerSource, "if (!@link($temporaryConfig, $configFile))");
+$installerConfigPublish = strpos($installerSource, 'if (!@link($temporaryConfig, $configFile))');
 $assert($installerDatabaseLock !== false && $installerDatabaseCheck !== false && $installerDatabaseLock < $installerDatabaseCheck, 'fresh installer acquires the shared database lock before checking or changing schema');
 $assert($installerDatabaseRelease !== false && $installerConfigPublish !== false && $installerDatabaseRelease < $installerConfigPublish, 'fresh installer confirms shared database lock release before publishing runtime config');
 $assert(str_contains($installerSource, '$databaseLockAcquired = false;') && str_contains($installerSource, 'Database installation lock release was not confirmed.'), 'installer tracks and verifies database lock release during failure cleanup');
