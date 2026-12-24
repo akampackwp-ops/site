@@ -89,14 +89,15 @@ $options = [
 try {
     $brandRepositoryRoot = $base . DIRECTORY_SEPARATOR . 'repository';
     $brandSiteFolder = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand';
+    $outsideBrand = $base . DIRECTORY_SEPARATOR . 'outside-brand';
     if (!mkdir($brandSiteFolder, 0700, true)
         || file_put_contents($brandSiteFolder . DIRECTORY_SEPARATOR . 'README.md', "# Brand knowledge\\n") === false) {
         throw new RuntimeException('Could not prepare brand knowledge filesystem fixture.');
     }
     $assert(cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-a/docs-brand'), 'canonical brand root with a readable README inside repository is accepted');
     $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-a/missing'), 'missing brand directory is rejected');
-    $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-a/empty'), 'brand directory without README is rejected');
-    $outsideBrand = $base . DIRECTORY_SEPARATOR . 'outside-brand';
+    mkdir($brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'empty', 0700);
+    $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'client-a/empty'), 'existing brand directory without README is rejected');
     mkdir($outsideBrand, 0700);
     file_put_contents($outsideBrand . DIRECTORY_SEPARATOR . 'README.md', "# Outside\\n");
     $escapeLink = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'escape';
@@ -317,6 +318,7 @@ try {
 } finally {
     $paths = [
         $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand' . DIRECTORY_SEPARATOR . 'README.md',
+        $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'empty',
         $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand',
         $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a',
         $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-b' . DIRECTORY_SEPARATOR . 'docs-brand' . DIRECTORY_SEPARATOR . 'README.md',
