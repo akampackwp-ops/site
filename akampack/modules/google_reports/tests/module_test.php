@@ -309,7 +309,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $migrationStart=strpos($libSource,'function google_reports_migrate_legacy_orders(): array');
     $migrationEnd=strpos($libSource,'function google_reports_sync_deliveries_unlocked',max(0,(int)$migrationStart));
     $migrationSource=is_int($migrationStart)&&is_int($migrationEnd)?substr($libSource,$migrationStart,$migrationEnd-$migrationStart):'';
-    $assert(str_contains($migrationSource,"'order_path' => $remoteOrderPath")&&!str_contains($migrationSource,'.kaveh/deliveries/google_reports')&&!str_contains($migrationSource,'google_reports_github_read($legacyDeliveryPath)'), 'Google Reports migrates only local requests into the current site namespace and never imports repository-global legacy deliveries');
+    $assert(str_contains($migrationSource, "'order_path' => $"."remoteOrderPath")&&!str_contains($migrationSource,'.kaveh/deliveries/google_reports')&&!str_contains($migrationSource,'google_reports_github_read($legacyDeliveryPath)'), 'Google Reports migrates only local requests into the current site namespace and never imports repository-global legacy deliveries');
     $assert(str_contains($apiRequestSource,"isset($"."payload['branch'])")&&str_contains($apiRequestSource,"$"."payload['branch'] !== $"."branch")&&str_contains($apiRequestSource,"$"."payload['branch'] = $"."branch"),'GitHub writes reject a payload branch that differs from the fixed configured branch');
 
     $statusStart=strpos($githubSource,'function cms_github_connection_status(');
