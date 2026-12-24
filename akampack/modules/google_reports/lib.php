@@ -1598,6 +1598,48 @@ function google_reports_sync_deliveries_unlocked(): array {
             error_log('Google Reports imported-order completion recovery deferred for ' . $centralId . ': ' . get_class($recoveryError) . ' / ' . $recoveryError->getMessage());
         }
     }
+    // Recover local completion directly from the authoritative, site-scoped order and delivery.
+    // This does not depend on a history filename that may belong to an older reused readable slot.
+    foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
+        $centralId = (string) ($centralOrder['order_id'] ?? '');
+        if (!cms_order_chatgpt_id_valid($centralId) || ($centralOrder['status'] ?? '') === 'completed') continue;
+        $filename = (string) ($centralOrder['remote_order_filename'] ?? '');
+        if (!preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D', $filename)) continue;
+        try {
+            $readableId = substr($filename, 0, -5);
+            $requestPath = google_reports_root() . '/requests/' . $filename;
+            if (is_link($requestPath) || !is_file($requestPath)) continue;
+            $request = google_reports_json_read($requestPath);
+            if (($request['request_id'] ?? null) !== $readableId
+                || (string) ($request['internal_order_id'] ?? $request['order_id'] ?? '') !== $centralId
+                || !is_string($request['snapshot_id'] ?? null)
+                || preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $request['snapshot_id']) !== 1) continue;
+            $orderPath = (string) ($centralOrder['order_path'] ?? '');
+            $deliveryPath = (string) ($centralOrder['delivery_path'] ?? '');
+            $expectedOrderPath = cms_order_chatgpt_remote_directory('google_reports', 'orders') . '/' . $filename;
+            $expectedDeliveryPath = cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $filename;
+            if ($orderPath !== $expectedOrderPath || $deliveryPath !== $expectedDeliveryPath) continue;
+            $remoteOrder = cms_order_chatgpt_github_read($orderPath);
+            $remoteDelivery = cms_order_chatgpt_github_read($deliveryPath);
+            $remoteInternalId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+            if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                || ($remoteOrder['module'] ?? null) !== 'google_reports'
+                || $remoteInternalId !== $centralId
+                || ($remoteOrder['request_id'] ?? null) !== $readableId
+                || ($remoteOrder['status'] ?? null) !== 'delivery_received'
+                || ($remoteOrder['queue_status'] ?? null) !== 'completed'
+                || !cms_order_chatgpt_remote_record_belongs_to_site($remoteDelivery)
+                || !google_reports_delivery_is_valid($remoteDelivery, $filename)
+                || ($remoteDelivery['request_id'] ?? null) !== $readableId) continue;
+            cms_order_chatgpt_mark_completed('google_reports', $centralId, [
+                'recovered_from_authoritative_site_delivery' => true,
+                'request_id' => $readableId,
+                'snapshot_id' => $request['snapshot_id'],
+            ]);
+        } catch (Throwable $authoritativeRecoveryError) {
+            error_log('Google Reports authoritative local completion recovery deferred for ' . $centralId . ': ' . get_class($authoritativeRecoveryError) . ' / ' . $authoritativeRecoveryError->getMessage());
+        }
+    }
     return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $synced['statuses'] ?? []];
 }
 function google_reports_sync_deliveries(): array {
