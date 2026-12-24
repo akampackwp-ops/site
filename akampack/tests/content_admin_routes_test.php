@@ -444,7 +444,7 @@ $assert(str_contains($icons, '<symbol id="rotate-ccw"') && str_contains($ui, "'r
 $assert(!str_contains($edit, '<style>') && str_contains($contentCss, '.content-actions{'), 'content editor actions use the shared stylesheet instead of inline CSS');
 
 
-$assert(str_contains($edit, "if (\$item['content_type'] === 'article' || \$item['content_type'] === 'page') {") && str_contains($edit, "if (\$item['content_type'] === 'page'):") && str_contains($edit, "\$postedPublicationDate"), 'Jalali publication date is editable for both articles and pages');
+$assert(str_contains($edit, "if (\$item['content_type'] === 'page'):") && str_contains($edit, '<?php else: ?>') && substr_count($edit, 'name="published_at"') >= 2 && str_contains($edit, "\$postedPublicationDate"), 'Jalali publication date is editable for both articles and pages');
 $assert(str_contains($edit, 'data-jalali-picker') && str_contains($edit, 'data-calendar-current'), 'page editor exposes the current publication date and an interactive Jalali calendar');
 $assert(str_contains($edit, 'name="published_at" value=') && str_contains($edit, 'data-calendar-time'), 'page calendar submits the selected date and editable time through the existing publication field');
 $assert(str_contains($edit, 'admin/assets/jalali-picker.js') && str_contains($read('admin/assets/jalali-picker.js'), 'data-month-prev') && str_contains($read('admin/assets/jalali-picker.js'), 'data-month-next'), 'page calendar loads its script and supports previous and next month navigation');
