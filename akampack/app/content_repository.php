@@ -16,7 +16,7 @@ function cms_content_slug_is_valid(string $slug): bool
 
 function cms_content_slug_from_title(string $title): string
 {
-    $slug = trim($title);
+    $slug = strtolower(trim($title));
     $slug = preg_replace('/\\s+/u', '-', $slug) ?? $slug;
     $slug = preg_replace('/[^\\p{L}\\p{N}-]+/u', '-', $slug) ?? $slug;
     $slug = preg_replace('/-+/u', '-', $slug) ?? $slug;
