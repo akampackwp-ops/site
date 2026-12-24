@@ -1739,21 +1739,37 @@ function cms_order_chatgpt_sync_module(string $module): array
                             error_log('ChatGPT remote status ignored: invalid timestamp for ' . $module . '/' . $id);
                             continue;
                         }
-                        // A completed Google Reports delivery is authoritative in the
-                        // site-scoped order record. Its status marker must not be discarded
-                        // merely because an unrelated local status write has a newer clock.
+                        // A completed Google Reports order is authoritative only when its
+                        // site-scoped order AND delivery records both match this local slot.
+                        // The local request record may predate request_id metadata, so bind
+                        // the readable request ID to the already-validated remote filename.
                         $authoritativeCompletedDelivery = false;
+                        $authoritativeCompletedAt = null;
                         if ($module === 'google_reports' && $status === 'delivery_received') {
                             try {
+                                $readableFilename = $currentOrder['remote_order_filename'] ?? null;
+                                $expectedRequestId = is_string($readableFilename) ? pathinfo($readableFilename, PATHINFO_FILENAME) : '';
                                 $remoteOrderPath = cms_order_chatgpt_remote_order_path($module, 'orders', $id, $currentOrder);
                                 $remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath);
+                                $remoteDeliveryPath = cms_order_chatgpt_remote_order_path($module, 'deliveries', $id, $currentOrder);
+                                $remoteDelivery = cms_order_chatgpt_github_read($remoteDeliveryPath);
                                 $remoteOrderId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-                                $authoritativeCompletedDelivery = cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                                $remoteDeliveryType = $remoteDelivery['package_type'] ?? null;
+                                $authoritativeCompletedDelivery = $expectedRequestId !== ''
+                                    && cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
                                     && ($remoteOrder['module'] ?? null) === 'google_reports'
                                     && $remoteOrderId === $id
-                                    && ($remoteOrder['request_id'] ?? null) === ($currentOrder['request_id'] ?? null)
+                                    && ($remoteOrder['request_id'] ?? null) === $expectedRequestId
                                     && ($remoteOrder['status'] ?? null) === 'delivery_received'
-                                    && ($remoteOrder['queue_status'] ?? null) === 'completed';
+                                    && ($remoteOrder['queue_status'] ?? null) === 'completed'
+                                    && cms_order_chatgpt_remote_record_belongs_to_site($remoteDelivery)
+                                    && ($remoteDelivery['module'] ?? null) === 'google_reports'
+                                    && ($remoteDelivery['request_id'] ?? null) === $expectedRequestId
+                                    && in_array($remoteDeliveryType, ['analysis_delivery', 'delivery'], true);
+                                $candidateCompletedAt = $remoteOrder['completed_at'] ?? null;
+                                $authoritativeCompletedAt = is_string($candidateCompletedAt)
+                                    && cms_order_chatgpt_timestamp_valid($candidateCompletedAt)
+                                    ? $candidateCompletedAt : $remoteUpdatedAt;
                             } catch (Throwable $orderStateError) {
                                 error_log('Google Reports authoritative completion check deferred for ' . $id . ': ' . get_class($orderStateError));
                             }
@@ -1765,11 +1781,17 @@ function cms_order_chatgpt_sync_module(string $module): array
                             $result['ignored'][] = $name;
                             continue;
                         }
-                        cms_order_chatgpt_update_local_order_unlocked($module, $id, [
-                            'status' => $status,
+                        $statusChanges = [
+                            'status' => $authoritativeCompletedDelivery ? 'completed' : $status,
                             'status_updated_at' => $remoteUpdatedAt,
                             'status_note' => is_string($remote['note'] ?? null) ? substr($remote['note'], 0, 2000) : '',
-                        ]);
+                        ];
+                        if ($authoritativeCompletedDelivery) {
+                            $statusChanges['completed_at'] = $authoritativeCompletedAt ?? $remoteUpdatedAt;
+                            $statusChanges['remote_completion_pending'] = false;
+                            $statusChanges['remote_completed_at'] = $authoritativeCompletedAt ?? $remoteUpdatedAt;
+                        }
+                        cms_order_chatgpt_update_local_order_unlocked($module, $id, $statusChanges);
                         $result['statuses'][] = $id;
                     } finally {
                         flock($syncLock, LOCK_UN);
