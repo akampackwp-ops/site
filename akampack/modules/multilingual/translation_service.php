@@ -497,41 +497,64 @@ function cms_multilingual_homepage_map_payload(?array $source, array $translatio
     return ['schema' => 1, 'selected' => $selected, 'locales' => $locales];
 }
 
+/** Remove a stale homepage map so a failed refresh can never serve an old locale slug. */
+function cms_multilingual_invalidate_homepage_map(): void
+{
+    $root = dirname(__DIR__, 2);
+    $published = $root . DIRECTORY_SEPARATOR . 'published';
+    $path = $published . DIRECTORY_SEPARATOR . 'locale-home-map.html';
+    if (is_link($published) || is_link($path)) {
+        throw new RuntimeException('مسیر نقشه صفحه اصلی شامل symlink است.');
+    }
+    if (is_file($path) && !@unlink($path)) {
+        throw new RuntimeException('نقشه قدیمی صفحه اصلی پاک نشد.');
+    }
+}
+
 /** Persist the DB-free route map consumed by static.php for locale homepage requests. */
 function cms_multilingual_build_homepage_map(PDO $pdo): string
 {
-    $sourceQuery = $pdo->query(
-        "SELECT c.public_id, c.slug
-         FROM site_settings s
-         INNER JOIN content_items c ON c.id = s.homepage_page_id
-         WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
-         LIMIT 1"
-    );
-    $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
-    $translations = [];
-    if (is_array($source)) {
-        $query = $pdo->prepare(
-            "SELECT e.locale, e.slug
-             FROM mod_multilingual_entries e
-             INNER JOIN mod_multilingual_languages l
-               ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
-             WHERE e.source_content_id = :source_id
-               AND e.content_type = 'page' AND e.status = 'published'
-               AND e.equivalence_verified = 1
-             ORDER BY e.locale"
+    try {
+        $sourceQuery = $pdo->query(
+            "SELECT c.public_id, c.slug
+             FROM site_settings s
+             INNER JOIN content_items c ON c.id = s.homepage_page_id
+             WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
+             LIMIT 1"
         );
-        $query->execute(['source_id' => (string) $source['public_id']]);
-        $translations = $query->fetchAll(PDO::FETCH_ASSOC);
+        $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+        $translations = [];
+        if (is_array($source)) {
+            $query = $pdo->prepare(
+                "SELECT e.locale, e.slug
+                 FROM mod_multilingual_entries e
+                 INNER JOIN mod_multilingual_languages l
+                   ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+                 WHERE e.source_content_id = :source_id
+                   AND e.content_type = 'page' AND e.status = 'published'
+                   AND e.equivalence_verified = 1
+                 ORDER BY e.locale"
+            );
+            $query->execute(['source_id' => (string) $source['public_id']]);
+            $translations = $query->fetchAll(PDO::FETCH_ASSOC);
+        }
+        $payload = cms_multilingual_homepage_map_payload(is_array($source) ? $source : null, $translations);
+        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        if (strlen($json) > 65536) {
+            throw new RuntimeException('نقشه صفحه اصلی چندزبانه از اندازه مجاز عبور کرده است.');
+        }
+        $root = realpath(dirname(__DIR__, 2));
+        if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+        $directory = cms_multilingual_ensure_directory($root, ['published']);
+        return cms_multilingual_write_html($directory, 'locale-home-map.html', $json);
+    } catch (Throwable $exception) {
+        try {
+            cms_multilingual_invalidate_homepage_map();
+        } catch (Throwable $cleanupException) {
+            error_log('Multilingual homepage map invalidation failed: ' . $cleanupException->getMessage());
+        }
+        throw $exception;
     }
-    $payload = cms_multilingual_homepage_map_payload(is_array($source) ? $source : null, $translations);
-    $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    if (strlen($json) > 65536) {
-        throw new RuntimeException('نقشه صفحه اصلی چندزبانه از اندازه مجاز عبور کرده است.');
-    }
-    $root = realpath(dirname(__DIR__, 2));
-    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
-    $directory = cms_multilingual_ensure_directory($root, ['published']);
-    return cms_multilingual_write_html($directory, 'locale-home-map.html', $json);
 }
 
 /** Remove a generated locale directory without following symlinks or leaving its allowed root. */

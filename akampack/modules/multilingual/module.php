@@ -206,6 +206,15 @@ return [
                 }
             } while (count($rows) === 200);
         },
+        'update' => static function (array $context): void {
+            $pdo = ($context['database'])();
+            cms_multilingual_build_locale_map($pdo);
+            try {
+                cms_multilingual_build_sitemap($pdo);
+            } catch (Throwable $exception) {
+                error_log('Multilingual sitemap refresh during module update failed: ' . $exception->getMessage());
+            }
+        },
         'activate' => static function (array $context): void {
             $root = realpath(dirname(__DIR__, 2));
             if ($root === false) throw new RuntimeException('ریشه نصب ماژول چندزبانه معتبر نیست.');

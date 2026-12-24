@@ -482,6 +482,7 @@ $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
+$moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
 $orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
@@ -524,6 +525,9 @@ $staticHomeBlock = $staticHomeStart !== false && $staticArchiveStart !== false &
     ? substr($staticSource, $staticHomeStart, $staticArchiveStart - $staticHomeStart) : '';
 if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($serviceSource, "'locale-home-map.html'")
+    || !str_contains($serviceSource, 'function cms_multilingual_invalidate_homepage_map()')
+    || !str_contains($moduleSource, "'update' => static function (array \$context): void")
+    || !str_contains($moduleManifestSource, '1.18.8')
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($staticHomeBlock, 'locale-home-map.html')
