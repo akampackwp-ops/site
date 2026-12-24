@@ -1534,10 +1534,11 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
         $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
             . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">'
-            . ($customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? [])) . '</nav>';
+            . ($customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? []))
+            . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT--></nav>';
     }
     if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
-    // The page-specific language switcher is inserted before the shared header closes.
+    // The page-specific language switcher is injected into the primary navigation slot at serve time.
 
     $email = (string) ($settings['contact_email'] ?? '');
     $phone = (string) ($settings['contact_phone'] ?? '');
@@ -1759,7 +1760,7 @@ function cms_multilingual_build_document(
         }
     }
     $languageSwitcher = count($languageLinks) > 1
-        ? '<nav class="public-language-switcher" aria-label="Language">' . implode('', $languageLinks) . '</nav>'
+        ? '<div class="public-language-switcher" role="group" aria-label="Language">' . implode('', $languageLinks) . '</div>'
         : '';
     cms_multilingual_build_shared_chrome($pdo, $locale);
     $sharedChromeUsesBuilder = cms_multilingual_shared_chrome_uses_builder($pdo);
@@ -1776,7 +1777,8 @@ function cms_multilingual_build_document(
     $assetScripts .= '<script src="assets/public.js" defer></script>';
     $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">' . $alternateLinks
         . $assetLinks
-        . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER-->' . $languageSwitcher . '</header>'
+        . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER--><!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->'
+        . $languageSwitcher . '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END--></header>'
         . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
         . $assetScripts . '</body></html>';
     return cms_asset_version_html($html);
