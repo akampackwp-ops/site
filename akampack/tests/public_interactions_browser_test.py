@@ -176,7 +176,7 @@ async def main() -> None:
         )
         assert await chatbot.locator("#kaveh-chat-launcher").evaluate("(node) => node.hidden")
         await chatbot.wait_for_function(
-            "document.activeElement === document.querySelector('#kaveh-chat-user [name=name]')",
+            "document.activeElement === document.querySelector('#kaveh-chat-form [name=question]')",
             timeout=2000,
         )
         await chatbot.wait_for_function(
