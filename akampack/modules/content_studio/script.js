@@ -58,7 +58,8 @@
   header.append(title,close);
   shell.append(header,body);
   dialog.appendChild(shell);
-  document.body.appendChild(dialog);
+  const modalHost=trigger.closest('.content-studio')||document.body;
+  modalHost.appendChild(dialog);
   const remove=()=>{if(dialog.open)dialog.close();dialog.remove();};
   close.addEventListener('click',remove);
   dialog.addEventListener('click',(clickEvent)=>{
