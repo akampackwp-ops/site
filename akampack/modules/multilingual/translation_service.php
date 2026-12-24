@@ -1736,13 +1736,15 @@ function cms_multilingual_build_document(
             }
         }
     } elseif ($sourceId === '') {
-        $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/';
+        $isArticleArchive = str_starts_with($canonicalPath, '/blog')
+            || str_contains($canonicalPath, '/articles/');
+        $sourceArchivePath = $isArticleArchive ? '/blog/' : '/';
+        $archiveSuffix = $isArticleArchive ? '/articles/' : '/';
+        $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . $sourceArchivePath;
         $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
             . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
         $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
             . cms_content_render_escape(is_string($sourceLanguage) ? $sourceLanguage : 'فارسی') . '</a>';
-        $archiveSuffix = (str_starts_with($canonicalPath, '/blog') || str_contains($canonicalPath, '/articles/'))
-            ? '/articles/' : '/';
         $alternates = $pdo->query(
             "SELECT locale, native_name, url_prefix FROM mod_multilingual_languages
              WHERE is_enabled = 1 AND is_source = 0 ORDER BY native_name"
