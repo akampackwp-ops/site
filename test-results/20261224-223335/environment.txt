@@ -1,0 +1,79 @@
+AKAMPACK TEST RUN
+RUN_ID=20261224-223335
+ROOT=C:\xampp\htdocs
+STARTED=Thu 12/24/2026 22:33:35.16
+PHP=C:\xampp\php\php.exe
+
+GIT COMMIT:
+eec4a0c0a08c266e97b3b54b599599df364445a4
+
+GIT STATUS:
+## main...origin/main
+?? test-results/20261224-223335/
+
+PHP VERSION:
+PHP Warning:  PHP Startup: Unable to load dynamic library 'dom' (tried: C:\xampp\php\ext\dom (The specified module could not be found), C:\xampp\php\ext\php_dom.dll (The specified module could not be found)) in Unknown on line 0
+
+Warning: PHP Startup: Unable to load dynamic library 'dom' (tried: C:\xampp\php\ext\dom (The specified module could not be found), C:\xampp\php\ext\php_dom.dll (The specified module could not be found)) in Unknown on line 0
+PHP 8.5.13 (cli) (built: Nov 18 2026 01:01:49) (ZTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by The PHP Group
+Zend Engine v4.5.13, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.13, Copyright (c), by Zend Technologies
+
+PHP MODULES:
+PHP Warning:  PHP Startup: Unable to load dynamic library 'dom' (tried: C:\xampp\php\ext\dom (The specified module could not be found), C:\xampp\php\ext\php_dom.dll (The specified module could not be found)) in Unknown on line 0
+
+Warning: PHP Startup: Unable to load dynamic library 'dom' (tried: C:\xampp\php\ext\dom (The specified module could not be found), C:\xampp\php\ext\php_dom.dll (The specified module could not be found)) in Unknown on line 0
+[PHP Modules]
+bcmath
+bz2
+calendar
+Core
+ctype
+curl
+date
+dom
+exif
+fileinfo
+filter
+ftp
+gettext
+hash
+iconv
+json
+lexbor
+libxml
+mbstring
+mysqli
+mysqlnd
+openssl
+pcre
+PDO
+pdo_mysql
+pdo_sqlite
+Phar
+random
+readline
+Reflection
+session
+SimpleXML
+SPL
+standard
+tokenizer
+uri
+xml
+xmlreader
+xmlwriter
+Zend OPcache
+zlib
+
+[Zend Modules]
+Zend OPcache
+
+
+NODE VERSION:
+v26.13.1
+
+NPM VERSION:
+11.20.0
