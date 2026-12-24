@@ -19,10 +19,10 @@ $assert(!cms_installation_site_id_is_valid('7F4A2D91-3C6B-4E8A-9D12-6B5C4A3F2E10
 $assert(!cms_installation_site_id_is_valid('akampack'), 'site name is not accepted as a site identity');
 $assert(!cms_installation_site_id_is_valid(null), 'missing site identity is not a valid UUID');
 
-$identityLock = "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\\ninstalled_at=2026-12-24T00:00:00+00:00\\n";
+$identityLock = "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\ninstalled_at=2026-12-24T00:00:00+00:00\n";
 $assert(cms_installation_site_id_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', $identityLock), 'private installation marker accepts the original site identity');
 $assert(!cms_installation_site_id_matches_lock('8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', $identityLock), 'changing config site identity without changing private marker is rejected');
-$assert(!cms_installation_site_id_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', "installed_at=2026-12-24T00:00:00+00:00\\n"), 'legacy marker without site identity is rejected pending migration');
+$assert(!cms_installation_site_id_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', "installed_at=2026-12-24T00:00:00+00:00\n"), 'legacy marker without site identity is rejected pending migration');
 $assert(!cms_installation_site_id_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', str_replace('site_id=', 'site_id=8', $identityLock)), 'tampered private marker is rejected');
 
 $generatedSiteIds = [];
