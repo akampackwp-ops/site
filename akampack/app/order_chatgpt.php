@@ -731,6 +731,10 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
     $siteId = cms_order_chatgpt_site_id();
+    $siteName = defined('CMS_SITE_NAME') && is_string(CMS_SITE_NAME) ? trim(CMS_SITE_NAME) : '';
+    if ($siteName !== '') {
+        $package['site_name'] = $siteName;
+    }
     $embeddedTask = $package['task'] ?? null;
     if ((array_key_exists('site_id', $package) && $package['site_id'] !== $siteId)
         || (array_key_exists('site_id', $task) && $task['site_id'] !== $siteId)
@@ -760,6 +764,10 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'brand_reference' => $task['brand_reference'],
         'site_id' => $siteId,
     ];
+    if ($siteName !== '') {
+        $package['task']['site_name'] = $siteName;
+        $package['task']['instructions'] = 'Installation label: ' . $siteName . '. This is a human-readable label only; site_id is the authoritative routing identity.\n\n' . $package['task']['instructions'];
+    }
     $package['expected_delivery_path'] = cms_order_chatgpt_remote_order_path($module,'deliveries',$orderId,$package);
     $package['status_path'] = cms_order_chatgpt_remote_order_path($module,'status',$orderId,$package);
     $package['order_path'] = $remotePath;
