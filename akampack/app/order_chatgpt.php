@@ -393,9 +393,8 @@ function cms_order_chatgpt_git_blob_sha(string $content): string
 
 function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiveFilename):bool
 {
-    if(preg_match('#\\Aakampack/order-chatgpt/(content_studio|google_reports)/(?:orders|status|deliveries)/(?:content-studio|google-reports)-[1-5]\\.json\\z#D',$sourcePath,$sourceMatch)!==1
-        ||($sourceMatch[1]==='content_studio'&&!str_contains(basename($sourcePath),'content-studio-'))
-        ||($sourceMatch[1]==='google_reports'&&!str_contains(basename($sourcePath),'google-reports-'))
+    if(preg_match('#\\Aakampack/order-chatgpt/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries)/([a-z][a-z0-9-]*-[1-5]\\.json)\\z#D',$sourcePath,$sourceMatch)!==1
+        ||basename($sourcePath)!==cms_order_chatgpt_readable_order_prefix($sourceMatch[1]).'-'.substr(basename($sourcePath),-6)
         ||preg_match('/\\Aarchive-[a-zA-Z0-9-]{6,80}\\.json\\z/D',$archiveFilename)!==1)throw new InvalidArgumentException('مسیر آرشیو سفارش معتبر نیست.');
     $source=cms_github_workspace_request('GET',$sourcePath);
     if($source===[])return false;
@@ -652,11 +651,11 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
     $requestId = $package['request_id'] ?? null;
-    $package['order_id'] = $module === 'google_reports'
-        && is_string($requestId)
-        && preg_match('/\\Agoogle-reports-[1-5]\\z/D', $requestId) === 1
-        ? $requestId
-        : $orderId;
+    $readableFilename = $package['remote_order_filename'] ?? null;
+    $readableOrderId = is_string($readableFilename) && preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-[1-5]\\.json\\z/D', $readableFilename) === 1
+        ? substr($readableFilename, 0, -5)
+        : null;
+    $package['order_id'] = $readableOrderId ?? ($module === 'google_reports' && is_string($requestId) && preg_match('/\\Agoogle-reports-[1-5]\\z/D', $requestId) === 1 ? $requestId : $orderId);
     if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
     $package['queue_status'] = 'pending';
     cms_order_chatgpt_attach_brand_reference($package, $task);
@@ -1362,8 +1361,8 @@ function cms_order_chatgpt_sync_module(string $module): array
     $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
-    if (in_array($module, ['content_studio','google_reports'], true)) {
-        $prefix = $module === 'content_studio' ? 'content-studio' : 'google-reports';
+    if (cms_order_chatgpt_module_valid($module)) {
+        $prefix = cms_order_chatgpt_readable_order_prefix($module);
         foreach (cms_order_chatgpt_local_orders($module) as $localOrder) {
             if (in_array(($localOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) continue;
             $filename = $localOrder['remote_order_filename'] ?? null;
@@ -1412,9 +1411,9 @@ function cms_order_chatgpt_sync_module(string $module): array
                 continue;
             }
             $id = substr($name, 0, -5);
-            if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D', $name) === 1) {
+            if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-[1-5]\\.json\\z/D', $name) === 1) {
                 $id = $readableOrderIds[$name] ?? '';
-                if (!cms_order_chatgpt_id_valid($id) && in_array($module, ['content_studio', 'google_reports'], true)) {
+                if (!cms_order_chatgpt_id_valid($id)) {
                     try {
                         $orderPackage = cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory($module,'orders') . '/' . $name);
                         $candidateId = $orderPackage['internal_order_id'] ?? $orderPackage['order_id'] ?? null;
@@ -1453,10 +1452,10 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                if (in_array($module,['content_studio','google_reports'],true) && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\.json\\z/D',$name)===1) {
+                if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-[1-5]\\.json\\z/D',$name)===1) {
                     $knownFilename=$currentOrder['remote_order_filename']??null;
                     if (is_string($knownFilename) && $knownFilename !== $name) { $result['ignored'][] = $name; $result['errors'][] = ['file' => $name, 'type' => 'RemoteFilenameMismatch', 'message' => 'نام فایل GitHub با نام فایل ثبت‌شده برای سفارش محلی یکسان نیست.']; continue; }
-                    if (in_array($module, ['content_studio', 'google_reports'], true) && $knownFilename === null) {
+                    if ($knownFilename === null) {
                         $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $name;
                         $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $name;
                         cms_order_chatgpt_update_local_order($module,$id,[
