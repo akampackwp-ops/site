@@ -14,7 +14,7 @@ $assert = static function (bool $condition, string $label) use (&$assertions): v
 $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export([
     'site_name' => "AkamPack's site",
     'private_path' => '/srv/private/cms storage',
-    'windows_path' => 'C:\\\\xampp\\\\private storage',
+    'windows_path' => 'C:\\xampp\\private storage',
     'db' => [
         'host' => '127.0.0.1',
         'name' => 'cms_db',
