@@ -59,7 +59,7 @@ php bin/inspect-installation.php
 اگر `config.php` وجود ندارد، برای بررسی نشانگر و پوشه خصوصی مسیر واقعی را صریحاً بدهید:
 
 ```bash
-php bin/inspect-installation.php --private-path="C:\\path\\to\\private-storage"
+php bin/inspect-installation.php --private-path="C:\path\to\private-storage"
 ```
 
 در صورت وجود config معتبر، نشانگر نصب معتبر و افزونه PDO MySQL، ابزار در یک تراکنش فقط‌خواندنی، تاریخچه و checksum migrationها و postconditionهای schema مربوط به migrationهای 017 تا 020 را بررسی می‌کند. این ابزار قفل migration نمی‌گیرد و هیچ SQL تغییردهنده، migration، تعمیر، حذف یا ایجاد فایل اجرا نمی‌کند. اگر اتصال دیتابیس ممکن نباشد، این محدودیت را صریحاً گزارش می‌کند.
