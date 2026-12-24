@@ -714,8 +714,6 @@ function google_reports_analysis_package_build(array $snapshot,string $id,string
 function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'):array {
     $snapshotId=$snapshot['snapshot_id']??'';
     if(($snapshot['module']??'')!=='google_reports'||!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه یا مالکیت Snapshot برای ثبت سفارش معتبر نیست.');
-    // Refresh remote statuses before acquiring the snapshot and reusable-slot locks.
-    google_reports_sync_deliveries();
     $root=google_reports_root();
     $snapshotLock=google_reports_open_private_lock($root.'/snapshot-'.$snapshotId.'.lock');
     if(!flock($snapshotLock,LOCK_EX|LOCK_NB)){fclose($snapshotLock);throw new RuntimeException('برای این گزارش سفارش دیگری در حال ثبت است؛ کمی بعد دوباره تلاش کنید.');}
@@ -751,19 +749,21 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
         $requestLock=google_reports_open_private_lock($root.'/request-'.$requestId.'.lock');
         if(!flock($requestLock,LOCK_EX|LOCK_NB)){fclose($requestLock);$requestLock=null;throw new RuntimeException('جایگاه انتخاب‌شده هم‌زمان در حال همگام‌سازی است؛ کمی بعد دوباره تلاش کنید.');}
         $requestLockHeld=true;
+        $archivePreviousSlot = false;
         if(is_file($local)){
             $oldRequest=google_reports_json_read($local);
             if(($oldRequest['request_id']??'')!==$requestId||($oldRequest['imported']??false)!==true)throw new RuntimeException('جایگاه سفارش پیش از استفاده مجدد دیگر آزاد نیست.');
-            foreach(['orders','status','deliveries'] as $kind){
-                $remoteFile=cms_order_chatgpt_remote_directory('google_reports',$kind).'/'.$file;
-                cms_order_chatgpt_archive_remote_file($remoteFile,'archive-'.$id.'-slot-'.$slot.'-'.$kind.'.json');
+            $oldInternalId = (string) ($oldRequest['internal_order_id'] ?? $oldRequest['order_id'] ?? '');
+            if (preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $oldInternalId) === 1) {
+                google_reports_json_write($root.'/history/archive-'.$oldInternalId.'.json', $oldRequest);
             }
-            if(!@unlink($local))throw new RuntimeException('پاک‌سازی درخواست تکمیل‌شده قبلی ممکن نشد.');
+            $archivePreviousSlot = true;
         }
         $package=google_reports_analysis_package_build($snapshot,$requestId,$trigger);
         $package['remote_order_filename']=$file;
         $package['internal_order_id']=$id;
-        $request=['request_id'=>$requestId,'order_id'=>$requestId,'internal_order_id'=>$id,'remote_order_filename'=>$file,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>$snapshotId];
+        if ($archivePreviousSlot) $package['_kaveh_archive_previous_slot'] = true;
+        $request=['request_id'=>$requestId,'order_id'=>$requestId,'internal_order_id'=>$id,'remote_order_filename'=>$file,'github_path'=>google_reports_remote_order_directory().'/'.$file,'status'=>'queued','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'snapshot_id'=>$snapshotId];
         google_reports_json_write($local,$request);
         flock($slotLock,LOCK_UN);$slotLockHeld=false;fclose($slotLock);$slotLock=null;
         try {
@@ -776,9 +776,10 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
             try{google_reports_json_write($local,$request);}catch(Throwable $stateError){error_log('Google Reports request state could not be updated: '.get_class($stateError));}
             throw $error;
         }
-        // Keep the durable sending claim if remote submission succeeded but this local status write fails.
-        $request['github_path']=(string)($order['order_path']??$request['github_path']);
-        $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);
+        // The order is only in the private outbox here; GitHub publication
+        // happens later from the central dashboard button.
+        $request['status']='queued';
+        $request['queued_at']=gmdate(DATE_ATOM);
         google_reports_json_write($local,$request);
         return ['request_id'=>$requestId,'order_id'=>$requestId,'internal_order_id'=>$id,'file'=>$file,'path'=>$request['github_path']];
     } finally {
@@ -832,9 +833,8 @@ function google_reports_retry_analysis_package(string $id):array {
             throw $error;
         }
         // A local status-write failure after remote acceptance must remain recoverable as sending.
-        $request['github_path']=(string)($order['order_path']??$path);
-        $request['status']='sent';
-        $request['sent_at']=gmdate(DATE_ATOM);
+        $request['status']='queued';
+        $request['queued_at']=gmdate(DATE_ATOM);
         unset($request['retry_started_at'],$request['failed_at']);
         google_reports_json_write($localPath,$request);
         return ['request_id'=>$id,'order_id'=>$id,'internal_order_id'=>$orderId,'path'=>$request['github_path']];
@@ -1154,8 +1154,8 @@ function google_reports_migrate_legacy_orders(): array
             ]);
             $request['migrated_to_order_chatgpt'] = true;
             $request['github_path'] = $remoteOrderPath;
-            $request['status'] = 'sent';
-            $request['sent_at'] = gmdate(DATE_ATOM);
+            $request['status'] = 'queued';
+            $request['queued_at'] = gmdate(DATE_ATOM);
             google_reports_json_write(google_reports_root() . '/requests/' . $id . '.json', $request);
             $result['migrated']++;
         } catch (Throwable $migrationError) {
