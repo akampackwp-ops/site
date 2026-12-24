@@ -1,0 +1,81 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/app/seo.php';
+
+$GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 0];
+function cms_settings_repository_get(PDO $pdo): array
+{
+    return $GLOBALS['kaveh_sitemap_test_settings'];
+}
+
+$checks = 0;
+$assert = static function (bool $condition, string $message) use (&$checks): void {
+    $checks++;
+    if (!$condition) throw new RuntimeException('Sitemap runtime test failed: ' . $message);
+};
+
+if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+    echo "Sitemap runtime tests skipped: PDO SQLite is unavailable.\n";
+    exit(0);
+}
+
+$pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$pdo->exec("CREATE TABLE content_items (
+    id INTEGER PRIMARY KEY, public_id TEXT NOT NULL, content_type TEXT NOT NULL,
+    status TEXT NOT NULL, slug TEXT NOT NULL, updated_at TEXT, published_at TEXT
+)");
+$pdo->exec("CREATE TABLE mod_multilingual_languages (
+    locale TEXT NOT NULL, url_prefix TEXT NOT NULL, is_enabled INTEGER NOT NULL, robots TEXT NOT NULL
+)");
+$pdo->exec("CREATE TABLE mod_multilingual_entries (
+    source_content_id TEXT NOT NULL, locale TEXT NOT NULL, content_type TEXT NOT NULL,
+    slug TEXT NOT NULL, status TEXT NOT NULL, equivalence_verified INTEGER NOT NULL,
+    updated_at TEXT, published_at TEXT
+)");
+$pdo->exec("INSERT INTO mod_multilingual_languages VALUES
+    ('fa-IR', '', 1, 'index,follow'),
+    ('en', 'en', 1, 'index,follow'),
+    ('ar', 'ar', 1, 'index,follow')");
+$pdo->exec("INSERT INTO content_items VALUES
+    (1, 'source-home', 'page', 'published', 'home-persian', '2026-12-25 10:00:00', '2026-12-01 10:00:00'),
+    (2, 'source-other', 'page', 'published', 'other-persian', '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
+$pdo->exec("INSERT INTO mod_multilingual_entries VALUES
+    ('source-home', 'en', 'page', 'home-english', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00'),
+    ('source-home', 'ar', 'page', 'home-arabic', 'published', 0, '2026-12-25 11:00:00', '2026-12-02 10:00:00'),
+    ('source-other', 'en', 'page', 'other-english', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00')");
+
+$xml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
+$assert(str_contains($xml, '<loc>https://example.test/</loc>'), 'selected Persian homepage is listed at the domain root');
+$assert(str_contains($xml, '<loc>https://example.test/en/</loc>'), 'verified English homepage is listed at the English locale root');
+$assert(str_contains($xml, '<loc>https://example.test/ar/</loc>'), 'untranslated Arabic locale root remains independently discoverable');
+$assert(!str_contains($xml, 'https://example.test/home-persian/'), 'selected homepage is not duplicated at its ordinary Persian page slug');
+$assert(!str_contains($xml, 'https://example.test/en/home-english/'), 'translated homepage is not duplicated at its independent translated slug');
+$assert(!str_contains($xml, 'https://example.test/ar/home-arabic/'), 'unverified homepage translation is never published in the sitemap');
+$assert(str_contains($xml, 'hreflang="fa-IR" href="https://example.test/"')
+    && str_contains($xml, 'hreflang="en" href="https://example.test/en/"'), 'verified homepage roots have reciprocal locale alternates');
+$assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/</loc>(.*?)</url>~s', $xml, $arabicRoot) === 1
+    && !str_contains($arabicRoot[1], 'hreflang='), 'an untranslated locale root does not claim homepage equivalence');
+$assert(str_contains($xml, '<loc>https://example.test/other-persian/</loc>')
+    && str_contains($xml, '<loc>https://example.test/en/other-english/</loc>'), 'ordinary page and independently named translation are both included');
+
+$index = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'index');
+$assert(str_contains($index, 'https://example.test/page-sitemap.xml'), 'sitemap index publishes the first page chunk');
+$assert(str_contains($index, 'https://example.test/page-sitemap-2.xml'), 'sitemap index publishes a second page chunk when the source count exceeds the locale-aware limit');
+
+$insert = $pdo->prepare("INSERT INTO content_items VALUES (:id, :public_id, 'page', 'published', :slug, '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
+for ($id = 3; $id <= 11252; $id++) {
+    $insert->execute(['id' => $id, 'public_id' => 'source-' . $id, 'slug' => 'page-' . $id]);
+}
+$secondPage = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page', 2);
+$assert(str_contains($secondPage, '<loc>https://example.test/page-2/</loc>'), 'the second sitemap chunk begins after the exact locale-aware source batch');
+$assert(!str_contains($secondPage, '<loc>https://example.test/page-3/</loc>'), 'the second sitemap chunk does not repeat the preceding page');
+$assert(!str_contains($secondPage, '<loc>https://example.test/page-11252/</loc>'), 'the second sitemap chunk respects its bounded source range');
+
+$throws = static function (callable $callback): bool {
+    try { $callback(); return false; } catch (InvalidArgumentException) { return true; }
+};
+$assert($throws(static fn () => cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page', 0)), 'page zero is rejected');
+$assert($throws(static fn () => cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page', 100001)), 'out-of-range page numbers are rejected');
+
+echo 'Sitemap runtime tests passed: ' . $checks . ' assertions' . PHP_EOL;
