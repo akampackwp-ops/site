@@ -12,22 +12,45 @@ function cms_installation_site_id_is_valid(mixed $siteId): bool
 }
 
 /** Confirm that the private installation marker permanently binds this install to its site identity. */
-function cms_installation_site_id_matches_lock(mixed $siteId, mixed $lockContents): bool
+function cms_installation_identity_matches_lock(mixed $siteId, mixed $installationId, mixed $lockContents): bool
 {
-    if (!cms_installation_site_id_is_valid($siteId) || !is_string($lockContents) || strlen($lockContents) > 512) {
+    if (!cms_installation_site_id_is_valid($siteId)
+        || !cms_installation_site_id_is_valid($installationId)
+        || !is_string($lockContents)
+        || strlen($lockContents) > 512) {
         return false;
     }
+
     $values = [];
     foreach (preg_split('/\\r?\\n/', trim($lockContents)) ?: [] as $line) {
-        if (preg_match('/\\A(site_id|installed_at)=([^\\r\\n]+)\\z/D', $line, $matches) !== 1 || array_key_exists($matches[1], $values)) {
+        if (preg_match('/\\A(site_id|installation_id|installed_at)=([^\\r\\n]+)\\z/D', $line, $matches) !== 1
+            || array_key_exists($matches[1], $values)) {
             return false;
         }
         $values[$matches[1]] = $matches[2];
     }
-    return isset($values['site_id'], $values['installed_at'])
+
+    return isset($values['site_id'], $values['installation_id'], $values['installed_at'])
         && cms_installation_site_id_is_valid($values['site_id'])
+        && cms_installation_site_id_is_valid($values['installation_id'])
         && hash_equals($values['site_id'], $siteId)
+        && hash_equals($values['installation_id'], $installationId)
         && $values['installed_at'] !== '';
+}
+
+/** Generate a fresh canonical UUIDv4 for an installation instance. */
+function cms_installation_generate_installation_id(): string
+{
+    $bytes = random_bytes(16);
+    $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+    $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+    $hex = bin2hex($bytes);
+    $installationId = substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-'
+        . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
+    if (!cms_installation_site_id_is_valid($installationId)) {
+        throw new RuntimeException('Generated installation identity failed canonical validation.');
+    }
+    return $installationId;
 }
 
 /** Generate a fresh canonical UUIDv4 using cryptographically secure randomness. */
