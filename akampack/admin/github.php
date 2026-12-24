@@ -330,12 +330,18 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-card{min-width:0;padding:24px;border:1px solid #e1e9ec;border-radius:14px;background:#fff}
 .github-card h2{margin:0 0 16px;color:#203e4a;font-size:16px}
 .github-card-wide{width:100%}
-.github-order-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.github-order-heading{display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .github-order-heading h2{margin:0}
 .github-retry-form{margin:0}
-.github-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 13px;border:1px solid #f0c9a8;border-radius:8px;background:#fff7ef;color:#a64d0b;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease}
-.github-retry-button:hover:not(:disabled){background:#ffeddb;border-color:#e9b27f}
-.github-retry-button:disabled{border-color:#e4e9e9;background:#f3f6f6;color:#9aa6a8;cursor:not-allowed;opacity:1}
+.github-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 14px;border:1px solid #cbdde8;border-radius:8px;background:#f1f7fc;color:#285d83;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.github-action-refresh .github-retry-button{border-color:#c8dff2;background:#edf6ff;color:#24639a}
+.github-action-refresh .github-retry-button:hover:not(:disabled){border-color:#9fc7e8;background:#e1f0ff}
+.github-action-publish .github-retry-button{border-color:#bfe3d6;background:#edf9f4;color:#217455}
+.github-action-publish .github-retry-button:hover:not(:disabled){border-color:#91d0b8;background:#def3e9}
+.github-action-retry .github-retry-button{border-color:#f0d7a8;background:#fff8e9;color:#92600c}
+.github-action-retry .github-retry-button:hover:not(:disabled){border-color:#e7c47b;background:#fff1cf}
+.github-retry-button:disabled{border-color:#e3e8ec;background:#f4f6f8;color:#a0a9b1;cursor:not-allowed;opacity:1}
+.github-execution-mode{order:-1;flex:0 0 auto;padding:7px 11px;border:1px solid #dce5eb;border-radius:8px;background:#f5f8fa;color:#536b7b;font-size:12px;font-weight:700}
 
 .github-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .github-fields label{display:grid;gap:7px}
@@ -400,7 +406,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی</button></form><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
+<div class="github-order-heading"><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار' : 'روش اجرا: دستی' ?></span><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form><form method="post" class="github-retry-form github-action-retry"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
