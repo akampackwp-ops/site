@@ -62,7 +62,7 @@ PHP;
         ['__SITE_ID__', '__PRIVATE_PATH__', '__ORDER_SERVICE__', '__OTHER_SITE_ID__'],
         [var_export($siteId, true), var_export($privatePath, true), var_export(dirname(__DIR__) . '/app/order_chatgpt.php', true), var_export($otherSiteId, true)],
         $source
-    )
+    );
     if (file_put_contents($runner, $source) === false) {
         throw new RuntimeException('Could not write isolated site runner.');
     }
