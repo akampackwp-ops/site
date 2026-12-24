@@ -511,7 +511,23 @@ function cms_update_release_list(?string $privateRoot = null): array
     foreach (new DirectoryIterator($workspace['releases']) as $entry) {
         if (!$entry->isFile() || $entry->isLink()
             || preg_match('/\Aupdate-([0-9]{8}-[0-9]{6}-[a-f0-9]{8})\.zip\z/D', $entry->getFilename(), $match) !== 1) continue;
-        $items[] = ['version_id' => $match[1], 'size' => $entry->getSize(), 'modified' => gmdate(DATE_ATOM, $entry->getMTime())];
+        $versionName = '';
+        if (class_exists(ZipArchive::class)) {
+            $archive = new ZipArchive();
+            if ($archive->open($entry->getPathname(), ZipArchive::CHECKCONS) === true) {
+                $rawManifest = $archive->getFromName('manifest.json');
+                if (is_string($rawManifest)) {
+                    try {
+                        $releaseManifest = json_decode($rawManifest, true, 32, JSON_THROW_ON_ERROR);
+                        if (is_array($releaseManifest) && is_string($releaseManifest['version_name'] ?? null)) {
+                            $versionName = $releaseManifest['version_name'];
+                        }
+                    } catch (Throwable) {}
+                }
+                $archive->close();
+            }
+        }
+        $items[] = ['version_id' => $match[1], 'version_name' => $versionName, 'size' => $entry->getSize(), 'modified' => gmdate(DATE_ATOM, $entry->getMTime())];
     }
     usort($items, static fn (array $a, array $b): int => strcmp($b['version_id'], $a['version_id']));
     return array_slice($items, 0, 20);

@@ -169,7 +169,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $release = cms_update_release_create($versionName);
                 $_SESSION['update_notice'] = 'نسخه جدید ساخته شد؛ بسته ZIP آماده دریافت است.';
                 cms_security_audit_log('system_update_release_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=updates&download_update=' . rawurlencode($release['version_id']), true, 303);
+                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=updates', true, 303);
                 exit;
             }
             $upload = $_FILES['update_package'] ?? null;
@@ -948,7 +948,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="create_update_release">
 <label>نام نسخه جدید<input name="version_name" maxlength="160" required placeholder="مثلاً نسخه پایدار چندزبانه"></label>
-<button type="submit" <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>ایجاد نسخه جدید و دریافت ZIP</button>
+<button type="submit" <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>ایجاد نسخه جدید</button>
 </form>
 </section>
 <section class="update-operation-card">
@@ -966,7 +966,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <h3>بسته‌های ساخته‌شده در این نصب</h3>
 <?php if ($updateReleases === []): ?><p class="hint">هنوز بسته نسخه‌ای ساخته نشده است.</p><?php else: ?>
 <?php foreach ($updateReleases as $releaseItem): ?>
-<div class="update-release-row"><div><strong dir="ltr"><?= cms_escape((string) $releaseItem['version_id']) ?></strong><small><?= cms_escape(gmdate('Y-m-d H:i:s', strtotime((string) $releaseItem['modified']))) ?> UTC · <?= cms_escape($formatBytes((int) $releaseItem['size'])) ?></small></div><a href="?tab=updates&download_update=<?= rawurlencode((string) $releaseItem['version_id']) ?>">دریافت ZIP</a></div>
+<div class="update-release-row"><div><strong><?= cms_escape((string) ($releaseItem['version_name'] ?? 'نسخه Kaveh')) ?></strong><small dir="ltr"><?= cms_escape((string) $releaseItem['version_id']) ?></small><small><?= cms_escape(gmdate('Y-m-d H:i:s', strtotime((string) $releaseItem['modified']))) ?> UTC · <?= cms_escape($formatBytes((int) $releaseItem['size'])) ?></small></div><a href="?tab=updates&download_update=<?= rawurlencode((string) $releaseItem['version_id']) ?>">دریافت ZIP</a></div>
 <?php endforeach; ?>
 <?php endif; ?>
 </section>

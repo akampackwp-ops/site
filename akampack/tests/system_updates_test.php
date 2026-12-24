@@ -62,6 +62,8 @@ try {
     $first = cms_update_release_create('نسخه آزمایشی اول', $source, $privateSource);
     $assert(is_file($privateSource . '/updates/releases/' . $first['file_name']), 'release ZIP is stored outside the web root');
     $assert(cms_update_current_version($privateSource)['name'] === 'نسخه آزمایشی اول', 'source installation version changes after release creation');
+    $listedReleases = cms_update_release_list($privateSource);
+    $assert(($listedReleases[0]['version_name'] ?? '') === 'نسخه آزمایشی اول', 'release history exposes its display name');
     $package1 = $privateSource . '/updates/releases/' . $first['file_name'];
     $import1 = cms_update_package_import($package1, $target, $privateTarget);
     $assert($import1['version_id'] === $first['version_id'], 'target imports exact package version');
