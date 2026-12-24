@@ -866,7 +866,7 @@ function google_reports_retry_analysis_package(string $id):array {
             if($started===false||$started>time()-900)throw new RuntimeException('درخواست هنوز در حال ثبت است؛ کمی بعد دوباره بررسی کنید.');
         }elseif($status!=='send_failed')throw new RuntimeException('فقط بسته‌های ناموفق یا نیمه‌کاره قابل ارسال مجدد هستند.');
         $retryCount=filter_var($request['retry_count']??0,FILTER_VALIDATE_INT);
-        if(!is_int($retryCount)||$retryCount<0||$retryCount>=255)throw new RuntimeException('سقف تلاش‌های مجدد این درخواست تکمیل شده است.');
+        if(!is_int($retryCount)||$retryCount<0||$retryCount>=3)throw new RuntimeException('سقف تلاش‌های مجدد این درخواست تکمیل شده است.');
         $snapshotId=(string)($request['snapshot_id']??'');
         if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
         // Match archive pruning and initial package creation: the snapshot must
