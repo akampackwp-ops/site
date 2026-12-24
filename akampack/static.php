@@ -127,7 +127,7 @@ if (!is_string($locale)
 }
 
 if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
-    if (preg_match('/\A[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:-[\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*\z/uD', $slug) !== 1) {
+    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
@@ -150,7 +150,7 @@ if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
 
 if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     if (($type === 'page' || $type === 'article')
-        && preg_match('/\A[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:-[\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*\z/uD', $slug) !== 1) {
+        && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
@@ -169,7 +169,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
             }
             if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
                 && is_string($slugRedirect['slug'] ?? null)
-                && preg_match('/\A[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:-[\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*\z/uD', $slugRedirect['slug']) === 1) {
+                && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slugRedirect['slug']) === 1) {
                 $slug = $slugRedirect['slug'];
                 $prefixRedirectStatus = (int) $slugRedirect['status'];
             }
@@ -217,7 +217,7 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
 }
 
 if ($moduleActive && ($type === 'page' || $type === 'article')
-    && preg_match('/\\A[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*(?:-[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*)*\\z/uD', $slug) === 1) {
+    && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1) {
     $redirectFile = $root !== false
         ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html'
         : '';
@@ -251,7 +251,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
         }
         if (is_array($redirect) && in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
             && is_string($redirect['slug'] ?? null)
-            && preg_match('/\\A[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*(?:-[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*)*\\z/uD', $redirect['slug']) === 1
+            && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $redirect['slug']) === 1
             && $redirect['slug'] !== $slug) {
             $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
             $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
@@ -294,7 +294,7 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
             $landingQuery->execute(['id' => (int) $landingId]);
             $landingSlug = $landingQuery->fetchColumn();
             if (is_string($landingSlug)
-                && preg_match('/\\A[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*(?:-[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*)*\\z/uD', $landingSlug) === 1) {
+                && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1) {
                 if ($type === 'home') {
                     // Serve the selected page's generated file at the bare site root.
                     $type = 'page';
@@ -335,7 +335,7 @@ if ($type === 'archive') {
     }
     $segments[] = 'index.html';
 } elseif ($type === 'page' || $type === 'article') {
-    if (preg_match('/\\A[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*(?:-[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*)*\\z/uD', $slug) !== 1 || strlen($slug) > 190) {
+    if (preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1 || strlen($slug) > 190) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
