@@ -130,7 +130,7 @@ function google_reports_manual_job_status(string $jobId,int $ownerUserId): ?arra
     $createdTimestamp=$createdAt!==''?strtotime($createdAt):false;
     $queuedSeconds=$createdTimestamp===false?0:max(0,time()-$createdTimestamp);
     $workerCheckRequired=$status==='pending'&&$stage==='queued'&&$queuedSeconds>=600;
-    $message=$workerCheckRequired?'Worker هنوز این درخواست را از صف برنداشته است؛ اجرای تسک Kaveh-CMS-Google-Reports در Task Scheduler ویندوز را بررسی کنید.':($messages[$stage]??'وضعیت پردازش');
+    $message=$workerCheckRequired?'پردازشگر داخلی هنوز این درخواست را اجرا نکرده است؛ صفحه گزارش‌گیری را باز نگه دارید تا پردازش خودکار شروع شود.':($messages[$stage]??'وضعیت پردازش');
     return ['job_id'=>$jobId,'status'=>$status,'stage'=>$stage,'progress'=>max(0,min(100,(int)($job['progress']??0))),'message'=>$message,'worker_check_required'=>$workerCheckRequired,'queued_seconds'=>$queuedSeconds,'created_at'=>$createdAt,'updated_at'=>(string)($job['updated_at']??''),'completed_at'=>(string)($job['completed_at']??''),'request_id'=>(string)($job['request_id']??'')];
 }
 function google_reports_manual_job_finish(string $jobId,string $status,string $stage,?string $snapshotId=null,?string $requestId=null,?string $errorClass=null): void {
