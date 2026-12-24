@@ -547,81 +547,80 @@
 }
 
 
-/* Article and social text open in a readable, scrollable modal. */
-.content-studio .cs-view-text-control{
-  display:inline-flex;
-  min-width:0;
-}
-.content-studio .cs-view-text-trigger{
-  cursor:pointer;
-}
+/* Polished article/social text modal. */
+.content-studio .cs-view-text-control{display:inline-flex;min-width:0}
+.content-studio .cs-view-text-trigger{cursor:pointer}
 .content-studio .cs-view-text-dialog{
-  width:min(760px,calc(100vw - 32px));
-  max-width:760px;
-  max-height:min(82vh,760px);
+  box-sizing:border-box;
+  width:min(820px,calc(100vw - 32px));
+  max-width:820px;
+  max-height:min(86vh,820px);
   margin:auto;
   padding:0;
   overflow:hidden;
-  border:1px solid #dce3e8;
-  border-radius:12px;
+  border:1px solid #dce5eb;
+  border-radius:16px;
   background:#fff;
   color:#2c414b;
   direction:rtl;
+  box-shadow:0 24px 70px rgba(24,43,58,.22);
 }
-.content-studio .cs-view-text-dialog::backdrop{
-  background:rgba(22,34,45,.48);
-}
-.content-studio .cs-view-text-dialog-inner{
-  display:flex;
-  flex-direction:column;
-  max-height:min(82vh,760px);
-}
+.content-studio .cs-view-text-dialog::backdrop{background:rgba(20,34,46,.58);backdrop-filter:blur(3px)}
+.content-studio .cs-view-text-dialog-inner{display:flex;flex-direction:column;max-height:min(86vh,820px);min-height:180px}
 .content-studio .cs-view-text-dialog-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
-  padding:14px 18px;
-  border-bottom:1px solid #e4e9ed;
-  background:#fff;
-}
-.content-studio .cs-view-text-dialog-head h2{
-  margin:0;
-  color:#2c414b;
-  font-size:15px;
-  font-weight:700;
-}
-.content-studio .cs-view-text-close{
+  gap:14px;
   flex:0 0 auto;
+  padding:16px 20px;
+  border-bottom:1px solid #e8edf1;
+  background:linear-gradient(180deg,#fff 0%,#f8fafb 100%);
 }
+.content-studio .cs-view-text-dialog-head h2{margin:0;color:#263f53;font-size:15px;font-weight:700}
+.content-studio .cs-view-text-close{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  min-width:34px;
+  padding:0;
+  border:1px solid #e0e7ec;
+  border-radius:50%;
+  background:#f7f9fa;
+  color:#526878;
+  font-family:Arial,sans-serif;
+  font-size:23px;
+  font-weight:400;
+  line-height:1;
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.content-studio .cs-view-text-close:hover{border-color:#d3a6a6;background:#fff3f3;color:#a34848;transform:rotate(90deg)}
+.content-studio .cs-view-text-close:focus-visible{outline:2px solid #9db5c6;outline-offset:3px}
 .content-studio .cs-view-text-dialog-body{
+  min-height:0;
   overflow:auto;
-  padding:18px;
+  padding:22px 24px 26px;
   overscroll-behavior:contain;
-  line-height:1.9;
+  scrollbar-width:thin;
+  scrollbar-color:#bdcbd5 #f2f5f7;
+  line-height:2;
   overflow-wrap:anywhere;
 }
-.content-studio .cs-view-text-dialog-body section+section{
-  margin-top:18px;
-  padding-top:14px;
-  border-top:1px solid #e8edf0;
-}
-.content-studio .cs-view-text-dialog-body h3{
-  margin:0 0 8px;
-  color:#2c414b;
-  font-size:14px;
-  font-weight:700;
-}
-.content-studio .cs-view-text-dialog-body p{
-  margin:0;
-  white-space:normal;
-  line-height:2;
-}
+.content-studio .cs-view-text-dialog-body::-webkit-scrollbar{width:9px}
+.content-studio .cs-view-text-dialog-body::-webkit-scrollbar-track{margin:8px 0;border-radius:20px;background:#f2f5f7}
+.content-studio .cs-view-text-dialog-body::-webkit-scrollbar-thumb{border:2px solid #f2f5f7;border-radius:20px;background:#bdcbd5}
+.content-studio .cs-view-text-dialog-body::-webkit-scrollbar-thumb:hover{background:#91a5b4}
+.content-studio .cs-view-text-dialog-body section+section{margin-top:20px;padding-top:16px;border-top:1px solid #e8edf0}
+.content-studio .cs-view-text-dialog-body h3{margin:0 0 9px;color:#304e63;font-size:14px;font-weight:700}
+.content-studio .cs-view-text-dialog-body p{margin:0;white-space:normal;line-height:2.05}
 .content-studio .cs-view-text-dialog-body pre{
   margin:0;
-  padding:14px;
-  border:1px solid #e4e9ed;
-  border-radius:8px;
+  padding:16px 18px;
+  border:1px solid #e7edf1;
+  border-radius:10px;
   background:#f8fafb;
   color:#344955;
   direction:rtl;
@@ -629,5 +628,11 @@
   white-space:pre-wrap;
   overflow-wrap:anywhere;
   font:inherit;
-  line-height:1.9;
+  line-height:2;
+}
+@media(max-width:600px){
+  .content-studio .cs-view-text-dialog{width:calc(100vw - 20px);max-height:90vh;border-radius:13px}
+  .content-studio .cs-view-text-dialog-inner{max-height:90vh}
+  .content-studio .cs-view-text-dialog-head{padding:13px 15px}
+  .content-studio .cs-view-text-dialog-body{padding:16px 15px 20px}
 }
