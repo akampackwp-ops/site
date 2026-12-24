@@ -570,7 +570,9 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         keepGoing = result.has_more === true && failed === 0;
         setStatus(keepGoing
           ? 'ارسال مرحله‌ای ادامه دارد؛ ' + sent + ' سفارش ثبت شد…'
-          : (result.message || ('ارسال تمام شد؛ ' + sent + ' سفارش ثبت شد.')));
+          : (failed > 0
+            ? 'ارسال متوقف شد؛ مجموع ' + sent + ' سفارش ثبت شد و یک سفارش ناموفق ماند. برای تلاش مجدد همین دکمه را دوباره بزنید.'
+            : (sent > 0 ? 'ارسال کامل شد؛ مجموع ' + sent + ' سفارش در GitHub ثبت شد.' : (result.message || 'سفارش آماده‌ای برای ارسال وجود ندارد.'))));
         if (keepGoing) await new Promise(resolve => setTimeout(resolve, 120));
       }
       await refreshCard();
