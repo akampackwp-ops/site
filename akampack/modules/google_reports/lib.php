@@ -1413,7 +1413,9 @@ function google_reports_sync_deliveries_unlocked(): array {
             $local = google_reports_json_read($requestPath);
                 if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
                 if (!empty($local['imported'])) {
-                    $historyPath = google_reports_root() . '/history/' . $delivery['request_id'] . '.json';
+                    $historyOrderId = (string) ($local['internal_order_id'] ?? '');
+                    if (!cms_order_chatgpt_id_valid($historyOrderId)) { $ignored[] = $name; continue; }
+                    $historyPath = google_reports_root() . '/history/' . $historyOrderId . '.json';
                     $historyReady = false;
                     if (!is_link($historyPath) && is_file($historyPath)) {
                         try {
@@ -1543,12 +1545,13 @@ function google_reports_sync_deliveries_unlocked(): array {
                     'artifacts' => $artifactMetadata,
                     'source_file' => cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name,
                 ];
-                google_reports_json_write(google_reports_root() . '/history/' . $readableOrderId . '.json', $history);
+                $historyFile = $orderId . '.json';
+                google_reports_json_write(google_reports_root() . '/history/' . $historyFile, $history);
                 $local['imported'] = true;
                 $local['imported_at'] = gmdate(DATE_ATOM);
                 $local['delivery_path'] = $history['source_file'];
                 google_reports_json_write($requestPath, $local);
-                cms_order_chatgpt_mark_completed('google_reports', $orderId, ['history_file' => $readableOrderId . '.json']);
+                cms_order_chatgpt_mark_completed('google_reports', $orderId, ['history_file' => $historyFile]);
                 if(!@unlink($deliveryPath))throw new RuntimeException('پاک‌سازی فایل تحویل واردشده پس از ثبت تاریخچه ممکن نشد.');
             $imported[] = $delivery['request_id'];
             } finally {
@@ -1570,7 +1573,7 @@ function google_reports_sync_deliveries_unlocked(): array {
         if (!preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D', $filename)) continue;
         $readableId = substr($filename, 0, -5);
         $requestPath = google_reports_root() . '/requests/' . $filename;
-        $historyPath = google_reports_root() . '/history/' . $readableId . '.json';
+        $historyPath = google_reports_root() . '/history/' . $centralId . '.json';
         if (is_link($requestPath) || !is_file($requestPath) || is_link($historyPath) || !is_file($historyPath)) continue;
         try {
             $request = google_reports_json_read($requestPath);
