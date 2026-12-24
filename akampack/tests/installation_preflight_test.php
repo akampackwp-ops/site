@@ -296,6 +296,11 @@ $mediaFilenameMigrationGuard = strpos($installerSource, "if (\$version === '020_
 $migrationLoop = strpos($installerSource, 'foreach ($additionalMigrations');
 $migrationExecution = $migrationLoop === false ? false : strpos($installerSource, '$pdo->exec($migrationSql);', $migrationLoop);
 $assert($navigationMigrationGuard !== false && $migrationExecution !== false && $navigationMigrationGuard < $migrationExecution, 'migration 019 marks both affected tables for cleanup before executing SQL');
+$navigationCleanupBlock = $navigationMigrationGuard === false || $migrationExecution === false
+    ? ''
+    : substr($installerSource, $navigationMigrationGuard, $migrationExecution - $navigationMigrationGuard);
+$assert(str_contains($navigationCleanupBlock, '$createdSiteMenusTable = true;'), 'migration 019 marks site_menus for cleanup before either ALTER');
+$assert(str_contains($navigationCleanupBlock, '$createdSiteSettingsTable = true;'), 'migration 019 marks site_settings for cleanup before either ALTER');
 $assert($mediaFilenameMigrationGuard !== false && $migrationExecution !== false && $mediaFilenameMigrationGuard < $migrationExecution, 'migration 020 marks media table for cleanup before executing SQL');
 $normalizedCliSource = str_replace("\r\n", "\n", $cliSource);
 $assert(str_starts_with($normalizedCliSource, "<?php\ndeclare(strict_types=1);\n\nif (PHP_SAPI !== 'cli')"), 'CLI-only guard runs before loading the preflight helper');
