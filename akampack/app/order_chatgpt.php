@@ -1272,7 +1272,9 @@ function cms_order_chatgpt_update_local_order(string $module, string $orderId, a
 function cms_order_chatgpt_update_local_order_unlocked(string $module, string $orderId, array $changes, bool $allowCompletedSupersede = false): array
 {
     $path = cms_order_chatgpt_local_path('orders', $module, $orderId);
-    $order = cms_order_chatgpt_json_read($path);
+    // Safely adopt a legacy record only from this installation's private order
+    // directory; the helper verifies module/id and any matching outbox/task owner.
+    $order = cms_order_chatgpt_adopt_legacy_local_order($path, $module, $orderId);
     if (!cms_order_chatgpt_remote_record_belongs_to_site($order) || ($order['module'] ?? null) !== $module || ($order['order_id'] ?? null) !== $orderId) {
         throw new RuntimeException('مالکیت سفارش محلی با نصب جاری و شناسه درخواستی مطابقت ندارد.');
     }
