@@ -31,7 +31,7 @@ foreach (cms_order_chatgpt_local_orders('google_reports') as $order) {
     $targets[] = cms_order_chatgpt_local_path('deliveries', 'google_reports', $id);
 }
 $root = google_reports_root();
-foreach (['requests', 'history'] as $directory) {
+foreach (['requests', 'history', 'snapshots'] as $directory) {
     $dir = $root . DIRECTORY_SEPARATOR . $directory;
     if (is_link($dir)) {
         fwrite(STDERR, "Unsafe Google Reports directory. Nothing was deleted.\n");
@@ -80,4 +80,4 @@ foreach ($targets as $source) {
 echo "Google Reports test orders reset.\n";
 echo "Backed up and removed files: " . count($targets) . "\n";
 echo "Backup: {$backupRoot}\n";
-echo "Snapshots, OAuth, settings, and Google source data were preserved.\n";
+echo "OAuth, settings, and Google source data were preserved.\n";
