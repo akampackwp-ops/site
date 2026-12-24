@@ -29,6 +29,21 @@ $metadata = [
     'seo_description' => 'توضیح',
     'seo_keyword' => 'کلیدواژه',
 ];
+$assert(cms_multilingual_slug_is_valid('english-page'), 'Latin translated slugs are accepted');
+$assert(cms_multilingual_slug_is_valid('صفحه-عربی'), 'Arabic and Persian translated slugs are accepted');
+$assert(cms_multilingual_slug_is_valid('فيلم-شرنك'), 'Arabic script slugs support multiple hyphenated words');
+$assert(!cms_multilingual_slug_is_valid('-bad-slug'), 'translated slugs cannot start with a hyphen');
+$assert(!cms_multilingual_slug_is_valid('bad--slug'), 'translated slugs cannot contain empty hyphen segments');
+$assert(!cms_multilingual_slug_is_valid('bad slug'), 'translated slugs cannot contain spaces');
+$assert(!cms_multilingual_slug_is_valid('../outside'), 'translated slugs cannot contain path traversal');
+$assert(cms_multilingual_content_url_path('', 'page', 'صفحه-اصلی') === rawurlencode('صفحه-اصلی') . '/', 'Persian pages use the root URL path');
+$assert(cms_multilingual_content_url_path('en', 'page', 'about-us') === 'en/about-us/', 'English pages use only the language prefix and translated slug');
+$assert(cms_multilingual_content_url_path('ar', 'page', 'فيلم-شرنك') === 'ar/' . rawurlencode('فيلم-شرنك') . '/', 'Arabic pages use the Arabic slug below the language prefix');
+$assert(cms_multilingual_content_url_path('en', 'article', 'product-guide') === 'en/article/product-guide/', 'translated articles retain the article route segment');
+$assert(cms_multilingual_content_url_path('', 'article', 'مقاله') === 'article/' . rawurlencode('مقاله') . '/', 'Persian articles retain their existing article route');
+$throws(static function (): void {
+    cms_multilingual_content_url_path('en', 'page', '../outside');
+}, 'canonical URL builder rejects path traversal');
 $metadataHash = cms_multilingual_source_metadata_hash($metadata);
 $assert(preg_match('/\A[a-f0-9]{64}\z/D', $metadataHash) === 1, 'metadata fingerprint is a SHA-256 digest');
 $assert(cms_multilingual_source_metadata_hash($metadata) === $metadataHash, 'metadata fingerprint is deterministic');
