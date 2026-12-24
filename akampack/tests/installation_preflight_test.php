@@ -618,7 +618,7 @@ try {
     foreach (['missing-site-id', 'invalid-site-id', 'missing-installation-id', 'invalid-installation-id', 'tampered-marker', 'tampered-installation-marker'] as $case) {
         $result = $runBootstrapFixture($case);
         $assert($result['exit'] !== 0 && !str_contains($result['stdout'], '"installed":true'),
-            'real bootstrap fails closed for ' . $case);
+            'real bootstrap fails closed for ' . $case . ' (' . json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ')');
     }
 } finally {
     $removeFixture($bootstrapFixtureBase);
