@@ -6,6 +6,7 @@ if (!mkdir($root, 0700)) {
     throw new RuntimeException('Cannot create order recovery test root.');
 }
 define('CMS_PRIVATE_PATH', $root);
+define('CMS_BRAND_REFERENCE_FOLDER', 'akampack/docs-brand');
 define('CMS_SITE_ID', '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10');
 define('CMS_GITHUB_TEST_TRANSPORT', true);
 
@@ -93,21 +94,22 @@ try {
         'queue_status' => 'pending',
     ];
 
-    $firstFailed = false;
-    try {
-        cms_order_chatgpt_submit('google_reports', $orderId, $package, ['title' => 'Recovery integration test']);
-    } catch (RuntimeException $exception) {
-        $firstFailed = str_contains($exception->getMessage(), 'Simulated connection loss');
-    }
+    $queued = cms_order_chatgpt_submit('google_reports', $orderId, $package, ['title' => 'Recovery integration test']);
     $localPath = cms_order_chatgpt_local_path('orders', 'google_reports', $orderId);
-    $localAfterLostResponse = cms_order_chatgpt_json_read($localPath);
-    $assert($firstFailed, 'first submit surfaces the simulated lost response');
-    $assert($putCount === 1 && count($remoteFiles) === 1, 'GitHub accepted exactly one remote order before the response was lost');
-    $assert(($localAfterLostResponse['status'] ?? '') === 'send_failed', 'local order records an ambiguous send failure for recovery');
+    $queuedLocal = cms_order_chatgpt_json_read($localPath);
+    $assert(($queued['status'] ?? '') === 'queued' && ($queuedLocal['status'] ?? '') === 'queued', 'submitting an order first persists it locally without contacting GitHub');
+    $assert($putCount === 0 && count($remoteFiles) === 0, 'local order creation does not perform a remote write');
     $assert(is_dir(dirname($localPath)), 'fresh installation creates the per-module local order directory');
 
-    $recovered = cms_order_chatgpt_submit('google_reports', $orderId, $package, ['title' => 'Recovery integration test']);
-    $assert(($recovered['status'] ?? '') === 'pending', 'retry reconciles local state from the already accepted remote order');
+    $firstPublish = cms_order_chatgpt_publish_queued();
+    $localAfterLostResponse = cms_order_chatgpt_json_read($localPath);
+    $assert(in_array($orderId, $firstPublish['failed'] ?? [], true), 'publisher reports the simulated lost response as a failed send');
+    $assert($putCount === 1 && count($remoteFiles) === 1, 'GitHub accepted exactly one remote order before the response was lost');
+    $assert(($localAfterLostResponse['status'] ?? '') === 'send_failed', 'local order records an ambiguous send failure for recovery');
+
+    $recoveryPublish = cms_order_chatgpt_publish_queued();
+    $recovered = cms_order_chatgpt_json_read($localPath);
+    $assert(in_array($orderId, $recoveryPublish['published'] ?? [], true) && ($recovered['status'] ?? '') === 'pending', 'retry reconciles local state from the already accepted remote order');
     $assert($putCount === 1, 'retry reads and reconciles the accepted order without a second remote write');
     $assert(count($remoteFiles) === 1, 'retry leaves exactly one remote order file');
 
