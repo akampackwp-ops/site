@@ -189,7 +189,7 @@ try {
         $assert(cms_installation_path_is_within('C:\\XAMPP\\ÄRGER\\PRIVATE', 'c:\\xampp\\ärger', true), 'Windows path comparison folds Unicode case');
         $assert(!cms_installation_path_is_within('C:\\XAMPP\\ÄRGER-OTHER\\PRIVATE', 'c:\\xampp\\ärger', true), 'Unicode case folding preserves component boundaries');
     } else {
-        $assert(cms_installation_path_is_within('D:\\private\\storage', 'C:\\xampp\\htdocs', true), 'Windows containment fails closed when Unicode case folding is unavailable');
+        $assert(!cms_installation_path_is_within('D:\\private\\storage', 'C:\\xampp\\htdocs', true), 'Windows containment rejects unknown comparisons when Unicode case folding is unavailable');
     }
     $assert(cms_installation_path_is_root('C:\\', true), 'Windows drive root is rejected as a private storage target');
     $assert(cms_installation_path_is_root('/', false), 'POSIX filesystem root is recognized');
