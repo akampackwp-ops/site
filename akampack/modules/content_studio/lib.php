@@ -663,6 +663,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     if ($archivePreviousOrderId !== null && ($slotNumber === null || !cms_order_chatgpt_id_valid($archivePreviousOrderId))) throw new InvalidArgumentException('شناسه سفارش قبلی برای آرشیو معتبر نیست.');
     $order=[
         'schema_version'=>1,
+        'site_id'=>cms_order_chatgpt_site_id(),
         'module'=>'content_studio',
         'order_id'=>$id,
         'request_id'=>$remoteFilename!==null?substr($remoteFilename,0,-5):$id,
@@ -1195,9 +1196,11 @@ function content_studio_external_link_is_valid(string $url):bool {
     return filter_var($normalized,FILTER_VALIDATE_URL)!==false;
 }
 function content_studio_import_delivery_unlocked(array $delivery,string $orderId):void {
+    if(!cms_order_chatgpt_remote_record_belongs_to_site($delivery))throw new RuntimeException('مالکیت بسته تحویل با سایت جاری تطبیق ندارد؛ ورود مقاله متوقف شد.');
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
     $localOrderPath=cms_order_chatgpt_local_path('orders','content_studio',$orderId);
     $localOrder=cms_order_chatgpt_json_read($localOrderPath);
+    if(!cms_order_chatgpt_remote_record_belongs_to_site($localOrder))throw new RuntimeException('مالکیت سفارش محلی با سایت جاری تطبیق ندارد؛ ورود مقاله متوقف شد.');
     if(!content_studio_order_accepts_delivery($localOrder))throw new RuntimeException('سفارش بسته شده یا از چرخه فعال خارج شده است و تحویل آن قابل ورود نیست.');
     $orderPath=cms_order_chatgpt_remote_order_path('content_studio','orders',$orderId,$localOrder);$deliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$orderId,$localOrder);
     $order= cms_order_chatgpt_github_read_if_exists($orderPath);$archivedOrder=false;
@@ -1206,6 +1209,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         $order=cms_order_chatgpt_github_read_if_exists($archivePath);$archivedOrder=true;
     }
     if(!is_array($order))throw new RuntimeException('سفارش متناظر در پوشه سفارش‌های فعال یا بایگانی GitHub پیدا نشد.');
+    if(!cms_order_chatgpt_remote_record_belongs_to_site($order))throw new RuntimeException('مالکیت سفارش GitHub با سایت جاری تطبیق ندارد؛ ورود مقاله متوقف شد.');
     if($archivedOrder&&($order['queue_status']??null)!=='completed')throw new RuntimeException('سفارش بایگانی‌شده وضعیت تکمیل معتبر ندارد.');
      $registeredOrderId=$order['internal_order_id']??$order['order_id']??null;
     if(($order['module']??null)!=='content_studio'||$registeredOrderId!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!==$deliveryPath||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
@@ -1327,6 +1331,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
                 throw new ContentStudioDuplicateDeliveryException('مقاله تکراری یا بسیار مشابه شناسایی شد؛ سفارش رد شد. عنوان مشابه: '.(string)($old['title']??'نامشخص').' ('.$match['kind'].').');
             }
         }
+        $a['site_id']=cms_order_chatgpt_site_id();
         $a['translation_targets']=$targets;$a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'website_schedule_at'=>'','social_schedule_at'=>''];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
         $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$a['_article_file']=$name;
         $sig['article_file']=$name;$sig['indexed_at']=gmdate(DATE_ATOM);$incoming[]=$sig;$articles[]=$a;
@@ -1335,7 +1340,9 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
         $articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;unset($a['_article_file']);
         if(content_studio_article_is_deleted($articleFile))throw new RuntimeException('مقاله تحویل‌شده قبلاً حذف شده و برای جلوگیری از بازگشت ناخواسته، ورود مجدد آن متوقف شد.');
         if(file_exists($path)){
-            $existingArticle=content_studio_json_read($path);$existingSignature=content_studio_topic_signature($existingArticle);$expectedSignature=content_studio_topic_signature($a);
+            $existingArticle=content_studio_json_read($path);
+            if(!cms_order_chatgpt_remote_record_belongs_to_site($existingArticle))throw new RuntimeException('فایل مقاله موجود فاقد مالکیت معتبر سایت جاری است؛ جایگزینی یا استفاده مجدد متوقف شد.');
+            $existingSignature=content_studio_topic_signature($existingArticle);$expectedSignature=content_studio_topic_signature($a);
             foreach(['title','slug','focus_keyword','content_hash']as$field)if(($existingSignature[$field]??null)!==($expectedSignature[$field]??null))throw new RuntimeException('فایل مقاله موجود با محتوای تحویل فعلی یکسان نیست؛ ورود مجدد به بررسی نیاز دارد.');
         }else content_studio_json_write($path,$a);
         content_studio_feedback_sync_article($a,$articleFile);
