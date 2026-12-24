@@ -47,6 +47,7 @@ foreach ([
 $valid = [
     'schema_version' => 1,
     'module' => 'google_reports',
+    'site_id' => '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10',
     'package_type' => 'analysis_delivery',
     'request_id' => 'google-reports-1',
     'created_at' => '2026-12-22T10:20:30Z',
