@@ -146,11 +146,18 @@ function cms_order_chatgpt_id_valid(string $id): bool
     return preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\z/D', $id) === 1;
 }
 
+function cms_order_chatgpt_readable_order_prefix(string $module):string
+{
+    $known=['content_studio'=>'content-studio','google_reports'=>'google-reports'];
+    return $known[$module]??str_replace('_','-',$module);
+}
 function cms_order_chatgpt_remote_order_filename(string $module,string $orderId,array $package):string
 {
     $filename=$package['remote_order_filename']??null;
     if($filename===null||$filename==='')return $orderId.'.json';
-    $valid=is_string($filename)&&(($module==='content_studio'&&preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$filename)===1)||($module==='google_reports'&&preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$filename)===1));if(!$valid)throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
+    $prefix=cms_order_chatgpt_readable_order_prefix($module);
+    $valid=is_string($filename)&&preg_match('/\\A'.preg_quote($prefix,'/').'-[1-5]\\.json\\z/D',$filename)===1;
+    if(!$valid)throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
     return $filename;
 }
 function cms_order_chatgpt_remote_order_path(string $module,string $kind,string $orderId,array $package):string
@@ -799,11 +806,11 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
             if (!empty($package['_kaveh_archive_previous_slot'])) {
-                if (!in_array($module, ['content_studio', 'google_reports'], true)) {
-                    throw new RuntimeException('آرشیو جایگاه برای این ماژول مجاز نیست.');
+                if (!cms_order_chatgpt_module_valid($module)) {
+                    throw new RuntimeException('ماژول سفارش برای آرشیو جایگاه معتبر نیست.');
                 }
                 $slotFilename = (string) ($package['remote_order_filename'] ?? '');
-                $slotPrefix = $module === 'content_studio' ? 'content-studio-' : 'google-reports-';
+                $slotPrefix = cms_order_chatgpt_readable_order_prefix($module) . '-';
                 if (preg_match('/\\A' . preg_quote($slotPrefix, '/') . '([1-5])\\.json\\z/D', $slotFilename, $slotMatch) !== 1) {
                     throw new RuntimeException('شناسه جایگاه قبلی سفارش معتبر نیست.');
                 }
@@ -1096,10 +1103,9 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
     }
     $remoteFilename=$changes['remote_order_filename']??$order['remote_order_filename']??null;
     if(array_key_exists('remote_order_filename',$changes)||array_key_exists('order_path',$changes)||array_key_exists('delivery_path',$changes)){
-        $validReadableFilename = is_string($remoteFilename) && (
-            ($module === 'content_studio' && preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D', $remoteFilename) === 1)
-            || ($module === 'google_reports' && preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D', $remoteFilename) === 1)
-        );
+        $readablePrefix = cms_order_chatgpt_readable_order_prefix($module);
+        $validReadableFilename = is_string($remoteFilename)
+            && preg_match('/\\A' . preg_quote($readablePrefix, '/') . '-[1-5]\\.json\\z/D', $remoteFilename) === 1;
         if (!$validReadableFilename) throw new InvalidArgumentException('مسیر خوانای سفارش معتبر نیست.');
         $expectedOrder=cms_order_chatgpt_remote_directory($module,'orders').'/'.$remoteFilename;
         $expectedDelivery=cms_order_chatgpt_remote_directory($module,'deliveries').'/'.$remoteFilename;
