@@ -205,7 +205,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $latestSnapshot=$targetSnapshot;$notice='ثبت سفارش تحلیل این گزارش در صف پردازش پس‌زمینه قرار گرفت.';
         }elseif($action==='collect_and_send'){
             $cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('ابتدا اتصال گوگل و دسترسی هر دو منبع آماری را کامل کنید.');
-            if(empty(cms_github_repository_settings()['repository'])||empty(cms_github_connection_status()['connected']))throw new RuntimeException('ابتدا اتصال مرکزی GitHub و مخزن سفارش‌ها را در صفحه گیت‌هاب تنظیم کنید.');
             $job=google_reports_manual_job_create('collect_and_send',(int)$actor['id']);$createdJobId=(string)$job['job_id'];
             $notice='درخواست گزارش‌گیری ثبت شد و در صف پردازش پس‌زمینه قرار گرفت. شناسه پیگیری: '.$job['job_id'];
         }elseif($action==='sync_analysis_status'){
