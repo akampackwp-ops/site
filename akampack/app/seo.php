@@ -378,6 +378,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $xml .= '>' . "\n";
         $imageScans = 0;
         $urlCount = 0;
+        $xmlBytes = strlen($xml);
         foreach ($rows as $row) {
             $loc = (string) ($row['loc'] ?? '');
             if ($loc === '') continue;
@@ -385,33 +386,35 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             if ($urlCount > 50000) {
                 throw new RuntimeException('تعداد نشانی‌های نقشه سایت از سقف استاندارد ۵۰٬۰۰۰ عبور کرد؛ این نقشه باید به چند فایل تقسیم شود.');
             }
-            $xml .= "  <url>\n    <loc>" . $escape($loc) . "</loc>\n";
+            $urlXml = "  <url>\n    <loc>" . $escape($loc) . "</loc>\n";
             $lastmod = $formatDate($row['last_modified'] ?? null);
-            if ($lastmod !== null) $xml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
+            if ($lastmod !== null) $urlXml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
             foreach (($row['alternates'] ?? []) as $alternateLocale => $alternateUrl) {
                 if (!is_string($alternateUrl) || $alternateUrl === '') continue;
-                $xml .= '    <xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
+                $urlXml .= '    <xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
                     . '" href="' . $escape($alternateUrl) . '"/>'. "\n";
             }
 
-            if ($kind !== 'category' && $imageScans < 10000
+            if ($kind !== 'category' && $imageScans < 1000
                 && is_string($row['public_id'] ?? null)
                 && preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $row['public_id']) === 1
                 && function_exists('cms_content_json_load')) {
                 $imageScans++;
                 try {
                     $source = cms_content_json_load($kind === 'post' ? 'article' : 'page', (string) $row['public_id']);
-                    foreach ($imageUrlsForDocument($source['document']) as $imageUrl) {
-                        $xml .= "    <image:image><image:loc>" . $escape($imageUrl) . "</image:loc></image:image>\n";
+                    foreach (array_slice($imageUrlsForDocument($source['document']), 0, 3) as $imageUrl) {
+                        $urlXml .= "    <image:image><image:loc>" . $escape($imageUrl) . "</image:loc></image:image>\n";
                     }
                 } catch (Throwable $exception) {
                     // A missing or unreadable optional source must not remove its public URL.
                 }
             }
-            $xml .= "  </url>\n";
-            if (strlen($xml) > 45 * 1024 * 1024) {
+            $urlXml .= "  </url>\n";
+            $xmlBytes += strlen($urlXml);
+            if ($xmlBytes > 45 * 1024 * 1024) {
                 throw new RuntimeException('اندازه نقشه سایت از سقف امن ۴۵ مگابایت عبور کرد؛ این نقشه باید به چند فایل تقسیم شود.');
             }
+            $xml .= $urlXml;
         }
         $xml .= "</urlset>\n";
         return $xml;
