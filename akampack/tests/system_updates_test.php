@@ -1,0 +1,99 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/version.php';
+require_once dirname(__DIR__) . '/app/system_updates.php';
+
+$checks = 0;
+$assert = static function (bool $condition, string $label) use (&$checks): void {
+    $checks++;
+    if (!$condition) throw new RuntimeException('System update test failed: ' . $label);
+};
+$throws = static function (callable $callback): bool {
+    try { $callback(); return false; } catch (Throwable) { return true; }
+};
+
+$assert(cms_update_path_is_managed('app/bootstrap.php'), 'core PHP is transferable');
+$assert(cms_update_path_is_managed('modules/chatbot/module.json'), 'module manifest is transferable');
+$assert(cms_update_path_is_managed('admin/assets/settings.css'), 'admin styles are transferable');
+foreach ([
+    'config.php', 'private/config.json', 'app/storage/state.json', 'modules/chatbot/storage/data.json',
+    'modules/chatbot/tests/module_test.php', 'media/photo.jpg', 'published/page.html',
+    'order-chatgpt/orders.json', '../outside.php', '/absolute.php', 'app/../config.php',
+    'modules/chatbot/data/content.json', 'admin/assets/logo.png',
+] as $blocked) {
+    $assert(!cms_update_path_is_managed($blocked), 'site data, images, tests and traversal are excluded: ' . $blocked);
+}
+
+if (!class_exists(ZipArchive::class)) {
+    echo 'System update tests passed: ' . $checks . ' assertions (ZIP integration skipped: extension unavailable)' . PHP_EOL;
+    exit(0);
+}
+
+$base = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-update-test-' . bin2hex(random_bytes(8));
+$source = $base . DIRECTORY_SEPARATOR . 'source';
+$target = $base . DIRECTORY_SEPARATOR . 'target';
+$privateSource = $base . DIRECTORY_SEPARATOR . 'private-source';
+$privateTarget = $base . DIRECTORY_SEPARATOR . 'private-target';
+foreach ([$source, $target, $privateSource, $privateTarget] as $directory) {
+    if (!mkdir($directory, 0700, true)) throw new RuntimeException('Could not create update test fixture.');
+}
+try {
+    foreach ([$source, $target] as $root) {
+        mkdir($root . '/app', 0700);
+        mkdir($root . '/modules/demo', 0700, true);
+        mkdir($root . '/media', 0700);
+        file_put_contents($root . '/media/site-photo.jpg', 'site-specific-photo');
+        file_put_contents($root . '/app/core.php', 'old-core');
+        file_put_contents($root . '/modules/demo/module.json', '{"slug":"demo"}');
+        file_put_contents($root . '/modules/demo/module.php', 'old-module');
+        file_put_contents($root . '/app/site-data.json', '{"site":"unique"}');
+    }
+    file_put_contents($source . '/app/obsolete.php', 'obsolete');
+    file_put_contents($target . '/app/target-only.php', 'target-only-custom-code');
+    file_put_contents($target . '/app/site-data.json', '{"site":"target-data"}');
+    file_put_contents($target . '/media/site-photo.jpg', 'target-photo');
+
+    $first = cms_update_release_create('نسخه آزمایشی اول', $source, $privateSource);
+    $assert(is_file($privateSource . '/updates/releases/' . $first['file_name']), 'release ZIP is stored outside the web root');
+    $assert(cms_update_current_version($privateSource)['name'] === 'نسخه آزمایشی اول', 'source installation version changes after release creation');
+    $package1 = $privateSource . '/updates/releases/' . $first['file_name'];
+    $import1 = cms_update_package_import($package1, $target, $privateTarget);
+    $assert($import1['version_id'] === $first['version_id'], 'target imports exact package version');
+    $assert(file_get_contents($target . '/app/core.php') === 'old-core', 'managed core file is installed');
+    $assert(file_get_contents($target . '/app/site-data.json') === '{"site":"target-data"}', 'target JSON site data is preserved');
+    $assert(file_get_contents($target . '/media/site-photo.jpg') === 'target-photo', 'target media is preserved');
+    $assert(file_get_contents($target . '/app/target-only.php') === 'target-only-custom-code', 'unlisted target-specific code is preserved');
+    $assert(cms_update_current_version($privateTarget)['version'] === $first['version_id'], 'target system version is updated');
+
+    file_put_contents($source . '/app/core.php', 'new-core');
+    unlink($source . '/app/obsolete.php');
+    file_put_contents($source . '/app/new-core.php', 'new-file');
+    $second = cms_update_release_create('نسخه آزمایشی دوم', $source, $privateSource);
+    $package2 = $privateSource . '/updates/releases/' . $second['file_name'];
+    $zip = new ZipArchive();
+    $assert($zip->open($package2) === true, 'second release ZIP opens');
+    $manifest = json_decode((string) $zip->getFromName('manifest.json'), true);
+    $zip->close();
+    $assert(in_array('app/obsolete.php', $manifest['deleted_files'] ?? [], true), 'release manifest declares removed source code');
+    $import2 = cms_update_package_import($package2, $target, $privateTarget);
+    $assert($import2['files_deleted'] === 1 && !file_exists($target . '/app/obsolete.php'), 'only explicitly declared removed code is deleted');
+    $assert(file_get_contents($target . '/app/core.php') === 'new-core', 'changed code is replaced');
+    $assert(file_get_contents($target . '/app/new-core.php') === 'new-file', 'new code is installed');
+    $assert(file_get_contents($target . '/app/site-data.json') === '{"site":"target-data"}', 'site JSON survives second update');
+    $assert(file_get_contents($target . '/media/site-photo.jpg') === 'target-photo', 'media survives second update');
+    $assert(cms_update_current_version($privateTarget)['name'] === 'نسخه آزمایشی دوم', 'version label is updated after import');
+
+    $bad = $base . DIRECTORY_SEPARATOR . 'bad.zip';
+    $badZip = new ZipArchive();
+    $badZip->open($bad, ZipArchive::CREATE);
+    $badZip->addFromString('manifest.json', '{"schema":1,"product":"other"}');
+    $badZip->close();
+    $assert($throws(static fn () => cms_update_package_import($bad, $target, $privateTarget)), 'foreign or malformed package is rejected');
+    $assert(file_get_contents($target . '/app/core.php') === 'new-core', 'rejected package leaves installed code unchanged');
+} finally {
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($iterator as $item) $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+    @rmdir($base);
+}
+echo 'System update tests passed: ' . $checks . ' assertions' . PHP_EOL;

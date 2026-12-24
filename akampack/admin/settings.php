@@ -10,6 +10,7 @@ require_once dirname(__DIR__) . '/app/admin_ajax.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/system_status.php';
 require_once dirname(__DIR__) . '/app/version.php';
+require_once dirname(__DIR__) . '/app/system_updates.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
@@ -104,6 +105,9 @@ $notice = is_string($_SESSION['google_reports_notice'] ?? null) ? (string)$_SESS
 $socialProducerTokenOnce = is_string($_SESSION['social_producer_token_once'] ?? null) ? (string)$_SESSION['social_producer_token_once'] : '';
 unset($_SESSION['social_producer_token_once']);
 $githubNotice = is_string($_SESSION['github_connection_notice'] ?? null) ? (string)$_SESSION['github_connection_notice'] : '';
+$updateNotice = is_string($_SESSION['update_notice'] ?? null) ? (string) $_SESSION['update_notice'] : '';
+$updateError = is_string($_SESSION['update_error'] ?? null) ? (string) $_SESSION['update_error'] : '';
+unset($_SESSION['update_notice'], $_SESSION['update_error']);
 if ($notice === '' && $githubNotice !== '') $notice = $githubNotice;
 unset($_SESSION['google_reports_notice'], $_SESSION['github_connection_notice'], $_SESSION['github_connection_error']);
 $maintenanceError = '';
@@ -111,6 +115,17 @@ $maintenanceNotice = '';
 $maintenanceDetails = [];
 $maintenanceSummary = null;
 $modulePurgeResult = null;
+if (isset($_GET['download_update'])) {
+    $versionId = is_string($_GET['download_update']) ? $_GET['download_update'] : '';
+    $updatePath = cms_update_release_download_path($versionId);
+    if ($updatePath === null) { http_response_code(404); exit('بسته نسخه پیدا نشد.'); }
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . (string) filesize($updatePath));
+    header('Content-Disposition: attachment; filename="update-' . $versionId . '.zip"');
+    header('X-Content-Type-Options: nosniff');
+    readfile($updatePath);
+    exit;
+}
 if (isset($_GET['download'])) {
     $name = is_string($_GET['download']) ? $_GET['download'] : '';
     if (preg_match('/\\Abackup-[0-9]{8}-[0-9]{6}-[a-f0-9]{32}\\.zip\\z/D', $name) !== 1) {
@@ -141,6 +156,41 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
     $ajaxStatus = 500;
+    if (in_array($action, ['create_update_release', 'import_update_release'], true)) {
+        try {
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+                throw new RuntimeException('Update permission was revoked.');
+            }
+            $pdo->commit();
+            if (function_exists('set_time_limit')) @set_time_limit(0);
+            if ($action === 'create_update_release') {
+                $versionName = is_string($_POST['version_name'] ?? null) ? $_POST['version_name'] : '';
+                $release = cms_update_release_create($versionName);
+                $_SESSION['update_notice'] = 'نسخه جدید ساخته شد؛ بسته ZIP آماده دریافت است.';
+                cms_security_audit_log('system_update_release_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=updates&download_update=' . rawurlencode($release['version_id']), true, 303);
+                exit;
+            }
+            $upload = $_FILES['update_package'] ?? null;
+            if (($_POST['confirm_update'] ?? '') !== 'yes') throw new InvalidArgumentException('برای درون‌ریزی نسخه تأیید لازم است.');
+            if (!is_array($upload) || (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+                || !is_string($upload['tmp_name'] ?? null) || !is_uploaded_file($upload['tmp_name'])) {
+                throw new InvalidArgumentException('فایل ZIP نسخه جدید انتخاب نشده یا بارگذاری آن کامل نیست.');
+            }
+            $imported = cms_update_package_import($upload['tmp_name']);
+            $_SESSION['update_notice'] = 'نسخه «' . $imported['version_name'] . '» با موفقیت نصب شد؛ ' . $imported['files_updated'] . ' فایل بروزرسانی و ' . $imported['files_deleted'] . ' فایل حذف شد.';
+            cms_security_audit_log('system_update_package_imported', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=updates', true, 303);
+            exit;
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Kaveh system update failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            $_SESSION['update_error'] = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات بروزرسانی انجام نشد؛ کدهای قبلی تا حد امکان بازیابی شدند. گزارش سرور را بررسی کن.';
+            header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=updates', true, 303);
+            exit;
+        }
+    }
     if ($action === 'rotate_social_producer_token') {
         try {
             if ($contentStudioInstalled) throw new RuntimeException('کلید دریافت صف فقط روی سایت آنلاینِ مقصد ساخته می‌شود.');
@@ -537,11 +587,15 @@ if ($multilingualEnabled) {
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
 }
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
+$updateState = cms_update_current_version();
+$updateReleases = cms_update_release_list();
 $activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
-    : (in_array($postedAction, $maintenanceActions, true)
+    : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
+        ? 'updates'
+        : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
-        : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages'], true) ? (string) $_GET['tab'] : 'status')));
+        : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages', 'updates'], true) ? (string) $_GET['tab'] : 'status'))));
 if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'status';
 $socialConnections = [];
 if ($activeSettingsTab === 'connections' && !$contentStudioInstalled) {
@@ -595,11 +649,12 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if ($multilingualEnabled): ?><a class="settings-tab <?= $activeSettingsTab === 'languages' ? 'is-active' : '' ?>" href="?tab=languages" <?= $activeSettingsTab === 'languages' ? 'aria-current="page"' : '' ?>>زبان‌ها</a><?php endif; ?>
 <a class="settings-tab <?= $activeSettingsTab === 'connections' ? 'is-active' : '' ?>" href="?tab=connections" <?= $activeSettingsTab === 'connections' ? 'aria-current="page"' : '' ?>>اتصالات</a>
 <a class="settings-tab <?= $activeSettingsTab === 'maintenance' ? 'is-active' : '' ?>" href="?tab=maintenance" <?= $activeSettingsTab === 'maintenance' ? 'aria-current="page"' : '' ?>>پشتیبان‌گیری و نگهداری</a>
+<a class="settings-tab <?= $activeSettingsTab === 'updates' ? 'is-active' : '' ?>" href="?tab=updates" <?= $activeSettingsTab === 'updates' ? 'aria-current="page"' : '' ?>>بروزرسانی سامانه</a>
 </nav>
 <section class="settings-tab-panel" data-settings-panel="status" <?= $activeSettingsTab === 'status' ? '' : 'hidden' ?>>
 <section class="system-version" aria-label="نسخه سامانه">
-<div class="version-current"><span>نسخه فعلی سامانه</span><strong><?= cms_escape(CMS_VERSION) ?></strong></div>
-<div class="version-update is-current"><span class="version-indicator"></span><b>سامانه به‌روز است</b></div>
+<div class="version-current"><span>نسخه فعلی سامانه</span><strong><?= cms_escape((string) $updateState['version']) ?></strong></div>
+<div class="version-update is-current"><span class="version-indicator"></span><b><?= cms_escape((string) $updateState['name']) ?></b></div>
 </section>
 <section class="system-status" aria-labelledby="system-status-title">
 <div class="system-status-head">
@@ -876,6 +931,46 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
 <?php else: ?><p class="hint">این نصب مرکز عملیات محلی است؛ اتصال حساب‌های شبکه‌های اجتماعی و صف انتشار در سایت آنلاین مدیریت می‌شوند. از کارت «اتصال مرکز عملیات به سایت آنلاین» برای تحویل پست‌ها استفاده کن.</p><?php endif; ?>
 </section>
+</section>
+
+
+<section class="settings-tab-panel system-updates-panel" data-settings-panel="updates" <?= $activeSettingsTab === 'updates' ? '' : 'hidden' ?>>
+<header><div><p class="eyebrow">مدیریت نسخه‌های Kaveh</p><h2>بروزرسانی سامانه</h2><p class="hint">از این بخش نسخه کدهای اصلی سامانه را بساز یا بسته نسخه را روی این نصب درون‌ریزی کن. اطلاعات اختصاصی سایت منتقل یا جایگزین نمی‌شوند.</p></div></header>
+<?php if ($updateNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($updateNotice) ?></p><?php endif; ?>
+<?php if ($updateError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($updateError) ?></p><?php endif; ?>
+<section class="update-version-card">
+<div><span>نسخه نصب‌شده در این سایت</span><strong dir="ltr"><?= cms_escape((string) $updateState['version']) ?></strong><b><?= cms_escape((string) $updateState['name']) ?></b></div>
+<small>نسخه هر نصب مستقل است و فقط با ساخت یا درون‌ریزی بسته تغییر می‌کند.</small>
+</section>
+<section class="update-operation-card">
+<div><h3>ایجاد نسخه جدید</h3><p>از کدهای مجاز و ساختار اجرایی Kaveh یک ZIP کامل بساز. فایل‌های داده، JSONهای سایت، تصاویر، رسانه‌ها، کاربران، تنظیمات، کلیدها و اطلاعات خصوصی وارد بسته نمی‌شوند.</p></div>
+<form method="post" class="update-create-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="create_update_release">
+<label>نام نسخه جدید<input name="version_name" maxlength="160" required placeholder="مثلاً نسخه پایدار چندزبانه"></label>
+<button type="submit" <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>ایجاد نسخه جدید و دریافت ZIP</button>
+</form>
+</section>
+<section class="update-operation-card">
+<div><h3>درون‌ریزی نسخه</h3><p>فایل ZIP را در این نصب اعمال کن. قبل از جایگزینی، فایل‌های کد فعلی در فضای خصوصی پشتیبان‌گیری می‌شوند. فایل‌های حذف‌شده فقط طبق فهرست صریح manifest حذف می‌شوند.</p></div>
+<form method="post" enctype="multipart/form-data" class="update-import-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="import_update_release">
+<label>فایل بسته نسخه ZIP<input type="file" name="update_package" accept=".zip,application/zip" required></label>
+<p class="hint">حداکثر حجم فایل فشرده: ۵۰ مگابایت. بسته باید متعلق به Kaveh و دارای manifest معتبر باشد.</p>
+<label class="update-confirm"><input type="checkbox" name="confirm_update" value="yes" required> می‌دانم کدهای سامانه جایگزین می‌شوند و پیش از اجرا پشتیبان کدها ساخته می‌شود.</label>
+<button type="submit" <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>اعتبارسنجی و درون‌ریزی نسخه</button>
+</form>
+</section>
+<section class="update-release-list">
+<h3>بسته‌های ساخته‌شده در این نصب</h3>
+<?php if ($updateReleases === []): ?><p class="hint">هنوز بسته نسخه‌ای ساخته نشده است.</p><?php else: ?>
+<?php foreach ($updateReleases as $releaseItem): ?>
+<div class="update-release-row"><div><strong dir="ltr"><?= cms_escape((string) $releaseItem['version_id']) ?></strong><small><?= cms_escape(gmdate('Y-m-d H:i:s', strtotime((string) $releaseItem['modified']))) ?> UTC · <?= cms_escape($formatBytes((int) $releaseItem['size'])) ?></small></div><a href="?tab=updates&download_update=<?= rawurlencode((string) $releaseItem['version_id']) ?>">دریافت ZIP</a></div>
+<?php endforeach; ?>
+<?php endif; ?>
+</section>
+<p class="update-safety-note">توجه: این نسخه‌بندی فقط کدهای مجاز را منتقل می‌کند. فایل‌های migration در بسته به‌عنوان کد نگهداری می‌شوند، اما تغییرات دیتابیس یا داده‌های سایت به‌صورت خودکار اجرا نمی‌شوند؛ برای آن‌ها باید migration سازگار و جداگانه طراحی شود.</p>
 </section>
 
 <section id="maintenance" class="settings-tab-panel maintenance-page settings-maintenance" data-settings-panel="maintenance" <?= $activeSettingsTab === 'maintenance' ? '' : 'hidden' ?>>

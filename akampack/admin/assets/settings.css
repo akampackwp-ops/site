@@ -110,3 +110,33 @@
 
 .producer-destination-test{display:flex;justify-content:flex-start;margin-top:12px}
 .producer-destination-test button{min-height:38px;padding:7px 13px;border:1px solid #d5e0e5;border-radius:8px;background:#fff;color:#365362;font:inherit;font-size:11px;cursor:pointer}
+
+
+/* Kaveh code-only system updates */
+.system-updates-panel{display:grid;gap:16px}
+.system-updates-panel>header h2{margin:0 0 6px;font-size:18px}
+.system-updates-panel .hint{color:#71808a;font-size:11px;line-height:1.9}
+.update-version-card,.update-operation-card,.update-release-list{display:grid;gap:12px;padding:20px;border:1px solid #e1e8ec;border-radius:10px;background:#fff}
+.update-version-card{grid-template-columns:1fr auto;align-items:center}
+.update-version-card>div{display:grid;gap:5px}
+.update-version-card>div>span,.update-version-card small{color:#71808a;font-size:11px}
+.update-version-card strong{font-size:23px;color:#294653}
+.update-version-card b{font-size:13px;color:#425763}
+.update-operation-card h3,.update-release-list h3{margin:0;font-size:15px;color:#294653}
+.update-operation-card p{margin:0;color:#71808a;font-size:11px;line-height:1.9}
+.update-create-form,.update-import-form{display:grid;gap:12px;padding-top:14px;border-top:1px solid #edf0f2}
+.update-create-form label,.update-import-form>label:not(.update-confirm){display:grid;gap:7px;color:#425763;font-size:12px}
+.update-create-form input,.update-import-form input[type=file]{width:100%;padding:10px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:inherit}
+.update-create-form button,.update-import-form button{justify-self:start;padding:10px 17px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.update-create-form button:disabled,.update-import-form button:disabled{opacity:.5;cursor:not-allowed}
+.update-confirm{display:flex;align-items:center;gap:8px;color:#71808a;font-size:11px}
+.update-confirm input{width:15px;height:15px;margin:0}
+.update-release-list{gap:0}
+.update-release-list h3{padding-bottom:12px}
+.update-release-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #edf0f2}
+.update-release-row>div{display:grid;gap:4px;min-width:0}
+.update-release-row strong{font-size:11px;color:#294653}
+.update-release-row small{font-size:10px;color:#71808a}
+.update-release-row a{color:#245b62;font-size:11px;text-decoration:none;white-space:nowrap}
+.update-safety-note{margin:0;padding:12px 14px;border:1px solid #e5e9ec;border-radius:8px;color:#687983;background:#f8fafb;font-size:11px;line-height:1.9}
+@media(max-width:650px){.update-version-card{grid-template-columns:1fr}.update-operation-card,.update-release-list,.update-version-card{padding:16px}.update-release-row{align-items:flex-start;flex-direction:column}}
