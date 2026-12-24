@@ -4,11 +4,17 @@ on:
   push:
     paths:
       - "akampack/**/*.php"
+      - "akampack/**/*.js"
+      - "akampack/**/*.mjs"
+      - "run-tests.bat"
       - "akampack/database/migrations/**/*.sql"
       - ".github/workflows/akampack-php-lint.yml"
   pull_request:
     paths:
       - "akampack/**/*.php"
+      - "akampack/**/*.js"
+      - "akampack/**/*.mjs"
+      - "run-tests.bat"
       - "akampack/database/migrations/**/*.sql"
       - ".github/workflows/akampack-php-lint.yml"
   workflow_dispatch:
@@ -31,6 +37,11 @@ jobs:
           php-version: "8.5"
           extensions: curl, mbstring, pdo_mysql, pdo_sqlite, fileinfo, zip, dom
           coverage: none
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
 
       - name: Record PHP environment
         shell: bash
@@ -101,6 +112,32 @@ jobs:
             echo "::endgroup::"
           fi
           echo "Executed $count PHP test files; status=$status" | tee -a "$log"
+          exit "$status"
+
+      - name: Check syntax of every AkamPack JavaScript file
+        shell: bash
+        run: |
+          set -uo pipefail
+          log="$RUNNER_TEMP/akampack-test-results/js-syntax.log"
+          : > "$log"
+          status=0
+          count=0
+          while IFS= read -r -d '' file; do
+            count=$((count + 1))
+            echo "::group::node syntax $file"
+            if node --input-type=module --check < "$file" 2>&1 | tee -a "$log"; then
+              echo "PASS: $file" | tee -a "$log"
+            else
+              status=1
+              echo "FAIL: $file" | tee -a "$log"
+            fi
+            echo "::endgroup::"
+          done < <(find akampack -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | sort -z)
+          if [ "$count" -eq 0 ]; then
+            echo "No JavaScript files found." | tee -a "$log"
+            exit 1
+          fi
+          echo "Checked $count JavaScript files; status=$status" | tee -a "$log"
           exit "$status"
 
       - name: Upload PHP diagnostics
