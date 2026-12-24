@@ -32,7 +32,7 @@ $assert(cms_installation_brand_reference_folder_is_valid('client_42/brand.docs')
 $assert(!cms_installation_brand_reference_folder_is_valid(''), 'empty brand knowledge root is rejected');
 $assert(!cms_installation_brand_reference_folder_is_valid('/var/private/brand'), 'absolute brand knowledge path is rejected');
 $assert(!cms_installation_brand_reference_folder_is_valid('../other-site/docs-brand'), 'parent traversal in brand knowledge path is rejected');
-$assert(!cms_installation_brand_reference_folder_is_valid('site\\\\docs-brand'), 'backslash in brand knowledge path is rejected');
+$assert(!cms_installation_brand_reference_folder_is_valid('site\\docs-brand'), 'backslash in brand knowledge path is rejected');
 $assert(!cms_installation_brand_reference_folder_is_valid('site//docs-brand'), 'empty path segment in brand knowledge path is rejected');
 $assert(!cms_installation_brand_reference_folder_is_valid(str_repeat('a', 513)), 'oversized brand knowledge path is rejected');
 
