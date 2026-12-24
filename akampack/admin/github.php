@@ -291,21 +291,6 @@ function cms_github_order_readable_datetime(mixed $value): string {
         return strtr($formatted,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
     }catch(Throwable){return '';}
 }
-$orderDisplayNumbers=[];
-$chronologicalOrders=$orders;
-usort($chronologicalOrders,static function(array $left,array $right):int{
-    $time=strcmp((string)($left['created_at']??''),(string)($right['created_at']??''));
-    return $time!==0?$time:strcmp((string)($left['order_id']??''),(string)($right['order_id']??''));
-});
-$orderModuleCounters=[];
-foreach($chronologicalOrders as $chronologicalOrder){
-    $numberModule=(string)($chronologicalOrder['module']??'');
-    if(!in_array($numberModule,['content_studio','google_reports'],true))continue;
-    $numberId=(string)($chronologicalOrder['order_id']??'');
-    if($numberId==='')continue;
-    $orderModuleCounters[$numberModule]=($orderModuleCounters[$numberModule]??0)+1;
-    $orderDisplayNumbers[$numberModule.':'.$numberId]=$orderModuleCounters[$numberModule];
-}
 $retryableFailedCount = count(array_filter($orders, static fn(array $order): bool =>
     ($order['status'] ?? '') === 'send_failed'
     && (
@@ -415,19 +400,6 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
 <div class="github-order-heading"><h2>وضعیت سفارش‌ها</h2><div class="github-actions"><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button" data-save-indicator>بروزرسانی</button></form><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><button type="submit" class="github-retry-button" data-save-indicator>ارسال سفارش‌های در صف به GitHub</button></form><span class="github-status"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش اجرا: خودکار با OpenAI' : 'روش اجرا: دستی با ChatGPT' ?></span><span class="github-status <?= $status['connected'] ? '' : 'off' ?>"><?= $status['connected'] ? 'اتصال برقرار است' : 'اتصال برقرار نیست' ?></span><form method="post" class="github-retry-form"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="retry_failed_orders"><button type="submit" class="github-retry-button" data-save-indicator <?= $retryableFailedCount === 0 ? 'disabled' : '' ?>>تلاش مجدد برای ارسال ناموفق‌ها<?= $retryableFailedCount > 0 ? ' (' . (int) $retryableFailedCount . ')' : '' ?></button></form></div></div>
-<?php if ($moduleCounts !== []): ?>
-<div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
-<?php foreach ($moduleCounts as $module => $moduleCount): ?>
-<article class="github-module-card">
-<h3><?= cms_escape($moduleCount['label']) ?></h3>
-<div class="github-module-values">
-<div class="github-module-pending"><strong><?= (int) $moduleCount['pending'] ?></strong><span>انجام‌نشده</span></div>
-<div class="github-module-failed<?= (int) $moduleCount['send_failed'] > 0 ? ' has-failures' : '' ?>"><strong><?= (int) $moduleCount['send_failed'] ?></strong><span>ارسال ناموفق</span></div>
-</div>
-</article>
-<?php endforeach; ?>
-</div>
-<?php endif; ?>
 <?php
 $visibleOrders = array_values(array_filter($orders, static function (array $order) use ($moduleState): bool {
     if (($order['status'] ?? '') === 'completed'
@@ -443,7 +415,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 ?>
 <?php if (!$visibleOrders): ?><div class="github-empty">سفارش باز یا ناموفقی برای نمایش وجود ندارد.</div><?php else: ?>
 <?php foreach ($visibleOrders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = $labels[$state] ?? $state; $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$module==='content_studio'&&($state==='queued'||!empty($order['local_outbox'])); $canViewOrder=$orderUrl!==''&&!$contentQueued&&!in_array($state,['send_failed','failed'],true); ?>
-<?php $displayNumber=$orderDisplayNumbers[$module.':'.$orderId]??null;$slotFilename=$order['remote_order_filename']??null;if($module==='content_studio'&&is_string($slotFilename)&&preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';preg_match('/\\Acontent-studio-([1-5])\\.json\\z/D',$slotFilename,$slotMatch);$displayOrderId='content-studio-'.($slotMatch[1]??'');}else{$displayOrderId=$module==='content_studio'&&is_int($displayNumber)?'content-studio-'.$displayNumber:($module==='google_reports'&&is_int($displayNumber)?'google-reports-'.$displayNumber:$orderId);}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=$module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT'))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
+<?php $slotFilename=$order['remote_order_filename']??null;if($module==='content_studio'&&is_string($slotFilename)&&preg_match('/\\Acontent-studio-[1-5]\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';preg_match('/\\Acontent-studio-([1-5])\\.json\\z/D',$slotFilename,$slotMatch);$displayOrderId='content-studio-'.($slotMatch[1]??'');}else{$displayOrderId=$module==='content_studio'&&is_int($displayNumber)?'content-studio-'.$displayNumber:($module==='google_reports'&&is_int($displayNumber)?'google-reports-'.$displayNumber:$orderId);}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=$module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT'))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
 <?php if (!empty($order['status_note']) || !empty($order['error']) || !empty($order['send_error'])): ?><details><summary>جزئیات وضعیت</summary><p><?= cms_escape((string) ($order['status_note'] ?? $order['error'] ?? $order['send_error'])) ?></p></details><?php endif; ?>
 </div><div class="github-order-side"><?php $displayState=$contentQueued?'queued':(in_array($state,['send_failed','failed'],true)?'failed':$state);$displayStateLabel=$contentQueued?'در صف ارسال به GitHub':($labels[$state]??$state); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
 <?php endforeach; endif; ?>
@@ -478,5 +450,53 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <?php endif; ?>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
+<script>
+(() => {
+  'use strict';
+  const status = document.querySelector('[data-github-ajax-status]');
+  const setStatus = (message, failed = false) => {
+    if (!status) return;
+    status.textContent = message || '';
+    status.classList.toggle('error', failed);
+    status.hidden = !message;
+  };
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.classList.contains('github-retry-form')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (form.dataset.busy === '1') return;
+    form.dataset.busy = '1';
+    const button = form.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.removeAttribute('data-save-state'); button.classList.remove('has-save-error','is-saved','is-saving'); }
+    setStatus('در حال بروزرسانی…');
+    try {
+      const response = await fetch(window.location.pathname + window.location.search, {
+        method: 'POST', body: new FormData(form), credentials: 'same-origin', cache: 'no-store',
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const raw = await response.text();
+      let result;
+      try { result = JSON.parse(raw.replace(/^\\uFEFF/, '').trim()); }
+      catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست (HTTP ' + response.status + ').'); }
+      if (!response.ok || result.ok !== true) throw new Error(result.message || 'بروزرسانی انجام نشد.');
+      setStatus(result.message || 'بروزرسانی انجام شد.', false);
+      const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
+      if (page.ok) {
+        const markup = await page.text();
+        const parsed = new DOMParser().parseFromString(markup, 'text/html');
+        const currentCard = document.querySelector('.github-card-wide');
+        const nextCard = parsed.querySelector('.github-card-wide');
+        if (currentCard && nextCard) currentCard.replaceWith(nextCard);
+      }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.', true);
+    } finally {
+      if (button) button.disabled = false;
+      delete form.dataset.busy;
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
