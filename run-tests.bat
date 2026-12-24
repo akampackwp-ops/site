@@ -109,10 +109,11 @@ if exist "%ROOT%\akampack\tests\module_contract_smoke.php" call :run_php_test "%
 echo PHP tests: !PHP_PASS! passed / !PHP_FAIL! failed / !PHP_TOTAL! files
 
 echo.
-echo [3/4] Node syntax: scanning every MJS file under akampack...
+echo [3/4] Node syntax: scanning every JS and MJS file under akampack...
 >> "%RUN_DIR%\progress.txt" echo STATUS=node-syntax-running
 if "%NODE_AVAILABLE%"=="1" (
   for /r "%ROOT%\akampack" %%F in (*.mjs) do call :run_node_syntax "%%~fF"
+  for /r "%ROOT%\akampack" %%F in (*.js) do call :run_node_syntax "%%~fF"
   >> "%RUN_DIR%\progress.txt" echo STATUS=node-syntax-finished
   >> "%RUN_DIR%\progress.txt" echo NODE_SYNTAX_TOTAL=!NODE_SYNTAX_TOTAL!
   >> "%RUN_DIR%\progress.txt" echo NODE_SYNTAX_FAIL=!NODE_SYNTAX_FAIL!
@@ -179,7 +180,7 @@ if "%NODE_AVAILABLE%"=="0" set "OVERALL_FAIL=1"
   echo.
   type "%RUN_DIR%\summary.txt"
   echo.
-  echo Test scope: PHP lint for all PHP files; all *_test.php plus module_contract_smoke.php; MJS syntax; MJS/JS test files under test directories.
+  echo Test scope: PHP lint for all PHP files; all *_test.php plus module_contract_smoke.php; JS/MJS syntax; MJS/JS test files under test directories.
   echo Project scope: akampack/ only. The separate s/ project is excluded.
   echo.
   echo Manual acceptance tests are not falsely marked as automated passes:
@@ -258,7 +259,7 @@ set /a NODE_SYNTAX_TOTAL+=1
 set "FILE=%~1"
 set "LOG=%RUN_DIR%\node-syntax-!NODE_SYNTAX_TOTAL!.log"
 echo [NODE SYNTAX !NODE_SYNTAX_TOTAL!] !FILE!
-node --check "!FILE!" > "!LOG!" 2>&1
+node --input-type=module --check < "!FILE!" > "!LOG!" 2>&1
 if errorlevel 1 (
   set /a NODE_SYNTAX_FAIL+=1
   >> "%RUN_DIR%\node-syntax-failures.txt" echo FAIL: !FILE!

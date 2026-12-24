@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -41,11 +44,26 @@ jobs:
         shell: cmd
         run: run-tests.bat
 
-      - name: Upload complete test reports
+      - name: Select current test report
+        if: always()
+        id: test-report
+        shell: pwsh
+        run: |
+          $latest = Get-ChildItem -Path test-results -Directory -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTimeUtc -Descending |
+            Select-Object -First 1
+          if ($null -eq $latest) {
+            "report_path=" >> $env:GITHUB_OUTPUT
+            Write-Warning "No test report directory was created."
+          } else {
+            "report_path=$($latest.FullName)" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Upload current test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: akampack-windows-test-results
-          path: test-results/
+          path: ${{ steps.test-report.outputs.report_path }}
           if-no-files-found: warn
           retention-days: 30
