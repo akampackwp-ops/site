@@ -1659,6 +1659,26 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/assets.php';
     $basePath = cms_multilingual_base_path();
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
+    $isSelectedHomepage = false;
+    if ($sourceId !== '' && $contentType === 'page') {
+        $homepageSource = $pdo->query(
+            "SELECT c.public_id FROM site_settings s
+             INNER JOIN content_items c ON c.id = s.homepage_page_id
+             WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published' LIMIT 1"
+        )->fetchColumn();
+        $isSelectedHomepage = is_string($homepageSource) && hash_equals($homepageSource, $sourceId);
+        if ($isSelectedHomepage && $locale !== 'fa-IR') {
+            $verifiedHomepage = $pdo->prepare(
+                "SELECT 1 FROM mod_multilingual_entries
+                 WHERE source_content_id = :source_id AND locale = :locale
+                   AND content_type = 'page' AND status = 'published' AND equivalence_verified = 1
+                 LIMIT 1"
+            );
+            $verifiedHomepage->execute(['source_id' => $sourceId, 'locale' => $locale]);
+            $isSelectedHomepage = $verifiedHomepage->fetchColumn() !== false;
+        }
+    }
+    if ($isSelectedHomepage) $canonicalPath = $urlPrefix !== '' ? $urlPrefix . '/' : '';
     $canonical = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/' . ltrim($canonicalPath, '/');
     $escapedTitle = cms_content_render_escape($title);
     $html = '<!doctype html><html lang="' . cms_content_render_escape($locale) . '" dir="'
@@ -1699,8 +1719,10 @@ function cms_multilingual_build_document(
         $sourceRow = $sourceQuery->fetch(PDO::FETCH_ASSOC);
     }
     if (is_array($sourceRow) && ($sourceRow['status'] ?? '') === 'published') {
-        $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-            . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
+        $sourcePath = $isSelectedHomepage
+            ? rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+            : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
         $sourceName = is_string($sourceLanguage) ? $sourceLanguage : 'فارسی';
         $alternates = $pdo->prepare(
             "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix
@@ -1726,10 +1748,13 @@ function cms_multilingual_build_document(
                 . cms_content_render_escape($sourceName) . '</a>';
             foreach ($alternateRows as $alternate) {
                 $isCurrentLocale = (string) $alternate['locale'] === $locale;
-                $path = $isCurrentLocale
-                    ? $canonical
-                    : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                        . cms_multilingual_content_url_path((string) $alternate['url_prefix'], (string) $alternate['content_type'], (string) $alternate['slug']);
+                $path = $isSelectedHomepage
+                    ? rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                        . (string) $alternate['url_prefix'] . '/'
+                    : ($isCurrentLocale
+                        ? $canonical
+                        : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                            . cms_multilingual_content_url_path((string) $alternate['url_prefix'], (string) $alternate['content_type'], (string) $alternate['slug']));
                 $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                     . '" href="' . cms_content_render_escape($path) . '">';
                 $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'

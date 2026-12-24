@@ -287,6 +287,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
 }
 
 // Resolve the administrator-selected landing pages without exposing their page slugs in the URL.
+$resolvedSelectedHomepage = false;
 if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categorySlug === '')) {
     try {
         require_once __DIR__ . '/app/settings_repository.php';
@@ -296,18 +297,31 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
             ? ($landingSettings['homepage_page_id'] ?? null)
             : ($landingSettings['blog_homepage_page_id'] ?? null);
         if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
-            $landingQuery = $landingPdo->prepare(
-                "SELECT slug FROM content_items
-                 WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
-            );
-            $landingQuery->execute(['id' => (int) $landingId]);
+            if ($type === 'home' && $locale !== 'fa-IR') {
+                $landingQuery = $landingPdo->prepare(
+                    "SELECT e.slug FROM content_items c
+                     INNER JOIN mod_multilingual_entries e ON e.source_content_id = c.public_id
+                     WHERE c.id = :id AND c.content_type = 'page' AND c.status = 'published'
+                       AND e.locale = :locale AND e.content_type = 'page'
+                       AND e.status = 'published' AND e.equivalence_verified = 1
+                     LIMIT 1"
+                );
+                $landingQuery->execute(['id' => (int) $landingId, 'locale' => $locale]);
+            } else {
+                $landingQuery = $landingPdo->prepare(
+                    "SELECT slug FROM content_items
+                     WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
+                );
+                $landingQuery->execute(['id' => (int) $landingId]);
+            }
             $landingSlug = $landingQuery->fetchColumn();
             if (is_string($landingSlug)
                 && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1) {
                 if ($type === 'home') {
-                    // Serve the selected page's generated file at the bare site root.
+                    // Serve only the selected page's verified translation at the locale root.
                     $type = 'page';
                     $slug = $landingSlug;
+                    $resolvedSelectedHomepage = true;
                 } else {
                     // Keep the separately configured blog landing page behavior unchanged.
                     $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
@@ -466,16 +480,34 @@ if ($canServe) {
             $mappedPrefix = array_search($locale, $localePrefixMap, true);
             $localePrefix = is_string($mappedPrefix) ? $mappedPrefix : $locale;
         }
-        if ($type === 'home') {
+        if ($type === 'home' || $resolvedSelectedHomepage) {
             $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/' : '/';
         } elseif ($type === 'archive') {
             $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/articles' : '/blog';
             if ($categorySlug !== '') $canonicalPath .= '/category/' . rawurlencode($categorySlug);
             if ($archivePage > 1) $canonicalPath .= '/page/' . $archivePage;
+        } elseif ($type === 'page') {
+            $canonicalPath = $localePrefix !== ''
+                ? '/' . $localePrefix . '/' . rawurlencode($slug)
+                : '/' . rawurlencode($slug);
+            // A selected homepage is also reachable through its content slug; retain its root canonical.
+            $canonicalRootPath = rtrim((string) (parse_url($canonicalBase, PHP_URL_PATH) ?: ''), '/')
+                . '/' . ($localePrefix !== '' ? $localePrefix . '/' : '');
+            if (preg_match('~<link\\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet
+                . '[^>]*href=' . $quoteSet . '([^"\\x27]+)' . $quoteSet . '[^>]*>~i', $html, $existingCanonical) === 1) {
+                $existingCanonicalPath = parse_url(
+                    html_entity_decode($existingCanonical[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    PHP_URL_PATH
+                );
+                if (is_string($existingCanonicalPath)
+                    && rtrim($existingCanonicalPath, '/') === rtrim($canonicalRootPath, '/')) {
+                    $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/' : '/';
+                }
+            }
         } else {
             $canonicalPath = $localePrefix !== ''
-                ? '/' . $localePrefix . '/' . $type . '/' . $slug
-                : ($type === 'page' ? '/' . $slug : '/article/' . $slug);
+                ? '/' . $localePrefix . '/article/' . rawurlencode($slug)
+                : '/article/' . rawurlencode($slug);
         }
         $canonicalUrl = $canonicalBase . $canonicalPath;
         $canonicalPattern = '~<link\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet . '[^>]*>~i';

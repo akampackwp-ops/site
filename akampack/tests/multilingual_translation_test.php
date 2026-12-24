@@ -435,6 +435,22 @@ if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element(\
 
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 
+if (!str_contains($staticSource, 'e.equivalence_verified = 1')
+    || !str_contains($staticSource, 'AND e.locale = :locale')
+    || !str_contains($staticSource, '$resolvedSelectedHomepage = true;')
+    || !str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
+    || !str_contains($staticSource, '$canonicalRootPath')
+    || !str_contains($staticSource, 'existingCanonicalPath')) {
+    throw new RuntimeException('Locale roots must resolve the verified selected homepage translation and keep canonical page paths consistent.');
+}
+if (!str_contains($serviceSource, '$isSelectedHomepage = false;')
+    || !str_contains($serviceSource, 's.homepage_page_id')
+    || !str_contains($serviceSource, 'equivalence_verified = 1')
+    || !str_contains($serviceSource, "if (\$isSelectedHomepage) \$canonicalPath = \$urlPrefix !== '' ? \$urlPrefix . '/' : '';")
+    || !str_contains($serviceSource, '$isSelectedHomepage\n                    ?')) {
+    throw new RuntimeException('Selected homepage translation documents must use locale-root canonical and reciprocal alternate links.');
+}
+
 if (!str_contains($staticSource, '$nestedFooterPattern')
     || !str_contains($staticSource, 'preg_match($nestedFooterPattern, $html) === 1')
     || !str_contains($staticSource, 'Collapse any legacy footer wrapper')) {

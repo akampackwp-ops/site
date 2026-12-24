@@ -108,6 +108,7 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
         throw new InvalidArgumentException('شناسه کاربر معتبر نیست.');
     }
     $settings = cms_settings_validate($input);
+    $previousHomepageId = $pdo->query('SELECT homepage_page_id FROM site_settings WHERE id = 1')->fetchColumn();
     $settings['homepage_page_id'] = cms_settings_page_selection($pdo, $input['homepage_page_id'] ?? '', 'صفحه اصلی دامنه');
     $settings['blog_homepage_page_id'] = cms_settings_page_selection($pdo, $input['blog_homepage_page_id'] ?? '', 'صفحه اصلی بلاگ');
     $statement = $pdo->prepare(
@@ -124,6 +125,22 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
     if (function_exists('cms_multilingual_queue_shared_refresh')) {
         try {
             cms_multilingual_queue_shared_refresh($pdo);
+            $homepageIds = array_values(array_unique(array_filter(
+                [(int) $previousHomepageId, (int) ($settings['homepage_page_id'] ?? 0)],
+                static fn (int $id): bool => $id > 0
+            )));
+            if ($homepageIds !== [] && function_exists('cms_multilingual_queue_source_changes')) {
+                $holders = implode(',', array_fill(0, count($homepageIds), '?'));
+                $sourceQuery = $pdo->prepare(
+                    "SELECT public_id FROM content_items
+                     WHERE id IN ($holders) AND content_type = 'page' AND status = 'published'"
+                );
+                $sourceQuery->execute($homepageIds);
+                $sourceIds = array_values(array_filter($sourceQuery->fetchAll(PDO::FETCH_COLUMN), 'is_string'));
+                if ($sourceIds !== []) {
+                    cms_multilingual_queue_source_changes($pdo, $sourceIds, 'homepage-selection-changed');
+                }
+            }
         } catch (Throwable $exception) {
             error_log('Multilingual settings refresh queue failed: ' . $exception->getMessage());
         }
