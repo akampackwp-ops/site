@@ -41,7 +41,7 @@ $contentRepositorySource=(string)file_get_contents(dirname(__DIR__,3).'/app/cont
 $deliveryImporterStart=strpos($librarySource,'function content_studio_import_delivery_unlocked');$deliveryImporterEnd=$deliveryImporterStart===false?false:strpos($librarySource,"\nfunction ",$deliveryImporterStart+10);$deliveryImporterSource=$deliveryImporterStart===false?'':substr($librarySource,$deliveryImporterStart,($deliveryImporterEnd===false?strlen($librarySource):$deliveryImporterEnd)-$deliveryImporterStart);
 $workflowSource=(string)file_get_contents(dirname(__DIR__,3).'/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md');
 $orderSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/order.schema.json'),true,64,JSON_THROW_ON_ERROR);
-$assert(($orderSchema['properties']['order_id']['pattern']??'')==='^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})
+$assert(($orderSchema['properties']['order_id']['pattern'] ?? '') === '^(content-studio-[1-5]|[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$', 'Content Studio order IDs accept readable slots and unique internal IDs');
 $githubAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/github.php');
 $centralOrderWorkerSource=(string)file_get_contents(dirname(__DIR__,3).'/bin/order-chatgpt-worker.php');
 $workerInstallSource=(string)file_get_contents(dirname(__DIR__,3).'/bin/install-workers-task.ps1');
