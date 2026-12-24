@@ -301,6 +301,11 @@ $navigationCleanupBlock = $navigationMigrationGuard === false || $migrationExecu
 $assert(str_contains($navigationCleanupBlock, '$createdSiteMenusTable = true;'), 'migration 019 marks site_menus for cleanup before either ALTER');
 $assert(str_contains($navigationCleanupBlock, '$createdSiteSettingsTable = true;'), 'migration 019 marks site_settings for cleanup before either ALTER');
 $assert($mediaFilenameMigrationGuard !== false && $migrationExecution !== false && $mediaFilenameMigrationGuard < $migrationExecution, 'migration 020 marks media table for cleanup before executing SQL');
+$mediaFilenameCleanupBlock = $mediaFilenameMigrationGuard === false || $migrationExecution === false
+    ? ''
+    : substr($installerSource, $mediaFilenameMigrationGuard, $migrationExecution - $mediaFilenameMigrationGuard);
+$assert(str_contains($mediaFilenameCleanupBlock, '$createdMediaItemsTable = true;'), 'migration 020 marks media_items for cleanup before ALTER');
+$assert(str_contains($installerSource, "'media_items' => \$createdMediaItemsTable"), 'installer cleanup removes media_items when migration 020 fails');
 $normalizedCliSource = str_replace("\r\n", "\n", $cliSource);
 $assert(str_starts_with($normalizedCliSource, "<?php\ndeclare(strict_types=1);\n\nif (PHP_SAPI !== 'cli')"), 'CLI-only guard runs before loading the preflight helper');
 $assert(str_contains($htaccessSource, 'RewriteRule ^install/preflight\\.php$ - [F,L,NC]'), 'Apache denies HTTP access to the CLI-only preflight script');
