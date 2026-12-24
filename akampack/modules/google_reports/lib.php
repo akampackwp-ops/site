@@ -879,6 +879,19 @@ function google_reports_retry_analysis_package(string $id):array {
         fclose($lock);
     }
 }
+
+function google_reports_retry_local_order(string $internalOrderId): array {
+    if (!cms_order_chatgpt_id_valid($internalOrderId)) throw new InvalidArgumentException('شناسه داخلی سفارش گزارش معتبر نیست.');
+    foreach (google_reports_requests() as $request) {
+        $requestInternalId = (string) ($request['internal_order_id'] ?? $request['order_id'] ?? '');
+        $requestId = (string) ($request['request_id'] ?? '');
+        if ($requestInternalId !== $internalOrderId) continue;
+        if ($requestId === '') break;
+        return google_reports_retry_analysis_package($requestId);
+    }
+    return google_reports_retry_analysis_package($internalOrderId);
+}
+
 function google_reports_json_files(string $directory): array {
     clearstatcache(true,$directory);
     $directoryStat=@lstat($directory);
