@@ -645,9 +645,9 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
     $requestId = $package['request_id'] ?? null;
-    $package['order_id'] = in_array($module, ['content_studio', 'google_reports'], true)
+    $package['order_id'] = $module === 'google_reports'
         && is_string($requestId)
-        && preg_match('/\\A(?:content-studio|google-reports)-[1-5]\\z/D', $requestId) === 1
+        && preg_match('/\\Agoogle-reports-[1-5]\\z/D', $requestId) === 1
         ? $requestId
         : $orderId;
     if (!is_string($package['status'] ?? null) || trim((string) $package['status']) === '') $package['status'] = 'pending';
