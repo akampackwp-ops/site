@@ -11,6 +11,7 @@ require_once dirname(__DIR__,3).'/app/social_queue.php';
 cms_social_storage_bootstrap();
 $checks=0;$failures=[];
 $assert=static function(bool $ok,string $label)use(&$checks,&$failures):void{$checks++;if(!$ok)$failures[]=$label;};
+$assert(content_studio_external_link_is_valid('https://akampack.com/فیلم-شرینک/')&&!content_studio_external_link_is_valid('javascript:alert(1)')&&!content_studio_external_link_is_valid('https://user:pass@example.com/path'),'external link validation accepts Persian URL paths while rejecting non-HTTP schemes and embedded credentials');
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
 $workerSource=(string)file_get_contents(dirname(__DIR__).'/worker.php');
 $socialWorkerSource=(string)file_get_contents(dirname(__DIR__,3).'/app/social_worker.php');
