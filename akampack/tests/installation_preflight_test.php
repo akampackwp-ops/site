@@ -289,7 +289,12 @@ foreach (cms_migration_load_manifest(dirname(__DIR__)) as $migration) {
     $installerMigrationVersions[] = $version;
     $assert(str_contains($installerSource, "['" . $version . "',"), 'fresh installer registers manifest migration ' . $version);
 }
-$assert(count($installerMigrationVersions) === 19, 'fresh installer covers every additional registered migration');
+$installerMigrationMatchCount = preg_match_all("/\\['([0-9]{3}_[a-z0-9_]+)',/", $installerSource, $installerMigrationMatches);
+$assert(
+    $installerMigrationMatchCount === 19
+        && ($installerMigrationMatches[1] ?? []) === $installerMigrationVersions,
+    'fresh installer migration list exactly matches the ordered manifest'
+);
 $navigationMigrationGuard = strpos($installerSource, "if (\$version === '019_navigation_appearance')");
 $mediaFilenameMigrationGuard = strpos($installerSource, "if (\$version === '020_media_original_filenames')");
 $migrationLoop = strpos($installerSource, 'foreach ($additionalMigrations');
