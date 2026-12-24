@@ -527,7 +527,7 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($staticHomeBlock, 'locale-home-map.html')
-    || !str_contains($staticHomeBlock, "$homeMap['locales'][$locale]")
+    || !str_contains($staticHomeBlock, "\$homeMap['locales'][\$locale]")
     || str_contains($staticHomeBlock, 'cms_db($config)')
     || !str_contains($staticHomeBlock, 'برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد')) {
     throw new RuntimeException('Locale homepage routing must use a generated DB-free map and must not fall back to another locale.');
