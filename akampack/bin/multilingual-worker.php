@@ -102,7 +102,7 @@ try {
     fwrite(
         STDOUT,
         sprintf(
-            "Multilingual build queue: processed=%d failed_this_run=%d failed_total=%d pending=%d. Content translation is handled by the central GitHub ChatGPT order worker.\\n",
+            "Multilingual build queue: processed=%d failed_this_run=%d failed_total=%d pending=%d. Content translation is handled by the central GitHub ChatGPT order worker.\n",
             (int) ($buildResult['processed'] ?? 0),
             (int) ($buildResult['failed'] ?? 0),
             $failedTotal,
