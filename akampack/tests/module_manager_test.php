@@ -142,8 +142,8 @@ try {
 } finally {
     $removeTestTree = static function (string $path) use (&$removeTestTree): void {
         if (is_link($path)) {
-            $removed = is_dir($path) ? @rmdir($path) : @unlink($path);
-            if (!$removed && (is_link($path) || file_exists($path))) {
+            if (is_dir($path) && @rmdir($path)) return;
+            if (is_link($path) && !@unlink($path) && is_link($path)) {
                 throw new RuntimeException('Could not remove a temporary module-test link.');
             }
             return;

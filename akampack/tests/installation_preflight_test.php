@@ -120,13 +120,14 @@ $options = [
 ];
 
 $removeTestLink = static function (string $path): void {
-    if (is_link($path) && is_dir($path)) {
-        if (!@rmdir($path) && (is_link($path) || file_exists($path))) {
-            throw new RuntimeException('Could not remove temporary directory symlink.');
+    if (is_link($path)) {
+        if (is_dir($path) && @rmdir($path)) return;
+        if (is_link($path) && !@unlink($path) && is_link($path)) {
+            throw new RuntimeException('Could not remove temporary test symlink.');
         }
         return;
     }
-    if (is_link($path) || file_exists($path)) {
+    if (file_exists($path)) {
         if (!@unlink($path) && (is_link($path) || file_exists($path))) {
             throw new RuntimeException('Could not remove temporary test link.');
         }
