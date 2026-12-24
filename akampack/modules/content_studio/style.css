@@ -500,3 +500,30 @@
 .content-studio .cs-slot-channel .cs-image-dropzone small{
   color:#71808d;
 }
+
+
+/* Make the editable social title visually identical to the article title. */
+.content-studio .cs-social-title-field input{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  min-height:0;
+  margin:0;
+  padding:9px 11px;
+  border:1px dashed #dce3e8;
+  border-radius:8px;
+  background:#fff;
+  color:#2c414b;
+  font:inherit;
+  font-size:12px;
+  line-height:normal;
+}
+.content-studio .cs-social-title-field input::placeholder{
+  color:#a0a7b7;
+  opacity:1;
+}
+.content-studio .cs-social-title-field input:focus{
+  outline:2px solid #d7e4ed;
+  outline-offset:1px;
+  border-color:#94a9b8;
+}
