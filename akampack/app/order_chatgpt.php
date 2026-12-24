@@ -616,6 +616,52 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
 }
 
 /**
+ * Submit an order using a reusable, module-prefixed public slot (module-1..5).
+ * The internal ID remains immutable and is retained in internal_order_id.
+ */
+function cms_order_chatgpt_submit_readable(string $module,string $orderId,array $package,array $task=[]):array
+{
+    if(in_array($module,['content_studio','google_reports'],true))throw new InvalidArgumentException('این ماژول تخصیص جایگاه اختصاصی خودش را دارد.');
+    cms_order_chatgpt_storage_bootstrap();
+    $lockPath=cms_order_chatgpt_private_root().'/locks/readable-slots-'.$module.'.lock';
+    $lock=cms_order_chatgpt_open_submit_lock($lockPath);
+    try{
+        if(!flock($lock,LOCK_EX))throw new RuntimeException('قفل تخصیص شناسه سفارش دریافت نشد.');
+        $prefix=cms_order_chatgpt_readable_order_prefix($module);
+        $bySlot=[];
+        foreach(cms_order_chatgpt_local_orders($module) as $existing){
+            $filename=$existing['remote_order_filename']??null;
+            if(!is_string($filename)||preg_match('/\\A'.preg_quote($prefix,'/').'-([1-5])\\.json\\z/D',$filename,$match)!==1)continue;
+            $slot=(int)$match[1];
+            if(isset($bySlot[$slot]))throw new RuntimeException('برای یکی از جایگاه‌های سفارش بیش از یک سابقه محلی پیدا شد؛ تخصیص متوقف شد.');
+            $bySlot[$slot]=$existing;
+        }
+        $selected=0;$previous=null;
+        for($candidate=1;$candidate<=5;$candidate++){
+            $existing=$bySlot[$candidate]??null;
+            if($existing===null){$selected=$candidate;break;}
+            $status=(string)($existing['status']??'');
+            $terminal=in_array($status,['completed','superseded','cancelled','rejected','failed','send_failed'],true);
+            if($terminal&&empty($existing['local_outbox'])){$selected=$candidate;$previous=$existing;break;}
+        }
+        if($selected===0)throw new RuntimeException('هر پنج جایگاه سفارش این ماژول درگیر هستند؛ ابتدا سفارش‌های قبلی را تکمیل یا همگام‌سازی کنید.');
+        $filename=$prefix.'-'.$selected.'.json';
+        $package['internal_order_id']=$orderId;
+        $package['remote_order_filename']=$filename;
+        if(is_array($previous)){
+            $previousId=(string)($previous['order_id']??'');
+            if(!cms_order_chatgpt_id_valid($previousId))throw new RuntimeException('شناسه سفارش قبلی برای آرشیو معتبر نیست.');
+            $package['_kaveh_archive_previous_slot']=true;
+            $package['_kaveh_archive_previous_order_id']=$previousId;
+        }
+        return cms_order_chatgpt_submit($module,$orderId,$package,$task);
+    }finally{
+        flock($lock,LOCK_UN);
+        fclose($lock);
+    }
+}
+
+/**
  * Save a ChatGPT order to the private local outbox without contacting GitHub.
  * The GitHub dashboard publishes it after an explicit administrator action.
  */
@@ -650,6 +696,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     $remotePath = cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package);
     $package['schema_version'] = (int) ($package['schema_version'] ?? CMS_ORDER_CHATGPT_SCHEMA);
     $package['order_system'] = 'kaveh-order-chatgpt';
+    $package['internal_order_id'] = $package['internal_order_id'] ?? $orderId;
     $requestId = $package['request_id'] ?? null;
     $readableFilename = $package['remote_order_filename'] ?? null;
     $readableOrderId = is_string($readableFilename) && preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-[1-5]\\.json\\z/D', $readableFilename) === 1
@@ -823,9 +870,9 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     if ($oldRemote === null) continue;
                     $remoteId = $oldRemote['internal_order_id'] ?? null;
                     $readableSlotId = basename($slotFilename, '.json');
-                    $identityMatches = $module === 'google_reports'
-                        ? (is_string($remoteId) ? $remoteId === $previousOrderId : ($oldRemote['order_id'] ?? null) === $readableSlotId)
-                        : (($oldRemote['order_id'] ?? $remoteId) === $previousOrderId);
+                    $identityMatches = is_string($remoteId)
+                        ? $remoteId === $previousOrderId
+                        : (($oldRemote['order_id'] ?? null) === $readableSlotId || ($oldRemote['order_id'] ?? null) === $previousOrderId);
                     if (($oldRemote['module'] ?? null) !== $module || !$identityMatches) {
                         throw new RuntimeException('هویت فایل قبلی GitHub با سفارش جایگزین‌شونده مطابقت ندارد؛ آرشیو و ارسال متوقف شد.');
                     }
@@ -838,9 +885,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             $acceptedQueueStatus = 'pending';
             $remoteCommitSha = '';
             if ($existingRemote !== null) {
-                $expectedRemoteId = $module === 'google_reports'
-                    ? (string) ($package['internal_order_id'] ?? $orderId)
-                    : $orderId;
+                $expectedRemoteId = (string) ($package['internal_order_id'] ?? $orderId);
                 $existingRemoteId = $existingRemote['internal_order_id'] ?? $existingRemote['order_id'] ?? null;
                 $remoteQueueStatus = (string) ($existingRemote['queue_status'] ?? 'pending');
                 if (($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'
