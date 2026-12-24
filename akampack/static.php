@@ -57,6 +57,7 @@ if ($moduleActive && !is_link($redirectMapFile) && is_file($redirectMapFile)
 }
 $prefixRedirectTarget = null;
 $legacyLocaleRoute = false;
+$unmappedLocalePrefix = null;
 if (isset($_GET['locale_prefix'])) {
     $prefix = $_GET['locale_prefix'];
     if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1) {
@@ -75,12 +76,22 @@ if (isset($_GET['locale_prefix'])) {
         $locale = $prefix;
         $legacyLocaleRoute = true;
     } else {
-        http_response_code(404);
-        exit('زبان موردنظر فعال نیست.');
+        // A single-segment URL is also a valid Persian page slug. Only a
+        // prefix present in the published locale map may claim it as a language.
+        $unmappedLocalePrefix = $prefix;
+        $locale = 'fa-IR';
     }
 }
 $type = $_GET['type'] ?? 'home';
 $slug = $_GET['slug'] ?? '';
+if (is_string($unmappedLocalePrefix)) {
+    if ($type !== 'home' || $slug !== '') {
+        http_response_code(404);
+        exit('زبان موردنظر فعال نیست.');
+    }
+    $type = 'page';
+    $slug = $unmappedLocalePrefix;
+}
 $archivePageValue = $_GET['archive_page'] ?? '1';
 $categorySlug = $_GET['category_slug'] ?? '';
 if (!is_string($archivePageValue) || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $archivePageValue) !== 1
