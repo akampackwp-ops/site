@@ -48,9 +48,10 @@
   title.textContent='متن '+kind;
   const close=document.createElement('button');
   close.type='button';
-  close.className='cs-icon-action cs-view-text-close';
-  close.textContent='بستن';
+  close.className='cs-view-text-close';
+  close.textContent='×';
   close.setAttribute('aria-label','بستن پنجره');
+  close.title='بستن';
   const body=document.createElement('div');
   body.className='cs-view-text-dialog-body';
   body.appendChild(source.cloneNode(true).firstElementChild);
