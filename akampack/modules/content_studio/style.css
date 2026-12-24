@@ -167,6 +167,7 @@
 
 /* Website image picker: click, keyboard and desktop drag/drop with automatic upload. */
 .content-studio .cs-website-image-upload{display:block;padding:0;border:0;background:transparent;margin-top:12px}
+.content-studio .cs-social-image-upload{display:block;padding:0;border:0;background:transparent;margin-top:12px}
 .content-studio .cs-image-dropzone{position:relative;display:flex;min-height:150px;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:14px;border:1px dashed #cbd6df;border-radius:12px;background:#fafcfd;color:#64748b;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
 .content-studio .cs-image-dropzone:hover,.content-studio .cs-image-dropzone:focus-visible,.content-studio .cs-image-dropzone.is-dragover{outline:none;border-color:#64899a;background:#f1f7f8}
 .content-studio .cs-image-dropzone input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
