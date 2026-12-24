@@ -611,7 +611,7 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
 
 /**
  * Save a ChatGPT order to the private local outbox without contacting GitHub.
- * The central CLI worker publishes it asynchronously.
+ * The GitHub dashboard publishes it after an explicit administrator action.
  */
 function cms_order_chatgpt_queue_local(string $module, string $orderId, array $package, array $task = []): array
 {
@@ -723,7 +723,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     return $local;
 }
 
-/** Publish a bounded batch of locally queued orders from the central worker. */
+/** Publish a bounded batch of locally queued orders from the GitHub dashboard. */
 function cms_order_chatgpt_unlink_if_identity(string $path, array $identity): bool
 {
     clearstatcache(true, $path);
@@ -739,7 +739,7 @@ function cms_order_chatgpt_unlink_if_identity(string $path, array $identity): bo
     return @lstat($path) === false;
 }
 
-/** Publish a bounded batch of locally queued orders from the central worker. */
+/** Publish a bounded batch of locally queued orders from the GitHub dashboard. */
 
 function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys = null): array
 {
