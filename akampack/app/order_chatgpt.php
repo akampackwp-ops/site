@@ -394,16 +394,17 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
     if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('حجم سفارش از حد مجاز GitHub بیشتر است.');
     }
-    $existing = cms_github_workspace_request('GET', $path);
-    if ($existing !== [] && (!cms_order_chatgpt_remote_record_belongs_to_site($existing) || ($existing['module'] ?? null) !== $pathMatch[2])) {
+    $existingResponse = cms_github_workspace_request('GET', $path);
+    $existing = $existingResponse === [] ? null : cms_order_chatgpt_github_read_if_exists($path, $existingResponse);
+    if ($existing !== null && (!cms_order_chatgpt_remote_record_belongs_to_site($existing) || ($existing['module'] ?? null) !== $pathMatch[2])) {
         throw new RuntimeException('فایل موجود GitHub متعلق به همین نصب و ماژول نیست؛ بازنویسی متوقف شد.');
     }
-    if ($createOnly && $existing !== []) {
+    if ($createOnly && $existing !== null) {
         throw new RuntimeException('فایل مقصد از قبل در GitHub وجود دارد؛ از بازنویسی سفارش موجود جلوگیری شد.');
     }
     $payload = ['message' => $message, 'content' => base64_encode($json)];
-    if ($existing !== []) {
-        $existingSha = $existing['sha'] ?? null;
+    if ($existing !== null) {
+        $existingSha = $existingResponse['sha'] ?? null;
         if (!is_string($existingSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) !== 1) {
             throw new RuntimeException('شناسه نسخه فایل موجود در GitHub معتبر نیست؛ از بازنویسی بدون کنترل نسخه جلوگیری شد.');
         }
@@ -460,13 +461,13 @@ function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiv
     return true;
 }
 
-function cms_order_chatgpt_github_read_if_exists(string $path): ?array
+function cms_order_chatgpt_github_read_if_exists(string $path, ?array $response = null): ?array
 {
     $siteRoot = preg_quote(cms_order_chatgpt_remote_root(), '#');
     if (preg_match('#\\A' . $siteRoot . '/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\\.json\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر خواندن سفارش GitHub معتبر نیست.');
     }
-    $response = cms_github_workspace_request('GET', $path);
+    $response = $response ?? cms_github_workspace_request('GET', $path);
     if ($response === []) return null;
     $responsePath = $response['path'] ?? null;
     $responseType = $response['type'] ?? null;
