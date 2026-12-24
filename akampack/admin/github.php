@@ -198,8 +198,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            $notice = 'بروزرسانی سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد رد یا تکراری بود. ' . implode('؛ ', $results);
+            $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد رد یا تکراری بود. ' . implode('؛ ', $results);
             $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
+            $ajaxExtra = ['has_updates' => ($totalDownloaded + $totalImported) > 0, 'has_failures' => $partialProblems !== []];
             if ($partialProblems !== []) $error = 'بروزرسانی کامل نبود؛ موارد نیازمند بررسی: ' . implode(' | ', $partialProblems);
         } elseif ($action === 'save_execution_mode') {
             $mode = is_string($_POST['execution_mode'] ?? null) ? $_POST['execution_mode'] : 'manual';
@@ -256,6 +257,8 @@ if ($isAjax) {
         cms_admin_json_response(true, $notice . ' ' . $error, 200, [
             'partial' => true,
             'module_errors' => array_values($partialProblems),
+            'has_updates' => (bool) ($ajaxExtra['has_updates'] ?? false),
+            'has_failures' => true,
         ]);
     }
     if ($error !== '') cms_admin_json_response(false, $error, 422);
@@ -358,13 +361,16 @@ function cms_github_order_readable_datetime(mixed $value): string {
         return strtr($formatted,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
     }catch(Throwable){return '';}
 }
-$retryableFailedCount = count(array_filter($orders, static fn(array $order): bool =>
-    ($order['status'] ?? '') === 'send_failed'
-    && (
-        !empty($order['local_outbox'])
-        || ($order['module'] ?? '') === 'google_reports'
-    )
+$publishableOrderCount = count(array_filter($orders, static fn(array $order): bool =>
+    !empty($order['local_outbox'])
+    && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
 ));
+$legacyRetryableCount = count(array_filter($orders, static fn(array $order): bool =>
+    ($order['status'] ?? '') === 'send_failed'
+    && empty($order['local_outbox'])
+    && in_array(($order['module'] ?? ''), ['google_reports', 'content_studio'], true)
+));
+$canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
@@ -474,7 +480,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">بروزرسانی و دریافت فابل</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button">ارسال سفارش‌های در صف</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 <?php if ($moduleCounts !== []): ?>
 <div class="github-module-cards" aria-label="وضعیت سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $module => $moduleCount): ?>
@@ -591,7 +597,17 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست (HTTP ' + response.status + ').'); }
         if (!response.ok || result.ok !== true) throw new Error(result.message || 'عملیات انجام نشد.');
         if (!publishing) {
-          setStatus(result.message || 'بروزرسانی انجام شد.', result.partial === true);
+          setStatus(result.message || 'دریافت سفارش‌ها انجام شد.', result.partial === true);
+          await refreshCard();
+          const refreshedButton = document.querySelector('.github-action-refresh button[type="submit"]');
+          if (refreshedButton && result.has_updates !== true && result.has_failures !== true) {
+            refreshedButton.disabled = true;
+            refreshedButton.title = 'فعلاً سفارش یا خروجی جدیدی برای دریافت وجود ندارد.';
+            window.setTimeout(() => {
+              const currentButton = document.querySelector('.github-action-refresh button[type="submit"]');
+              if (currentButton) { currentButton.disabled = false; currentButton.removeAttribute('title'); }
+            }, 60000);
+          }
           break;
         }
         sent += Number(result.published_count || 0);
