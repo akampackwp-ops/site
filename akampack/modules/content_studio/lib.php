@@ -668,6 +668,25 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     return$order;
 }
 
+
+function content_studio_requeue_legacy_failed_order(string $orderId): bool {
+    if (!cms_order_chatgpt_id_valid($orderId)) return false;
+    $lock = content_studio_batch_lock();
+    try {
+        $state = content_studio_batch_state_read();
+        $position = array_search($orderId, $state['order_ids'] ?? [], true);
+        if (!is_int($position) || ($state['status'] ?? '') !== 'active') return false;
+        $orderPath = cms_order_chatgpt_local_path('orders', 'content_studio', $orderId);
+        if (is_link($orderPath) || !is_file($orderPath)) return false;
+        $local = cms_order_chatgpt_json_read($orderPath);
+        if (($local['status'] ?? '') !== 'send_failed' || !empty($local['local_outbox'])) return false;
+        content_studio_create_order(1, 'both', '', [], $orderId, $position + 1);
+        return true;
+    } finally {
+        content_studio_batch_unlock($lock);
+    }
+}
+
 function content_studio_slot_settings_path():string{return content_studio_storage_root().'/slot-settings.json';}
 function content_studio_slot_settings():array {
     $settings=content_studio_json_read(content_studio_slot_settings_path(),['schema'=>1,'capacity'=>5,'publish_time'=>'11:00','timezone'=>'Asia/Tehran']);
