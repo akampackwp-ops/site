@@ -6,6 +6,7 @@
   "required": [
     "schema_version",
     "module",
+    "site_id",
     "package_type",
     "request_id",
     "created_at",
@@ -235,6 +236,7 @@
     "task": {
       "type": "object",
       "required": [
+        "site_id",
         "title",
         "instructions",
         "brand_reference"
@@ -269,6 +271,10 @@
             }
           },
           "additionalProperties": false
+        },
+        "site_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         }
       },
       "additionalProperties": false
@@ -339,6 +345,10 @@
         }
       },
       "additionalProperties": false
+    },
+    "site_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
   },
   "additionalProperties": false
