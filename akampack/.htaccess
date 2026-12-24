@@ -33,7 +33,7 @@ Options -Indexes
   RewriteRule ^robots\.txt$ robots.php [END]
   RewriteRule ^sitemap_index\.xml$ sitemap.php?map=index [END]
   RewriteRule ^sitemap\.xml$ sitemap_index.xml [R=301,END]
-  RewriteRule ^(post|page|category)-sitemap(?:-([2-9][0-9]*))?\.xml$ sitemap.php?map=$1&page=$2 [QSA,END]
+  RewriteRule ^(post|page|category)-sitemap(?:-([2-9]|[1-9][0-9]+))?\.xml$ sitemap.php?map=$1&page=$2 [QSA,END]
   RewriteRule ^main-sitemap\.xsl$ sitemap.php?map=xsl [END]
 
   # Generated HTML is served only through the small static dispatcher.

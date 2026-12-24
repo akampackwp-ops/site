@@ -464,7 +464,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $statement = $pdo->query(
             "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'article' AND status = 'published'
-             ORDER BY published_at DESC, id DESC LIMIT ' . $sourceBatchSize . ' OFFSET ' . $sourceOffset"
+             ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
         $rows = [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
@@ -491,7 +491,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
              FROM content_items WHERE content_type = 'page' AND status = 'published'
              AND (:homepage_id_check = 0 OR id <> :homepage_id_exclude)
              AND (:blog_id_check = 0 OR id <> :blog_id_exclude)
-             ORDER BY published_at DESC, id DESC LIMIT ' . $sourceBatchSize . ' OFFSET ' . $sourceOffset"
+             ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
         $statement->execute([
             'homepage_id_check' => $homepageId,
@@ -561,7 +561,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
          INNER JOIN content_items i ON i.id = ic.content_item_id
          WHERE i.content_type = 'article' AND i.status = 'published'
          GROUP BY c.id, c.slug
-         ORDER BY c.name ASC, c.id ASC LIMIT ' . $sourceBatchSize . ' OFFSET ' . $sourceOffset"
+         ORDER BY c.name ASC, c.id ASC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
     );
     $rows = [];
     $categoryVersions = [];
