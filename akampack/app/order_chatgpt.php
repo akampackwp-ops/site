@@ -815,8 +815,12 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     $oldRemotePath = cms_order_chatgpt_remote_directory($module, $kind) . '/' . $slotFilename;
                     $oldRemote = cms_order_chatgpt_github_read_if_exists($oldRemotePath);
                     if ($oldRemote === null) continue;
-                    $remoteId = $oldRemote['internal_order_id'] ?? $oldRemote['order_id'] ?? null;
-                    if (($oldRemote['module'] ?? null) !== $module || $remoteId !== $previousOrderId) {
+                    $remoteId = $oldRemote['internal_order_id'] ?? null;
+                    $readableSlotId = basename($slotFilename, '.json');
+                    $identityMatches = $module === 'google_reports'
+                        ? (is_string($remoteId) ? $remoteId === $previousOrderId : ($oldRemote['order_id'] ?? null) === $readableSlotId)
+                        : (($oldRemote['order_id'] ?? $remoteId) === $previousOrderId);
+                    if (($oldRemote['module'] ?? null) !== $module || !$identityMatches) {
                         throw new RuntimeException('هویت فایل قبلی GitHub با سفارش جایگزین‌شونده مطابقت ندارد؛ آرشیو و ارسال متوقف شد.');
                     }
                     $archiveName = 'archive-' . $previousOrderId . '-slot-' . $slotMatch[1] . '-' . $kind . '.json';
