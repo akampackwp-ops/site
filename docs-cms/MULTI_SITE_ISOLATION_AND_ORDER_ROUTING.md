@@ -1006,9 +1006,9 @@ Bootstrap در صورت شکست با HTTP 503 متوقف می‌شود و هی�
 
 سناریوها:
 - نصب معتبر: Bootstrap باید بدون خطا تمام شود، `CMS_INSTALLED` برابر true باشد و هر دو ثابت `CMS_SITE_ID` و `CMS_INSTALLATION_ID` دقیقاً برابر مقادیر config باشند.
-- حذف `site_id`: Bootstrap باید با exit code غیرصفر متوقف شود.
-- UUID نامعتبر برای `site_id`: Bootstrap باید متوقف شود.
-- دست‌کاری marker خصوصی و عدم تطابق site identity: Bootstrap باید متوقف شود.
+- حذف یا UUID نامعتبر برای `site_id`: Bootstrap باید با exit code غیرصفر متوقف شود.
+- حذف یا UUID نامعتبر برای `installation_id`: Bootstrap باید متوقف شود.
+- دست‌کاری marker خصوصی برای site identity یا installation identity: Bootstrap باید متوقف شود.
 - قرارداد سورس نیز بررسی می‌کند که هر دو شناسه با marker خصوصی مقایسه شوند.
 
 هر سناریو در یک فرایند تازه اجرا می‌شود تا `define()`ها و وضعیت static بین تست‌ها نشت نکنند. پوشه fixture پس از اجرا پاک می‌شود؛ پاک‌سازی در مسیر finally نیز انجام می‌شود.
