@@ -390,7 +390,7 @@ function cms_multilingual_language_prefix(PDO $pdo, string $locale): string
 function cms_multilingual_slug_is_valid(string $slug): bool
 {
     return strlen($slug) <= 190
-        && preg_match('/\A[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:-[\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*\z/uD', $slug) === 1;
+        && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) === 1;
 }
 
 /** Build the canonical public path: pages live at the locale root; articles retain /article/. */
