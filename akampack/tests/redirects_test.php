@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+
+$private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-redirect-test-' . bin2hex(random_bytes(6));
+if (!mkdir($private, 0700, true)) throw new RuntimeException('Could not create redirect test directory.');
+define('CMS_PRIVATE_PATH', $private);
+define('CMS_BASE_PATH', '/akampack');
+require_once dirname(__DIR__) . '/app/redirects.php';
+
+$assert = static function (bool $condition, string $message): void {
+    if (!$condition) throw new RuntimeException('Redirect test failed: ' . $message);
+};
+try {
+    $assert(cms_redirect_normalize_path('/فیلم-شرینک/') === '/فیلم-شرینک', 'Persian paths normalize consistently');
+    cms_redirect_rule_save('/old-film/', '/middle-film/', 301, false);
+    cms_redirect_rule_save('/middle-film/', '/new-film/', 301, false);
+    $rules = cms_redirect_rules_read();
+    $bySource = [];
+    foreach ($rules as $rule) $bySource[$rule['source']] = $rule;
+    $assert(($bySource['/old-film']['target'] ?? '') === '/new-film', 'older rules are flattened to the final target');
+    $cycleRejected = false;
+    try { cms_redirect_rule_save('/new-film/', '/old-film/', 301, false); }
+    catch (InvalidArgumentException) { $cycleRejected = true; }
+    $assert($cycleRejected, 'redirect cycles are rejected');
+
+    cms_redirect_rule_save('/manual-source/', '/manual-target/', 301, false);
+    $manual = cms_redirect_rule_save('/manual-source/', '/auto-target/', 301, true);
+    $assert(($manual['target'] ?? '') === '/manual-target', 'automatic rules never overwrite manual rules');
+
+    cms_redirect_rule_toggle('/old-film/', false);
+    $disabled = array_values(array_filter(cms_redirect_rules_read(), static fn(array $rule): bool => $rule['source'] === '/old-film'))[0] ?? null;
+    $assert(is_array($disabled) && $disabled['enabled'] === false, 'redirect can be disabled');
+    cms_redirect_rule_delete('/old-film/');
+    $assert(!array_filter(cms_redirect_rules_read(), static fn(array $rule): bool => $rule['source'] === '/old-film'), 'redirect can be deleted');
+
+    $_SERVER['REQUEST_URI'] = '/akampack/manual-source/?ref=old';
+    $dispatch = cms_redirect_dispatch_request();
+    $assert(is_array($dispatch) && $dispatch['location'] === '/akampack/manual-target?ref=old' && $dispatch['status'] === 301,
+        'dispatch respects installation base path and preserves query strings');
+
+    echo "Redirect tests passed.\n";
+} finally {
+    $file = $private . DIRECTORY_SEPARATOR . 'seo' . DIRECTORY_SEPARATOR . 'redirects.json';
+    if (is_file($file)) unlink($file);
+    $directory = dirname($file);
+    if (is_dir($directory)) rmdir($directory);
+    if (is_dir($private)) rmdir($private);
+}
