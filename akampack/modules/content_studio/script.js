@@ -30,20 +30,41 @@
   }catch(error){if(status)status.textContent=error.message||'ذخیره عنوان انجام نشد؛ دوباره تلاش کنید.';}
   finally{field.disabled=false;field.dataset.saving='0';}
  }
+ document.addEventListener('dragstart',(event)=>{
+  const button=event.target.closest('[data-cs-copy-prompt][draggable="true"]');
+  if(!button)return;
+  const control=button.closest('.cs-prompt-control');
+  const field=control&&control.querySelector('[data-cs-prompt-text]');
+  if(!field||!event.dataTransfer)return;
+  event.dataTransfer.setData('text/plain',field.value);
+  event.dataTransfer.setData('text',field.value);
+  event.dataTransfer.effectAllowed='copy';
+ });
  document.addEventListener('click',async(event)=>{
   const button=event.target.closest('[data-cs-copy-prompt]');
   if(!button)return;
-  const panel=button.closest('.cs-prompt-panel');
-  const field=panel&&panel.querySelector('[data-cs-prompt-text]');
-  const status=panel&&panel.querySelector('[data-cs-copy-status]');
+  const control=button.closest('.cs-prompt-control');
+  const field=control&&control.querySelector('[data-cs-prompt-text]');
   if(!field)return;
   try{
    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(field.value);
-   else{field.focus();field.select();if(!document.execCommand('copy'))throw new Error('copy failed');}
-   if(status)status.textContent='پرامپت کپی شد.';
+   else{
+    const temporary=document.createElement('textarea');
+    temporary.value=field.value;
+    temporary.setAttribute('readonly','');
+    temporary.style.position='fixed';
+    temporary.style.top='0';
+    temporary.style.left='-9999px';
+    document.body.appendChild(temporary);
+    temporary.select();
+    const copied=document.execCommand('copy');
+    temporary.remove();
+    if(!copied)throw new Error('copy failed');
+   }
+   button.title='پرامپت کپی شد؛ در Google Flow بچسبانید.';
+   button.setAttribute('aria-label','پرامپت کپی شد؛ در Google Flow بچسبانید.');
   }catch(error){
-   field.focus();field.select();
-   if(status)status.textContent='کپی خودکار ممکن نشد؛ متن انتخاب شده است، Ctrl+C را بزنید.';
+   button.title='کپی خودکار انجام نشد؛ دسترسی Clipboard مرورگر را بررسی کنید.';
   }
  });
  document.addEventListener('submit',(event)=>{
