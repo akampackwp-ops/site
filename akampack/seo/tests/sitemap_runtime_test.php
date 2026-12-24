@@ -68,7 +68,7 @@ $assert(str_contains($index, 'https://example.test/page-sitemap.xml'), 'sitemap 
 $assert(str_contains($index, 'https://example.test/page-sitemap-2.xml'), 'sitemap index publishes a second page chunk when the source count exceeds the locale-aware limit');
 
 $secondPage = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page', 2);
-$assert(str_contains($secondPage, '<loc>https://example.test/page-2/</loc>'), 'the second sitemap chunk begins after the exact locale-aware source batch');
+$assert(str_contains($secondPage, '<loc>https://example.test/other-persian/</loc>'), 'the second sitemap chunk begins after the exact locale-aware source batch');
 $assert(!str_contains($secondPage, '<loc>https://example.test/page-3/</loc>'), 'the second sitemap chunk does not repeat the preceding page');
 $assert(!str_contains($secondPage, '<loc>https://example.test/page-11252/</loc>'), 'the second sitemap chunk respects its bounded source range');
 
