@@ -311,7 +311,7 @@ try {
 }
 $labels = [
     'queued' => 'ارسال نشده',
-    'pending' => 'در انتظار انجام',
+    'pending' => 'ارسال شده',
     'processing' => 'در حال انجام',
     'needs_revision' => 'نیازمند اصلاح',
     'delivery_received' => 'تحویل دریافت شد؛ در حال اعتبارسنجی',
@@ -467,6 +467,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-order-state.queued{background:#edf4ff;color:#2457a6}.github-order-state.unsent{background:#f1f2f3;color:#555b62}
 .github-order-state.failed{background:#fff0ee;color:#a52a22}
 .github-order-state.processing{background:#edf4ff;color:#2457a6}
+.github-order-state.pending{background:#eaf7ee;color:#18713a}
 .github-order-state.failed,.github-order-state.needs_revision{background:#fff0ee;color:#a52a22}
 .github-order-state.completed{background:#eaf7ee;color:#176b37}
 .github-order-state.processing{background:#edf4ff;color:#2457a6}
