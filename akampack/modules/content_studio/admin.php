@@ -129,7 +129,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=content_st
 <?php $socialDestinationQueue=is_array($state['social_destination_queue']??null)?$state['social_destination_queue']:[];if($socialDestinationQueue!==[]):?><p class="cs-image-ready">تحویل به سایت مقصد: <?=cms_escape((string)($socialDestinationQueue['status']??'queued'))?> · زمان صف: <?=cms_escape((string)($socialDestinationQueue['schedule_at']??''))?></p><small>مدیریت ارسال، لغو و تلاش مجدد این پست در بخش «شبکه‌های اجتماعی» سایت مقصد انجام می‌شود.</small><?php endif;?>
 <form method="post" enctype="multipart/form-data" class="cs-image-upload"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="tab" value="orders"><input type="hidden" name="action" value="upload_image"><input type="hidden" name="article_file" value="<?=cms_escape($file)?>"><input type="hidden" name="image_slot" value="social_image"><label>تصویر شبکه اجتماعی<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label><button class="cs-secondary" type="submit">بارگذاری تصویر سوشال</button></form>
 </section></div>
-<p class="cs-image-ready">این مقاله پس از آماده‌شدن هر پنج مقاله، همراه با بقیه در مرحله ثبت نهایی وارد CMS و صف‌های انتشار می‌شود.</p>
+
 <?php else:?><div class="cs-slot-empty"><strong>سفارش در انتظار تحویل</strong><small>پس از تحویل مقاله از ChatGPT، این جایگاه به فرم بارگذاری تصاویر تبدیل می‌شود.</small></div><?php endif;?>
 </article><?php endfor;?></div></section>
 </div>
