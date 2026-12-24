@@ -24,9 +24,9 @@ try {
     google_reports_json_write(google_reports_manual_job_path((string)$waitingWorkerJob['job_id']),$waitingWorkerJob);
     $waitingWorkerStatus=google_reports_manual_job_status((string)$waitingWorkerJob['job_id'],107);
     $assert(is_array($waitingWorkerStatus)&&($waitingWorkerStatus['worker_check_required']??false)===true
-        &&str_contains((string)($waitingWorkerStatus['message']??''),'Task Scheduler')
+        &&str_contains((string)($waitingWorkerStatus['message']??''),'پردازشگر داخلی')
         &&($waitingWorkerStatus['queued_seconds']??0)>=600,
-        'manual jobs left queued for ten minutes explicitly report that the Windows worker task needs inspection');
+        'manual jobs left queued for ten minutes explain that the internal CMS processor has not started');
     $waitingWorkerJob['status']='failed';
     google_reports_json_write(google_reports_manual_job_path((string)$waitingWorkerJob['job_id']),$waitingWorkerJob);
 
