@@ -269,7 +269,8 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
                 ? ($type === 'page'
                     ? $basePath . '/' . $redirect['slug'] . '/'
                     : $basePath . '/article/' . $redirect['slug'] . '/')
-                : $basePath . '/' . $prefix . '/' . $type . '/' . $redirect['slug'] . '/';
+                : $basePath . '/' . $prefix . '/'
+                    . ($type === 'article' ? 'article/' : '') . rawurlencode((string) $redirect['slug']) . '/';
             header('Location: ' . $target, true, (int) $redirect['status']);
             exit;
         }
