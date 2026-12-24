@@ -28,7 +28,7 @@ $assert(($parsed['windows_path'] ?? null) === 'C:\\xampp\\private storage', 'lit
 $assert(($parsed['db']['password'] ?? null) === "secret\\\\value'quoted", 'literal config parser preserves escaped credentials without evaluating PHP');
 $assert(($parsed['site_name'] ?? null) === "AkamPack's site", 'literal config parser preserves apostrophes');
 
-$typed = cms_installation_diagnostic_parse_config("<?php\\ndeclare(strict_types=1);\\nreturn " . var_export([
+$typed = cms_installation_diagnostic_parse_config("<?php\ndeclare(strict_types=1);\nreturn " . var_export([
     'enabled' => true,
     'disabled' => false,
     'optional' => null,
