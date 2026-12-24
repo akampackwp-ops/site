@@ -485,6 +485,6 @@ $assert(in_array('metadata_sha256', $deliverySchema['properties']['bundle']['pro
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
 $assert(str_contains($multilingualModule, "WHERE status IN ('draft', 'published') AND id > :last_id"), 'Multilingual upgrade backfills draft and published content into automatic SEO processing');
 $assert(str_contains($multilingualModule, '$installRevision') && str_contains($multilingualModule, '$upgradeRevision'), 'Multilingual install and upgrade wake previously waiting automation events');
-$assert(($multilingualManifest['version'] ?? '') === '1.18.5', 'Multilingual draft-aware automation and metadata package contract is versioned');
+$assert(($multilingualManifest['version'] ?? '') === '1.18.6', 'Multilingual URL contract and navigation rebuild are versioned');
 
 echo "Module contract smoke checks passed: {$assertions} assertions.\n";
