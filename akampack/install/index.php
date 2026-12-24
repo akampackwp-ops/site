@@ -357,6 +357,8 @@ try {
         ['016_menu_footer_builder', 'site_menus', 'createdSiteMenusTable'],
         ['017_site_homepage_pages', 'site_settings', 'createdSiteSettingsTable'],
         ['018_create_content_categories', 'content_categories', 'createdContentCategoriesTable'],
+        ['019_navigation_appearance', 'site_menus', 'createdSiteMenusTable'],
+        ['020_media_original_filenames', 'media_items', 'createdMediaItemsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -380,6 +382,15 @@ try {
         }
         if ($version === '018_create_content_categories') {
             $createdContentCategoriesTable = true;
+        }
+        if ($version === '019_navigation_appearance') {
+            // Migration 019 changes both tables; cleanup must remove both if either ALTER fails.
+            $createdSiteMenusTable = true;
+            $createdSiteSettingsTable = true;
+        }
+        if ($version === '020_media_original_filenames') {
+            // Mark before ALTER so a partially applied statement is cleaned up safely.
+            $createdMediaItemsTable = true;
         }
         $pdo->exec($migrationSql);
         ${$createdFlag} = true;
