@@ -15,6 +15,10 @@ $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {
+    $assert(google_reports_display_number(2.1)==='۲'&&google_reports_display_number(2.5)==='۳','all displayed numeric metrics round to whole Persian integers using half-up rounding');
+    $assert(google_reports_display_number(35.38)==='۳۵'&&google_reports_display_number(35.5)==='۳۶','percentage display removes decimals and rounds exact halves upward');
+    $assert(google_reports_round_display_decimals('رتبه 2.1 و درصد ۳۵٫۵۰٪')==='رتبه ۲ و درصد ۳۶٪','AI narrative decimal values are normalized in both Latin and Persian digit forms');
+    $assert(google_reports_round_display_decimals('نسخه v2.1 و مسیر /2.1')==='نسخه v2.1 و مسیر /2.1','display normalization preserves version identifiers and slash-delimited paths');
     $throws(static fn()=>cms_github_git_blob_read(str_repeat('a',40),'sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/example.json'),'GitHub blob reads reject a cross-site source path before network access');
     $blobStart=strpos($githubSource,'function cms_github_git_blob_read(');
     $blobSource=is_int($blobStart)?substr($githubSource,$blobStart,strpos($githubSource,'function cms_github_workspace_request', $blobStart)-$blobStart):'';
@@ -427,6 +431,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $tokenSaveEnd=is_string($googleSource)?strpos($googleSource,'function google_reports_access_token',max(0,(int)$tokenSaveStart)):false;
     $assert(is_int($tokenSaveStart)&&is_int($tokenSaveEnd)&&str_contains(substr($googleSource,$tokenSaveStart,$tokenSaveEnd-$tokenSaveStart),'google_reports_open_private_lock(google_reports_root().\'/config.lock\')'),'OAuth token writes use the same private config lock as settings saves');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
+    $assert(is_string($adminSource)&&str_contains($adminSource,'google_reports_display_number($value)')&&str_contains($adminSource,'google_reports_round_display_decimals'),'Google Reports UI uses shared integer formatting and normalizes narrative decimals');
     $settingsSource=file_get_contents(dirname(__DIR__,3).'/admin/settings.php');
     $assert(is_string($adminSource)&&str_contains($adminSource,'if(($showTransientReport||$archiveReportSelected)&&$latestRequest)'), 'opening an archived snapshot also loads its saved analysis and chart artifacts');
     $assert(is_string($adminSource)&&str_contains($adminSource,"&order_id='.rawurlencode((string)(\$latestAnalysis['internal_order_id']??\$latestRequest['internal_order_id']??''))")&&!str_contains($adminSource,"&order_id='.rawurlencode((string)(\$latestAnalysis['request_id']??''))"), 'private chart URLs use the internal order ID with a legacy request fallback');
