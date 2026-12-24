@@ -117,7 +117,7 @@ $assert(str_contains($visualEditorBaseCss, 'background:var(--admin-canvas)') && 
 $assert(str_contains($menuRoute, 'menus.css?v=menu-display-icons-3-20261223') && str_contains($footerRoute, 'footer-builder.css?v=footer-builder-menu-parity-3-20261223') && str_contains($menuRoute, 'visual-editor-base.css?v=visual-editor-tokens-2-20261221') && str_contains($footerRoute, 'visual-editor-base.css?v=visual-editor-tokens-2-20261221'), 'menu and footer routes refresh tokenized stylesheet caches');
 
 $assert(str_contains($footerCss, 'color:var(--admin-muted)') && str_contains($footerCss, 'background:var(--admin-success)'), 'footer workspace uses shared muted and action tokens');
-$assert(str_contains($menuRoute, 'editor-workspace.css?v=workspace-9-20261223') && str_contains($footerRoute, 'editor-workspace.css?v=workspace-9-20261223') && str_contains($contentEditorRoute, 'editor-workspace.css?v=workspace-9-20261223'), 'all editor routes request the shared token stylesheet version');
+$assert(str_contains($menuRoute, 'editor-workspace.css?v=workspace-9-20261223') && str_contains($footerRoute, 'editor-workspace.css?v=workspace-9-20261223') && str_contains($contentEditorRoute, 'editor-workspace.css?v=workspace-date-control-10-20261224'), 'all editor routes request the shared token stylesheet version');
 
 
 echo 'Admin CSS token tests passed (' . $assertions . " assertions).\\n";
