@@ -115,7 +115,7 @@ $assert($normalized['slug'] === 'home', 'uppercase slug normalized to canonical 
 $autoSlug = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'فیلم شیرینگ', 'slug' => '']);
 $assert($autoSlug['slug'] === 'فیلم-شیرینگ', 'an empty page slug is generated automatically from its Persian title');
 $latinAutoSlug = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'Stretch Film 2', 'slug' => '']);
-$assert($latinAutoSlug['slug'] === 'Stretch-Film-2', 'an empty page slug is generated automatically from its Latin title');
+$assert($latinAutoSlug['slug'] === 'stretch-film-2', 'an empty page slug is generated automatically from its Latin title');
 $assert($valid['excerpt'] === 'توضیح کوتاه', 'excerpt retained');
 $tests += 6;
 
