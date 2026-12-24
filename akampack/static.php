@@ -297,7 +297,7 @@ if ($type === 'home' || ($type === 'archive' && $archivePage === 1 && $categoryS
             ? ($landingSettings['homepage_page_id'] ?? null)
             : ($landingSettings['blog_homepage_page_id'] ?? null);
         if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
-            if ($type === 'home' && $locale !== 'fa-IR') {
+            if ($locale !== 'fa-IR') {
                 $landingQuery = $landingPdo->prepare(
                     "SELECT e.slug FROM content_items c
                      INNER JOIN mod_multilingual_entries e ON e.source_content_id = c.public_id
