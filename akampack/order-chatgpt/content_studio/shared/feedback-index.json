@@ -1,6 +1,6 @@
 {
     "schema": 1,
-    "updated_at": "2026-12-24T09:30:07+00:00",
+    "updated_at": "2026-12-24T09:30:30+00:00",
     "items": [
         {
             "article_file": "20261219-205730-55a1bd4b-001.json",
@@ -76,11 +76,16 @@
             "title": "فیلم استرچ سیلاژ چه نقشی در بسته‌بندی و نگهداری علوفه دارد؟",
             "slug": "silage-stretch-film-for-forage-bale-storage",
             "rating": "unrated",
-            "archived": false,
-            "deleted": false,
+            "archived": true,
+            "deleted": true,
             "note": "",
-            "updated_at": "2026-12-23T18:46:01+00:00",
-            "history": []
+            "updated_at": "2026-12-24T09:30:30+00:00",
+            "history": [
+                {
+                    "action": "delete",
+                    "at": "2026-12-24T09:30:30+00:00"
+                }
+            ]
         }
     ]
 }
