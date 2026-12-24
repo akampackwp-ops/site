@@ -153,7 +153,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'The target locale is fixed by target.locale; translate only into that language.',
             'Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.',
             'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields, including seo_keyword.',
-            'Use a lowercase ASCII hyphenated target.slug; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
+            'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
             'Return valid UTF-8 JSON using this same schema.',
         ],
@@ -3021,7 +3021,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         (string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : $item['title']),
         (string) (($item['seo_description'] ?? '') !== '' ? $item['seo_description'] : ($item['excerpt'] ?? $settings['site_tagline'])),
         $body,
-        $item['content_type'] . '/' . $item['slug'] . '/',
+        cms_multilingual_content_url_path('', (string) $item['content_type'], (string) $item['slug']),
         (string) $item['content_type'],
         $sourceId
     );
