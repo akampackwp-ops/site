@@ -93,8 +93,11 @@ $assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && str_contains($statusSource, 'function cms_content_repository_set_publish_state(')
     && str_contains($createSource, '$pdo->rollBack();')
     && str_contains($updateSource, '$pdo->rollBack();')
-    && str_contains($deleteSource, '$pdo->rollBack();'),
-    'create, update and delete revalidate content permission inside their mutation transactions before changing SQL or JSON');
+    && str_contains($deleteSource, '$pdo->rollBack();')
+    && !str_contains($createSource, 'cms_redirect_record_content_slug_change')
+    && str_contains($updateSource, 'cms_redirect_record_content_slug_change')
+    && strpos($updateSource, 'cms_redirect_record_content_slug_change') > strpos($updateSource, '$pdo->commit();'),
+    'create, update and delete revalidate content permission inside their mutation transactions before changing SQL or JSON; automatic slug redirects run only after successful updates');
 $tests++;
 
 $valid = cms_content_metadata_validate([
