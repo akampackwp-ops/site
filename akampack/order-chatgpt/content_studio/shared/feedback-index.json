@@ -1,6 +1,6 @@
 {
     "schema": 1,
-    "updated_at": "2026-12-23T18:46:01+00:00",
+    "updated_at": "2026-12-24T09:28:34+00:00",
     "items": [
         {
             "article_file": "20261219-205730-55a1bd4b-001.json",
@@ -8,11 +8,16 @@
             "title": "چطور فیلم استرچ مناسب بسته‌بندی پالت را انتخاب کنیم؟",
             "slug": "how-to-choose-stretch-film-for-pallets",
             "rating": "unrated",
-            "archived": false,
-            "deleted": false,
+            "archived": true,
+            "deleted": true,
             "note": "",
-            "updated_at": "2026-12-23T18:45:06+00:00",
-            "history": []
+            "updated_at": "2026-12-24T09:28:34+00:00",
+            "history": [
+                {
+                    "action": "delete",
+                    "at": "2026-12-24T09:28:34+00:00"
+                }
+            ]
         },
         {
             "article_file": "20261219-205730-5fecf739-001.json",
