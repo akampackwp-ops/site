@@ -296,8 +296,8 @@ $adminLayout = (string) file_get_contents($root . '/admin/layout-start.php');
 $assert(str_contains($adminLayout, 'foreach (cms_modules_catalog() as $moduleItem)')
     && str_contains($adminLayout, "(\$moduleItem['status'] ?? '') !== 'active'")
     && str_contains($adminLayout, "'key' => 'module-' . $slug")
-    && str_contains($adminLayout, "'url' => '/admin/module.php?module=' . rawurlencode($slug)")
-    && str_contains($adminLayout, "'permission' => $permission"),
+    && str_contains($adminLayout, "'url' => '/admin/module.php?module=' . rawurlencode(\$slug)")
+    && str_contains($adminLayout, "'permission' => \$permission"),
     'shared admin sidebar discovers active modules and builds permission-protected routes from validated module slugs');
 $assert(substr_count($adminLayout, "require_once dirname(__DIR__) . '/app/integrations.php';") === 1,
     'shared admin sidebar loads the integration registry once');
