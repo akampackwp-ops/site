@@ -9,6 +9,8 @@ final class ContentStudioDuplicateDeliveryException extends InvalidArgumentExcep
 
 require_once __DIR__ . '/social.php';
 require_once dirname(__DIR__,2) . '/app/order_chatgpt.php';
+$googleReportsLibrary=dirname(__DIR__).'/google_reports/lib.php';
+if(is_file($googleReportsLibrary))require_once $googleReportsLibrary;
 require_once dirname(__DIR__,2) . '/app/media_repository.php';
 
 function content_studio_storage_root(): string {
@@ -646,6 +648,11 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
     if($slotNumber!==null&&($slotNumber<1||$slotNumber>5))throw new InvalidArgumentException('شماره جایگاه سفارش معتبر نیست.');
     $remoteFilename=$slotNumber!==null?'content-studio-'.$slotNumber.'.json':null;
+    $googleReportsContext=['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'message'=>'گزارش گوگل در دسترس نیست.'];
+    if(function_exists('google_reports_recent_context')){
+        try{$googleReportsContext=google_reports_recent_context(5);}
+        catch(Throwable $googleContextError){error_log('Content Studio Google Reports context unavailable: '.get_class($googleContextError));}
+    }
     if ($archivePreviousOrderId !== null && ($slotNumber === null || !cms_order_chatgpt_id_valid($archivePreviousOrderId))) throw new InvalidArgumentException('شناسه سفارش قبلی برای آرشیو معتبر نیست.');
     $order=[
         'schema_version'=>1,
@@ -674,6 +681,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
             'instruction'=>'موضوع و نیت جست‌وجو را با duplicate_index_file و سابقه مقاله‌ها مقایسه کن؛ نتایج وب و صفحات واقعی مرتبط را نیز بررسی کن تا زاویه رقبا و خلأ محتوایی روشن شود؛ متن، ساختار و مثال رقبا را کپی یا بازنویسی سطحی نکن؛ مقاله باید پاسخ و ارزش افزوده متمایز داشته باشد.'
         ],
         'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json',
+        'google_reports_context'=>$googleReportsContext,
         'editorial_policy'=>['instruction'=>'writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند؛ تحقیق وب و سئوی پایه از جمله focus_keyword، related_keywords، seo_title، meta_description و slug باید در مرحله مقاله‌نویسی تا حد امکان تکمیل شود. seo_audit وضعیت واقعی تحقیق، تمایز، کلیدواژه، متادیتا و موارد ناقص/نیازمند بازبینی را ثبت کند؛ ماژول سئو بعداً موارد ناقص را نهایی می‌کند؛ امتیاز SEO یا رتبه تضمینی نساز.'],
         'notes'=>trim($notes),
         'delivery_file'=>$remoteFilename!==null?cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$remoteFilename:cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
@@ -686,6 +694,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         $order['_kaveh_archive_previous_order_id'] = $archivePreviousOrderId;
         $order['_kaveh_archive_previous_slot'] = $slotNumber;
     }
+    $googleReportsInstruction='ابتدا داده‌های google_reports_context را بررسی کن. اگر available=true است، reports[0] جدیدترین گزارش و تنها مبنای اصلی تصمیم‌گیری است؛ چهار گزارش بعدی فقط برای مقایسه روندها هستند. تاریخ گزارش، بازه آماری و snapshot_id را در هر پیشنهاد مرتبط ذکر کن. برای انتخاب موضوع مقاله، شکاف محتوایی، عبارت‌های دارای نمایش و کلیک کم، صفحات قوی، ضعف تعامل، مسیرهای کاربر و فرصت‌های لینک‌سازی داخلی فقط از شواهد موجود استفاده کن؛ نبود داده را نامشخص اعلام کن و علت یا نتیجه نساز. اگر available=false است، صریحاً اعلام کن که گزارش معتبری در دسترس نیست و هیچ نتیجه‌ای را به گوگل نسبت نده. ';
     $instructions='ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file را بخوان و اجرا کن. پیش از نگارش، نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ اگر جست‌وجوی وب در دسترس است، عبارت‌ها را جست‌وجو کن، صفحات واقعی منابع و نتایج مرتبط را بازبینی کن، خلأ محتوایی و زاویه رقبا را بشناس و مقاله‌ای اصیل و متمایز بنویس؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، صریحاً در seo_audit ثبت کن و تحقیق انجام‌نشده را ادعا نکن. از ابتدا مقاله را سئو‌محور بنویس و focus_keyword، related_keywords، seo_title، meta_description و slug را تا حد امکان تکمیل کن؛ کلیدواژه طبیعی باشد و تکرار مصنوعی ممنوع است. ماژول سئو بعداً موارد ناقص را ممیزی و نهایی می‌کند، اما سئوی پایه را عمداً ناقص نگذار. دقیقاً quantity مقاله بساز. برای هر مقاله social_title کوتاه، جذاب و موضوعی با حداکثر یک یا دو ایموجی مرتبط بساز. social فقط یک شیء مشترک با caption یک‌جمله‌ای بسیار کوتاه (حداکثر ۱۲۰ نویسه)، دقیقاً ۴ هشتگ مرتبط در hashtags و cta اختیاری باشد؛ برای شبکه‌ها کلید جداگانه نساز. CMS برای اینستاگرام عنوان، کپشن کوتاه و ۴ هشتگ را منتشر می‌کند و برای سایر شبکه‌ها فقط عنوان و پیوند مقاله را می‌فرستد. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ منابع واقعی استفاده‌شده را در external_links ثبت کن؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. وضعیت تحقیق، سئو، محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$instructions]);
     return$order;
