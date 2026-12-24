@@ -311,11 +311,11 @@ foreach ($orders as $order) {
     if (!isset($moduleCounts[$module])) continue;
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     $orderStatus = (string) ($order['status'] ?? 'pending');
-    if (in_array($orderStatus, ['completed', 'delivery_received', 'superseded', 'cancelled', 'rejected'], true)
+    if (in_array($orderStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($module === 'content_studio' && ($order['queue_status'] ?? '') === 'completed')) continue;
     if (!empty($order['local_outbox']) || in_array($orderStatus, ['queued', 'send_failed'], true)) {
         $moduleCounts[$module]['unsent'] += $units;
-    } elseif (!empty($order['github_commit']) || in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'failed'], true)) {
+    } elseif (!empty($order['github_commit']) || in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true)) {
         $moduleCounts[$module]['sent'] += $units;
     }
 }
@@ -376,7 +376,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-action-refresh .github-retry-button{border-color:#c8dff2;background:#edf6ff;color:#24639a}
 .github-action-refresh .github-retry-button:hover:not(:disabled){border-color:#9fc7e8;background:#e1f0ff}
 .github-action-publish .github-retry-button{border-color:#bfe3d6;background:#edf9f4;color:#217455}
-.github-action-publish .github-retry-button:hover:not(:disabled){border-color:#91d0b8;background:#def3e9}
+ .github-action-publish .github-retry-button:hover:not(:disabled){border-color:#e0e4e7;background:#f4f5f6!important}
 .github-action-retry .github-retry-button{border-color:#f0d7a8;background:#fff8e9;color:#92600c}
 .github-action-retry .github-retry-button:hover:not(:disabled){border-color:#e0e4e7;background:#f4f5f6!important}
 .github-retry-button:disabled{border-color:#e3e8ec;background:#f4f6f8;color:#a0a9b1;cursor:not-allowed;opacity:1}
