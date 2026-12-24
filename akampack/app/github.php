@@ -1155,10 +1155,15 @@ function cms_github_repository_settings_save(string $repository, string $branch,
     return ['repository' => $repository, 'branch' => $branch];
 }
 
-function cms_github_git_blob_read(string $sha): array
+function cms_github_git_blob_read(string $sha, string $sourcePath): array
 {
     if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $sha) !== 1) {
         throw new InvalidArgumentException('شناسه blob در GitHub معتبر نیست.');
+    }
+    if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
+        || preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', CMS_SITE_ID) !== 1
+        || preg_match('#\\Asites/' . preg_quote(CMS_SITE_ID, '#') . '/order-chatgpt/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\\.json\\z#D', $sourcePath) !== 1) {
+        throw new InvalidArgumentException('خواندن blob فقط برای فایل متعلق به سایت جاری مجاز است.');
     }
     $settings = cms_github_repository_settings();
     if ($settings['repository'] !== 'akampackwp-ops/site' || $settings['branch'] !== 'main') {
