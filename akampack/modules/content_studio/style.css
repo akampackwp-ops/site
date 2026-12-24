@@ -441,3 +441,62 @@
 @media(max-width:560px){
   .content-studio .cs-panel{padding:16px}
 }
+
+
+/* Keep website and social channel cards visually identical. */
+.content-studio .cs-slot-channel{
+  background:#fff;
+  border-color:#e4e9ed;
+}
+.content-studio .cs-slot-title>span{
+  background:#fff;
+  color:#2c414b;
+  border-color:#dce3e8;
+}
+.content-studio .cs-image-dropzone{
+  background:#fff;
+  border-color:#cbd6df;
+  color:#536777;
+}
+.content-studio .cs-image-dropzone:hover,
+.content-studio .cs-image-dropzone:focus-visible,
+.content-studio .cs-image-dropzone.is-dragover{
+  background:#f7fafb;
+  border-color:#94a9b8;
+}
+.content-studio .cs-slot-action-row{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:10px 0;
+}
+.content-studio .cs-slot-action-row>.cs-slot-tools,
+.content-studio .cs-slot-action-row>.cs-prompt-tools{
+  display:block;
+  flex:0 0 auto;
+  min-width:0;
+  max-width:100%;
+  margin:0;
+}
+.content-studio .cs-slot-action-row>.cs-slot-tools>summary,
+.content-studio .cs-slot-action-row>.cs-prompt-tools>summary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  white-space:normal;
+}
+.content-studio .cs-slot-action-row>.cs-prompt-tools[open]{
+  flex:1 1 100%;
+}
+.content-studio .cs-slot-action-row>.cs-prompt-tools[open] .cs-prompt-panel{
+  width:100%;
+}
+.content-studio .cs-slot-channel .cs-image-upload{
+  margin-top:12px;
+}
+.content-studio .cs-slot-channel .cs-image-dropzone small{
+  color:#71808d;
+}
