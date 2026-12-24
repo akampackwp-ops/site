@@ -119,6 +119,20 @@ $options = [
     'pdo_drivers' => ['mysql'],
 ];
 
+$removeTestLink = static function (string $path): void {
+    if (is_link($path) && is_dir($path)) {
+        if (!@rmdir($path) && (is_link($path) || file_exists($path))) {
+            throw new RuntimeException('Could not remove temporary directory symlink.');
+        }
+        return;
+    }
+    if (is_link($path) || file_exists($path)) {
+        if (!@unlink($path) && (is_link($path) || file_exists($path))) {
+            throw new RuntimeException('Could not remove temporary test link.');
+        }
+    }
+};
+
 try {
     $brandRepositoryRoot = $base . DIRECTORY_SEPARATOR . 'repository';
     $brandSiteFolder = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-a' . DIRECTORY_SEPARATOR . 'docs-brand';
@@ -136,7 +150,7 @@ try {
     $escapeLink = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'escape';
     if (@symlink($outsideBrand, $escapeLink)) {
         $assert(!cms_installation_brand_reference_folder_resolves_safely($brandRepositoryRoot, 'escape'), 'symlinked brand root pointing outside repository is rejected');
-        unlink($escapeLink);
+        $removeTestLink($escapeLink);
     }
     $readmeLinkFolder = $brandRepositoryRoot . DIRECTORY_SEPARATOR . 'client-b' . DIRECTORY_SEPARATOR . 'docs-brand';
     mkdir($readmeLinkFolder, 0700, true);
@@ -255,7 +269,7 @@ try {
     file_put_contents($configPath, "<?php return [];\n");
     $report = cms_installation_preflight($options);
     $assert(!$report['ok'] && $failedCheck($report, 'Fresh config destination'), 'existing config is never treated as fresh');
-    unlink($configPath);
+    $removeTestLink($configPath);
 
     $markerPath = $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock';
     file_put_contents($markerPath, "installed\n");
@@ -303,7 +317,7 @@ try {
     if (@symlink($symlinkTarget, $symlinkPath)) {
         $report = cms_installation_preflight($options);
         $assert(!$report['ok'] && $failedCheck($report, 'Private subdirectory security'), 'security subdirectory symlink is rejected');
-        unlink($symlinkPath);
+        $removeTestLink($symlinkPath);
     }
 
     $projectLink = $documentRoot . DIRECTORY_SEPARATOR . 'project-alias';
@@ -312,7 +326,7 @@ try {
         $changed['project_root'] = $projectLink;
         $report = cms_installation_preflight($changed);
         $assert(!$report['ok'] && $failedCheck($report, 'Project directory'), 'symlinked project root is rejected');
-        unlink($projectLink);
+        $removeTestLink($projectLink);
     }
 
     $documentLink = $base . DIRECTORY_SEPARATOR . 'document-alias';
@@ -321,7 +335,7 @@ try {
         $changed['document_root'] = $documentLink;
         $report = cms_installation_preflight($changed);
         $assert(!$report['ok'] && $failedCheck($report, 'Apache document root'), 'symlinked DocumentRoot is rejected');
-        unlink($documentLink);
+        $removeTestLink($documentLink);
     }
 
     $privateLink = $base . DIRECTORY_SEPARATOR . 'private-link';
@@ -330,7 +344,7 @@ try {
         $changed['private_path'] = $privateLink . DIRECTORY_SEPARATOR;
         $report = cms_installation_preflight($changed);
         $assert(!$report['ok'] && $failedCheck($report, 'Private storage directory'), 'private storage symlink is rejected');
-        unlink($privateLink);
+        $removeTestLink($privateLink);
     }
 
     $ancestorLink = $documentRoot . DIRECTORY_SEPARATOR . 'private-alias';
@@ -339,14 +353,14 @@ try {
         $changed['private_path'] = $ancestorLink . DIRECTORY_SEPARATOR . 'nested';
         $report = cms_installation_preflight($changed);
         $assert(!$report['ok'] && $failedCheck($report, 'Private storage directory'), 'symlinked ancestor of private storage is rejected');
-        unlink($ancestorLink);
+        $removeTestLink($ancestorLink);
     }
 
     $configPath = $projectRoot . DIRECTORY_SEPARATOR . 'config.php';
     if (@symlink($base . DIRECTORY_SEPARATOR . 'missing-target', $configPath)) {
         $report = cms_installation_preflight($options);
         $assert(!$report['ok'] && $failedCheck($report, 'Fresh config destination'), 'dangling config symlink is rejected');
-        unlink($configPath);
+        $removeTestLink($configPath);
     }
 } finally {
     $paths = [

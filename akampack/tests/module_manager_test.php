@@ -140,18 +140,30 @@ try {
         throw new RuntimeException('Module lifecycle callbacks did not run.');
     }
 } finally {
-    foreach (glob($moduleDirectory . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
-        if (is_file($file) && !is_link($file)) unlink($file);
-    }
-    rmdir($moduleDirectory);
-    foreach (glob($security . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
-        if (is_file($file) && !is_link($file)) unlink($file);
-    }
-    rmdir($security);
-    foreach (glob($private . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
-        if (is_file($file) && !is_link($file)) unlink($file);
-    }
-    rmdir($private);
+    $removeTestTree = static function (string $path) use (&$removeTestTree): void {
+        if (is_link($path)) {
+            $removed = is_dir($path) ? @rmdir($path) : @unlink($path);
+            if (!$removed && (is_link($path) || file_exists($path))) {
+                throw new RuntimeException('Could not remove a temporary module-test link.');
+            }
+            return;
+        }
+        if (is_dir($path)) {
+            foreach (scandir($path) ?: [] as $entry) {
+                if ($entry === '.' || $entry === '..') continue;
+                $removeTestTree($path . DIRECTORY_SEPARATOR . $entry);
+            }
+            if (!@rmdir($path) && is_dir($path)) {
+                throw new RuntimeException('Could not remove a temporary module-test directory.');
+            }
+            return;
+        }
+        if (file_exists($path) && !@unlink($path) && file_exists($path)) {
+            throw new RuntimeException('Could not remove a temporary module-test file.');
+        }
+    };
+    $removeTestTree($moduleDirectory);
+    $removeTestTree($private);
 }
 
 echo "Module manager tests passed.\n";
