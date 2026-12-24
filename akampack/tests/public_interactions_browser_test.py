@@ -109,6 +109,10 @@ async def main() -> None:
             "document.documentElement.dataset.pageInteractionsReady === '1'",
             timeout=10000,
         )
+        await fallback.wait_for_function(
+            "getComputedStyle(document.querySelector('.custom-lightbox')).visibility === 'hidden'",
+            timeout=10000,
+        )
         recovered_sources = await fallback.locator(
             ".events-video .video-list video source"
         ).evaluate_all("(nodes) => nodes.map(node => node.getAttribute('src'))")
