@@ -165,7 +165,12 @@ if (is_link($installLockPath) || !is_file($installLockPath) || !is_readable($ins
 $installLockContents = @file_get_contents($installLockPath);
 if (!cms_installation_identity_matches_lock($config['site_id'], $config['installation_id'], $installLockContents)) {
     http_response_code(503);
-    exit('شناسه سایت یا نصب با هویت ثبت‌شده و تغییرناپذیر نصب مطابقت ندارد؛ تغییر هویت فقط از مسیر مهاجرت مجاز است.');
+    $identityMessage = 'شناسه سایت یا نصب با هویت ثبت‌شده و تغییرناپذیر نصب مطابقت ندارد؛ تغییر هویت فقط از مسیر مهاجرت مجاز است.';
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, $identityMessage . PHP_EOL);
+        exit(1);
+    }
+    exit($identityMessage);
 }
 
 if ($documentRoot !== false
