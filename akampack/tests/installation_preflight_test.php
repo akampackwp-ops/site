@@ -325,7 +325,8 @@ $migrationRunnerSource = file_get_contents(dirname(__DIR__) . '/bin/migrate.php'
 $bootstrapSource = file_get_contents(dirname(__DIR__) . '/app/bootstrap.php');
 $configExampleSource = file_get_contents(dirname(__DIR__) . '/config.example.php');
 $htaccessSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
-$assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($migrationRunnerSource) && is_string($bootstrapSource) && is_string($configExampleSource) && is_string($htaccessSource), 'preflight and installation sources are readable for contract checks');
+$orderChatgptSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
+$assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($migrationRunnerSource) && is_string($bootstrapSource) && is_string($configExampleSource) && is_string($htaccessSource) && is_string($orderChatgptSource), 'preflight and installation sources are readable for contract checks');
 $assert(str_contains($bootstrapSource, "array_key_exists('site_id', \$config)"), 'bootstrap reads site identity only from the local installation config');
 $assert(str_contains($bootstrapSource, "cms_installation_site_id_is_valid(\$config['site_id'])"), 'bootstrap validates configured site identity before exposing it');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_ID', \$config['site_id'])"), 'bootstrap exposes validated site identity as a runtime constant');
@@ -336,6 +337,7 @@ $assert(str_contains($bootstrapSource, "define('CMS_BRAND_REFERENCE_FOLDER', \\$
 $assert(str_contains($installerSource, "'brand_reference_folder' => \\$brandReferenceFolder"), 'fresh installer persists the selected brand knowledge root');
 $assert(str_contains($installerSource, 'cms_installation_brand_reference_folder_is_valid($brandReferenceFolder)'), 'fresh installer validates the brand knowledge root');
 $assert(str_contains($installerSource, 'name=\"brand_reference_folder\"'), 'fresh installer provides a brand knowledge root input');
+$assert(str_contains($orderChatgptSource, 'The active site brand knowledge root is not configured.') && !str_contains($orderChatgptSource, "'akampack/docs-brand'"), 'order packaging fails closed instead of falling back to the AkamPack brand root');
 $assert(str_contains($bootstrapSource, "array_key_exists('site_name', \\$config)"), 'bootstrap requires a display name from local installation config');
 $assert(str_contains($bootstrapSource, "cms_installation_site_name_is_valid(\\$config['site_name'])"), 'bootstrap validates site display name before exposing it');
 $assert(str_contains($bootstrapSource, "define('CMS_SITE_NAME', trim(\\$config['site_name']))"), 'bootstrap exposes display-only site name as CMS_SITE_NAME');
