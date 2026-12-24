@@ -98,7 +98,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $remaining = array_filter(cms_order_chatgpt_local_orders(), static fn(array $order): bool =>
                 !empty($order['local_outbox']) && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
             );
-            $hasMore = $failedCount === 0 && $remaining !== [];
+            $hasMore = $failedCount === 0 && $publishedCount > 0 && $remaining !== [];
             $ajaxExtra = [
                 'has_more' => $hasMore,
                 'published_count' => $publishedCount,
@@ -106,7 +106,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             ];
             $notice = $publishedCount . ' سفارش در این مرحله ثبت شد.'
                 . ($failedCount > 0 ? ' ارسال یک سفارش ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
-            if ($publishedCount === 0 && $failedCount === 0 && !$hasMore) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
+            if ($publishedCount === 0 && $failedCount === 0 && $remaining !== []) $notice = 'سفارش‌های باقی‌مانده در حال پردازش یا نیازمند بررسی هستند؛ کمی بعد دوباره تلاش کنید.';
+            elseif ($publishedCount === 0 && $failedCount === 0 && !$hasMore) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
         } elseif ($action === 'refresh_all_orders') {
             if (function_exists('set_time_limit')) @set_time_limit(300);
             cms_order_chatgpt_storage_bootstrap();
