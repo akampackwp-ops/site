@@ -1092,6 +1092,32 @@ function content_studio_ensure_open_slots():array {
         return ['capacity'=>$capacity,'active'=>count($active),'created'=>$created,'locked'=>false];
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
+function content_studio_external_link_is_valid(string $url):bool {
+    if($url===''||strlen($url)>2048||trim($url)!==$url||preg_match('/[\\x00-\\x20\\x7f\\\\\\\\]/',$url)===1||preg_match('//u',$url)!==1||preg_match('/%(?![a-f0-9]{2})/i',$url)===1)return false;
+    $parts=parse_url($url);
+    if(!is_array($parts)||!in_array(strtolower((string)($parts['scheme']??'')),['http','https'],true)||!is_string($parts['host']??null)||$parts['host']===''||isset($parts['user'])||isset($parts['pass']))return false;
+    if(isset($parts['port'])&&(!is_int($parts['port'])||$parts['port']<1||$parts['port']>65535))return false;
+    $host=(string)$parts['host'];$hostForValidation=trim($host,'[]');
+    if(filter_var($hostForValidation,FILTER_VALIDATE_IP)===false){
+        $asciiHost=$hostForValidation;
+        if(preg_match('/[^\\x00-\\x7f]/',$asciiHost)===1){
+            if(!function_exists('idn_to_ascii'))return false;
+            $flags=defined('IDNA_DEFAULT')?IDNA_DEFAULT:0;$variant=defined('INTL_IDNA_VARIANT_UTS46')?INTL_IDNA_VARIANT_UTS46:0;
+            $converted=idn_to_ascii($asciiHost,$flags,$variant);if(!is_string($converted)||$converted==='')return false;$asciiHost=$converted;
+        }
+        if(preg_match('/\\A(?=.{1,253}\\z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\\.?\\z/iD',$asciiHost)!==1)return false;
+    }
+    $authority=filter_var($hostForValidation,FILTER_VALIDATE_IP,FILTER_FLAG_IPV6)!==false?'['.$hostForValidation.']':$asciiHost??$hostForValidation;
+    $normalized=strtolower((string)$parts['scheme']).'://'.$authority.(isset($parts['port'])?':'.$parts['port']:'');
+    foreach(['path','query','fragment']as$component){
+        if(!array_key_exists($component,$parts))continue;
+        $value=(string)$parts[$component];
+        $encoded=preg_replace_callback('/[^\\x00-\\x7f]/u',static fn(array $match):string=>rawurlencode($match[0]),$value);
+        if(!is_string($encoded))return false;
+        $normalized.=($component==='path'?'':($component==='query'?'?':'#')).$encoded;
+    }
+    return filter_var($normalized,FILTER_VALIDATE_URL)!==false;
+}
 function content_studio_import_delivery_unlocked(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
     $localOrderPath=cms_order_chatgpt_local_path('orders','content_studio',$orderId);
@@ -1167,7 +1193,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
             foreach($links as$link){
                 if(!is_array($link)||array_is_list($link)||array_diff(array_keys($link),['url','anchor','reason'])!==[]||!is_string($link['url']??null)||strlen($link['url'])>2048||!is_string($link['anchor']??null)||trim($link['anchor'])===''||content_studio_text_length($link['anchor'])>300||array_key_exists('reason',$link)&&(!is_string($link['reason'])||content_studio_text_length($link['reason'])>1000))throw new InvalidArgumentException('ساختار یکی از پیوندهای مقاله معتبر نیست.');
                 if($linkType==='internal_links')content_studio_internal_link_target($link['url']);
-                else{$parts=parse_url($link['url']);if(!filter_var($link['url'],FILTER_VALIDATE_URL)||!is_array($parts)||!in_array(strtolower((string)($parts['scheme']??'')),['https','http'],true)||empty($parts['host'])||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند خارجی باید HTTP/HTTPS معتبر باشد.');}
+                else{if(!content_studio_external_link_is_valid($link['url']))throw new InvalidArgumentException('پیوند خارجی باید HTTP/HTTPS معتبر باشد.');}
             }
         }
         foreach(array_keys($a['social'])as$providedPlatform)if(!is_string($providedPlatform)||!in_array($providedPlatform,$requestedPlatforms,true))throw new InvalidArgumentException('برای شبکه‌ای خارج از سفارش، محتوای اجتماعی ارسال شده است.');
