@@ -6,6 +6,7 @@
   "required": [
     "schema_version",
     "module",
+    "site_id",
     "package_type",
     "request_id",
     "site",
@@ -140,14 +141,22 @@
       "maxItems": 4,
       "items": {
         "type": "object",
-        "required": ["name", "mime_type", "content_base64"],
+        "required": [
+          "name",
+          "mime_type",
+          "content_base64"
+        ],
         "properties": {
           "name": {
             "type": "string",
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}\\.(png|jpg|jpeg|webp)$"
           },
           "mime_type": {
-            "enum": ["image/png", "image/jpeg", "image/webp"]
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
           },
           "content_base64": {
             "type": "string",
@@ -195,6 +204,10 @@
         },
         "additionalProperties": true
       }
+    },
+    "site_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
   },
   "additionalProperties": false
