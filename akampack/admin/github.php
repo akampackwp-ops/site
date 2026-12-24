@@ -98,12 +98,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     catch (Throwable $stateError) { error_log('Google Reports sent state update failed: ' . get_class($stateError)); }
                 }
             }
+            foreach (($publishResult['published_keys'] ?? []) as $publishedKey) {
+                if (!is_string($publishedKey) || !str_starts_with($publishedKey, 'content_studio/')) continue;
+                $publishedOrderId = substr($publishedKey, strlen('content_studio/'));
+                if (function_exists('content_studio_update_order_transport')) {
+                    try { content_studio_update_order_transport($publishedOrderId, 'sent'); }
+                    catch (Throwable $stateError) { error_log('Content Studio sent state update failed: ' . get_class($stateError)); }
+                }
+            }
             foreach (($publishResult['failed_keys'] ?? []) as $failedKey) {
                 if (!is_string($failedKey) || !str_starts_with($failedKey, 'google_reports/')) continue;
                 $failedOrderId = substr($failedKey, strlen('google_reports/'));
                 if (function_exists('google_reports_update_order_transport')) {
                     try { google_reports_update_order_transport($failedOrderId, 'send_failed'); }
                     catch (Throwable $stateError) { error_log('Google Reports failed state update failed: ' . get_class($stateError)); }
+                }
+            }
+            foreach (($publishResult['failed_keys'] ?? []) as $failedKey) {
+                if (!is_string($failedKey) || !str_starts_with($failedKey, 'content_studio/')) continue;
+                $failedOrderId = substr($failedKey, strlen('content_studio/'));
+                if (function_exists('content_studio_update_order_transport')) {
+                    try { content_studio_update_order_transport($failedOrderId, 'send_failed'); }
+                    catch (Throwable $stateError) { error_log('Content Studio failed state update failed: ' . get_class($stateError)); }
                 }
             }
             $publishedCount = count($publishResult['published'] ?? []);
