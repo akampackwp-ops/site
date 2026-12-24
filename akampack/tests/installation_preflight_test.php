@@ -24,8 +24,8 @@ $assert(cms_installation_site_name_is_valid('  My Website  '), 'trimmed non-empt
 $assert(!cms_installation_site_name_is_valid(''), 'empty site display name is rejected');
 $assert(!cms_installation_site_name_is_valid('   '), 'whitespace-only site display name is rejected');
 $assert(!cms_installation_site_name_is_valid(str_repeat('a', 361)), 'oversized site display name is rejected');
-$assert(!cms_installation_site_name_is_valid("Invalid\\xFF"), 'invalid UTF-8 site display name is rejected');
-$assert(!cms_installation_site_name_is_valid("Bad\\nName"), 'control characters in site display name are rejected');
+$assert(!cms_installation_site_name_is_valid("Invalid\xFF"), 'invalid UTF-8 site display name is rejected');
+$assert(!cms_installation_site_name_is_valid("Bad\nName"), 'control characters in site display name are rejected');
 
 $identityLock = "site_id=7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10\ninstallation_id=6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d\ninstalled_at=2026-12-24T00:00:00+00:00\n";
 $assert(cms_installation_identity_matches_lock('7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10', '6a3b2c1d-4e5f-4a7b-8c9d-0e1f2a3b4c5d', $identityLock), 'private installation marker accepts the original site and installation identities');
