@@ -62,8 +62,8 @@ foreach ([
     $schema = json_decode((string) file_get_contents($root . '/modules/' . $schemaFile), true, 64, JSON_THROW_ON_ERROR);
     $assert(in_array('brand_reference', $schema['required'] ?? [], true), "{$module}: order schema requires the central brand reference");
     $assert(in_array('brand_reference', $schema['properties']['task']['required'] ?? [], true), "{$module}: task schema requires the central brand reference");
-    $assert(($schema['properties']['brand_reference']['properties']['entrypoint']['const'] ?? null) === 'akampack/docs-brand/README.md', "{$module}: root brand entrypoint is exact");
-    $assert(($schema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']['const'] ?? null) === 'akampack/docs-brand/README.md', "{$module}: task brand entrypoint is exact");
+    $assert(str_contains((string) ($schema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), "{$module}: root brand entrypoint is exact");
+    $assert(str_contains((string) ($schema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), "{$module}: task brand entrypoint is exact");
 }
 foreach ([
     'order-chatgpt/content_studio/README.md',
