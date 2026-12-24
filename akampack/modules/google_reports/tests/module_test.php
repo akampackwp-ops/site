@@ -634,7 +634,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $assert($schedule['report_days']===60,'report period is independent and defaults to 60 days');
     $requestSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/analysis-request.schema.json'),true,64,JSON_THROW_ON_ERROR);
     $assert(isset($requestSchema['properties']['brand_reference']['properties']['entrypoint']) && isset($requestSchema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']), 'Google Reports schema accepts central brand reference at root and inside task');
-    $assert(in_array('site_id',$requestSchema['required']??[],true)&&($requestSchema['properties']['site_id']['pattern']??'')==='^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
+    $assert(in_array('site_id',$requestSchema['required']??[],true)&&($requestSchema['properties']['site_id']['pattern']??'')==='^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$','analysis request schema requires a UUIDv4 site owner');
     $assert(($requestSchema['properties']['order_id']['pattern']??'')==='^(google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})$' && ($requestSchema['properties']['internal_order_id']['pattern']??'')==='^gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$', 'Google Reports schema distinguishes readable request IDs from unique internal order IDs');
     $daysSchema=$requestSchema['properties']['period']['properties']['days']??[];
     $assert(($daysSchema['minimum']??null)===1&&($daysSchema['maximum']??null)===90,'analysis request schema accepts configured 1–90 day periods');
