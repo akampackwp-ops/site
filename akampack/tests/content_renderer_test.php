@@ -142,6 +142,10 @@ if (class_exists(DOMDocument::class)) {
         && str_contains($heroVideo, 'src="/akampack/media/header.mp4"')
         && str_contains($heroVideo, 'href="/akampack/#about"')
         && !str_contains($heroVideo, '/eraee/img/header.mp4'), 'safe home hero video source and installation-local links survive HTML rendering unchanged');
+    $faqHtml = cms_content_render_sanitize_html('<section class="faq"><div class="faq-list"><details open=""><summary>فیلم شیرینگ برای چه محصولاتی مناسب است؟</summary><p>پاسخ نخست</p></details><details><summary>تفاوت فیلم‌ها چیست؟</summary><p>پاسخ دوم</p></details></div></section>');
+    $assert(substr_count($faqHtml, '<details') === 2 && substr_count($faqHtml, '<summary') === 2
+        && str_contains($faqHtml, '<details open') && str_contains($faqHtml, '<summary>فیلم شیرینگ برای چه محصولاتی مناسب است؟</summary>')
+        && str_contains($faqHtml, '<p>پاسخ نخست</p>'), 'FAQ sanitizer preserves details, summary, open state and answer structure');
     $orphanSource = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><source src="/akampack/media/header.mp4" type="video/mp4"><p>متن</p></section>']]]);
     $assert(!str_contains($orphanSource, '<source'), 'video source elements outside a video are removed');
     $styledHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><style>.hero{color:#123}</style><h2>عنوان</h2></section>']]]);
