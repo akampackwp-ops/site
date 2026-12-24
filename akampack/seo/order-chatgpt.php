@@ -84,7 +84,7 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds
             'seo_package' => $chunk,
         ];
         try {
-            cms_order_chatgpt_submit('seo', $id, $order, [
+            cms_order_chatgpt_submit_readable('seo', $id, $order, [
                 'title' => (string) ($reviewMeta['title'] ?? 'بازنگری سئوی محتوا') . ' · بخش ' . ($index + 1) . ' از ' . $chunkCount,
                 'instructions' => 'تمام محتوای بسته را با فهرست سراسری سایت بازنگری کن. متادیتا را تکمیل کن و فقط content_operations ساختاریافته مطابق دستورهای بسته برگردان. عملیات متن و لینک خارجی صرفاً پیشنهاد هستند؛ لینک داخلی و alt فقط با تطبیق دقیق مسیر، مقدار قبلی و مقصد معتبر قابل اعمال‌اند. شناسه‌ها، hashها و content_context را تغییر نده. خروجی کامل را در delivery ثبت کن.',
             ]);
@@ -222,7 +222,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
         'package_sha256' => $packageHash,
         'seo_package' => $package,
     ];
-    cms_order_chatgpt_submit('seo', $orderId, $order, [
+    cms_order_chatgpt_submit_readable('seo', $orderId, $order, [
         'title' => 'تکمیل خودکار سئو · ' . (string) $row['title'],
         'instructions' => 'فقط فیلدهای SEO بسته را تکمیل کن؛ شناسه‌ها و محتوای اصلی باید بدون تغییر بمانند.',
     ]);
