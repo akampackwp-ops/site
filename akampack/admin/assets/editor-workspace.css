@@ -133,3 +133,15 @@ body.menu-builder-page .builder-unified-preview iframe,
 body.footer-builder-page .builder-unified-preview iframe{display:block;width:100%;min-height:0!important;height:auto;border:0;border-radius:0;background:#fff}
 body.menu-builder-page .builder,
 body.footer-builder-page .builder{margin-bottom:14px}
+
+/* Page publication date: one clean trigger with an independent floating calendar. */
+body.page-editor .page-workbar-actions .page-date-control{display:inline-flex;align-items:center;gap:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+body.page-editor .page-workbar-actions .page-date-control .page-date-trigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 10px;border:1px solid #dce5e9;border-radius:8px;background:#fff;color:#35586a;font:inherit;font-size:11px;white-space:nowrap}
+body.page-editor .page-workbar-actions .page-date-control .page-date-trigger:hover{border-color:#c6dcda;background:#f7faf9}
+body.page-editor .page-workbar-actions .page-date-control .jalali-calendar{top:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 36px));padding:14px;border:1px solid #dbe4e8;border-radius:12px;background:#fff;box-shadow:0 12px 35px rgba(20,40,52,.16)}
+body.page-editor .page-workbar-actions .page-date-control .jalali-calendar[hidden]{display:none!important}
+body.page-editor .page-workbar-actions .page-date-control .jalali-calendar .calendar-heading button{flex:0 0 30px;min-height:30px;width:30px;padding:0;border:1px solid #e2e8ec;border-radius:7px;background:#f7f9fa;color:#31576a;font-size:20px;line-height:1}
+body.page-editor .page-workbar-actions .page-date-control .jalali-calendar .calendar-days button{display:grid;place-items:center;min-height:32px;padding:0;border:0;border-radius:7px;background:transparent;color:#344b58;font:inherit;font-size:12px}
+body.page-editor .page-workbar-actions .page-date-control .jalali-calendar .calendar-actions button{min-height:32px;padding:7px 12px;border:1px solid #dce4e8;border-radius:7px;background:#f7f9fa;color:#52636e;font:inherit;font-size:11px}
+body.page-editor .page-workbar-actions .page-date-control .jalali-calendar .calendar-actions [data-calendar-apply]{border-color:#234b60;background:#234b60;color:#fff}
+@media(max-width:650px){body.page-editor .page-workbar-actions .page-date-control .jalali-calendar{right:auto;left:0}}
