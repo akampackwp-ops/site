@@ -1,0 +1,67 @@
+name: MariaDB migration integration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "akampack/app/migration_plan.php"
+      - "akampack/app/bootstrap.php"
+      - "akampack/bin/migrate.php"
+      - "akampack/database/migrations/**"
+      - "akampack/app/installation_preflight.php"
+      - "Tools/akam/test_mariadb_migrations.php"
+      - ".github/workflows/mariadb-integration.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "akampack/app/migration_plan.php"
+      - "akampack/app/bootstrap.php"
+      - "akampack/bin/migrate.php"
+      - "akampack/database/migrations/**"
+      - "akampack/app/installation_preflight.php"
+      - "Tools/akam/test_mariadb_migrations.php"
+      - ".github/workflows/mariadb-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mariadb-migration-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  migration-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: kaveh_migration_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: curl, mbstring, pdo_mysql, pdo_sqlite, fileinfo, zip, dom
+          coverage: none
+
+      - name: Run real MariaDB migration, recovery and lock integration tests
+        env:
+          MARIADB_HOST: 127.0.0.1
+          MARIADB_DATABASE: kaveh_migration_test
+          MARIADB_USER: root
+          MARIADB_PASSWORD: root
+        run: php Tools/akam/test_mariadb_migrations.php
