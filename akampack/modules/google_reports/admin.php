@@ -333,6 +333,11 @@ $ga4Labels=[
 ];
 $formatReportNumber=static fn($value,int $precision=0):string=>google_reports_display_number($value);
 $formatReportText=static fn(string $value):string=>google_reports_round_display_decimals($value);
+$formatReportHtml=static function(string $value):string{
+    $escaped=cms_escape(google_reports_round_display_decimals($value));
+    $escaped=preg_replace_callback('/^#{1,6}[ \\t]+(.+?)\\s*#*[ \\t]*$/mu',static fn(array $match):string=>'<h3>'.trim($match[1]).'</h3>',$escaped)??$escaped;
+    return nl2br($escaped);
+};
 $ga4Rows=static function(string $key)use($ga4Report):array{
     $report=is_array($ga4Report[$key]??null)?$ga4Report[$key]:[];
     $dimensionHeaders=is_array($report['dimensionHeaders']??null)?$report['dimensionHeaders']:[];
@@ -625,7 +630,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <section class="gr-card gr-analysis-section" id="gr-ai-analysis">
 <div class="gr-report-section-title"><div><span class="gr-section-index">03</span><div><h2>تحلیل و راهکار</h2><p>جمع‌بندی آمار بازدید و جست‌وجوی گوگل</p></div></div></div>
 <div class="gr-analysis-content">
-<div class="seo-ai-result"><?=nl2br(cms_escape($formatReportText((string)($latestAnalysis['analysis']['overview']??''))))?></div>
+<div class="seo-ai-result"><?=$formatReportHtml((string)($latestAnalysis['analysis']['overview']??''))?></div>
 <?php $analysisArtifacts=is_array($latestAnalysis['artifacts']??null)?$latestAnalysis['artifacts']:[];if($analysisArtifacts):?>
 <div class="gr-chart-artifacts"><h3>نمودارهای این گزارش</h3><div class="gr-chart-artifact-grid">
 <?php foreach($analysisArtifacts as $artifact):if(!is_array($artifact)||!is_string($artifact['name']??null))continue;$artifactUrl=CMS_BASE_PATH.'/admin/order-artifact.php?module=google_reports&order_id='.rawurlencode((string)($latestAnalysis['internal_order_id']??$latestRequest['internal_order_id']??'')).'&name='.rawurlencode($artifact['name']);?>
