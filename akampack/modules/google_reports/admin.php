@@ -564,7 +564,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 
 <section class="gr-card gr-progress-card">
 <?php if(is_array($manualJobStatus)):?>
-<div class="gr-manual-job" data-job-status-url="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&job_status='.$manualJobStatus['job_id'])?>" data-job-status="<?=cms_escape($manualJobStatus['status'])?>">
+<div class="gr-manual-job" data-job-status-url="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&job_status='.$manualJobStatus['job_id'])?>" data-job-run-url="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports')?>" data-job-id="<?=cms_escape($manualJobStatus['job_id'])?>" data-csrf="<?=cms_escape($csrf)?>" data-job-status="<?=cms_escape($manualJobStatus['status'])?>">
 <div class="seo-report-progress-head"><div><strong>گزارش‌گیری در پس‌زمینه</strong><small class="gr-job-message" role="status" aria-live="polite"><?=cms_escape($manualJobStatus['message'])?></small></div><b class="gr-job-percent"><?=$progressFa($manualJobStatus['progress'])?>٪</b></div>
 <div class="seo-report-progress-track" role="progressbar" aria-label="پیشرفت گزارش‌گیری" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?=$manualJobStatus['progress']?>"><span class="gr-job-progress" style="width:<?=$manualJobStatus['progress']?>%"></span></div>
 <p class="gr-progress-note">شناسه پیگیری: <b dir="ltr"><?=cms_escape($manualJobStatus['job_id'])?></b> · وضعیت به‌صورت خودکار به‌روز می‌شود.</p>
