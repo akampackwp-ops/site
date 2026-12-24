@@ -13,6 +13,8 @@ require_once dirname(__DIR__,2).'/app/content_repository.php';
 require_once dirname(__DIR__,2).'/app/media_repository.php';
 require_once __DIR__.'/lib.php';
 
+// Local outbox publication is manual and is performed only from the GitHub dashboard.
+
 function content_studio_worker_update_article(string $file,string $stateKey,array $result):bool {
     try{$path=content_studio_article_path($file);$article=content_studio_json_read($path);$article['state'][$stateKey]=$result;if($stateKey==='website_publish'&&($result['status']??'')==='published'&&is_array($article['state']['cms_draft']??null)){$article['state']['cms_draft']['status']='published';$article['state']['cms_draft']['published_at']=(string)($result['published_at']??gmdate(DATE_ATOM));}content_studio_json_write($path,$article);return true;}
     catch(Throwable $e){error_log('[Content Studio worker] Article status update failed: '.get_class($e));return false;}
