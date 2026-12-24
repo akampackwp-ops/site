@@ -1258,7 +1258,7 @@ function google_reports_migrate_legacy_orders(): array
             'status' => !empty($request['imported']) ? 'completed' : 'pending',
             'created_at' => $createdAt,
             'updated_at' => gmdate(DATE_ATOM),
-            'order_path' => '.kaveh/orders/google_reports/' . $id . '.json',
+            'order_path' => $remoteOrderPath,
             'delivery_path' => $remoteDeliveryPath,
             'task_title' => 'تحلیل گزارش تلفیقی گوگل',
             'source_package_type' => 'analysis_request',
@@ -1273,27 +1273,7 @@ function google_reports_migrate_legacy_orders(): array
         }
         if (!$connected || $repository['repository'] === '') continue;
 
-        $legacyDeliveryPath = '.kaveh/deliveries/google_reports/' . $id . '.json';
-        try {
-            $legacyDelivery = google_reports_github_read($legacyDeliveryPath);
-            if (google_reports_delivery_is_valid($legacyDelivery, $id . '.json')) {
-                $localOrder['status'] = 'delivery_received';
-                $localOrder['delivery_received_at'] = (string) ($legacyDelivery['created_at'] ?? gmdate(DATE_ATOM));
-                cms_order_chatgpt_json_write($orderPath, $localOrder);
-                $artifacts = cms_order_chatgpt_save_artifacts('google_reports', $id, $legacyDelivery);
-                cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries', 'google_reports', $id), $legacyDelivery);
-                cms_order_chatgpt_update_local_order('google_reports', $id, ['artifacts' => $artifacts]);
-                $request['migrated_to_order_chatgpt'] = true;
-                $request['order_status'] = 'delivery_received';
-                $request['github_path'] = $remoteOrderPath;
-                google_reports_json_write(google_reports_root() . '/requests/' . $id . '.json', $request);
-                $result['legacy_deliveries']++;
-                continue;
-            }
-        } catch (Throwable $legacyError) {
-            // A missing legacy delivery is expected; the order will be moved to the new workspace below.
-        }
-
+        // Repository-global legacy deliveries have no verified site owner; never import them.
         try {
             $snapshot = google_reports_json_read($snapshotPath);
             $package = google_reports_analysis_package_build($snapshot, $id, (string) ($request['trigger'] ?? 'manual'));
