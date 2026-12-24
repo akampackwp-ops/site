@@ -1222,6 +1222,7 @@ function google_reports_mark_order_needs_revision(string $id, string $note): voi
         google_reports_github_write($statusPath, [
             'schema_version' => 1,
             'module' => 'google_reports',
+            'site_id' => cms_order_chatgpt_site_id(),
             'order_id' => $id,
             'internal_order_id' => $orderId,
             'status' => 'needs_revision',
