@@ -483,6 +483,9 @@ $assert(str_contains($bootstrapSource, 'مهاجرت مالکیت‌محور ل�
 $assert(str_contains($bootstrapSource, 'cms_installation_identity_matches_lock($config[\'site_id\'], $config[\'installation_id\'], $installLockContents)'), 'bootstrap compares both configured identities with the private installation marker');
 $assert(str_contains($bootstrapSource, "define('CMS_INSTALLATION_ID', \$config['installation_id'])"), 'bootstrap exposes validated installation identity as a runtime constant');
 $assert(str_contains($installerSource, '$installationId = cms_installation_generate_installation_id()'), 'installer generates a fresh installation identity');
+$assert(str_contains($installerSource, 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()') && str_contains($installerSource, 'if ($existingTableCount !== 0)'), 'installer refuses a non-empty database before creating schema');
+$assert(str_contains($installerSource, 'if (is_link($configFile) || file_exists($configFile))'), 'installer refuses to overwrite an existing copied config.php');
+$assert(str_contains($installerSource, "SELECT GET_LOCK('cms_schema_migrations', 10)"), 'installer serializes concurrent installs targeting the same database');
 $assert(str_contains($installerSource, '$lockContents = "site_id=" . $siteId . "\\ninstallation_id=" . $installationId'), 'installer records both identities in the private install marker');
 $assert(str_contains($configExampleSource, "'installation_id'"), 'example config documents the independent installation identity');
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
@@ -542,8 +545,8 @@ $runBootstrapFixture = static function (string $case) use ($bootstrapFixtureBase
         || file_put_contents($brand . '/README.md', "# Fixture brand knowledge\n") === false) {
         throw new RuntimeException('Could not prepare bootstrap fixture files.');
     }
-    $siteId = '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10';
-    $installationId = '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21';
+    $siteId = $case === 'copy-two' ? '9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32' : '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10';
+    $installationId = $case === 'copy-two' ? 'ac7d5f14-6e9a-4b1d-8f45-9e8d7c6b5a43' : '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21';
     $config = [
         'site_name' => 'Fixture Site',
         'site_id' => $siteId,
@@ -593,11 +596,20 @@ $runBootstrapFixture = static function (string $case) use ($bootstrapFixtureBase
 try {
     $validBootstrap = $runBootstrapFixture('valid');
     $validBootstrapData = json_decode($validBootstrap['stdout'], true);
+    $copiedBootstrap = $runBootstrapFixture('copy-two');
+    $copiedBootstrapData = json_decode($copiedBootstrap['stdout'], true);
     $assert($validBootstrap['exit'] === 0 && is_array($validBootstrapData)
         && ($validBootstrapData['installed'] ?? false) === true
         && ($validBootstrapData['site_id'] ?? null) === '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10'
         && ($validBootstrapData['installation_id'] ?? null) === '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21',
         'real bootstrap accepts valid site and installation identities and publishes runtime constants');
+    $assert($copiedBootstrap['exit'] === 0 && is_array($copiedBootstrapData)
+        && ($copiedBootstrapData['installed'] ?? false) === true
+        && ($copiedBootstrapData['site_id'] ?? null) === '9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32'
+        && ($copiedBootstrapData['installation_id'] ?? null) === 'ac7d5f14-6e9a-4b1d-8f45-9e8d7c6b5a43'
+        && ($copiedBootstrapData['site_id'] ?? null) !== ($validBootstrapData['site_id'] ?? null)
+        && ($copiedBootstrapData['installation_id'] ?? null) !== ($validBootstrapData['installation_id'] ?? null),
+        'two independent copied-install fixtures bootstrap with distinct site and installation identities');
     foreach (['missing-site-id', 'invalid-site-id', 'missing-installation-id', 'invalid-installation-id', 'tampered-marker', 'tampered-installation-marker'] as $case) {
         $result = $runBootstrapFixture($case);
         $assert($result['exit'] !== 0 && !str_contains($result['stdout'], '"installed":true'),
