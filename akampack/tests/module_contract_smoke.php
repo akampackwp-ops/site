@@ -268,7 +268,7 @@ $assert(str_contains($publicIndex, "!is_array(\$item) && \$pageSlug === null && 
 
 $adminLayout = (string) file_get_contents($root . '/admin/layout-start.php');
 $assert(str_contains($adminLayout, 'foreach (cms_modules_catalog() as $moduleItem)')
-    && str_contains($adminLayout, "($moduleItem['status'] ?? '') !== 'active'")
+    && str_contains($adminLayout, "(\$moduleItem['status'] ?? '') !== 'active'")
     && str_contains($adminLayout, "'key' => 'module-' . $slug")
     && str_contains($adminLayout, "'url' => '/admin/module.php?module=' . rawurlencode($slug)")
     && str_contains($adminLayout, "'permission' => $permission"),
