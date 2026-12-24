@@ -197,3 +197,33 @@
 .content-studio .cs-social-title-field input:focus{outline:2px solid #2f66fd;outline-offset:1px}
 .content-studio .cs-social-title-field input:disabled{opacity:.7}
 .content-studio .cs-social-title-status{font-size:11px;color:var(--cs-muted,#64748b)}
+
+/* GitHub dashboard palette alignment — keep Content Studio surfaces consistent. */
+.content-studio{color:#2c414b}
+.content-studio .cs-head h1,.content-studio .cs-panel h2,.content-studio .cs-panel h3{color:#203e4a}
+.content-studio .cs-head p:not(.eyebrow),.content-studio .cs-panel p:not(.eyebrow),.content-studio .cs-panel small,.content-studio .cs-meta{color:#71838a}
+.content-studio .cs-panel,.content-studio .cs-article,.content-studio .cs-batch-action,.content-studio .cs-publish-schedule{border-color:#e1e9ec;background:#fff}
+.content-studio .cs-panel{border-radius:14px}
+.content-studio .cs-article{border-color:#e3eaec;background:#fff}
+.content-studio .cs-primary{border:1px solid #205d5b;background:#205d5b;color:#fff}
+.content-studio .cs-primary:hover:not(:disabled){border-color:#174e50;background:#174e50}
+.content-studio .cs-secondary,.content-studio .cs-icon-action{border:1px solid #dce8e7;background:#edf3f4;color:#245b62}
+.content-studio .cs-secondary:hover:not(:disabled),.content-studio .cs-icon-action:hover{border-color:#b9d8d2;background:#e9f4f1;color:#205d5b}
+.content-studio .cs-link{border:1px solid #dce8e7;background:#eaf7ee;color:#176b37}
+.content-studio .cs-notice.success{border:1px solid #dcebe1;background:#eef8f1;color:#28633c}
+.content-studio .cs-notice.error{border:1px solid #f1d9d6;background:#fff0ee;color:#a52a22}
+.content-studio .cs-empty,.content-studio .cs-slot-empty{border-color:#e3eaec;background:#fbfdfd;color:#71838a}
+.content-studio .cs-status{border:1px solid #dce8e7;background:#f0f5f5;color:#60777b}
+.content-studio .cs-status.completed,.content-studio .cs-image-ready{background:#eaf7ee;color:#176b37}
+.content-studio input:focus,.content-studio select:focus,.content-studio textarea:focus,.content-studio .cs-social-title-field input:focus{outline:2px solid #9fc7bf;outline-offset:1px;border-color:#9fc7bf}
+.content-studio .cs-article,.content-studio .cs-image-form,.content-studio .cs-editorial,.content-studio .cs-cron-note,.content-studio .cs-prompt-panel{box-shadow:none}
+.content-studio .cs-image-form,.content-studio .cs-editorial,.content-studio .cs-cron-note,.content-studio .cs-prompt-panel{border-color:#e1e9ec;background:#f8fbfb}
+.content-studio .cs-image-dropzone{border-color:#cbdcda;background:#fbfdfd;color:#60777b}
+.content-studio .cs-image-dropzone:hover,.content-studio .cs-image-dropzone:focus-visible,.content-studio .cs-image-dropzone.is-dragover{border-color:#8bbab1;background:#edf7f5}
+.content-studio .cs-image-dropzone-plus{border-color:#dce8e7;color:#34716c}
+.content-studio .cs-publish-schedule strong,.content-studio .cs-slot-channel-head strong{color:#294653}
+.content-studio .cs-publish-schedule small,.content-studio .cs-publish-schedule label{color:#71838a}
+.content-studio .cs-order-counts>div{border-color:#e3eaec;background:#fbfdfd}
+.content-studio .cs-order-counts strong{color:#203e4a}
+.content-studio .cs-order-counts span{color:#71838a}
+
