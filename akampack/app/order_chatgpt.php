@@ -2006,7 +2006,7 @@ function cms_order_chatgpt_mark_completed(string $module, string $orderId, array
                 $local = cms_order_chatgpt_update_local_order_unlocked($module, $orderId, ['remote_completion_pending' => false, 'remote_completed_at' => gmdate(DATE_ATOM)]);
             }
         } catch (Throwable $remoteError) {
-            error_log('ChatGPT order remote completion marker deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteError));
+            error_log('ChatGPT order remote completion marker deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteError) . ' — ' . substr($remoteError->getMessage(), 0, 300));
             $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
         }
         return $local;
