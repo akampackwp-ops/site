@@ -35,6 +35,11 @@ try {
     exit('بارگذاری تنظیمات نصب ممکن نیست؛ فایل تنظیمات باید اصلاح یا از نسخه پشتیبان معتبر بازیابی شود.');
 }
 
+if (is_array($config) && (!array_key_exists('site_id', $config) || !array_key_exists('installation_id', $config))) {
+    http_response_code(503);
+    exit('مهاجرت مالکیت‌محور لازم است؛ نصب قدیمی باید پیش از اجرا به هویت مستقل سایت و نصب مجهز شود.');
+}
+
 if (!cms_installation_runtime_config_is_valid($config)) {
     http_response_code(503);
     exit('تنظیمات نصب ناقص یا ناسازگار است؛ سامانه بدون fallback متوقف شد.');
