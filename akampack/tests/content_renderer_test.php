@@ -137,6 +137,13 @@ if (class_exists(DOMDocument::class)) {
     $assert(str_contains($coloredText, 'style="color:#1a2b3c"') && !str_contains($coloredText, 'font-weight'), 'article HTML keeps only a safe text color declaration');
     $unsafeInlineStyle = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<p><span style="color:#fff;background:url(https://evil.test/a)">متن</span></p>']]]);
     $assert(!str_contains($unsafeInlineStyle, 'style=') && str_contains($unsafeInlineStyle, 'متن'), 'article HTML removes unsafe inline CSS while preserving text');
+    $heroVideo = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section id="top" class="hero top"><video class="hero-media" autoplay muted loop playsinline preload="auto"><source src="/akampack/media/header.mp4" type="video/mp4"></video><a href="/akampack/#about">درباره</a></section>']]]);
+    $assert(str_contains($heroVideo, '<video') && str_contains($heroVideo, '<source')
+        && str_contains($heroVideo, 'src="/akampack/media/header.mp4"')
+        && str_contains($heroVideo, 'href="/akampack/#about"')
+        && !str_contains($heroVideo, '/eraee/img/header.mp4'), 'safe home hero video source and installation-local links survive HTML rendering unchanged');
+    $orphanSource = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><source src="/akampack/media/header.mp4" type="video/mp4"><p>متن</p></section>']]]);
+    $assert(!str_contains($orphanSource, '<source'), 'video source elements outside a video are removed');
     $styledHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><style>.hero{color:#123}</style><h2>عنوان</h2></section>']]]);
     $assert(str_contains($styledHtml, '<style>.hero{color:#123}</style>'), 'HTML section preserves safe embedded CSS');
     $commentedCss = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{color:red;/* safe note */background:white}</style></section>']]]);
