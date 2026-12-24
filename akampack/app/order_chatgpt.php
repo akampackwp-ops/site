@@ -740,7 +740,16 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
     $published = [];
     $failed = [];
     $failedKeys = [];
-    foreach (cms_order_chatgpt_local_orders() as $local) {
+    $queue = cms_order_chatgpt_local_orders();
+    // Send fresh queued orders before retrying failures, so one bad connection
+    // never blocks the remaining first-time submissions.
+    usort($queue, static function (array $left, array $right): int {
+        $leftPriority = ($left['status'] ?? '') === 'queued' ? 0 : 1;
+        $rightPriority = ($right['status'] ?? '') === 'queued' ? 0 : 1;
+        if ($leftPriority !== $rightPriority) return $leftPriority <=> $rightPriority;
+        return strcmp((string) ($left['created_at'] ?? ''), (string) ($right['created_at'] ?? ''));
+    });
+    foreach ($queue as $local) {
         if (count($published) + count($failed) >= $limit) break;
         if (!in_array(($local['status'] ?? ''), ['queued', 'send_failed'], true) || empty($local['local_outbox'])) continue;
         $module = (string) ($local['module'] ?? '');
@@ -781,6 +790,18 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package)) {
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
+            if (!empty($package['_kaveh_archive_previous_slot']) && $module === 'google_reports') {
+                $slotFilename = (string) ($package['remote_order_filename'] ?? '');
+                if (preg_match('/\\Agoogle-reports-([1-5])\\.json\\z/D', $slotFilename, $slotMatch) !== 1) {
+                    throw new RuntimeException('شناسه جایگاه قبلی گزارش گوگل معتبر نیست.');
+                }
+                $archiveId = preg_replace('/[^a-zA-Z0-9-]/', '-', $orderId);
+                foreach (['orders', 'status', 'deliveries'] as $kind) {
+                    $oldRemotePath = cms_order_chatgpt_remote_directory('google_reports', $kind) . '/' . $slotFilename;
+                    cms_order_chatgpt_archive_remote_file($oldRemotePath, 'archive-' . $archiveId . '-slot-' . $slotMatch[1] . '-' . $kind . '.json');
+                }
+                unset($package['_kaveh_archive_previous_slot']);
+            }
             $remote = cms_order_chatgpt_github_write(
                 (string) $package['order_path'],
                 $package,
@@ -809,10 +830,10 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     $fresh['send_attempts'] = min(255, (int) ($fresh['send_attempts'] ?? 0) + 1);
                     $fresh['send_error'] = substr($exception->getMessage(), 0, 1500);
                     $fresh['updated_at'] = gmdate(DATE_ATOM);
-                    if ($fresh['send_attempts'] >= 10) $fresh['status'] = 'send_failed';
+                    $fresh['status'] = 'send_failed';
                     if ($publishLockHeld) {
                         cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
-                            'status' => ($fresh['status'] ?? '') === 'superseded' ? 'superseded' : (($fresh['send_attempts'] ?? 0) >= 10 ? 'send_failed' : 'queued'),
+                            'status' => ($fresh['status'] ?? '') === 'superseded' ? 'superseded' : 'send_failed',
                             'send_attempts' => $fresh['send_attempts'] ?? 0,
                             'send_error' => $fresh['send_error'] ?? '',
                         ]);
