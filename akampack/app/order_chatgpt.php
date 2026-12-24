@@ -1100,7 +1100,17 @@ function cms_order_chatgpt_adopt_legacy_local_order(string $path, string $module
         throw new InvalidArgumentException('شناسه سفارش قدیمی برای ارتقا معتبر نیست.');
     }
     $expectedPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
-    if (!hash_equals($expectedPath, $path) || is_link($path) || !is_file($path)) {
+    clearstatcache(true, $path);
+    clearstatcache(true, $expectedPath);
+    $actualRealPath = realpath($path);
+    $expectedRealPath = realpath($expectedPath);
+    $actualStat = @lstat($path);
+    $pathMatches = is_string($actualRealPath) && is_string($expectedRealPath)
+        && (PHP_OS_FAMILY === 'Windows'
+            ? strcasecmp($actualRealPath, $expectedRealPath) === 0
+            : hash_equals($expectedRealPath, $actualRealPath));
+    if (!$pathMatches || is_link($path) || !is_array($actualStat)
+        || (($actualStat['mode'] & 0170000) !== 0100000)) {
         throw new RuntimeException('فقط سفارش محلی داخل فضای خصوصی نصب جاری قابل ارتقا است.');
     }
     $order = cms_order_chatgpt_json_read($path);
