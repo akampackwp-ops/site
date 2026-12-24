@@ -324,14 +324,30 @@ p:not(:first-child){margin-block-start:12px}
   body:has(.sitehead) .mobilenav > nav {
     position: absolute;
     inset-block-start: calc(100% + 8px);
+    inset-block-end: auto;
     inset-inline-end: 0;
+    inset-inline-start: auto;
     z-index: 40;
     display: grid;
     gap: 3px;
+    width: auto;
     min-width: min(260px, calc(100vw - 32px));
+    height: auto;
+    max-height: calc(100vh - 110px);
+    overflow: auto;
     padding: 8px;
     border: 1px solid #dce7e7;
+    border-radius: 0;
     background: #fff;
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  body:has(.sitehead) .mobilenav[open] > nav {
+    visibility: visible;
+    pointer-events: auto;
   }
 
   body:has(.sitehead) .mobilenav > nav a {

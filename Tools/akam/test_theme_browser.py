@@ -85,23 +85,9 @@ def test_page(browser, browser_name: str, page_name: str) -> int:
         first_link = mobile_menu.locator('nav a[href^="#"]').first
         check(first_link.count() == 1,
               f"{browser_name}/{page_name}: native mobile menu has no section links")
-        link_state = first_link.evaluate("""(node) => {
-          const rect = node.getBoundingClientRect();
-          const style = getComputedStyle(node);
-          const nav = node.closest('nav');
-          const navStyle = getComputedStyle(nav);
-          return {
-            display: style.display, visibility: style.visibility, opacity: style.opacity,
-            width: rect.width, height: rect.height, top: rect.top, left: rect.left,
-            navDisplay: navStyle.display, navVisibility: navStyle.visibility,
-            detailsOpen: node.closest('details').open
-          };
-        }""")
         check(first_link.is_visible(),
-              f"{browser_name}/{page_name}: native mobile menu section link is hidden: {link_state}")
-        # Dispatch a real DOM click after visibility is confirmed; smooth-scroll
-        # animation can otherwise make WebKit's pointer hit-test timing flaky.
-        first_link.evaluate("(node) => node.click()")
+              f"{browser_name}/{page_name}: native mobile menu section link is hidden")
+        first_link.click(timeout=5000)
         check(not mobile_menu.evaluate("(node) => node.open"),
               f"{browser_name}/{page_name}: native mobile menu did not close after navigation")
 
