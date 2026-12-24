@@ -1969,7 +1969,7 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
         || !is_bool($journal['had_old'] ?? null)
         || !is_string($journal['old_hash'] ?? null)
         || !is_string($journal['new_hash'] ?? null)
-        || preg_match('/\\Apublished\\/[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_-]+\\/[a-z0-9]+(?:-[a-z0-9]+)*\\/index\\.html\\z/D', $journal['output_relative']) !== 1
+        || preg_match('/\\Apublished\\/[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_-]+\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $journal['output_relative']) !== 1
         || preg_match('/\Aindex-stage-[a-f0-9]{16}\.html\z/D', $journal['stage_name']) !== 1
         || preg_match('/\Aindex\.html\.backup\.[a-f0-9]{16}\z/D', $journal['backup_name']) !== 1
         || preg_match('/\A[a-f0-9]{64}\z/D', $journal['new_hash']) !== 1
@@ -3004,7 +3004,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (is_string($oldOutputPath)
-            && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[a-z0-9]+(?:-[a-z0-9]+)*\\/index\\.html\\z/D', $oldOutputPath) === 1) {
+            && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
             $oldFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldOutputPath);
             if (!is_link($oldFile) && is_file($oldFile)
                 && cms_multilingual_path_within(realpath($oldFile) ?: '', $root)) @unlink($oldFile);
