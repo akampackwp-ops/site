@@ -28,6 +28,7 @@ try {
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $notice = '';
 $error = '';
+$ajaxExtra = [];
 $repositorySettings = cms_github_repository_settings();
 $githubConfig = cms_github_config_read();
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -40,13 +41,42 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
         if ($action === 'publish_queued_orders') {
-            $publishResult = cms_order_chatgpt_publish_queued(200);
-            $publishedCount = count($publishResult['published']);
-            $failedCount = count($publishResult['failed']);
-            $notice = $publishedCount . ' سفارش در GitHub ثبت شد.'
-                . ($failedCount > 0 ? ' ارسال ' . $failedCount . ' سفارش ناموفق بود؛ جزئیات هر سفارش در فهرست قابل مشاهده است.' : '');
-            if ($publishedCount === 0 && $failedCount === 0) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
-        } elseif ($action === 'retry_failed_orders') {
+            // One order per short request. Release the PHP session lock before
+            // any network I/O so other admin and frontend requests stay responsive.
+            if (function_exists('set_time_limit')) @set_time_limit(25);
+            $googleReportsLib = dirname(__DIR__) . '/modules/google_reports/lib.php';
+            if (is_file($googleReportsLib) && !is_link($googleReportsLib)) require_once $googleReportsLib;
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            $publishResult = cms_order_chatgpt_publish_queued(1);
+            foreach (($publishResult['published'] ?? []) as $publishedOrderId) {
+                if (function_exists('google_reports_update_order_transport')) {
+                    try { google_reports_update_order_transport((string) $publishedOrderId, 'sent'); }
+                    catch (Throwable $stateError) { error_log('Google Reports sent state update failed: ' . get_class($stateError)); }
+                }
+            }
+            foreach (($publishResult['failed_keys'] ?? []) as $failedKey) {
+                if (!is_string($failedKey) || !str_starts_with($failedKey, 'google_reports/')) continue;
+                $failedOrderId = substr($failedKey, strlen('google_reports/'));
+                if (function_exists('google_reports_update_order_transport')) {
+                    try { google_reports_update_order_transport($failedOrderId, 'send_failed'); }
+                    catch (Throwable $stateError) { error_log('Google Reports failed state update failed: ' . get_class($stateError)); }
+                }
+            }
+            $publishedCount = count($publishResult['published'] ?? []);
+            $failedCount = count($publishResult['failed'] ?? []);
+            $remaining = array_filter(cms_order_chatgpt_local_orders(), static fn(array $order): bool =>
+                !empty($order['local_outbox']) && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
+            );
+            $hasMore = $failedCount === 0 && $remaining !== [];
+            $ajaxExtra = [
+                'has_more' => $hasMore,
+                'published_count' => $publishedCount,
+                'failed_count' => $failedCount,
+            ];
+            $notice = $publishedCount . ' سفارش در این مرحله ثبت شد.'
+                . ($failedCount > 0 ? ' ارسال یک سفارش ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
+            if ($publishedCount === 0 && $failedCount === 0 && !$hasMore) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
+        } elseif ($action === 'refresh_all_orders') {
             $retry = cms_order_chatgpt_retry_failed_sends(200);
             $sentCount = count($retry['published']);
             $failedCount = count($retry['failed']);
@@ -200,7 +230,7 @@ if ($isAjax) {
         ]);
     }
     if ($error !== '') cms_admin_json_response(false, $error, 422);
-    cms_admin_json_response(true, $notice !== '' ? $notice : 'عملیات انجام شد.');
+    cms_admin_json_response(true, $notice !== '' ? $notice : 'عملیات انجام شد.', 200, $ajaxExtra);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (isset($_GET['seo_orders_created']) || isset($_GET['seo_orders_failed']))) {
@@ -490,35 +520,53 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     status.classList.toggle('error', failed);
     status.hidden = !message;
   };
+  const refreshCard = async () => {
+    const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
+    if (!page.ok) return;
+    const markup = await page.text();
+    const parsed = new DOMParser().parseFromString(markup, 'text/html');
+    const currentCard = document.querySelector('.github-card-wide');
+    const nextCard = parsed.querySelector('.github-card-wide');
+    if (currentCard && nextCard) currentCard.replaceWith(nextCard);
+  };
   document.addEventListener('submit', async (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !form.classList.contains('github-retry-form')) return;
+    if (!(form instanceof HTMLFormElement)
+      || (!form.classList.contains('github-action-publish') && !form.classList.contains('github-action-refresh'))) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (form.dataset.busy === '1') return;
     form.dataset.busy = '1';
+    const publishing = form.classList.contains('github-action-publish');
     const button = form.querySelector('button[type="submit"]');
-    if (button) { button.disabled = true; button.removeAttribute('data-save-state'); button.classList.remove('has-save-error','is-saved','is-saving'); }
-    setStatus('در حال بروزرسانی…');
+    if (button) button.disabled = true;
+    let sent = 0;
+    let failed = 0;
+    let keepGoing = true;
     try {
-      const response = await fetch(window.location.pathname + window.location.search, {
-        method: 'POST', body: new FormData(form), credentials: 'same-origin', cache: 'no-store',
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-      });
-      const raw = await response.text();
-      let result;
-      try { result = JSON.parse(raw.replace(/^\\uFEFF/, '').trim()); }
-      catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست (HTTP ' + response.status + ').'); }
-      if (!response.ok || result.ok !== true) throw new Error(result.message || 'بروزرسانی انجام نشد.');
-      setStatus(result.message || 'بروزرسانی انجام شد.', result.partial === true);
-      const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
-      if (page.ok) {
-        const markup = await page.text();
-        const parsed = new DOMParser().parseFromString(markup, 'text/html');
-        const currentCard = document.querySelector('.github-card-wide');
-        const nextCard = parsed.querySelector('.github-card-wide');
-        if (currentCard && nextCard) currentCard.replaceWith(nextCard);
+      while (keepGoing) {
+        const response = await fetch(window.location.pathname + window.location.search, {
+          method: 'POST', body: new FormData(form), credentials: 'same-origin', cache: 'no-store',
+          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const raw = await response.text();
+        let result;
+        try { result = JSON.parse(raw.replace(/^\\uFEFF/, '').trim()); }
+        catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست (HTTP ' + response.status + ').'); }
+        if (!response.ok || result.ok !== true) throw new Error(result.message || 'عملیات انجام نشد.');
+        if (!publishing) {
+          setStatus(result.message || 'بروزرسانی انجام شد.', result.partial === true);
+          break;
+        }
+        sent += Number(result.published_count || 0);
+        failed += Number(result.failed_count || 0);
+        keepGoing = result.has_more === true && failed === 0;
+        setStatus(keepGoing
+          ? 'ارسال مرحله‌ای ادامه دارد؛ ' + sent + ' سفارش ثبت شد…'
+          : (result.message || ('ارسال تمام شد؛ ' + sent + ' سفارش ثبت شد.')));
+        if (keepGoing) await new Promise(resolve => setTimeout(resolve, 120));
       }
+      await refreshCard();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.', true);
     } finally {
