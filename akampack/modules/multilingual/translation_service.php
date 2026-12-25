@@ -2003,11 +2003,12 @@ function cms_multilingual_build_document(
         $alternates = $pdo->prepare(
             "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix
              FROM mod_multilingual_entries e
-             INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
-             WHERE e.source_content_id = :source_id AND e.status = 'published'
-               AND e.equivalence_verified = 1 ORDER BY e.locale"
+             INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+             WHERE e.source_content_id = :source_id AND e.content_type = :content_type
+               AND e.status = 'published' AND e.equivalence_verified = 1
+             ORDER BY e.locale"
         );
-        $alternates->execute(['source_id' => $sourceId]);
+        $alternates->execute(['source_id' => $sourceId, 'content_type' => (string) $sourceRow['content_type']]);
         $alternateRows = $alternates->fetchAll(PDO::FETCH_ASSOC);
         $currentLocaleFound = $locale === 'fa-IR';
         foreach ($alternateRows as $alternate) {
