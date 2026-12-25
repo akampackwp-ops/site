@@ -352,11 +352,47 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     );
     $memoryQuery->execute(['source_id' => $sourceContentId, 'locale' => $targetLocale]);
     $memoryRows = $memoryQuery->fetchAll(PDO::FETCH_ASSOC);
-    // Existing sites without segment memory receive one safe full baseline once.
-    // From the next source revision onward, only changed/new segments are exported.
-    $segments = $memoryRows === []
+    $bodyMemoryRows = array_values(array_filter(
+        $memoryRows,
+        static fn (array $row): bool => !str_starts_with((string) ($row['segment_id'] ?? ''), 'meta_')
+    ));
+    // Existing sites without body memory receive one safe full baseline once.
+    // From the next source revision onward, only changed/new body segments are exported.
+    $segments = $bodyMemoryRows === []
         ? $allSegments
-        : cms_multilingual_segment_delta($allSegments, $memoryRows);
+        : cms_multilingual_segment_delta($allSegments, $bodyMemoryRows);
+
+    $metadataFields = ['title', 'slug', 'excerpt', 'seo_title', 'seo_description', 'seo_keyword'];
+    $metadataMemory = [];
+    foreach ($memoryRows as $memoryRow) {
+        $segmentId = (string) ($memoryRow['segment_id'] ?? '');
+        if (str_starts_with($segmentId, 'meta_')) $metadataMemory[substr($segmentId, 5)] = $memoryRow;
+    }
+    $targetMetadata = [];
+    $metadataSegments = [];
+    foreach ($metadataFields as $field) {
+        $sourceValue = (string) ($source[$field] ?? '');
+        $known = $metadataMemory[$field] ?? null;
+        if ($sourceValue !== '' && is_array($known)
+            && ($known['status'] ?? '') === 'approved'
+            && is_string($known['source_hash'] ?? null)
+            && hash_equals(hash('sha256', $sourceValue), $known['source_hash'])
+            && ($known['source_text'] ?? null) === $sourceValue
+            && is_string($known['translation'] ?? null)
+            && trim($known['translation']) !== '') {
+            $targetMetadata[$field] = (string) $known['translation'];
+            continue;
+        }
+        $targetMetadata[$field] = '';
+        if ($sourceValue !== '') {
+            $metadataSegments[] = [
+                'id' => 'meta_' . $field,
+                'field' => $field,
+                'source' => $sourceValue,
+                'source_hash' => hash('sha256', $sourceValue),
+            ];
+        }
+    }
 
     return [
         'format' => 'kaveh-translation-package',
@@ -379,24 +415,25 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         ],
         'target' => [
             'locale' => $targetLocale,
-            'title' => '',
-            'excerpt' => '',
-            'slug' => '',
+            'title' => $targetMetadata['title'],
+            'excerpt' => $targetMetadata['excerpt'],
+            'slug' => $targetMetadata['slug'],
             'category' => '',
             'category_slug' => '',
             'source_category_id' => null,
-            'seo_title' => '',
-            'seo_description' => '',
-            'seo_keyword' => '',
+            'seo_title' => $targetMetadata['seo_title'],
+            'seo_description' => $targetMetadata['seo_description'],
+            'seo_keyword' => $targetMetadata['seo_keyword'],
         ],
         'segments' => $segments,
+        'metadata_segments' => $metadataSegments,
         'instructions' => [
             'The target locale is fixed by target.locale; translate only into that language.',
             'Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.',
-            'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields, including seo_keyword.',
+            'Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.',
             'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
-            'Return valid UTF-8 JSON using this same schema.',
+            'Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged.',
         ],
     ];
 }
@@ -441,6 +478,8 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         || !is_array($package['target'] ?? null)
         || !is_array($package['segments'] ?? null)
         || !array_is_list($package['segments'])
+        || (($package['schema'] ?? null) === 3 && (!is_array($package['metadata_segments'] ?? null)
+            || !array_is_list($package['metadata_segments'])))
         || (($package['schema'] ?? null) === 3 && ($package['delta_segments_only'] ?? null) !== true)
         || (($package['schema'] ?? null) !== 3 && array_key_exists('delta_segments_only', $package))) {
         throw new InvalidArgumentException('ساختار فایل تبادل ترجمه معتبر نیست.');
@@ -541,6 +580,30 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     if (!cms_multilingual_slug_is_valid($target['slug'])) {
         throw new InvalidArgumentException('نامک زبان مقصد معتبر نیست.');
     }
+    $allowedMetadataFields = ['title', 'slug', 'excerpt', 'seo_title', 'seo_description', 'seo_keyword'];
+    if (($package['schema'] ?? null) === 3) {
+        $seenMetadataFields = [];
+        foreach ($package['metadata_segments'] as $metadataSegment) {
+            $field = is_array($metadataSegment) && is_string($metadataSegment['field'] ?? null)
+                ? $metadataSegment['field'] : '';
+            $sourceValue = is_string($source[$field] ?? null) ? $source[$field] : null;
+            if (!is_array($metadataSegment)
+                || !in_array($field, $allowedMetadataFields, true)
+                || isset($seenMetadataFields[$field])
+                || ($metadataSegment['id'] ?? null) !== 'meta_' . $field
+                || !is_string($metadataSegment['source'] ?? null)
+                || $sourceValue === null
+                || $metadataSegment['source'] !== $sourceValue
+                || !is_string($metadataSegment['source_hash'] ?? null)
+                || !hash_equals(hash('sha256', $sourceValue), $metadataSegment['source_hash'])
+                || !is_string($target[$field] ?? null)
+                || trim($target[$field]) === '') {
+                throw new InvalidArgumentException('یکی از فیلدهای metadata ترجمه ناقص، تکراری یا دستکاری‌شده است.');
+            }
+            $seenMetadataFields[$field] = true;
+        }
+    }
+
     $metadataLimits = [
         'title' => 360,
         'excerpt' => 1000,
@@ -1829,10 +1892,14 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         'locale' => $result['locale'],
     ]);
     $storedSegmentMemory = $memoryRead->fetchAll(PDO::FETCH_ASSOC);
+    $storedBodyMemory = array_values(array_filter(
+        $storedSegmentMemory,
+        static fn (array $row): bool => !str_starts_with((string) ($row['segment_id'] ?? ''), 'meta_')
+    ));
     $mergedContent = cms_multilingual_apply_segment_memory(
         $sourceLoaded['document']['content'],
         $currentSourceSegments,
-        $storedSegmentMemory
+        $storedBodyMemory
     );
     foreach (($package['segments'] ?? []) as $incomingSegment) {
         cms_multilingual_pointer_set(
@@ -1892,6 +1959,25 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                 'source_hash' => hash('sha256', $incomingSegment['source']),
                 'source_text' => $incomingSegment['source'],
                 'translation' => $incomingSegment['translation'],
+                'source_revision' => $result['source_revision'],
+            ]);
+        }
+        $metadataToStore = ($package['schema'] ?? null) === 3
+            ? array_map(static fn (array $item): string => (string) $item['field'], $package['metadata_segments'])
+            : ['title', 'slug', 'excerpt', 'seo_title', 'seo_description', 'seo_keyword'];
+        foreach ($metadataToStore as $field) {
+            $sourceValue = (string) ($package['source'][$field] ?? '');
+            $translationValue = (string) ($package['target'][$field] ?? '');
+            if ($sourceValue === '' || $translationValue === '') continue;
+            $memoryWrite->execute([
+                'source_id' => $result['source_content_id'],
+                'locale' => $result['locale'],
+                'segment_id' => 'meta_' . $field,
+                'path' => '@metadata/' . $field,
+                'field_name' => 'meta:' . $field,
+                'source_hash' => hash('sha256', $sourceValue),
+                'source_text' => $sourceValue,
+                'translation' => $translationValue,
                 'source_revision' => $result['source_revision'],
             ]);
         }
