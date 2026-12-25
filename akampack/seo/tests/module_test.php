@@ -22,8 +22,9 @@ $auditSource = (string) file_get_contents($root . '/audit_service.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/content_repository.php');
 $adminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/seo.php');
+$contentEditorSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/content-edit.php');
 $workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/order-chatgpt-worker.php');
-foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'sitemapEndpointSource', 'rewriteSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'workerSource'] as $sourceName) {
+foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'sitemapEndpointSource', 'rewriteSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'contentEditorSource', 'workerSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
 $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
@@ -109,6 +110,9 @@ $assert(str_contains($adminSource, 'seo-audit-stats') && str_contains($adminSour
 $assert(str_contains($adminSource, "'seo_missing_alt_count'") && str_contains($adminSource, "'seo_featured_image'") && str_contains($adminSource, 'وضعیت تصاویر') && str_contains($adminSource, 'cms_seo_source_metadata_hash($contentRow)'), 'main SEO dashboard shows page image checks and invalidates audits after SEO metadata changes');
 $assert(str_contains($editorAuditSource, "if (\$contentType === 'page')") && str_contains($orderSource, "in_array(\$contentType, ['page', 'article'], true)") && str_contains($orderSource, "'review_mode' => \$isPage ? 'page_metadata_only' : 'full_article_review'") && str_contains($packageSource, "if (\$type === 'page')") && str_contains($packageSource, "\$entry['review_mode'] = 'page_metadata_only'"), 'page editor audits remain metadata and image focused while SEO orders and packages preserve metadata-only page handling');
 $assert(str_contains($runtimeSeoSource, 'cms_seo_detect_request_site_url') && str_contains($runtimeSeoSource, 'cms_seo_robots_directive') && str_contains($runtimeSeoSource, "'sitemap_enabled' => true"), 'SEO domain, robots and sitemap policy are automatic');
+$assert(str_contains($runtimeSeoSource, "'discourage_search_engines' => false") && str_contains($runtimeSeoSource, "!empty($settings['discourage_search_engines'])") && str_contains($runtimeSeoSource, "'sitemap_enabled' => !in_array"), 'the saved site-wide search visibility option controls robots and sitemap availability');
+$assert(str_contains($adminSource, 'از موتورهای جست‌وجو درخواست می‌کنم فعلاً محتوای سایت را ایندکس نکنند') && str_contains($adminSource, 'discourage_search_engines'), 'SEO management exposes the global search-engine visibility checkbox');
+$assert(!str_contains($contentEditorSource, 'name="robots"') && !str_contains($contentEditorSource, 'دستور Robots این محتوا'), 'content editor does not expose a per-content robots override');
 $assert(str_contains($runtimeSeoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"') && str_contains($runtimeSeoSource, 'equivalence_verified = 1') && str_contains($runtimeSeoSource, "'alternates' =>"), 'multilingual sitemaps include only verified published translations with hreflang alternates');
 $assert(str_contains($runtimeSeoSource, '$archiveRootUrls')
     && str_contains($runtimeSeoSource, '$archiveRootCount')
