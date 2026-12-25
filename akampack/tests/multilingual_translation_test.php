@@ -435,7 +435,8 @@ if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element(\
 
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 
-if (!str_contains($staticSource, '$sameAsSiteHomepage')
+if (!str_contains($staticSource, "'blog_is_homepage'")
+    || !str_contains($staticSource, "['blog_is_homepage']")
     || !str_contains($staticSource, "(\$sameAsSiteHomepage ? '' : rawurlencode(\$landingSlug) . '/')")) {
     throw new RuntimeException('A page selected as both home and blog must redirect the archive alias to the locale root.');
 }
@@ -446,10 +447,10 @@ if (!str_contains($staticSource, "rawurlencode(\$landingSlug) . '/'")
     throw new RuntimeException('Selected blog landing aliases must redirect directly to the locale-specific canonical page URL and preserve query parameters.');
 }
 
-if (!str_contains($staticSource, 'if ($locale !== \'fa-IR\') {')
-    || !str_contains($staticSource, 'e.equivalence_verified = 1')
-    || !str_contains($staticSource, 'AND e.locale = :locale')
+if (!str_contains($staticSource, "['blog_locales'][\$locale]")
+    || !str_contains($staticSource, "['locales'][\$locale]")
     || !str_contains($staticSource, '$resolvedSelectedHomepage = true;')
+    || str_contains($staticSource, 'cms_db(')
     || !str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
     || !str_contains($staticSource, '$canonicalRootPath')
     || !str_contains($staticSource, 'existingCanonicalPath')) {
