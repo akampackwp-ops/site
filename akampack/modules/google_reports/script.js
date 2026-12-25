@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         }else if(char==='"'&&field==='')quoted=true;
         else if(char===','){row.push(field);field='';}
         else if(char==='\n'||char==='\r'){
-          if(char==='\\r'&&text[i+1]==='\\n')i++;
+          if(char==='\r'&&text[i+1]==='\n')i++;
           row.push(field);field='';
           if(row.some(value=>value.trim()!==''))rows.push(row);
           row=[];
