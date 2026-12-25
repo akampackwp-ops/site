@@ -85,7 +85,7 @@ try {
         'site_id' => $siteId,
         'installation_id' => $installationId,
         'brand_reference_folder' => 'akampack/docs-brand',
-        'site_origin' => 'https://migration-test.invalid',
+        'site_origin' => '',
         'base_path' => '',
         'private_path' => $private,
         'db' => [
@@ -237,6 +237,131 @@ try {
     $assert((int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_categories')->fetchColumn() === 2,
         'failed category preflight preserves all legacy mapping rows for manual repair');
 
+    // Exercise the real multilingual module lifecycle against a deliberately downgraded schema.
+    $moduleDefinition = require $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'module.php';
+    $installMultilingual = $moduleDefinition['lifecycle']['install'] ?? null;
+    $upgradeMultilingual = $moduleDefinition['lifecycle']['update'] ?? null;
+    $assert(is_callable($installMultilingual) && is_callable($upgradeMultilingual),
+        'multilingual package exposes executable install and update lifecycle callbacks');
+    if (is_callable($installMultilingual) && is_callable($upgradeMultilingual)) {
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_categories');
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_languages');
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_entries');
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_shared');
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_build_queue');
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_translation_jobs');
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_prefix_redirects');
+        $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_source_outputs');
+        $lifecycleContext = ['database' => static fn (): PDO => $pdo];
+        $installMultilingual($lifecycleContext);
+        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale NOT IN ('fa-IR', 'en')");
+        $pdo->exec("UPDATE mod_multilingual_languages SET native_name = 'English custom', url_prefix = 'en', is_enabled = 0 WHERE locale = 'en'");
+        $pdo->exec("INSERT INTO content_categories (name, slug) VALUES ('Legacy category', 'legacy-category')");
+        $sourceCategoryId = (int) $pdo->lastInsertId();
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_categories (locale, source_category_id, name, slug)
+             VALUES ('en', :source_id, 'Legacy category EN', 'legacy-category-en')"
+        )->execute(['source_id' => $sourceCategoryId]);
+        $sourceContentId = '01JGFJJ00000000000000000000';
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash)
+             VALUES (:source_id, 'page', 'en', 'legacy-about', 'Legacy translated title', 'published', 1, :source_hash)"
+        )->execute(['source_id' => $sourceContentId, 'source_hash' => str_repeat('a', 64)]);
+        $pdo->exec("INSERT INTO mod_multilingual_prefix_redirects (old_prefix, locale) VALUES ('legacy-en', 'en')");
+        $pdo->exec('ALTER TABLE mod_multilingual_categories DROP FOREIGN KEY mod_multilingual_categories_source_fk');
+        $pdo->exec('ALTER TABLE mod_multilingual_categories DROP INDEX mod_multilingual_categories_source_locale_unique');
+        $pdo->exec('ALTER TABLE mod_multilingual_languages DROP INDEX mod_multilingual_languages_prefix_unique');
+        $pdo->exec('ALTER TABLE mod_multilingual_languages DROP COLUMN robots');
+        foreach ([
+            'body_html_path', 'body_html_hash', 'pending_category_id', 'pending_slug',
+            'pending_title', 'pending_excerpt', 'pending_body_html_path', 'pending_body_html_hash',
+            'pending_source_revision', 'pending_source_hash', 'pending_source_meta_hash',
+            'source_meta_hash', 'pending_seo_title', 'pending_seo_description',
+            'pending_seo_keyword', 'seo_keyword',
+        ] as $legacyMissingColumn) {
+            $pdo->exec('ALTER TABLE mod_multilingual_entries DROP COLUMN ' . $legacyMissingColumn);
+        }
+        $pdo->exec('DROP TABLE mod_multilingual_source_outputs');
+        $legacyEntryBefore = $pdo->query(
+            "SELECT id, title, slug, status FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
+        )->fetch(PDO::FETCH_ASSOC);
+        $legacyCategoryBefore = $pdo->query(
+            "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en'"
+        )->fetch(PDO::FETCH_ASSOC);
+        $upgradeContext = $lifecycleContext + [
+            'from_version' => '1.17.0',
+            'manifest' => ['version' => '1.18.10'],
+        ];
+        $upgradeMultilingual($upgradeContext);
+        $upgradedColumns = $pdo->query(
+            "SELECT COLUMN_NAME FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_entries'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $assert(in_array('body_html_path', $upgradedColumns, true)
+            && in_array('body_html_hash', $upgradedColumns, true)
+            && in_array('pending_source_meta_hash', $upgradedColumns, true)
+            && in_array('seo_keyword', $upgradedColumns, true),
+            'real module upgrade restores all newer translation metadata columns');
+        $upgradedLanguage = $pdo->query(
+            "SELECT native_name, url_prefix, robots, is_enabled FROM mod_multilingual_languages WHERE locale = 'en'"
+        )->fetch(PDO::FETCH_ASSOC);
+        $assert(($upgradedLanguage['native_name'] ?? null) === 'English custom'
+            && ($upgradedLanguage['url_prefix'] ?? null) === 'en'
+            && ($upgradedLanguage['robots'] ?? null) === 'index,follow'
+            && (int) ($upgradedLanguage['is_enabled'] ?? 1) === 0,
+            'real module upgrade preserves existing locale identity, prefix and enabled state while adding robots defaults');
+        $upgradedEntry = $pdo->query(
+            "SELECT id, title, slug, status FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
+        )->fetch(PDO::FETCH_ASSOC);
+        $assert(is_array($legacyEntryBefore) && is_array($upgradedEntry)
+            && (int) $upgradedEntry['id'] === (int) $legacyEntryBefore['id']
+            && $upgradedEntry['title'] === $legacyEntryBefore['title']
+            && $upgradedEntry['slug'] === $legacyEntryBefore['slug']
+            && $upgradedEntry['status'] === $legacyEntryBefore['status'],
+            'real module upgrade preserves existing translated content rows and their identifiers');
+        $upgradedCategory = $pdo->query(
+            "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en'"
+        )->fetch(PDO::FETCH_ASSOC);
+        $assert(is_array($legacyCategoryBefore) && is_array($upgradedCategory)
+            && (int) $upgradedCategory['id'] === (int) $legacyCategoryBefore['id']
+            && (int) $upgradedCategory['source_category_id'] === $sourceCategoryId
+            && $upgradedCategory['name'] === $legacyCategoryBefore['name']
+            && $upgradedCategory['slug'] === $legacyCategoryBefore['slug'],
+            'real module upgrade preserves translated category mappings and their identifiers');
+        $sourceOutputCount = (int) $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_source_outputs'"
+        )->fetchColumn();
+        $categoryConstraints = $pdo->query(
+            "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+             WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_categories'
+               AND CONSTRAINT_NAME = 'mod_multilingual_categories_source_fk'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $assert($sourceOutputCount === 1
+            && in_array('mod_multilingual_categories_source_fk', $categoryConstraints, true),
+            'real module upgrade restores generated-output storage and the source-category foreign key');
+        $assert((int) $pdo->query(
+            "SELECT COUNT(*) FROM mod_multilingual_prefix_redirects WHERE old_prefix = 'legacy-en' AND locale = 'en'"
+        )->fetchColumn() === 1,
+            'real module upgrade preserves historical language-prefix redirects');
+        $beforeRetry = [
+            'entries' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_entries')->fetchColumn(),
+            'categories' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_categories')->fetchColumn(),
+            'languages' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_languages')->fetchColumn(),
+            'redirects' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_prefix_redirects')->fetchColumn(),
+        ];
+        $upgradeMultilingual($upgradeContext);
+        $afterRetry = [
+            'entries' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_entries')->fetchColumn(),
+            'categories' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_categories')->fetchColumn(),
+            'languages' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_languages')->fetchColumn(),
+            'redirects' => (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_prefix_redirects')->fetchColumn(),
+        ];
+        $assert($beforeRetry === $afterRetry,
+            're-running the real module upgrade is idempotent and does not duplicate translation, category, language or redirect records');
+    }
+
 
     [$repeatExit, $repeatOut, $repeatErr] = $runMigration(['--apply']);
     $assert($repeatExit === 0, 'reapplying an up-to-date migration set is idempotent: ' . $repeatErr);
@@ -287,8 +412,9 @@ try {
             $password,
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
-        $cleanupPdo->exec('DROP TABLE IF EXISTS mod_multilingual_categories');
-        $cleanupPdo->exec('DROP TABLE IF EXISTS mod_multilingual_languages');
+        foreach (['mod_multilingual_categories', 'mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared', 'mod_multilingual_build_queue', 'mod_multilingual_translation_jobs', 'mod_multilingual_prefix_redirects', 'mod_multilingual_source_outputs'] as $table) {
+            $cleanupPdo->exec('DROP TABLE IF EXISTS ' . $table);
+        }
     } catch (Throwable) {
         // Preserve the original integration failure if the database is unavailable during cleanup.
     }
