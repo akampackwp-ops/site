@@ -462,26 +462,13 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-actions label{display:flex;align-items:center;gap:8px}
 .github-status{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;background:#eaf7ef;color:#16743a;font-size:12px}
 .github-status.off{background:#fff1f0;color:#a52a22}
-.github-module-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 22px}
-.github-module-card{padding:16px;border:1px solid #e3eaec;border-radius:12px;background:#fbfdfd}
-.github-module-card h3{margin:0 0 14px;color:#21434e;font-size:14px;font-weight:700}
-.github-module-values{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.github-module-values>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px}
-.github-module-values strong{font-size:22px;line-height:1}
-.github-module-values span{font-size:11px;font-weight:600}
-.github-module-pending{background:#f1f2f3;color:#555b62}
-.github-module-failed{background:#eaf7ee;color:#18713a}
-.github-module-failed.has-failures{background:#ffeaea;color:#b42318}
-.github-module-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 22px}
-.github-module-card{padding:16px;border:1px solid #e3eaec;border-radius:12px;background:#fbfdfd}
-.github-module-card h3{margin:0 0 14px;color:#21434e;font-size:14px;font-weight:700}
-.github-module-values{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.github-module-values>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px}
-.github-module-values strong{font-size:22px;line-height:1}
-.github-module-values span{font-size:11px;font-weight:600}
-.github-module-pending{background:#f1f2f3;color:#555b62}
-.github-module-failed{background:#eaf7ee;color:#18713a}
-.github-module-failed.has-failures{background:#ffeaea;color:#b42318}
+.github-module-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 22px}
+.github-module-summary>span{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;border:1px solid #e3eaec;border-radius:12px;background:#fbfdfd;color:#21434e}
+.github-module-summary>span>strong{grid-column:1/-1;margin:0 0 4px;color:#21434e;font-size:14px;font-weight:700}
+.github-module-summary>span>span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px;font-size:11px;font-weight:600}
+.github-module-summary>span>span:nth-child(2){background:#f1f2f3;color:#555b62}
+.github-module-summary>span>span:nth-child(3){background:#eaf7ee;color:#18713a}
+@media(max-width:520px){.github-module-summary{grid-template-columns:1fr}}
 .github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
 .github-order:hover{padding-inline:10px;background:#f8fbfb}
 .github-order-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
@@ -532,15 +519,9 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button"<?= (!$canReceiveOrders || $receiveCooldownActive) ? ' disabled title="' . cms_escape(!$canReceiveOrders ? 'سفارش ارسال‌شده و منتظر نتیجه‌ای برای دریافت وجود ندارد.' : 'فعلاً فایل یا سفارش جدیدی برای دریافت پیدا نشده است؛ کمی بعد دوباره بررسی می‌شود.') . '"' : '' ?>>دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0): ?>
-<div class="github-module-cards" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
+<div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
 <?php foreach ($moduleCounts as $moduleCount): ?>
-<article class="github-module-card">
-<h3><?= cms_escape($moduleCount['label']) ?></h3>
-<div class="github-module-values">
-<div class="github-module-pending"><strong><?= (int) $moduleCount['unsent'] ?></strong><span>ارسال‌نشده</span></div>
-<div class="github-module-failed"><strong><?= (int) $moduleCount['sent'] ?></strong><span>ارسال‌شده</span></div>
-</div>
-</article>
+<span><strong><?= cms_escape($moduleCount['label']) ?></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
