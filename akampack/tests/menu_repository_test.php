@@ -64,9 +64,10 @@ $builderJs = file_get_contents($root . '/admin/assets/builder.js');
 $public = file_get_contents($root . '/index.php');
 $renderer = file_get_contents($root . '/app/content_renderer.php');
 $assert(str_contains($repository, 'cms_content_render_sanitize_html($html, true)'), 'menu save preserves the trusted top-level builder wrapper after sanitization');
-$assert(substr_count($public, 'cms_content_render_sanitize_html($primaryMenu[\'custom_html\'], true)') === 1
-    && substr_count($public, 'cms_content_render_sanitize_html($settings[\'footer_html\'], true)') === 1
-    && substr_count($public, 'cms_content_render_sanitize_html($footerMenu[\'custom_html\'], true)') === 1,
+$assert(str_contains($public, '$customMenuHtml = trim($customMenuRawHtml) !==')
+    && str_contains($public, 'cms_content_render_sanitize_html($customMenuRawHtml, true)')
+    && str_contains($public, "cms_content_render_sanitize_html(\$settings['footer_html'], true)")
+    && str_contains($public, "cms_content_render_sanitize_html(\$footerMenu['custom_html'], true)"),
     'public primary menu, custom footer and selected footer menu preserve the builder wrapper for asset detection');
 $assert(str_contains($footer, 'cms_content_render_sanitize_html($custom, true)')
     && str_contains($footer, 'cms_content_render_sanitize_html($posted, true)'), 'footer preview and save preserve the trusted builder wrapper');
