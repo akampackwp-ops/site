@@ -835,3 +835,199 @@ function cms_seo_robots_text(array $settings): string
     if ($url !== '') $lines[] = 'Sitemap: ' . rtrim($url, '/') . '/sitemap_index.xml';
     return implode("\n", $lines) . "\n";
 }
+
+
+/**
+ * Core-owned Google/SEO report snapshot. This is intentionally independent
+ * from optional Google Reports and Content Studio modules.
+ */
+function cms_seo_report_default(): array
+{
+    return [
+        'schema_version' => 1,
+        'source' => 'google_reports',
+        'available' => false,
+        'report_count' => 0,
+        'retention_limit' => 5,
+        'reports' => [],
+        'seo_keyword_analysis' => [
+            'schema_version' => 1, 'source' => 'google_search_console',
+            'available' => false, 'snapshot_id' => '', 'report_created_at' => '',
+            'period' => [], 'query_rows_received' => 0, 'keywords_analyzed' => 0,
+            'query_rows_truncated' => false, 'high_priority_count' => 0,
+            'medium_priority_count' => 0, 'page_rows_available' => 0,
+            'page_query_rows_received' => 0, 'page_query_rows_analyzed' => 0,
+            'page_query_rows_truncated' => false, 'page_query_rows' => [],
+            'page_query_error' => '', 'keywords' => [],
+            'limitations' => ['گزارش معتبر سئو هنوز ثبت نشده است.'],
+        ],
+        'message' => 'گزارش معتبر سئو هنوز ثبت نشده است.',
+    ];
+}
+
+function cms_seo_report_path(): string
+{
+    return cms_seo_storage_directory() . DIRECTORY_SEPARATOR . 'google-report.json';
+}
+
+function cms_seo_report_validate(array $report): array
+{
+    if (($report['schema_version'] ?? null) !== 1
+        || ($report['source'] ?? null) !== 'google_reports'
+        || ($report['available'] ?? null) !== true
+        || !is_array($report['reports'] ?? null) || !array_is_list($report['reports'])
+        || count($report['reports']) < 1 || count($report['reports']) > 5
+        || !is_array($report['seo_keyword_analysis'] ?? null)) {
+        throw new InvalidArgumentException('ساختار گزارش سئوی دریافتی معتبر نیست.');
+    }
+    $analysis = $report['seo_keyword_analysis'];
+    if (($analysis['source'] ?? null) !== 'google_search_console'
+        || ($analysis['available'] ?? null) !== true
+        || !is_string($analysis['snapshot_id'] ?? null)
+        || preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $analysis['snapshot_id']) !== 1
+        || !is_array($analysis['keywords'] ?? null) || !array_is_list($analysis['keywords'])
+        || count($analysis['keywords']) > 5000) {
+        throw new InvalidArgumentException('فهرست کلیدواژه‌های گزارش سئو معتبر نیست.');
+    }
+    foreach ($analysis['keywords'] as $keyword) {
+        if (!is_array($keyword) || !is_string($keyword['query'] ?? null)
+            || trim($keyword['query']) === '' || strlen($keyword['query']) > 1000
+            || !in_array($keyword['status'] ?? '', ['opportunity', 'improve', 'good', 'monitor'], true)
+            || !in_array($keyword['priority'] ?? '', ['high', 'medium', 'low'], true)) {
+            throw new InvalidArgumentException('یکی از ردیف‌های کلیدواژه گزارش سئو معتبر نیست.');
+        }
+    }
+    $primaryId = (string) ($report['primary_report_id'] ?? ($report['reports'][0]['snapshot_id'] ?? ''));
+    if ($primaryId === '' || $primaryId !== (string) ($report['reports'][0]['snapshot_id'] ?? '')
+        || $primaryId !== (string) $analysis['snapshot_id']) {
+        throw new InvalidArgumentException('شناسه گزارش اصلی و فهرست کلیدواژه‌ها با یکدیگر مطابقت ندارند.');
+    }
+    $report['report_count'] = count($report['reports']);
+    $report['retention_limit'] = 5;
+    $report['stored_at'] = gmdate(DATE_ATOM);
+    $encoded = json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($encoded) > 10 * 1024 * 1024) {
+        throw new InvalidArgumentException('حجم گزارش سئو از سقف مجاز بیشتر است.');
+    }
+    return $report;
+}
+
+function cms_seo_report_store(array $report): array
+{
+    $report = cms_seo_report_validate($report);
+    $path = cms_seo_report_path();
+    $directory = dirname($path);
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'google-report.lock';
+    if (is_link($path) || is_link($lockPath)) throw new RuntimeException('مسیر ذخیره گزارش سئو معتبر نیست.');
+    $lock = @fopen($lockPath, 'c+b');
+    if (!is_resource($lock)) throw new RuntimeException('قفل ذخیره گزارش سئو در دسترس نیست.');
+    try {
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل ذخیره گزارش سئو دریافت نشد.');
+        $json = json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+        $temporary = $path . '.tmp-' . bin2hex(random_bytes(6));
+        $written = @file_put_contents($temporary, $json, LOCK_EX);
+        if (!is_int($written) || $written !== strlen($json)) {
+            @unlink($temporary);
+            throw new RuntimeException('نوشتن گزارش جدید سئو کامل نشد.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($temporary, 0600);
+        if (is_file($path)) {
+            $backup = $path . '.previous';
+            if (is_link($backup)) { @unlink($temporary); throw new RuntimeException('نسخه پشتیبان گزارش سئو معتبر نیست.'); }
+            if (is_file($backup)) @unlink($backup);
+            if (!@rename($path, $backup)) { @unlink($temporary); throw new RuntimeException('حفظ گزارش قبلی سئو ممکن نشد.'); }
+            if (!@rename($temporary, $path)) {
+                @rename($backup, $path);
+                @unlink($temporary);
+                throw new RuntimeException('جایگزینی گزارش سئو ناموفق بود؛ نسخه قبلی حفظ شد.');
+            }
+            @unlink($backup);
+        } elseif (!@rename($temporary, $path)) {
+            @unlink($temporary);
+            throw new RuntimeException('ثبت گزارش سئو ناموفق بود.');
+        }
+        return $report;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function cms_seo_report_get(): array
+{
+    $path = cms_seo_report_path();
+    if (is_link($path)) throw new RuntimeException('فایل گزارش سئو معتبر نیست.');
+    if (!is_file($path)) return cms_seo_report_default();
+    $size = @filesize($path);
+    if (!is_int($size) || $size < 2 || $size > 10 * 1024 * 1024 || !is_readable($path)) {
+        throw new RuntimeException('اندازه یا دسترسی فایل گزارش سئو معتبر نیست.');
+    }
+    $raw = file_get_contents($path);
+    $saved = is_string($raw) ? json_decode($raw, true, 64) : null;
+    if (!is_array($saved)) throw new RuntimeException('خواندن گزارش ذخیره‌شده سئو ناموفق بود.');
+    unset($saved['stored_at']);
+    return cms_seo_report_validate($saved);
+}
+
+function cms_seo_report_github_path(): string
+{
+    return 'sites/' . CMS_SITE_ID . '/seo/reports/current.json';
+}
+
+function cms_seo_report_github_read(): array
+{
+    require_once __DIR__ . '/github.php';
+    $remote = cms_github_workspace_request('GET', cms_seo_report_github_path());
+    if ($remote === []) return [];
+    $encoded = $remote['content'] ?? null;
+    if (!is_string($encoded) || ($remote['encoding'] ?? '') !== 'base64') {
+        throw new RuntimeException('محتوای گزارش سئو در GitHub قابل خواندن نیست.');
+    }
+    $json = base64_decode(preg_replace('/\\s+/', '', $encoded) ?? '', true);
+    if (!is_string($json) || strlen($json) > 10 * 1024 * 1024) throw new RuntimeException('داده گزارش سئو در GitHub معتبر نیست.');
+    $report = json_decode($json, true, 64);
+    if (!is_array($report)) throw new RuntimeException('ساختار گزارش سئو در GitHub معتبر نیست.');
+    return cms_seo_report_validate($report);
+}
+
+function cms_seo_report_publish_to_github(): array
+{
+    require_once __DIR__ . '/github.php';
+    $local = cms_seo_report_get();
+    if (empty($local['available'])) return ['status' => 'empty'];
+    $remote = cms_seo_report_github_read();
+    if ($remote !== []) {
+        $localDate = (string) ($local['primary_report_created_at'] ?? '');
+        $remoteDate = (string) ($remote['primary_report_created_at'] ?? '');
+        if ($remoteDate !== '' && $localDate !== '' && strcmp($remoteDate, $localDate) > 0) {
+            return ['status' => 'remote_newer', 'snapshot_id' => (string) ($remote['primary_report_id'] ?? '')];
+        }
+        if (($remote['primary_report_id'] ?? '') === ($local['primary_report_id'] ?? '')) {
+            return ['status' => 'already_current', 'snapshot_id' => (string) $local['primary_report_id']];
+        }
+    }
+    $path = cms_seo_report_github_path();
+    $existing = cms_github_workspace_request('GET', $path);
+    $payload = [
+        'message' => 'Sync core SEO report ' . (string) $local['primary_report_id'],
+        'content' => base64_encode(json_encode($local, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)),
+    ];
+    if (is_string($existing['sha'] ?? null) && preg_match('/\\A[a-f0-9]{40}\\z/D', $existing['sha']) === 1) $payload['sha'] = $existing['sha'];
+    $result = cms_github_workspace_request('PUT', $path, $payload);
+    return ['status' => 'published', 'snapshot_id' => (string) $local['primary_report_id'], 'commit' => (string) ($result['commit']['sha'] ?? '')];
+}
+
+function cms_seo_report_pull_from_github(): array
+{
+    $remote = cms_seo_report_github_read();
+    if ($remote === []) return ['status' => 'not_found'];
+    $local = cms_seo_report_get();
+    if (!empty($local['available'])) {
+        $localDate = (string) ($local['primary_report_created_at'] ?? '');
+        $remoteDate = (string) ($remote['primary_report_created_at'] ?? '');
+        if (($local['primary_report_id'] ?? '') === ($remote['primary_report_id'] ?? '')) return ['status' => 'already_current'];
+        if ($localDate !== '' && $remoteDate !== '' && strcmp($localDate, $remoteDate) > 0) return ['status' => 'local_newer'];
+    }
+    cms_seo_report_store($remote);
+    return ['status' => 'imported', 'snapshot_id' => (string) $remote['primary_report_id']];
+}
