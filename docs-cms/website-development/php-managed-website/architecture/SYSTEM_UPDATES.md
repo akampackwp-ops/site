@@ -31,6 +31,7 @@ The current allowlist also excludes JSON files other than module/theme manifests
 Before import, the package is checked for:
 
 - ZIP integrity and the exact Kaveh product/schema identifiers;
+- exact `base_version` compatibility with the destination's currently installed version; incremental packages cannot be replayed or skipped across a different base version;
 - safe relative paths, allowlisted destinations, duplicate/unknown entries, file count and expanded-size limits;
 - SHA-256 equality for every file;
 - an explicit list of deleted code paths.
