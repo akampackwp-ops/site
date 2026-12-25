@@ -386,7 +386,9 @@ $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
 // already accepted by GitHub and still awaiting a result.
 $receiveableOrderCount = count(array_filter($orders, static fn(array $order): bool =>
     !empty($order['github_commit'])
-    && in_array(($order['status'] ?? ''), ['pending', 'processing', 'needs_revision'], true)
+    // A newly published order is only waiting in the remote queue while pending;
+    // there is no result/status to receive until processing starts.
+    && in_array(($order['status'] ?? ''), ['processing', 'needs_revision', 'failed'], true)
 ));
 $canReceiveOrders = $receiveableOrderCount > 0;
 $receiveCooldownUntil = max(0, (int) ($_SESSION['github_receive_cooldown_until'] ?? 0));
