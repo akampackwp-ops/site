@@ -449,7 +449,29 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
                 unset($child);
             };
             $sort($source);
-            $identity[$key] = json_encode(['format' => $package['format'], 'schema' => $package['schema'], 'source' => $source], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            $segmentIdentity = [];
+            $seenSegmentIds = [];
+            foreach (($package['segments'] ?? []) as $segment) {
+                if (!is_array($segment)
+                    || !is_string($segment['id'] ?? null)
+                    || !is_string($segment['path'] ?? null)
+                    || !is_string($segment['source'] ?? null)
+                    || isset($seenSegmentIds[$segment['id']])) return false;
+                $seenSegmentIds[$segment['id']] = true;
+                $segmentIdentity[] = [
+                    'id' => $segment['id'],
+                    'path' => $segment['path'],
+                    'source' => $segment['source'],
+                ];
+            }
+            usort($segmentIdentity, static fn (array $a, array $b): int => strcmp($a['id'], $b['id']));
+            $identity[$key] = json_encode([
+                'format' => $package['format'],
+                'schema' => $package['schema'],
+                'source' => $source,
+                'delta_segments_only' => ($package['delta_segments_only'] ?? false) === true,
+                'segments' => $segmentIdentity,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         }
         ksort($identity);
         return $identity;
