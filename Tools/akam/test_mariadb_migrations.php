@@ -182,7 +182,8 @@ try {
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items' AND COLUMN_NAME = 'robots'"
     )->fetch(PDO::FETCH_ASSOC);
     $assert(is_array($contentRobots) && strtolower((string) $contentRobots['COLUMN_TYPE']) === 'varchar(30)'
-        && $contentRobots['IS_NULLABLE'] === 'YES' && $contentRobots['COLUMN_DEFAULT'] === null,
+        && $contentRobots['IS_NULLABLE'] === 'YES'
+        && ($contentRobots['COLUMN_DEFAULT'] === null || strtoupper((string) $contentRobots['COLUMN_DEFAULT']) === 'NULL'),
         'migration 021 adds a nullable per-content robots override');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
