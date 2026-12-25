@@ -885,7 +885,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
         <input type="hidden" name="return_to_settings" value="1">
         <div class="fields">
             <label>آدرس سایت<input name="site_url" type="text" dir="ltr" value="<?= cms_escape((string)($googleReportsConfig['site_url'] ?? '')) ?>" placeholder="https://example.com" required></label>
-            <label>نوع مالکیت Search Console<select name="gsc_property_type"><option value="url-prefix" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'url-prefix' ? 'selected' : '' ?>>آدرس دقیق سایت (URL Prefix)</option><option value="domain" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'domain' ? 'selected' : '' ?>>کل دامنه (Domain)</option></select></label>
+            <label style="display:none">نوع مالکیت Search Console<select name="gsc_property_type"><option value="url-prefix" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'url-prefix' ? 'selected' : '' ?>>آدرس دقیق سایت (URL Prefix)</option><option value="domain" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'domain' ? 'selected' : '' ?>>کل دامنه (Domain)</option></select></label>
             <label>ایمیل حساب گوگل<input name="google_email" type="email" dir="ltr" value="<?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?>" placeholder="name@gmail.com"></label>
             <label>OAuth Client ID<input name="oauth_client_id" type="password" dir="ltr" autocomplete="off" value="<?= cms_escape((string)($googleReportsConfig['oauth_client_id'] ?? '')) ?>" placeholder="Client ID"></label>
             <label>OAuth Client Secret<input name="oauth_client_secret" type="password" data-secret-reveal="google" dir="ltr" autocomplete="new-password" placeholder="<?= $googleSecretConfigured ? '••••••••••••••••' : 'Client Secret' ?>" data-masked-placeholder="<?= $googleSecretConfigured ? '••••••••••••••••' : 'Client Secret' ?>"></label>
@@ -902,14 +902,14 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
         </label>
         <?php endif; ?>
         <footer>
-            <span class="hint">Client Secret در صفحه نمایش داده نمی‌شود؛ برای حفظ آن کادر را خالی بگذار.</span>
+            <span class="hint" style="display:none">Client Secret در صفحه نمایش داده نمی‌شود؛ برای حفظ آن کادر را خالی بگذار.</span>
             <?php if (!$googleConnected): ?>
             <button type="submit" name="operation" value="connect_google" <?= empty($googleReportsConfig['oauth_client_id']) || !$googleSecretConfigured || $googleRedirectDefault === '' ? 'disabled' : '' ?>>ذخیره و اتصال</button>
             <?php else: ?>
-            <?php if ($googleProperties !== []): ?><button type="submit" name="action" value="save_ga4_property">ذخیره Property</button><?php endif; ?>
-            <button type="submit" name="action" value="refresh_google_properties">به‌روزرسانی دسترسی‌های گوگل</button>
+            <?php if ($googleProperties !== []): ?><button type="submit" name="action" value="save_ga4_property" style="display:none">ذخیره Property</button><?php endif; ?>
+            <button type="submit" name="action" value="refresh_google_properties" style="display:none">به‌روزرسانی دسترسی‌های گوگل</button>
             <label><input type="checkbox" name="confirm_disconnect" value="1"> تأیید قطع اتصال</label>
-            <button type="submit" name="action" value="disconnect_google" class="danger-button">قطع اتصال</button>
+            <button type="submit" name="action" value="disconnect_google" class="danger-button" style="display:block;width:100%">قطع اتصال</button>
             <?php endif; ?>
         </footer>
     </form>
