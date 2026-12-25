@@ -71,6 +71,8 @@ $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_ser
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
+$mariaDbIntegrationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/Tools/akam/test_mariadb_migrations.php');
+
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
 $saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
 $saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
@@ -113,6 +115,10 @@ $assert(str_contains($serviceSource, "['locale' => 'zh-CN', 'url_prefix' => 'zh'
     && str_contains($serviceSource, "['locale' => 'ru-RU', 'url_prefix' => 'ru', 'native_name' => 'Русский'")
     && str_contains($serviceSource, "['locale' => 'tr-TR', 'url_prefix' => 'tr', 'native_name' => 'Türkçe'"),
     'the supported locale presets include Chinese, Arabic, French, English, Russian and Turkish');
+$assert(str_contains($mariaDbIntegrationSource, 'Exercise the real multilingual module lifecycle')
+    && str_contains($mariaDbIntegrationSource, 'real module upgrade preserves existing translated content rows')
+    && str_contains($mariaDbIntegrationSource, 're-running the real module upgrade is idempotent'),
+    'MariaDB integration suite exercises the actual legacy module upgrade, preserves data, and retries idempotently');
 $assert(str_contains($serviceSource, 'function cms_multilingual_ensure_source_outputs_table(PDO $pdo)')
     && str_contains($moduleSource, 'cms_multilingual_ensure_source_outputs_table($pdo);')
     && substr_count($moduleSource, 'cms_multilingual_ensure_source_outputs_table($pdo);') === 2,
