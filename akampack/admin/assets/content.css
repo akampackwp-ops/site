@@ -574,6 +574,7 @@ body:is(.page-editor,.article-editor){background:#fff}
   position:relative;
   top:-4px;
   inset-inline-start:2px;
+  margin-inline-end:7px;
   color:#8c959f;
 }
 .content-delete-cell .content-view-icon:hover{
