@@ -279,6 +279,33 @@ function cms_update_current_version(?string $privateRoot = null): array
     return ['version' => defined('CMS_VERSION') ? CMS_VERSION : '1.0.0', 'name' => 'نسخه پایه Kaveh', 'created_at' => ''];
 }
 
+/** Resolve the destination version strictly for imports; malformed existing state must never fall back. */
+function cms_update_installed_version_for_import(array $workspace): string
+{
+    $path = (string) ($workspace['state'] ?? '');
+    if ($path === '' || is_link($path)) {
+        throw new RuntimeException('وضعیت نسخه نصب‌شده معتبر نیست؛ بروزرسانی متوقف شد.');
+    }
+    if (!file_exists($path)) return defined('CMS_VERSION') ? CMS_VERSION : '1.0.0';
+    if (!is_file($path) || !is_readable($path) || filesize($path) > 4_194_304) {
+        throw new RuntimeException('فایل وضعیت نسخه نصب‌شده قابل‌خواندن نیست؛ بروزرسانی متوقف شد.');
+    }
+    $raw = file_get_contents($path);
+    if (!is_string($raw)) throw new RuntimeException('خواندن نسخه نصب‌شده ناموفق بود.');
+    try {
+        $state = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
+    } catch (Throwable $exception) {
+        throw new RuntimeException('اطلاعات نسخه نصب‌شده خراب است؛ ابتدا وضعیت سامانه را بازیابی کنید.', 0, $exception);
+    }
+    if (!is_array($state) || array_is_list($state)
+        || !is_string($state['version_id'] ?? null)
+        || preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D', $state['version_id']) !== 1
+        || !is_string($state['version_name'] ?? null) || trim($state['version_name']) === '') {
+        throw new RuntimeException('ساختار نسخه نصب‌شده معتبر نیست؛ بروزرسانی متوقف شد.');
+    }
+    return $state['version_id'];
+}
+
 function cms_update_lock(string $directory)
 {
     $path = $directory . DIRECTORY_SEPARATOR . '.update.lock';
@@ -490,7 +517,7 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
             || count($manifest['deleted_files']) > CMS_UPDATE_PACKAGE_MAX_FILES) {
             throw new InvalidArgumentException('اطلاعات نسخه داخل manifest معتبر نیست.');
         }
-        $installedVersion = (string) (cms_update_current_version($privateRoot)['version'] ?? '1.0.0');
+        $installedVersion = cms_update_installed_version_for_import($workspace);
         if (!hash_equals($installedVersion, $manifest['base_version'])) {
             throw new InvalidArgumentException('این بسته برای نسخه پایه نصب‌شده ساخته نشده است؛ ابتدا نسخه پایه سازگار را نصب کنید.');
         }
