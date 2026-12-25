@@ -38,6 +38,15 @@ const parseHtml=(html,bag)=>{
 };
 const extract=()=>{
  const bag={text:[],headings:[],paragraphs:[],images:[],links:[]};
+ if(pageMode){
+  let pageData={};
+  try{pageData=JSON.parse(source.value||'{}');}catch(_){}
+  const featured=pageData&&typeof pageData==='object'&&pageData.featured_image&&typeof pageData.featured_image==='object'?pageData.featured_image:null;
+  if(featured&&typeof featured.url==='string'&&featured.url.trim()){
+   bag.images.push({src:featured.url,alt:String(featured.alt_text||''),decorative:false,featured:true});
+  }
+  return bag;
+ }
  const codeEditor=form.querySelector('[data-html-source]');
  const activeCodeEditor=!!(codeEditor&&!codeEditor.closest('[hidden]'));
  if(activeCodeEditor&&codeEditor.value.trim())parseHtml(codeEditor.value,bag);
@@ -125,12 +134,15 @@ const evaluate=()=>{
      const altTopicAligned=altRelations.length===0||altRelations.some(Boolean);
      add(altTopicAligned,'low','featured_image_alt_alignment','Alt تصویر شاخص با موضوع برگه هم‌راستایی واژگانی روشنی ندارد.','Alt باید خود تصویر را توصیف کند؛ اگر تصویر موضوع اصلی برگه را نمایش می‌دهد، یک واژه معنادار مشترک با نام برگه یا کلمه کلیدی بیاورید. از تکرار مصنوعی کلمه کلیدی خودداری کنید.');
     }
-    add(topicWords(featuredAlt).length>=2&&topicWords(featuredAlt).length<=25,'low','featured_image_alt_quality','Alt تصویر شاخص بیش از حد کوتاه یا طولانی است.','برای تصویر معنادار، Alt توصیفی و موجز بنویسید؛ نام فایل یا عبارت‌های کلی کافی نیستند.');
+    add(featuredAlt.length>=10&&featuredAlt.length<=200,'low','featured_image_alt_quality','طول Alt تصویر شاخص خارج از محدوده پیشنهادی است.','برای تصویر معنادار، توضیحی کوتاه و روشن بنویسید؛ کمتر از ۱۰ یا بیشتر از ۲۰۰ نویسه معمولاً مناسب نیست.');
     const normalizedAlt=normalize(featuredAlt);
     const genericAlt=/^(تصویر|عکس|image|picture|photo|img)(\s*(محصول|صفحه|برگه|[0-9۰-۹]+)?)?$/i.test(normalizedAlt)||/\.(jpe?g|png|webp|gif|svg)$/i.test(featuredAlt)||/^(img|dsc|image)[-_ ]?\d+/i.test(featuredAlt);
     add(!genericAlt,'low','featured_image_alt_generic','Alt تصویر شاخص بیش از حد کلی یا شبیه نام فایل است.','به‌جای عباراتی مانند «تصویر محصول» یا نام فایل، آنچه واقعاً در تصویر دیده می‌شود را توصیف کنید.');
     const redundantAlt=/^(تصویر|عکس|image|picture)\s+(از|of)\s+/i.test(normalizedAlt);
     add(!redundantAlt,'low','featured_image_alt_redundant','Alt تصویر شاخص با عبارت زائد شروع شده است.','عبارت‌هایی مانند «تصویرِ» یا «عکسِ» را حذف کنید و مستقیماً خود تصویر را توصیف کنید.');
+    const normalizedKeyword=normalize(kw);
+    const keywordOccurrences=normalizedKeyword?((normalize(featuredAlt).match(new RegExp(normalizedKeyword.replace(/[.*+?^${}()|[\]\\]/g,'\\    add(!redundantAlt,'low','featured_image_alt_redundant','Alt تصویر شاخص با عبارت زائد شروع شده است.','عبارت‌هایی مانند «تصویرِ» یا «عکسِ» را حذف کنید و مستقیماً خود تصویر را توصیف کنید.');'),'g'))||[]).length):0;
+    add(keywordOccurrences<=2,'low','featured_image_alt_stuffing','کلمه کلیدی بیش از حد در Alt تصویر شاخص تکرار شده است.','کلمه کلیدی را فقط وقتی بیاورید که تصویر واقعاً آن را نمایش می‌دهد؛ تکرار چندباره آن لازم نیست.');
    }
   }
  }else{
