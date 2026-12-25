@@ -142,17 +142,17 @@
 @media(max-width:650px){.update-version-card{grid-template-columns:1fr}.update-operation-card,.update-release-list,.update-version-card{padding:16px}.update-release-row{align-items:flex-start;flex-direction:column}}
 
 
-/* Connection integrations use the same compact card treatment as social networks. */
+/* Four integration cards share the exact compact card treatment used by social networks. */
 .connections-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:14px;margin:0 0 18px}
-.connections-grid>.connection-panel.settings-social-card{display:grid;align-content:start;gap:13px;min-width:0;padding:16px;border:1px solid #e1e8ec;border-radius:10px;background:#fbfcfd}
-.connections-grid>.connection-panel.settings-social-card h2{margin:0;color:#294653;font-size:13px}
-.connections-grid>.connection-panel.settings-social-card .settings-form{gap:13px}
-.connections-grid>.connection-panel.settings-social-card .fields{grid-template-columns:1fr;gap:12px;margin-top:0}
-.connections-grid>.connection-panel.settings-social-card .cloudflare-status{padding:9px 11px;font-size:10px}
-.connections-grid>.connection-panel.settings-social-card .settings-form footer{align-items:flex-start;flex-direction:column;gap:10px;padding-top:12px}
-.connections-grid>.connection-panel.settings-social-card .settings-form footer .hint{font-size:10px}
-.connections-grid>.connection-panel.settings-social-card .actions,
-.connections-grid>.connection-panel.settings-social-card form.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.connections-grid>.connection-panel.settings-social-card .connection-disconnect-form{align-items:flex-start;flex-direction:column}
-.connections-grid>.connection-panel.settings-social-card button{max-width:100%}
-@media(max-width:650px){.connections-grid{grid-template-columns:1fr}.connections-grid>.connection-panel.settings-social-card{padding:16px}}
+.connections-grid>.connection-panel{display:grid;align-content:start;gap:13px;min-width:0;padding:16px;border:1px solid #e1e8ec;border-radius:10px;background:#fbfcfd}
+.connections-grid>.connection-panel h2{margin:0;color:#294653;font-size:13px}
+.connections-grid>.connection-panel .settings-form{gap:13px}
+.connections-grid>.connection-panel .fields{grid-template-columns:1fr;gap:12px;margin-top:0}
+.connections-grid>.connection-panel .cloudflare-status{padding:9px 11px;font-size:10px}
+.connections-grid>.connection-panel .settings-form footer{align-items:flex-start;flex-direction:column;gap:10px;padding-top:12px}
+.connections-grid>.connection-panel .settings-form footer .hint{font-size:10px}
+.connections-grid>.connection-panel .actions,
+.connections-grid>.connection-panel form.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.connections-grid>.connection-panel .connection-disconnect-form{align-items:flex-start;flex-direction:column}
+.connections-grid>.connection-panel button{max-width:100%}
+@media(max-width:650px){.connections-grid{grid-template-columns:1fr}.connections-grid>.connection-panel{padding:16px}}
