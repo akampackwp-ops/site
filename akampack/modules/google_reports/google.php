@@ -583,9 +583,9 @@ function google_reports_extract_page_title(string $html): string {
     }
     if(preg_match_all('~<meta\\b[^>]*>~is',$html,$metaTags)) {
         foreach($metaTags[0] as $tag) {
-            if(!preg_match_all('/([a-z_:][-a-z0-9_:.]*)\\s*=\\s*(["\\'])(.*?)\\2/is',$tag,$attributes,PREG_SET_ORDER))continue;
+            if(!preg_match_all("/([a-z_:][-a-z0-9_:.]*)\\\\s*=\\\\s*(?:\\"([^\\"]*)\\"|'([^']*)')/is",$tag,$attributes,PREG_SET_ORDER))continue;
             $attrs=[];
-            foreach($attributes as $attribute)$attrs[strtolower($attribute[1])]=html_entity_decode($attribute[3],ENT_QUOTES|ENT_HTML5,'UTF-8');
+            foreach($attributes as $attribute)$attrs[strtolower($attribute[1])]=html_entity_decode((string)($attribute[2]!==''?$attribute[2]:($attribute[3]??'')),ENT_QUOTES|ENT_HTML5,'UTF-8');
             $name=strtolower(trim((string)($attrs['property']??$attrs['name']??'')));
             if(!in_array($name,['og:title','twitter:title'],true))continue;
             $title=$clean((string)($attrs['content']??''));
