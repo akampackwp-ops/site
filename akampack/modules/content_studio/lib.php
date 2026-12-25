@@ -698,17 +698,104 @@ function content_studio_order_category_inventory(PDO $pdo):array {
 }
 
 
+function content_studio_order_internal_link_opportunities(array $contentItems,array $seoAnalysis,bool $inventoryTruncated=false):array {
+    $rows=is_array($seoAnalysis['page_query_rows']??null)&&array_is_list($seoAnalysis['page_query_rows'])?$seoAnalysis['page_query_rows']:[];
+    $snapshotId=is_string($seoAnalysis['snapshot_id']??null)?$seoAnalysis['snapshot_id']:'';
+    $normalizeUrl=static function(mixed $value):?string {
+        if(!is_string($value)||trim($value)===''||strlen($value)>2048)return null;
+        $parts=parse_url(trim($value));
+        if(!is_array($parts)||!is_string($parts['scheme']??null)||!in_array(strtolower($parts['scheme']),['http','https'],true)
+            ||!is_string($parts['host']??null)||$parts['host']===''||isset($parts['user'])||isset($parts['pass']))return null;
+        $scheme=strtolower($parts['scheme']);
+        $host=strtolower(rtrim($parts['host'],'.'));
+        $port=isset($parts['port'])&&!($scheme==='https'&&(int)$parts['port']===443)&&!($scheme==='http'&&(int)$parts['port']===80)?':'.(int)$parts['port']:'';
+        $path=rawurldecode(is_string($parts['path']??null)?$parts['path']:'/'); 
+        if(preg_match('//u',$path)!==1)return null;
+        $path='/'.trim($path,'/');
+        if($path!=='/')$path=rtrim($path,'/');
+        return $host.$port.$path;
+    };
+    $inventory=[];
+    foreach($contentItems as $item){
+        if(!is_array($item)||!in_array($item['content_type']??null,['article','page'],true)
+            ||($item['status']??'published')!=='published'||!is_string($item['title']??null)
+            ||trim($item['title'])===''||!is_string($item['slug']??null)||trim($item['slug'])===''||!is_string($item['url']??null))continue;
+        $key=$normalizeUrl($item['url']);
+        if($key===null)continue;
+        $inventory[$key]=[
+            'content_type'=>$item['content_type'],
+            'title'=>trim($item['title']),
+            'slug'=>$item['slug'],
+            'url'=>$item['url'],
+            'supporting_queries'=>[],
+            '_impressions'=>0,
+            '_clicks'=>0,
+        ];
+    }
+    foreach($rows as $row){
+        if(!is_array($row)||!is_string($row['page_url']??null)||!is_string($row['query']??null)||trim($row['query'])==='')continue;
+        $key=$normalizeUrl($row['page_url']);
+        if($key===null||!isset($inventory[$key]))continue;
+        $query=trim($row['query']);
+        $clicks=is_numeric($row['clicks']??null)?max(0,(int)$row['clicks']):0;
+        $impressions=is_numeric($row['impressions']??null)?max(0,(int)$row['impressions']):0;
+        $ctr=is_numeric($row['ctr_percent']??null)?max(0.0,(float)$row['ctr_percent']):0.0;
+        $position=is_numeric($row['average_position']??null)?max(0.0,(float)$row['average_position']):0.0;
+        $duplicate=false;
+        foreach($inventory[$key]['supporting_queries'] as $existing){if(($existing['query']??'')===$query){$duplicate=true;break;}}
+        if($duplicate)continue;
+        $inventory[$key]['supporting_queries'][]=[
+            'query'=>$query,'clicks'=>$clicks,'impressions'=>$impressions,
+            'ctr_percent'=>round($ctr,2),'average_position'=>round($position,2),
+        ];
+        $inventory[$key]['_impressions']+=$impressions;
+        $inventory[$key]['_clicks']+=$clicks;
+    }
+    $items=array_values(array_filter($inventory,static fn(array $item):bool=>$item['supporting_queries']!==[]));
+    foreach($items as &$item){
+        usort($item['supporting_queries'],static fn(array $a,array $b):int=>($b['impressions']<=>$a['impressions'])?:($b['clicks']<=>$a['clicks']));
+        $item['supporting_queries']=array_slice($item['supporting_queries'],0,5);
+    }
+    unset($item);
+    usort($items,static fn(array $a,array $b):int=>($b['_impressions']<=>$a['_impressions'])?:($b['_clicks']<=>$a['_clicks']));
+    $items=array_slice($items,0,50);
+    foreach($items as &$item){unset($item['_impressions'],$item['_clicks']);}
+    unset($item);
+    $rowsTruncated=!empty($seoAnalysis['page_query_rows_truncated']);
+    $complete=$rows!==[]&&!$inventoryTruncated&&!$rowsTruncated;
+    $limitations=[];
+    if($rows===[])$limitations[]='گزارش گوگل داده ترکیبی صفحه و عبارت جست‌وجو ندارد؛ لینک داخلی مبتنی بر حدس ساخته نشد.';
+    if($inventoryTruncated)$limitations[]='فهرست محتوای منتشرشده CMS محدود یا بریده است؛ پوشش همه مقصدهای ممکن تضمین نمی‌شود.';
+    if($rowsTruncated)$limitations[]='ردیف‌های صفحه و عبارت گزارش گوگل بریده شده‌اند؛ تطبیق لینک داخلی کامل نیست.';
+    if($rows!==[]&&$items===[])$limitations[]='هیچ URL گزارش‌شده‌ای با URL محتوای منتشرشده CMS تطبیق دقیق نداشت؛ مقصد لینک ساخته نشد.';
+    return [
+        'schema_version'=>1,
+        'source'=>'google_search_console_page_queries_and_cms_published_inventory',
+        'available'=>$items!==[],
+        'complete'=>$complete,
+        'snapshot_id'=>$snapshotId,
+        'inventory_item_count'=>count($contentItems),
+        'page_query_rows_analyzed'=>(int)($seoAnalysis['page_query_rows_analyzed']??count($rows)),
+        'count'=>count($items),
+        'items'=>$items,
+        'limitations'=>$limitations,
+    ];
+}
+
+
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[],?string $orderId=null,?int $slotNumber=null,?string $archivePreviousOrderId=null):array {
     if($quantity!==1||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=content_studio_translation_targets_validate($translationTargets);
-    $categoryInventory=content_studio_order_category_inventory(cms_auth_db());
+    $pdo=cms_auth_db();
+    $categoryInventory=content_studio_order_category_inventory($pdo);
+    $contentIndex=content_studio_site_content_index_seed($pdo);
     $id=$orderId??content_studio_order_id();
     if(!cms_order_chatgpt_id_valid($id))throw new InvalidArgumentException('شناسه سفارش معتبر نیست.');
     $socialPlatforms=content_studio_social_enabled_channels();
     if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
     if($slotNumber!==null&&($slotNumber<1||$slotNumber>5))throw new InvalidArgumentException('شماره جایگاه سفارش معتبر نیست.');
     $remoteFilename=$slotNumber!==null?'content-studio-'.$slotNumber.'.json':null;
-    $googleReportsContext=['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'seo_keyword_analysis'=>['schema_version'=>1,'source'=>'google_search_console','available'=>false,'snapshot_id'=>'','report_created_at'=>'','period'=>[],'query_rows_received'=>0,'keywords_analyzed'=>0,'high_priority_count'=>0,'medium_priority_count'=>0,'page_rows_available'=>0,'keywords'=>[],'limitations'=>['گزارش معتبر گوگل در دسترس نیست.']],'message'=>'گزارش گوگل در دسترس نیست.'];
+    $googleReportsContext=['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'seo_keyword_analysis'=>['schema_version'=>1,'source'=>'google_search_console','available'=>false,'snapshot_id'=>'','report_created_at'=>'','period'=>[],'query_rows_received'=>0,'keywords_analyzed'=>0,'high_priority_count'=>0,'medium_priority_count'=>0,'page_rows_available'=>0,'page_query_rows_received'=>0,'page_query_rows_analyzed'=>0,'page_query_rows_truncated'=>false,'page_query_rows'=>[],'page_query_error'=>'','keywords'=>[],'limitations'=>['گزارش معتبر گوگل در دسترس نیست.']],'message'=>'گزارش گوگل در دسترس نیست.'];
     if(function_exists('google_reports_recent_context')){
         try{$googleReportsContext=google_reports_recent_context(5);}
         catch(Throwable $googleContextError){error_log('Content Studio Google Reports context unavailable: '.get_class($googleContextError));}
@@ -744,6 +831,11 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
         'feedback_index_file'=>cms_order_chatgpt_remote_directory('content_studio','shared').'/feedback-index.json',
         'google_reports_context'=>$googleReportsContext,
         'available_categories'=>$categoryInventory,
+        'internal_link_opportunities'=>content_studio_order_internal_link_opportunities(
+            is_array($contentIndex['items']??null)?$contentIndex['items']:[],
+            is_array($googleReportsContext['seo_keyword_analysis']??null)?$googleReportsContext['seo_keyword_analysis']:[],
+            !empty($contentIndex['truncated'])
+        ),
         'editorial_policy'=>['instruction'=>'writing_rules_file و production_workflow_file مرجع واحد قواعد نگارش و روند اجرا هستند؛ تحقیق وب و سئوی پایه از جمله focus_keyword، related_keywords، seo_title، meta_description و slug باید در مرحله مقاله‌نویسی تا حد امکان تکمیل شود. seo_audit وضعیت واقعی تحقیق، تمایز، کلیدواژه، متادیتا و موارد ناقص/نیازمند بازبینی را ثبت کند؛ ماژول سئو بعداً موارد ناقص را نهایی می‌کند؛ امتیاز SEO یا رتبه تضمینی نساز.'],
         'notes'=>trim($notes),
         'delivery_file'=>$remoteFilename!==null?cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$remoteFilename:cms_order_chatgpt_remote_directory('content_studio','deliveries').'/'.$id.'.json',
@@ -758,7 +850,8 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     }
     $googleReportsInstruction='ابتدا google_reports_context و فیلد seo_keyword_analysis را کامل بخوان. seo_keyword_analysis از تمام ردیف‌های عبارت‌های جست‌وجوی موجود در جدیدترین snapshot ساخته شده است؛ همه keywords را بررسی کن، فقط چند ردیف اول را نخوان و فهرست را به نمونه محدود نکن. reports[0] و snapshot_id آن جدیدترین گزارش و تنها مبنای اصلی تصمیم‌گیری است؛ چهار گزارش بعدی فقط برای مقایسه روندها هستند. تاریخ گزارش، بازه آماری و snapshot_id را در هر پیشنهاد مرتبط ذکر کن. کلیدواژه‌های دارای نمایش بدون کلیک، نرخ کلیک پایین نسبت به موقعیت، فرصت بهبود جایگاه و عبارت‌های دارای عملکرد خوب را جداگانه ارزیابی کن؛ اعداد clicks، impressions، ctr_percent و average_position را عیناً و بدون تبدیل ساختگی استفاده کن. اولویت‌های ارائه‌شده غربال‌گری داخلی‌اند، نه حجم جست‌وجو یا قصد جست‌وجو. برای انتخاب موضوع مقاله، شکاف محتوایی، صفحات قوی، ضعف تعامل، مسیرهای کاربر و فرصت‌های لینک‌سازی داخلی فقط از شواهد موجود استفاده کن؛ نبود داده و محدودیت‌ها را صریح اعلام کن و علت یا نتیجه نساز. اگر available=false است، صریحاً اعلام کن که گزارش معتبر در دسترس نیست و هیچ نتیجه‌ای را به گوگل نسبت نده. ';
     $categoryInstruction='فیلد available_categories در همین سفارش، فهرست کامل و مستقیم دسته‌بندی‌های ثبت‌شده در جدول content_categories است. complete باید true باشد و count باید دقیقاً با تعداد items برابر باشد. پیش از انتخاب دسته، تمام items را از ابتدا تا انتها بخوان؛ هیچ دسته‌ای را به‌دلیل طول فهرست، شباهت نام یا توضیح کوتاه نادیده نگیر و فهرست را خلاصه نکن. برای هر گزینه هم name و هم description و slug را بررسی کن و موضوع و هدف جست‌وجوی مقاله را با همه گزینه‌ها بسنج. فقط پس از مقایسه تمام دسته‌ها بهترین دسته اصلی را انتخاب کن؛ category_ids باید شناسه عددی واقعی از available_categories.items باشد، نه نام، slug یا شناسه حدسی. اگر فهرست ناقص، خالی یا complete=false بود، دسته نساز و موضوع را در seo_audit برای بررسی انسانی علامت بزن. همین فهرست در content_inventory_file.categories نیز وجود دارد؛ اختلاف دو منبع را گزارش کن و هیچ‌کدام را حدس نزن. ';
-     $instructions=$categoryInstruction.$googleReportsInstruction.'ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file را بخوان و اجرا کن. پیش از نگارش، نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ اگر جست‌وجوی وب در دسترس است، عبارت‌ها را جست‌وجو کن، صفحات واقعی منابع و نتایج مرتبط را بازبینی کن، خلأ محتوایی و زاویه رقبا را بشناس و مقاله‌ای اصیل و متمایز بنویس؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، صریحاً در seo_audit ثبت کن و تحقیق انجام‌نشده را ادعا نکن. از ابتدا مقاله را سئو‌محور بنویس و focus_keyword، related_keywords، seo_title، meta_description و slug را تا حد امکان تکمیل کن؛ کلیدواژه طبیعی باشد و تکرار مصنوعی ممنوع است. ماژول سئو بعداً موارد ناقص را ممیزی و نهایی می‌کند، اما سئوی پایه را عمداً ناقص نگذار. دقیقاً quantity مقاله بساز. برای هر مقاله social_title کوتاه، جذاب و موضوعی با حداکثر یک یا دو ایموجی مرتبط بساز. social فقط یک شیء مشترک با caption یک‌جمله‌ای بسیار کوتاه (حداکثر ۱۲۰ نویسه)، دقیقاً ۴ هشتگ مرتبط در hashtags و cta اختیاری باشد؛ برای شبکه‌ها کلید جداگانه نساز. CMS برای اینستاگرام عنوان، کپشن کوتاه و ۴ هشتگ را منتشر می‌کند و برای سایر شبکه‌ها فقط عنوان و پیوند مقاله را می‌فرستد. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ منابع واقعی استفاده‌شده را در external_links ثبت کن؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. وضعیت تحقیق، سئو، محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
+    $internalLinkInstruction='فیلد internal_link_opportunities را کامل بخوان. این فهرست فقط مقصدهایی را دارد که URL آن‌ها با محتوای منتشرشده CMS همان سایت تطبیق دقیق داشته و برای آن‌ها عبارت و داده واقعی Search Console ثبت شده است. پیش از نگارش، موضوع و نیت مقاله را با supporting_queries و عنوان مقصدها مقایسه کن و فقط لینک‌های واقعاً مرتبط را با anchor طبیعی در متن قرار بده؛ لینک‌های نامرتبط را کنار بگذار. URL را دقیقاً همان‌طور که در سفارش آمده استفاده کن و آن را نساز، کوتاه نکن یا تغییر نده. اگر available=false، complete=false یا فهرست خالی است، از content_inventory_file فقط برای یافتن مقصدهای مرتبط دیگر استفاده کن و فقط URLهای دقیق آن را مجاز بدان؛ اگر inventory هم ناقص یا بریده است، لینک داخلی نساز و محدودیت را در seo_audit ثبت کن. لینک داخلی باید در متن مفید و طبیعی باشد، نه صرفاً برای افزایش تعداد لینک. ';
+    $instructions=$categoryInstruction.$googleReportsInstruction.$internalLinkInstruction.'ابتدا content_registry_file، duplicate_index_file، content_inventory_file و feedback_index_file را از مسیرهای دقیق سفارش بخوان؛ فایل مفقود یا ناخوانا را فهرست خالی فرض نکن؛ اگر Registry.initialized=true نیست، تحویل ready نده؛ اگر social_posts_truncated=true است، محدودیت سابقه قابل مشاهده را در seo_audit اعلام کن. اگر content_inventory_file.truncated=true است، لینک داخلی نساز؛ category_ids را فقط از شناسه‌های واقعی content_inventory_file.categories انتخاب کن و اگر categories_available=false یا دسته مرتبطی نیست، آرایه خالی بفرست؛ tags نساز. اگر articles_truncated=true است، topic-index را مرجع کامل ضدتکرار موضوع قرار بده. writing_rules_file و production_workflow_file را بخوان و اجرا کن. پیش از نگارش، نیت جست‌وجو و کلیدواژه اصلی/مرتبط را تعیین کن؛ اگر جست‌وجوی وب در دسترس است، عبارت‌ها را جست‌وجو کن، صفحات واقعی منابع و نتایج مرتبط را بازبینی کن، خلأ محتوایی و زاویه رقبا را بشناس و مقاله‌ای اصیل و متمایز بنویس؛ متن رقبا را کپی یا بازنویسی سطحی نکن. اگر وب در دسترس نبود، صریحاً در seo_audit ثبت کن و تحقیق انجام‌نشده را ادعا نکن. از ابتدا مقاله را سئو‌محور بنویس و focus_keyword، related_keywords، seo_title، meta_description و slug را تا حد امکان تکمیل کن؛ کلیدواژه طبیعی باشد و تکرار مصنوعی ممنوع است. ماژول سئو بعداً موارد ناقص را ممیزی و نهایی می‌کند، اما سئوی پایه را عمداً ناقص نگذار. دقیقاً quantity مقاله بساز. برای هر مقاله social_title کوتاه، جذاب و موضوعی با حداکثر یک یا دو ایموجی مرتبط بساز. social فقط یک شیء مشترک با caption یک‌جمله‌ای بسیار کوتاه (حداکثر ۱۲۰ نویسه)، دقیقاً ۴ هشتگ مرتبط در hashtags و cta اختیاری باشد؛ برای شبکه‌ها کلید جداگانه نساز. CMS برای اینستاگرام عنوان، کپشن کوتاه و ۴ هشتگ را منتشر می‌کند و برای سایر شبکه‌ها فقط عنوان و پیوند مقاله را می‌فرستد. عنوان، موضوع، زاویه و کپشن تکراری نساز؛ منابع واقعی استفاده‌شده را در external_links ثبت کن؛ URL داخلی را فقط عیناً از محتوای منتشرشده content_inventory_file بردار و هیچ لینک یا ادعای factual نساز. خروجی را مطابق قرارداد content-studio-delivery-v1 در delivery_file ثبت کن؛ تا تکمیل همه خروجی‌ها و کنترل کیفیت، status را ready اعلام نکن. وضعیت تحقیق، سئو، محدودیت‌ها و موارد نیازمند بازبینی انسانی را در seo_audit گزارش کن.';
     cms_order_chatgpt_queue_local('content_studio',$id,$order,['title'=>'تولید مقاله و محتوای شبکه‌های اجتماعی','instructions'=>$instructions]);
     return$order;
 }
