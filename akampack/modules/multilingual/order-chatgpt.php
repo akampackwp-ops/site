@@ -296,9 +296,14 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
     if (!is_array($source) || ($source['status'] ?? '') !== 'published') {
         return ['status' => 'not-published', 'created' => []];
     }
-    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
-        if (trim((string) ($source[$field] ?? '')) === '') {
-            return ['status' => 'waiting-for-seo', 'created' => []];
+    // Article SEO has its own automatic order/delivery lifecycle. Pages do not:
+    // the SEO order producer intentionally ignores page content, so gating page
+    // translation on these fields would leave every such page waiting forever.
+    if (($source['content_type'] ?? '') === 'article') {
+        foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
+            if (trim((string) ($source[$field] ?? '')) === '') {
+                return ['status' => 'waiting-for-seo', 'created' => []];
+            }
         }
     }
     $locales = $pdo->query(
