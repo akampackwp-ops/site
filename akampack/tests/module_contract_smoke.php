@@ -489,14 +489,14 @@ $assert(in_array('source_metadata_sha256', $seoDeliverySchema['properties']['seo
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
 $assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event') && str_contains($seoOrders, 'seo-delivery-'), 'A successfully imported SEO delivery enqueues a retryable translation event for the central worker');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
-$assert(str_contains($translationOrders, "if ((\$source['content_type'] ?? '') === 'article')")
-    && str_contains($translationOrders, "return ['status' => 'waiting-for-seo', 'created' => []]"),
-    'Automatic page translations are not blocked by article-only SEO readiness');
 $assert(str_contains($githubOrders, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 5)')
     && str_contains($githubOrders, 'order_chatgpt_automation.php'),
     'Manual GitHub send action processes a bounded content automation batch without requiring the CLI worker');
 $translationService = (string) file_get_contents($root . '/modules/multilingual/translation_service.php');
 $translationOrders = (string) file_get_contents($root . '/modules/multilingual/order-chatgpt.php');
+$assert(str_contains($translationOrders, "if ((\$source['content_type'] ?? '') === 'article')")
+    && str_contains($translationOrders, "return ['status' => 'waiting-for-seo', 'created' => []]"),
+    'Automatic page translations are not blocked by article-only SEO readiness');
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
 $assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
