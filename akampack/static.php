@@ -476,11 +476,13 @@ if ($canServe) {
     // Move the page-specific language links into the shared primary-navigation slot.
     $switcherPayloadStart = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->';
     $switcherPayloadEnd = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->';
+    $languageSwitcher = '';
     $switcherStart = strpos($html, $switcherPayloadStart);
     $switcherEnd = $switcherStart === false ? false : strpos($html, $switcherPayloadEnd, $switcherStart + strlen($switcherPayloadStart));
     if ($switcherStart !== false && $switcherEnd !== false && is_string($sharedHeader)) {
         $switcherContentStart = $switcherStart + strlen($switcherPayloadStart);
         $languageSwitcher = substr($html, $switcherContentStart, $switcherEnd - $switcherContentStart);
+        $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
         $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
         if (str_contains($sharedHeader, $switcherSlot)) {
             $sharedHeader = str_replace($switcherSlot, $languageSwitcher, $sharedHeader);
@@ -494,6 +496,9 @@ if ($canServe) {
             }
         }
     }
+    // A page-builder token is a slot for the same approved per-page links used by the shared header.
+    // If no alternate language is published, remove the token rather than exposing it as text.
+    $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
     // Remove the obsolete public-footer shell from legacy shared fragments.
     if (is_string($sharedFooter)) {
         $sharedFooter = preg_replace(
