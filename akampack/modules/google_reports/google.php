@@ -697,13 +697,13 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         'summary'=>['startDate'=>$start,'endDate'=>$end,'rowLimit'=>1],
         'daily'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['date'],'rowLimit'=>90],
         'pages'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page'],'rowLimit'=>50],
-        'queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['query'],'rowLimit'=>100],
+        'queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['query'],'rowLimit'=>1000],
         'devices'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['device'],'rowLimit'=>20],
         'countries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['country'],'rowLimit'=>30],
         'search_appearance'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['searchAppearance'],'rowLimit'=>20],
-        'page_queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page','query'],'rowLimit'=>100],
+        'page_queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page','query'],'rowLimit'=>1000],
     ];
-    $limits=['summary'=>1,'daily'=>90,'pages'=>50,'queries'=>100,'devices'=>20,'countries'=>30,'search_appearance'=>20,'page_queries'=>100];
+    $limits=['summary'=>1,'daily'=>90,'pages'=>50,'queries'=>1000,'devices'=>20,'countries'=>30,'search_appearance'=>20,'page_queries'=>1000];
     $requests=[];
     foreach($queries as $name=>$body)$requests[$name]=['url'=>$base,'method'=>'POST','body'=>$body];
     $responses=google_reports_http_multi($requests,$access,8);
