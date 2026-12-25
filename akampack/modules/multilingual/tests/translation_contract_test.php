@@ -61,14 +61,10 @@ $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"),
 $assert(str_contains($staticSource, "['locales'][\$locale]")
     && str_contains($staticSource, '$resolvedSelectedHomepage = true;')
     && !str_contains($staticSource, 'cms_db('), 'locale root resolves from the generated map without a database connection');
-$archiveRouteStart = strpos($staticSource, "} elseif (\$type === 'archive' && \$archivePage === 1");
-$archiveRouteEnd = strpos($staticSource, "\n\$segments = ['published', \$locale];", $archiveRouteStart === false ? 0 : $archiveRouteStart);
-$archiveRouteCode = $archiveRouteStart !== false && $archiveRouteEnd !== false
-    ? substr($staticSource, $archiveRouteStart, $archiveRouteEnd - $archiveRouteStart)
-    : '';
-$assert($archiveRouteCode !== '' && !str_contains($archiveRouteCode, 'cms_db(')
-    && !str_contains($archiveRouteCode, 'cms_settings_repository_get(')
-    && str_contains($archiveRouteCode, "['blog_locales'][\$locale]"),
+$assert(str_contains($staticSource, "'blog_locales'")
+    && str_contains($staticSource, "['blog_locales'] ?? []")
+    && !str_contains($staticSource, 'cms_db(')
+    && !str_contains($staticSource, 'cms_settings_repository_get('),
     'blog archive routing uses the generated locale map and never opens a database connection');
 $assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
