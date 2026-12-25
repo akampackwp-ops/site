@@ -67,6 +67,14 @@ $assert(strpos($externalProbeSource, '$rawHost !== $host') < strpos($externalPro
 $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminSource, 'approve_content_changes'), 'higher-risk SEO text and external-link changes remain subject to human approval');
 
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
+$seoValidationStart = strpos($packageSource, "foreach (['title' => 255, 'description' => 1000, 'keyword' => 255]");
+$seoValidationEnd = strpos($packageSource, '$lookup->execute', (int) $seoValidationStart);
+$seoValidationSource = $seoValidationStart !== false && $seoValidationEnd !== false
+    ? substr($packageSource, $seoValidationStart, $seoValidationEnd - $seoValidationStart)
+    : '';
+$assert(str_contains($seoValidationSource, "preg_match('/\\\\S/u'")
+    && !str_contains($seoValidationSource, "trim(\$seo[\$field])"),
+    'SEO delivery metadata rejects Unicode whitespace-only values before database updates');
 $assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSource, 'cms_seo_review_store_findings'), 'SEO findings are persisted as per-content audit reports');
 $assert(str_contains($packageSource, "'content_id' => \$id") && str_contains($packageSource, "\$item['content_type'] === 'article' && \$item['findings'] !== []"), 'SEO review reports receive the expected content identity and are limited to non-empty article findings');
 $assert(str_contains($packageSource, '$operations !== [] || $findings !== []')
