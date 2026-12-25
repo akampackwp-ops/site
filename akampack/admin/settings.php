@@ -836,7 +836,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <label>کلید API<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : 'برای حفظ کلید فعلی خالی بگذار' ?>"></label>
 <?php endif; ?>
 <label>مدل اجرا
-<select name="openai_model">
+<select name="openai_model" <?= $openaiConnected ? 'disabled' : '' ?>>
 <?php foreach (cms_openai_models() as $modelId => $modelLabel): ?>
 <option value="<?= cms_escape($modelId) ?>" <?= ($openaiConfig['model'] ?? 'gpt-6-luna') === $modelId ? 'selected' : '' ?>><?= cms_escape($modelLabel) ?> · <?= cms_escape($modelId) ?></option>
 <?php endforeach; ?>
@@ -849,6 +849,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </section>
 <section class="panel connection-panel settings-social-card">
 <div class="connection-card-title"><h2>اتصال Cloudflare</h2><span class="connection-indicator <?= !empty($cloudflareStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= !empty($cloudflareStatus['connected']) ? 'متصل' : 'قطع' ?>"></span></div>
+<div data-cloudflare-status class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
 
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
