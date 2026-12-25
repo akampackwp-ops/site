@@ -438,6 +438,7 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
                 || !is_array($package['target'] ?? null)
                 || !is_string($package['source']['content_id'] ?? null)
                 || !is_string($package['target']['locale'] ?? null)
+                || !is_array($package['segments'] ?? null) || !array_is_list($package['segments'])
                 || $package['source']['content_id'] === '' || $package['target']['locale'] === '') return false;
             $key = $package['source']['content_id'] . "\\0" . $package['target']['locale'];
             if (isset($identity[$key])) return false;
@@ -469,13 +470,16 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
             $seenMetadataFields = [];
             $metadataSegments = $package['metadata_segments'] ?? [];
             if (!is_array($metadataSegments) || !array_is_list($metadataSegments)
-                || (($package['schema'] ?? null) === 3 && ($package['delta_segments_only'] ?? null) !== true)) return false;
+                || (($package['schema'] ?? null) === 3
+                    && (($package['delta_segments_only'] ?? null) !== true || !array_key_exists('metadata_segments', $package)))) return false;
             foreach ($metadataSegments as $metadataSegment) {
                 if (!is_array($metadataSegment)
                     || !is_string($metadataSegment['id'] ?? null)
                     || !is_string($metadataSegment['field'] ?? null)
                     || !is_string($metadataSegment['source'] ?? null)
                     || !is_string($metadataSegment['source_hash'] ?? null)
+                    || $metadataSegment['id'] !== 'meta_' . $metadataSegment['field']
+                    || !hash_equals(hash('sha256', $metadataSegment['source']), $metadataSegment['source_hash'])
                     || isset($seenMetadataFields[$metadataSegment['field']])) return false;
                 $seenMetadataFields[$metadataSegment['field']] = true;
                 $metadataIdentity[] = [
