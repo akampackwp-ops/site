@@ -66,6 +66,22 @@ $assert(str_contains($staticSource, "'blog_locales'")
     && !str_contains($staticSource, 'cms_db(')
     && !str_contains($staticSource, 'cms_settings_repository_get('),
     'blog archive routing uses the generated locale map and never opens a database connection');
+
+$contentRepositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
+$queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue(');
+$queueEnd = strpos("\\nfunction ", $queueStart === false ? 0 : $queueStart + 10);
+$queueCode = $queueStart !== false && $queueEnd !== false
+    ? substr($serviceSource, $queueStart, $queueEnd - $queueStart)
+    : '';
+$assert($queueCode !== ''
+    && str_contains($queueCode, 'cms_multilingual_build_homepage_map($pdo);')
+    && str_contains($queueCode, 'if ($completed > 0)')
+    && str_contains($queueCode, 'cms_multilingual_build_sitemap($pdo);'),
+    'successful content rebuild jobs refresh homepage routes and the multilingual sitemap');
+$assert(str_contains($contentRepositorySource, "cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited')")
+    && str_contains($contentRepositorySource, "cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed')")
+    && str_contains($contentRepositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId)'),
+    'source edits, publish-state changes and deletions enqueue multilingual output refreshes');
 $assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
 $assert(str_contains($seoSource, 'if ($hasVerifiedHomepage) {') && str_contains($seoSource, '$homeRootUrls[$locale] = $localeHomeUrl;'),
