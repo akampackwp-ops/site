@@ -337,6 +337,15 @@ $ga4Labels=[
     'eventCount'=>'تعداد رویداد','keyEvents'=>'رویدادهای کلیدی','averageSessionDuration'=>'میانگین مدت جلسه','totalRevenue'=>'درآمد'
 ];
 $formatReportNumber=static fn($value,int $precision=0):string=>google_reports_display_number($value);
+$formatReportDate=static function(mixed $value):string{
+    $parts=explode('/',google_reports_jalali_date_from_gregorian((string)$value));
+    if(count($parts)!==3)return '';
+    $digits=['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9'];
+    [$year,$month,$day]=array_map(static fn(string $part):string=>strtr($part,$digits),$parts);
+    $months=[1=>'فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    $monthName=$months[(int)$month]??'';
+    return $monthName!==''?((int)$day).' '.$monthName.' '.$year:'';
+};
 $formatReportText=static fn(string $value):string=>google_reports_round_display_decimals($value);
 $formatReportHtml=static function(string $value):string{
     $escaped=cms_escape(google_reports_round_display_decimals($value));
@@ -524,16 +533,16 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 </section>
 <section class="gr-panel" id="gr-archive-panel" role="tabpanel" aria-labelledby="gr-tab-archive" <?= $activeTab==='archive' ? '' : 'hidden' ?>>
 <?php if(($archiveReportSelected||$showTransientReport)&&$latestSnapshot):?>
-<div class="gr-archive-detail-head"><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a><span>نمایش کامل گزارش انتخاب‌شده</span></div>
+
 <?php if(!$latestSnapshot):?>
 <section class="gr-card gr-snapshot"><p class="gr-empty">هنوز گزارشی دریافت نشده است. ابتدا اتصال هر دو منبع گوگل را کامل کنید.</p></section>
 <?php else:?>
-<section class="gr-report-period"><span>بازه گزارش</span><strong><?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['start_date']??'')))?> تا <?=cms_escape(google_reports_jalali_date_from_gregorian((string)($latestSnapshot['period']['end_date']??'')))?></strong><small><?=cms_escape(cms_content_admin_tehran_datetime($latestSnapshot['created_at']??null))?></small></section>
+
 
 <?php if(($reportData['ga4']['status']??'')==='ok'||($reportData['gsc']['status']??'')==='ok'):?>
 <section class="gr-card gr-report-section">
 <?php if(($reportData['ga4']['status']??'')==='ok'):?>
-<div class="gr-report-section-title"><div><span class="gr-section-index">01</span><div><h2>گزارش گوگل آنالیتیکس</h2><p>رفتار کاربران و نحوه ورود بازدیدکنندگان به سایت</p></div></div></div>
+<div class="gr-report-section-title"><div><span class="gr-section-index">01</span><div class="gr-report-heading-copy"><p>بازه زمانی این گزارش</p><h2><?=cms_escape($formatReportDate($latestSnapshot['period']['start_date']??''))?> <span>تا</span> <?=cms_escape($formatReportDate($latestSnapshot['period']['end_date']??''))?></h2></div></div><a class="gr-back-archive" href="<?=cms_escape(CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=archive')?>">← بازگشت به آرشیو گزارش‌ها</a></div>
 <div class="seo-checker-metrics gr-report-metrics" id="ga4-summary">
 <?php $metricLabels=['totalUsers'=>'کل کاربران','newUsers'=>'کاربران جدید','sessions'=>'تعداد ورود','bounceRate'=>'خروج سریع','screenPageViews'=>'بازدید صفحات'];foreach($ga4MetricCards as $metricKey=>$metricValue):?>
 <article class="seo-metric-card is-info"><small><?=cms_escape($metricLabels[$metricKey]??$ga4Labels[$metricKey]??$metricKey)?></small><strong><?=$formatReportNumber($metricKey==='bounceRate'?(float)$metricValue*100:$metricValue,$metricKey==='bounceRate'?1:0)?><?= $metricKey==='bounceRate'?'٪':'' ?></strong></article>
@@ -542,7 +551,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <div class="gr-report-data-grid gr-ga4-grid">
 <div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('channels','منابع ورودی بازدیدکنندگان',$sharedRowLimit)?><?=$renderGa4Table('sources','لینک‌های خارجی به سایت',$sharedRowLimit)?></div>
 <div class="ga4-two-column-tables gr-paired-tables"><?=$renderGa4Table('browsers','مرورگرهای بازدیدکنندگان',$sharedRowLimit)?><?=$renderGa4Table('cities','شهرهای بازدیدکنندگان',$sharedRowLimit)?></div>
-<section class="gr-data-block gr-os-block"><h4>سیستم‌عامل‌ها</h4>
+<section class="gr-data-block gr-os-block">
 <?php $osRows=$ga4Rows('operating_systems');usort($osRows,static fn(array $a,array $b):int=>(float)($b['totalUsers']??0)<=>(float)($a['totalUsers']??0));$osRows=array_slice($osRows,0,4);$osMax=max(array_merge([1],array_map(static fn(array $row):float=>(float)($row['totalUsers']??0),$osRows)));$osColors=['#22a06b','#e6b422','#ed8b32','#df5555'];?>
 <?php if($osRows):?><div class="ga4-os-list"><?php foreach($osRows as $osIndex=>$osRow):$osUsers=(float)($osRow['totalUsers']??0);$osWidth=max(0,min(100,$osUsers/$osMax*100));$osName=(string)($osRow['operatingSystem']??'نامشخص');?><div class="ga4-os-item"><div class="ga4-os-heading"><strong><?=cms_escape($osNames[$osName]??$osName)?></strong><span><?=$formatReportNumber($osUsers)?> کاربر</span></div><div class="ga4-os-track"><span class="ga4-os-fill" style="width:<?=$osWidth?>%;background:<?=$osColors[$osIndex]?>"></span></div></div><?php endforeach;?></div><?php else:?><p class="gr-empty">داده‌ای وجود ندارد.</p><?php endif;?>
 </section>
