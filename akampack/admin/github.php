@@ -576,6 +576,9 @@ foreach ($promptOrders as $promptOrder) {
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
 array_push($promptLines,
     '',
+    '## ادامه گفت‌وگوی جاری',
+    'این پیام ادامه همان گفت‌وگوی فعلی کاربر با ChatGPT است؛ گفت‌وگوی جدید نساز و از تمام سابقه، تصمیم‌ها، اصلاحات و محدودیت‌هایی که در پیام‌های قبلی همین زنجیره ثبت شده‌اند استفاده کن. این دستورکار را در امتداد همان کار قبلی اجرا کن.',
+    '',
     '## دستور اجرای کار',
     'ابتدا تمام فایل‌های سفارش بالا را از مخزن باز کن و محتوای JSON آن‌ها را کامل بخوان. سپس کد ماژول و وابستگی‌های واقعی آن را در مخزن بررسی کن؛ مسیرهای لازم را خودت از ساختار مخزن پیدا کن و هیچ مسیری را حدس نزن.',
     'برای هر سفارش، خواسته‌ها و محدودیت‌های همان فایل را دقیق اجرا کن. سفارش‌ها را با هم اشتباه نگیر و نتیجه هرکدام را جداگانه بررسی کن.',
@@ -594,7 +597,7 @@ array_push($promptLines,
 );
 $chatgptPrompt = implode("\n", $promptLines);
 ?>
-<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><a class="github-chatgpt-prompt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="باز کردن ChatGPT و کپی دستورکار" title="باز کردن ChatGPT و کپی دستورکار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی دستورکار برای ادامه گفت‌وگوی ChatGPT" title="کپی دستورکار برای ادامه گفت‌وگوی فعلی ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -660,22 +663,27 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     status.classList.toggle('error', failed);
     status.hidden = !message;
   };
-  // The anchor opens ChatGPT natively; this handler only copies the prompt.
+  // Copy the task prompt only; keep the user's existing ChatGPT conversation open.
   document.addEventListener('click', async (event) => {
     const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
-    const button = target && target.closest ? target.closest('a.github-chatgpt-prompt') : null;
+    const button = target && target.closest ? target.closest('button.github-chatgpt-prompt') : null;
     if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
     const prompt = button.getAttribute('data-chatgpt-prompt') || '';
     if (!prompt.trim()) {
       setStatus('متن سفارش برای ساخت پرامپت پیدا نشد.', true);
       window.alert('متن سفارش برای ساخت پرامپت پیدا نشد.');
       return;
     }
-    event.stopPropagation();
+    button.disabled = true;
     try {
       let copied = false;
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try { await navigator.clipboard.writeText(prompt); copied = true; } catch (_) {}
+        try {
+          await navigator.clipboard.writeText(prompt);
+          copied = true;
+        } catch (_) {}
       }
       if (!copied) {
         const helper = document.createElement('textarea');
@@ -690,17 +698,18 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         copied = document.execCommand('copy');
         helper.remove();
       }
-      if (!copied) throw new Error('کپی خودکار انجام نشد؛ اجازه دسترسی Clipboard مرورگر را فعال کن.');
+      if (!copied) throw new Error('کپی خودکار انجام نشد؛ دسترسی Clipboard مرورگر را بررسی کن.');
       button.classList.add('is-done');
-      const message = 'پرامپت کپی شد؛ در صفحه ChatGPT کلیدهای Ctrl+V را بزن.';
+      const message = 'دستورکار کپی شد؛ به همین گفت‌وگوی ChatGPT برگرد و Ctrl+V بزن.';
       setStatus(message);
       if (!status) window.alert(message);
       window.setTimeout(() => button.classList.remove('is-done'), 1800);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'کپی پرامپت انجام نشد.';
+      const message = error instanceof Error ? error.message : 'کپی دستورکار انجام نشد.';
       setStatus(message, true);
       window.alert(message);
     } finally {
+      button.disabled = false;
     }
   }, true);
   const refreshCard = async () => {
