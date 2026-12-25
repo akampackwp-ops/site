@@ -73,6 +73,12 @@ $assert(is_array($orderSchema)&&in_array('available_categories',$orderSchema['re
     &&($orderSchema['properties']['available_categories']['properties']['items']['items']['required']??[])===['id','name','slug','description']
     &&in_array('seo_keyword_analysis',$orderSchema['properties']['google_reports_context']['required']??[],true),
     'Content Studio order schema requires the complete category inventory with stable IDs and localized category metadata');
+$githubAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/github.php');
+$assert(str_contains($githubAdminSource,'استاندارد اختصاصی سفارش‌های Content Studio')
+    &&str_contains($githubAdminSource,'تمام دسته‌ها را از ابتدا تا انتها بخوان')
+    &&str_contains($githubAdminSource,'تمام keywords موجود را پردازش کن')
+    &&str_contains($githubAdminSource,'گزارش reports[0] و snapshot_id آن جدیدترین گزارش'),
+    'the copyable GitHub prompt explicitly repeats full category review and complete latest Google keyword analysis requirements');
 $assert(str_contains($librarySource,'seo_keyword_analysis')
     &&str_contains($librarySource,'همه keywords را بررسی کن')
     &&str_contains($librarySource,'reports[0] و snapshot_id آن جدیدترین گزارش'),
