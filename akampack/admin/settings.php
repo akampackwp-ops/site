@@ -892,7 +892,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
             <label>Authorized Redirect URI<input name="redirect_uri" dir="ltr" value="<?= cms_escape($googleRedirectDefault) ?>" placeholder="<?= cms_escape($googleRedirectPlaceholder) ?>"></label>
         </div>
         <?php if ($googleConnected && $googleProperties !== []): ?>
-        <label>Property آنالیتیکس
+        <label style="display:none">Property آنالیتیکس
             <select name="property_id">
                 <option value="">انتخاب یا حفظ Property فعلی</option>
                 <?php foreach ($googleProperties as $property): if (!is_array($property)) continue; ?>
