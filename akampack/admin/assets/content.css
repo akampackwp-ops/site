@@ -645,3 +645,30 @@ body:is(.page-editor,.article-editor){background:#fff}
   .pages-list .content-summary-item{gap:5px}
   .pages-list .content-summary-label{font-size:9px}
 }
+
+/* Article list shares the page-list header layout; keep category action beside create. */
+.pages-list .pages-filter-topline .category-manage-link{
+  order:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-height:34px;
+  height:34px;
+  margin:0;
+  padding:6px 12px;
+  border:1px solid #d8e0e6;
+  border-radius:7px;
+  background:#f7f9fa;
+  color:#344553;
+  font-size:12px;
+  font-weight:500;
+  text-decoration:none;
+  direction:rtl;
+}
+.pages-list .pages-filter-topline .category-manage-link:hover{
+  border-color:#cbd5dc;
+  background:#eef2f5;
+  color:#24313c;
+}
+.pages-list .pages-filter-topline .content-filter-create{order:2}
