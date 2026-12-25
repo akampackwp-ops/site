@@ -495,7 +495,7 @@ $renderGscTable=static function(array $rows,string $title,bool $isPages=false)us
         if($titleText===''&&$isPages)$titleText=$gscPageTitleMap[$pagePathKey($rawKey)]??'';
         if($titleText!=='')$key.=' — '.$titleText;
         $ctr=(float)($row['ctr']??0)*100;
-        $href='';$display=$titleText!==''?$titleText:($isPages?$key:(google_reports_display_manual_translation($key,$manualTranslations)??google_reports_display_search_query($key)));
+        $href='';$display=$titleText!==''?$titleText:($isPages?'عنوان صفحه در دسترس نیست':(google_reports_display_manual_translation($key,$manualTranslations)??google_reports_display_search_query($key)));
         if($isPages&&filter_var($rawKey,FILTER_VALIDATE_URL)!==false){$scheme=strtolower((string)parse_url($rawKey,PHP_URL_SCHEME));if(in_array($scheme,['http','https'],true))$href=$rawKey;}
         $cell=$href!==''?'<a href="'.cms_escape($href).'" target="_blank" rel="noopener noreferrer">'.cms_escape($display).'</a>':cms_escape($display);
         $html.='<tr'.($index>=10?' data-expand-row hidden':'').'><td dir="auto">'.$cell.'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber($ctr,1).'٪</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
