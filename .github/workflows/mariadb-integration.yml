@@ -38,11 +38,16 @@ concurrency:
 
 jobs:
   migration-integration:
+    name: MariaDB ${{ matrix.mariadb }} schema and recovery
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mariadb: ['10.11', '11.4']
     services:
       mariadb:
-        image: mariadb:11.4
+        image: mariadb:${{ matrix.mariadb }}
         env:
           MARIADB_ROOT_PASSWORD: root
           MARIADB_DATABASE: kaveh_migration_test
