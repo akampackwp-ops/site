@@ -614,6 +614,7 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             $docs . 'modules/google_reports/AI-ANALYSIS-GUIDE.md',
             $sitePath('modules/google_reports/analysis-request.schema.json'),
             $sitePath('modules/google_reports/delivery.schema.json'),
+            $sitePath('modules/google_reports/nemune.webp'),
             $brandPath('company-info/COMPANY_KNOWLEDGE.md'),
             $brandPath('company-info/knowledge/README.md'),
             $brandPath('company-info/knowledge/company-core/README.md'),
@@ -648,6 +649,12 @@ function cms_order_chatgpt_attach_brand_reference(array &$package, array &$task)
         $task['instructions'] = rtrim($task['instructions'])
             . "\n\nMandatory module reference documents (read before processing; follow only the documents relevant to this order):\n- "
             . implode("\n- ", $documents);
+    }
+    if ($module === 'google_reports') {
+        $task['instructions'] = rtrim($task['instructions'])
+            . "\n\nMANDATORY VISUAL REFERENCE: Open and visually inspect the image at "
+            . $siteId . "/modules/google_reports/nemune.webp" 
+            . " (repository path: akampack/modules/google_reports/nemune.webp) before writing the analysis. Treat its layout as the required visual specification, not merely inspiration. Reproduce its two separate cards: (1) a 'نگاه کلی' card with one concise overall summary followed by clearly titled, evidence-based subsections with purple headings and explanatory RTL paragraphs; (2) a separate 'پیشنهادهای اجرایی' card with concise numbered action rows, pale-purple circular number markers, right-aligned text and subtle separators. Do not add a test/style label, preamble, generic filler, extra card, or rendered explanation/reason beneath each action. Use meaningful subsection headings chosen from this report's actual evidence; never copy sample wording or sample metrics. If the image cannot be opened, stop and report the missing reference instead of guessing its design.";
     }
 }
 
