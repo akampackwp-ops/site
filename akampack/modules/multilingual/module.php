@@ -97,18 +97,7 @@ return [
                         ON UPDATE RESTRICT ON DELETE SET NULL
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
-            $pdo->exec(
-                "CREATE TABLE IF NOT EXISTS mod_multilingual_source_outputs (
-                    output_key VARCHAR(190) NOT NULL,
-                    source_content_id CHAR(26) NULL,
-                    source_hash CHAR(64) NOT NULL,
-                    html_path VARCHAR(255) NOT NULL,
-                    html_hash CHAR(64) NOT NULL,
-                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                    PRIMARY KEY (output_key),
-                    KEY mod_multilingual_source_outputs_content_index (source_content_id)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-            );
+            cms_multilingual_ensure_source_outputs_table($pdo);
             $source = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
@@ -347,6 +336,7 @@ return [
                     $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN ' . $column . ' ' . $definition);
                 }
             }
+            cms_multilingual_ensure_source_outputs_table($pdo);
             $pdo->exec(
                 "CREATE TABLE IF NOT EXISTS mod_multilingual_shared (
                     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
