@@ -468,8 +468,8 @@ body:is(.page-editor,.article-editor){background:#fff}
 .pages-list .content-bulk-toolbar>.pages-filter-controls>label input,
 .pages-list .content-bulk-toolbar>.pages-filter-controls>label select{
   width:100%;
-  min-height:34px;
-  height:34px;
+  min-height:39px;
+  height:39px;
 }
 .pages-list .content-bulk-toolbar>.pages-filter-controls>button{
   flex:0 0 auto;
