@@ -207,6 +207,7 @@ const save=async()=>{
 
 const run=()=>{try{
  const report=evaluate();latestReport=report;lastFingerprint=JSON.stringify(report);
+ findingsHost.append(saveStatus);
  const changed=(source?.value||'')!==initialState.source||(titleInput?.value||'')!==initialState.title||keyword.value!==initialState.keyword||seoTitle.value!==initialState.seoTitle||description.value!==initialState.description||codeModeActive();
  if(lastFingerprint!==lastSavedFingerprint&&!changed&&publicId&&!saving)save();
  else if(!saving){saveStatus.textContent=changed?'پس از ذخیره تغییرات، گزارش به‌طور خودکار ثبت می‌شود.':'';}
