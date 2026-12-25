@@ -10,6 +10,8 @@ require_once dirname(__DIR__) . '/app/admin_ajax.php';
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 require_once dirname(__DIR__) . '/seo/review_service.php';
 require_once dirname(__DIR__) . '/seo/editor_audit.php';
+require_once dirname(__DIR__) . '/seo/package_service.php';
+require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -167,6 +169,42 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             error_log('SEO editor audit queue failed: ' . get_class($exception));
             $error = $exception instanceof RuntimeException ? $exception->getMessage() : 'ارسال ایرادهای سئو انجام نشد.';
         }
+    } elseif ($action === 'enqueue_page_seo_orders') {
+        try {
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+                throw new RuntimeException('Page SEO order permission was revoked.');
+            }
+            $pdo->commit();
+            $pageQuery = $pdo->query(
+                "SELECT public_id FROM content_items
+                 WHERE content_type = 'page' AND status = 'published'
+                   AND (TRIM(COALESCE(seo_title, '')) = ''
+                     OR TRIM(COALESCE(seo_description, '')) = ''
+                     OR TRIM(COALESCE(seo_keyword, '')) = '')
+                 ORDER BY updated_at DESC, id DESC"
+            );
+            $pageIds = array_values(array_filter(array_map('strval', $pageQuery->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
+            $created = [];
+            $alreadyQueued = 0;
+            $failed = [];
+            foreach ($pageIds as $pageId) {
+                try {
+                    $result = cms_seo_create_auto_chatgpt_order($pdo, $pageId, (int) $actor['id']);
+                    if (($result['status'] ?? '') === 'seo-order-created') $created[] = (string) $result['order_id'];
+                    elseif (($result['status'] ?? '') === 'already-queued') $alreadyQueued++;
+                } catch (Throwable $pageOrderError) {
+                    $failed[] = ['content_id' => $pageId, 'message' => substr($pageOrderError->getMessage(), 0, 500)];
+                }
+            }
+            cms_security_audit_log('seo_page_orders_queued', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $notice = 'سفارش سئوی برگه‌ها ثبت شد. سفارش جدید: ' . count($created) . ' · از قبل در صف: ' . $alreadyQueued . ' · ناموفق: ' . count($failed);
+            if ($failed !== []) error_log('Page SEO order failures: ' . json_encode($failed, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Page SEO orders enqueue failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            $error = 'ثبت سفارش سئوی برگه‌ها انجام نشد.';
+        }
     } elseif ($action === 'start_review') {
         try {
             $pdo->beginTransaction();
@@ -250,7 +288,11 @@ foreach ($contentRows as $contentRow) {
         trim((string) ($contentRow['seo_keyword'] ?? '')),
     ];
     $filledMetadata = count(array_filter($metadataValues, static fn(string $value): bool => $value !== ''));
-    $audit = $latestAudits[(string) $contentRow['public_id']] ?? null;
+    $audit = ($contentRow['content_type'] ?? '') === 'article'
+        ? ($latestAudits[(string) $contentRow['public_id']] ?? null)
+        : null;
+    // Page-builder pages are categorized only by their three SEO metadata fields.
+    // Article readability/content audits must never lower a page's displayed SEO status.
     $auditIsCurrent = is_array($audit)
         && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''));
     if ($filledMetadata === 0) {
@@ -380,12 +422,22 @@ $redirectRules = cms_redirect_rules_read();
 </table>
 </div>
 <div class="seo-order-action">
-<p>گزارش‌های معتبرِ دارای ایراد برای مقاله‌ها به‌صورت یک سفارش به ChatGPT ارسال می‌شوند. برگه‌ها طبق روال، دستی اصلاح می‌شوند. تعداد مقاله‌های آماده سفارش: <?= number_format($seoPendingOrderCount) ?></p>
+<div>
+<p>مقاله‌ها با ارزیابی کامل محتوایی و برگه‌ها فقط با تکمیل سه فیلد متادیتای سئو بررسی می‌شوند. تعداد مقاله‌های دارای ایراد آماده سفارش: <?= number_format($seoPendingOrderCount) ?></p>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="enqueue_editor_audits">
-<button class="seo-order-button" type="submit"<?= $seoPendingOrderCount < 1 ? ' disabled' : '' ?>>ارسال سفارش سئو</button>
+<button class="seo-order-button" type="submit"<?= $seoPendingOrderCount < 1 ? ' disabled' : '' ?>>ارسال سفارش سئوی مقاله‌ها</button>
 </form>
+</div>
+<div>
+<p>برگه‌های منتشرشده‌ای که کلمه کلیدی، عنوان سئو یا توضیحات متا ندارند، با سفارش مستقل و بدون دست‌کاری محتوای صفحه‌ساز به ChatGPT ارسال می‌شوند.</p>
+<form method="post">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="enqueue_page_seo_orders">
+<button class="seo-order-button" type="submit">ساخت سفارش سئوی برگه‌ها</button>
+</form>
+</div>
 </div>
 </section>
 <section class="seo-panel seo-google-keywords">
