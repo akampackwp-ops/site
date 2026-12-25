@@ -122,8 +122,9 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders accept multiple fully optimized content types');
     $insertReadiness->execute(['page', 'published', ' ', 'Page description', 'page keyword']);
     $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'one published page with a missing SEO field blocks shared translation orders');
+    $readinessPdo->exec("DELETE FROM content_items WHERE status = 'published' AND TRIM(seo_title) = ''");
     $insertReadiness->execute(['article', 'draft', '', '', '']);
-    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'draft content does not satisfy or interfere with the published-site SEO gate');
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'draft content does not block shared translation orders when every published item has complete SEO');
 }
 $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
