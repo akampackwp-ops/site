@@ -1,209 +1,159 @@
 {
   "schema_version": 1,
   "module": "google_reports",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
   "package_type": "analysis_delivery",
   "request_id": "google-reports-1",
-  "created_at": "2026-12-24T14:15:02.843Z",
+  "created_at": "2026-12-25T10:07:39.040Z",
   "site": {
     "url": "akampack.com",
     "ga4_property": "563317521",
     "gsc_property": "sc-domain:akampack.com"
   },
   "period": {
-    "start_date": "2026-10-25",
-    "end_date": "2026-12-23",
+    "start_date": "2026-10-26",
+    "end_date": "2026-12-24",
     "days": 60,
     "timezone": "Asia/Tehran"
   },
   "analysis": {
-    "overview": "### نگاه کلی\n\nداده‌های جست‌وجو در بازه ۲۵ اکتبر تا ۲۲ دسامبر ۲۰۲۶، ۱۹۵ کلیک از ۶۹۷ نمایش و نرخ کلیک ۲۷٫۹۸٪ را ثبت کرده‌اند؛ میانگین جایگاه ۲۰٫۹۹ است. جست‌وجوی نام برند عملکرد خوبی دارد، اما عبارت‌های عمومی محصولات هنوز سهم کمی از کلیک‌ها می‌گیرند.\n\n### رفتار مخاطبان\n\nدر داده روزانه GA4 برای ۹ نوامبر تا ۲۳ دسامبر، ۶۸۴ نشست، ۹۳۴ بازدید صفحه، ۲۴۲ نشست درگیر و ۳۲۹۸ رویداد ثبت شده است. کانال مستقیم ۴۵۵ نشست و جست‌وجوی طبیعی ۱۸۸ نشست داشته‌اند؛ خلاصه اصلی GA4 دریافت نشده، پس تعداد کاربران، نرخ تعامل، نرخ خروج و میانگین مدت نشست در این سفارش قابل اتکا نیستند.\n\n### فرصت‌های رشد\n\nصفحه فیلم استرچ صنعتی با ۲۹۶ نمایش فقط ۴ کلیک گرفته و صفحه استرچ رنگی با ۲۲۳ نمایش ۲ کلیک داشته است. عبارت‌های فیلم استرچ رنگی، فیلم استرچ صنعتی و انواع فیلم استرچ نیز نمایش دارند اما در این داده کلیکی ثبت نکرده‌اند.",
+    "style": "مدیریتی و اجرایی",
+    "overview": "سبک آزمایشی: مدیریتی و اجرایی.\n\nدر بازه ۶۰روزه، آکام‌پک ۵۱۲ کاربر و ۶۹۵ نشست داشته و در گوگل کنسول ۱۹۴ کلیک از ۶۷۸ نمایش ثبت شده است. وضعیت کلی از نظر دیده‌شدن برند قابل قبول است، اما جذب مخاطب از جست‌وجوهای عمومی محصول و اندازه‌گیری تماس و درخواست قیمت هنوز جای کار جدی دارد.\n\nتصمیم مدیریتی پیشنهادی این است که ابتدا سنجش سرنخ و کیفیت داده اصلاح شود؛ سپس دو صفحه استرچ صنعتی و استرچ رنگی در اولویت بهبود قرار بگیرند. اعداد موجود نشانه فرصت‌اند، نه اثبات افزایش فروش.",
     "findings": [
       {
-        "title": "عملکرد کلی جست‌وجو",
-        "source": "gsc",
-        "metric": "clicks / impressions / CTR / average position",
-        "value": "۱۹۵ کلیک؛ ۶۹۷ نمایش؛ نرخ کلیک ۲۷٫۹۸٪؛ میانگین جایگاه ۲۰٫۹۹",
-        "interpretation": "حجم کلیک نسبت به نمایش قابل‌توجه است، اما میانگین جایگاه نشان می‌دهد مجموعه عبارت‌ها هنوز در بسیاری از جست‌وجوها به رتبه‌های بالای نتایج نرسیده‌اند.",
-        "evidence": [
-          "بازه Search Console: 2026-10-25 تا 2026-12-22",
-          "خلاصه Search Console: 195 clicks و 697 impressions"
-        ]
-      },
-      {
-        "title": "وابستگی کلیک‌ها به جست‌وجوی برند",
-        "source": "gsc",
-        "metric": "brand query clicks",
-        "value": "۱۰۱ کلیک از ۱۹۵ کلیک؛ ۵۱٫۸٪",
-        "interpretation": "دو عبارت آکام پک و شرکت آکام پک به‌تنهایی بیش از نیمی از کلیک‌های ثبت‌شده را ساخته‌اند؛ سهم جست‌وجوهای عمومی محصولات به‌مراتب کمتر است.",
-        "evidence": [
-          "آکام پک: ۶۲ کلیک و ۹۰ نمایش",
-          "شرکت آکام پک: ۳۹ کلیک و ۶۶ نمایش"
-        ]
-      },
-      {
-        "title": "فرصت صفحات محصول",
-        "source": "gsc",
-        "metric": "page impressions / clicks",
-        "value": "صفحه فیلم استرچ صنعتی: ۲۹۶ نمایش و ۴ کلیک؛ صفحه استرچ رنگی: ۲۲۳ نمایش و ۲ کلیک",
-        "interpretation": "صفحات محصول در نتایج دیده می‌شوند اما سهم کلیک آن‌ها پایین است؛ این شکاف، فرصت بهبود ارتباط عنوان و توضیحات نتیجه جست‌وجو با نیاز کاربر را نشان می‌دهد.",
-        "evidence": [
-          "فیلم استرچ صنعتی: CTR ۱٫۳۵٪ و میانگین جایگاه ۲۰٫۷۴",
-          "استرچ رنگی: CTR ۰٫۹۰٪ و میانگین جایگاه ۱۱٫۹۶"
-        ]
-      },
-      {
-        "title": "ترکیب ورودی GA4",
+        "title": "وضعیت کلی بازدید و تعامل",
         "source": "ga4",
-        "metric": "sessions by channel",
-        "value": "مستقیم ۴۵۵؛ جست‌وجوی طبیعی ۱۸۸؛ ارجاعی ۳۴؛ شبکه اجتماعی طبیعی ۱",
-        "interpretation": "ورودی مستقیم حدود ۶۶٫۵٪ و جست‌وجوی طبیعی حدود ۲۷٫۵٪ از ۶۸۴ نشست را تشکیل می‌دهد؛ کانال شبکه اجتماعی در این بسته سهم بسیار کمی دارد.",
-        "evidence": [
-          "GA4 channels: Direct 455 sessions",
-          "Organic Search: 188 sessions",
-          "Referral: 34 sessions; Organic Social: 1 session"
-        ]
+        "metric": "کاربر، نشست، بازدید صفحه و تعامل",
+        "value": "۵۱۲ کاربر؛ ۶۹۵ نشست؛ ۹۴۷ بازدید صفحه؛ ۲۴۵ نشست درگیر؛ نرخ تعامل ۳۵٪؛ نرخ خروج ۶۵٪؛ میانگین نشست ۱۴۱ ثانیه",
+        "interpretation": "سایت بازدید واقعی دارد و کاربران به‌طور متوسط حدود دو دقیقه و بیست‌ویک ثانیه در هر نشست می‌مانند؛ بااین‌حال سهم نشست‌های درگیر هنوز حدود یک‌سوم است و بهتر است مسیر کاربر تا تماس یا درخواست قیمت روشن‌تر سنجیده شود."
       },
       {
-        "title": "محدودیت پوشش گزارش",
+        "title": "ترکیب مسیرهای ورود",
+        "source": "ga4",
+        "metric": "نشست بر اساس کانال",
+        "value": "مستقیم ۴۶۰؛ جست‌وجوی طبیعی ۱۹۴؛ ارجاعی ۳۴؛ دسته‌بندی‌نشده ۵؛ شبکه اجتماعی طبیعی ۱",
+        "interpretation": "ورودی مستقیم بیشترین سهم را دارد و جست‌وجوی طبیعی در جایگاه دوم است؛ جمع ردیف‌های کانال ۶۹۴ است، درحالی‌که خلاصه کل ۶۹۵ نشست گزارش می‌کند، بنابراین یک نشست در تفکیک کانال‌ها مشخص نشده است."
+      },
+      {
+        "title": "جایگاه سایت در جست‌وجوی گوگل",
+        "source": "gsc",
+        "metric": "کلیک، نمایش، نرخ کلیک و میانگین جایگاه",
+        "value": "۱۹۴ کلیک؛ ۶۷۸ نمایش؛ نرخ کلیک ۲۹٪؛ میانگین جایگاه ۲۰",
+        "interpretation": "نام برند کلیک می‌گیرد، اما عبارت‌های عمومی محصولات هنوز به اندازه کافی به بازدید تبدیل نمی‌شوند؛ این یعنی فرصت رشد اصلی در دیده‌شدن و انتخاب‌شدن صفحات محصول است."
+      },
+      {
+        "title": "صفحات مهم برای تصمیم مدیریتی",
+        "source": "gsc",
+        "metric": "عملکرد صفحات",
+        "value": "صفحه اصلی ۱۶۶ کلیک از ۳۳۸ نمایش؛ درباره ما ۱۴ از ۳۰۷؛ انگلیسی ۹ از ۱۵۹؛ استرچ صنعتی ۴ از ۲۸۸؛ استرچ رنگی ۲ از ۲۱۸",
+        "interpretation": "صفحه اصلی موتور اصلی جذب کلیک است؛ صفحات محصول استرچ صنعتی و رنگی با وجود نمایش قابل توجه، کلیک کمی می‌گیرند و باید در اولویت بازبینی قرار بگیرند."
+      },
+      {
+        "title": "امکان سنجش سرنخ و فروش",
+        "source": "ga4",
+        "metric": "رویداد کلیدی و رویدادهای فرم",
+        "value": "صفر رویداد کلیدی؛ ۳۳ رویداد کلیک؛ ۶ شروع فرم",
+        "interpretation": "داده فعلی نشان نمی‌دهد چند نفر فرم را با موفقیت ارسال کرده‌اند یا تماس مؤثر گرفته‌اند؛ صفر بودن رویداد کلیدی را نباید به معنی صفر بودن تماس یا فروش واقعی دانست."
+      },
+      {
+        "title": "محدودیت‌های کیفیت داده",
         "source": "combined",
-        "metric": "data coverage",
-        "value": "GA4 روزانه: ۴۵ روز؛ Search Console روزانه: ۵۹ روز",
-        "interpretation": "داده روزانه GA4 از ۹ نوامبر شروع می‌شود و خلاصه اصلی GA4 نیز به‌دلیل خطای اتصال موجود نیست؛ بنابراین این سفارش برای شاخص‌های خلاصه GA4 ناقص است و نباید مقادیر غایب صفر تلقی شوند.",
-        "evidence": [
-          "خطای GA4 summary و summary_extra: cURL 6 در اتصال به Cloudflare Proxy",
-          "GA4 daily: 2026-11-09 تا 2026-12-23",
-          "Search Console daily: 2026-10-25 تا 2026-12-22"
-        ]
+        "metric": "پوشش روزانه، منطقه زمانی و وضعیت ایندکس",
+        "value": "گوگل آنالیتیکس ۴۶ روز داده روزانه؛ گوگل کنسول ۵۹ روز؛ منطقه زمانی ثبت‌شده گوگل آنالیتیکس کابل؛ نقشه سایت ۲۰۹ نشانی ارسال‌شده و صفر نشانی ایندکس‌شده در خلاصه نقشه",
+        "interpretation": "بازه درخواستی تهران است اما منطقه زمانی حساب آنالیتیکس کابل ثبت شده و پوشش روزانه کامل نیست؛ از طرف دیگر خلاصه نقشه سایت صفر ایندکس را نشان می‌دهد، درحالی‌که بیشتر صفحات نمونه‌برداری‌شده در بررسی نشانی‌ها ایندکس‌شده‌اند، پس این دو گزارش باید دوباره تطبیق داده شوند."
       }
     ],
     "actions": [
       {
-        "title": "عنوان و توضیحات صفحه فیلم استرچ صنعتی را با هدف جست‌وجوی خرید و انتخاب محصول بازبینی کنید.",
+        "title": "ثبت و آزمایش رویداد موفق ارسال فرم و تماس را به‌عنوان رویداد کلیدی راه‌اندازی کنید.",
         "priority": "high",
-        "reason": "این صفحه ۲۹۶ نمایش جست‌وجو و فقط ۴ کلیک داشته و میانگین جایگاه آن ۲۰٫۷۴ است."
+        "reason": "اکنون ۶ شروع فرم و ۳۳ کلیک ثبت شده اما هیچ رویداد کلیدی وجود ندارد؛ بدون این سنجش، ارزیابی نتیجه تجاری سایت ممکن نیست."
       },
       {
-        "title": "صفحه استرچ رنگی را برای پاسخ دقیق‌تر به نیاز جست‌وجوکننده بازبینی کنید.",
+        "title": "صفحه فیلم استرچ صنعتی و صفحه استرچ رنگی را از نظر عنوان، توضیحات و پاسخ به نیاز خریدار بازبینی کنید.",
+        "priority": "high",
+        "reason": "این دو صفحه در مجموع ۵۰۶ نمایش و فقط ۶ کلیک داشته‌اند."
+      },
+      {
+        "title": "منطقه زمانی حساب گوگل آنالیتیکس را با منطقه زمانی تهران تطبیق دهید و پوشش روزانه را بررسی کنید.",
         "priority": "medium",
-        "reason": "این صفحه ۲۲۳ نمایش و ۲ کلیک داشته؛ میانگین جایگاه ۱۱٫۹۶ است اما نرخ کلیک پایین مانده است."
+        "reason": "درخواست با Asia/Tehran ثبت شده اما فراداده حساب Asia/Kabul را نشان می‌دهد و داده روزانه فقط بخشی از بازه را پوشش می‌دهد."
       },
       {
-        "title": "محتوای مرتبط با فیلم استرچ صنعتی، فیلم استرچ رنگی و انواع فیلم استرچ را با نیت جست‌وجوی واقعی کاربران هماهنگ کنید.",
+        "title": "گزارش نقشه سایت را با وضعیت واقعی نشانی‌های نمونه در گوگل کنسول تطبیق دهید.",
         "priority": "high",
-        "reason": "این عبارت‌ها در داده جست‌وجو نمایش داشته‌اند اما کلیک ثبت‌شده ندارند و جایگاه آن‌ها عمدتاً ضعیف است."
+        "reason": "خلاصه نقشه سایت ۲۰۹ نشانی ارسالی و صفر نشانی ایندکس‌شده دارد، اما ۱۱ مورد از ۱۲ نشانی نمونه وضعیت ایندکس‌شده دارند."
       },
       {
-        "title": "رویداد ارسال موفق فرم و تماس را به‌عنوان رویداد کلیدی اندازه‌گیری تعریف و آزمایش کنید.",
-        "priority": "high",
-        "reason": "در گزارش هیچ رویداد کلیدی ثبت نشده؛ فقط ۶ شروع فرم و ۳۳ رویداد کلیک دیده می‌شود و امکان سنجش تبدیل از این داده‌ها فراهم نیست."
-      },
-      {
-        "title": "منطقه زمانی تنظیم‌شده در حساب آمارگیر را با منطقه زمانی تهران تطبیق دهید.",
+        "title": "برای افزایش سهم ورودی غیرمستقیم از برند، صفحات محصول را بر اساس عبارت‌های واقعی جست‌وجو تقویت کنید.",
         "priority": "medium",
-        "reason": "بازه سفارش Asia/Tehran است اما فراداده گزارش روزانه GA4 منطقه زمانی Asia/Kabul را نشان می‌دهد."
+        "reason": "دو عبارت اصلی برند ۱۰۱ کلیک از ۱۹۴ کلیک گوگل کنسول را ساخته‌اند و عبارت‌های عمومی محصول سهم کمی دارند."
       }
     ]
   },
   "evidence": [
     {
+      "source": "ga4",
+      "metric": "summary",
+      "value": "۵۱۲ کاربر؛ ۶۹۵ نشست؛ ۹۴۷ بازدید صفحه؛ ۲۴۵ نشست درگیر؛ نرخ تعامل ۳۵٪؛ نرخ خروج ۶۵٪؛ میانگین مدت نشست ۱۴۱ ثانیه",
+      "period": "2026-10-26/2026-12-24"
+    },
+    {
+      "source": "ga4",
+      "metric": "channels",
+      "value": "Direct 460؛ Organic Search 194؛ Referral 34؛ Unassigned 5؛ Organic Social 1؛ جمع ردیف‌ها 694 در برابر 695 نشست خلاصه",
+      "period": "2026-10-26/2026-12-24"
+    },
+    {
       "source": "gsc",
       "metric": "summary",
-      "value": {
-        "clicks": 195,
-        "impressions": 697,
-        "ctr": 0.2797704448,
-        "average_position": 20.9942611191
-      },
-      "period": "2026-10-25/2026-12-22"
-    },
-    {
-      "source": "ga4",
-      "metric": "daily_aggregate",
-      "value": {
-        "sessions": 684,
-        "screenPageViews": 934,
-        "engagedSessions": 242,
-        "eventCount": 3298
-      },
-      "period": "2026-11-09/2026-12-23"
+      "value": "۱۹۴ کلیک؛ ۶۷۸ نمایش؛ نرخ کلیک ۲۹٪؛ میانگین جایگاه ۲۰",
+      "period": "2026-10-26/2026-12-23"
     },
     {
       "source": "gsc",
-      "metric": "brand_queries",
-      "value": [
-        {
-          "query": "آکام پک",
-          "clicks": 62,
-          "impressions": 90,
-          "position": 1
-        },
-        {
-          "query": "شرکت آکام پک",
-          "clicks": 39,
-          "impressions": 66,
-          "position": 1.0152
-        }
-      ]
-    },
-    {
-      "source": "gsc",
-      "metric": "product_pages",
-      "value": [
-        {
-          "page": "industrial-stretch-film",
-          "clicks": 4,
-          "impressions": 296,
-          "ctr": 0.0135,
-          "position": 20.7399
-        },
-        {
-          "page": "stretch-colored",
-          "clicks": 2,
-          "impressions": 223,
-          "ctr": 0.009,
-          "position": 11.9641
-        }
-      ]
-    },
-    {
-      "source": "ga4",
-      "metric": "collection_warnings",
-      "value": [
-        "summary و summary_extra به علت خطای cURL 6 خالی هستند.",
-        "گزارش روزانه GA4 فقط ۴۵ تاریخ از بازه ۶۰روزه را پوشش می‌دهد."
-      ]
+      "metric": "priority_pages",
+      "value": "صفحه اصلی 166/338؛ درباره ما 14/307؛ انگلیسی 9/159؛ استرچ صنعتی 4/288؛ استرچ رنگی 2/218 (کلیک/نمایش)",
+      "period": "2026-10-26/2026-12-23"
     },
     {
       "source": "combined",
-      "metric": "duplicate_period",
-      "value": "این سفارش و google-reports-2 بازه زمانی یکسان دارند و بیشتر داده‌های جزئی آن‌ها یکسان است؛ دو گزارش مستقل زمانی محسوب نمی‌شوند."
+      "metric": "data_quality",
+      "value": "GA4 روزانه 46 ردیف؛ GSC روزانه 59 ردیف؛ GA4 timezone Asia/Kabul؛ sitemap 209 submitted و 0 indexed؛ 11 از 12 inspection نمونه submitted and indexed"
     }
   ],
   "actions": [
     {
-      "title": "عنوان و توضیحات صفحه فیلم استرچ صنعتی را با هدف جست‌وجوی خرید و انتخاب محصول بازبینی کنید.",
+      "title": "ثبت و آزمایش رویداد موفق ارسال فرم و تماس را به‌عنوان رویداد کلیدی راه‌اندازی کنید.",
       "priority": "high",
-      "reason": "این صفحه ۲۹۶ نمایش جست‌وجو و فقط ۴ کلیک داشته و میانگین جایگاه آن ۲۰٫۷۴ است."
+      "reason": "اکنون ۶ شروع فرم و ۳۳ کلیک ثبت شده اما هیچ رویداد کلیدی وجود ندارد؛ بدون این سنجش، ارزیابی نتیجه تجاری سایت ممکن نیست."
     },
     {
-      "title": "صفحه استرچ رنگی را برای پاسخ دقیق‌تر به نیاز جست‌وجوکننده بازبینی کنید.",
+      "title": "صفحه فیلم استرچ صنعتی و صفحه استرچ رنگی را از نظر عنوان، توضیحات و پاسخ به نیاز خریدار بازبینی کنید.",
+      "priority": "high",
+      "reason": "این دو صفحه در مجموع ۵۰۶ نمایش و فقط ۶ کلیک داشته‌اند."
+    },
+    {
+      "title": "منطقه زمانی حساب گوگل آنالیتیکس را با منطقه زمانی تهران تطبیق دهید و پوشش روزانه را بررسی کنید.",
       "priority": "medium",
-      "reason": "این صفحه ۲۲۳ نمایش و ۲ کلیک داشته؛ میانگین جایگاه ۱۱٫۹۶ است اما نرخ کلیک پایین مانده است."
+      "reason": "درخواست با Asia/Tehran ثبت شده اما فراداده حساب Asia/Kabul را نشان می‌دهد و داده روزانه فقط بخشی از بازه را پوشش می‌دهد."
     },
     {
-      "title": "محتوای مرتبط با فیلم استرچ صنعتی، فیلم استرچ رنگی و انواع فیلم استرچ را با نیت جست‌وجوی واقعی کاربران هماهنگ کنید.",
+      "title": "گزارش نقشه سایت را با وضعیت واقعی نشانی‌های نمونه در گوگل کنسول تطبیق دهید.",
       "priority": "high",
-      "reason": "این عبارت‌ها در داده جست‌وجو نمایش داشته‌اند اما کلیک ثبت‌شده ندارند و جایگاه آن‌ها عمدتاً ضعیف است."
+      "reason": "خلاصه نقشه سایت ۲۰۹ نشانی ارسالی و صفر نشانی ایندکس‌شده دارد، اما ۱۱ مورد از ۱۲ نشانی نمونه وضعیت ایندکس‌شده دارند."
     },
     {
-      "title": "رویداد ارسال موفق فرم و تماس را به‌عنوان رویداد کلیدی اندازه‌گیری تعریف و آزمایش کنید.",
-      "priority": "high",
-      "reason": "در گزارش هیچ رویداد کلیدی ثبت نشده؛ فقط ۶ شروع فرم و ۳۳ رویداد کلیک دیده می‌شود و امکان سنجش تبدیل از این داده‌ها فراهم نیست."
-    },
-    {
-      "title": "منطقه زمانی تنظیم‌شده در حساب آمارگیر را با منطقه زمانی تهران تطبیق دهید.",
+      "title": "برای افزایش سهم ورودی غیرمستقیم از برند، صفحات محصول را بر اساس عبارت‌های واقعی جست‌وجو تقویت کنید.",
       "priority": "medium",
-      "reason": "بازه سفارش Asia/Tehran است اما فراداده گزارش روزانه GA4 منطقه زمانی Asia/Kabul را نشان می‌دهد."
+      "reason": "دو عبارت اصلی برند ۱۰۱ کلیک از ۱۹۴ کلیک گوگل کنسول را ساخته‌اند و عبارت‌های عمومی محصول سهم کمی دارند."
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "google-reports-charts.png",
+      "mime_type": "image/png",
+      "content_base64": "iVBORw0KGgoAAAANSUhEUgAAAoAAAAG4BAMAAAAnIktNAAAAGFBMVEUAAAABAQECAgIDAwMEBAQFBQUGBgYHBwcICAgJCQkKCgoLCwsMDAwNDQ0ODg4PDw8QEBARERESEhITExMUFBQVFRUWFhYXFxcYGBgZGRkaGhobGxscHBwdHR0eHh4fHx8gICAhISEiIiIjIyMkJCQlJSUmJiYnJycoKCgpKSkqKiorKyssLCwtLS0uLi4vLy8wMDAxMTEyMjIzMzM0NDQ1NTU2NjY3Nzc4ODg5OTk6Ojo7Ozs8PDw9PT0+Pj4/Pz9AQEBBQUFCQkJDQ0NERERFRUVGRkZHR0dISEhJSUlKSkpLS0tMTExNTU1OTk5PT09QUFBRUVFSUlJTU1NUVFRVVVVWVlZXV1dYWFhZWVlaWlpbW1tcXFxdXV1eXl5fX19gYGBhYWFiYmJjY2NkZGRlZWVmZmZnZ2doaGhpaWlqampra2tsbGxtbW1ubm5vb29wcHBxcXFycnJzc3N0dHR1dXV2dnZ3d3d4eHh5eXl6enp7e3t8fHx9fX1+fn5/f3+AgICBgYGCgoKDg4OEhISFhYWGhoaHh4eIiIiJiYmKioqLi4uMjIyNjY2Ojo6Pj4+QkJCRkZGSkpKTk5OUlJSVlZWWlpaXl5eYmJiZmZmampqbm5ucnJydnZ2enp6fn5+goKChoaGioqKjo6OkpKSlpaWmpqanp6eoqKipqamqqqqrq6usrKytra2urq6vr6+wsLCxsbGysrKzs7O0tLS1tbW2tra3t7e4uLi5ubm6urq7u7u8vLy9vb2+vr6/v7/AwMDBwcHCwsLDw8PExMTFxcXGxsbHx8fIyMjJycnKysrLy8vMzMzNzc3Ozs7Pz8/Q0NDR0dHS0tLT09PU1NTV1dXW1tbX19fY2NjZ2dna2trb29vc3Nzd3d3e3t7f39/g4ODh4eHi4uLj4+Pk5OTl5eXm5ubn5+fo6Ojp6enq6urr6+vs7Ozt7e3u7u7v7+/w8PDx8fHy8vLz8/P09PT19fX29vb39/f4+Pj5+fn6+vr7+/v8/Pz9/f3+/v7////isF19AAANsUlEQVR42u2diZKjOgxF7///tN+r6QS8goUXHDi3Zro6HVbrIMnGixxC/0sUAQIEBAgIEBAgIEBAgIAAAQECAgQECAgQECAgQECAgAABAQICBAQICBAQICBAQICAAAEBAgIEBAgIEBAgIEBAgIAWMLgECD9gjwnnzZ8aEMYY8vjrkjWmXCwgzAVBxxy4CuOcWinZLX+YfbPyaQBhPgh/GARbnDqQqi9Kfub7Z6kYGQDhDo+wx4a6EFFM8CKYTkDQxxMBQseb38s2/0wfG1i+aQ5DRL2nOMg7AugAocKxVife4UMW7B0UdyEx2zf+s4B/FGV5qwIhZdK7GB1e0ttBUP7x9As1zcdiEBQTocAb18X2/SjKPcuFa/HsnoHpezg8Qo1LiKwQZnJp3JUPwp59xRSlSOVJCO2fJHOKHumcKZUhwb9WhSABQqG2H5S9B0LWMJHP36AJsrDkw0mOsf3IVieyIChXZcyAEF4MIBxX5PayDJxCUnJKClueTkDwDxL76SjAqBTkv0dJ/Ekpg3WKQaDWkK/BbY+/Z9DkL4oDictsE+7rgg9xFe5cLtnWd11JOlK+4mQTQChw4NISLBZrlIBlyt8/ao6DyyC4MgjuhIPgYgkNxTYdlxSgiywbxeLQLn5Rhy1FQdVe2eiTOiSXXEZYHVAuK4zdRhhW4jZFQDhr3jlpnDnL/yrP0fC6SUGDQGvjJyC4bB1+L41CW23qOS6EouuvHZOq7VFVCBCuR4gooTuyZUtSctkf6LhBCBB6tCVEvx+02bdaUs0XqorTXCABEJ7r4gDh9SzgEVAjPAgQEAIEBAgIEOZX6E4KXoDwrpp9AY67hj0BwiQ38PeOKPmiAgMbGT04AoQ+T/wBCIrt7vK9Ry6bNuoxAQgLcKC0v1rqAGJ2ipFDAT3nFyA8wiqpYNiP5WvOBISK0BBuVfm+Co9wGwRH49HiPqfBPkWHEHZ5rE4N4tMAwiwAnMIH1/vpdXXPg3Aw5ETau1ZLWfPKt7v/oaX2AQhXyiscMBD+LIPgd3aIh09Ej7nf9zUIEC7q255+AIR5vsCFY1oUDFMJ+7OHwxG8lODPwgVv4qJurUHtIhgK438AhOmZYW2f9NC7R/u6tBu9y4xVqO0B39r/CeNeBcF376HFMp3bU4hcONzA+aNZox6O0a+pL4g7wgPCpDTxWomf1QmPx61PSX6gxtJ6VOzsflLnj/dNtmt38ONB+PohJz3RuFYS3BUQ4n1z7Yl3cVD/kEdDv5/2kOPqjCA81dkDggEE59xTHQIsmDzC80DoVQsHhCdEhcJEVoDwpprgKkk7IKyVI743SAgMQOG1IOi8y8frWBAYHFUnAOF9MeHlLAgMzlsZAOGFMeGt6YLAABbeBEKbMV8QIgQF5AtvAaGTAcPOhoDwUgwiGh5Hgl5AgQYc0nzU1dkRGLS4BaMA4fdjQhcQFqZBYHDt4DZK3PI8CAzmXVEWFEAY97Au6YELg1lCl3GfcZ7aGfXnLji/pBMgtBXoj1/+HXdiGuzlFuvG/IO1NOt9rQnC9P7sxVGGReM/p81vMgm2Xhqz49aFKvlzGn/nOgWjR9DUrOKprn/FzFf2K5tdEu8erjzr5pcGwTE2dVqha/VCcA4SZqBAQeMUAIFMARBAARAgARBIGgEBEgCB+gMgQAIgkDQCAk4BEEABEIgPgIBTAAQaFQABFDqiAAhkCoAACoAACYAACoBATbIDCI9c4I3qwwUQPuNboOGRTsE6MTGx5KGZgs0jMNBg9fhw2T4WEBwg/AIKk0CgwJ+ZNcq4KSAAAnpyyggITyPBAQKaUn1EgIAAAQECAgQECAgQECAgQEAIEBAgIEBAgIAAAQECAgQECAgQECAgQEAzQQAdQAAEQECAgAABAQICBAQICBAQICAECAgQECAgQECAgAABAQICBAQICBAQICBAQICAAAEBAgIEBAgIEBAgIEBAgPDjZSv/dwHC88xas62/4FrN4mu6erI+ZgSEXiB43/9bQ/vff//zZRCKu25ffDhr8TqA0AeE8Jn/A0EeCGc+Ifq+JqqEJ2hdJxwQmkH4Wr0pNCQHOA8l4fFd43LxgNAJhBwbZbse2exD0W6d7MY5F0SOMA0EFSK50i8+llLiHQ6e+G2PbV95235/UXoIPMJcEDbj7v8962UM+g0aiq2ZBoLtgFtqKe90fk6wfw4ABYQ5QcFLABO7edaJnln5jiHzPKsEwv6/BILz/EUGRkDoz0EIQknBtt+/Rd/HNYp4+8xuCrbJbZ2eAxDuB8GvL8odgOAy2+9bZuwb/daXA0CoBcG3jx8c5NIMIH2Qo7TS236LIVE6GoaLuKLgX0eajwLCMBJU2WSjqEafNjDE1YvqfL/1kQeETiRUtQu59PmXO2ooSnx60d75v3fDAxAGQXN5exlfb3VyE4BQHxv6Zmer3SNmvhMEL8/zmhHvIAwQAAEQECAgQECAgAABAYI1kd8KpnvyvnDDAyAUbKWelbjwHRMg/JKL1Air7S+jAGF5Z7B5hL4kbG8Z/15fAcL6IOhjtW6F86+3wReEDw2AsDYJ3d8plXquAcLyJLivM+hirb2X2+dXt+hbS0AYW80LeiHTjvB6J/M7tSVEtRkhQECAgAABNYDQ3iimF1M3uRlJW3PmABBkPfaPVqSeAYIzzpgg2/OsNg7eS4I01SPK/PrUigwg/JBHGJQjtM3g9ryxQRfuftqIhb8ovmKt4ZHDxOxPwdSX0AuCEE4b8coMwToR6yPbEbLTfry6hl7lF6aWlGZxkP3wkqhwzc7T08upHLwuPBxOrXlEg54GQno/LyJBVaBky+NpIGRv5yUk1N5lri4xu441BYS7499vZOJJJjWVBPV80A2bvbud8TBnkLtjeh41cKAWXJ5OgppKdj4J1y/X2ZYUmBMelsFLrW3xznMNS4Pg6uYcnGy13/czXwz81tj1Q8NhqdctW9L3Nie/7e3tDdIJl6fVsBpzhINLrU8i1BUELQBCD4cmw3yvK9Qa/FmhLzQV9CXhx99vKt8YP+WW1PUu/OVmai++o+n82fF/zhuUSmJSdBiQtlsfzD4kbKPZb5uysjE9UDHCTiFBg4rDmxdCp0GgHYVkmZObSBjQkW9SnqBhHGQWvDhuXWq5iWTZE3dD1tgaFdRQFV8RBKVLHu6NJCNyxtziNxMrXh1MdYrB+JvRYA5qbX2dhHCNnQi8n/AHNe5gOAmaxYE7S+gvoSDnnLK7Tq0/tC2rVbNC0PDoYFxsxOkqB+dNpnYSTt7MzHppIw0f92NtT9D33yAQuvWzUwcUdG7qOS/wmpuUZbhdAwim6zJCc+wSDHd1ED6MzqC+lWnB4Gq6YQMJ34rTQBCcOnDgih03ZWqatjRejmFBfd4w1QZmAwnG4GAF4cwP2wtR5qNccfijWJjGwfZWxwDCmNHQZ/d9qZxVWgqxlzMYikLTZLpXrsY21H1YjjAodU7cwtGhmqzZmQVpZFviQXRYuR2htZG4bgxMux07ojCnsjCLBC3BQdwmky2nbgvsNTc79jrAxWA0hAQtwkHsFpS8sej1JKv9cI3X0rb7IJ+gXhh0OpAL31pLbkSaF7ZIWg/deDnNew8hQau4g9QtjOzbrwwP9RXodnfS/LQMKpF1ONiK252+Smi+bkvM8Xrqtj3THbKpIXmC1uPAa2sa+TI57NSUb+R04erN7c69Z5VFS4Ewrhl/wkw7Kvj6pKt+1861feqt3UeErMpB1yy0JmtMujZ1H3vTM6nunidoYQ6mDGDbutANfmXduVGze3TQwhzMGcnod5gZd0INGui5BAjPGNieGV40KCiMWEdSt4PwmNkzk/vo/mZqEAh9SbiplfXn6GjOD4fU93oOF4SDQXc4q7skIExi4XoXmAl5bscWKkDoi8LMqY965glNb8HeoCu9ZCfOed8tT2CGu24s3FWPAoT5qWNpjNaNy5L0amwGhMZ84e4VSXrlCbLTR4hw4cxn9+bN2TxB5vnlzCDgF+6YF9WaJ9hHggNCEwqrXJJLmsndyAEugHBv/eAsT4jMOmgl2M+hwWDB5rQkYdx6V1JrGP4ILkkn1UfYbB11QxE+LIcFhNeT0DbeghIkiwUE8gRAAARAAARAeHy+eHkWWEB4lkcABERoQFQfUTeGKAIECAgQECAgQECAgAABAQICBAQICBDQLBBAB7MCAiAg0EGAgAABAQICBAQICBAQAgTUCMKV/vMafw65NXfRjKvSPSBo+JVemiPfTdllONPX1geYDYLMp942rJ7ry9uhbo/9FDLP/3Zl5kDz5HWGkYnfZZEtc6OpxaYNIMgOwmeQpmzncBZ0/PPYLk3GArCNLjPdunc3pjm3G1YB1GUIZAbhMwFkTWmE56g9jXcKy5UZUAucmiysfW9dMp3CYtltnmjN8gjyjVQfvgwgROeo2iU4RfVZtvIz+QITCP5JVH1VLd5wVjIrJxlAkBUERSCoapfPZjsIGgOCR9kFEGynqI9xIQhuHgjfVewMkcsKQjAnvioi8Lagd3Vo0BcfZ/LyVhCMJwlXCakOi5oLgj0GmXexn+PivABT6pqL1oDbW0Ye034wpylJqzcltTYooUcJEBAgIEBAgIAAAQECAgQECAgQECAgQECAgAABAQICBAQICBAQICBAQICAAAEBAgIEBAgIEBAgIEBAgIAAAQECAgQECGh1/Qdsyk8uO23rmgAAAABJRU5ErkJggg=="
     }
   ]
 }
