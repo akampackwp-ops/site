@@ -832,6 +832,7 @@ try {
             && str_contains($noindexEnglishDocument, 'public-language-switcher'),
             'noindex translated pages remain available in the user switcher but are excluded from every document hreflang set');
 
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa-IR'");
         $noindexSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
@@ -848,6 +849,7 @@ try {
             && str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="en"'),
             'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked');
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa-IR'");
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'en'");
         $noindexEnglishArchive = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'بلاگ', '', '<p>آرشیو فارسی</p>',
             '/blog/', 'article', '', 'index,follow', ['page' => 1]
@@ -863,6 +865,7 @@ try {
             'noindex archive locales stay in navigation but never enter archive hreflang sets');
 
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa-IR'");
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $noindexSourceArchive = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
             '/en/articles/', 'article', '', 'index,follow', ['page' => 1]
