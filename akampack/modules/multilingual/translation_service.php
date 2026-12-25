@@ -1,6 +1,57 @@
 <?php
 declare(strict_types=1);
 
+/** Reject legacy locale prefixes that would collide with the unique URL-prefix index. */
+function cms_multilingual_assert_unique_url_prefixes(PDO $pdo): void
+{
+    $rows = $pdo->query(
+        "SELECT url_prefix, COUNT(*) AS duplicate_count
+         FROM mod_multilingual_languages
+         GROUP BY url_prefix
+         HAVING COUNT(*) > 1
+         ORDER BY url_prefix
+         LIMIT 10"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if ($rows !== []) {
+        $prefixes = array_map(
+            static fn (array $row): string => (string) ($row['url_prefix'] ?? '') . ' (' . (int) ($row['duplicate_count'] ?? 0) . ')',
+            $rows
+        );
+        throw new RuntimeException('ارتقای چندزبانه متوقف شد؛ پیشوندهای URL تکراری هستند: ' . implode(', ', $prefixes));
+    }
+}
+
+/** Reject duplicate source-category mappings before adding their unique index. */
+function cms_multilingual_assert_unique_source_categories(PDO $pdo): void
+{
+    $rows = $pdo->query(
+        "SELECT locale, source_category_id, COUNT(*) AS duplicate_count
+         FROM mod_multilingual_categories
+         WHERE source_category_id IS NOT NULL
+         GROUP BY locale, source_category_id
+         HAVING COUNT(*) > 1
+         ORDER BY locale, source_category_id
+         LIMIT 10"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if ($rows !== []) {
+        throw new RuntimeException('ارتقای چندزبانه متوقف شد؛ نگاشت دسته‌بندی مبدأ برای یک زبان تکراری است.');
+    }
+}
+
+/** Reject orphaned source-category references before creating the foreign key. */
+function cms_multilingual_assert_source_category_references(PDO $pdo): void
+{
+    $orphans = (int) $pdo->query(
+        'SELECT COUNT(*)
+         FROM mod_multilingual_categories translated
+         LEFT JOIN content_categories source ON source.id = translated.source_category_id
+         WHERE translated.source_category_id IS NOT NULL AND source.id IS NULL'
+    )->fetchColumn();
+    if ($orphans > 0) {
+        throw new RuntimeException('ارتقای چندزبانه متوقف شد؛ برخی دسته‌بندی‌های ترجمه‌شده به دسته‌بندی مبدأ ناموجود اشاره می‌کنند.');
+    }
+}
+
 /** Return the installation URL prefix calculated by the central bootstrap. */
 function cms_multilingual_base_path(): string
 {
