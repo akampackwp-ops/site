@@ -273,6 +273,18 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
  * Queue a translation order for one published Persian item after its SEO is ready.
  * Each enabled target locale is included once; current translations are skipped.
  */
+/**
+ * Translation gate shared by every content type.
+ * SEO metadata is a prerequisite; page-builder body content remains untouched.
+ */
+function cms_multilingual_content_seo_ready(array $source): bool
+{
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
+        if (trim((string) ($source[$field] ?? '')) === '') return false;
+    }
+    return true;
+}
+
 function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId): array
 {
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
@@ -296,15 +308,11 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
     if (!is_array($source) || ($source['status'] ?? '') !== 'published') {
         return ['status' => 'not-published', 'created' => []];
     }
-    // Article SEO has its own automatic order/delivery lifecycle. Pages do not:
-    // the SEO order producer intentionally ignores page content, so gating page
-    // translation on these fields would leave every such page waiting forever.
-    if (($source['content_type'] ?? '') === 'article') {
-        foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
-            if (trim((string) ($source[$field] ?? '')) === '') {
-                return ['status' => 'waiting-for-seo', 'created' => []];
-            }
-        }
+    // Translation must never start before SEO metadata is complete.
+    // This applies equally to articles and page-builder pages: SEO orders for
+    // pages populate metadata only, without touching their page-builder body.
+    if (!cms_multilingual_content_seo_ready($source)) {
+        return ['status' => 'waiting-for-seo', 'created' => []];
     }
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages
