@@ -966,7 +966,6 @@ try {
         $pdo->beginTransaction();
         cms_multilingual_queue_source_equivalent_rebuilds($pdo, $articlePublicId, 'disabled-locale-check');
         cms_multilingual_queue_source_changes($pdo, [$articlePublicId], 'disabled-locale-check');
-        cms_multilingual_queue_deleted_source($pdo, $articlePublicId);
         cms_multilingual_queue_locale_url_rebuild($pdo, 'en');
         cms_multilingual_queue_locale_refresh($pdo, 'en');
         $disabledQueueAfterSourceChange = $pdo->prepare(
@@ -974,7 +973,16 @@ try {
         );
         $disabledQueueAfterSourceChange->execute();
         $assert((int) $disabledQueueAfterSourceChange->fetchColumn() === 0,
-            'source edits, deletion cleanup, and locale refresh helpers never enqueue public work for a disabled locale');
+            'source edits and locale refresh helpers never enqueue public rebuild work for a disabled locale');
+        cms_multilingual_queue_deleted_source($pdo, $articlePublicId);
+        $disabledQueueAfterDeletion = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue
+             WHERE locale = 'en' AND target_type = 'entry' AND target_key = :source_id
+               AND reason = 'source-deleted' AND status = 'pending'"
+        );
+        $disabledQueueAfterDeletion->execute(['source_id' => $articlePublicId]);
+        $assert((int) $disabledQueueAfterDeletion->fetchColumn() === 1,
+            'source deletion enqueues cleanup for a disabled locale without scheduling public rebuild work');
         $pdo->rollBack();
         $assert(!file_exists($disabledOutputMarker) && !is_dir($disabledOutputDirectory),
             'disabling a locale removes its complete generated public output directory');
