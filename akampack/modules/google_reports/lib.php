@@ -1592,7 +1592,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
     $deferred = [];
-    $failures = $synced['errors'] ?? [];
+    $failures = [];
     // The central storage bootstrap creates only the shared deliveries root.
     // Ensure the module-specific directory exists even when GitHub has no delivery
     // files yet; otherwise a first-time sync fails while trying to scan an absent folder.
