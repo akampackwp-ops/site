@@ -599,12 +599,10 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     const nextCard = parsed.querySelector('.github-card-wide');
     if (currentCard && nextCard) currentCard.replaceWith(nextCard);
   };
-  document.addEventListener('submit', async (event) => {
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement)
-      || (!form.classList.contains('github-action-publish') && !form.classList.contains('github-action-refresh'))) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
+  document.querySelectorAll('form.github-action-publish, form.github-action-refresh').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
     if (form.dataset.busy === '1') return;
     form.dataset.busy = '1';
     const publishing = form.classList.contains('github-action-publish');
@@ -664,8 +662,9 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     } finally {
       if (button) button.disabled = false;
       delete form.dataset.busy;
-    }
-  }, true);
+      }
+    });
+  });
 })();
 </script>
 </body>
