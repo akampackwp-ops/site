@@ -257,8 +257,8 @@ try {
         &&($keywordBrief['monitor_count']??0)===1
         &&($keywordBrief['keywords'][0]['query']??'')==='industrial stretch film'
         &&($keywordBrief['keywords'][0]['status']??'')==='opportunity'
-        &&($keywordBrief['keywords'][1]['status']??'')==='good'
-        &&($keywordBrief['keywords'][2]['status']??'')==='improve'
+        &&($keywordBrief['keywords'][1]['status']??'')==='improve'
+        &&($keywordBrief['keywords'][2]['status']??'')==='good'
         &&($keywordBrief['keywords'][3]['status']??'')==='monitor'
         &&($keywordBrief['keywords'][0]['clicks']??-1)===0
         &&($keywordBrief['keywords'][0]['impressions']??0)===125
