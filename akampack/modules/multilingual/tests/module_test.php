@@ -89,6 +89,19 @@ $assert(str_contains($translationOrderSource, 'non-translatable source change')
     && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
     && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
     'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
+    && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)')
+    && !str_contains($translationOrderSource, "($source['content_type'] ?? '') === 'article'"),
+    'every page and article translation order is blocked until all three SEO metadata fields are complete');
+require_once $root . '/order-chatgpt.php';
+$completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
+$assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
+foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
+    $incompleteSeo = $completeSeo;
+    $incompleteSeo[$missingSeoField] = '  ';
+    $assert(!cms_multilingual_content_seo_ready($incompleteSeo), 'translation SEO gate blocks when ' . $missingSeoField . ' is empty or whitespace');
+}
+$assert(!cms_multilingual_content_seo_ready([]), 'translation SEO gate blocks when all required SEO fields are absent');
 $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
     && str_contains($translationServiceSource, '{{KAVEH_LANGUAGE_SWITCHER}}')
