@@ -113,6 +113,10 @@ $assert(str_contains($serviceSource, "['locale' => 'zh-CN', 'url_prefix' => 'zh'
     && str_contains($serviceSource, "['locale' => 'ru-RU', 'url_prefix' => 'ru', 'native_name' => 'Русский'")
     && str_contains($serviceSource, "['locale' => 'tr-TR', 'url_prefix' => 'tr', 'native_name' => 'Türkçe'"),
     'the supported locale presets include Chinese, Arabic, French, English, Russian and Turkish');
+$assert(str_contains($serviceSource, 'function cms_multilingual_ensure_source_outputs_table(PDO $pdo)')
+    && str_contains($moduleSource, 'cms_multilingual_ensure_source_outputs_table($pdo);')
+    && substr_count($moduleSource, 'cms_multilingual_ensure_source_outputs_table($pdo);') === 2,
+    'fresh installs and in-place upgrades both create the shared source-output table through the same idempotent schema helper');
 $assert(str_contains($serviceSource, 'function cms_multilingual_assert_unique_url_prefixes(PDO $pdo)')
     && str_contains($serviceSource, 'function cms_multilingual_assert_unique_source_categories(PDO $pdo)')
     && str_contains($serviceSource, 'function cms_multilingual_assert_source_category_references(PDO $pdo)'),
