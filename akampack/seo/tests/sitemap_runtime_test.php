@@ -15,12 +15,23 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
     if (!$condition) throw new RuntimeException('Sitemap runtime test failed: ' . $message);
 };
 
+$globalNoindexSettings = ['site_url' => 'https://example.com', 'discourage_search_engines' => true];
+$assert(cms_seo_robots_directive($globalNoindexSettings) === 'noindex,nofollow', 'global search visibility setting forces noindex,nofollow');
+$assert(cms_seo_robots_text($globalNoindexSettings) === "User-agent: *\\nDisallow: /\\n", 'global search visibility setting blocks crawling in robots.txt');
+
 if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     echo "Sitemap runtime tests skipped: PDO SQLite is unavailable.\n";
     exit(0);
 }
 
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$sitemapBlocked = false;
+try {
+    cms_seo_sitemap_xml($pdo, $globalNoindexSettings, 'index');
+} catch (RuntimeException) {
+    $sitemapBlocked = true;
+}
+$assert($sitemapBlocked, 'global search visibility setting prevents sitemap XML generation');
 $pdo->exec("CREATE TABLE content_items (
     id INTEGER PRIMARY KEY, public_id TEXT NOT NULL, content_type TEXT NOT NULL,
     status TEXT NOT NULL, slug TEXT NOT NULL, updated_at TEXT, published_at TEXT, robots TEXT NULL DEFAULT NULL
