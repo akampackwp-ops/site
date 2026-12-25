@@ -84,7 +84,10 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     $path = $directory . DIRECTORY_SEPARATOR . $contentId . '-' . $fingerprint . '.json';
     if (is_file($path) && !is_link($path)) {
         $existingEvent = cms_order_chatgpt_json_read($path);
-        if (($existingEvent['status'] ?? '') === 'failed') {
+        $retryableProcessedResults = ['waiting-for-seo', 'no-enabled-target-languages', 'multilingual-module-not-ready'];
+        if (($existingEvent['status'] ?? '') === 'failed'
+            || (($existingEvent['status'] ?? '') === 'processed'
+                && in_array(($existingEvent['result'] ?? ''), $retryableProcessedResults, true))) {
             $existingEvent['status'] = 'pending';
             $existingEvent['attempts'] = 0;
             unset($existingEvent['last_error']);
