@@ -237,7 +237,7 @@ try {
     $deadline = microtime(true) + 5.0;
     while (microtime(true) < $deadline) {
         $crashSequence = is_file($crashSequencePath) ? (string) file_get_contents($crashSequencePath) : '';
-        if (str_contains($crashSequence, "crash-enter\\n")) {
+        if (str_contains($crashSequence, "crash-enter\n")) {
             $crashEntered = true;
             break;
         }
@@ -268,7 +268,7 @@ try {
     $crashSequence = is_file($crashSequencePath) ? (string) file_get_contents($crashSequencePath) : '';
     $assert($recoveryExit === 0,
         'a new process acquires the persistent event lock after owner termination: ' . trim((string) $recoveryStderr));
-    $assert($crashSequence === "crash-attempt\\ncrash-enter\\nsecond-attempt\\nsecond-enter\\nsecond-exit\\n",
+    $assert($crashSequence === "crash-attempt\ncrash-enter\nsecond-attempt\nsecond-enter\nsecond-exit\n",
         'hard termination releases the OS lock and the next worker can enter the same revision critical section');
 
     $orderId = 'recovery-order-20261222';
