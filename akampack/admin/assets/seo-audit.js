@@ -148,7 +148,18 @@ const evaluate=()=>{
  if(hint)hint.textContent=failed.length?failed.length+' مورد نیازمند بررسی است؛ امتیاز بر اساس معیارهای قابل‌اندازه‌گیری همین محتوا محاسبه شده است.':'معیارهای قابل‌اندازه‌گیری بررسی شدند؛ کیفیت نهایی محتوا همچنان به نیت جست‌وجو و دقت اطلاعات وابسته است.';
  findingsHost.replaceChildren();
  const summary=document.createElement('p');summary.className='seo-findings-summary';summary.textContent='متن: '+digits(bodyWords.length)+' واژه · تصویر: '+digits(bag.images.length)+' · لینک: '+digits(bag.links.length)+' · لینک داخلی: '+digits(internal.length)+' · تکرار عبارت کلیدی: '+digits(keywordCount)+' ('+density.toFixed(2)+'٪)';findingsHost.append(summary);
- failed.forEach(item=>{const row=document.createElement('article');row.className='seo-finding is-'+item.severity;const strong=document.createElement('strong');strong.textContent=item.issue;const detail=document.createElement('p');detail.textContent=item.details;row.append(strong,detail);findingsHost.append(row);});
+ const list=document.createElement('ul');list.className='seo-findings-list';
+ checks.forEach(item=>{
+  const row=document.createElement('li');
+  row.className='seo-finding '+(item.ok?'is-good':'is-'+item.severity);
+  const dot=document.createElement('span');dot.className='seo-finding-dot';dot.setAttribute('aria-hidden','true');
+  const copy=document.createElement('div');copy.className='seo-finding-copy';
+  const strong=document.createElement('strong');strong.textContent=item.issue;
+  copy.append(strong);
+  if(!item.ok){const detail=document.createElement('p');detail.textContent=item.details;copy.append(detail);}
+  row.append(dot,copy);list.append(row);
+ });
+ findingsHost.append(list);
  findingsHost.append(saveButton,saveStatus);
  return {score,readability,keyword:kw,word_count:bodyWords.length,keyword_count:keywordCount,keyword_density:Number(density.toFixed(3)),image_count:bag.images.length,link_count:bag.links.length,findings:failed.map(({ok,...item})=>item)};
 };
