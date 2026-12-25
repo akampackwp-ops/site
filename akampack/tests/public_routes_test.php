@@ -20,6 +20,13 @@ $assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static 
 $assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
 $assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
 $assert(str_contains($static, '$realFile'), 'static output resolves the final file before serving it');
+$assert(str_contains($static, '$pageRobotsDirective')
+    && str_contains($static, 'Preserve the language/content-level robots policy')
+    && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
+    'static output preserves valid page and locale robots directives instead of overwriting them');
+$assert(str_contains($static, "$siteRobotsDirective !== 'noindex,nofollow'")
+    && str_contains($static, "header('X-Robots-Tag: ' . $robotsDirective, true)"),
+    'non-production host noindex remains a hard override and page robots policy is also sent as an HTTP header');
 $bootstrapPosition = strpos($index, "require_once __DIR__ . '/app/bootstrap.php'");
 $assetHelperPosition = strpos($index, "require_once __DIR__ . '/app/assets.php'");
 $moduleBootPosition = strpos($index, "cms_modules_public_boot();");
