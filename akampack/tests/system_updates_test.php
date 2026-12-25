@@ -194,6 +194,36 @@ try {
     $assert(cms_update_current_version($privateRecovery)['version'] === $third['version_id'],
         'recovered installation advances only to the fully applied release');
 
+    $corruptTarget = $base . DIRECTORY_SEPARATOR . 'corrupt-recovery-target';
+    $privateCorrupt = $base . DIRECTORY_SEPARATOR . 'private-corrupt-recovery';
+    mkdir($corruptTarget . '/app', 0700, true);
+    mkdir($privateCorrupt, 0700, true);
+    file_put_contents($corruptTarget . '/app/core.php', 'trusted-original');
+    $corruptWorkspace = cms_update_workspace($privateCorrupt);
+    cms_update_json_write($corruptWorkspace['state'], ['version_id' => $first['version_id'], 'version_name' => 'trusted']);
+    cms_update_json_write($corruptWorkspace['baseline'], ['version_id' => $first['version_id'], 'files' => []]);
+    $corruptSnapshots = cms_update_metadata_snapshot([$corruptWorkspace['baseline'], $corruptWorkspace['state']]);
+    $corruptInventory = cms_update_inventory($corruptTarget);
+    $corruptBackupName = $first['version_id'] . '-123abc';
+    $corruptBackup = $corruptWorkspace['rollback'] . DIRECTORY_SEPARATOR . $corruptBackupName;
+    mkdir($corruptBackup, 0700);
+    cms_update_copy_inventory_to_directory($corruptTarget, $corruptInventory, $corruptBackup);
+    cms_update_json_write($corruptWorkspace['recovery'], [
+        'schema' => 1,
+        'application_root' => realpath($corruptTarget),
+        'backup_directory' => $corruptBackupName,
+        'old_inventory' => $corruptInventory,
+        'metadata_snapshots' => $corruptSnapshots,
+    ]);
+    file_put_contents($corruptBackup . '/app/core.php', 'tampered-backup');
+    file_put_contents($corruptTarget . '/app/core.php', 'partially-updated-target');
+    $assert($throws(static fn () => cms_update_recover_interrupted_import($corruptTarget, $corruptWorkspace)),
+        'recovery refuses a backup whose content hash does not match the journal');
+    $assert(file_get_contents($corruptTarget . '/app/core.php') === 'partially-updated-target',
+        'failed recovery does not overwrite target code with an untrusted backup');
+    $assert(is_file($corruptWorkspace['recovery']),
+        'failed recovery retains its journal for safe operator intervention');
+
     $badCollision = $base . DIRECTORY_SEPARATOR . 'bad-collision.zip';
     $collisionZip = new ZipArchive();
     $collisionZip->open($badCollision, ZipArchive::CREATE);
