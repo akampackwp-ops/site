@@ -4,6 +4,50 @@ declare(strict_types=1);
 require_once __DIR__ . '/order_chatgpt.php';
 require_once __DIR__ . '/content_json.php';
 
+/** Return the enabled non-source locales used by the content automation fingerprint. */
+function cms_order_chatgpt_content_event_target_locales(PDO $pdo): array
+{
+    try {
+        $locales = $pdo->query(
+            'SELECT locale FROM mod_multilingual_languages
+             WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
+        )->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable) {
+        return [];
+    }
+    return array_values(array_map('strval', is_array($locales) ? $locales : []));
+}
+
+/** Build the canonical content revision fingerprint shared by enqueue and worker reconciliation. */
+function cms_order_chatgpt_content_event_fingerprint(
+    array $content,
+    array $targetLocales,
+    ?string $revisionKey = null
+): array {
+    $fingerprintInput = [
+        'automation_version' => 4,
+        'content_id' => (string) ($content['public_id'] ?? ''),
+        'content_type' => (string) ($content['content_type'] ?? ''),
+        'status' => (string) ($content['status'] ?? ''),
+        'title' => (string) ($content['title'] ?? ''),
+        'slug' => (string) ($content['slug'] ?? ''),
+        'excerpt' => (string) ($content['excerpt'] ?? ''),
+        'source_hash' => (string) ($content['source_hash'] ?? ''),
+        'seo_title' => trim((string) ($content['seo_title'] ?? '')),
+        'seo_description' => trim((string) ($content['seo_description'] ?? '')),
+        'seo_keyword' => trim((string) ($content['seo_keyword'] ?? '')),
+        'target_locales' => array_values(array_map('strval', $targetLocales)),
+    ];
+    if (is_string($revisionKey) && $revisionKey !== '') {
+        $fingerprintInput['event_revision'] = substr($revisionKey, 0, 100);
+    }
+    $fingerprint = hash(
+        'sha256',
+        json_encode($fingerprintInput, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+    );
+    return ['content' => $fingerprintInput, 'fingerprint' => $fingerprint];
+}
+
 /**
  * Durable local outbox for content automation.
  *
@@ -25,31 +69,10 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     if (!is_array($content) || !in_array(($content['status'] ?? ''), ['draft', 'published'], true)) {
         return ['queued' => false, 'reason' => 'content-not-eligible'];
     }
-    $targetLocales = [];
-    try {
-        $targetLocales = $pdo->query(
-            'SELECT locale FROM mod_multilingual_languages
-             WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
-        )->fetchAll(PDO::FETCH_COLUMN);
-    } catch (Throwable $languageLookupError) {
-        $targetLocales = [];
-    }
-    $fingerprintInput = [
-        'automation_version' => 4,
-        'content_id' => (string) $content['public_id'],
-        'content_type' => (string) $content['content_type'],
-        'status' => (string) $content['status'],
-        'title' => (string) $content['title'],
-        'slug' => (string) $content['slug'],
-        'excerpt' => (string) ($content['excerpt'] ?? ''),
-        'source_hash' => (string) $content['source_hash'],
-        'seo_title' => trim((string) ($content['seo_title'] ?? '')),
-        'seo_description' => trim((string) ($content['seo_description'] ?? '')),
-        'seo_keyword' => trim((string) ($content['seo_keyword'] ?? '')),
-        'target_locales' => array_values(array_map('strval', $targetLocales)),
-    ];
-    if (is_string($revisionKey) && $revisionKey !== '') $fingerprintInput['event_revision'] = substr($revisionKey, 0, 100);
-    $fingerprint = hash('sha256', json_encode($fingerprintInput, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    $targetLocales = cms_order_chatgpt_content_event_target_locales($pdo);
+    $fingerprintData = cms_order_chatgpt_content_event_fingerprint($content, $targetLocales, $revisionKey);
+    $fingerprintInput = $fingerprintData['content'];
+    $fingerprint = $fingerprintData['fingerprint'];
     cms_order_chatgpt_storage_bootstrap();
     $directory = cms_order_chatgpt_private_root() . '/events/content';
     if (is_link(dirname($directory)) || is_link($directory)) {
@@ -183,6 +206,23 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 $event['status'] = 'processed';
                 $event['result'] = 'content-not-found-or-not-eligible';
             } else {
+                $eventRevision = is_array($event['content'] ?? null)
+                    && is_string($event['content']['event_revision'] ?? null)
+                    ? $event['content']['event_revision']
+                    : null;
+                $currentFingerprint = cms_order_chatgpt_content_event_fingerprint(
+                    $current,
+                    cms_order_chatgpt_content_event_target_locales($pdo),
+                    $eventRevision
+                );
+                if (!hash_equals((string) $event['fingerprint'], $currentFingerprint['fingerprint'])) {
+                    $event['status'] = 'processed';
+                    $event['result'] = 'superseded-by-newer-content-revision';
+                    $event['updated_at'] = gmdate(DATE_ATOM);
+                    cms_order_chatgpt_json_write($path, $event);
+                    $processed++;
+                    continue;
+                }
                 if (($current['status'] ?? '') !== 'published') {
                     $event['status'] = 'waiting';
                     $event['result'] = 'waiting-for-publication';

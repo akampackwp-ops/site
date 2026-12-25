@@ -59,6 +59,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
 
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
 
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
@@ -67,6 +68,33 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
         throw new RuntimeException('Order recovery integration test failed: ' . $message);
     }
 };
+
+$fingerprintFixture = [
+    'public_id' => '01JGFJJ00000000000000000001',
+    'content_type' => 'article',
+    'status' => 'published',
+    'title' => 'Revision one',
+    'slug' => 'revision-one',
+    'excerpt' => 'Summary',
+    'source_hash' => hash('sha256', 'revision-one'),
+    'seo_title' => 'SEO title',
+    'seo_description' => 'SEO description',
+    'seo_keyword' => 'stretch film',
+];
+$fingerprintOne = cms_order_chatgpt_content_event_fingerprint($fingerprintFixture, ['ar', 'en']);
+$fingerprintSame = cms_order_chatgpt_content_event_fingerprint($fingerprintFixture, ['ar', 'en']);
+$assert(hash_equals($fingerprintOne['fingerprint'], $fingerprintSame['fingerprint']),
+    'identical content snapshots produce a stable automation fingerprint');
+$changedFixture = $fingerprintFixture;
+$changedFixture['title'] = 'Revision two';
+$changedFixture['source_hash'] = hash('sha256', 'revision-two');
+$fingerprintChanged = cms_order_chatgpt_content_event_fingerprint($changedFixture, ['ar', 'en']);
+$assert(!hash_equals($fingerprintOne['fingerprint'], $fingerprintChanged['fingerprint']),
+    'a newer content revision receives a different automation fingerprint');
+$assert(!hash_equals(
+    $fingerprintOne['fingerprint'],
+    cms_order_chatgpt_content_event_fingerprint($fingerprintFixture, ['ar', 'en'], 'publication:revision-one')['fingerprint']
+), 'publication transitions remain distinct from ordinary content-save events');
 $remove = static function (string $path) use (&$remove): void {
     if (!file_exists($path) && !is_link($path)) {
         return;
@@ -84,6 +112,12 @@ $remove = static function (string $path) use (&$remove): void {
 };
 
 try {
+    $automationSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt_automation.php');
+    $assert(is_string($automationSource)
+        && str_contains($automationSource, 'superseded-by-newer-content-revision')
+        && strpos($automationSource, 'superseded-by-newer-content-revision') < strpos($automationSource, 'cms_seo_create_auto_chatgpt_order'),
+        'worker skips obsolete queued revisions before creating SEO or translation orders');
+
     $orderId = 'recovery-order-20261222';
     $package = [
         'module' => 'google_reports',
