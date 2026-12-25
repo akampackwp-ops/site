@@ -589,21 +589,24 @@ try {
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
         cms_multilingual_build_sitemap($pdo);
         $draftSitemap = (string) file_get_contents($sitemapFile);
-        $assert(!str_contains($draftSitemap, $translatedArticleUrl)
-            && !str_contains($draftSitemap, 'hreflang="en"'),
+        $draftParsed = $urlBlocks($draftSitemap);
+        $assert(!isset($draftParsed[$translatedArticleUrl])
+            && !isset($draftParsed[$sourceArticleUrl]['en']),
             'draft translations are excluded from sitemap locations and hreflang alternates');
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'published', equivalence_verified = 0 WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
         cms_multilingual_build_sitemap($pdo);
         $unverifiedSitemap = (string) file_get_contents($sitemapFile);
-        $assert(!str_contains($unverifiedSitemap, $translatedArticleUrl)
-            && !str_contains($unverifiedSitemap, 'hreflang="en"'),
+        $unverifiedParsed = $urlBlocks($unverifiedSitemap);
+        $assert(!isset($unverifiedParsed[$translatedArticleUrl])
+            && !isset($unverifiedParsed[$sourceArticleUrl]['en']),
             'unverified translations are excluded from sitemap locations and hreflang alternates');
         $pdo->exec("UPDATE mod_multilingual_entries SET equivalence_verified = 1 WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'en'");
         cms_multilingual_build_sitemap($pdo);
         $noindexSitemap = (string) file_get_contents($sitemapFile);
-        $assert(!str_contains($noindexSitemap, $translatedArticleUrl)
-            && !str_contains($noindexSitemap, 'hreflang="en"'),
+        $noindexParsed = $urlBlocks($noindexSitemap);
+        $assert(!isset($noindexParsed[$translatedArticleUrl])
+            && !isset($noindexParsed[$sourceArticleUrl]['en']),
             'noindex locales are excluded from sitemap locations and hreflang alternates');
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($articlePublicId));
