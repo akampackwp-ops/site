@@ -163,6 +163,11 @@
 .gr-report-section-title>div{display:flex;align-items:center;gap:11px}
 .gr-report-section-title h2{margin:0 0 4px;color:#35246c;font-size:16px}
 .gr-report-section-title p{margin:0;color:#858096;font-size:11px;line-height:1.8}
+.gr-report-section-title>div>.gr-report-heading-copy{display:block}
+.gr-report-heading-copy p{margin:0 0 4px;color:#858096;font-size:11px;line-height:1.7}
+.gr-report-heading-copy h2{margin:0;color:#35246c;font-size:16px;line-height:1.8}
+.gr-report-heading-copy h2 span{padding:0 4px;color:#858096;font-size:12px;font-weight:500}
+.gr-report-section-title>.gr-back-archive{flex:0 0 auto;padding:8px 11px;border:1px solid #dce8e7;border-radius:7px;background:#fff}
 .gr-section-index{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#eee9ff;color:#7655d9;font-size:12px;font-weight:800}
 .gr-report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 18px}
 .gr-report-metrics>.seo-metric-card{min-height:118px;padding:14px 12px;border-radius:12px}
@@ -1342,11 +1347,8 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-archive-meta span,.gr-archive-meta em{padding:5px 8px;border-radius:6px;background:#f0f5f5;color:#60777b;font-size:10px;font-style:normal;white-space:nowrap}
 .gr-archive-meta em{background:#fff4e9;color:#9b6b32}
 .gr-archive-open{padding:8px 11px;border:1px solid #dce8e7;border-radius:7px;color:#2b6966;font-size:11px;white-space:nowrap}
-.gr-archive-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 15px;border:1px solid #e2e9eb;border-radius:10px;background:#fff}
-.gr-archive-detail-head>span{color:#788890;font-size:11px}
 .gr-back-archive{display:inline-flex;align-items:center;gap:7px;color:#286b68;font-size:12px;font-weight:700;text-decoration:none}
 .gr-back-archive:hover{text-decoration:underline}
-.gr-archive-detail-head~.gr-report-section{margin-top:14px}
 
 /* Automatic collection switch */
 .gr-tab:disabled{opacity:.42;cursor:not-allowed;background:transparent!important;color:#89969b!important;box-shadow:none!important}
@@ -1370,7 +1372,6 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
  .gr-archive-meta,.gr-archive-open{grid-column:2}
  .gr-archive-meta{justify-content:flex-start}
  .gr-archive-open{justify-self:start}
- .gr-archive-detail-head{align-items:flex-start;flex-direction:column}
 }
 
 
@@ -1451,3 +1452,9 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-run-report.is-complete .gr-run-report-indicator{color:#168454}
 .gr-run-report.is-error{border-color:#e4baba;color:#a33b3b}
 @keyframes grReportButtonSpin{to{transform:rotate(360deg)}}
+
+@media(max-width:640px){
+ .gr-report-section-title{align-items:flex-start;flex-direction:column}
+ .gr-report-section-title>.gr-back-archive{align-self:flex-start}
+ .gr-report-heading-copy h2{font-size:14px}
+}
