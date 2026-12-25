@@ -688,6 +688,24 @@ try {
             && ($seoPostEntries[$translatedArticleUrl]['fa-IR'] ?? null) === $sourceArticleUrl,
             'core SEO article sitemap emits reciprocal canonical hreflang for verified translated articles');
 
+        // A category appears in the category sitemap only when it has a published
+        // source article; translated category URLs must be reciprocal and use the
+        // locale-specific slug rather than the Persian category slug.
+        $translatedCategoryId = (int) $pdo->query(
+            "SELECT id FROM mod_multilingual_categories WHERE locale = 'en' AND source_category_id = " . $sourceCategoryId . " LIMIT 1"
+        )->fetchColumn();
+        $pdo->prepare('INSERT INTO content_item_categories (content_item_id, category_id) VALUES (:content_id, :category_id)')
+            ->execute(['content_id' => (int) $pdo->query("SELECT id FROM content_items WHERE public_id = " . $pdo->quote($articlePublicId))->fetchColumn(), 'category_id' => $sourceCategoryId]);
+        $pdo->prepare('UPDATE mod_multilingual_entries SET category_id = :category_id WHERE source_content_id = :source_id AND locale = :locale')
+            ->execute(['category_id' => $translatedCategoryId, 'source_id' => $articlePublicId, 'locale' => 'en']);
+        $seoCategoryXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'http://migration-test.example.test'], 'category');
+        $seoCategoryEntries = $urlBlocks($seoCategoryXml);
+        $sourceCategoryUrl = 'http://migration-test.example.test/blog/category/legacy-category/';
+        $translatedCategoryUrl = 'http://migration-test.example.test/en/articles/category/legacy-category-en/';
+        $assert(($seoCategoryEntries[$sourceCategoryUrl]['en'] ?? null) === $translatedCategoryUrl
+            && ($seoCategoryEntries[$translatedCategoryUrl]['fa-IR'] ?? null) === $sourceCategoryUrl,
+            'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug');
+
         // Draft or unverified translations and noindex locales must never leak into
         // public sitemap URLs or hreflang alternates.
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
