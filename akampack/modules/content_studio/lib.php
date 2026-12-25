@@ -708,7 +708,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
     if($slotNumber!==null&&($slotNumber<1||$slotNumber>5))throw new InvalidArgumentException('شماره جایگاه سفارش معتبر نیست.');
     $remoteFilename=$slotNumber!==null?'content-studio-'.$slotNumber.'.json':null;
-    $googleReportsContext=['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'message'=>'گزارش گوگل در دسترس نیست.'];
+    $googleReportsContext=['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'seo_keyword_analysis'=>['schema_version'=>1,'source'=>'google_search_console','available'=>false,'snapshot_id'=>'','report_created_at'=>'','period'=>[],'query_rows_received'=>0,'keywords_analyzed'=>0,'high_priority_count'=>0,'medium_priority_count'=>0,'page_rows_available'=>0,'keywords'=>[],'limitations'=>['گزارش معتبر گوگل در دسترس نیست.']],'message'=>'گزارش گوگل در دسترس نیست.'];
     if(function_exists('google_reports_recent_context')){
         try{$googleReportsContext=google_reports_recent_context(5);}
         catch(Throwable $googleContextError){error_log('Content Studio Google Reports context unavailable: '.get_class($googleContextError));}
