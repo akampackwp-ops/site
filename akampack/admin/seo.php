@@ -290,7 +290,8 @@ foreach ($contentRows as $contentRow) {
     $filledMetadata = count(array_filter($metadataValues, static fn(string $value): bool => $value !== ''));
     $audit = $latestAudits[(string) $contentRow['public_id']] ?? null;
     $auditIsCurrent = is_array($audit)
-        && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''));
+        && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''))
+        && hash_equals((string) ($audit['source_metadata_sha256'] ?? ''), cms_seo_source_metadata_hash($contentRow));
     if (($contentRow['content_type'] ?? '') === 'page') {
         // Pages use SEO metadata and image accessibility only; page-builder text is never scored.
         $seoCategory = $filledMetadata === 0
