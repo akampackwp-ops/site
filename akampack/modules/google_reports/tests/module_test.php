@@ -707,7 +707,11 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $invalidSnapshotId='invalid-retained';
     $invalidSnapshotPath=$firstRoot.'/snapshots/'.$invalidSnapshotId.'.json';
     google_reports_json_write($invalidSnapshotPath,['module'=>'unexpected','snapshot_id'=>$invalidSnapshotId]);
-    $throws(static fn()=>google_reports_snapshot_archive(5),'snapshot archive fails closed when a retained snapshot has invalid ownership metadata');
+    $archiveWithInvalidSnapshot=google_reports_snapshot_archive(5);
+    $archiveWithInvalidIds=array_column($archiveWithInvalidSnapshot,'snapshot_id');
+    $assert(!in_array($invalidSnapshotId,$archiveWithInvalidIds,true)&&is_file($invalidSnapshotPath)
+        &&count($archiveWithInvalidSnapshot)===5,
+        'a malformed snapshot is logged and skipped without blocking valid reports or deleting the damaged source file');
     @unlink($invalidSnapshotPath);
 
 

@@ -1113,6 +1113,20 @@ function google_reports_snapshot_archive(int $limit=5): array {
     $limit=max(1,min(5,$limit));
     $files=[];
     foreach(google_reports_json_files(google_reports_root().'/snapshots') as $path){$files[]=$path;}
+    // A single damaged snapshot must not make every other archived report inaccessible.
+    // Validate each file independently and leave invalid files untouched for diagnosis.
+    $validSnapshots=[];
+    foreach($files as $path){
+        $id=basename($path,'.json');
+        try{
+            $snapshot=google_reports_json_read($path);
+            if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot آرشیو معتبر نیست.');
+            $validSnapshots[$path]=$snapshot;
+        }catch(Throwable $snapshotError){
+            error_log('Google Reports archive skipped invalid snapshot ['.$id.']: '.get_class($snapshotError).' / '.$snapshotError->getMessage());
+        }
+    }
+    $files=array_keys($validSnapshots);
     usort($files,static function(string $a,string $b):int {
         $timeA=(int)(filemtime($a)?:0);
         $timeB=(int)(filemtime($b)?:0);
@@ -1150,16 +1164,13 @@ function google_reports_snapshot_archive(int $limit=5): array {
         foreach($files as $path){
             $id=basename($path,'.json');
             if(isset($visibleSnapshotIds[$id])){
-                $snapshot=google_reports_json_read($path);
-                if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot آرشیو معتبر نیست: '.$id);
-                $archive[]=$snapshot;
+                $archive[]=$validSnapshots[$path];
                 continue;
             }
             // Older snapshots referenced by pending work remain private dependencies;
             // they must never occupy a slot in the five-report visible archive.
             if(isset($keep[$id])){
-                $snapshot=google_reports_json_read($path);
-                if(($snapshot['module']??'')!=='google_reports'||($snapshot['snapshot_id']??'')!==$id)throw new RuntimeException('شناسه یا مالکیت snapshot وابسته معتبر نیست: '.$id);
+                // Validated above; keep private dependencies out of the visible archive.
                 continue;
             }
             // Coordinate pruning with package creation/retry for this exact snapshot.
