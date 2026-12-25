@@ -241,7 +241,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     } elseif (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
-            if ($contentStudioInstalled) throw new RuntimeException('اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.');
             cms_social_storage_bootstrap();
             $disconnectPlatform = is_string($_POST['disconnect_platform'] ?? null) ? $_POST['disconnect_platform'] : '';
             if ($action === 'save_social_connections' && $disconnectPlatform !== '') {
@@ -992,7 +991,6 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
     <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="rotate_social_producer_token"><button type="submit" class="secondary-button"><?= !empty($socialProducerTokenStatus['last_four']) ? 'ساخت و جایگزینی کلید دریافت' : 'ساخت کلید دریافت' ?></button></form>
 </div>
 <?php endif; ?>
-<?php if (!$contentStudioInstalled): ?>
 <div class="settings-social-head"><div><h2>اتصال شبکه‌های اجتماعی</h2></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -1017,7 +1015,6 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <footer><span class="hint">کلیدهای محرمانه در این صفحه نمایش داده نمی‌شوند.</span><button type="submit" data-save-indicator>ذخیره اتصال شبکه‌ها</button></footer>
 </form>
 <form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
-<?php else: ?><?php endif; ?>
 </section>
 </section>
 
