@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "module": "seo",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "seo-20261225-192800-ab8416eb",
+  "package_type": "delivery",
+  "delivery_type": "seo_package",
+  "status": "ready",
+  "source_package_sha256": "abce1c00b6e9479eab7be1f6569fe00b85d2554a1ff738156bca5962c1d5abb8",
+  "seo_package": {
+    "format": "kaveh-seo-package",
+    "schema": 2,
+    "created_at": "2026-12-25T19:28:00+00:00",
+    "source_locale": "fa-IR",
+    "site_inventory": [
+      {
+        "content_id": "01MAA794B45VF2W09VJ84AJK0A",
+        "content_type": "page",
+        "title": "آکامپک",
+        "url": "http://localhost/akampack/آکامپک",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      },
+      {
+        "content_id": "01MAMNEVED989P3H9TBMVEVD21",
+        "content_type": "page",
+        "title": "فیلم شیرینگ",
+        "url": "http://localhost/akampack/فیلم-شیرینگ",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      },
+      {
+        "content_id": "01MAMQME2HR7P1YC09RE88GAH5",
+        "content_type": "page",
+        "title": "فیلم استرچ",
+        "url": "http://localhost/akampack/stretch-film2",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      },
+      {
+        "content_id": "01MAQ2PQK8KMAG8DW2WTC789RD",
+        "content_type": "page",
+        "title": "درباره ما",
+        "url": "http://localhost/akampack/about-us",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      }
+    ],
+    "site_inventory_snapshot": {
+      "sha256": "d3ed971e7b1253854c09ffdda5c225372190abc50c5f7e5a72715c43b0fa7872",
+      "storage_key": "seo/shared/inventory-d3ed971e7b1253854c09ffdda5c225372190abc50c5f7e5a72715c43b0fa7872.json",
+      "item_count": 4
+    },
+    "external_link_checks": [],
+    "items": [
+      {
+        "content_id": "01MAMNEVED989P3H9TBMVEVD21",
+        "content_type": "page",
+        "slug": "فیلم-شیرینگ",
+        "title": "فیلم شیرینگ",
+        "excerpt": "",
+        "status": "published",
+        "source_sha256": "061d9d471f5cf0bd823cdc6a50854997867fb1f68ea2457b47002e92c4a98921",
+        "source_metadata_sha256": "170d2c7ded9f76143469eb835fe7ff5b1404c0387ed2090e9ef4b635d7ac762f",
+        "seo": {
+          "title": "فیلم شیرینگ پلی‌اتیلن | فیلم شرینک آکام‌پک",
+          "description": "فیلم شیرینگ پلی‌اتیلن آکام‌پک برای بسته‌بندی حرارتی و گروه‌بندی محصولات؛ امکان سفارش در عرض و ضخامت سفارشی و رنگ شفاف یا رنگی.",
+          "keyword": "فیلم شیرینگ"
+        },
+        "review_mode": "page_metadata_only",
+        "content_context": [],
+        "audit_context": {
+          "images": [
+            {
+              "url": "http://localhost/akampack/media/2.webp",
+              "alt": "فیلم شیرینگ آکام‌پک"
+            },
+            {
+              "url": "http://localhost/akampack/media/2-1.webp",
+              "alt": "بسته‌بندی شیرینگ نوشابه زمزم توسط آکام پک"
+            },
+            {
+              "url": "http://localhost/akampack/media/2-2.webp",
+              "alt": "بسته‌بندی شیرینگ دوغ آلیس توسط آکام پک"
+            },
+            {
+              "url": "http://localhost/akampack/media/sh1.webp",
+              "alt": "رول‌های فیلم شیرینگ آکام‌پک"
+            },
+            {
+              "url": "http://localhost/akampack/media/sh5.webp",
+              "alt": "شیرینگ حرارتی چگونه کار می‌کند"
+            },
+            {
+              "url": "http://localhost/akampack/media/ceo2.webp",
+              "alt": "بازدید مدیر مجموعه از تجهیزات و مسیر عبور فیلم در خط تولید"
+            },
+            {
+              "url": "http://localhost/akampack/media/59.webp",
+              "alt": "رول فیلم شیرینگ آکام‌پک"
+            }
+          ]
+        },
+        "content_operations": [],
+        "findings": []
+      }
+    ],
+    "instructions": [
+      "This is a page-builder page. Do not inspect, evaluate, rewrite, shorten, expand, or restructure its body or page-builder data.",
+      "Do not apply article criteria: no body length, keyword density or placement, heading counts, paragraph counts, readability, text quality, section completeness, or content-structure scoring.",
+      "Create only seo.keyword, seo.title, and seo.description using the page title, excerpt, current metadata, site inventory, and supplied image metadata.",
+      "Keep content_context empty, findings empty, and content_operations empty. Do not propose any body, heading, link, layout, image, or page-builder edit.",
+      "Keep all identifiers, source hashes, title, slug, excerpt and content unchanged.",
+      "Return the complete valid kaveh-seo-package JSON structure."
+    ]
+  }
+}
