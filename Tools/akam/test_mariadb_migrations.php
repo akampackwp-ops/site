@@ -517,6 +517,21 @@ try {
                 (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
              VALUES (:source_id, 'page', 'en', 'home-english', 'English homepage', 'published', 1, :source_hash, 1)"
         )->execute(['source_id' => $homepagePublicId, 'source_hash' => str_repeat('b', 64)]);
+        $articlePublicId = '01JGFJJ0000000000000000002';
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id, published_at)
+             VALUES (:public_id, 'article', 'source-guide', 'Source guide', '', 'published', 'fixture/article.json', :source_hash, :author_id, CURRENT_TIMESTAMP)"
+        )->execute([
+            'public_id' => $articlePublicId,
+            'source_hash' => str_repeat('c', 64),
+            'author_id' => $authorId,
+        ]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
+             VALUES (:source_id, 'article', 'en', 'guide-english', 'English guide', 'published', 1, :source_hash, 1)"
+        )->execute(['source_id' => $articlePublicId, 'source_hash' => str_repeat('c', 64)]);
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
         cms_multilingual_build_locale_map($pdo);
         $homepageMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-home-map.html';
@@ -539,8 +554,10 @@ try {
             && str_contains($sitemapXml, 'http://migration-test.example.test/en/')
             && str_contains($sitemapXml, 'hreflang="fa-IR"')
             && str_contains($sitemapXml, 'hreflang="en"')
-            && str_contains($sitemapXml, 'hreflang="x-default"'),
-            'post-upgrade sitemap contains canonical source and translated homepage URLs with reciprocal hreflang and x-default');
+            && str_contains($sitemapXml, 'hreflang="x-default"')
+            && str_contains($sitemapXml, 'http://migration-test.example.test/article/source-guide/')
+            && str_contains($sitemapXml, 'http://migration-test.example.test/en/article/guide-english/'),
+            'post-upgrade sitemap contains canonical homepage and article URLs with reciprocal hreflang and x-default');
     }
 
 
