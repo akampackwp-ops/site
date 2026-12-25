@@ -469,32 +469,54 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
 }
 
 /** Build the public locale-root mapping for the selected, published homepage only. */
-function cms_multilingual_homepage_map_payload(?array $source, array $translations): array
+function cms_multilingual_homepage_map_locales(?array $source, array $translations, string $label): array
 {
     $locales = [];
     $selected = is_array($source)
         && cms_content_json_id_is_valid((string) ($source['public_id'] ?? ''))
         && cms_multilingual_slug_is_valid((string) ($source['slug'] ?? ''));
-    if ($selected) {
-        $locales['fa-IR'] = (string) $source['slug'];
-        foreach ($translations as $translation) {
-            if (!is_array($translation)) continue;
-            $locale = $translation['locale'] ?? null;
-            $slug = $translation['slug'] ?? null;
-            if (!is_string($locale)
-                || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
-                || $locale === 'fa-IR'
-                || !is_string($slug)
-                || !cms_multilingual_slug_is_valid($slug)) {
-                throw new RuntimeException('فراداده صفحه اصلی ترجمه‌شده معتبر نیست.');
-            }
-            if (isset($locales[$locale])) {
-                throw new RuntimeException('برای صفحه اصلی بیش از یک ترجمه هم‌زبان ثبت شده است.');
-            }
-            $locales[$locale] = $slug;
+    if (!$selected) return $locales;
+    $locales['fa-IR'] = (string) $source['slug'];
+    foreach ($translations as $translation) {
+        if (!is_array($translation)) continue;
+        $locale = $translation['locale'] ?? null;
+        $slug = $translation['slug'] ?? null;
+        if (!is_string($locale)
+            || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+            || $locale === 'fa-IR'
+            || !is_string($slug)
+            || !cms_multilingual_slug_is_valid($slug)) {
+            throw new RuntimeException('فراداده ترجمه‌شده ' . $label . ' معتبر نیست.');
         }
+        if (isset($locales[$locale])) {
+            throw new RuntimeException('برای ' . $label . ' بیش از یک ترجمه هم‌زبان ثبت شده است.');
+        }
+        $locales[$locale] = $slug;
     }
-    return ['schema' => 1, 'selected' => $selected, 'locales' => $locales];
+    return $locales;
+}
+
+/** Build the public route map for the selected homepage and blog landing page. */
+function cms_multilingual_homepage_map_payload(
+    ?array $source,
+    array $translations,
+    ?array $blogSource = null,
+    array $blogTranslations = [],
+    bool $blogIsHomepage = false
+): array {
+    $selected = is_array($source)
+        && cms_content_json_id_is_valid((string) ($source['public_id'] ?? ''))
+        && cms_multilingual_slug_is_valid((string) ($source['slug'] ?? ''));
+    return [
+        'schema' => 1,
+        'selected' => $selected,
+        'locales' => cms_multilingual_homepage_map_locales($source, $translations, 'صفحه اصلی'),
+        'blog_selected' => is_array($blogSource)
+            && cms_content_json_id_is_valid((string) ($blogSource['public_id'] ?? ''))
+            && cms_multilingual_slug_is_valid((string) ($blogSource['slug'] ?? '')),
+        'blog_locales' => cms_multilingual_homepage_map_locales($blogSource, $blogTranslations, 'صفحه ورودی بلاگ'),
+        'blog_is_homepage' => $blogIsHomepage,
+    ];
 }
 
 /** Remove a stale homepage map so a failed refresh can never serve an old locale slug. */
@@ -516,15 +538,23 @@ function cms_multilingual_build_homepage_map(PDO $pdo): string
 {
     try {
         $sourceQuery = $pdo->query(
-            "SELECT c.public_id, c.slug
+            "SELECT c.id, c.public_id, c.slug
              FROM site_settings s
              INNER JOIN content_items c ON c.id = s.homepage_page_id
              WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
              LIMIT 1"
         );
         $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
-        $translations = [];
-        if (is_array($source)) {
+        $blogQuery = $pdo->query(
+            "SELECT c.id, c.public_id, c.slug
+             FROM site_settings s
+             INNER JOIN content_items c ON c.id = s.blog_homepage_page_id
+             WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
+             LIMIT 1"
+        );
+        $blogSource = $blogQuery->fetch(PDO::FETCH_ASSOC);
+        $loadTranslations = static function (mixed $selectedSource) use ($pdo): array {
+            if (!is_array($selectedSource)) return [];
             $query = $pdo->prepare(
                 "SELECT e.locale, e.slug
                  FROM mod_multilingual_entries e
@@ -535,10 +565,21 @@ function cms_multilingual_build_homepage_map(PDO $pdo): string
                    AND e.equivalence_verified = 1
                  ORDER BY e.locale"
             );
-            $query->execute(['source_id' => (string) $source['public_id']]);
-            $translations = $query->fetchAll(PDO::FETCH_ASSOC);
-        }
-        $payload = cms_multilingual_homepage_map_payload(is_array($source) ? $source : null, $translations);
+            $query->execute(['source_id' => (string) $selectedSource['public_id']]);
+            return $query->fetchAll(PDO::FETCH_ASSOC);
+        };
+        $translations = $loadTranslations($source);
+        $blogTranslations = $loadTranslations($blogSource);
+        $blogIsHomepage = is_array($source) && is_array($blogSource)
+            && (int) ($source['id'] ?? 0) > 0
+            && (int) $source['id'] === (int) ($blogSource['id'] ?? 0);
+        $payload = cms_multilingual_homepage_map_payload(
+            is_array($source) ? $source : null,
+            $translations,
+            is_array($blogSource) ? $blogSource : null,
+            $blogTranslations,
+            $blogIsHomepage
+        );
         $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (strlen($json) > 65536) {
             throw new RuntimeException('نقشه صفحه اصلی چندزبانه از اندازه مجاز عبور کرده است.');
