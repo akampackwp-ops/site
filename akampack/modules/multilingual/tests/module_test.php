@@ -84,6 +84,10 @@ $assert(str_contains($translationServiceSource, 'delta_segments_only')
     && str_contains($translationServiceSource, 'cms_multilingual_segment_delta')
     && str_contains($translationServiceSource, 'cms_multilingual_apply_segment_memory'),
     'translation service exports only changed segments and merges approved memory');
+$assert(str_contains($translationOrderSource, 'non-translatable source change')
+    && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
+    && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
+    'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
 $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
     && str_contains($translationServiceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'),
