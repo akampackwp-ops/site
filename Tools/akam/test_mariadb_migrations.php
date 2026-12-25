@@ -558,6 +558,67 @@ try {
             && str_contains($sitemapXml, 'http://migration-test.example.test/article/source-guide/')
             && str_contains($sitemapXml, 'http://migration-test.example.test/en/article/guide-english/'),
             'post-upgrade sitemap contains canonical homepage and article URLs with reciprocal hreflang and x-default');
+
+        $urlBlocks = static function (string $xml): array {
+            preg_match_all('/<url>(.*?)<\\/url>/s', $xml, $matches);
+            $result = [];
+            foreach ($matches[1] ?? [] as $block) {
+                if (preg_match('/<loc>(.*?)<\\/loc>/s', $block, $locMatch) !== 1) continue;
+                $loc = html_entity_decode($locMatch[1], ENT_QUOTES | ENT_XML1, 'UTF-8');
+                $alternates = [];
+                if (preg_match_all('/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\\/>/', $block, $alternateMatches, PREG_SET_ORDER)) {
+                    foreach ($alternateMatches as $alternate) {
+                        $alternates[html_entity_decode($alternate[1], ENT_QUOTES | ENT_XML1, 'UTF-8')] =
+                            html_entity_decode($alternate[2], ENT_QUOTES | ENT_XML1, 'UTF-8');
+                    }
+                }
+                $result[$loc] = $alternates;
+            }
+            return $result;
+        };
+        $parsedSitemap = $urlBlocks($sitemapXml);
+        $sourceArticleUrl = 'http://migration-test.example.test/article/source-guide/';
+        $translatedArticleUrl = 'http://migration-test.example.test/en/article/guide-english/';
+        $assert(($parsedSitemap[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl
+            && ($parsedSitemap[$translatedArticleUrl]['fa-IR'] ?? null) === $sourceArticleUrl
+            && ($parsedSitemap[$sourceArticleUrl]['x-default'] ?? null) === $sourceArticleUrl,
+            'source and translated article sitemap entries contain reciprocal canonical hreflang and x-default links');
+
+        // Draft or unverified translations and noindex locales must never leak into
+        // public sitemap URLs or hreflang alternates.
+        $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
+        cms_multilingual_build_sitemap($pdo);
+        $draftSitemap = (string) file_get_contents($sitemapFile);
+        $assert(!str_contains($draftSitemap, $translatedArticleUrl)
+            && !str_contains($draftSitemap, 'hreflang="en"'),
+            'draft translations are excluded from sitemap locations and hreflang alternates');
+        $pdo->exec("UPDATE mod_multilingual_entries SET status = 'published', equivalence_verified = 0 WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
+        cms_multilingual_build_sitemap($pdo);
+        $unverifiedSitemap = (string) file_get_contents($sitemapFile);
+        $assert(!str_contains($unverifiedSitemap, $translatedArticleUrl)
+            && !str_contains($unverifiedSitemap, 'hreflang="en"'),
+            'unverified translations are excluded from sitemap locations and hreflang alternates');
+        $pdo->exec("UPDATE mod_multilingual_entries SET equivalence_verified = 1 WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'en'");
+        cms_multilingual_build_sitemap($pdo);
+        $noindexSitemap = (string) file_get_contents($sitemapFile);
+        $assert(!str_contains($noindexSitemap, $translatedArticleUrl)
+            && !str_contains($noindexSitemap, 'hreflang="en"'),
+            'noindex locales are excluded from sitemap locations and hreflang alternates');
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
+        $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($articlePublicId));
+        cms_multilingual_build_sitemap($pdo);
+        $unpublishedSourceSitemap = (string) file_get_contents($sitemapFile);
+        $assert(!str_contains($unpublishedSourceSitemap, $sourceArticleUrl)
+            && !str_contains($unpublishedSourceSitemap, $translatedArticleUrl),
+            'translations of an unpublished source article are excluded from the sitemap');
+        $pdo->exec("UPDATE content_items SET status = 'published' WHERE public_id = " . $pdo->quote($articlePublicId));
+        $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
+        cms_multilingual_build_sitemap($pdo);
+        $missingHomepageTranslationSitemap = (string) file_get_contents($sitemapFile);
+        $assert(!str_contains($missingHomepageTranslationSitemap, 'http://migration-test.example.test/en/'),
+            'a locale without a published verified selected-homepage translation does not publish a locale-root sitemap URL');
+        $pdo->exec("UPDATE mod_multilingual_entries SET status = 'published' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
     }
 
 
