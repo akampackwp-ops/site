@@ -794,7 +794,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     if($socialPlatforms===[])$socialPlatforms=array_keys(content_studio_social_platforms());
     if($slotNumber!==null&&($slotNumber<1||$slotNumber>5))throw new InvalidArgumentException('شماره جایگاه سفارش معتبر نیست.');
     $remoteFilename=$slotNumber!==null?'content-studio-'.$slotNumber.'.json':null;
-    $googleReportsContext = cms_seo_report_get();
+    $googleReportsContext = cms_seo_report_get_safe();
     if ($archivePreviousOrderId !== null && ($slotNumber === null || !cms_order_chatgpt_id_valid($archivePreviousOrderId))) throw new InvalidArgumentException('شناسه سفارش قبلی برای آرشیو معتبر نیست.');
     $order=[
         'schema_version'=>1,
