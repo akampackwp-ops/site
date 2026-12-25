@@ -1145,10 +1145,6 @@ if (substr_count($switcherSource, 'aria-current="page"') < 4
 }
 
 echo "Multilingual translation tests passed.\n";
-) < 6
-    || substr_count($rewriteSource, '[B,QSA,END]') < 6) {
-    throw new RuntimeException('Persian, English and Arabic category archive routes must accept Unicode slugs and safely pass them through mod_rewrite.');
-}
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
