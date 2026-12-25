@@ -262,7 +262,7 @@ try {
             "INSERT INTO mod_multilingual_categories (locale, source_category_id, name, slug)
              VALUES ('en', :source_id, 'Legacy category EN', 'legacy-category-en')"
         )->execute(['source_id' => $sourceCategoryId]);
-        $sourceContentId = '01JGFJJ00000000000000000000';
+        $sourceContentId = '01JGFJJ0000000000000000000';
         $pdo->prepare(
             "INSERT INTO mod_multilingual_entries
                 (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash)
