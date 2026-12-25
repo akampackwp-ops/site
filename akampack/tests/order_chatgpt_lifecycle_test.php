@@ -174,6 +174,7 @@ try {
         cms_order_chatgpt_github_write($statusPath, $status, 'Lifecycle status fixture');
         cms_order_chatgpt_github_write($deliveryPath, $delivery, 'Lifecycle delivery fixture');
     }
+    cms_order_chatgpt_local_path('deliveries', 'google_reports', 'google-reports-bootstrap');
     $assert(count($remoteFiles) === 12, 'GitHub has four orders, four statuses and four deliveries with matching filenames');
 
     foreach ($fixtures as $fixture) {
