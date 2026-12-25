@@ -552,6 +552,23 @@ try {
                 (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
              VALUES (:source_id, 'article', 'ar', 'dalil-arabi', 'دليل عربي', 'published', 1, :source_hash, 1)"
         )->execute(['source_id' => $articlePublicId, 'source_hash' => str_repeat('c', 64)]);
+        $translationBodyPath = 'translations/en/article/guide-english.html';
+        $translationBodyFile = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $translationBodyPath);
+        if (!is_dir(dirname($translationBodyFile)) && !mkdir(dirname($translationBodyFile), 0700, true) && !is_dir(dirname($translationBodyFile))) {
+            throw new RuntimeException('Could not create the private translated-body fixture directory.');
+        }
+        $translationBody = '<p>English guide body for robots override integration.</p>';
+        if (file_put_contents($translationBodyFile, $translationBody, LOCK_EX) === false) {
+            throw new RuntimeException('Could not create the private translated-body fixture.');
+        }
+        $pdo->prepare(
+            "UPDATE mod_multilingual_entries SET body_html_path = :path, body_html_hash = :hash
+             WHERE source_content_id = :source_id AND locale = 'en' AND content_type = 'article'"
+        )->execute([
+            'path' => $translationBodyPath,
+            'hash' => hash('sha256', $translationBody),
+            'source_id' => $articlePublicId,
+        ]);
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale IN ('en', 'ar')");
         cms_multilingual_build_locale_map($pdo);
 
