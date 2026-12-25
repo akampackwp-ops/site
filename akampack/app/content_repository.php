@@ -195,6 +195,7 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
         || ($categoryId !== null && $categoryId < 1)) {
         throw new InvalidArgumentException('Category name, slug or description is outside its allowed range.');
     }
+    $previousSlug = null;
     $pdo->beginTransaction();
     try {
         if (!function_exists('cms_authorization_lock_permission')
@@ -211,6 +212,9 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
             $exists = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id FOR UPDATE');
             $exists->execute(['id' => $categoryId]);
             if (!$exists->fetchColumn()) throw new InvalidArgumentException('Category was not found.');
+            $oldSlugQuery = $pdo->prepare('SELECT slug FROM content_categories WHERE id = :id LIMIT 1');
+            $oldSlugQuery->execute(['id' => $categoryId]);
+            $previousSlug = $oldSlugQuery->fetchColumn();
             $statement = $pdo->prepare(
                 'UPDATE content_categories SET name = :name, slug = :slug, description = :description WHERE id = :id'
             );
@@ -220,6 +224,10 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
             cms_multilingual_queue_archive_rebuilds($pdo);
         }
         $pdo->commit();
+        if (is_string($previousSlug) && $previousSlug !== $slug
+            && function_exists('cms_redirect_record_category_slug_change')) {
+            cms_redirect_record_category_slug_change($pdo, $categoryId, $previousSlug, $slug);
+        }
         return $categoryId;
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();

@@ -15,6 +15,15 @@ if (!function_exists('cms_multilingual_queue_source_change')) {
     }
 }
 
+$categoryRedirectCalls = [];
+if (!function_exists('cms_redirect_record_category_slug_change')) {
+    function cms_redirect_record_category_slug_change(PDO $pdo, int $categoryId, string $oldSlug, string $newSlug): void
+    {
+        global $categoryRedirectCalls;
+        $categoryRedirectCalls[] = [$categoryId, $oldSlug, $newSlug];
+    }
+}
+
 if (!function_exists('cms_multilingual_queue_archive_rebuilds')) {
     function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'category-structure-changed'): int
     {
@@ -197,6 +206,12 @@ try {
     $pdo->exec('CREATE TABLE mod_multilingual_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, source_category_id INTEGER NULL, locale TEXT NOT NULL, name TEXT NOT NULL, slug TEXT NOT NULL)');
     $pdo->exec("INSERT INTO content_categories (name, slug) VALUES ('راهنمای خرید', 'buying-guide')");
     $categoryId = (int) $pdo->lastInsertId();
+    cms_content_category_save($pdo, 7, $categoryId, 'راهنمای خرید', 'buying-guide-new', null);
+    if (($categoryRedirectCalls[0] ?? null) !== [$categoryId, 'buying-guide', 'buying-guide-new']) {
+        throw new RuntimeException('Editing a category slug must enqueue its old public archive URL for a permanent redirect.');
+    }
+    $tests++;
+
     $pdo->exec("INSERT INTO mod_multilingual_categories (source_category_id, locale, name, slug) VALUES (" . $categoryId . ", 'en', 'Buying guide', 'buying-guide-en')");
     $translatedCategoryId = (int) $pdo->lastInsertId();
     $throws(static fn () => cms_content_category_delete($pdo, 7, $categoryId),

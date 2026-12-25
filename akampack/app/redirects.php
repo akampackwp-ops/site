@@ -200,6 +200,28 @@ function cms_redirect_record_content_slug_change(array $existing, array $metadat
     cms_redirect_rule_save($old, $new, 301, true);
 }
 
+/** Preserve old published article-category archive URLs when a category slug changes. */
+function cms_redirect_record_category_slug_change(PDO $pdo, int $categoryId, string $oldSlug, string $newSlug): void
+{
+    if ($categoryId < 1
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldSlug) !== 1
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $newSlug) !== 1
+        || $oldSlug === $newSlug) return;
+    $oldBase = '/blog/category/' . $oldSlug;
+    $newBase = '/blog/category/' . $newSlug;
+    cms_redirect_rule_save($oldBase, $newBase, 301, true);
+    $count = $pdo->prepare(
+        "SELECT COUNT(*) FROM content_items i
+         INNER JOIN content_item_categories r ON r.content_item_id = i.id
+         WHERE i.content_type = 'article' AND i.status = 'published' AND r.category_id = :category_id"
+    );
+    $count->execute(['category_id' => $categoryId]);
+    $pages = max(1, (int) ceil((int) $count->fetchColumn() / 12));
+    for ($page = 2; $page <= $pages; $page++) {
+        cms_redirect_rule_save($oldBase . '/page/' . $page, $newBase . '/page/' . $page, 301, true);
+    }
+}
+
 /** Return a redirect response for the current request path, or null when unmatched. */
 function cms_redirect_dispatch_request(): ?array
 {

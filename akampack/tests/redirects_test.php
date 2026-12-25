@@ -11,7 +11,23 @@ $assert = static function (bool $condition, string $message): void {
     if (!$condition) throw new RuntimeException('Redirect test failed: ' . $message);
 };
 try {
-    $assert(cms_redirect_normalize_path('/فیلم-شرینک/') === '/فیلم-شرینک', 'Persian paths normalize consistently');
+        $categoryPdo = new PDO('sqlite::memory:');
+    $categoryPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $categoryPdo->exec('CREATE TABLE content_items (id INTEGER PRIMARY KEY, content_type TEXT NOT NULL, status TEXT NOT NULL)');
+    $categoryPdo->exec('CREATE TABLE content_item_categories (content_item_id INTEGER NOT NULL, category_id INTEGER NOT NULL)');
+    $categoryPdo->exec("INSERT INTO content_items (id, content_type, status) VALUES (1, 'article', 'published'), (2, 'article', 'published'), (3, 'article', 'draft')");
+    $categoryPdo->exec('INSERT INTO content_item_categories (content_item_id, category_id) VALUES (1, 9), (2, 9), (3, 9)');
+    cms_redirect_record_category_slug_change($categoryPdo, 9, 'old-category', 'new-category');
+    $categoryRedirects = cms_redirect_rules_read();
+    $categoryRedirectMap = [];
+    foreach ($categoryRedirects as $rule) $categoryRedirectMap[$rule['source']] = $rule;
+    $assert(($categoryRedirectMap['/blog/category/old-category']['target'] ?? null) === '/blog/category/new-category'
+        && ($categoryRedirectMap['/blog/category/old-category/page/2']['target'] ?? null) === '/blog/category/new-category/page/2'
+        && count(array_filter($categoryRedirects, static fn(array $rule): bool => str_contains($rule['source'], 'old-category'))) === 2,
+        'renamed category archives and their published pagination redirect to the new slug');
+    cms_redirect_rules_write([]);
+
+$assert(cms_redirect_normalize_path('/فیلم-شرینک/') === '/فیلم-شرینک', 'Persian paths normalize consistently');
     cms_redirect_rule_save('/old-film/', '/middle-film/', 301, false);
     cms_redirect_rule_save('/middle-film/', '/new-film/', 301, false);
     $rules = cms_redirect_rules_read();
