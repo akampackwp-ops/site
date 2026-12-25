@@ -220,8 +220,8 @@ try {
     $contentSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
     $assert(str_contains($seoSource, "cms_order_chatgpt_remote_order_path('seo', 'status'"), 'SEO revision status uses its allocated readable remote filename');
     $assert(str_contains($translationSource, "cms_order_chatgpt_remote_order_path('multilingual', 'status'"), 'multilingual revision status uses its allocated readable remote filename');
-    $assert(str_contains($googleSource, "'downloaded_deliveries' => $synced['deliveries'] ?? []"), 'Google Reports returns the central delivery download list separately from imported reports');
-    $assert(str_contains($googleSource, "'failures' => $failures") && str_contains($googleSource, "'deferred' =>"), 'Google Reports distinguishes rejected files from retryable deferred imports and exposes exact diagnostics');
+    $assert(str_contains($googleSource, "'downloaded_deliveries' => \$synced['deliveries'] ?? []"), 'Google Reports returns the central delivery download list separately from imported reports');
+    $assert(str_contains($googleSource, "'failures' => \$failures") && str_contains($googleSource, "'deferred' =>"), 'Google Reports distinguishes rejected files from retryable deferred imports and exposes exact diagnostics');
     $assert(str_contains($contentSource, "'sync_errors'=>\$sync['errors']??[]") && str_contains($contentSource, "'failures'=>\$failures"), 'Content Studio exposes central synchronization and per-order import diagnostics');
 
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
