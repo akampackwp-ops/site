@@ -50,7 +50,7 @@ try {
     $_SERVER['REQUEST_URI'] = '/akampack/legacy-en/articles/category/old-category/page/2?source=archive';
     $rebasedPaginationDispatch = cms_redirect_dispatch_request($localePublicRoot);
     $assert(is_array($rebasedPaginationDispatch)
-        && $rebasedPaginationDispatch['location'] === '/akampack/english/articles/category/new-category/page/2?source=archive'
+        && $rebasedPaginationDispatch['location'] === '/akampack/english/articles/category/new-category/page/2/?source=archive'
         && $rebasedPaginationDispatch['status'] === 302,
         'historical locale aliases also rebase translated category pagination without losing redirect status');
     $assert(cms_redirect_apply_locale_prefix_alias(
