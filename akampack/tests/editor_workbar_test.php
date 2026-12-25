@@ -37,7 +37,7 @@ $pageBuilderCssConditional = str_contains($contentEditor, "<?php if (\$item['con
     && str_contains($contentEditor, "<?php endif; ?>");
 $assert($pageBuilderCssConditional && str_contains($pageBuilderStyles, '.builder') && str_contains($pageBuilderStyles, '.builder-section'), 'section builder styling is isolated in a page-only stylesheet');
 $assert(str_contains($pageBuilderStyles, 'body.page-editor .builder') && !str_contains($pageBuilderStyles, '.article-editor'), 'page-only builder workspace rules do not target the independent article editor');
-$pageBuilderAssetStart = strpos($contentEditor, "<?php if (\$item['content_type'] === 'page'): ?>", strpos($contentEditor, 'page-editor.css?v=save-width-2-20261223'));
+$pageBuilderAssetStart = strpos($contentEditor, "<?php if (\$item['content_type'] === 'page'): ?>", strpos($contentEditor, 'page-editor.css?v=seo-score-cards-1-20261226'));
 $pageBuilderAssetMarker = $pageBuilderAssetStart === false ? false : strpos($contentEditor, 'builder.css?v=unified-only-20261221-4', $pageBuilderAssetStart);
 $pageBuilderAssetEnd = $pageBuilderAssetMarker === false ? false : strpos($contentEditor, '<?php endif; ?>', $pageBuilderAssetMarker);
 $pageBuilderAssetCode = $pageBuilderAssetMarker !== false && $pageBuilderAssetEnd !== false
@@ -48,7 +48,7 @@ $pageBuilderAssetBranch = str_contains($pageBuilderAssetCode, 'builder.css?v=uni
     && str_contains($pageBuilderAssetCode, 'content-renderer.css');
 $pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=unified-only-67-20261224[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
 $assert($pageBuilderAssetBranch && $pageBuilderScriptBranch, 'all page builder CSS and JavaScript assets stay inside the page-only branch');
-$assert(str_contains($contentEditor, 'page-editor.css?v=save-width-2-20261223') && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
+$assert(str_contains($contentEditor, 'page-editor.css?v=seo-score-cards-1-20261226') && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
 $articleCssBranchStart = strpos($contentEditor, '<?php if ($item[\'content_type\'] === \'article\'): ?>');
 $articleCssBranchEnd = $articleCssBranchStart === false ? false : strpos($contentEditor, '<?php endif; ?>', $articleCssBranchStart);
 $articleCssBranch = $articleCssBranchStart !== false && $articleCssBranchEnd !== false
