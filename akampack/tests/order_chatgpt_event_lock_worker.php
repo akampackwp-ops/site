@@ -11,7 +11,7 @@ $fingerprint = $argv[2] ?? '';
 $workerName = $argv[3] ?? '';
 $sequencePath = $argv[4] ?? '';
 $releasePath = $argv[5] ?? '';
-if (!in_array($workerName, ['first', 'second'], true) || $sequencePath === '' || $releasePath === '') {
+if (!in_array($workerName, ['first', 'second', 'crash'], true) || $sequencePath === '' || $releasePath === '') {
     fwrite(STDERR, "Invalid event-lock worker arguments.\n");
     exit(2);
 }
@@ -23,7 +23,7 @@ file_put_contents($sequencePath, $workerName . "-attempt\n", FILE_APPEND | LOCK_
 
 cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint, static function () use ($workerName, $sequencePath, $releasePath): void {
     file_put_contents($sequencePath, $workerName . "-enter\n", FILE_APPEND | LOCK_EX);
-    if ($workerName === 'first') {
+    if (in_array($workerName, ['first', 'crash'], true)) {
         $deadline = microtime(true) + 8.0;
         while (!is_file($releasePath) && microtime(true) < $deadline) {
             usleep(10000);
