@@ -163,7 +163,6 @@ function cms_social_platforms(): array {
     return [
         'instagram'=>['label'=>'اینستاگرام','secret'=>'api_key','target'=>'account_id'],
         'telegram'=>['label'=>'تلگرام','secret'=>'token','target'=>'channel_id'],
-        'eitaa'=>['label'=>'ایتا','secret'=>'token','target'=>'channel_id'],
         'bale'=>['label'=>'بله','secret'=>'token','target'=>'channel_id'],
         'rubika'=>['label'=>'روبیکا','secret'=>'token','target'=>'channel_id'],
     ];
