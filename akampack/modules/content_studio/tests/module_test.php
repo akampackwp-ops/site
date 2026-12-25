@@ -84,7 +84,7 @@ $assert(str_contains($librarySource,'seo_keyword_analysis')
     &&str_contains($librarySource,'reports[0] و snapshot_id آن جدیدترین گزارش'),
     'article orders receive the latest fully processed Google keyword brief and explicitly prioritize the newest report');
 $assert(str_contains($librarySource,"require_once dirname(__DIR__,2) . '/app/seo.php';")
-    &&str_contains($librarySource,'cms_seo_report_get()')
+    &&str_contains($librarySource,'cms_seo_report_get_safe()')
     &&!str_contains($librarySource,'google_reports_recent_context')
     &&!str_contains($librarySource,'googleReportsLibrary'),
     'Content Studio consumes the core-owned SEO report and has no runtime dependency on the optional Google Reports module');
