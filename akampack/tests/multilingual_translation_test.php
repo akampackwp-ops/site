@@ -526,6 +526,7 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($serviceSource, "'locale-home-map.html'")
     || !str_contains($serviceSource, 'function cms_multilingual_invalidate_homepage_map()')
     || !str_contains($moduleSource, "'update' => static function (array \$context): void")
+    || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($moduleManifestSource, '1.18.9')
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
