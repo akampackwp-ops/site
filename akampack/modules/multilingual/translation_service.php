@@ -2333,7 +2333,19 @@ function cms_multilingual_record_slug_redirect(
         }
         $redirects = $decoded;
     }
-    if ($status !== 410) {
+    if ($status === 410) {
+        // Retire every historical alias together with the deleted current slug.
+        foreach ($redirects as $key => &$redirect) {
+            if (!is_string($key) || !str_starts_with($key, $contentType . ':')
+                || !is_array($redirect)
+                || !in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
+                || (string) ($redirect['slug'] ?? '') !== $oldSlug) {
+                continue;
+            }
+            $redirect = ['status' => 410];
+        }
+        unset($redirect);
+    } else {
         // Keep every historical URL pointed at the newest canonical slug (one redirect hop).
         foreach ($redirects as $key => &$redirect) {
             if (!is_string($key) || !str_starts_with($key, $contentType . ':')
@@ -3405,6 +3417,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
             if (preg_match('/\Apublished\/fa-IR\/(page|article)\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
+            cms_multilingual_record_slug_redirect($root, 'fa-IR', $match[1], $match[2], null, 410);
             cms_multilingual_purge_generated_file(
                 $root,
                 $relative,
@@ -3432,10 +3445,11 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
     }
     $publicPath = (string) ($entry['html_path'] ?? '');
     if ($publicPath !== '') {
-        $publicPattern = '/\Apublished\/' . preg_quote($locale, '/') . '\/(?:page|article)\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\/index\.html\z/uD';
-        if (preg_match($publicPattern, $publicPath) !== 1) {
+        $publicPattern = '/\\Apublished\\/' . preg_quote($locale, '/') . '\\/(page|article)\\/([\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*)\\/index\\.html\\z/uD';
+        if (preg_match($publicPattern, $publicPath, $publicMatch) !== 1) {
             throw new RuntimeException('مسیر HTML عمومی ترجمه معتبر نیست.');
         }
+        cms_multilingual_record_slug_redirect($root, $locale, $publicMatch[1], $publicMatch[2], null, 410);
         cms_multilingual_purge_generated_file($root, $publicPath, $publicPattern);
     }
 
