@@ -535,7 +535,6 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <section class="gr-grid">
 <article class="gr-card gr-wide gr-schedule-card"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>زمان‌بندی تحلیل</h2></div></div>
 <form method="post" class="gr-form gr-schedule-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_schedule"><div class="gr-schedule-state"><span>گزارش اتوماتیک</span><button type="submit" name="enabled" value="<?=!empty($schedule['enabled'])?'0':'1'?>" class="gr-schedule-toggle <?=!empty($schedule['enabled'])?'is-on':'is-off'?>" role="switch" aria-checked="<?=!empty($schedule['enabled'])?'true':'false'?>" aria-label="<?=!empty($schedule['enabled'])?'خاموش کردن گزارش اتوماتیک':'روشن کردن گزارش اتوماتیک'?>"><span class="gr-schedule-toggle-track"><i></i></span><b><?=!empty($schedule['enabled'])?'روشن':'خاموش'?></b></button></div><label>فاصله اجرای خودکار (روز)<input type="number" name="interval_days" min="1" max="90" value="<?=cms_escape((string)$schedule['interval_days'])?>"></label><label>بازه گزارش آماری (روز)<input type="number" name="report_days" min="1" max="90" value="<?=cms_escape((string)($schedule['report_days']??60))?>"></label><label>تاریخ شروع (شمسی)<input type="text" name="start_date" value="<?=cms_escape(google_reports_jalali_date_from_gregorian((string)$schedule['start_date']))?>" placeholder="۱۴۰۵/۰۹/۲۶" inputmode="numeric" dir="ltr" required></label><p class="gr-schedule-help"><?=!empty($schedule['enabled'])?'گزارش‌ها طبق زمان‌بندی ساخته و سفارش تحلیل در صف محلی ثبت می‌شود؛ ارسال به GitHub از صفحه گیت‌هاب انجام می‌شود.':'گزارش‌های دستی از تب «آرشیو گزارش‌ها» دریافت و در همان‌جا نمایش داده می‌شوند.'?></p></form></article>
-</article>
 <?php $translationPairs=$manualTranslations; ?>
 <article class="gr-card gr-wide gr-translation-editor-card" id="gr-translation-editor">
 <div class="gr-card-title"><div><span class="gr-step">04</span><h2>واژه‌نامه ترجمه گزارش‌ها</h2></div><span class="gr-translation-count"><?=count($translationPairs)?> ترجمه ذخیره‌شده</span></div>
@@ -563,7 +562,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <p class="gr-translation-status" id="gr-translation-status" role="status" aria-live="polite"></p>
 <div class="gr-actions"><button type="submit" class="primary">ذخیره واژه‌نامه</button></div>
 </form>
-</section>
+</article>
 
 </section>
 </section>
