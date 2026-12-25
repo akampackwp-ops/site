@@ -213,6 +213,52 @@ function cms_update_json_write(string $path, array $value): void
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
 }
 
+/** Snapshot updater metadata before a transaction so failed code or state writes cannot advance the release baseline. */
+function cms_update_metadata_snapshot(array $paths): array
+{
+    $snapshots = [];
+    foreach ($paths as $path) {
+        if (is_link($path)) throw new RuntimeException('فایل وضعیت بروزرسانی نمی‌تواند symlink باشد.');
+        if (file_exists($path) && !is_file($path)) throw new RuntimeException('مسیر وضعیت بروزرسانی باید فایل عادی باشد.');
+        if (!is_file($path)) {
+            $snapshots[$path] = null;
+            continue;
+        }
+        if (!is_readable($path) || filesize($path) > 4_194_304) {
+            throw new RuntimeException('خواندن نسخه قبلی وضعیت بروزرسانی ممکن نیست.');
+        }
+        $contents = file_get_contents($path);
+        if (!is_string($contents)) throw new RuntimeException('خواندن اطلاعات قبلی بروزرسانی ناموفق بود.');
+        $snapshots[$path] = $contents;
+    }
+    return $snapshots;
+}
+
+/** Restore the exact previous updater metadata after a failed transaction. */
+function cms_update_metadata_restore(array $snapshots): void
+{
+    foreach ($snapshots as $path => $contents) {
+        if (is_link($path) || (file_exists($path) && !is_file($path))) {
+            throw new RuntimeException('مسیر بازگردانی وضعیت بروزرسانی امن نیست.');
+        }
+        if ($contents === null) {
+            if (is_file($path) && !@unlink($path)) throw new RuntimeException('پاک‌سازی وضعیت ناقص بروزرسانی ناموفق بود.');
+            continue;
+        }
+        $temporary = $path . '.restore.' . bin2hex(random_bytes(8));
+        if (file_put_contents($temporary, $contents, LOCK_EX) !== strlen($contents)) {
+            @unlink($temporary);
+            throw new RuntimeException('ساخت فایل بازگردانی وضعیت بروزرسانی ناموفق بود.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($temporary, 0600);
+        if (!@rename($temporary, $path)) {
+            @unlink($temporary);
+            throw new RuntimeException('بازگردانی اتمیک وضعیت بروزرسانی ناموفق بود.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    }
+}
+
 /** Current version is installation-local and stored only outside the public web root. */
 function cms_update_current_version(?string $privateRoot = null): array
 {
@@ -411,7 +457,9 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
     $oldInventory = [];
     $newFiles = [];
     $applied = false;
+    $metadataSnapshots = [];
     try {
+        $metadataSnapshots = cms_update_metadata_snapshot([$workspace['baseline'], $workspace['state']]);
         if ($zip->open($packagePath, ZipArchive::CHECKCONS) !== true) throw new InvalidArgumentException('ساختار فایل ZIP سالم نیست.');
         $opened = true;
         $manifestRaw = $zip->getFromName('manifest.json');
@@ -499,6 +547,13 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
         if (function_exists('opcache_reset')) @opcache_reset();
         return ['version_id' => $manifest['version_id'], 'version_name' => $manifest['version_name'], 'files_updated' => count($manifest['files']), 'files_deleted' => count($manifest['deleted_files'])];
     } catch (Throwable $exception) {
+        $metadataRestoreFailed = false;
+        try {
+            cms_update_metadata_restore($metadataSnapshots);
+        } catch (Throwable $metadataException) {
+            $metadataRestoreFailed = true;
+            error_log('Kaveh updater metadata restore failed: ' . $metadataException->getMessage());
+        }
         if ($applied && $backup !== null && is_dir($backup)) {
             try {
                 $current = cms_update_inventory($root);
@@ -513,6 +568,9 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
                 error_log('Kaveh updater rollback failed: ' . $rollbackException->getMessage());
                 throw new RuntimeException('درون‌ریزی ناموفق بود و بازگشت خودکار کامل نشد؛ نسخه پشتیبان در فضای خصوصی نگهداری شده است.');
             }
+        }
+        if ($metadataRestoreFailed) {
+            throw new RuntimeException('درون‌ریزی ناموفق بود و بازگردانی وضعیت نسخه کامل نشد؛ نسخه پشتیبان در فضای خصوصی نگهداری شده است.', 0, $exception);
         }
         throw $exception;
     } finally {
