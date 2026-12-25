@@ -32,6 +32,7 @@
 .public-nav li li a{font-size:12px}
 .public-nav>.public-language-switcher{margin-inline-start:auto;gap:8px 14px;padding-inline-start:14px;border-inline-start:1px solid #dfe7eb}
 .public-nav>.public-language-switcher a{font-weight:600;white-space:nowrap}
+.public-language-switcher a[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
 
 
 
