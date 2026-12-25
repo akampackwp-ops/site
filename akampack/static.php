@@ -541,17 +541,32 @@ if ($canServe) {
             $html = preg_replace_callback('~</head>~i', static fn (array $matches): string => $descriptionTag . '</head>', $html, 1) ?? $html;
         }
     }
-    $robotsDirective = cms_seo_robots_directive($seoSettings);
+    $siteRobotsDirective = cms_seo_robots_directive($seoSettings);
     $quoteSet = '["' . chr(39) . ']';
     $robotsPattern = '~<meta\b[^>]*name=' . $quoteSet . 'robots' . $quoteSet . '[^>]*>~i';
+    $robotsDirective = $siteRobotsDirective;
+    if (preg_match($robotsPattern, $html, $existingRobotsTag) === 1
+        && preg_match('~\bcontent\s*=\s*(["' . chr(39) . '])(.*?)\1~i', $existingRobotsTag[0], $existingRobotsContent) === 1) {
+        $pageRobotsDirective = strtolower(trim(html_entity_decode(
+            $existingRobotsContent[2],
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        )));
+        if ($siteRobotsDirective !== 'noindex,nofollow'
+            && in_array($pageRobotsDirective, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
+            // Preserve the language/content-level robots policy. A non-production
+            // host still overrides every page and forces noindex,nofollow.
+            $robotsDirective = $pageRobotsDirective;
+        }
+    }
     $robotsTag = '<meta name="robots" content="' . htmlspecialchars($robotsDirective, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
     if (preg_match($robotsPattern, $html) === 1) {
         $html = preg_replace_callback($robotsPattern, static fn (array $matches): string => $robotsTag, $html, 1) ?? $html;
     } else {
         $html = preg_replace_callback('~</head>~i', static fn (array $matches): string => $robotsTag . '</head>', $html, 1) ?? $html;
     }
-    if ($robotsDirective === 'noindex,nofollow') {
-        header('X-Robots-Tag: noindex, nofollow', true);
+    if ($robotsDirective !== 'index,follow') {
+        header('X-Robots-Tag: ' . $robotsDirective, true);
     }
     // Collapse any legacy footer wrapper around a semantic footer.
     $html = preg_replace(
