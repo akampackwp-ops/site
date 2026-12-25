@@ -75,7 +75,15 @@ $assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/articles/</loc>(.*?
 $GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 0];
 
 $insert = $pdo->prepare("INSERT INTO content_items VALUES (:id, :public_id, 'page', 'published', :slug, '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
-for ($id = 3; $id <= 11252; $id++) {
+for ($id = 3; $id <= 11246; $id++) {
+    $insert->execute(['id' => $id, 'public_id' => 'source-' . $id, 'slug' => 'page-' . $id]);
+}
+$boundaryIndex = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'index');
+$assert(str_contains($boundaryIndex, 'https://example.test/page-sitemap.xml')
+    && !str_contains($boundaryIndex, 'https://example.test/page-sitemap-2.xml'),
+    'sitemap index does not create an empty second chunk for an unverified locale homepage');
+
+for ($id = 11247; $id <= 11252; $id++) {
     $insert->execute(['id' => $id, 'public_id' => 'source-' . $id, 'slug' => 'page-' . $id]);
 }
 $index = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'index');
