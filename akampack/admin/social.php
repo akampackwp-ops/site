@@ -121,7 +121,7 @@ $csrf = cms_csrf_token();
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/social.css?v=social-list-1-20261226')) ?>">
 </head>
-<body>
+<body class="pages-list social-list">
 <?php $adminUser = $actor; $activeSection = 'social'; $adminTitle = 'سوشال'; require __DIR__ . '/layout-start.php'; ?>
 <main class="social-page">
     <header class="social-head">
