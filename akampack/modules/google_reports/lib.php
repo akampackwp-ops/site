@@ -1226,6 +1226,77 @@ function google_reports_snapshot_archive(int $limit=5): array {
  * Return the single, bounded Google Reports context shared by SEO and Content Studio.
  * reports[0] is always the newest report; the other four are comparison-only context.
  */
+/**
+ * Derive a reusable SEO keyword brief from every query row in the newest saved
+ * Google Search Console snapshot. No keyword volume, intent, or cause is invented.
+ */
+function google_reports_seo_keyword_analysis(array $snapshot): array {
+    $snapshotId=(string)($snapshot['snapshot_id']??'');
+    $period=is_array($snapshot['period']??null)?$snapshot['period']:[];
+    $data=is_array($snapshot['data']??null)?$snapshot['data']:[];
+    $gsc=is_array($data['gsc']??null)?$data['gsc']:[];
+    $reports=is_array($gsc['reports']??null)?$gsc['reports']:[];
+    $queryReport=is_array($reports['queries']??null)?$reports['queries']:[];
+    $dimensions=is_array($queryReport['dimensionHeaders']??null)?$queryReport['dimensionHeaders']:[];
+    $metrics=is_array($queryReport['metricHeaders']??null)?$queryReport['metricHeaders']:[];
+    $dimensionIndex=0;
+    foreach($dimensions as $index=>$header){if(is_array($header)&&strtolower((string)($header['name']??''))==='query'){$dimensionIndex=$index;break;}}
+    $metricIndexes=[];
+    foreach($metrics as $index=>$header){if(is_array($header)&&is_string($header['name']??null))$metricIndexes[strtolower($header['name'])]=$index;}
+    $rows=is_array($queryReport['rows']??null)&&array_is_list($queryReport['rows'])?$queryReport['rows']:[];
+    $keywords=[];
+    $number=static function(mixed $value):float {
+        if(!is_scalar($value)||!is_numeric((string)$value))return 0.0;
+        $number=(float)$value;
+        return is_finite($number)&&$number>=0?$number:0.0;
+    };
+    foreach($rows as $row){
+        if(!is_array($row))continue;
+        $keys=is_array($row['keys']??null)?$row['keys']:[];
+        $query=$keys[$dimensionIndex]??($keys[0]??null);
+        if(!is_string($query)||trim($query)==='')continue;
+        $metricValues=is_array($row['metrics']??null)?$row['metrics']:[];
+        $readMetric=static function(string $name)use($metricIndexes,$metricValues,$number):float{
+            $index=$metricIndexes[$name]??null;
+            return is_int($index)?$number($metricValues[$index]['value']??null):0.0;
+        };
+        $clicks=$readMetric('clicks');
+        $impressions=$readMetric('impressions');
+        $ctrRaw=$readMetric('ctr');
+        $ctrPercent=$ctrRaw<=1.0?$ctrRaw*100:$ctrRaw;
+        $position=$readMetric('position');
+        $expectedCtr=$position<=3?10.0:($position<=10?3.0:($position<=20?1.0:0.5));
+        $opportunity='پایش عملکرد';$priority='low';
+        if($impressions>=10&&$clicks<=0){$opportunity='نمایش در نتایج بدون کلیک';$priority='high';}
+        elseif($impressions>=20&&$ctrPercent<$expectedCtr){$opportunity='نرخ کلیک پایین‌تر از معیار موقعیت';$priority=$impressions>=100?'high':'medium';}
+        elseif($impressions>=20&&$position>=4&&$position<=20){$opportunity='فرصت بهبود جایگاه';$priority='medium';}
+        $keywords[]=['query'=>trim($query),'clicks'=>(int)round($clicks),'impressions'=>(int)round($impressions),'ctr_percent'=>round($ctrPercent,2),'average_position'=>round($position,2),'opportunity'=>$opportunity,'priority'=>$priority];
+    }
+    usort($keywords,static function(array $a,array $b):int{
+        $priority=['high'=>3,'medium'=>2,'low'=>1];
+        return ($priority[$b['priority']]??0)<=>($priority[$a['priority']]??0)
+            ?:($b['impressions']<=>$a['impressions'])
+            ?:($b['clicks']<=>$a['clicks']);
+    });
+    $high=count(array_filter($keywords,static fn(array $item):bool=>$item['priority']==='high'));
+    $medium=count(array_filter($keywords,static fn(array $item):bool=>$item['priority']==='medium'));
+    $pagesReport=is_array($reports['pages']??null)?$reports['pages']:[];
+    $pageCount=is_array($pagesReport['rows']??null)?count($pagesReport['rows']):0;
+    $queryError=is_string($queryReport['_error']??null)?substr($queryReport['_error'],0,500):null;
+    return [
+        'schema_version'=>1,'source'=>'google_search_console','available'=>$keywords!==[]&&$queryError===null,
+        'snapshot_id'=>$snapshotId,'report_created_at'=>(string)($snapshot['created_at']??''),'period'=>$period,
+        'query_rows_received'=>count($rows),'keywords_analyzed'=>count($keywords),
+        'high_priority_count'=>$high,'medium_priority_count'=>$medium,'page_rows_available'=>$pageCount,
+        'keywords'=>$keywords,
+        'limitations'=>array_values(array_filter([
+            $queryError,$keywords===[]?'گزارش عبارت‌های جست‌وجو در این snapshot داده قابل پردازشی ندارد.':null,
+            'فهرست کلیدواژه‌ها فقط ردیف‌هایی را پوشش می‌دهد که خود گزارش ذخیره‌شده گوگل ارائه کرده است؛ این داده تمام جست‌وجوهای واقعی کاربران را تضمین نمی‌کند.',
+            'اولویت‌ها غربال‌گری داخلی بر اساس نمایش، کلیک، نرخ کلیک و موقعیت گزارش‌شده‌اند؛ برآورد حجم جست‌وجو یا قصد جست‌وجو نیستند.',
+        ],static fn($value):bool=>is_string($value)&&$value!==''))
+    ];
+}
+
 function google_reports_recent_context(int $limit=5): array {
     $limit=max(1,min(5,$limit));
     $snapshotDirectory=google_reports_root().'/snapshots';
@@ -1287,6 +1358,7 @@ function google_reports_recent_context(int $limit=5): array {
         'primary_report_id'=>(string)($reports[0]['snapshot_id']??''),
         'primary_report_created_at'=>(string)($reports[0]['created_at']??''),
         'reports'=>$reports,
+        'seo_keyword_analysis'=>google_reports_seo_keyword_analysis($snapshots[0]),
         'usage_policy'=>[
             'primary'=>'فقط reports[0] جدیدترین گزارش و مبنای اصلی تصمیم‌گیری است.',
             'comparison'=>'گزارش‌های بعدی فقط برای مقایسه روند و تغییرات استفاده شوند.',
