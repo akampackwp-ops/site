@@ -908,7 +908,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
             <?php else: ?>
             <?php if ($googleProperties !== []): ?><button type="submit" name="action" value="save_ga4_property" style="display:none">ذخیره Property</button><?php endif; ?>
             <button type="submit" name="action" value="refresh_google_properties" style="display:none">به‌روزرسانی دسترسی‌های گوگل</button>
-            <label><input type="checkbox" name="confirm_disconnect" value="1"> تأیید قطع اتصال</label>
+            
             <button type="submit" name="action" value="disconnect_google" class="danger-button" style="display:block;width:100%">قطع اتصال</button>
             <?php endif; ?>
         </footer>
