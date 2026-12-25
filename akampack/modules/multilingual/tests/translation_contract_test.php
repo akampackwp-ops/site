@@ -477,4 +477,46 @@ if (is_file($redirectFile)) @unlink($redirectFile);
 @rmdir($redirectTestRoot);
 
 
+
+ // Segment-level delta primitives: only changed text is queued, while unchanged
+ // translations survive array reordering through an unambiguous semantic match.
+ $segmentSource = [
+     ['id' => 's_old_heading', 'path' => '/sections/0/heading', 'source' => 'عنوان ثابت', 'translation' => ''],
+     ['id' => 's_old_body', 'path' => '/sections/0/body', 'source' => 'متن ثابت', 'translation' => ''],
+     ['id' => 's_old_alt', 'path' => '/sections/1/image_alt', 'source' => 'توضیح تصویر', 'translation' => ''],
+ ];
+ $segmentMemory = [
+     ['segment_id' => 's_old_heading', 'path' => '/sections/0/heading', 'source_text' => 'عنوان ثابت', 'source_hash' => hash('sha256', 'عنوان ثابت'), 'translation' => 'Fixed heading', 'status' => 'approved'],
+     ['segment_id' => 's_old_body', 'path' => '/sections/0/body', 'source_text' => 'متن ثابت', 'source_hash' => hash('sha256', 'متن ثابت'), 'translation' => 'Unchanged body', 'status' => 'approved'],
+     ['segment_id' => 's_old_alt', 'path' => '/sections/1/image_alt', 'source_text' => 'توضیح تصویر', 'source_hash' => hash('sha256', 'توضیح تصویر'), 'translation' => 'Image description', 'status' => 'approved'],
+ ];
+ $assert(cms_multilingual_segment_delta($segmentSource, $segmentMemory) === [], 'unchanged approved segments do not enter a new translation order');
+ $changedSegments = $segmentSource;
+ $changedSegments[1]['source'] = 'متن اصلاح‌شده';
+ $delta = cms_multilingual_segment_delta($changedSegments, $segmentMemory);
+ $assert(count($delta) === 1 && $delta[0]['path'] === '/sections/0/body', 'editing one body segment queues only that segment');
+ $reorderedSegments = [
+     ['id' => 's_new_alt', 'path' => '/sections/0/image_alt', 'source' => 'توضیح تصویر', 'translation' => ''],
+     ['id' => 's_new_heading', 'path' => '/sections/1/heading', 'source' => 'عنوان ثابت', 'translation' => ''],
+     ['id' => 's_new_body', 'path' => '/sections/1/body', 'source' => 'متن ثابت', 'translation' => ''],
+ ];
+ $assert(cms_multilingual_segment_delta($reorderedSegments, $segmentMemory) === [], 'unique unchanged segments remain translated after section reordering');
+ $duplicateMemory = $segmentMemory;
+ $duplicateMemory[] = ['segment_id' => 's_duplicate', 'path' => '/sections/9/heading', 'source_text' => 'عنوان ثابت', 'source_hash' => hash('sha256', 'عنوان ثابت'), 'translation' => 'Another heading', 'status' => 'approved'];
+ $ambiguous = cms_multilingual_segment_delta([$reorderedSegments[1]], $duplicateMemory);
+ $assert(count($ambiguous) === 1, 'ambiguous repeated source text is retranslated rather than matched to the wrong segment');
+ $invalidMemory = $segmentMemory;
+ $invalidMemory[0]['source_hash'] = str_repeat('0', 64);
+ $assert(count(cms_multilingual_segment_delta([$segmentSource[0]], $invalidMemory)) === 1, 'memory rows with a mismatched source hash are never reused');
+ $merged = cms_multilingual_apply_segment_memory(
+     ['sections' => [['heading' => 'عنوان ثابت', 'body' => 'متن ثابت'], ['image_alt' => 'توضیح تصویر']]],
+     $segmentSource,
+     $segmentMemory
+ );
+ $assert($merged['sections'][0]['heading'] === 'Fixed heading', 'stored translation overlays its matching source heading');
+ $assert($merged['sections'][0]['body'] === 'Unchanged body', 'stored translation overlays its matching source body');
+ $assert($merged['sections'][1]['image_alt'] === 'Image description', 'stored translation overlays image alternative text');
+ $assert(!array_key_exists('other', $merged['sections'][0]), 'segment merge does not invent unrelated structure');
+ $assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
+
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
