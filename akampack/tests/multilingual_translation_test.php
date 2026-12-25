@@ -5,6 +5,26 @@ require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
 require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 
+$sharedChromeSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+$sharedChromeStart = is_string($sharedChromeSource)
+    ? strpos($sharedChromeSource, 'function cms_multilingual_build_shared_chrome(')
+    : false;
+$sharedChromeEnd = $sharedChromeStart === false
+    ? false
+    : strpos($sharedChromeSource, 'function cms_multilingual_shared_chrome_uses_builder(', $sharedChromeStart);
+$sharedChromeBuilder = $sharedChromeStart !== false && $sharedChromeEnd !== false
+    ? substr($sharedChromeSource, $sharedChromeStart, $sharedChromeEnd - $sharedChromeStart)
+    : '';
+$emptyMenuSwitcherFallback = <<<'PHP'
+    } else {
+        // Keep the page-specific language switcher inside the header even without a primary menu.
+        $header .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+    }
+PHP;
+if (!str_contains($sharedChromeBuilder, $emptyMenuSwitcherFallback)) {
+    throw new RuntimeException('The language switcher must retain a valid header injection slot when no primary menu is configured.');
+}
+
 $source = [
     'title' => 'عنوان فارسی',
     'actions' => [

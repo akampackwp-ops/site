@@ -1950,6 +1950,9 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">'
             . ($customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? []))
             . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT--></nav>';
+    } else {
+        // Keep the page-specific language switcher inside the header even without a primary menu.
+        $header .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
     }
     if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
     // The page-specific language switcher is injected into the primary navigation slot at serve time.
