@@ -679,10 +679,10 @@ if ($sharedImportStart === false || $sharedImportBegin === false
 }
 
 $switcherSource = $serviceSource;
-if (substr_count($switcherSource, "aria-current=\\\"page\\\"") < 4
-    || !str_contains($switcherSource, "($locale === 'fa-IR' ? ' aria-current=\\\"page\\\"' : '')")
-    || !str_contains($switcherSource, "($isCurrentLocale ? ' aria-current=\\\"page\\\"' : '')")
-    || !str_contains($switcherSource, "((string) $alternate['locale'] === $locale ? ' aria-current=\\\"page\\\"' : '')")) {
+if (substr_count($switcherSource, 'aria-current="page"') < 4
+    || !str_contains($switcherSource, '$locale === \'fa-IR\' ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '$isCurrentLocale ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '(string) $alternate[\'locale\'] === $locale ? \' aria-current="page"\' : \'\'') ) {
     throw new RuntimeException('The active locale must be marked in page and archive language switchers.');
 }
 
