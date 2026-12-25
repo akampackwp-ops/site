@@ -252,6 +252,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             });
             $notice = $mode === 'openai' ? 'اجرای خودکار OpenAI فعال شد؛ GitHub و آرشیو سفارش‌ها همچنان فعال می‌مانند.' : 'حالت دستی فعال شد؛ سفارش‌ها برای انجام توسط ChatGPT در GitHub قرار می‌گیرند.';
             cms_security_audit_log('order_execution_mode_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'toggle_github_connection') {
+            $connection = cms_github_connection_status();
+            if (!empty($connection['connected'])) {
+                cms_github_connection_disconnect();
+                $notice = 'اتصال GitHub قطع شد؛ تنظیم مخزن برای اتصال بعدی باقی می‌ماند.';
+                cms_security_audit_log('github_connection_removed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } else {
+                $token = $_POST['github_token'] ?? null;
+                if (!is_string($token)) throw new InvalidArgumentException('توکن GitHub معتبر نیست.');
+                $result = cms_github_connection_save($token);
+                $notice = 'اتصال GitHub با موفقیت برقرار شد؛ حساب متصل: ' . $result['account'];
+                cms_security_audit_log('github_connection_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            }
         } elseif ($action === 'save_github') {
             $token = $_POST['github_token'] ?? null;
             if (!is_string($token)) throw new InvalidArgumentException('توکن GitHub معتبر نیست.');
@@ -279,7 +292,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     && ($_POST['return_to_settings'] ?? '') === '1'
-    && in_array(($action ?? ''), ['save_github', 'test_github', 'disconnect_github'], true)) {
+    && in_array(($action ?? ''), ['toggle_github_connection', 'save_github', 'test_github', 'disconnect_github'], true)) {
     if ($error !== '') $_SESSION['github_connection_error'] = $error;
     else $_SESSION['github_connection_notice'] = $notice !== '' ? $notice : 'اتصال GitHub به‌روزرسانی شد.';
     header('Location: '.CMS_BASE_PATH.'/admin/settings.php?tab=connections', true, 303);
