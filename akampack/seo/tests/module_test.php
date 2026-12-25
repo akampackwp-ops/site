@@ -76,9 +76,9 @@ $assert(str_contains($seoValidationSource, "preg_match('/\\\\S/u'")
     && !str_contains($seoValidationSource, "trim(\$seo[\$field])"),
     'SEO delivery metadata rejects Unicode whitespace-only values before database updates');
 $assert(str_contains($packageSource, '$deliveryAlreadyApplied = $sourceIdentityMatches')
-    && str_contains($packageSource, "($current['seo_title'] ?? '') === trim($seo['title'])")
-    && str_contains($packageSource, "($current['seo_description'] ?? '') === trim($seo['description'])")
-    && str_contains($packageSource, "($current['seo_keyword'] ?? '') === trim($seo['keyword'])"),
+    && str_contains($packageSource, "(\$current['seo_title'] ?? '') === trim(\$seo['title'])")
+    && str_contains($packageSource, "(\$current['seo_description'] ?? '') === trim(\$seo['description'])")
+    && str_contains($packageSource, "(\$current['seo_keyword'] ?? '') === trim(\$seo['keyword'])"),
     'SEO delivery retries accept only the exact already-committed metadata values when the source metadata hash has changed');
 $assert(str_contains($packageSource, '(!$metadataHashMatches && !$deliveryAlreadyApplied)'),
     'SEO delivery retries still reject stale source metadata unless the exact prior delivery is already applied');
