@@ -128,7 +128,7 @@ $deletedPrefixRows = [
     ['prefix' => '../en'],
     ['prefix' => 'ar'],
 ];
-$deletedUnavailable = cms_multilingual_unavailable_prefix_payload([], $deletedPrefixRows);
+$deletedUnavailable = cms_multilingual_unavailable_prefix_payload(['ar' => 'ar'], $deletedPrefixRows);
 if ($deletedUnavailable !== ['en' => true, 'english' => true]) {
     throw new RuntimeException('Deleted locale prefixes must become terminal unavailable routes without exposing reserved, malformed or active prefixes.');
 }
