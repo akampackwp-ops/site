@@ -100,6 +100,7 @@ try {
         ];
         if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
         if (in_array($module, ['seo', 'multilingual'], true)) {
+            $package['automation_key'] = $module . ':lifecycle-idempotency:' . $id;
             cms_order_chatgpt_submit_readable($module, $id, $package, ['title' => 'Lifecycle test']);
         } else {
             cms_order_chatgpt_submit($module, $id, $package, ['title' => 'Lifecycle test']);
@@ -112,6 +113,10 @@ try {
         $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $fixture['module'], $fixture['id']));
         $assert(($local['status'] ?? '') === 'queued' && !empty($local['local_outbox']), $fixture['module'] . ' keeps its local outbox state before publication');
         $assert(($local['remote_order_filename'] ?? '') === $fixture['filename'], $fixture['module'] . ' retains its stable readable filename beside the immutable internal ID');
+        if (in_array($fixture['module'], ['seo', 'multilingual'], true)) {
+            $assert(($local['automation_key'] ?? '') === $fixture['module'] . ':lifecycle-idempotency:' . $fixture['id'],
+                $fixture['module'] . ' persists its automation idempotency key in the initial local outbox write');
+        }
     }
 
     $published = [];
