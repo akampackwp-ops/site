@@ -2333,20 +2333,9 @@ function cms_multilingual_record_slug_redirect(
         }
         $redirects = $decoded;
     }
-    if ($status === 410) {
-        // Retire every historical alias together with the deleted current slug.
-        foreach ($redirects as $key => &$redirect) {
-            if (!is_string($key) || !str_starts_with($key, $contentType . ':')
-                || !is_array($redirect)
-                || !in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
-                || (string) ($redirect['slug'] ?? '') !== $oldSlug) {
-                continue;
-            }
-            $redirect = ['status' => 410];
-        }
-        unset($redirect);
-    } else {
-        // Keep every historical URL pointed at the newest canonical slug (one redirect hop).
+    if ($status !== 410) {
+        // Keep historical aliases pointed at the current slug. If it is withdrawn,
+        // its terminal 410 response also retires every alias without losing history.
         foreach ($redirects as $key => &$redirect) {
             if (!is_string($key) || !str_starts_with($key, $contentType . ':')
                 || !is_array($redirect)
