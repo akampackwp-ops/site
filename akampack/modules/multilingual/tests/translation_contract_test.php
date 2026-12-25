@@ -29,6 +29,21 @@ $metadata = [
     'seo_description' => 'توضیح',
     'seo_keyword' => 'کلیدواژه',
 ];
+$prefixRedirectFixture = cms_multilingual_prefix_redirect_payload(
+    ['en' => 'en', 'fr' => 'fr'],
+    [
+        ['old_prefix' => 'legacy-en', 'current_prefix' => 'en', 'locale' => 'en'],
+        ['old_prefix' => 'legacy-fr', 'current_prefix' => 'fr', 'locale' => 'fr'],
+        ['old_prefix' => 'en', 'current_prefix' => 'fr', 'locale' => 'en'],
+        ['old_prefix' => 'admin', 'current_prefix' => 'en', 'locale' => 'en'],
+        ['old_prefix' => 'inactive-old', 'current_prefix' => 'de', 'locale' => 'de'],
+        ['old_prefix' => 'wrong-owner', 'current_prefix' => 'en', 'locale' => 'fr'],
+        ['old_prefix' => 'bad prefix', 'current_prefix' => 'en', 'locale' => 'en'],
+        ['old_prefix' => 'legacy-en', 'current_prefix' => 'fr', 'locale' => 'fr'],
+    ]
+);
+$assert($prefixRedirectFixture === ['legacy-en' => 'en', 'legacy-fr' => 'fr'],
+    'prefix redirects retain only valid aliases for enabled locales and reject active, reserved, inactive, wrong-owner and duplicate mappings');
 $assert(cms_multilingual_slug_is_valid('english-page'), 'Latin translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('صفحه-عربی'), 'Arabic and Persian translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('فيلم-شرنك'), 'Arabic script slugs support multiple hyphenated words');
