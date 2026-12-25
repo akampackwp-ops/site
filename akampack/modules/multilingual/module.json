@@ -11,6 +11,7 @@
     "translation.languages",
     "translation.save_language",
     "translation.save_source_robots",
+    "translation.save_entry_robots",
     "translation.delete_language",
     "translation.export_shared",
     "translation.import_shared",
