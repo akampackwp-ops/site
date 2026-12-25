@@ -30,6 +30,9 @@ $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.jso
 $deliverySchema = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $assert(in_array('brand_reference', $orderSchema['required'] ?? [], true) && in_array('brand_reference', $orderSchema['properties']['task']['required'] ?? [], true) && isset($orderSchema['properties']['brand_reference']['properties']['entrypoint']) && isset($orderSchema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']), 'SEO order schema requires the central brand reference at root and inside task');
 
+$assert(str_contains($orderSource, '$remoteOrderPath = cms_order_chatgpt_remote_order_path(\'seo\', \'orders\'') && str_contains($orderSource, '$remotePackageHash = $remoteOrder[\'package_sha256\'] ?? null'), 'SEO delivery import recovers the original package hash from the authoritative remote order when the private summary lacks it');
+$assert(str_contains($orderSource, 'cms_order_chatgpt_remote_record_belongs_to_site($delivery)') && str_contains($orderSource, 'hash_equals($expectedPackageHash, $delivery[\'source_package_sha256\'])'), 'SEO delivery import validates installation identity and the exact source package hash');
+$assert(str_contains($orderSource, "'package_sha256' => \$packageHash"), 'automatic SEO order creation persists its package hash in the private local order summary');
 $assert(str_contains($packageSource, 'WHERE status = \'published\''), 'SEO packages contain published content only');
 $assert(str_contains($packageSource, '?array $targetIds = null'), 'SEO packages support scoped content batches');
 $assert(str_contains($packageSource, "'site_inventory' => \$siteInventory"), 'SEO packages carry the site-wide internal destination inventory');
