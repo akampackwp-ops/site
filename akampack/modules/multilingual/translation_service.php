@@ -639,7 +639,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     }
     $sourceMetaHash = cms_multilingual_source_metadata_hash($sourceRow);
     if (!hash_equals($sourceMetaHash, (string) $source['metadata_sha256'])) {
-        throw new RuntimeException('فراداده منبع پس از تهیه بسته ترجمه تغییر کرده است؛ سفارش ترجمه جدید لازم است.');
+        throw new DomainException('فراداده منبع پس از تهیه بسته ترجمه تغییر کرده است؛ سفارش ترجمه جدید لازم است.');
     }
     $localeCacheKey = $connectionKey . ':' . $locale;
     if (!array_key_exists($localeCacheKey, $enabledLocaleCache)) {
@@ -662,7 +662,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     if ($loaded['document']['revision'] !== $source['revision']
         || !hash_equals($loaded['hash'], $source['sha256'])
         || !hash_equals((string) $sourceRow['source_hash'], $loaded['hash'])) {
-        throw new RuntimeException('منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است؛ خروجی جدید بگیرید.');
+        throw new DomainException('منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است؛ خروجی جدید بگیرید.');
     }
 
     $expected = cms_multilingual_collect_segments($loaded['document']['content']);
@@ -1965,7 +1965,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
 {
     $result = cms_multilingual_import_package($pdo, $package);
     if (($result['source_status'] ?? null) !== 'published') {
-        throw new RuntimeException('محتوای منبع هنگام ورود بسته دیگر منتشرشده نیست.');
+        throw new DomainException('محتوای منبع هنگام ورود بسته دیگر منتشرشده نیست.');
     }
     $enabled = $pdo->prepare(
         'SELECT direction FROM mod_multilingual_languages
@@ -2054,12 +2054,16 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         );
         $lockedSource->execute(['id' => $result['source_content_id']]);
         $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
-        if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
-            || !cms_multilingual_content_seo_ready($lockedSourceRow)
-            || !is_string($lockedSourceRow['source_hash'])
+        if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published') {
+            throw new DomainException('محتوای منبع هنگام ذخیره ترجمه دیگر منتشرشده یا در دسترس نیست.');
+        }
+        if (!cms_multilingual_content_seo_ready($lockedSourceRow)) {
+            throw new RuntimeException('ذخیره ترجمه تا تکمیل عنوان سئو، توضیحات متا و کلمه کلیدی اصلی متوقف شد.');
+        }
+        if (!is_string($lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_meta_hash'], cms_multilingual_source_metadata_hash($lockedSourceRow))) {
-            throw new RuntimeException('محتوا یا فراداده منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
+            throw new DomainException('محتوا یا فراداده منبع هنگام ذخیره ترجمه تغییر کرده است؛ سفارش جدید لازم است.');
         }
         $memoryWrite = $pdo->prepare(
             "INSERT INTO mod_multilingual_segment_memory
