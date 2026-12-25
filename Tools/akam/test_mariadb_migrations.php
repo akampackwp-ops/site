@@ -581,6 +581,59 @@ try {
             && ($homepageMap['blog_is_homepage'] ?? false) === true
             && ($homepageMap['blog_locales']['en'] ?? null) === 'home-english',
             'post-upgrade homepage and blog route maps use only the selected published verified translations');
+
+        // Switching the selected homepage must atomically change the DB-free
+        // locale root map and its sitemap alternate, without leaving the prior
+        // homepage translation as the locale root.
+        $nextHomepagePublicId = '01JGFJJ0000000000000000003';
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id, published_at)
+             VALUES (:public_id, 'page', 'home-next', 'Next homepage', '', 'published', 'fixture/home-next.json', :source_hash, :author_id, CURRENT_TIMESTAMP)"
+        )->execute([
+            'public_id' => $nextHomepagePublicId,
+            'source_hash' => str_repeat('d', 64),
+            'author_id' => $authorId,
+        ]);
+        $nextHomepageId = (int) $pdo->lastInsertId();
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
+             VALUES (:source_id, 'page', 'en', 'home-next-english', 'Next English homepage', 'published', 1, :source_hash, 1)"
+        )->execute(['source_id' => $nextHomepagePublicId, 'source_hash' => str_repeat('d', 64)]);
+        $pdo->exec('UPDATE site_settings SET homepage_page_id = ' . $nextHomepageId . ', blog_homepage_page_id = ' . $homepageId . ' WHERE id = 1');
+        cms_multilingual_build_homepage_map($pdo);
+        cms_multilingual_build_sitemap($pdo);
+        $switchedHomepageMap = json_decode((string) file_get_contents($homepageMapPath), true);
+        $switchedHomepageSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
+        $nextEnglishHomepageUrl = 'http://migration-test.example.test/en/home-next-english/';
+        $assert(($switchedHomepageMap['locales']['fa-IR'] ?? null) === 'home-next'
+            && ($switchedHomepageMap['locales']['en'] ?? null) === 'home-next-english',
+            'changing the selected homepage rebuilds the locale root map with the new Persian and English slugs');
+        $assert(($switchedHomepageMap['blog_is_homepage'] ?? true) === false
+            && ($switchedHomepageMap['blog_locales']['en'] ?? null) === 'home-english',
+            'a separately selected blog landing page keeps its own translated route map');
+        $assert(($switchedHomepageSitemap['http://migration-test.example.test/']['en'] ?? null) === $nextEnglishHomepageUrl
+            && ($switchedHomepageSitemap['http://migration-test.example.test/en/']['fa-IR'] ?? null) === 'http://migration-test.example.test/',
+            'switching the selected homepage updates reciprocal locale-root sitemap alternates to the new translated page');
+        $assert(!isset($switchedHomepageSitemap['http://migration-test.example.test/en/home-english/'])
+            || ($switchedHomepageSitemap['http://migration-test.example.test/en/home-english/']['fa-IR'] ?? null) !== 'http://migration-test.example.test/',
+            'the previous homepage translation is no longer advertised as the locale root alternate');
+
+        // Restore the original homepage and select a distinct blog landing page;
+        // the blog route map must follow that selection independently.
+        $pdo->exec('UPDATE site_settings SET homepage_page_id = ' . $homepageId . ', blog_homepage_page_id = ' . $nextHomepageId . ' WHERE id = 1');
+        cms_multilingual_build_homepage_map($pdo);
+        $separateBlogMap = json_decode((string) file_get_contents($homepageMapPath), true);
+        $assert(($separateBlogMap['locales']['en'] ?? null) === 'home-english'
+            && ($separateBlogMap['blog_locales']['en'] ?? null) === 'home-next-english'
+            && ($separateBlogMap['blog_is_homepage'] ?? true) === false,
+            'changing only the blog landing page updates its locale routes without changing the selected homepage');
+        $pdo->exec('UPDATE site_settings SET homepage_page_id = ' . $homepageId . ', blog_homepage_page_id = ' . $homepageId . ' WHERE id = 1');
+        $pdo->exec('DELETE FROM mod_multilingual_entries WHERE source_content_id = ' . $pdo->quote($nextHomepagePublicId));
+        $pdo->exec('DELETE FROM content_items WHERE public_id = ' . $pdo->quote($nextHomepagePublicId));
+        cms_multilingual_build_homepage_map($pdo);
+        cms_multilingual_build_sitemap($pdo);
         $assert(is_array($localeMap) && ($localeMap['en'] ?? null) === 'en',
             'post-upgrade DB-free locale route map exposes the active English prefix');
         $sitemapFile = $project . DIRECTORY_SEPARATOR . cms_multilingual_build_sitemap($pdo);
