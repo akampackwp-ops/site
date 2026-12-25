@@ -1,10 +1,13 @@
 /* home2-only additions */
-.hem2-language{display:flex;align-items:center;gap:8px;margin-block:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;font-size:12px}
-.hem2-language-label{white-space:nowrap;color:#cbdcf0}
-.hem2-language select{min-width:94px;padding:5px 24px 5px 8px;border:0;border-radius:6px;background:#fff;color:#17364f;font:inherit;cursor:pointer}
-.hem2-socials{display:flex;align-items:center;gap:10px}
-.hem2-social{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.07)}
-.hem2-social img{width:20px;height:20px;object-fit:contain}
-@media (min-width:1001px){.hem2-language{margin:0 2px;padding:6px 9px}}
-@media (max-width:1000px){header nav .hem2-language{align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.06)}header nav .hem2-language select{min-width:145px}}
-@media (max-width:680px){.hem2-socials{justify-content:center;gap:8px}.hem2-social{width:34px;height:34px}.footer-links{gap:14px}.footer-links nav{order:1}.hem2-socials{order:2}.footer-links>a{order:3}}
+.hem2-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.hem2-language{display:inline-flex;align-items:center;margin:0;padding:0;border:1px solid rgba(255,255,255,.61);border-radius:0;color:#fff}
+.hem2-language select{min-width:126px;min-height:46px;padding:9px 12px;border:0;border-radius:0;background:transparent;color:#fff;font:inherit;font-size:12px;cursor:pointer;appearance:auto}
+.hem2-language select option{background:#fff;color:#17364f}
+.hem2-language select:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hem2-socials{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.hem2-social{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.07)}
+.hem2-social img{width:21px;height:21px;object-fit:contain}
+@media (min-width:1001px){.hem2-actions .button{min-height:46px}}
+@media (max-width:1000px){header .hem2-actions{gap:0}header .hem2-actions>.button{display:none}header .hem2-language select{min-width:108px;min-height:42px;padding:7px 8px;font-size:11px}}
+@media (max-width:680px){.hem2-socials{justify-content:flex-end;gap:8px}.hem2-social{width:36px;height:36px}.footer-links{gap:14px}.footer-links nav{order:1}.hem2-socials{order:2}}
+@media (max-width:380px){header .hem2-language select{min-width:94px;padding-inline:5px;font-size:10px}}
