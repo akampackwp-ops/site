@@ -46,6 +46,15 @@ try {
     $assert(google_reports_display_city_name('Babol')==='بابل','city dictionary translates a Persian city name received in Latin characters');
     $assert(google_reports_display_city_name('  Weihai ')==='ویهای','city dictionary tolerates whitespace around source values');
     $assert(google_reports_display_city_name('Unknown Place')==='Unknown Place','unknown city names remain unchanged rather than receiving guessed translations');
+    foreach([
+        'Puteaux'=>'پوتو','Fleury-Merogis'=>'فلوری-مروژی','Santa Cruz De La Sierra'=>'سانتا کروس د لا سیرا',
+        'Secaucus'=>'سیکاکوس','Waukesha'=>'واکیشا','Formosa'=>'فورموسا','Frisco'=>'فریسکو',
+        'Harbin'=>'هاربین','Joutsa'=>'یوتسا','Reston'=>'رستون','Samara'=>'سامارا',
+        'Suzhou'=>'سوژو','Tallahassee'=>'تالاهسی','Teresina'=>'ترزینا','Taganrog'=>'تاگانروگ'
+    ] as $city=>$label){
+        $assert(google_reports_display_city_name($city)===$label,'city dictionary covers '.$city);
+    }
+
     $assert(google_reports_display_search_query('stretch film supplier near me')==='تأمین‌کننده فیلم استرچ در نزدیکی من','known English search query is displayed in natural Persian');
     $assert(google_reports_display_search_query('STRETCH FILM SUPPLIER NEAR ME')==='تأمین‌کننده فیلم استرچ در نزدیکی من','search query translation is case-insensitive');
     $assert(google_reports_display_search_query('عبارت جست‌وجوی فارسی')==='عبارت جست‌وجوی فارسی','Persian search queries remain unchanged');

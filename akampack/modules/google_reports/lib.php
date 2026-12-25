@@ -761,7 +761,7 @@ function google_reports_search_query_map():array {
         'stretch film supplier near me'=>'تأمین‌کننده فیلم استرچ در نزدیکی من',
         'stretch film'=>'فیلم استرچ','stretch film supplier'=>'تأمین‌کننده فیلم استرچ',
         'stretch film suppliers'=>'تأمین‌کنندگان فیلم استرچ','stretch film manufacturer'=>'تولیدکننده فیلم استرچ',
-        'stretch film manufacturers'=>'تولیدکنندگان فیلم استرچ','stretch film supplier near me'=>'تأمین‌کننده فیلم استرچ در نزدیکی من',
+        'stretch film manufacturers'=>'تولیدکنندگان فیلم استرچ',
         'stretch film price'=>'قیمت فیلم استرچ','stretch film roll'=>'رول فیلم استرچ','stretch film near me'=>'فیلم استرچ در نزدیکی من',
         'industrial stretch film'=>'فیلم استرچ صنعتی','pallet stretch film'=>'فیلم استرچ پالت‌بندی',
         'hand stretch film'=>'فیلم استرچ دستی','machine stretch film'=>'فیلم استرچ ماشینی',
