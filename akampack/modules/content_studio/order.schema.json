@@ -311,7 +311,8 @@
         "available",
         "report_count",
         "retention_limit",
-        "reports"
+        "reports",
+        "seo_keyword_analysis"
       ],
       "properties": {
         "schema_version": {
@@ -352,6 +353,127 @@
         "message": {
           "type": "string",
           "maxLength": 500
+        },
+        "seo_keyword_analysis": {
+          "type": "object",
+          "required": [
+            "schema_version",
+            "source",
+            "available",
+            "snapshot_id",
+            "report_created_at",
+            "period",
+            "query_rows_received",
+            "keywords_analyzed",
+            "high_priority_count",
+            "medium_priority_count",
+            "page_rows_available",
+            "keywords",
+            "limitations"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "source": {
+              "const": "google_search_console"
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "snapshot_id": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "report_created_at": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "period": {
+              "type": "object"
+            },
+            "query_rows_received": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "keywords_analyzed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "high_priority_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "medium_priority_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "page_rows_available": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "keywords": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "type": "object",
+                "required": [
+                  "query",
+                  "clicks",
+                  "impressions",
+                  "ctr_percent",
+                  "average_position",
+                  "opportunity",
+                  "priority"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "clicks": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "impressions": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ctr_percent": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "average_position": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "opportunity": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "priority": {
+                    "enum": [
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": true
