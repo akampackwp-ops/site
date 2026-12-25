@@ -1270,6 +1270,7 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
         $ctrRaw=$readMetric('ctr');
         $ctrPercent=$ctrRaw<=1.0?$ctrRaw*100:$ctrRaw;
         $position=$readMetric('position');
+        // Query-level metrics support conservative opportunity labels, not a definitive relevance or conversion diagnosis.
         $opportunity='داده محدود؛ نیازمند پایش';$priority='low';$status='monitor';$statusLabel='پایش';
         if($impressions>=100&&$clicks<=0){
             $opportunity='نمایش قابل‌توجه بدون کلیک؛ بررسی صفحه و هدف جست‌وجو';
