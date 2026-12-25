@@ -619,8 +619,10 @@ try {
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
         cms_multilingual_build_sitemap($pdo);
         $missingHomepageTranslationSitemap = (string) file_get_contents($sitemapFile);
-        $assert(!str_contains($missingHomepageTranslationSitemap, 'http://migration-test.example.test/en/'),
-            'a locale without a published verified selected-homepage translation does not publish a locale-root sitemap URL');
+        $missingHomepageParsed = $urlBlocks($missingHomepageTranslationSitemap);
+        $assert(!isset($missingHomepageParsed['http://migration-test.example.test/en/'])
+            && isset($missingHomepageParsed['http://migration-test.example.test/en/articles/']),
+            'a locale without a published verified selected-homepage translation omits its locale root but retains its valid translated article archive');
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'published' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
     }
 
