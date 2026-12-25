@@ -180,13 +180,13 @@ $displayDate = $item['status'] === 'published'
 <td class="content-select-cell"><input type="checkbox" name="selected_ids[]" value="<?= cms_escape((string) $item['public_id']) ?>" data-select-item aria-label="انتخاب <?= cms_escape((string) $item['title']) ?>"><input type="hidden" name="source_hash[<?= cms_escape((string) $item['public_id']) ?>]" value="<?= cms_escape((string) $item['source_hash']) ?>"></td>
 <th scope="row" class="content-title-cell">
 <a class="content-title-edit" href="<?= cms_escape($editUrl) ?>"><?= cms_ui_icon('pencil') ?><?= cms_escape((string) $item['title']) ?></a>
-<a class="content-title-view" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">نمایش</a>
+
 </th>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?>
 <?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action" data-save-indicator>انتشار</button><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="archive" class="content-status-action" data-save-indicator><?= cms_ui_icon('archive') ?>بایگانی</button><?php elseif ($item['status'] === 'published' && $type !== 'page'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action" data-save-indicator>لغو انتشار</button><?php elseif ($item['status'] === 'archived'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="restore" class="content-status-action" data-save-indicator><?= cms_ui_icon('rotate-ccw') ?>بازیابی</button><?php endif; ?>
 </td>
 <td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($displayDate)) ?></td>
-<td class="content-delete-cell"><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
+<td class="content-delete-cell"><a class="content-view-icon" href="<?= cms_escape($viewUrl) ?>" target="_blank" rel="noopener" aria-label="نمایش <?= cms_escape((string) $item['title']) ?>" title="نمایش"><?= cms_ui_icon('eye') ?></a><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
 </tr>
 <?php endforeach; ?>
 <?php if ($items === []): ?><tr><td colspan="5"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
