@@ -67,6 +67,11 @@ $assert(str_contains($librarySource,'function content_studio_order_category_inve
     &&str_contains($librarySource,'تمام items را از ابتدا تا انتها بخوان')
     &&str_contains($librarySource,'category_ids باید شناسه عددی واقعی'),
     'every article order embeds the complete database category inventory and its copyable prompt explicitly requires reading and comparing every category');
+$orderSchema=json_decode((string)file_get_contents(dirname(__DIR__).'/order.schema.json'),true);
+$assert(is_array($orderSchema)&&in_array('available_categories',$orderSchema['required']??[],true)
+    &&($orderSchema['properties']['available_categories']['properties']['complete']['const']??false)===true
+    &&($orderSchema['properties']['available_categories']['properties']['items']['items']['required']??[])===['id','name','slug','description'],
+    'Content Studio order schema requires the complete category inventory with stable IDs and localized category metadata');
 $assert(str_contains($librarySource,'seo_keyword_analysis')
     &&str_contains($librarySource,'همه keywords را بررسی کن')
     &&str_contains($librarySource,'reports[0] و snapshot_id آن جدیدترین گزارش'),
