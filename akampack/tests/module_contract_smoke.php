@@ -32,7 +32,7 @@ $assert(is_file($root . '/app/seo.php') && !is_dir($root . '/modules/seo')
 $pageSeoPackage = (string) file_get_contents($root . '/seo/package_service.php');
 $pageSeoOrders = (string) file_get_contents($root . '/seo/order-chatgpt.php');
 $pageSeoAdmin = (string) file_get_contents($root . '/admin/seo.php');
-$assert(str_contains($pageSeoPackage, "\\$entry['review_mode'] = 'page_metadata_only'")
+$assert(str_contains($pageSeoPackage, "\$entry['review_mode'] = 'page_metadata_only'")
     && str_contains($pageSeoPackage, 'Do not evaluate or score body length')
     && str_contains($pageSeoPackage, 'Do not propose or perform text edits')
     && str_contains($pageSeoPackage, '$operations !== [] || $findings !== []'),
