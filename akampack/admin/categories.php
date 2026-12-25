@@ -141,9 +141,9 @@ $adminTitle = 'دسته‌بندی مقالات';
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
 <input type="hidden" name="category_id" value="<?= $editing ? (int) $editing['id'] : '' ?>">
-<h2><?= $editing ? 'ویرایش دسته‌بندی' : 'افزودن دسته‌بندی' ?></h2><p class="category-form-help">نام دسته را وارد کن؛ نشانی انگلیسی برای آدرس صفحه دسته استفاده می‌شود.</p>
+<h2><?= $editing ? 'ویرایش دسته‌بندی' : 'افزودن دسته‌بندی' ?></h2><p class="category-form-help">نام دسته را وارد کن؛ نشانی صفحه متناسب با زبان دسته است و اگر خالی بماند، خودکار ساخته می‌شود.</p>
 <label class="field">نام دسته‌بندی<input name="name" maxlength="190" required value="<?= cms_escape((string) ($editing['name'] ?? '')) ?>"></label>
-<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" required dir="ltr" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" value="<?= cms_escape((string) ($editing['slug'] ?? '')) ?>"></label>
+<label class="field">نشانی دسته‌بندی<input name="slug" maxlength="190" dir="auto" placeholder="در صورت خالی بودن، خودکار ساخته می‌شود" value="<?= cms_escape((string) ($editing['slug'] ?? '')) ?>"></label>
 <label class="field">توضیحات<textarea name="description" maxlength="5000"><?= cms_escape((string) ($editing['description'] ?? '')) ?></textarea></label>
 <div class="form-actions"><button class="primary" type="submit" data-save-indicator><?= $editing ? 'ذخیره تغییرات' : 'ایجاد دسته‌بندی' ?></button><?php if ($editing): ?><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">انصراف</a><?php endif; ?></div>
 </form>
