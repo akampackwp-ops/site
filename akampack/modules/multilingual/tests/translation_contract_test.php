@@ -204,6 +204,19 @@ $assert(str_contains($staticSource, "if (is_string(\$prefixRedirectTarget) && \$
     && str_contains($staticSource, "\$appendRequestQuery(\$target)"),
     'historical locale prefixes redirect directly to the active prefix for home, page, article and archive routes while preserving query strings');
 $assert(substr_count($staticSource, '$target = $appendRequestQuery($target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
+$legacyPrefixRedirectStart = strpos($staticSource, "if (\$moduleActive && \$locale !== 'fa-IR' && (\$legacyLocaleRoute || !isset(\$_GET['locale_prefix'])))");
+$legacyPrefixRedirectEnd = $legacyPrefixRedirectStart === false ? false : strpos($staticSource, "\nif (\$moduleActive && (\$type === 'page' || \$type === 'article')", $legacyPrefixRedirectStart);
+$legacyPrefixRedirectCode = $legacyPrefixRedirectStart !== false && $legacyPrefixRedirectEnd !== false
+    ? substr($staticSource, $legacyPrefixRedirectStart, $legacyPrefixRedirectEnd - $legacyPrefixRedirectStart)
+    : '';
+$assert($legacyPrefixRedirectCode !== ''
+    && str_contains($legacyPrefixRedirectCode, "_redirects.html")
+    && str_contains($legacyPrefixRedirectCode, "['status'] ?? null) === 410")
+    && str_contains($legacyPrefixRedirectCode, "$slugRedirect['slug']")
+    && str_contains($legacyPrefixRedirectCode, "rawurlencode(\$slug)")
+    && str_contains($legacyPrefixRedirectCode, "\$redirectStatus"),
+    'legacy locale-code aliases combine prefix and translated slug redirects into one canonical hop and preserve terminal 410 responses');
+
 $publicCssSource = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/public.css');
 $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'), 'shared primary navigation exposes a page-specific language switcher slot');
 $assert(str_contains($publicCssSource, '.public-nav>.public-language-switcher')
