@@ -156,7 +156,7 @@ const evaluate=()=>{
  if(progress)progress.style.width=score+'%';
  const level=score<35?'ضعیف':score<55?'نیازمند بهبود':score<75?'متوسط':score<90?'خوب':'عالی';
  if(status){status.textContent=level;status.className='seo-status '+(score<35?'is-weak':score<55?'is-bad':score<75?'is-medium':score<90?'is-good':'is-excellent');}
- if(hint)hint.textContent=failed.length?failed.length+' مورد نیازمند بررسی است؛ امتیاز بر اساس معیارهای قابل‌اندازه‌گیری همین محتوا محاسبه شده است.':'معیارهای قابل‌اندازه‌گیری بررسی شدند؛ کیفیت نهایی محتوا همچنان به نیت جست‌وجو و دقت اطلاعات وابسته است.';
+ if(hint)hint.textContent=pageMode?(failed.length?failed.length+' مورد در تنظیمات سئو و تصاویر برگه نیازمند بررسی است.':'تنظیمات سئو و تصاویر برگه بررسی شدند؛ محتوای صفحه‌ساز در امتیاز دخالت ندارد.'):(failed.length?failed.length+' مورد نیازمند بررسی است؛ امتیاز بر اساس معیارهای قابل‌اندازه‌گیری همین محتوا محاسبه شده است.':'معیارهای قابل‌اندازه‌گیری بررسی شدند؛ کیفیت نهایی محتوا همچنان به نیت جست‌وجو و دقت اطلاعات وابسته است.');
  findingsHost.replaceChildren();
  const summary=document.createElement('p');summary.className='seo-findings-summary';summary.textContent=pageMode?'تصاویر برگه: '+digits(bag.images.length)+' · تصویر شاخص: '+(bag.images.some(img=>img.featured)?'دارد':'ندارد'):'متن: '+digits(bodyWords.length)+' واژه · تصویر: '+digits(bag.images.length)+' · لینک: '+digits(bag.links.length)+' · لینک داخلی: '+digits(internal.length)+' · تکرار عبارت کلیدی: '+digits(keywordCount)+' ('+density.toFixed(2)+'٪)';findingsHost.append(summary);
  const list=document.createElement('ul');list.className='seo-findings-list';
