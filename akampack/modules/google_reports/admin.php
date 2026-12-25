@@ -120,7 +120,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست؛ اعتبارسنجی CSRF رد شد.');}
     $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     $action=is_string($postedOperation)?$postedOperation:'';
-    $releaseSessionLock=in_array($action,['refresh_gsc_site','refresh_ga4_properties','collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'],true)
+    $releaseSessionLock=in_array($action,['refresh_gsc_site','refresh_ga4_properties','refresh_google_properties','collect_ga4_report','collect_gsc_report','collect_report','collect_and_send','send_analysis_order','sync_analysis_status'],true)
         &&session_status()===PHP_SESSION_ACTIVE;
     try{
         if($releaseSessionLock&&!session_write_close())throw new RuntimeException('آزادسازی قفل نشست پیش از عملیات طولانی ممکن نشد.');
@@ -362,7 +362,7 @@ if($selectedSnapshotId!==''){
         if(($archivedSnapshot['snapshot_id']??'')===$selectedSnapshotId){$latestSnapshot=$archivedSnapshot;break;}
     }
 }
-$activeTab=in_array($postedAction,$transientActions,true)?'archive':(in_array($postedAction,['save_schedule','save_translations','save_settings_all'],true)?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'archive':$requestedTab)));
+$activeTab=in_array($postedAction,$transientActions,true)?'archive':(in_array($postedAction,['save_schedule','save_translations','save_settings_all'],true)?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_google_properties','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'archive':$requestedTab)));
 $showTransientReport=$flashReportId!==''&&$latestSnapshot!==null;
 
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
