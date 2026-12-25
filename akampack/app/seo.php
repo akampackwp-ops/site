@@ -456,8 +456,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $groups = [];
         $postLastmod = $publishedContentLastmod('article');
         $pageLastmod = $publishedContentLastmod('page');
-        $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
-        $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND (:home_check = 0 OR id <> :home_id)");
+        $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published' AND COALESCE(robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'")->fetchColumn();
+        $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND COALESCE(robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%' AND (:home_check = 0 OR id <> :home_id)");
         $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId]);
         $blogPublicId = null;
         if ($blogHomepageId > 0) {
@@ -556,7 +556,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
 
     if ($map === 'post') {
         $statement = $pdo->query(
-            "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
+            "SELECT id, public_id, slug, robots, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'article' AND status = 'published'
              ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
