@@ -112,8 +112,8 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <div class="pages-filter-topline">
 <div class="content-summary" role="status" aria-live="polite">
 <span class="content-summary-item content-summary-total"><span class="content-summary-label">مجموع <?= $type === 'page' ? 'برگه‌ها' : 'مقالات' ?></span><strong><?= (int) $totalItems ?></strong></span>
-<?php if ($totalItems > 0): ?><span class="content-summary-divider" aria-hidden="true"></span>
-<span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int) $page ?><span class="content-summary-of">از</span><?= (int) $totalPages ?></strong></span><?php endif; ?>
+<span class="content-summary-divider" aria-hidden="true"></span>
+<span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int) $page ?><span class="content-summary-of">از</span><?= (int) $totalPages ?></strong></span>
 </div>
 <?php if ($type === 'article'): ?><a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>"><?= cms_ui_icon('files') ?><span>مدیریت دسته‌بندی‌ها</span></a><?php endif; ?>
 <a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php')) ?>"><?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
