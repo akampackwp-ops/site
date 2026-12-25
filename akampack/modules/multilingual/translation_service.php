@@ -2218,9 +2218,16 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     $menuDisplayClass = is_array($menu) && !empty($menu['overlay_enabled']) ? ' menu-overlay' : (is_array($menu) && !empty($menu['sticky_enabled']) ? ' menu-sticky' : '');
     $header = '<header class="public-header' . $menuDisplayClass . '"><a class="public-brand" href="'
         . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
-    $customMenuHtml = is_array($menu) && is_string($menu['custom_html'] ?? null)
-        && trim($menu['custom_html']) !== ''
-        ? cms_content_render_sanitize_html($menu['custom_html'], true) : '';
+    $customMenuRawHtml = is_array($menu) && is_string($menu['custom_html'] ?? null)
+        ? $menu['custom_html'] : '';
+    $customMenuHasSwitcherToken = str_contains($customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}');
+    $customMenuHtml = trim($customMenuRawHtml) !== ''
+        ? cms_content_render_sanitize_html($customMenuRawHtml, true) : '';
+    if ($customMenuHasSwitcherToken) {
+        $customMenuHtml = str_contains($customMenuHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')
+            ? str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $customMenuHtml)
+            : $customMenuHtml . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+    }
     if (is_array($menu) && ($menu['items'] !== [] || $customMenuHtml !== '')) {
         $grouped = [];
         foreach ($menu['items'] as $item) {
