@@ -90,7 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     content_studio_publish_shared_indexes(cms_auth_db());
                 }
             }
-            $publishResult = cms_order_chatgpt_publish_queued(50);
+            $publishResult = cms_order_chatgpt_publish_queued(1);
             foreach (($publishResult['published_keys'] ?? []) as $publishedKey) {
                 if (!is_string($publishedKey) || !str_starts_with($publishedKey, 'google_reports/')) continue;
                 $publishedOrderId = substr($publishedKey, strlen('google_reports/'));
