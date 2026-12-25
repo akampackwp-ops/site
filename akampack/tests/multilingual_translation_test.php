@@ -437,7 +437,7 @@ $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 
 if (!str_contains($staticSource, "'blog_is_homepage'")
     || !str_contains($staticSource, "['blog_is_homepage']")
-    || !str_contains($staticSource, "(\$sameAsSiteHomepage ? '' : rawurlencode(\$landingSlug) . '/')")) {
+    || !str_contains($staticSource, "\$sameAsSiteHomepage = (\$homeMap['blog_is_homepage'] ?? false) === true;")) {
     throw new RuntimeException('A page selected as both home and blog must redirect the archive alias to the locale root.');
 }
 
