@@ -3795,8 +3795,16 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                     continue;
                 }
             }
+            // Serialize every locale output build against enable/disable changes.
+            // The settings update locks this same language row; if a worker is
+            // already building, disable waits and removes its output afterwards.
+            // If disable wins first, this worker observes the disabled state.
+            if (!$entryTransaction) {
+                $pdo->beginTransaction();
+                $entryTransaction = true;
+            }
             $localeEnabled = $pdo->prepare(
-                'SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1'
+                'SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1 FOR UPDATE'
             );
             $localeEnabled->execute(['locale' => $job['locale']]);
             if ($job['locale'] !== 'fa-IR' && (int) $localeEnabled->fetchColumn() !== 1) {
