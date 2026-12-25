@@ -456,8 +456,18 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $groups = [];
         $postLastmod = $publishedContentLastmod('article');
         $pageLastmod = $publishedContentLastmod('page');
-        $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
-        $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND (:home_check = 0 OR id <> :home_id)");
+        $sourceRobotsSql = $pdo->quote($sourceDefaultRobots);
+        $postCount = (int) $pdo->query(
+            "SELECT COUNT(*) FROM content_items
+             WHERE content_type = 'article' AND status = 'published'
+               AND COALESCE(robots, " . $sourceRobotsSql . ") NOT LIKE 'noindex%'"
+        )->fetchColumn();
+        $pageCountStatement = $pdo->prepare(
+            "SELECT COUNT(*) FROM content_items
+             WHERE content_type = 'page' AND status = 'published'
+               AND COALESCE(robots, " . $sourceRobotsSql . ") NOT LIKE 'noindex%'
+               AND (:home_check = 0 OR id <> :home_id)"
+        );
         $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId]);
         $blogPublicId = null;
         if ($blogHomepageId > 0) {
@@ -466,22 +476,28 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $blogPublicId = $blogSource->fetchColumn();
             if (!is_string($blogPublicId) || $blogPublicId === '') $blogPublicId = null;
         }
-        $homeRootCount = 1;
+        $homeRootCount = 0;
         $homePublicIdForCount = null;
+        $homeSourceRobotsForCount = $sourceDefaultRobots;
         if ($homepageId > 0) {
             $homeSourceForCount = $pdo->prepare(
-                "SELECT public_id FROM content_items
+                "SELECT public_id, robots FROM content_items
                  WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
             );
             $homeSourceForCount->execute(['id' => $homepageId]);
-            $homePublicIdForCount = $homeSourceForCount->fetchColumn();
-            if (!is_string($homePublicIdForCount) || $homePublicIdForCount === '') {
-                $homePublicIdForCount = null;
+            $homeSourceRowForCount = $homeSourceForCount->fetch(PDO::FETCH_ASSOC);
+            if (is_array($homeSourceRowForCount)) {
+                $homePublicIdForCount = $homeSourceRowForCount['public_id'] ?? null;
+                if (is_string($homeSourceRowForCount['robots'] ?? null)) {
+                    $homeSourceRobotsForCount = (string) $homeSourceRowForCount['robots'];
+                }
             }
         }
+        if (str_starts_with($homeSourceRobotsForCount, 'index,')) $homeRootCount++;
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
-                if ($locale === 'fa-IR' || $prefix === '') continue;
+                if ($locale === 'fa-IR' || $prefix === ''
+                    || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) continue;
                 $hasVerifiedHomepage = $homepageId <= 0
                     || (is_string($homePublicIdForCount)
                         && isset($translationGroups[$homePublicIdForCount]['page'][$locale]));
@@ -490,15 +506,17 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         }
         $archiveRootCount = 0;
         if ($blogHomepageId <= 0 || !is_string($blogPublicId)) {
-            $archiveRootCount = 1;
+            if (str_starts_with($sourceDefaultRobots, 'index,')) $archiveRootCount++;
             if ($multilingualReady) {
                 foreach ($localePrefixes as $locale => $prefix) {
-                    if ($locale !== 'fa-IR' && $prefix !== '') $archiveRootCount++;
+                    if ($locale !== 'fa-IR' && $prefix !== ''
+                        && str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) $archiveRootCount++;
                 }
             }
         } elseif ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
                 if ($locale !== 'fa-IR' && $prefix !== ''
+                    && str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
                     && !isset($translationGroups[$blogPublicId]['page'][$locale])) $archiveRootCount++;
             }
         }

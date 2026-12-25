@@ -5,6 +5,7 @@ $root = dirname(__DIR__);
 $index = file_get_contents($root . '/index.php');
 $repository = file_get_contents($root . '/app/content_repository.php');
 $menuRepository = file_get_contents($root . '/app/menu_repository.php');
+$seo = file_get_contents($root . '/app/seo.php');
 $rewrite = file_get_contents($root . '/.htaccess');
 $slugScript = file_get_contents($root . '/admin/assets/page-slug.js');
 $static = file_get_contents($root . '/static.php');
@@ -51,6 +52,11 @@ $assert(str_contains($index, 'http_response_code(404)'), 'missing or malformed p
 $assert(str_contains($repository, 'function cms_content_repository_find_published_by_slug'), 'repository verifies public status and canonical slug');
 $assert(str_contains($menuRepository, 'function cms_menu_repository_find_published_by_slug'), 'public menu repository only resolves published menus');
 $assert(str_contains($menuRepository, "status = 'active'"), 'public menus omit disabled links');
+$assert(is_string($seo)
+    && str_contains($seo, "COALESCE(robots, \" . \$sourceRobotsSql . \") NOT LIKE 'noindex%'")
+    && str_contains($seo, "SELECT public_id, robots FROM content_items")
+    && str_contains($seo, "str_starts_with(\$localeRobots[\$locale] ?? 'index,follow', 'index,')"),
+    'sitemap index pagination counts only indexable source pages/articles and eligible locale roots');
 $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && str_contains($index, "primary_menu_slug"), 'public shell loads the published primary menu');
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
