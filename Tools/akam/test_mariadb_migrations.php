@@ -783,6 +783,14 @@ try {
         $assert(!isset($noindexParsed[$translatedArticleUrl])
             && !isset($noindexParsed[$sourceArticleUrl]['en']),
             'noindex locales are excluded from sitemap locations and hreflang alternates');
+        $coreNoindexSitemap = $urlBlocks(cms_seo_sitemap_xml(
+            $pdo,
+            ['site_url' => 'http://migration-test.example.test'],
+            'post'
+        ));
+        $assert(!isset($coreNoindexSitemap[$translatedArticleUrl])
+            && !isset($coreNoindexSitemap[$sourceArticleUrl]['en']),
+            'core SEO post sitemap also excludes noindex locale URLs and hreflang alternates');
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($articlePublicId));
         cms_multilingual_build_sitemap($pdo);
