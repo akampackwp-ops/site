@@ -289,7 +289,8 @@ try {
     $artifactSnapshots[$sitemapArtifactPath] = is_file($sitemapArtifactPath)
         ? ['content' => (string) file_get_contents($sitemapArtifactPath), 'mode' => fileperms($sitemapArtifactPath) & 0777]
         : null;
-    $restoreMultilingualArtifacts = static function () use ($artifactSnapshots, $publishedPath, $publishedDirectoryExisted): void {
+    $temporaryArtifactDirectories = [];
+    $restoreMultilingualArtifacts = static function () use (&$artifactSnapshots, &$temporaryArtifactDirectories, $publishedPath, $publishedDirectoryExisted): void {
         foreach ($artifactSnapshots as $artifactPath => $snapshot) {
             if ($snapshot === null) {
                 if (is_file($artifactPath) && !is_link($artifactPath)) @unlink($artifactPath);
@@ -302,6 +303,9 @@ try {
                 throw new RuntimeException('Could not restore a pre-existing multilingual public artifact.');
             }
             @chmod($artifactPath, $snapshot['mode']);
+        }
+        foreach (array_reverse($temporaryArtifactDirectories) as $temporaryDirectory) {
+            if (is_dir($temporaryDirectory) && !is_link($temporaryDirectory)) @rmdir($temporaryDirectory);
         }
         if (!$publishedDirectoryExisted && is_dir($publishedPath) && !is_link($publishedPath)) {
             $remaining = array_values(array_diff(scandir($publishedPath) ?: [], ['.', '..']));
@@ -894,6 +898,134 @@ try {
             && !str_contains($unpublishedSourceSitemap, $translatedArticleUrl),
             'translations of an unpublished source article are excluded from the sitemap');
         $pdo->exec("UPDATE content_items SET status = 'published' WHERE public_id = " . $pdo->quote($articlePublicId));
+        $withdrawPublicId = '01JGFJJ0000000000000000004';
+        $withdrawSuffix = substr(hash('sha256', $uuid()), 0, 10);
+        $withdrawSlugs = [
+            'fa-IR' => 'withdrawal-fa-' . $withdrawSuffix,
+            'en' => 'withdrawal-en-' . $withdrawSuffix,
+            'ar' => 'withdrawal-ar-' . $withdrawSuffix,
+        ];
+        $withdrawHash = str_repeat('e', 64);
+        $withdrawSourcePath = 'published/fa-IR/article/' . $withdrawSlugs['fa-IR'] . '/index.html';
+        $withdrawSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $withdrawSourcePath);
+        $withdrawRedirectPaths = [];
+        foreach ($withdrawSlugs as $locale => $slug) {
+            $redirectPath = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
+            if (is_link($redirectPath)) throw new RuntimeException('Refusing to overwrite a symlinked locale redirect artifact.');
+            $artifactSnapshots[$redirectPath] = is_file($redirectPath)
+                ? ['content' => (string) file_get_contents($redirectPath), 'mode' => fileperms($redirectPath) & 0777]
+                : null;
+            $outputPath = 'published/' . $locale . '/article/' . $slug . '/index.html';
+            $outputFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $outputPath);
+            if (is_link($outputFile) || file_exists($outputFile)) {
+                throw new RuntimeException('Refusing to overwrite an existing withdrawal fixture output.');
+            }
+            $artifactSnapshots[$outputFile] = null;
+            $temporaryArtifactDirectories[] = dirname($outputFile);
+            $temporaryArtifactDirectories[] = dirname(dirname($outputFile));
+            $outputDirectory = dirname($outputFile);
+            if (!is_dir($outputDirectory) && !mkdir($outputDirectory, 0755, true) && !is_dir($outputDirectory)) {
+                throw new RuntimeException('Could not create withdrawal fixture output directory.');
+            }
+            $outputHtml = '<!doctype html><html lang="' . $locale . '"><head><meta name="robots" content="index,follow"></head><body>withdrawal fixture</body></html>';
+            if (file_put_contents($outputFile, $outputHtml, LOCK_EX) === false) {
+                throw new RuntimeException('Could not write withdrawal fixture output.');
+            }
+            $withdrawRedirectPaths[$locale] = $redirectPath;
+            if ($locale !== 'fa-IR') {
+                $insertTranslation = $pdo->prepare(
+                    "INSERT INTO mod_multilingual_entries
+                        (source_content_id, content_type, locale, slug, title, status, html_path, html_hash,
+                         source_revision, source_hash, equivalence_verified, published_at)
+                     VALUES (:source_id, 'article', :locale, :slug, :title, 'published', :html_path, :html_hash,
+                             1, :source_hash, 1, CURRENT_TIMESTAMP)"
+                );
+                $insertTranslation->execute([
+                    'source_id' => $withdrawPublicId,
+                    'locale' => $locale,
+                    'slug' => $slug,
+                    'title' => 'Withdrawal fixture ' . $locale,
+                    'html_path' => $outputPath,
+                    'html_hash' => hash('sha256', $outputHtml),
+                    'source_hash' => $withdrawHash,
+                ]);
+            }
+        }
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id, published_at)
+             VALUES (:public_id, 'article', :slug, 'Withdrawal fixture', '', 'published', 'fixture/withdrawal.json', :source_hash, :author_id, CURRENT_TIMESTAMP)"
+        )->execute([
+            'public_id' => $withdrawPublicId,
+            'slug' => $withdrawSlugs['fa-IR'],
+            'source_hash' => $withdrawHash,
+            'author_id' => $authorId,
+        ]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_source_outputs
+                (output_key, source_content_id, source_hash, html_path, html_hash)
+             VALUES (:output_key, :source_id, :source_hash, :html_path, :html_hash)"
+        )->execute([
+            'output_key' => 'entry:' . $withdrawPublicId,
+            'source_id' => $withdrawPublicId,
+            'source_hash' => $withdrawHash,
+            'html_path' => $withdrawSourcePath,
+            'html_hash' => hash_file('sha256', $withdrawSourceFile),
+        ]);
+        $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($withdrawPublicId));
+        $assert(cms_multilingual_build_source_entry($pdo, $withdrawPublicId),
+            'unpublishing a source rebuilds its Persian output into a withdrawn state');
+        foreach (['en', 'ar'] as $locale) {
+            $translationQuery = $pdo->prepare(
+                'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+            );
+            $translationQuery->execute(['source_id' => $withdrawPublicId, 'locale' => $locale]);
+            $translation = $translationQuery->fetch(PDO::FETCH_ASSOC);
+            $assert(is_array($translation) && !cms_multilingual_rebuild_published_entry($pdo, $translation),
+                'unpublishing a source rejects the published ' . $locale . ' translation output');
+        }
+        $withdrawSitemap = (string) file_get_contents($project . DIRECTORY_SEPARATOR . cms_multilingual_build_sitemap($pdo));
+        $withdrawUrls = [
+            'fa-IR' => 'http://migration-test.example.test/article/' . rawurlencode($withdrawSlugs['fa-IR']) . '/',
+            'en' => 'http://migration-test.example.test/en/article/' . rawurlencode($withdrawSlugs['en']) . '/',
+            'ar' => 'http://migration-test.example.test/ar/article/' . rawurlencode($withdrawSlugs['ar']) . '/',
+        ];
+        foreach ($withdrawUrls as $locale => $url) {
+            $redirects = is_file($withdrawRedirectPaths[$locale])
+                ? json_decode((string) file_get_contents($withdrawRedirectPaths[$locale]), true)
+                : null;
+            $redirectKey = 'article:' . $withdrawSlugs[$locale];
+            $outputPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+                . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . $withdrawSlugs[$locale] . DIRECTORY_SEPARATOR . 'index.html';
+            $assert(!is_file($outputPath)
+                && is_array($redirects)
+                && (int) ($redirects[$redirectKey]['status'] ?? 0) === 410
+                && !str_contains($withdrawSitemap, $url),
+                'unpublishing removes the ' . $locale . ' HTML output, records a 410 slug and excludes its URL from sitemap');
+        }
+        $withdrawalState = $pdo->prepare(
+            "SELECT status, equivalence_verified FROM mod_multilingual_entries
+             WHERE source_content_id = :source_id AND locale = :locale"
+        );
+        foreach (['en', 'ar'] as $locale) {
+            $withdrawalState->execute(['source_id' => $withdrawPublicId, 'locale' => $locale]);
+            $state = $withdrawalState->fetch(PDO::FETCH_ASSOC);
+            $assert(is_array($state) && $state['status'] === 'review' && (int) $state['equivalence_verified'] === 0,
+                'unpublished source moves its ' . $locale . ' translation back to review and revokes equivalence verification');
+        }
+        $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $withdrawPublicId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
+            ->execute(['output_key' => 'entry:' . $withdrawPublicId]);
+        $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
+            ->execute(['source_id' => $withdrawPublicId]);
+        $withdrawArticleDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR;
+        foreach ($withdrawSlugs as $locale => $slug) {
+            $withdrawArticleDirectory .= '';
+            $slugDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+                . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . $slug;
+            if (is_dir($slugDirectory) && !is_link($slugDirectory)) @rmdir($slugDirectory);
+        }
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
         cms_multilingual_build_sitemap($pdo);
         $missingHomepageTranslationSitemap = (string) file_get_contents($sitemapFile);
