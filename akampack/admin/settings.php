@@ -261,6 +261,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     } elseif (in_array($action, ['save_social_connections', 'refresh_instagram_accounts'], true)) {
         try {
+            if ($contentStudioInstalled) throw new RuntimeException('اتصال حساب‌های اجتماعی فقط روی سایت آنلاینِ مقصد مدیریت می‌شود.');
             cms_social_storage_bootstrap();
             $disconnectPlatform = is_string($_POST['disconnect_platform'] ?? null) ? $_POST['disconnect_platform'] : '';
             if ($action === 'save_social_connections' && $disconnectPlatform !== '') {
