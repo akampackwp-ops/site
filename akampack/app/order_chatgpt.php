@@ -569,6 +569,7 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             $docs . 'order-chatgpt/content_studio/README.md',
             $docs . 'modules/content_studio/README.md',
             $docs . 'modules/content_studio/BATCH_WORKFLOW.md',
+            $docs . 'modules/content_studio/SOCIAL_CONTENT_STANDARDS.md',
             $sitePath('modules/content_studio/order.schema.json'),
             $sitePath('order-chatgpt/content_studio/README.md'),
             $sitePath('order-chatgpt/content_studio/WRITING_RULES.md'),
