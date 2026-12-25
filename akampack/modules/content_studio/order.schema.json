@@ -390,7 +390,10 @@
               "maxLength": 80
             },
             "period": {
-              "type": "object"
+              "type": [
+                "object",
+                "array"
+              ]
             },
             "query_rows_received": {
               "type": "integer",
