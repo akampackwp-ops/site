@@ -435,9 +435,25 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             if (!is_string($blogPublicId) || $blogPublicId === '') $blogPublicId = null;
         }
         $homeRootCount = 1;
+        $homePublicIdForCount = null;
+        if ($homepageId > 0) {
+            $homeSourceForCount = $pdo->prepare(
+                "SELECT public_id FROM content_items
+                 WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
+            );
+            $homeSourceForCount->execute(['id' => $homepageId]);
+            $homePublicIdForCount = $homeSourceForCount->fetchColumn();
+            if (!is_string($homePublicIdForCount) || $homePublicIdForCount === '') {
+                $homePublicIdForCount = null;
+            }
+        }
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
-                if ($locale !== 'fa-IR' && $prefix !== '') $homeRootCount++;
+                if ($locale === 'fa-IR' || $prefix === '') continue;
+                $hasVerifiedHomepage = $homepageId <= 0
+                    || (is_string($homePublicIdForCount)
+                        && isset($translationGroups[$homePublicIdForCount]['page'][$locale]));
+                if ($hasVerifiedHomepage) $homeRootCount++;
             }
         }
         $archiveRootCount = 0;
