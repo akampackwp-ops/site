@@ -158,6 +158,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $totalImported = 0;
             $totalDownloaded = 0;
             $totalIgnored = 0;
+            $totalDeferred = 0;
             $failedModules = [];
             $moduleIssues = [];
             foreach ($modulesToSync as $moduleName => $adapterPath) {
@@ -170,15 +171,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         $downloadedCount = count($syncResult['downloaded_deliveries'] ?? []);
                         if ($downloadedCount === 0 && isset($syncResult['deliveries'])) $downloadedCount = count($syncResult['deliveries']);
                         $ignored = count($syncResult['ignored'] ?? []);
+                        $deferred = count($syncResult['deferred'] ?? []);
                     } else {
                         $syncResult = cms_order_chatgpt_sync_module($moduleName);
                         $imported = 0;
                         $downloadedCount = count($syncResult['deliveries'] ?? []);
                         $ignored = count($syncResult['ignored'] ?? []);
+                        $deferred = count($syncResult['deferred'] ?? []);
                     }
                     $totalImported += $imported;
                     $totalDownloaded += $downloadedCount;
                     $totalIgnored += $ignored;
+                    $totalDeferred += $deferred;
                     foreach (['failures', 'sync_errors', 'errors'] as $issueGroup) {
                         foreach (($syncResult[$issueGroup] ?? []) as $issue) {
                             if (!is_array($issue)) continue;
@@ -189,7 +193,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             $moduleIssues[] = ($moduleLabels[$moduleName] ?? $moduleName) . ($issueId !== '' ? ' · ' . $issueId : '') . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . substr($issueMessage, 0, 220) : '');
                         }
                     }
-                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مقاله واردشده، ' . $ignored . ' رد یا تکراری';
+                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مقاله واردشده، ' . $ignored . ' تحویل رد یا تکراری، ' . $deferred . ' مورد معوق برای تلاش مجدد';
                 } catch (Throwable $moduleError) {
                     $moduleErrorMessage = trim($moduleError->getMessage());
                     $moduleErrorMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $moduleErrorMessage) ?? '';
@@ -199,7 +203,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد رد یا تکراری بود. ' . implode('؛ ', $results);
+            $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' تحویل رد یا تکراری و ' . $totalDeferred . ' مورد معوق برای تلاش مجدد بود. ' . implode('؛ ', $results);
             $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
             // Re-listed or re-downloaded files may already be known locally; only a newly imported order counts as a receive update.
             $hasReceiveUpdates = $totalImported > 0;
