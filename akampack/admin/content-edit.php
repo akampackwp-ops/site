@@ -483,7 +483,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-auto-persist-4-20261224')) ?>" defer></script>
 
 <?php endif; ?>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-12-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-13-20261226')) ?>" defer></script>
 
 </form>
 </section>
