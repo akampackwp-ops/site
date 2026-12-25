@@ -24,6 +24,12 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
 
 try {
     $assert(google_reports_display_number(2.1)==='۲'&&google_reports_display_number(2.5)==='۳','all displayed numeric metrics round to whole Persian integers using half-up rounding');
+    $gscCollectorSource=(string)file_get_contents(dirname(__DIR__).'/google.php');
+    $assert(str_contains($gscCollectorSource,"'queries'=>['startDate'=>\$start,'endDate'=>\$end,'dimensions'=>['query'],'rowLimit'=>1000]")
+        &&str_contains($gscCollectorSource,"'page_queries'=>['startDate'=>\$start,'endDate'=>\$end,'dimensions'=>['page','query'],'rowLimit'=>1000]")
+        &&str_contains($gscCollectorSource,"'queries'=>1000")
+        &&str_contains($gscCollectorSource,"'page_queries'=>1000"),
+        'Search Console collection stores up to 1000 query rows and 1000 page-query rows for complete downstream SEO processing');
 
     $assert(google_reports_display_lookup('  Organic   Search ',['Organic Search'=>'جستجوی طبیعی'])==='جستجوی طبیعی','display dictionary lookup normalizes surrounding and repeated whitespace');
     $assert(google_reports_display_lookup('GOOGLE / ORGANIC',['google / organic'=>'گوگل'])==='گوگل','display dictionary lookup ignores ASCII letter casing');
