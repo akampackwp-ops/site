@@ -99,6 +99,7 @@ return [
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
             cms_multilingual_ensure_source_outputs_table($pdo);
+            cms_multilingual_ensure_segment_memory_table($pdo);
             $source = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
@@ -344,6 +345,7 @@ return [
                 }
             }
             cms_multilingual_ensure_source_outputs_table($pdo);
+            cms_multilingual_ensure_segment_memory_table($pdo);
             $pdo->exec(
                 "CREATE TABLE IF NOT EXISTS mod_multilingual_shared (
                     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
