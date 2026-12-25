@@ -582,15 +582,17 @@ body:is(.page-editor,.article-editor){background:#fff}
 .content-delete-cell .content-view-icon .icon{color:inherit}
 
 
-/* Page list summary: separate total count from current pagination. */
+/* Page list summary: compact single-line metrics, aligned with the adjacent action button. */
 .pages-list .pages-filter-topline .content-summary{
   display:flex;
   align-items:center;
-  gap:16px;
-  min-height:54px;
-  padding:7px 15px!important;
+  gap:12px;
+  min-height:39px;
+  height:39px;
+  box-sizing:border-box;
+  padding:4px 11px!important;
   border:1px solid #e1e7eb!important;
-  border-radius:10px!important;
+  border-radius:7px!important;
   background:#fff!important;
   color:#344553!important;
   box-shadow:none!important;
@@ -599,18 +601,19 @@ body:is(.page-editor,.article-editor){background:#fff}
 .pages-list .content-summary-item{
   display:flex;
   align-items:center;
-  gap:9px;
+  gap:7px;
   min-width:0;
+  line-height:1;
 }
 .pages-list .content-summary-label{
   color:#7a8791;
-  font-size:11px;
+  font-size:10px;
   font-weight:500;
   white-space:nowrap;
 }
 .pages-list .content-summary-total strong{
   color:#344553;
-  font-size:19px;
+  font-size:15px;
   font-weight:700;
   line-height:1;
   font-variant-numeric:tabular-nums;
@@ -618,24 +621,25 @@ body:is(.page-editor,.article-editor){background:#fff}
 .pages-list .content-summary-pagination strong{
   display:inline-flex;
   align-items:center;
-  gap:6px;
+  gap:5px;
   color:#344553;
-  font-size:12px;
+  font-size:11px;
   font-weight:650;
+  line-height:1;
   font-variant-numeric:tabular-nums;
 }
 .pages-list .content-summary-of{
   color:#9aa4ac;
-  font-size:10px;
+  font-size:9px;
   font-weight:500;
 }
 .pages-list .content-summary-divider{
   width:1px;
-  height:27px;
+  height:19px;
   background:#e8ecef;
 }
 @media(max-width:520px){
-  .pages-list .pages-filter-topline .content-summary{gap:11px;padding:7px 10px!important}
-  .pages-list .content-summary-item{gap:6px}
-  .pages-list .content-summary-label{font-size:10px}
+  .pages-list .pages-filter-topline .content-summary{gap:9px;padding:4px 8px!important}
+  .pages-list .content-summary-item{gap:5px}
+  .pages-list .content-summary-label{font-size:9px}
 }
