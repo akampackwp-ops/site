@@ -143,6 +143,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url='.$safeStartUrl.'"><title>ادامه اتصال گوگل</title></head><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال آماده‌سازی اتصال گوگل…</h2><p><a href="'.$safeStartUrl.'">اگر انتقال خودکار انجام نشد، برای ادامه اتصال گوگل اینجا کلیک کنید.</a></p></body></html>';
             exit;
         }elseif($action==='refresh_google_properties'){
+            google_reports_config_save($_POST);
             $stored=google_reports_config();
             $enteredUrl=trim((string)($stored['site_url']??''));
             if($enteredUrl==='')throw new RuntimeException('ابتدا آدرس سایت را ذخیره کنید.');
