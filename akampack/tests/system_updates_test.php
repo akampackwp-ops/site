@@ -224,6 +224,21 @@ try {
     $assert(is_file($corruptWorkspace['recovery']),
         'failed recovery retains its journal for safe operator intervention');
 
+    $externalBackup = $base . DIRECTORY_SEPARATOR . 'external-backup';
+    mkdir($externalBackup, 0700);
+    file_put_contents($externalBackup . '/core.php', 'trusted-original');
+    @unlink($corruptBackup . '/app/core.php');
+    @rmdir($corruptBackup . '/app');
+    if (@symlink($externalBackup, $corruptBackup . '/app')) {
+        $assert($throws(static fn () => cms_update_recover_interrupted_import($corruptTarget, $corruptWorkspace)),
+            'recovery rejects a backup file reached through a symlinked parent directory');
+        $assert(file_get_contents($corruptTarget . '/app/core.php') === 'partially-updated-target',
+            'symlinked backup rejection leaves the partially updated target untouched');
+        @unlink($corruptBackup . '/app');
+    }
+    @unlink($externalBackup . '/core.php');
+    @rmdir($externalBackup);
+
     $badCollision = $base . DIRECTORY_SEPARATOR . 'bad-collision.zip';
     $collisionZip = new ZipArchive();
     $collisionZip->open($badCollision, ZipArchive::CREATE);
