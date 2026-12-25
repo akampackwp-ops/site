@@ -209,6 +209,7 @@ return [
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
             cms_multilingual_build_locale_map($pdo);
+            cms_multilingual_build_homepage_map($pdo);
             try {
                 cms_multilingual_build_sitemap($pdo);
             } catch (Throwable $exception) {
