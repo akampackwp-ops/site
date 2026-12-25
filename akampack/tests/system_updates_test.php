@@ -183,6 +183,17 @@ try {
         'preflight metadata rejection preserves the exact previous release baseline');
     $assert(file_get_contents($guardTarget . '/app/core.php') === 'guard-original',
         'preflight metadata rejection leaves destination code untouched');
+
+    $corruptTarget = $base . DIRECTORY_SEPARATOR . 'corrupt-state-target';
+    $privateCorrupt = $base . DIRECTORY_SEPARATOR . 'corrupt-state-private';
+    mkdir($corruptTarget . '/app', 0700, true);
+    mkdir($privateCorrupt . '/updates', 0700, true);
+    file_put_contents($corruptTarget . '/app/core.php', 'corrupt-state-original');
+    file_put_contents($privateCorrupt . '/updates/current.json', '{invalid-json');
+    $assert($throws(static fn () => cms_update_package_import($package1, $corruptTarget, $privateCorrupt)),
+        'import fails closed when an existing installed-version state file is malformed');
+    $assert(file_get_contents($corruptTarget . '/app/core.php') === 'corrupt-state-original',
+        'malformed installed-version state never permits package code changes');
 } finally {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
     foreach ($iterator as $item) $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
