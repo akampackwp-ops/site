@@ -646,7 +646,7 @@ body:is(.page-editor,.article-editor){background:#fff}
   .pages-list .content-summary-label{font-size:9px}
 }
 
-/* Match category action dimensions and appearance to the create-article button. */
+/* Match category action to the create-article button; keep the two actions adjacent. */
 .pages-list .pages-filter-topline{gap:0}
 .pages-list .pages-filter-topline .content-summary{margin-right:12px}
 .pages-list .pages-filter-topline .category-manage-link{
@@ -656,25 +656,26 @@ body:is(.page-editor,.article-editor){background:#fff}
   justify-content:center;
   flex:0 0 auto;
   gap:7px;
-  min-height:38px;
-  height:38px;
+  min-height:34px;
+  height:34px;
   margin:0;
-  padding:8px 14px;
-  border:1px solid #7054bd;
-  border-radius:8px;
-  background:#7054bd;
-  color:#fff;
+  padding:6px 12px;
+  border:1px solid #aceebb;
+  border-radius:6px;
+  background:#dafbe1;
+  color:#1a7f37;
   font-size:12px;
   font-weight:600;
   line-height:1;
   text-decoration:none;
   white-space:nowrap;
   direction:rtl;
+  box-shadow:none;
 }
 .pages-list .pages-filter-topline .category-manage-link:hover{
-  border-color:#5d43a6;
-  background:#5d43a6;
-  color:#fff;
+  border-color:#82d997;
+  background:#ccf4d5;
+  color:#116329;
 }
 .pages-list .pages-filter-topline .category-manage-link>.icon{width:15px;height:15px}
-.pages-list .pages-filter-topline .content-filter-create{order:2}
+.pages-list .pages-filter-topline .content-filter-create{order:2;margin:0}
