@@ -465,7 +465,7 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     $mapPath = cms_multilingual_write_html($directory, 'locale-map.html', $json);
 
     $redirectRows = $pdo->query(
-        "SELECT r.old_prefix, l.url_prefix AS current_prefix
+        "SELECT r.old_prefix, l.url_prefix AS current_prefix, r.locale
          FROM mod_multilingual_prefix_redirects r
          INNER JOIN mod_multilingual_languages l
            ON l.locale = r.locale AND l.is_enabled = 1 AND l.is_source = 0
