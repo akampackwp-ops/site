@@ -1448,3 +1448,13 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-analysis-content .gr-chart-artifacts{margin:0;padding-top:12px;border-top:1px solid #edf0f3}
 .gr-analysis-content .gr-chart-artifacts h3{color:#343b46}
 @media(max-width:700px){.gr-analysis-section .gr-analysis-content{padding:14px;gap:13px}}
+
+
+/* Inline Google report collection control in the archive heading. */
+.gr-card-title .gr-run-report{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:126px;min-height:38px;padding:8px 14px;border:1px solid #d8e0e6;border-radius:7px;background:#f7f9fa;color:#344553;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gr-card-title .gr-run-report:disabled{opacity:.55;cursor:not-allowed}
+.gr-run-report-indicator{display:grid;place-items:center;width:16px;height:16px;flex:0 0 16px;font-size:17px;font-weight:900;line-height:1}
+.gr-run-report.is-loading .gr-run-report-indicator{width:13px;height:13px;flex-basis:13px;border:2px solid currentColor;border-left-color:transparent;border-radius:50%;animation:grReportButtonSpin .7s linear infinite}
+.gr-run-report.is-complete .gr-run-report-indicator{color:#168454}
+.gr-run-report.is-error{border-color:#e4baba;color:#a33b3b}
+@keyframes grReportButtonSpin{to{transform:rotate(360deg)}}

@@ -123,7 +123,10 @@ try {
 
 
     $scriptSource=file_get_contents(dirname(__DIR__).'/script.js');
-    $assert(is_string($scriptSource)&&str_contains($scriptSource,'if(terminal.has(data.status))return;')&&!str_contains($scriptSource,'گزارش دریافت و سفارش تحلیل ثبت شد.'),'manual job terminal UI preserves action-specific server messages');
+    $assert(is_string($scriptSource)&&str_contains($scriptSource,'gr-run-report')&&str_contains($scriptSource,'collect_and_send')&&str_contains($scriptSource,'refreshArchive')&&str_contains($scriptSource,"status.status==='completed'")&&!str_contains($scriptSource,'seo-report-progress-steps'),'archive collection runs asynchronously, refreshes the archive in place, and omits the old progress steps');
+    $archiveAdminSource=file_get_contents(dirname(__DIR__).'/admin.php');
+    $assert(is_string($archiveAdminSource)&&str_contains($archiveAdminSource,'id="gr-run-report"')&&str_contains($archiveAdminSource,'id="gr-archive-panel"')&&!str_contains($archiveAdminSource,'id="gr-reports-panel"')&&!str_contains($archiveAdminSource,'id="gr-tab-reports"')&&!str_contains($archiveAdminSource,'class="gr-count"'),'Google Reports collection is launched from the archive and the separate collection tab/count badge are removed');
+    $assert(str_contains((string)$archiveAdminSource,'HTTP_ACCEPT')&&str_contains((string)$archiveAdminSource,"'job_id'=>\$createdJobId"),'archive report collection exposes a JSON job-creation response for Ajax');
 
     $libSource=file_get_contents(dirname(__DIR__).'/lib.php');
     $orderSource=file_get_contents(dirname(__DIR__,3).'/app/order_chatgpt.php');
