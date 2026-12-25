@@ -716,6 +716,13 @@ try {
             && !isset($disabledSitemap[$renamedArticleUrl])
             && !isset($disabledSitemap['http://migration-test.example.test/eng/']),
             'disabling a locale removes its active prefix, historical aliases and sitemap URLs');
+        $disabledEnglishDocument = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            '/article/source-guide/', 'article', $articlePublicId
+        );
+        $assert(!str_contains($disabledEnglishDocument, 'hreflang="en"')
+            && !str_contains($disabledEnglishDocument, 'href="http://migration-test.example.test/eng/'),
+            'disabling a locale also removes its actual public-document hreflang and language-switcher links');
 
         $languageSettings['enabled'] = true;
         cms_multilingual_save_language($pdo, $languageSettings);
