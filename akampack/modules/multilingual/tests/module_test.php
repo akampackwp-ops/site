@@ -52,7 +52,132 @@ foreach ([$order, $delivery] as $index => $schema) {
     $assert(array_diff(['format', 'schema', 'source', 'target', 'segments'], $contentItem['required'] ?? []) === [], 'content package requires source, target and segments');
     $assert(($contentItem['properties']['format']['const'] ?? null) === 'kaveh-translation-package', 'content package format is fixed');
     $assert(in_array('metadata_sha256', $contentItem['properties']['source']['required'] ?? [], true), 'content package requires source metadata fingerprint');
-    $assert(($contentItem['properties']['source']['properties']['metadata_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}$', 'metadata fingerprint is SHA-256');
+    $assert(($contentItem['properties']['source']['properties']['metadata_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}}
+
+$rootBrand = $order['properties']['brand_reference'] ?? [];
+$taskBrand = $order['properties']['task']['properties']['brand_reference'] ?? [];
+$assert(in_array('brand_reference', $order['properties']['task']['required'] ?? [], true), 'task requires its brand reference');
+foreach ([$rootBrand, $taskBrand] as $brand) {
+    $assert(in_array('folder', $brand['required'] ?? [], true), 'brand reference requires its folder');
+    $assert(in_array('entrypoint', $brand['required'] ?? [], true), 'brand reference requires its entrypoint');
+    $assert(in_array('instructions', $brand['required'] ?? [], true), 'brand reference requires module instructions');
+    $assert(($brand['properties']['folder']['type'] ?? null) === 'string', 'brand reference folder is installation-configurable');
+    $assert(str_contains((string) ($brand['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'brand reference entrypoint is installation-configurable');
+    $assert(($brand['properties']['instructions']['minItems'] ?? 0) >= 1, 'brand reference has at least one instruction');
+    $assert(($brand['additionalProperties'] ?? null) === false, 'brand reference rejects unknown fields');
+}
+$assert(($manifest['slug'] ?? null) === 'multilingual', 'module manifest slug matches its directory');
+$assert(($manifest['entry'] ?? null) === 'module.php', 'module manifest points to its installable entry');
+foreach (['translation.export_package', 'translation.import_package', 'translation.languages', 'translation.save_language', 'translation.delete_language', 'translation.process_queue', 'translation.export_bundle', 'translation.import_bundle'] as $service) {
+    $assert(in_array($service, $manifest['services'] ?? [], true), 'manifest registers service ' . $service);
+}
+$assert(in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest registers translation job storage');
+$assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], true), 'manifest registers generated source output storage');
+$assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], true), 'manifest registers per-segment translation memory');
+$moduleSource = (string) file_get_contents($root . '/module.php');
+$translationServiceSource = (string) file_get_contents($root . '/translation_service.php');
+$translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_table')
+    && substr_count($moduleSource, 'cms_multilingual_ensure_segment_memory_table($pdo)') === 2,
+    'module install and upgrade create durable segment memory');
+$assert(str_contains($translationServiceSource, 'delta_segments_only')
+    && str_contains($translationServiceSource, 'cms_multilingual_segment_delta')
+    && str_contains($translationServiceSource, 'cms_multilingual_apply_segment_memory'),
+    'translation service exports only changed segments and merges approved memory');
+$assert(str_contains($translationOrderSource, 'non-translatable source change')
+    && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
+    && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
+    'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
+    && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)'),
+    'every page and article translation order is blocked until all three SEO metadata fields are complete');
+$assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_seo_ready($sourceRow))')
+    && str_contains($translationServiceSource, '!cms_multilingual_content_seo_ready($lockedSourceRow)'),
+    'translation delivery is rejected both during source validation and again under the database row lock if SEO is incomplete');
+$assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
+    && str_contains($translationServiceSource, 'تهیه بسته ترجمه تا تکمیل عنوان سئو'),
+    'direct translation package exports also reject pages or articles with incomplete SEO metadata');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_site_seo_ready(PDO $pdo): bool')
+    && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 2,
+    'manual and automatic shared-language orders wait until every published page and article has complete SEO metadata');
+require_once $root . '/order-chatgpt.php';
+$completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
+$assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
+foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
+    $incompleteSeo = $completeSeo;
+    $incompleteSeo[$missingSeoField] = '  ';
+    $assert(!cms_multilingual_content_seo_ready($incompleteSeo), 'translation SEO gate blocks when ' . $missingSeoField . ' is empty or whitespace');
+}
+$assert(!cms_multilingual_content_seo_ready([]), 'translation SEO gate blocks when all required SEO fields are absent');
+$seoFieldStates = ['', ' ', "\t\n", 'completed'];
+for ($case = 0; $case < 64; $case++) {
+    $candidate = [];
+    $expectedReady = true;
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $fieldIndex => $fieldName) {
+        $stateIndex = intdiv($case, 4 ** $fieldIndex) % 4;
+        $candidate[$fieldName] = $seoFieldStates[$stateIndex];
+        if (trim($candidate[$fieldName]) === '') $expectedReady = false;
+    }
+    $assert(cms_multilingual_content_seo_ready($candidate) === $expectedReady, 'SEO readiness matrix case ' . $case . ' matches the all-fields-required policy');
+}
+foreach (['page', 'article'] as $seoContentType) {
+    $typedSeo = $completeSeo + ['content_type' => $seoContentType];
+    $assert(cms_multilingual_content_seo_ready($typedSeo), 'SEO readiness policy applies equally to ' . $seoContentType . ' content');
+}
+if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+    $readinessPdo = new PDO('sqlite::memory:');
+    $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $readinessPdo->exec("CREATE TABLE content_items (content_type TEXT, status TEXT, seo_title TEXT, seo_description TEXT, seo_keyword TEXT)");
+    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders wait when no published content exists');
+    $insertReadiness = $readinessPdo->prepare('INSERT INTO content_items (content_type, status, seo_title, seo_description, seo_keyword) VALUES (?, ?, ?, ?, ?)');
+    $insertReadiness->execute(['page', 'published', 'Page SEO', 'Page description', 'page keyword']);
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders unlock when a published page has complete SEO');
+    $insertReadiness->execute(['article', 'published', 'Article SEO', 'Article description', 'article keyword']);
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders accept multiple fully optimized content types');
+    $insertReadiness->execute(['page', 'published', ' ', 'Page description', 'page keyword']);
+    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'one published page with a missing SEO field blocks shared translation orders');
+    $readinessPdo->exec("DELETE FROM content_items WHERE status = 'published' AND TRIM(seo_title) = ''");
+    $insertReadiness->execute(['article', 'draft', '', '', '']);
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'draft content does not block shared translation orders when every published item has complete SEO');
+}
+$assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
+    && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
+    && str_contains($translationServiceSource, '{{KAVEH_LANGUAGE_SWITCHER}}')
+    && str_contains($translationServiceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'),
+    'a reserved menu URL inserts the current-page language switcher at the chosen menu position');
+$seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
+$centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
+$automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
+$seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
+$assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommitPosition < $seoQueuePosition,
+    'SEO delivery commits all metadata before enqueueing the event that may create translation orders');
+$autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(');
+$autoTranslationPosition = strpos($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(');
+$assert($autoSeoPosition !== false && $autoTranslationPosition !== false && $autoSeoPosition < $autoTranslationPosition,
+    'content automation completes the SEO-order step before checking translation readiness');
+$assert(str_contains($automationSource, "'seo_title' => trim((string) (\$content['seo_title'] ?? ''))")
+    && str_contains($automationSource, "'seo_description' => trim((string) (\$content['seo_description'] ?? ''))")
+    && str_contains($automationSource, "'seo_keyword' => trim((string) (\$content['seo_keyword'] ?? ''))'),
+    'content event fingerprints include all three SEO fields so SEO completion creates a distinct retryable event');
+$assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($automationSource, 'seo_delivery_applied'),
+    'SEO-waiting events and post-delivery events remain distinguishable for safe retry and sequencing');
+$assert(substr_count($translationOrderSource, "cms_order_chatgpt_submit_readable('multilingual'") === 3, 'all multilingual order creation paths use the shared readable sequential slot allocator');
+$assert(substr_count($seoOrderSource, "cms_order_chatgpt_submit_readable('seo'") === 2, 'both SEO order creation paths use the shared readable sequential slot allocator');
+$assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_submit_readable') && str_contains($centralOrderSource, 'cms_order_chatgpt_readable_order_prefix($module)'), 'central order service allocates and validates module-prefixed JSON filenames');
+$assert(str_contains($centralOrderSource, "[1-9][0-9]{0,8}") && str_contains($centralOrderSource, "'-'.\$nextNumber.'.json'"), 'SEO and multilingual public filenames use an unbounded sequential module-prefixed number rather than timestamps');
+
+
+
+fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
+, 'metadata fingerprint is SHA-256');
+    $sourceSchema = $contentItem['properties']['source'] ?? [];
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $seoField) {
+        $assert(in_array($seoField, $sourceSchema['required'] ?? [], true)
+            && ($sourceSchema['properties'][$seoField]['type'] ?? null) === 'string'
+            && ($sourceSchema['properties'][$seoField]['minLength'] ?? 0) === 1,
+            ($index === 0 ? 'order' : 'delivery') . ' schema requires non-empty source ' . $seoField);
+    }
 }
 
 $rootBrand = $order['properties']['brand_reference'] ?? [];
