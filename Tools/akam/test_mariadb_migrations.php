@@ -710,7 +710,7 @@ try {
         // Both the general archive and translated category archive must emit
         // stable page-specific canonicals and reciprocal pagination links.
         for ($archiveIndex = 1; $archiveIndex <= 13; $archiveIndex++) {
-            $archivePublicId = sprintf('01JGFJJ%016d', 100 + $archiveIndex);
+            $archivePublicId = sprintf('01JGFJJ%019d', 100 + $archiveIndex);
             $pdo->prepare(
                 "INSERT INTO content_items
                     (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id, published_at)
