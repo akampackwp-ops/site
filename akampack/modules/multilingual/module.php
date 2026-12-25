@@ -289,6 +289,7 @@ return [
             $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = LOWER(REPLACE(locale, '_', '-')) WHERE is_source = 0 AND url_prefix = ''");
             $languageIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN, 2);
             if (!in_array('mod_multilingual_languages_prefix_unique', $languageIndexes, true)) {
+                cms_multilingual_assert_unique_url_prefixes($pdo);
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD UNIQUE KEY mod_multilingual_languages_prefix_unique (url_prefix)");
             }
             cms_multilingual_seed_supported_languages($pdo);
@@ -305,6 +306,7 @@ return [
                 }
             }
             if (!$hasSourceCategoryUnique) {
+                cms_multilingual_assert_unique_source_categories($pdo);
                 $pdo->exec('ALTER TABLE mod_multilingual_categories ADD UNIQUE KEY mod_multilingual_categories_source_locale_unique (locale, source_category_id)');
             }
             $sourceCategoryForeign = $pdo->prepare(
@@ -316,6 +318,7 @@ return [
             );
             $sourceCategoryForeign->execute();
             if ((int) $sourceCategoryForeign->fetchColumn() === 0) {
+                cms_multilingual_assert_source_category_references($pdo);
                 $pdo->exec(
                     'ALTER TABLE mod_multilingual_categories
                      ADD CONSTRAINT mod_multilingual_categories_source_fk
