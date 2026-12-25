@@ -15,6 +15,13 @@ if (!function_exists('cms_multilingual_queue_source_change')) {
     }
 }
 
+if (!function_exists('cms_multilingual_queue_archive_rebuilds')) {
+    function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'category-structure-changed'): int
+    {
+        return 1;
+    }
+}
+
 if (!function_exists('cms_multilingual_queue_deleted_source')) {
     function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
     {
@@ -187,8 +194,16 @@ try {
     );
     $pdo->exec('CREATE TABLE content_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, description TEXT NULL)');
     $pdo->exec('CREATE TABLE content_item_categories (content_item_id INTEGER NOT NULL, category_id INTEGER NOT NULL, PRIMARY KEY (content_item_id, category_id))');
+    $pdo->exec('CREATE TABLE mod_multilingual_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, source_category_id INTEGER NULL, locale TEXT NOT NULL, name TEXT NOT NULL, slug TEXT NOT NULL)');
     $pdo->exec("INSERT INTO content_categories (name, slug) VALUES ('راهنمای خرید', 'buying-guide')");
     $categoryId = (int) $pdo->lastInsertId();
+    $pdo->exec("INSERT INTO mod_multilingual_categories (source_category_id, locale, name, slug) VALUES (" . $categoryId . ", 'en', 'Buying guide', 'buying-guide-en')");
+    $translatedCategoryId = (int) $pdo->lastInsertId();
+    $throws(static fn () => cms_content_category_delete($pdo, 7, $categoryId),
+        'source category deletion is blocked while a translated category remains linked');
+    $assert((int) $pdo->query('SELECT source_category_id FROM mod_multilingual_categories WHERE id = ' . $translatedCategoryId)->fetchColumn() === $categoryId,
+        'blocked category deletion preserves the translated category source mapping');
+    $tests += 2;
 
     $pdo->beginTransaction();
     $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [

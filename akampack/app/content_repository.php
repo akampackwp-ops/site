@@ -247,6 +247,15 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
         if ((int) $usage->fetchColumn() > 0) {
             throw new RuntimeException('دسته‌بندی به مقاله متصل است؛ ابتدا دسته را از مقاله‌ها بردارید.');
         }
+        if (function_exists('cms_multilingual_queue_archive_rebuilds')) {
+            $translatedCategory = $pdo->prepare(
+                'SELECT id FROM mod_multilingual_categories WHERE source_category_id = :id LIMIT 1'
+            );
+            $translatedCategory->execute(['id' => $categoryId]);
+            if ($translatedCategory->fetchColumn() !== false) {
+                throw new RuntimeException('این دسته‌بندی ترجمهٔ متصل دارد؛ ابتدا ارتباط ترجمه را از بخش چندزبانه تعیین تکلیف کنید.');
+            }
+        }
         $delete = $pdo->prepare('DELETE FROM content_categories WHERE id = :id');
         $delete->execute(['id' => $categoryId]);
         if ($delete->rowCount() !== 1) throw new InvalidArgumentException('Category was not found.');
