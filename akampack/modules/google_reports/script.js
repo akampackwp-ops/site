@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded',()=>{
           else field+=char;
         }else if(char==='"'&&field==='')quoted=true;
         else if(char===','){row.push(field);field='';}
-        else if(char==='\\n'||char==='\\r'){
+        else if(char==='\n'||char==='\r'){
           if(char==='\\r'&&text[i+1]==='\\n')i++;
           row.push(field);field='';
           if(row.some(value=>value.trim()!==''))rows.push(row);
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(!file)return;
       try{
         if(file.size>2*1024*1024)throw new Error('حجم فایل باید کمتر از ۲ مگابایت باشد.');
-        const content=(await file.text()).replace(/^\\uFEFF/,'');
+        const content=(await file.text()).replace(/^\uFEFF/,'');
         const records=parseCsv(content);
         if(!records.length)throw new Error('فایل خالی است.');
         const header=records[0].map(value=>value.trim().toLowerCase());
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded',()=>{
           if(!source&&!target)return;
           if(!source||!target)throw new Error('ستون اول یا دوم در ردیف '+(index+(hasHeader?2:1))+' خالی است.');
           if(columns.length>2&&columns.slice(2).some(value=>value.trim()!==''))throw new Error('فایل باید دقیقاً دو ستون داشته باشد؛ ردیف '+(index+(hasHeader?2:1))+' را بررسی کنید.');
-          const key=source.replace(/\\s+/g,' ').toLocaleLowerCase();
+          const key=source.replace(/\s+/g,' ').toLocaleLowerCase();
           const match=existing.get(key);
           if(match){
             match.querySelector('[data-translation-side="target"]').textContent=target;
