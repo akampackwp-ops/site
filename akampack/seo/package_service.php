@@ -386,6 +386,7 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
         }
         $validated[] = [
             'id' => $id,
+            'content_id' => $id,
             'seo' => $seo,
             'content_type' => (string) $current['content_type'],
             'title' => (string) $current['title'],
@@ -411,7 +412,11 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
     if ($orderId !== '') {
         require_once __DIR__ . '/review_service.php';
         foreach ($validated as $item) {
-            cms_seo_review_store_findings($orderId, $item);
+            // Persist only non-empty article findings. Metadata-only pages must not
+            // create empty content-audit reports or enter the article review pipeline.
+            if ($item['content_type'] === 'article' && $item['findings'] !== []) {
+                cms_seo_review_store_findings($orderId, $item);
+            }
             if ($item['content_operations'] !== []) {
                 cms_seo_review_queue_content_operations($orderId, $item);
             }
