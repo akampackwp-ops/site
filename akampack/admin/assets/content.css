@@ -409,3 +409,16 @@ body:is(.page-editor,.article-editor){background:#fff}
 .pages-list .content-filters label .visually-hidden,
 .pages-list .content-bulk-select .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .pages-list .content-summary{border:0!important;border-radius:7px!important;background:#e8f4ec!important;color:#24623b!important;box-shadow:none!important}
+
+
+/* Page list filter card: create action and count on the top edge, compact filters below. */
+.pages-list .content-filters{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.pages-list .pages-filter-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;direction:ltr}
+.pages-list .pages-filter-topline .content-filter-create{margin:0;flex:0 0 auto;direction:rtl}
+.pages-list .pages-filter-topline .content-summary{flex:0 0 auto;margin:0;padding:7px 12px;border:0!important;border-radius:7px;background:#e8f4ec!important;color:#24623b!important;font-size:12px;font-weight:650;line-height:1.6;white-space:nowrap}
+.pages-list .pages-filter-controls{display:flex;align-items:flex-end;justify-content:flex-start;flex-wrap:wrap;gap:10px;width:100%;direction:rtl}
+.pages-list .pages-filter-controls>label{flex:0 1 260px;min-width:180px;max-width:320px}
+.pages-list .pages-filter-controls>label input,.pages-list .pages-filter-controls>label select{width:100%}
+.pages-list .pages-filter-controls>button{flex:0 0 auto;width:auto;min-width:0}
+.pages-list .pages-filter-controls>.clear-filter{flex:0 0 auto;width:auto}
+@media(max-width:760px){.pages-list .pages-filter-topline{align-items:flex-start;flex-wrap:wrap}.pages-list .pages-filter-controls{align-items:stretch}.pages-list .pages-filter-controls>label{flex:1 1 100%;min-width:0;max-width:none}.pages-list .pages-filter-controls>button{align-self:flex-start;width:auto}.pages-list .pages-filter-controls>.clear-filter{align-self:center}}
