@@ -914,7 +914,6 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
             <?php endif; ?>
         </footer>
     </form>
-    <?php endif; ?>
 </section>
 <?php endif; ?>
 </div>
