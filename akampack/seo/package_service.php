@@ -381,6 +381,9 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
         if (!is_array($findings) || !array_is_list($findings)) {
             throw new InvalidArgumentException('گزارش یافته‌های سئو معتبر نیست.');
         }
+        if (($current['content_type'] ?? '') === 'page' && ($operations !== [] || $findings !== [])) {
+            throw new InvalidArgumentException('برای برگه‌ها فقط متادیتای سئو قابل ورود است؛ محتوای صفحه‌ساز و یافته‌های محتوایی قابل تغییر نیستند.');
+        }
         $validated[] = [
             'id' => $id,
             'seo' => $seo,
