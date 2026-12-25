@@ -473,6 +473,9 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-chatgpt-prompt:disabled{opacity:.65;cursor:wait}
 .github-chatgpt-prompt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;direction:ltr}
 .github-chatgpt-prompt.is-done{border-color:#bfe3d6;background:#edf9f4;color:#217455}
+.github-chatgpt-prompt-feedback{position:absolute;left:calc(100% + 8px);top:50%;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#217455;font-size:11px;font-weight:700;opacity:0;transform:translateY(-50%) translateX(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+.github-chatgpt-prompt-feedback.is-visible{opacity:1;transform:translateY(-50%) translateX(0)}
+.github-chatgpt-prompt-feedback svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .github-module-summary>span>span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px;font-size:11px;font-weight:600}
 .github-module-summary>span>span:nth-child(2){background:#f1f2f3;color:#555b62}
 .github-module-summary>span>span:nth-child(3){background:#eaf7ee;color:#18713a}
@@ -612,7 +615,7 @@ $promptLines = array_merge($promptLines, [
 ]);
 $chatgptPrompt = implode("\n", $promptLines);
 ?>
-<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -722,8 +725,19 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 
         if (!copied) throw new Error(failure + ' صفحه را با Ctrl+F5 تازه‌سازی کن؛ اگر باز هم نشد، مجوز Clipboard سایت localhost را در مرورگر فعال کن.');
         button.classList.add('is-done');
-        setStatus('متن دستورکار و سفارش‌های این ماژول کپی شد؛ حالا در گفت‌وگوی ChatGPT کلیدهای Ctrl+V را بزن.');
-        window.setTimeout(() => button.classList.remove('is-done'), 1800);
+        setStatus('');
+        const feedback = button.parentElement.querySelector('[data-copy-feedback]');
+        if (feedback) {
+          feedback.hidden = false;
+          feedback.classList.add('is-visible');
+        }
+        window.setTimeout(() => {
+          button.classList.remove('is-done');
+          if (feedback) {
+            feedback.classList.remove('is-visible');
+            window.setTimeout(() => { feedback.hidden = true; }, 220);
+          }
+        }, 1800);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'کپی متن انجام نشد.';
         setStatus(message, true);
