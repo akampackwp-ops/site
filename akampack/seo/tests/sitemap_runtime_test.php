@@ -74,15 +74,15 @@ $assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/articles/</loc>(.*?
     'an untranslated locale archive is not falsely marked as equivalent to the selected blog landing page');
 $GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 0];
 
-$pdo->exec("INSERT INTO content_items VALUES
+$pdo->exec("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at) VALUES
     (20000, 'source-archive-article', 'article', 'published', 'archive-article', '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
-$pdo->exec("INSERT INTO mod_multilingual_entries VALUES
+$pdo->exec("INSERT INTO mod_multilingual_entries (source_content_id, locale, content_type, slug, status, equivalence_verified, updated_at, published_at) VALUES
     ('source-archive-article', 'en', 'article', 'archive-article-en', 'published', 1, '2026-12-25 12:00:00', '2026-12-02 10:00:00')");
 $archiveLastmodSitemap = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
 $assert(preg_match('~<loc>https://example\\.test/blog/</loc>\\s*<lastmod>2026-12-25T12:00:00\\+00:00</lastmod>~', $archiveLastmodSitemap) === 1,
     'virtual article archive sitemap lastmod includes the newest published translated article update');
 
-$insert = $pdo->prepare("INSERT INTO content_items VALUES (:id, :public_id, 'page', 'published', :slug, '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
+$insert = $pdo->prepare("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at) VALUES (:id, :public_id, 'page', 'published', :slug, '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
 for ($id = 3; $id <= 11246; $id++) {
     $insert->execute(['id' => $id, 'public_id' => 'source-' . $id, 'slug' => 'page-' . $id]);
 }
