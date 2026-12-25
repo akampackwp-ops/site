@@ -38,6 +38,9 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
     if (!is_array($content) || !in_array(($content['content_type'] ?? ''), ['page', 'article'], true)) {
         throw new RuntimeException('محتوای موردنظر برای ثبت گزارش سئو پیدا نشد.');
     }
+    if (($content['content_type'] ?? '') !== 'article') {
+        throw new InvalidArgumentException('ممیزی امتیازی محتوا فقط برای مقاله‌ها فعال است؛ برگه‌ها فقط با متادیتای سئو ارزیابی می‌شوند.');
+    }
     $sourceHash = (string) ($report['source_sha256'] ?? '');
     if (preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1
         || !is_string($content['source_hash']) || !hash_equals((string) $content['source_hash'], $sourceHash)) {
