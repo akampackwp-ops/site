@@ -458,6 +458,9 @@ function cms_seo_review_store_findings(string $orderId, array $item): ?string
     if (!cms_content_json_id_is_valid($contentId) || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
         throw new InvalidArgumentException('شناسه یا نسخه محتوای گزارش سئو معتبر نیست.');
     }
+    if (($item['content_type'] ?? '') !== 'article') {
+        throw new InvalidArgumentException('گزارش یافته‌های محتوایی فقط برای مقاله‌ها مجاز است.');
+    }
     $storage = cms_seo_review_storage();
     $directory = $storage['root'] . '/reports';
     if (is_link($directory)) throw new RuntimeException('مسیر گزارش‌های سئو معتبر نیست.');
@@ -540,6 +543,8 @@ function cms_seo_review_recent_reports(int $limit = 30): array
 /** Store AI-proposed body/link/alt edits for explicit human approval. */
 function cms_seo_review_queue_content_operations(string $orderId, array $item): ?string
 {
+    // Page-builder documents are immutable in the SEO review workflow.
+    if (($item['content_type'] ?? '') !== 'article') return null;
     $operations = $item['content_operations'] ?? [];
     if (!is_array($operations) || !array_is_list($operations) || $operations === []) return null;
     if (count($operations) > 100) throw new InvalidArgumentException('تعداد اصلاحات پیشنهادی سئو بیش از حد مجاز است.');
@@ -649,6 +654,9 @@ function cms_seo_review_apply_content_changes(PDO $pdo, int $actorId, string $ch
     if (!cms_content_json_id_is_valid($contentId) || !cms_content_json_type_is_valid($type)
         || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1) {
         throw new RuntimeException('شناسه یا نسخه محتوای اصلاحات معتبر نیست.');
+    }
+    if ($type !== 'article') {
+        throw new InvalidArgumentException('اعمال اصلاحات محتوایی سئو فقط برای مقاله‌ها مجاز است.');
     }
     $autoMode = ($pending['status'] ?? '') === 'pending_auto_apply';
     $sitePackage = cms_seo_build_package($pdo, false);
