@@ -501,6 +501,7 @@ function cms_order_chatgpt_import_multilingual(): array
     $imported = [];
     $ignored = $sync['ignored'] ?? [];
     $failures = [];
+    $deferred = [];
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         try {
             $localOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', (string) $orderId);
@@ -540,7 +541,9 @@ function cms_order_chatgpt_import_multilingual(): array
             $imported[] = $orderId;
         } catch (Throwable $exception) {
             $note = substr($exception->getMessage(), 0, 1500);
-            try {
+            $failures[] = ['order_id' => (string) $orderId, 'type' => get_class($exception), 'message' => $note];
+            if ($exception instanceof InvalidArgumentException || $exception instanceof DomainException) {
+                try {
                 cms_order_chatgpt_update_local_order('multilingual', (string) $orderId, [
                     'status' => 'needs_revision',
                     'status_note' => $note,
@@ -551,14 +554,16 @@ function cms_order_chatgpt_import_multilingual(): array
                     ['schema_version' => 1, 'module' => 'multilingual', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
                     'Request revision for multilingual order ' . $orderId
                 );
-            } catch (Throwable $statusError) {
-                error_log('Multilingual needs-revision status could not be saved: ' . get_class($statusError));
+                } catch (Throwable $statusError) {
+                    error_log('Multilingual needs-revision status could not be saved: ' . get_class($statusError));
+                }
+                $ignored[] = $orderId;
+            } else {
+                $deferred[] = $orderId;
+                error_log('Multilingual delivery import deferred: ' . get_class($exception) . ' / ' . $note);
             }
-            $ignored[] = $orderId;
-            $failures[] = ['order_id' => (string) $orderId, 'type' => get_class($exception), 'message' => $note];
-        }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
 
 /**
