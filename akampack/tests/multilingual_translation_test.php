@@ -678,6 +678,13 @@ if ($sharedImportStart === false || $sharedImportBegin === false
     throw new RuntimeException('Shared translation import must lock and recheck the active target locale inside its write transaction before persisting translations.');
 }
 
+if (!str_contains($serviceSource, '$sourceArchiveTotal = (int) $sourceArchiveCount->fetchColumn();')
+    || !str_contains($serviceSource, 'if ($archiveCategoryId > 0 && $sourceArchiveTotal < 1) $archiveSourceValid = false;')
+    || !str_contains($serviceSource, '$targetCategoryTotal = (int) $targetCount->fetchColumn();')
+    || !str_contains($serviceSource, '$targetCategoryTotal < 1')) {
+    throw new RuntimeException('Category language switchers must not link to empty or ungenerated source/translated archives.');
+}
+
 $publicCss = file_get_contents(dirname(__DIR__) . '/assets/public.css');
 if (!is_string($publicCss) || !str_contains($publicCss, '.public-language-switcher a[aria-current="page"]')) {
     throw new RuntimeException('The current language must have a visible active state in the public switcher.');

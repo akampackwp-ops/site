@@ -2133,7 +2133,9 @@ function cms_multilingual_build_document(
                     "SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'"
                 );
             }
-            $sourceArchivePages = max(1, (int) ceil((int) $sourceArchiveCount->fetchColumn() / 12));
+            $sourceArchiveTotal = (int) $sourceArchiveCount->fetchColumn();
+            if ($archiveCategoryId > 0 && $sourceArchiveTotal < 1) $archiveSourceValid = false;
+            $sourceArchivePages = max(1, (int) ceil($sourceArchiveTotal / 12));
             if ($archivePage > $sourceArchivePages) $archiveSourceValid = false;
         }
         if ($archiveSourceValid) {
@@ -2172,7 +2174,9 @@ function cms_multilingual_build_document(
                             'locale' => (string) $alternate['locale'],
                             'category_id' => (int) $targetCategoryRow['id'],
                         ]);
-                        if ($archivePage > max(1, (int) ceil((int) $targetCount->fetchColumn() / 12))) continue;
+                        $targetCategoryTotal = (int) $targetCount->fetchColumn();
+                        if ($targetCategoryTotal < 1
+                            || $archivePage > (int) ceil($targetCategoryTotal / 12)) continue;
                         $targetPath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
                             . (string) $alternate['url_prefix'] . '/articles/category/'
                             . rawurlencode((string) $targetCategoryRow['slug'])
