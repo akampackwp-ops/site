@@ -820,11 +820,11 @@ try {
             'core SEO post sitemap also excludes noindex locale URLs and hreflang alternates');
         $noindexSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId
+            '/article/source-guide/', 'article', $articlePublicId, 'index,follow'
         );
         $noindexEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId
+            '/en/article/guide-english/', 'article', $articlePublicId, 'noindex,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang="en"')
             && str_contains($noindexSourceDocument, 'href="http://migration-test.example.test/en/article/guide-english/"')
@@ -835,11 +835,11 @@ try {
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa-IR'");
         $noindexSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId
+            '/article/source-guide/', 'article', $articlePublicId, 'noindex,follow'
         );
         $indexableEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId
+            '/en/article/guide-english/', 'article', $articlePublicId, 'index,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang=')
             && str_contains($noindexSourceDocument, 'public-language-switcher')
@@ -849,11 +849,11 @@ try {
             'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked');
         $noindexEnglishArchive = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'بلاگ', '', '<p>آرشیو فارسی</p>',
-            '/blog/', 'article', '', null, ['page' => 1]
+            '/blog/', 'article', '', 'index,follow', ['page' => 1]
         );
         $noindexCurrentArchive = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
-            '/en/articles/', 'article', '', null, ['page' => 1]
+            '/en/articles/', 'article', '', 'noindex,follow', ['page' => 1]
         );
         $assert(!str_contains($noindexEnglishArchive, '<link rel="alternate" hreflang="en"')
             && str_contains($noindexEnglishArchive, 'href="http://migration-test.example.test/en/articles/"')
@@ -863,7 +863,7 @@ try {
 
         $noindexSourceArchive = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
-            '/en/articles/', 'article', '', null, ['page' => 1]
+            '/en/articles/', 'article', '', 'index,follow', ['page' => 1]
         );
         $assert(!str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="fa-IR"')
             && !str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="x-default"')
