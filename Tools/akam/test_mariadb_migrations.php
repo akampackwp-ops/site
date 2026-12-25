@@ -1018,7 +1018,7 @@ try {
         $revivedQueue = $pdo->prepare(
             "SELECT locale, status, attempts FROM mod_multilingual_build_queue
              WHERE target_type = 'entry' AND target_key = :source_id
-               AND locale IN ('fa-IR', 'en') ORDER BY locale"
+               AND locale IN ('fa-IR', 'en') AND status = 'pending' ORDER BY locale"
         );
         $revivedQueue->execute(['source_id' => $articlePublicId]);
         $revivedRows = $revivedQueue->fetchAll(PDO::FETCH_ASSOC);
