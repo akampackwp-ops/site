@@ -214,7 +214,12 @@ $assert(str_contains($serviceSource, '<ul class="public-language-switcher" aria-
 $assert(str_contains($serviceSource, "elseif (\$sourceId === '')"), 'only home and archive documents may use language-home fallbacks; orphaned content gets no homepage links');
 $assert(str_contains($serviceSource, "\$isArticleArchive = str_starts_with(\$canonicalPath, '/blog')") && str_contains($serviceSource, "str_contains(\$canonicalPath, '/articles/')"), 'Persian and translated article category archives are detected separately from homepage documents');
 $assert(str_contains($serviceSource, "\$sourceArchivePath = '/blog'") && str_contains($serviceSource, 'source_category_id = :source_category_id'), 'article archive switchers resolve the matching translated category and preserve archive pagination');
-$assert(str_contains($serviceSource, "if (\$currentLocaleFound) {") && str_contains($serviceSource, 'AND e.equivalence_verified = 1'), 'only verified translation groups expose sibling language links and hreflang');
+$assert(str_contains($serviceSource, "if (\$currentLocaleFound) {")
+    && str_contains($serviceSource, 'AND e.equivalence_verified = 1')
+    && str_contains($serviceSource, 'AND e.content_type = :content_type')
+    && str_contains($serviceSource, "'content_type' => (string) \$sourceRow['content_type']")
+    && str_contains($serviceSource, 'l.is_source = 0'),
+    'only verified, enabled, same-content-type target translations expose sibling language links and hreflang');
 $assert(str_contains($serviceSource, '?array $archiveContext = null') && str_contains($serviceSource, "'source_category_id' => \$category !== null ? (int) (\$category['source_category_id'] ?? \$category['id'] ?? 0) : 0"), 'both translated and Persian archive rendering pass the shared source category identity and current page to language switching');
 $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT--></nav>') && str_contains($serviceSource, 'id="public-navigation"'), 'the page-specific language switcher is injected inside the primary navigation');
 $assert(str_contains($serviceSource, "if (!is_array(\$targetCategoryRow)) continue;") && str_contains($serviceSource, "rawurlencode((string) \$targetCategoryRow['slug'])"), 'missing category translations are omitted instead of falling back to a generic archive or homepage');
