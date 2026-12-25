@@ -107,6 +107,8 @@ const evaluate=()=>{
   const slug=form.querySelector('[name="slug"]')?.value.trim()||'';
   const slugRelation=sharedTopic(slug,kw);
   add(!slug||slugRelation===null||slugRelation,'low','slug_alignment','آدرس برگه با موضوع کلمه کلیدی اصلی هم‌راستا نیست.','آدرس را کوتاه و خوانا نگه دارید و در صورت امکان یک واژه معنادار از موضوع اصلی را در آن بیاورید. اگر زبان آدرس و کلمه کلیدی متفاوت است، تطبیق واژه‌ای قابل اتکا نیست و هشدار صادر نمی‌شود.');
+  const keywordPageTitleRelation=sharedTopic(kw,title);
+  add(!kw||!title||keywordPageTitleRelation===null||keywordPageTitleRelation,'low','keyword_page_title_alignment','نام برگه و کلمه کلیدی اصلی هم‌راستایی موضوعی کافی ندارند.','نام برگه باید موضوع اصلی را روشن کند؛ لازم نیست دقیقاً با کلمه کلیدی یکسان باشد.');
   const keywordTitleRelation=sharedTopic(kw,metaTitle);
   add(!kw||!metaTitle||keywordTitleRelation===null||keywordTitleRelation,'low','keyword_seo_title_alignment','کلمه کلیدی اصلی در عنوان سئو بازتاب موضوعی ندارد.','عنوان سئو باید موضوع کلمه کلیدی را به‌شکل طبیعی منتقل کند؛ لازم نیست عبارت دقیقاً تکرار شود.');
   const keywordMetaRelation=sharedTopic(kw,metaDesc);
@@ -125,6 +127,8 @@ const evaluate=()=>{
     }
     add(topicWords(featuredAlt).length>=2&&topicWords(featuredAlt).length<=25,'low','featured_image_alt_quality','Alt تصویر شاخص بیش از حد کوتاه یا طولانی است.','برای تصویر معنادار، Alt توصیفی و موجز بنویسید؛ نام فایل یا عبارت‌های کلی کافی نیستند.');
     const normalizedAlt=normalize(featuredAlt);
+    const genericAlt=/^(تصویر|عکس|image|picture|photo|img)(\s*(محصول|صفحه|برگه|[0-9۰-۹]+)?)?$/i.test(normalizedAlt)||/\.(jpe?g|png|webp|gif|svg)$/i.test(featuredAlt)||/^(img|dsc|image)[-_ ]?\d+/i.test(featuredAlt);
+    add(!genericAlt,'low','featured_image_alt_generic','Alt تصویر شاخص بیش از حد کلی یا شبیه نام فایل است.','به‌جای عباراتی مانند «تصویر محصول» یا نام فایل، آنچه واقعاً در تصویر دیده می‌شود را توصیف کنید.');
     const redundantAlt=/^(تصویر|عکس|image|picture)\s+(از|of)\s+/i.test(normalizedAlt);
     add(!redundantAlt,'low','featured_image_alt_redundant','Alt تصویر شاخص با عبارت زائد شروع شده است.','عبارت‌هایی مانند «تصویرِ» یا «عکسِ» را حذف کنید و مستقیماً خود تصویر را توصیف کنید.');
    }
