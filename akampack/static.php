@@ -314,15 +314,19 @@ if ($type === 'home' && $moduleActive) {
         $slug = $landingSlug;
         $resolvedSelectedHomepage = true;
     }
-} elseif ($type === 'archive' && $archivePage === 1 && $categorySlug === '' && $moduleActive) {
+} elseif ($type === 'archive' && $archivePage === 1 && $categorySlug === '') {
     $homeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-home-map.html';
-    if (is_link($homeMapFile) || !is_file($homeMapFile)
-        || filesize($homeMapFile) > 65536 || !is_readable($homeMapFile)) {
+    $homeMapExists = is_file($homeMapFile);
+    if (is_link($homeMapFile) || (file_exists($homeMapFile) && !$homeMapExists)
+        || ($homeMapExists && (filesize($homeMapFile) > 65536 || !is_readable($homeMapFile)))
+        || (!$homeMapExists && $moduleActive)) {
         http_response_code(503);
         exit('نقشه مسیرهای چندزبانه در دسترس نیست؛ بازسازی خروجی لازم است.');
     }
-    $homeMapRaw = file_get_contents($homeMapFile);
-    $homeMap = is_string($homeMapRaw) ? json_decode($homeMapRaw, true) : null;
+    $homeMapRaw = $homeMapExists ? file_get_contents($homeMapFile) : false;
+    $homeMap = is_string($homeMapRaw)
+        ? json_decode($homeMapRaw, true)
+        : ['schema' => 1, 'blog_selected' => false, 'blog_locales' => [], 'blog_is_homepage' => false];
     if (!is_array($homeMap) || ($homeMap['schema'] ?? null) !== 1
         || !is_bool($homeMap['blog_selected'] ?? false)
         || !is_array($homeMap['blog_locales'] ?? [])
