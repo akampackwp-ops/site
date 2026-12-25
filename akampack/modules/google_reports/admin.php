@@ -408,6 +408,22 @@ $safeLandingHref=static function(mixed $value)use($siteUrlForReport):string{
     if(!is_array($targetParts)||!in_array(strtolower((string)($targetParts['scheme']??'')),['http','https'],true)||strtolower((string)($targetParts['host']??''))!==strtolower((string)$baseParts['host'])||isset($targetParts['user'])||isset($targetParts['pass']))return '';
     return $target;
 };
+$pagePathKey=static function(mixed $value):string{
+    $raw=trim((string)$value);
+    if($raw==='')return '';
+    $parts=parse_url($raw);
+    $path=is_array($parts)?(string)($parts['path']??'/'):$raw;
+    $path=rawurldecode($path);
+    $path='/'.trim(preg_replace('#/+#','/',$path)??$path,'/');
+    return $path==='/'?'/':$path.'/';
+};
+$gscPageTitleMap=[];
+foreach($ga4Rows('landing_pages') as $landingRow){
+    $landingPath=$pagePathKey($landingRow['landingPagePlusQueryString']??$landingRow['landingPage']??'');
+    $landingTitle=trim((string)($landingRow['pageHeading']??''));
+    if($landingTitle==='')$landingTitle=trim((string)($landingRow['pageTitle']??''));
+    if($landingPath!==''&&$landingTitle!==''&&!isset($gscPageTitleMap[$landingPath]))$gscPageTitleMap[$landingPath]=$landingTitle;
+}
 $sharedRowCounts=[];
 foreach(['channels','sources','browsers','cities'] as $sharedKey){
     $sharedRows=$ga4Rows($sharedKey);
@@ -463,7 +479,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     if(count($rows)>$initialLimit)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
     return $html.'</div></section>';
 };
-$renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber,$manualTranslations):string{
+$renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber,$manualTranslations,$gscPageTitleMap,$pagePathKey):string{
     $heading=$isPages?'صفحات برتر دیده شده در گوگل':$title;
     if(!$rows)return '<section class="gr-data-block"><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
     $rows=array_slice($rows,0,35);
@@ -476,6 +492,7 @@ $renderGscTable=static function(array $rows,string $title,bool $isPages=false)us
         $key=implode(' / ',$keyParts);
         $rawKey=$key;
         $titleText=trim((string)($row['pageTitle']??''));
+        if($titleText===''&&$isPages)$titleText=$gscPageTitleMap[$pagePathKey($rawKey)]??'';
         if($titleText!=='')$key.=' — '.$titleText;
         $ctr=(float)($row['ctr']??0)*100;
         $href='';$display=$titleText!==''?$titleText:($isPages?$key:(google_reports_display_manual_translation($key,$manualTranslations)??google_reports_display_search_query($key)));
