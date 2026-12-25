@@ -407,6 +407,7 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
             'source_sha256' => (string) $current['source_hash'],
             'content_operations' => $operations,
             'findings' => $findings,
+            'already_applied' => !$metadataHashMatches && $deliveryAlreadyApplied,
         ];
     }
 
@@ -426,6 +427,8 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
     if ($orderId !== '') {
         require_once __DIR__ . '/review_service.php';
         foreach ($validated as $item) {
+            // A retry after the database commit must not duplicate review side effects.
+            if (!empty($item['already_applied'])) continue;
             // Persist only non-empty article findings. Metadata-only pages must not
             // create empty content-audit reports or enter the article review pipeline.
             if ($item['content_type'] === 'article' && $item['findings'] !== []) {
