@@ -324,13 +324,14 @@ $assert(str_contains($renderer, "if (\$rel !== 'stylesheet' || !cms_content_rend
 $assert(str_contains($renderer, "['fill', 'stroke', 'stop-color']") && str_contains($renderer, 'url\\\\(#[A-Za-z0-9_.:-]+\\\\)'), 'custom SVG paint attributes cannot reference remote resources');
 $assert(str_contains($renderer, "\$name === 'xmlns'") && str_contains($renderer, "http://www.w3.org/2000/svg"), 'custom SVG namespace is restricted to the standard SVG namespace');
 $publicIndex = (string) file_get_contents($root . '/index.php');
+$publicIndexNormalized = str_replace(["\r\n", "\r"], "\n", $publicIndex);
 $assert(str_contains($publicIndex, "!empty(\$settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
 $assert(str_contains($publicIndex, "!is_array(\$item) && \$pageSlug === null && \$articleSlug === null"), 'Configured homepage does not override explicit content URLs');
 $assert(str_contains($publicIndex, '$pageBuilderHasSwitcherToken')
     && str_contains($publicIndex, "str_contains(\$pageBuilderSection['html'], '{{KAVEH_LANGUAGE_SWITCHER}}')"),
     'Public page renderer detects the language switcher token inside page-builder HTML sections');
 $assert(str_contains($publicIndex, '$item[\'source_document\'][\'content\'][\'sections\'][$sectionIndex][\'html\'] = str_replace(')
-    && str_contains($publicIndex, "'{{KAVEH_LANGUAGE_SWITCHER}}',\n                        \$languageSwitcherHtml"),
+    && str_contains($publicIndexNormalized, "'{{KAVEH_LANGUAGE_SWITCHER}}',\n                        \$languageSwitcherHtml"),
     'Public page renderer replaces the page-builder language token with approved language links');
 
 $adminLayout = (string) file_get_contents($root . '/admin/layout-start.php');
