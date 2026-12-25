@@ -218,3 +218,19 @@
         transition: none
     }
 }
+
+
+.footer-bottom .top{
+    color: #91a8c5;
+    font-weight: 600;
+    font-size: 11px;
+    }
+.footer-bottom span {
+    color: #91a8c5;
+    font-size: 10px;
+    /* color: #8eb8ed; */
+    font-weight: 600;
+}
+.footer-links a {
+    font-weight: 600;
+}
