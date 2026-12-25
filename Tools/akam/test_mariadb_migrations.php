@@ -1419,11 +1419,15 @@ try {
         $translatedRobotsHtmlPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
             . 'en' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'guide-english' . DIRECTORY_SEPARATOR . 'index.html';
         $translatedRobotsHtml = is_file($translatedRobotsHtmlPath) ? (string) file_get_contents($translatedRobotsHtmlPath) : '';
-        $assert($savedTranslationRobots->fetchColumn() === 'noindex,follow'
+        $savedRobotsValue = $savedTranslationRobots->fetchColumn();
+        $assert($savedRobotsValue === 'noindex,follow'
             && !isset($robotsSavedSitemap[$currentTranslatedArticleUrl])
             && !isset($robotsSavedSitemap[$sourceArticleUrl]['en'])
             && str_contains($translatedRobotsHtml, '<meta name="robots" content="noindex,follow">'),
-            'saving a translated page robots override persists noindex in the document and removes its URL and hreflang from the generated sitemap');
+            'saving a translated page robots override persists noindex in the document and removes its URL and hreflang from the generated sitemap; stored='
+            . var_export($savedRobotsValue, true) . '; urls=' . implode(' | ', array_keys($robotsSavedSitemap))
+            . '; source-alternates=' . json_encode($robotsSavedSitemap[$sourceArticleUrl] ?? [], JSON_UNESCAPED_SLASHES)
+            . '; html=' . $translatedRobotsHtml);
         cms_multilingual_save_entry_robots($pdo, $articlePublicId, 'en', null);
         $robotsResetSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $translatedRobotsHtml = is_file($translatedRobotsHtmlPath) ? (string) file_get_contents($translatedRobotsHtmlPath) : '';
