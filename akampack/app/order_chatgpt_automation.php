@@ -100,6 +100,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     $fingerprintData = cms_order_chatgpt_content_event_fingerprint($content, $targetLocales, $revisionKey);
     $fingerprintInput = $fingerprintData['content'];
     $fingerprint = $fingerprintData['fingerprint'];
+    $path = $directory . DIRECTORY_SEPARATOR . $contentId . '-' . $fingerprint . '.json';
     cms_order_chatgpt_storage_bootstrap();
     $directory = cms_order_chatgpt_private_root() . '/events/content';
     if (is_link(dirname($directory)) || is_link($directory)) {
