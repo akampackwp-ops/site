@@ -38,9 +38,7 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
     if (!is_array($content) || !in_array(($content['content_type'] ?? ''), ['page', 'article'], true)) {
         throw new RuntimeException('محتوای موردنظر برای ثبت گزارش سئو پیدا نشد.');
     }
-    if (($content['content_type'] ?? '') !== 'article') {
-        throw new InvalidArgumentException('ممیزی امتیازی محتوا فقط برای مقاله‌ها فعال است؛ برگه‌ها فقط با متادیتای سئو ارزیابی می‌شوند.');
-    }
+    $contentType = (string) $content['content_type'];
     $sourceHash = (string) ($report['source_sha256'] ?? '');
     if (preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1
         || !is_string($content['source_hash']) || !hash_equals((string) $content['source_hash'], $sourceHash)) {
@@ -76,13 +74,26 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
         throw new InvalidArgumentException('امتیازهای گزارش سئو معتبر نیستند.');
     }
     $metrics = [];
-    foreach (['word_count', 'keyword_count', 'image_count', 'link_count'] as $field) {
+    foreach (['word_count', 'keyword_count', 'image_count', 'link_count', 'missing_alt_count'] as $field) {
         $value = filter_var($report[$field] ?? 0, FILTER_VALIDATE_INT);
         if ($value === false || $value < 0 || $value > 1000000) throw new InvalidArgumentException('آمار گزارش سئو معتبر نیست.');
         $metrics[$field] = $value;
     }
     $density = filter_var($report['keyword_density'] ?? 0, FILTER_VALIDATE_FLOAT);
     if ($density === false || $density < 0 || $density > 100) throw new InvalidArgumentException('تراکم کلیدواژه معتبر نیست.');
+    $featuredImage = $report['featured_image'] ?? false;
+    if (!is_bool($featuredImage)) throw new InvalidArgumentException('وضعیت تصویر شاخص معتبر نیست.');
+    if ($contentType === 'page') {
+        $allowedPageCodes = ['keyword_missing', 'seo_title_missing', 'seo_title_length', 'meta_description_missing', 'meta_description_length', 'title_alignment', 'keyword_seo_title', 'keyword_meta_description', 'featured_image_missing', 'image_alt_missing'];
+        foreach ($findings as $finding) {
+            if (!in_array($finding['code'], $allowedPageCodes, true)) {
+                throw new InvalidArgumentException('گزارش برگه شامل معیارهای مخصوص مقاله است.');
+            }
+        }
+        if ($readability !== 100 || $metrics['word_count'] !== 0 || $metrics['keyword_count'] !== 0 || $metrics['link_count'] !== 0 || (float) $density !== 0.0) {
+            throw new InvalidArgumentException('گزارش برگه نباید شامل امتیازدهی محتوایی باشد.');
+        }
+    }
     $keyword = $report['keyword'] ?? '';
     if (!is_string($keyword) || preg_match('//u', $keyword) !== 1) {
         throw new InvalidArgumentException('کلمه کلیدی گزارش سئو باید متن UTF-8 معتبر باشد.');
@@ -95,7 +106,7 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
     $record = [
         'schema_version' => 1,
         'content_id' => $contentId,
-        'content_type' => (string) $content['content_type'],
+        'content_type' => $contentType,
         'content_title' => (string) $content['title'],
         'content_slug' => (string) $content['slug'],
         'source_sha256' => $sourceHash,
@@ -103,7 +114,7 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
         'score' => $score,
         'readability' => $readability,
         'keyword' => $keyword,
-        'metrics' => $metrics + ['keyword_density' => $density],
+        'metrics' => $metrics + ['keyword_density' => $density, 'featured_image' => $featuredImage],
         'findings' => $findings,
         'finding_count' => count($findings),
         'status' => $findings === [] ? 'clear' : 'pending',
