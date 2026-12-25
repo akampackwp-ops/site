@@ -82,7 +82,7 @@
     form.dataset.busy = '1';
     const publishing = form.classList.contains('github-action-publish');
     const button = form.querySelector('button[type="submit"]');
-    if (button) button.disabled = true;
+    if (button && publishing) button.disabled = true;
     let sent = 0;
     let failed = 0;
     let keepGoing = true;
@@ -126,7 +126,7 @@
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.', true);
     } finally {
-      if (button) button.disabled = false;
+      if (button && publishing) button.disabled = false;
       delete form.dataset.busy;
       }
   }, true);
