@@ -9,6 +9,7 @@ define('CMS_BASE_PATH','');
 require_once dirname(__DIR__).'/lib.php';
 require_once dirname(__DIR__).'/google.php';
 require_once dirname(__DIR__,3).'/app/github.php';
+require_once dirname(__DIR__,3).'/app/seo.php';
 $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Google Reports test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
@@ -233,6 +234,19 @@ try {
     google_reports_json_write($latestSnapshotPath,$latestSnapshot);
     $visibleArchive=google_reports_snapshot_archive(5);
     $sharedReportContext=google_reports_recent_context(5);
+    cms_seo_report_store($sharedReportContext);
+    $coreStoredReport=cms_seo_report_get();
+    $assert(($coreStoredReport['available']??false)===true
+        &&($coreStoredReport['primary_report_id']??'')===($sharedReportContext['primary_report_id']??'')
+        &&count($coreStoredReport['reports']??[])===5
+        &&count($coreStoredReport['seo_keyword_analysis']['keywords']??[])===4
+        &&($coreStoredReport['site_id']??'')===CMS_SITE_ID,
+        'core SEO storage independently retains the five latest reports and every received keyword with site ownership');
+    $staleCoreReport=$sharedReportContext;
+    $staleCoreReport['primary_report_created_at']='2000-01-01T00:00:00Z';
+    $throws(static fn()=>cms_seo_report_store($staleCoreReport),'an older report cannot replace a newer core SEO report');
+    $assert((cms_seo_report_get()['primary_report_id']??'')===($sharedReportContext['primary_report_id']??''),
+        'a rejected stale report leaves the previously stored core SEO report intact');
     $assert(!is_file($oldHistoryPath)&&is_file($currentHistoryPath),'analysis history outside the latest five reports is removed while retained report analysis remains available');
     $assert(($sharedReportContext['available']??false)===true&&($sharedReportContext['report_count']??0)===5
         &&($sharedReportContext['primary_report_id']??'')===$archiveIds[5]
