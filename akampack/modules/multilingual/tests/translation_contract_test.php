@@ -91,10 +91,11 @@ $localeMapCode = $localeMapStart !== false && $localeMapEnd !== false
     : '';
 $assert($localeMapCode !== ''
     && str_contains($localeMapCode, 'WHERE is_enabled = 1 AND is_source = 0')
+    && str_contains($localeMapCode, 'SELECT r.old_prefix, l.url_prefix AS current_prefix, r.locale')
     && str_contains($localeMapCode, 'r.locale AND l.is_enabled = 1 AND l.is_source = 0')
     && str_contains($serviceSource, 'isset($activeLocalesByPrefix[$oldPrefix])')
     && str_contains($serviceSource, '($activeLocalesByPrefix[$currentPrefix] ?? null) !== $locale'),
-    'only enabled locales receive prefix aliases and an alias never overrides an active prefix');
+    'only enabled locales receive prefix aliases, the query supplies the owning locale, and aliases never override active prefixes');
 $deleteLanguageStart = strpos($serviceSource, 'function cms_multilingual_delete_language(');
 $deleteLanguageEnd = $deleteLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $deleteLanguageStart + 10);
 $deleteLanguageCode = $deleteLanguageStart !== false && $deleteLanguageEnd !== false
