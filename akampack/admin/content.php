@@ -100,7 +100,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-list.js?v=2-20261223')) ?>" defer></script>
 </head>
-<body class="<?= $type === 'page' ? 'pages-list' : 'articles-list' ?>">
+<body class="<?= $type === 'page' ? 'pages-list' : 'articles-list pages-list' ?>">
 <?php $adminUser = $actor; $activeSection = $type === 'page' ? 'pages' : 'articles'; $adminTitle = $type === 'page' ? 'برگه‌ها' : 'مقالات'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
@@ -108,31 +108,17 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 
 </header>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'deleted'): ?><div class="notice ok" role="status">محتوا حذف شد.</div><?php elseif ($notice === 'bulk_completed'): ?><div class="notice ok" role="status">عملیات گروهی انجام شد.</div><?php elseif ($notice === 'bulk_partial'): ?><div class="notice" role="status">بعضی موارد انجام نشدند؛ وضعیت یا نسخه آن‌ها تغییر کرده بود.</div><?php endif; ?>
-<?php if ($type === 'article'): ?><div class="content-toolbar">
-<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/article-edit.php') ?>"> <?= cms_ui_icon('plus') ?>ایجاد مقاله جدید</a><a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>"><?= cms_ui_icon('list') ?><span>مدیریت دسته‌بندی‌ها</span><span class="category-manage-arrow" aria-hidden="true">←</span></a>
-</div><?php endif; ?>
-<?php if ($type === 'page'): ?>
-<form id="pages-filter-form" class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
+<form id="<?= $type === 'page' ? 'pages-filter-form' : 'articles-filter-form' ?>" class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
 <div class="pages-filter-topline">
 <div class="content-summary" role="status" aria-live="polite">
-<span class="content-summary-item content-summary-total"><span class="content-summary-label">مجموع برگه‌ها</span><strong><?= (int) $totalItems ?></strong></span>
+<span class="content-summary-item content-summary-total"><span class="content-summary-label">مجموع <?= $type === 'page' ? 'برگه‌ها' : 'مقالات' ?></span><strong><?= (int) $totalItems ?></strong></span>
 <?php if ($totalItems > 0): ?><span class="content-summary-divider" aria-hidden="true"></span>
 <span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int) $page ?><span class="content-summary-of">از</span><?= (int) $totalPages ?></strong></span><?php endif; ?>
 </div>
-<a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/page-edit.php') ?>"><?= cms_ui_icon('plus') ?>ایجاد برگه جدید</a>
+<?php if ($type === 'article'): ?><a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>"><?= cms_ui_icon('list') ?><span>مدیریت دسته‌بندی‌ها</span></a><?php endif; ?>
+<a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php')) ?>"><?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
 </form>
-<?php else: ?>
-<form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
-<div class="pages-filter-controls">
-<label><span class="visually-hidden">جست‌وجو در عنوان مقاله</span><input type="search" name="q" aria-label="جست‌وجو در عنوان مقاله" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="عنوان مقاله"></label>
-<label>دسته‌بندی<select name="category"><option value="0">همه دسته‌ها</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"<?= $categoryId === (int) $category['id'] ? ' selected' : '' ?>><?= cms_escape((string) $category['name']) ?></option><?php endforeach; ?></select></label>
-<label><span class="visually-hidden">وضعیت</span><select name="status" aria-label="وضعیت"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
-<button class="secondary" type="submit">اعمال فیلتر</button>
-<?php if ($search !== '' || $status !== 'all' || $categoryId > 0): ?><a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">پاک‌کردن</a><?php endif; ?>
-</div>
-</form>
-<?php endif; ?>
 <section class="panel">
 <form class="content-bulk-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-actions.php') ?>" data-content-list-form>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -142,14 +128,20 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <input type="hidden" name="return_page" value="<?= (int) $page ?>">
 <input type="hidden" name="return_category" value="<?= (int) $categoryId ?>">
 <div class="content-bulk-toolbar">
-<?php if ($type === 'page'): ?>
 <div class="pages-filter-controls">
+<?php if ($type === 'page'): ?>
 <label><span class="visually-hidden">جست‌وجو در عنوان یا نشانی برگه</span><input form="pages-filter-form" type="search" name="q" aria-label="جست‌وجو در عنوان یا نشانی برگه" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="عنوان یا نشانی برگه"></label>
 <label><span class="visually-hidden">وضعیت</span><select form="pages-filter-form" name="status" aria-label="وضعیت"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
 <button form="pages-filter-form" class="secondary" type="submit">اعمال فیلتر</button>
 <?php if ($search !== '' || $status !== 'all'): ?><a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">پاک‌کردن</a><?php endif; ?>
-</div>
+<?php else: ?>
+<label><span class="visually-hidden">جست‌وجو در عنوان مقاله</span><input form="articles-filter-form" type="search" name="q" aria-label="جست‌وجو در عنوان مقاله" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="عنوان مقاله"></label>
+<label><span class="visually-hidden">دسته‌بندی</span><select form="articles-filter-form" name="category" aria-label="دسته‌بندی"><option value="0">همه دسته‌ها</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"<?= $categoryId === (int) $category['id'] ? ' selected' : '' ?>><?= cms_escape((string) $category['name']) ?></option><?php endforeach; ?></select></label>
+<label><span class="visually-hidden">وضعیت</span><select form="articles-filter-form" name="status" aria-label="وضعیت"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
+<button form="articles-filter-form" class="secondary" type="submit">اعمال فیلتر</button>
+<?php if ($search !== '' || $status !== 'all' || $categoryId > 0): ?><a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">پاک‌کردن</a><?php endif; ?>
 <?php endif; ?>
+</div>
 <label class="content-bulk-select"><span class="visually-hidden">عملیات گروهی</span>
 <select name="bulk_action" aria-label="عملیات گروهی">
 <option value="">انتخاب عملیات</option>
