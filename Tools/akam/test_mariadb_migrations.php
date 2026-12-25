@@ -282,6 +282,11 @@ try {
             ? ['content' => (string) file_get_contents($artifactPath), 'mode' => fileperms($artifactPath) & 0777]
             : null;
     }
+    $sitemapArtifactPath = $project . DIRECTORY_SEPARATOR . 'sitemap.xml';
+    if (is_link($sitemapArtifactPath)) throw new RuntimeException('Refusing to overwrite a symlinked sitemap artifact.');
+    $artifactSnapshots[$sitemapArtifactPath] = is_file($sitemapArtifactPath)
+        ? ['content' => (string) file_get_contents($sitemapArtifactPath), 'mode' => fileperms($sitemapArtifactPath) & 0777]
+        : null;
     $restoreMultilingualArtifacts = static function () use ($artifactSnapshots, $publishedPath, $publishedDirectoryExisted): void {
         foreach ($artifactSnapshots as $artifactPath => $snapshot) {
             if ($snapshot === null) {
@@ -411,6 +416,10 @@ try {
         )->fetchColumn() === 1,
             'a foreign-key preflight failure preserves the orphaned legacy category row for explicit repair');
         $pdo->exec("UPDATE mod_multilingual_categories SET source_category_id = NULL WHERE slug = 'orphan-legacy-category'");
+        // Give the lifecycle callback a deterministic, isolated host so its sitemap
+        // refresh is exercised instead of silently skipped for a missing origin.
+        $_SERVER['HTTP_HOST'] = 'migration-test.example.test';
+        $_SERVER['SERVER_NAME'] = 'migration-test.example.test';
         // The same lifecycle callback must resume successfully after both legacy
         // conflicts are repaired; no reset or manual rollback is required.
         $upgradeMultilingual($upgradeContext);
@@ -480,6 +489,58 @@ try {
         ];
         $assert($beforeRetry === $afterRetry,
             're-running the real module upgrade is idempotent and does not duplicate translation, category, language or redirect records');
+
+        // Exercise the post-upgrade locale/homepage/sitemap artifacts against actual
+        // MariaDB rows, including a published and explicitly verified same-page locale.
+        $authorId = (int) $pdo->query("SELECT id FROM users ORDER BY id LIMIT 1")->fetchColumn();
+        if ($authorId < 1) {
+            $pdo->exec("INSERT INTO users (username, password_hash, status) VALUES ('multilingual-map-fixture', 'fixture-hash', 'active')");
+            $authorId = (int) $pdo->lastInsertId();
+        }
+        $homepagePublicId = '01JGFJJ0000000000000000001';
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id, published_at)
+             VALUES (:public_id, 'page', 'home-source', 'Source homepage', '', 'published', 'fixture/home.json', :source_hash, :author_id, CURRENT_TIMESTAMP)"
+        )->execute([
+            'public_id' => $homepagePublicId,
+            'source_hash' => str_repeat('b', 64),
+            'author_id' => $authorId,
+        ]);
+        $homepageId = (int) $pdo->lastInsertId();
+        $pdo->exec(
+            "INSERT INTO site_settings (id, site_name, site_tagline, homepage_page_id, blog_homepage_page_id)
+             VALUES (1, 'Migration fixture', '', " . $homepageId . ', ' . $homepageId . ')'
+        );
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
+             VALUES (:source_id, 'page', 'en', 'home-english', 'English homepage', 'published', 1, :source_hash, 1)"
+        )->execute(['source_id' => $homepagePublicId, 'source_hash' => str_repeat('b', 64)]);
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
+        cms_multilingual_build_locale_map($pdo);
+        $homepageMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-home-map.html';
+        $localeMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
+        $homepageMap = json_decode((string) file_get_contents($homepageMapPath), true);
+        $localeMap = json_decode((string) file_get_contents($localeMapPath), true);
+        $assert(is_array($homepageMap)
+            && ($homepageMap['selected'] ?? false) === true
+            && ($homepageMap['locales']['fa-IR'] ?? null) === 'home-source'
+            && ($homepageMap['locales']['en'] ?? null) === 'home-english'
+            && ($homepageMap['blog_is_homepage'] ?? false) === true
+            && ($homepageMap['blog_locales']['en'] ?? null) === 'home-english',
+            'post-upgrade homepage and blog route maps use only the selected published verified translations');
+        $assert(is_array($localeMap) && ($localeMap['en'] ?? null) === 'en',
+            'post-upgrade DB-free locale route map exposes the active English prefix');
+        $sitemapFile = $project . DIRECTORY_SEPARATOR . cms_multilingual_build_sitemap($pdo);
+        $sitemapXml = is_file($sitemapFile) ? (string) file_get_contents($sitemapFile) : '';
+        $assert($sitemapXml !== ''
+            && str_contains($sitemapXml, 'http://migration-test.example.test/')
+            && str_contains($sitemapXml, 'http://migration-test.example.test/en/')
+            && str_contains($sitemapXml, 'hreflang="fa-IR"')
+            && str_contains($sitemapXml, 'hreflang="en"')
+            && str_contains($sitemapXml, 'hreflang="x-default"'),
+            'post-upgrade sitemap contains canonical source and translated homepage URLs with reciprocal hreflang and x-default');
     }
 
 
