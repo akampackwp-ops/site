@@ -69,7 +69,9 @@ $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminS
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
 $assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSource, 'cms_seo_review_store_findings'), 'SEO findings are persisted as per-content audit reports');
 $assert(str_contains($packageSource, "'content_id' => \$id") && str_contains($packageSource, "\$item['content_type'] === 'article' && \$item['findings'] !== []"), 'SEO review reports receive the expected content identity and are limited to non-empty article findings');
-$assert(str_contains($packageSource, '$operations = [];') && str_contains($packageSource, '$findings = [];') && str_contains($packageSource, 'otherwise valid metadata delivery'), 'SEO imports discard all AI body findings and edit operations for pages while preserving metadata delivery');
+$assert(str_contains($packageSource, '$operations !== [] || $findings !== []')
+    && str_contains($packageSource, 'برای برگه‌ها فقط متادیتای سئو قابل ورود است'),
+    'SEO imports reject page-builder deliveries that contain any body findings or content-edit operations');
 $assert(str_contains($orderSource, 'editorFindings[$contentId]') && str_contains($orderSource, "=== 'article'"), 'editor audit findings are attached only to article orders');
 $assert(str_contains($reviewSource, 'Page-builder documents are immutable') && str_contains($reviewSource, 'اعمال اصلاحات محتوایی سئو فقط برای مقاله‌ها مجاز است.'), 'SEO report storage and approval endpoints reject page-builder content edits');
 $assert(str_contains($editorAuditSource, 'ممیزی امتیازی محتوا فقط برای مقاله‌ها فعال است'), 'scored editor audits are restricted to articles; pages use metadata-only status');
