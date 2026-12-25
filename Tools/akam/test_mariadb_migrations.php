@@ -833,6 +833,19 @@ try {
             'renaming a locale prefix rebuilds translated sitemap locations and reciprocal hreflang targets');
 
         $languageSettings['enabled'] = false;
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             VALUES ('site', 'disable-locale-fixture', 'en', 'test-disable-cleanup', 'pending')"
+        )->execute();
+        $disabledOutputDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en';
+        if (!is_dir($disabledOutputDirectory)
+            && !mkdir($disabledOutputDirectory, 0755, true) && !is_dir($disabledOutputDirectory)) {
+            throw new RuntimeException('Could not create disabled-locale output fixture.');
+        }
+        $disabledOutputMarker = $disabledOutputDirectory . DIRECTORY_SEPARATOR . 'disable-fixture.html';
+        if (file_put_contents($disabledOutputMarker, '<p>generated fixture</p>') === false) {
+            throw new RuntimeException('Could not write disabled-locale output fixture.');
+        }
         cms_multilingual_save_language($pdo, $languageSettings);
         $disabledLocaleMap = json_decode((string) file_get_contents($localeMapPath), true);
         $disabledRedirectsExist = is_file($localeRedirectsPath);
@@ -841,6 +854,14 @@ try {
             && !isset($disabledSitemap[$renamedArticleUrl])
             && !isset($disabledSitemap['http://migration-test.example.test/eng/']),
             'disabling a locale removes its active prefix, historical aliases and sitemap URLs');
+        $pendingDisabledBuilds = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE locale = 'en'"
+        );
+        $pendingDisabledBuilds->execute();
+        $assert((int) $pendingDisabledBuilds->fetchColumn() === 0,
+            'disabling a locale clears pending and stale public-output rebuild queue rows');
+        $assert(!file_exists($disabledOutputMarker) && !is_dir($disabledOutputDirectory),
+            'disabling a locale removes its complete generated public output directory');
         $disabledEnglishDocument = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
