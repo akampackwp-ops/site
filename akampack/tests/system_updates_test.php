@@ -143,6 +143,57 @@ try {
     $assert(($rollbackBaseline['version_id'] ?? '') === $second['version_id'], 'failed import preserves destination release baseline');
     $assert(file_get_contents($target . '/app/target-only.php') === 'target-only-custom-code', 'rollback preserves target-specific code');
 
+    $recoveryTarget = $base . DIRECTORY_SEPARATOR . 'recovery-target';
+    $privateRecovery = $base . DIRECTORY_SEPARATOR . 'private-recovery';
+    mkdir($recoveryTarget . '/app', 0700, true);
+    mkdir($privateRecovery, 0700, true);
+    file_put_contents($recoveryTarget . '/app/core.php', 'recovery-original-core');
+    file_put_contents($recoveryTarget . '/app/target-only.php', 'recovery-target-only');
+    $recoveryWorkspace = cms_update_workspace($privateRecovery);
+    $recoveryState = [
+        'version_id' => $second['version_id'],
+        'version_name' => 'نسخه قبل از توقف',
+        'created_at' => gmdate(DATE_ATOM),
+        'managed_files' => ['app/core.php', 'app/target-only.php'],
+    ];
+    cms_update_json_write($recoveryWorkspace['state'], $recoveryState);
+    cms_update_json_write($recoveryWorkspace['baseline'], [
+        'version_id' => $second['version_id'],
+        'files' => ['app/core.php' => ['sha256' => hash('sha256', 'recovery-original-core'), 'size' => strlen('recovery-original-core')]],
+    ]);
+    $recoverySnapshots = cms_update_metadata_snapshot([$recoveryWorkspace['baseline'], $recoveryWorkspace['state']]);
+    $recoveryInventory = cms_update_inventory($recoveryTarget);
+    $recoveryBackupName = $second['version_id'] . '-abcdef';
+    $recoveryBackup = $recoveryWorkspace['rollback'] . DIRECTORY_SEPARATOR . $recoveryBackupName;
+    mkdir($recoveryBackup, 0700);
+    cms_update_copy_inventory_to_directory($recoveryTarget, $recoveryInventory, $recoveryBackup);
+    cms_update_json_write($recoveryWorkspace['recovery'], [
+        'schema' => 1,
+        'application_root' => realpath($recoveryTarget),
+        'backup_directory' => $recoveryBackupName,
+        'old_inventory' => $recoveryInventory,
+        'metadata_snapshots' => $recoverySnapshots,
+    ]);
+    file_put_contents($recoveryTarget . '/app/core.php', 'partially-installed-core');
+    file_put_contents($recoveryTarget . '/app/partial.php', 'left-by-crashed-process');
+    cms_update_json_write($recoveryWorkspace['state'], [
+        'version_id' => $third['version_id'],
+        'version_name' => 'نسخه نیمه نصب شده',
+    ]);
+    $recoveredImport = cms_update_package_import($package3, $recoveryTarget, $privateRecovery);
+    $assert($recoveredImport['version_id'] === $third['version_id'],
+        'next import recovers an interrupted transaction before applying the next compatible release');
+    $assert(file_get_contents($recoveryTarget . '/app/core.php') === 'new-core',
+        'interrupted import restores the old code before the next release is applied');
+    $assert(!file_exists($recoveryTarget . '/app/partial.php'),
+        'interrupted import removes files left by the crashed process');
+    $assert(file_get_contents($recoveryTarget . '/app/target-only.php') === 'recovery-target-only',
+        'interrupted import recovery preserves target-only managed code');
+    $assert(!file_exists($recoveryWorkspace['recovery']),
+        'recovery journal is removed after successful recovery and subsequent installation');
+    $assert(cms_update_current_version($privateRecovery)['version'] === $third['version_id'],
+        'recovered installation advances only to the fully applied release');
+
     $badCollision = $base . DIRECTORY_SEPARATOR . 'bad-collision.zip';
     $collisionZip = new ZipArchive();
     $collisionZip->open($badCollision, ZipArchive::CREATE);
