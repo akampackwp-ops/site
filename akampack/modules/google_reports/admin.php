@@ -539,7 +539,11 @@ if($latestSnapshot){
     }
     if(($showTransientReport||$archiveReportSelected)&&$latestRequest){
         foreach($history as $historyItem){
-            if(($historyItem['request_id']??'')===($latestRequest['request_id']??'')){
+            // Request slots are reused; request_id alone can match an older report.
+            // An analysis is visible only when both the request and its exact snapshot match.
+            if(($historyItem['request_id']??'')===($latestRequest['request_id']??'')
+                &&($historyItem['snapshot_id']??'')===($latestSnapshot['snapshot_id']??'')
+                &&($historyItem['snapshot_id']??'')===($latestRequest['snapshot_id']??'')){
                 $latestAnalysis=$historyItem;
                 break;
             }
