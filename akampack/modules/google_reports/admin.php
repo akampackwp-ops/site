@@ -659,7 +659,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <div class="gr-report-section-title"><div><span class="gr-section-index">03</span><div><h2>تحلیل و راهکار</h2><p>جمع‌بندی آمار بازدید و جست‌وجوی گوگل</p></div></div></div>
 <div class="gr-analysis-content">
 <section class="gr-analysis-overview-card">
-<h3 class="gr-analysis-card-title">نگاه کلی</h3>
+<h3 class="gr-analysis-card-title"><?=cms_escape($formatReportText((string)($latestAnalysis['analysis']['overview_title']??'نگاه کلی')))?></h3>
 <div class="seo-ai-result"><?=$formatReportHtml((string)($latestAnalysis['analysis']['overview']??''))?></div>
 </section>
 <?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><section class="gr-analysis-actions"><h3>پیشنهادهای اجرایی</h3><ul><?php foreach($analysisActions as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape($formatReportText((string)($action['title']??'اقدام پیشنهادی')))?></strong></span></li><?php endforeach;?></ul></section><?php endif;?>
