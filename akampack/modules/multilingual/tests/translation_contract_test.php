@@ -78,6 +78,15 @@ $assert($queueCode !== ''
     && str_contains($queueCode, 'if ($completed > 0)')
     && str_contains($queueCode, 'cms_multilingual_build_sitemap($pdo);'),
     'successful content rebuild jobs refresh homepage routes and the multilingual sitemap');
+$deletedSourceStart = strpos($queueCode, "if ($sourceExists->fetchColumn() === false)");
+$deletedSourceEnd = $deletedSourceStart === false ? false : strpos($queueCode, 'continue;', $deletedSourceStart);
+$deletedSourceBranch = $deletedSourceStart !== false && $deletedSourceEnd !== false
+    ? substr($queueCode, $deletedSourceStart, $deletedSourceEnd - $deletedSourceStart)
+    : '';
+$assert($deletedSourceBranch !== ''
+    && str_contains($deletedSourceBranch, 'cms_multilingual_purge_deleted_source($pdo')
+    && str_contains($deletedSourceBranch, 'cms_multilingual_build_homepage_map($pdo);'),
+    'deleting a source page refreshes selected homepage and blog landing routes before the queue exits early');
 $assert(str_contains($contentRepositorySource, 'cms_multilingual_queue_source_change')
     && str_contains($contentRepositorySource, "'source-edited'")
     && str_contains($contentRepositorySource, "'source-publication-changed'")
