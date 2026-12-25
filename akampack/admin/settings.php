@@ -827,12 +827,10 @@ if (($settings['updated_at'] ?? null) === null) {
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="toggle_cloudflare_connection">
-<?php if (!$cloudflareConnected): ?>
 <div class="fields">
 <label>آدرس Cloudflare<input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500" required></label>
 <label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید ذخیره‌شده خالی بگذار' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span></label>
 </div>
-<?php endif; ?>
 <button type="submit" class="<?= $cloudflareConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $cloudflareConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
 </form>
 </section>
