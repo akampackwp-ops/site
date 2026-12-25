@@ -66,6 +66,7 @@ function cms_update_workspace(?string $privateRoot = null): array
         'rollback' => realpath($rollback),
         'state' => $resolved . DIRECTORY_SEPARATOR . 'current.json',
         'baseline' => $resolved . DIRECTORY_SEPARATOR . 'last-release.json',
+        'recovery' => $resolved . DIRECTORY_SEPARATOR . '.import-recovery.json',
     ];
 }
 
@@ -277,6 +278,82 @@ function cms_update_metadata_restore(array $snapshots): void
         }
         if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
     }
+}
+
+/** Recover an interrupted import before another update is allowed to run. */
+function cms_update_recover_interrupted_import(string $root, array $workspace): bool
+{
+    $journal = (string) ($workspace['recovery'] ?? '');
+    if ($journal === '' || is_link($journal)) {
+        throw new RuntimeException('پرونده بازیابی بروزرسانی معتبر نیست.');
+    }
+    if (!file_exists($journal)) return false;
+    if (!is_file($journal) || !is_readable($journal) || filesize($journal) > 4_194_304) {
+        throw new RuntimeException('پرونده بازیابی بروزرسانی قابل‌خواندن نیست.');
+    }
+    $raw = file_get_contents($journal);
+    if (!is_string($raw)) throw new RuntimeException('خواندن پرونده بازیابی بروزرسانی ناموفق بود.');
+    try {
+        $record = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
+    } catch (Throwable $exception) {
+        throw new RuntimeException('پرونده بازیابی بروزرسانی خراب است؛ عملیات جدید متوقف شد.', 0, $exception);
+    }
+    $base = realpath($root);
+    $backupName = is_array($record) ? ($record['backup_directory'] ?? null) : null;
+    $inventory = is_array($record) ? ($record['old_inventory'] ?? null) : null;
+    $snapshots = is_array($record) ? ($record['metadata_snapshots'] ?? null) : null;
+    if (!is_array($record) || ($record['schema'] ?? null) !== 1
+        || !is_string($record['application_root'] ?? null) || $base === false
+        || !hash_equals($base, $record['application_root'])
+        || !is_string($backupName)
+        || preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[a-f0-9]{6}\\z/D', $backupName) !== 1
+        || !is_array($inventory) || array_is_list($inventory)
+        || !is_array($snapshots)
+        || array_diff(array_keys($snapshots), [$workspace['baseline'], $workspace['state']]) !== []
+        || !array_key_exists($workspace['baseline'], $snapshots)
+        || !array_key_exists($workspace['state'], $snapshots)) {
+        throw new RuntimeException('ساختار پرونده بازیابی بروزرسانی معتبر نیست؛ عملیات جدید متوقف شد.');
+    }
+    foreach ($snapshots as $snapshot) {
+        if ($snapshot !== null && !is_string($snapshot)) {
+            throw new RuntimeException('اطلاعات وضعیت قبلی در پرونده بازیابی معتبر نیست.');
+        }
+    }
+    cms_update_package_paths_validate(array_keys($inventory));
+    foreach ($inventory as $relative => $metadata) {
+        if (!is_array($metadata) || !is_string($metadata['sha256'] ?? null)
+            || preg_match('/\\A[a-f0-9]{64}\\z/D', $metadata['sha256']) !== 1
+            || !is_int($metadata['size'] ?? null) || $metadata['size'] < 0
+            || $metadata['size'] > CMS_UPDATE_PACKAGE_MAX_FILE_BYTES) {
+            throw new RuntimeException('فهرست فایل‌های نسخه قبلی در پرونده بازیابی معتبر نیست.');
+        }
+    }
+    $backup = $workspace['rollback'] . DIRECTORY_SEPARATOR . $backupName;
+    $resolvedBackup = realpath($backup);
+    if (is_link($backup) || $resolvedBackup === false || dirname($resolvedBackup) !== $workspace['rollback']) {
+        throw new RuntimeException('نسخه پشتیبان لازم برای بازیابی پیدا نشد.');
+    }
+    foreach ($inventory as $relative => $metadata) {
+        $source = $resolvedBackup . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, (string) $relative);
+        if (is_link($source) || !is_file($source) || filesize($source) !== $metadata['size']
+            || !hash_equals($metadata['sha256'], (string) hash_file('sha256', $source))) {
+            throw new RuntimeException('سلامت فایل پشتیبان هنگام بازیابی تأیید نشد: ' . $relative);
+        }
+    }
+    $current = cms_update_inventory($base);
+    foreach ($current as $relative => $_metadata) cms_update_remove_managed_file($base, (string) $relative);
+    foreach ($inventory as $relative => $_metadata) {
+        $source = $resolvedBackup . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, (string) $relative);
+        $target = cms_update_safe_target($base, (string) $relative, true);
+        cms_update_copy_atomic($source, $target);
+    }
+    cms_update_metadata_restore($snapshots);
+    clearstatcache(true);
+    if (function_exists('opcache_reset')) @opcache_reset();
+    if (!@unlink($journal)) {
+        throw new RuntimeException('کد بازیابی شد، اما پاک‌سازی پرونده بازیابی ناموفق بود؛ عملیات جدید متوقف شد.');
+    }
+    return true;
 }
 
 /** Current version is installation-local and stored only outside the public web root. */
@@ -517,6 +594,7 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
     $applied = false;
     $metadataSnapshots = [];
     try {
+        cms_update_recover_interrupted_import($root, $workspace);
         $metadataSnapshots = cms_update_metadata_snapshot([$workspace['baseline'], $workspace['state']]);
         if ($zip->open($packagePath, ZipArchive::CHECKCONS) !== true) throw new InvalidArgumentException('ساختار فایل ZIP سالم نیست.');
         $opened = true;
@@ -591,6 +669,13 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
         $backup = $workspace['rollback'] . DIRECTORY_SEPARATOR . $manifest['version_id'] . '-' . bin2hex(random_bytes(3));
         if (!@mkdir($backup, 0700)) throw new RuntimeException('پوشه بازگشت نسخه قبلی ساخته نشد.');
         cms_update_copy_inventory_to_directory($root, $oldInventory, $backup);
+        cms_update_json_write($workspace['recovery'], [
+            'schema' => 1,
+            'application_root' => $root,
+            'backup_directory' => basename($backup),
+            'old_inventory' => $oldInventory,
+            'metadata_snapshots' => $metadataSnapshots,
+        ]);
         $applied = true;
         foreach ($manifest['files'] as $relative => $_hash) {
             $target = cms_update_safe_target($root, $relative, true);
@@ -609,6 +694,9 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
         ]);
         clearstatcache(true);
         if (function_exists('opcache_reset')) @opcache_reset();
+        if (is_file($workspace['recovery']) && !@unlink($workspace['recovery'])) {
+            throw new RuntimeException('نسخه نصب شد، اما پاک‌سازی پرونده تراکنش بروزرسانی ناموفق بود.');
+        }
         return ['version_id' => $manifest['version_id'], 'version_name' => $manifest['version_name'], 'files_updated' => count($manifest['files']), 'files_deleted' => count($manifest['deleted_files'])];
     } catch (Throwable $exception) {
         $metadataRestoreFailed = false;
@@ -627,6 +715,9 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
                     $target = cms_update_safe_target($root, (string) $relative, true);
                     if (!is_file($source)) throw new RuntimeException('فایل پشتیبان برای بازگشت وجود ندارد.');
                     cms_update_copy_atomic($source, $target);
+                }
+                if (is_file($workspace['recovery']) && !@unlink($workspace['recovery'])) {
+                    throw new RuntimeException('پاک‌سازی پرونده بازیابی پس از بازگشت ناموفق بود.');
                 }
             } catch (Throwable $rollbackException) {
                 error_log('Kaveh updater rollback failed: ' . $rollbackException->getMessage());
