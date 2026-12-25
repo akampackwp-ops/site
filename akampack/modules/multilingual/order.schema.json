@@ -171,8 +171,12 @@
               "schema": {
                 "enum": [
                   1,
-                  2
+                  2,
+                  3
                 ]
+              },
+              "delta_segments_only": {
+                "type": "boolean"
               },
               "source": {
                 "type": "object",
