@@ -212,7 +212,7 @@ $legacyPrefixRedirectCode = $legacyPrefixRedirectStart !== false && $legacyPrefi
 $assert($legacyPrefixRedirectCode !== ''
     && str_contains($legacyPrefixRedirectCode, "_redirects.html")
     && str_contains($legacyPrefixRedirectCode, "['status'] ?? null) === 410")
-    && str_contains($legacyPrefixRedirectCode, "$slugRedirect['slug']")
+    && str_contains($legacyPrefixRedirectCode, '$slugRedirect[\'slug\']')
     && str_contains($legacyPrefixRedirectCode, "rawurlencode(\$slug)")
     && str_contains($legacyPrefixRedirectCode, "\$redirectStatus"),
     'legacy locale-code aliases combine prefix and translated slug redirects into one canonical hop and preserve terminal 410 responses');
