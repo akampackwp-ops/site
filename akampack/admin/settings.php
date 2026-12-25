@@ -156,6 +156,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
     $ajaxStatus = 500;
+    if ($action === 'reveal_integration_secret') {
+        if (!$isAjax) {
+            http_response_code(400);
+            exit('درخواست نمایش رمز معتبر نیست.');
+        }
+        try {
+            $secretKind = is_string($_POST['secret_kind'] ?? null) ? $_POST['secret_kind'] : '';
+            $secret = match ($secretKind) {
+                'openai' => cms_openai_api_key(),
+                'github' => cms_github_decrypt_token(cms_github_config_read()['token']),
+                'cloudflare' => (string) cms_cloudflare_settings_read()['telegram_gateway_key'],
+                default => throw new InvalidArgumentException('نوع رمز برای نمایش معتبر نیست.'),
+            };
+            if ($secret === '') throw new RuntimeException('رمز ذخیره‌شده‌ای برای نمایش وجود ندارد.');
+            cms_admin_json_response(true, 'رمز دریافت شد.', 200, ['secret' => $secret]);
+        } catch (Throwable $exception) {
+            cms_admin_json_response(false, $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'خواندن رمز ذخیره‌شده انجام نشد.', 422);
+        }
+    }
     if (in_array($action, ['create_update_release', 'import_update_release'], true)) {
         try {
             $pdo->beginTransaction();
@@ -806,7 +825,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="toggle_openai_connection">
 <div class="fields">
-<label>کلید API<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" value="" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : '••••••••••••••••' ?>" aria-label="کلید API؛ برای حفظ کلید ذخیره‌شده خالی بگذار"></label>
+<label>کلید API<input type="password" name="openai_api_key" data-secret-reveal="openai" dir="ltr" autocomplete="new-password" maxlength="4096" value="" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : '••••••••••••••••' ?>" aria-label="کلید API؛ برای حفظ کلید ذخیره‌شده خالی بگذار"></label>
 <label>مدل اجرا
 <select name="openai_model" <?= $openaiConnected ? 'disabled' : '' ?>>
 <?php foreach (cms_openai_models() as $modelId => $modelLabel): ?>
@@ -827,7 +846,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="action" value="toggle_cloudflare_connection">
 <div class="fields">
 <label>آدرس Cloudflare<input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500" required></label>
-<label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '••••••••••••••••' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span></label>
+<label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" data-secret-reveal="cloudflare" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '••••••••••••••••' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span></label>
 </div>
 <button type="submit" class="<?= $cloudflareConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $cloudflareConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
 </form>
@@ -845,7 +864,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
         <input type="hidden" name="action" value="toggle_github_connection">
         <input type="hidden" name="return_to_settings" value="1">
-        <label>توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" value="" placeholder="<?= $githubConnected ? '••••••••••••••••' : 'توکن با دسترسی Contents مخزن مقصد' ?>" aria-label="توکن GitHub؛ برای حفظ توکن ذخیره‌شده خالی بگذار"></label>
+        <label>توکن دسترسی GitHub<input type="password" name="github_token" data-secret-reveal="github" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" value="" placeholder="<?= $githubConnected ? '••••••••••••••••' : 'توکن با دسترسی Contents مخزن مقصد' ?>" aria-label="توکن GitHub؛ برای حفظ توکن ذخیره‌شده خالی بگذار"></label>
         <button type="submit" class="<?= $githubConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $githubConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
     </form>
 </section>
