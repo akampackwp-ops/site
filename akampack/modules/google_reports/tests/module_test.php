@@ -1063,12 +1063,14 @@ $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belo
         &&str_contains($seoAdminSource,'فرصت‌های مهم')
         &&!str_contains($seoAdminSource,'seo-google-table')
         &&str_contains($seoAdminSource,'query_rows_truncated')
-        &&!str_contains($seoAdminSource,'googleReportsLibrary')
+        &&str_contains($seoAdminSource,"if (empty(\$googleReportsContext['available']))")
+        &&str_contains($seoAdminSource,'google_reports_recent_context(5)')
+        &&str_contains($seoAdminSource,'cms_seo_report_store($legacyGoogleReportsContext)')
         &&str_contains($coreSeoSource,'function cms_seo_report_store(array $report): array')
         &&str_contains($coreSeoSource,'function cms_seo_report_get(): array')
         &&str_contains($coreSeoSource,'function cms_seo_report_publish_to_github(): array')
         &&str_contains($coreSeoSource,'function cms_seo_report_pull_from_github(): array'),
-        'SEO dashboard reads the persistent core-owned report and no longer depends on Google Reports module');
+        'SEO dashboard reads core storage and performs only a one-time migration from an existing optional Google Reports archive');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
 } finally {
     $remove($root);
