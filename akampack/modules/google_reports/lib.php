@@ -783,7 +783,16 @@ function google_reports_display_manual_translation(mixed $value,array $dictionar
     foreach($dictionary as $source=>$target){
         if(!is_string($source)||!is_string($target))continue;
         $candidate=strtolower(preg_replace('/\\s+/u',' ',trim($source))??trim($source));
-        if($candidate===$normalized)return $target;
+        if($candidate===$normalized){
+            $translated=$target;
+            foreach(['LDPE','LLDPE'] as $protectedAbbreviation){
+                if(preg_match('/(?<![A-Z0-9])'.preg_quote($protectedAbbreviation,'/').'(?![A-Z0-9])/i',$text)
+                    &&!preg_match('/(?<![A-Z0-9])'.preg_quote($protectedAbbreviation,'/').'(?![A-Z0-9])/i',$translated)){
+                    $translated=trim($translated.' '.$protectedAbbreviation);
+                }
+            }
+            return $translated;
+        }
     }
     return null;
 }

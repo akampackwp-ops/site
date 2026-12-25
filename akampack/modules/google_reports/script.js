@@ -194,6 +194,19 @@ document.addEventListener('DOMContentLoaded',()=>{
         const next=createTranslationRow();
         cell.closest('.gr-translation-row').after(next);
         next.querySelector('[data-translation-side="'+cell.dataset.translationSide+'"]')?.focus();
+      }else if(event.key==='Tab'){
+        event.preventDefault();
+        const row=cell.closest('.gr-translation-row');
+        if(event.shiftKey){
+          if(cell.dataset.translationSide==='target')row.querySelector('[data-translation-side="source"]')?.focus();
+          else row.previousElementSibling?.querySelector('[data-translation-side="target"]')?.focus();
+        }else if(cell.dataset.translationSide==='source'){
+          row.querySelector('[data-translation-side="target"]')?.focus();
+        }else{
+          let next=row.nextElementSibling;
+          if(!next){next=createTranslationRow();row.after(next);}
+          next.querySelector('[data-translation-side="source"]')?.focus();
+        }
       }else if(event.key==='Backspace'&&cell.textContent.trim()===''&&translationRows.children.length>1){
         const row=cell.closest('.gr-translation-row');
         const previous=row.previousElementSibling||row.nextElementSibling;

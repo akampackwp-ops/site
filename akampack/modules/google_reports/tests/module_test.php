@@ -142,6 +142,7 @@ try {
     $translationMap=google_reports_translations_save(json_encode([
         ['source'=>'Frankfurt am Main','target'=>'فرانکفورت آم ماین'],
         ['source'=>'custom referral source','target'=>'منبع ارجاع اختصاصی'],
+        ['source'=>'LLDPE stretch film','target'=>'فیلم استرچ'],
         ['source'=>'','target'=>'']
     ],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
     $assert(($translationMap['Frankfurt am Main']??'')==='فرانکفورت آم ماین'
@@ -151,6 +152,9 @@ try {
         'manual translations match case-insensitively');
     $assert(google_reports_display_manual_translation('custom referral source',$translationMap)==='منبع ارجاع اختصاصی',
         'manual translations can override labels for future unknown report terms');
+    $assert(google_reports_display_manual_translation('LLDPE stretch film',$translationMap)==='فیلم استرچ LLDPE',
+        'manual phrase translations preserve required Latin polymer abbreviations');
+
     $assert(google_reports_display_manual_translation('12345',$translationMap)===null
         &&google_reports_display_manual_translation('LLDPE',$translationMap)===null,
         'manual translations never rewrite numeric metrics or protected polymer abbreviations');
