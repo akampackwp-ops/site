@@ -45,9 +45,10 @@ foreach ([$order, $delivery] as $index => $schema) {
     $bundle = $schema['properties']['bundle'] ?? [];
     $assert(array_diff($bundleRequired, $bundle['required'] ?? []) === [], ($index === 0 ? 'order' : 'delivery') . ' bundle requires all package collections');
     $assert(($bundle['properties']['format']['const'] ?? null) === 'kaveh-translation-bundle', 'bundle format is stable');
-    $assert(($bundle['properties']['schema']['enum'] ?? []) === [1, 2, 3], 'bundle supports schema versions 1 through 3');
+    $assert(($bundle['properties']['schema']['enum'] ?? []) === [1, 2], 'bundle root schema remains backward-compatible');
     $assert(($bundle['properties']['source_locale']['const'] ?? null) === 'fa-IR', 'bundle source locale is Persian');
     $contentItem = $bundle['properties']['content_packages']['items'] ?? [];
+    $assert(($contentItem['properties']['schema']['enum'] ?? []) === [1, 2, 3], 'content package supports delta schema version three');
     $assert(array_diff(['format', 'schema', 'source', 'target', 'segments'], $contentItem['required'] ?? []) === [], 'content package requires source, target and segments');
     $assert(($contentItem['properties']['format']['const'] ?? null) === 'kaveh-translation-package', 'content package format is fixed');
     $assert(in_array('metadata_sha256', $contentItem['properties']['source']['required'] ?? [], true), 'content package requires source metadata fingerprint');
