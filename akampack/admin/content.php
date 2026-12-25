@@ -163,7 +163,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </div>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col" class="content-select-cell"><input type="checkbox" data-select-all aria-label="انتخاب همه موارد این صفحه"></th><th scope="col">عنوان</th><th scope="col">وضعیت</th><th scope="col">تاریخ و ساعت</th><th scope="col" class="content-delete-heading"><span class="visually-hidden">حذف</span></th></tr></thead>
+<thead><tr><th scope="col" class="content-select-cell"><input type="checkbox" data-select-all aria-label="انتخاب همه موارد این صفحه"></th><th scope="col">عنوان</th><th scope="col">وضعیت</th><th scope="col">تاریخ و ساعت</th><th scope="col" class="content-delete-heading"><span class="visually-hidden">عملیات</span></th></tr></thead>
 <tbody>
 <?php foreach ($items as $item): ?>
 <?php
