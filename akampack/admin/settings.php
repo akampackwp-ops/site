@@ -345,6 +345,32 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $error = 'ذخیره زبان‌ها انجام نشد؛ گزارش خطای سرور را بررسی کنید.';
             $ajaxStatus = 500;
         }
+    } elseif ($action === 'save_translation_robots') {
+        try {
+            $moduleState = cms_module_state_read();
+            if (($moduleState['multilingual']['status'] ?? null) !== 'active') {
+                if ($isAjax) cms_admin_json_response(false, 'ماژول چندزبانه فعال نیست.', 404);
+                http_response_code(404);
+                exit('ماژول چندزبانه فعال نیست.');
+            }
+            require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+            $sourceId = $_POST['source_content_id'] ?? null;
+            $locale = $_POST['locale'] ?? null;
+            $robots = $_POST['robots'] ?? '';
+            if (!is_string($sourceId) || !is_string($locale) || !is_string($robots)) {
+                throw new InvalidArgumentException('اطلاعات تنظیم Robots ترجمه معتبر نیست.');
+            }
+            cms_multilingual_save_entry_robots($pdo, $sourceId, $locale, $robots === '' ? null : $robots);
+            $notice = 'تنظیم Robots ترجمه ذخیره شد و خروجی عمومی و نقشه سایت بروزرسانی شدند.';
+            cms_security_audit_log('multilingual_translation_robots_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (InvalidArgumentException $exception) {
+            $error = $exception->getMessage();
+            $ajaxStatus = 422;
+        } catch (Throwable $exception) {
+            error_log('Multilingual translation robots update failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            $error = 'ذخیره تنظیم Robots ترجمه انجام نشد.';
+            $ajaxStatus = 500;
+        }
     } elseif ($action === 'save_cloudflare') {
         try {
             cms_cloudflare_settings_save($_POST);
@@ -543,7 +569,7 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
     }
     cms_admin_json_response(true, $maintenanceNotice !== '' ? $maintenanceNotice : 'عملیات نگهداری انجام شد.', 200, $extra);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_translation_robots', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
     $extra = [];
     if (in_array($action ?? '', ['save_cloudflare', 'test_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
         $extra['cloudflare_status'] = [
@@ -599,10 +625,21 @@ if ($multilingualEnabled) {
     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
 }
+$translationRobotsRows = [];
+if ($multilingualEnabled) {
+    $translationRobotsRows = $pdo->query(
+        "SELECT e.source_content_id, e.locale, c.title AS source_title, e.title AS translated_title, e.status, e.robots
+         FROM mod_multilingual_entries e
+         INNER JOIN content_items c ON c.public_id = e.source_content_id
+         INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+         WHERE e.status IN ('published', 'review')
+         ORDER BY e.updated_at DESC, e.id DESC LIMIT 100"
+    )->fetchAll(PDO::FETCH_ASSOC);
+}
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
-$activeSettingsTab = ($multilingualEnabled && $postedAction === 'save_languages') ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
+$activeSettingsTab = ($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
         ? 'updates'
@@ -749,6 +786,38 @@ if (($settings['updated_at'] ?? null) === null) {
 </div>
 <footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
+<section class="panel language-robots-panel">
+<header><h3>تنظیم Robots ترجمه‌های هر محتوا</h3><p class="hint">این مقدار مستقل از پیش‌فرض زبان است؛ گزینه پیش‌فرض، سیاست عمومی همان زبان را به ارث می‌برد.</p></header>
+<?php if ($translationRobotsRows === []): ?>
+<p class="hint">هنوز ترجمه منتشرشده یا آماده بازبینی برای تنظیم مستقل وجود ندارد.</p>
+<?php else: ?>
+<div class="table-wrap"><table class="settings-table">
+<thead><tr><th>محتوای فارسی و ترجمه</th><th>زبان</th><th>دستور Robots</th><th>وضعیت</th></tr></thead>
+<tbody>
+<?php foreach ($translationRobotsRows as $translationRow): ?>
+<tr>
+<td><strong><?= cms_escape((string) $translationRow['source_title']) ?></strong><small><?= cms_escape((string) $translationRow['translated_title']) ?></small></td>
+<td dir="ltr"><?= cms_escape((string) $translationRow['locale']) ?></td>
+<td><form method="post" class="translation-robots-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_translation_robots">
+<input type="hidden" name="source_content_id" value="<?= cms_escape((string) $translationRow['source_content_id']) ?>">
+<input type="hidden" name="locale" value="<?= cms_escape((string) $translationRow['locale']) ?>">
+<select name="robots">
+<option value="" <?= ($translationRow['robots'] ?? null) === null ? 'selected' : '' ?>>پیش‌فرض زبان</option>
+<option value="index,follow" <?= ($translationRow['robots'] ?? null) === 'index,follow' ? 'selected' : '' ?>>index, follow</option>
+<option value="index,nofollow" <?= ($translationRow['robots'] ?? null) === 'index,nofollow' ? 'selected' : '' ?>>index, nofollow</option>
+<option value="noindex,follow" <?= ($translationRow['robots'] ?? null) === 'noindex,follow' ? 'selected' : '' ?>>noindex, follow</option>
+<option value="noindex,nofollow" <?= ($translationRow['robots'] ?? null) === 'noindex,nofollow' ? 'selected' : '' ?>>noindex, nofollow</option>
+</select>
+<button type="submit" data-save-indicator>ذخیره</button>
+</form></td>
+<td><?= cms_escape((string) $translationRow['status']) ?></td>
+</tr>
+<?php endforeach; ?>
+</tbody></table></div>
+<?php endif; ?>
+</section>
 </div>
 </section>
 <?php endif; ?>
