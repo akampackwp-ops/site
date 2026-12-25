@@ -52,7 +52,15 @@ foreach ([$order, $delivery] as $index => $schema) {
     $assert(array_diff(['format', 'schema', 'source', 'target', 'segments'], $contentItem['required'] ?? []) === [], 'content package requires source, target and segments');
     $assert(($contentItem['properties']['format']['const'] ?? null) === 'kaveh-translation-package', 'content package format is fixed');
     $assert(in_array('metadata_sha256', $contentItem['properties']['source']['required'] ?? [], true), 'content package requires source metadata fingerprint');
-    $assert(($contentItem['properties']['source']['properties']['metadata_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}}
+    $assert(($contentItem['properties']['source']['properties']['metadata_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}$', 'metadata fingerprint is SHA-256');
+    $sourceSchema = $contentItem['properties']['source'] ?? [];
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $seoField) {
+        $assert(in_array($seoField, $sourceSchema['required'] ?? [], true)
+            && ($sourceSchema['properties'][$seoField]['type'] ?? null) === 'string'
+            && ($sourceSchema['properties'][$seoField]['minLength'] ?? 0) === 1,
+            ($index === 0 ? 'order' : 'delivery') . ' schema requires non-empty source ' . $seoField);
+    }
+}
 
 $rootBrand = $order['properties']['brand_reference'] ?? [];
 $taskBrand = $order['properties']['task']['properties']['brand_reference'] ?? [];
@@ -162,65 +170,6 @@ $assert(str_contains($automationSource, "'seo_title' => trim((string) (\$content
     'content event fingerprints include all three SEO fields so SEO completion creates a distinct retryable event');
 $assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($automationSource, 'seo_delivery_applied'),
     'SEO-waiting events and post-delivery events remain distinguishable for safe retry and sequencing');
-$assert(substr_count($translationOrderSource, "cms_order_chatgpt_submit_readable('multilingual'") === 3, 'all multilingual order creation paths use the shared readable sequential slot allocator');
-$assert(substr_count($seoOrderSource, "cms_order_chatgpt_submit_readable('seo'") === 2, 'both SEO order creation paths use the shared readable sequential slot allocator');
-$assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_submit_readable') && str_contains($centralOrderSource, 'cms_order_chatgpt_readable_order_prefix($module)'), 'central order service allocates and validates module-prefixed JSON filenames');
-$assert(str_contains($centralOrderSource, "[1-9][0-9]{0,8}") && str_contains($centralOrderSource, "'-'.\$nextNumber.'.json'"), 'SEO and multilingual public filenames use an unbounded sequential module-prefixed number rather than timestamps');
-
-
-
-fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
-, 'metadata fingerprint is SHA-256');
-    $sourceSchema = $contentItem['properties']['source'] ?? [];
-    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $seoField) {
-        $assert(in_array($seoField, $sourceSchema['required'] ?? [], true)
-            && ($sourceSchema['properties'][$seoField]['type'] ?? null) === 'string'
-            && ($sourceSchema['properties'][$seoField]['minLength'] ?? 0) === 1,
-            ($index === 0 ? 'order' : 'delivery') . ' schema requires non-empty source ' . $seoField);
-    }
-}
-
-$rootBrand = $order['properties']['brand_reference'] ?? [];
-$taskBrand = $order['properties']['task']['properties']['brand_reference'] ?? [];
-$assert(in_array('brand_reference', $order['properties']['task']['required'] ?? [], true), 'task requires its brand reference');
-foreach ([$rootBrand, $taskBrand] as $brand) {
-    $assert(in_array('folder', $brand['required'] ?? [], true), 'brand reference requires its folder');
-    $assert(in_array('entrypoint', $brand['required'] ?? [], true), 'brand reference requires its entrypoint');
-    $assert(in_array('instructions', $brand['required'] ?? [], true), 'brand reference requires module instructions');
-    $assert(($brand['properties']['folder']['type'] ?? null) === 'string', 'brand reference folder is installation-configurable');
-    $assert(str_contains((string) ($brand['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'brand reference entrypoint is installation-configurable');
-    $assert(($brand['properties']['instructions']['minItems'] ?? 0) >= 1, 'brand reference has at least one instruction');
-    $assert(($brand['additionalProperties'] ?? null) === false, 'brand reference rejects unknown fields');
-}
-$assert(($manifest['slug'] ?? null) === 'multilingual', 'module manifest slug matches its directory');
-$assert(($manifest['entry'] ?? null) === 'module.php', 'module manifest points to its installable entry');
-foreach (['translation.export_package', 'translation.import_package', 'translation.languages', 'translation.save_language', 'translation.delete_language', 'translation.process_queue', 'translation.export_bundle', 'translation.import_bundle'] as $service) {
-    $assert(in_array($service, $manifest['services'] ?? [], true), 'manifest registers service ' . $service);
-}
-$assert(in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest registers translation job storage');
-$assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], true), 'manifest registers generated source output storage');
-$assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], true), 'manifest registers per-segment translation memory');
-$moduleSource = (string) file_get_contents($root . '/module.php');
-$translationServiceSource = (string) file_get_contents($root . '/translation_service.php');
-$translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
-$assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_table')
-    && substr_count($moduleSource, 'cms_multilingual_ensure_segment_memory_table($pdo)') === 2,
-    'module install and upgrade create durable segment memory');
-$assert(str_contains($translationServiceSource, 'delta_segments_only')
-    && str_contains($translationServiceSource, 'cms_multilingual_segment_delta')
-    && str_contains($translationServiceSource, 'cms_multilingual_apply_segment_memory'),
-    'translation service exports only changed segments and merges approved memory');
-$assert(str_contains($translationOrderSource, 'non-translatable source change')
-    && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
-    && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
-    'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
-$assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
-    && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
-    && str_contains($translationServiceSource, '{{KAVEH_LANGUAGE_SWITCHER}}')
-    && str_contains($translationServiceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'),
-    'a reserved menu URL inserts the current-page language switcher at the chosen menu position');
-$seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
-$centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
 $assert(substr_count($translationOrderSource, "cms_order_chatgpt_submit_readable('multilingual'") === 3, 'all multilingual order creation paths use the shared readable sequential slot allocator');
 $assert(substr_count($seoOrderSource, "cms_order_chatgpt_submit_readable('seo'") === 2, 'both SEO order creation paths use the shared readable sequential slot allocator');
 $assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_submit_readable') && str_contains($centralOrderSource, 'cms_order_chatgpt_readable_order_prefix($module)'), 'central order service allocates and validates module-prefixed JSON filenames');
