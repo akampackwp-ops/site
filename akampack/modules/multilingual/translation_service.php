@@ -471,19 +471,7 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
            ON l.locale = r.locale AND l.is_enabled = 1 AND l.is_source = 0
          ORDER BY r.old_prefix"
     )->fetchAll(PDO::FETCH_ASSOC);
-    $redirectMap = [];
-    foreach ($redirectRows as $row) {
-        $oldPrefix = (string) $row['old_prefix'];
-        $currentPrefix = (string) $row['current_prefix'];
-        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldPrefix) !== 1
-            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $currentPrefix) !== 1
-            || in_array($oldPrefix, $reservedPrefixes, true)
-            || $oldPrefix === $currentPrefix
-            || isset($map[$oldPrefix])) {
-            continue;
-        }
-        $redirectMap[$oldPrefix] = $currentPrefix;
-    }
+    $redirectMap = cms_multilingual_prefix_redirect_payload($map, $redirectRows);
     $redirectPath = $directory . DIRECTORY_SEPARATOR . 'locale-redirects.html';
     if ($redirectMap === []) {
         if (is_link($redirectPath)) throw new RuntimeException('نقشه تغییر مسیر پیشوندها symlink است.');
@@ -562,6 +550,33 @@ function cms_multilingual_invalidate_homepage_map(): void
     if (is_file($path) && !@unlink($path)) {
         throw new RuntimeException('نقشه قدیمی صفحه اصلی پاک نشد.');
     }
+}
+
+/** Build safe old-prefix aliases without overriding active locale routes. */
+function cms_multilingual_prefix_redirect_payload(array $activeLocalesByPrefix, array $redirectRows): array
+{
+    $reservedPrefixes = ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','article','page','uploads','storage','app','docs','modules','favicon','index','home'];
+    $redirectMap = [];
+    foreach ($redirectRows as $row) {
+        if (!is_array($row) || !is_string($row['old_prefix'] ?? null)
+            || !is_string($row['current_prefix'] ?? null) || !is_string($row['locale'] ?? null)) {
+            continue;
+        }
+        $oldPrefix = $row['old_prefix'];
+        $currentPrefix = $row['current_prefix'];
+        $locale = $row['locale'];
+        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldPrefix) !== 1
+            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $currentPrefix) !== 1
+            || in_array($oldPrefix, $reservedPrefixes, true)
+            || $oldPrefix === $currentPrefix
+            || isset($activeLocalesByPrefix[$oldPrefix])
+            || ($activeLocalesByPrefix[$currentPrefix] ?? null) !== $locale
+            || isset($redirectMap[$oldPrefix])) {
+            continue;
+        }
+        $redirectMap[$oldPrefix] = $currentPrefix;
+    }
+    return $redirectMap;
 }
 
 /** Persist the DB-free route map consumed by static.php for locale homepage requests. */
