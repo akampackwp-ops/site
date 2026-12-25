@@ -53,19 +53,39 @@ try {
             || !is_string($permission)) {
             continue;
         }
+        // Language management belongs in Settings, not as a separate sidebar destination.
+        if ($slug === 'multilingual') {
+            continue;
+        }
         $moduleIcons = [
             'chatbot' => 'message-circle',
             'content_studio' => 'pen-tool',
             'google_reports' => 'chart-no-axes-combined',
-            'multilingual' => 'blocks',
+        ];
+        $moduleLabels = [
+            'google_reports' => 'تحلیل گوگل',
+            'chatbot' => 'چت هوشمند',
         ];
         $adminNavigation[] = [
             'key' => 'module-' . $slug,
-            'label' => $moduleName,
+            'label' => $moduleLabels[$slug] ?? $moduleName,
             'icon' => $moduleIcons[$slug] ?? 'blocks',
             'permission' => $permission,
             'url' => '/admin/module.php?module=' . rawurlencode($slug),
         ];
+    }
+    // Keep the chatbot as the final sidebar destination when it is installed.
+    $chatbotNavigation = [];
+    $adminNavigation = array_values(array_filter(
+        $adminNavigation,
+        static function (array $item) use (&$chatbotNavigation): bool {
+            if (($item['key'] ?? '') !== 'module-chatbot') return true;
+            $chatbotNavigation[] = $item;
+            return false;
+        }
+    ));
+    foreach ($chatbotNavigation as $chatbotItem) {
+        $adminNavigation[] = $chatbotItem;
     }
 } catch (Throwable $moduleNavigationError) {
     error_log('CMS module sidebar navigation could not be loaded: ' . get_class($moduleNavigationError));
