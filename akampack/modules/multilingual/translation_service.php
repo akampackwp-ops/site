@@ -1280,6 +1280,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             ]);
         }
         $pdo->commit();
+        $transactionCommitted = true;
         if (is_int($changedCategoryId) && is_string($previousCategorySlug)
             && $previousCategorySlug !== $categorySlug) {
             cms_multilingual_record_category_slug_change(
@@ -1591,6 +1592,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $path = cms_multilingual_write_html($directory, $filename, $html);
     $relative = 'modules/multilingual/translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
 
+    $transactionCommitted = false;
     try {
         $pdo->beginTransaction();
         // Serialize translation import with source deletion/publication changes.
@@ -1715,7 +1717,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
-        if (!is_link($path) && is_file($path)) @unlink($path);
+        if (!$transactionCommitted && !is_link($path) && is_file($path)) @unlink($path);
         throw $exception;
     }
 

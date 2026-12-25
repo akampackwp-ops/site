@@ -450,6 +450,6 @@ $redirectFile = $redirectTestRoot . DIRECTORY_SEPARATOR . 'seo' . DIRECTORY_SEPA
 if (is_file($redirectFile)) @unlink($redirectFile);
 @rmdir(dirname($redirectFile));
 @rmdir($redirectTestRoot);
-$assertions += 3;
+
 
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
