@@ -371,6 +371,7 @@ $redirectRules = cms_redirect_rules_read();
 <button class="seo-order-button" type="submit"<?= $seoPendingOrderCount < 1 ? ' disabled' : '' ?>>ارسال سفارش سئو</button>
 </form>
 </div>
+</section>
 <section class="seo-panel seo-google-keywords">
 <div class="seo-section-head"><h2>کلیدواژه‌ها و فرصت‌های استخراج‌شده از گزارش گوگل</h2></div>
 <?php if (!empty($googleSeoKeywordAnalysis['available'])): ?>
