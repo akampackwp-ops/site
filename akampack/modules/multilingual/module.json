@@ -34,7 +34,8 @@
     "mod_multilingual_build_queue",
     "mod_multilingual_translation_jobs",
     "mod_multilingual_prefix_redirects",
-    "mod_multilingual_source_outputs"
+    "mod_multilingual_source_outputs",
+    "mod_multilingual_segment_memory"
   ],
   "shared_components": {
     "navigation": [
