@@ -1591,6 +1591,8 @@ function google_reports_sync_deliveries_unlocked(): array {
     }
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
+    $deferred = [];
+    $failures = $synced['errors'] ?? [];
     // The central storage bootstrap creates only the shared deliveries root.
     // Ensure the module-specific directory exists even when GitHub has no delivery
     // files yet; otherwise a first-time sync fails while trying to scan an absent folder.
@@ -1601,22 +1603,23 @@ function google_reports_sync_deliveries_unlocked(): array {
         if (!preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D', $name)) continue;
         try {
             $delivery = cms_order_chatgpt_json_read($deliveryPath);
-            if (!google_reports_delivery_is_valid($delivery, $name)) { google_reports_mark_order_needs_revision((string) pathinfo($name, PATHINFO_FILENAME), 'فایل تحویل با قرارداد delivery.schema.json سازگار نیست؛ خروجی را اصلاح کن.'); $ignored[] = $name; continue; }
+            if (!google_reports_delivery_is_valid($delivery, $name)) { $message='فایل تحویل با قرارداد delivery.schema.json سازگار نیست؛ خروجی را اصلاح کن.'; google_reports_mark_order_needs_revision((string) pathinfo($name, PATHINFO_FILENAME), $message); $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'InvalidDeliverySchema','message'=>$message]; continue; }
             $requestPath = google_reports_root() . '/requests/' . $delivery['request_id'] . '.json';
-            if (is_link($requestPath) || !is_file($requestPath)) { $ignored[] = $name; continue; }
+            if (is_link($requestPath) || !is_file($requestPath)) { $deferred[]=$name; $failures[]=['file'=>$name,'type'=>'LocalRequestMissing','message'=>'درخواست محلی متناظر با فایل تحویل پیدا نشد؛ پس از بازیابی فایل درخواست دوباره همگام‌سازی می‌شود.']; continue; }
             $requestLock = google_reports_open_private_lock(google_reports_root() . '/request-' . $delivery['request_id'] . '.lock');
             if (!flock($requestLock, LOCK_EX | LOCK_NB)) {
                 fclose($requestLock);
-                $ignored[] = $name;
+                $deferred[] = $name;
+                $failures[]=['file'=>$name,'type'=>'RequestBusy','message'=>'درخواست گزارش در فرایند دیگری قفل است؛ دریافت بعدی آن را دوباره بررسی می‌کند.'];
                 error_log('Google Reports delivery import deferred because the request is busy: ' . $delivery['request_id']);
                 continue;
             }
             try {
             $local = google_reports_json_read($requestPath);
-                if (($local['request_id'] ?? '') !== $delivery['request_id']) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'شناسه درخواست با آرشیو محلی مطابقت ندارد.'); $ignored[] = $name; continue; }
+                if (($local['request_id'] ?? '') !== $delivery['request_id']) { $message='شناسه درخواست با آرشیو محلی مطابقت ندارد.'; google_reports_mark_order_needs_revision((string) $delivery['request_id'], $message); $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'RequestIdentityMismatch','message'=>$message]; continue; }
                 if (!empty($local['imported'])) {
                     $historyOrderId = (string) ($local['internal_order_id'] ?? '');
-                    if (!cms_order_chatgpt_id_valid($historyOrderId)) { $ignored[] = $name; continue; }
+                    if (!cms_order_chatgpt_id_valid($historyOrderId)) { $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'InvalidHistoryOrderId','message'=>'شناسه داخلی تاریخچه گزارش معتبر نیست.']; continue; }
                     $historyPath = google_reports_root() . '/history/' . $historyOrderId . '.json';
                     $historyReady = false;
                     if (!is_link($historyPath) && is_file($historyPath)) {
@@ -1692,7 +1695,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                     }
                     if ($historyReady) {
                         cms_order_chatgpt_mark_completed('google_reports', (string)($local['internal_order_id']??$local['order_id']??''), ['already_imported' => true]);
-                        if(is_file($deliveryPath)&&!@unlink($deliveryPath))$ignored[]=$name;
+                        if(is_file($deliveryPath)&&!@unlink($deliveryPath)){$deferred[]=$name;$failures[]=['file'=>$name,'type'=>'DeliveryCleanupDeferred','message'=>'تاریخچه وارد شده اما پاک‌سازی فایل تحویل به اجرای بعدی موکول شد.'];}
                         continue;
                     }
                     // Do not discard the delivery: rebuild missing or inconsistent history below.
@@ -1701,9 +1704,9 @@ function google_reports_sync_deliveries_unlocked(): array {
                 $snapshotId = (string) ($local['snapshot_id'] ?? '');
                 if (preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $snapshotId) !== 1) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'نسخه آمار اصلی برای این سفارش پیدا نشد.'); $ignored[] = $name; continue; }
                 $snapshotPath = google_reports_root() . '/snapshots/' . $snapshotId . '.json';
-                if (is_link($snapshotPath) || !is_file($snapshotPath)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'فایل آمار اصلی سفارش در فضای خصوصی پیدا نشد.'); $ignored[] = $name; continue; }
+                if (is_link($snapshotPath) || !is_file($snapshotPath)) { $message='فایل آمار اصلی سفارش در فضای خصوصی پیدا نشد.'; google_reports_mark_order_needs_revision((string) $delivery['request_id'], $message); $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'SnapshotMissing','message'=>$message]; continue; }
                 $snapshot = google_reports_json_read($snapshotPath);
-                if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { google_reports_mark_order_needs_revision((string) $delivery['request_id'], 'مشخصات سایت یا بازه زمانی تحویل با سفارش اصلی یکسان نیست.'); $ignored[] = $name; continue; }
+                if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { $message='مشخصات سایت یا بازه زمانی تحویل با سفارش اصلی یکسان نیست.'; google_reports_mark_order_needs_revision((string) $delivery['request_id'], $message); $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'SnapshotIdentityMismatch','message'=>$message]; continue; }
                 $orderId=(string)($local['internal_order_id']??$local['order_id']??'');if(!cms_order_chatgpt_id_valid($orderId))throw new RuntimeException('شناسه داخلی سفارش گزارش معتبر نیست.');
                 $readableOrderId=(string)($local['request_id']??'');if($readableOrderId!==$delivery['request_id'])throw new RuntimeException('شناسه قابل‌نمایش سفارش با فایل تحویل مطابقت ندارد.');
                 $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', $orderId));
@@ -1761,8 +1764,9 @@ function google_reports_sync_deliveries_unlocked(): array {
                 fclose($requestLock);
             }
         } catch (Throwable $deliveryError) {
-            error_log('Google Reports delivery import skipped for file ' . $name . ': ' . get_class($deliveryError));
-            $ignored[] = $name;
+            error_log('Google Reports delivery import skipped for file ' . $name . ': ' . get_class($deliveryError) . ' / ' . $deliveryError->getMessage());
+            $deferred[] = $name;
+            $failures[] = ['file'=>$name,'type'=>get_class($deliveryError),'message'=>substr($deliveryError->getMessage(),0,500)];
         }
     }
     // Recover completion for reports imported by an earlier version/run where the
@@ -1845,7 +1849,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             error_log('Google Reports authoritative local completion recovery deferred for ' . $centralId . ': ' . get_class($authoritativeRecoveryError) . ' / ' . $authoritativeRecoveryError->getMessage());
         }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $synced['statuses'] ?? []];
+    return ['imported' => $imported, 'ignored' => array_values(array_unique($ignored)), 'deferred' => array_values(array_unique($deferred)), 'ignored_statuses' => $synced['ignored_statuses'] ?? [], 'statuses' => $synced['statuses'] ?? [], 'downloaded_deliveries' => $synced['deliveries'] ?? [], 'sync_errors' => $synced['errors'] ?? [], 'failures' => $failures];
 }
 function google_reports_sync_deliveries(): array {
     $lock=google_reports_open_private_lock(google_reports_root().'/delivery-sync.lock');
