@@ -840,10 +840,20 @@ function google_reports_display_search_query(mixed $value):string {
 function google_reports_display_city_name(mixed $value):string {
     return google_reports_display_lookup($value,google_reports_city_name_map());
 }
-function google_reports_display_source_label(mixed $value):string {
+function google_reports_display_source_label(mixed $value,array $manualTranslations=[]):string {
     if(!is_scalar($value)||is_bool($value))return 'منبع نامشخص';
     $raw=trim((string)$value);
     if($raw==='')return 'منبع نامشخص';
+    $manual=google_reports_display_manual_translation($raw,$manualTranslations);
+    if($manual!==null)return $manual;
+    $parts=preg_split('/\\s*\\/\\s*/u',$raw,2);
+    $source=trim((string)($parts[0]??$raw));
+    $sourceHost=strtolower((string)(parse_url(str_contains($source,'://')?$source:'https://'.$source,PHP_URL_HOST)?:$source));
+    $sourceHost=preg_replace('/^www\\./i','',$sourceHost)??$sourceHost;
+    foreach(array_unique([$source,$sourceHost,'www.'.$sourceHost]) as $candidate){
+        $manual=google_reports_display_manual_translation($candidate,$manualTranslations);
+        if($manual!==null)return $manual;
+    }
     $key=strtolower(preg_replace('/\\s+/u',' ',$raw)??$raw);
     $labels=[
         '(direct) / (none)'=>'ورود مستقیم','direct / (none)'=>'ورود مستقیم','(direct) / none'=>'ورود مستقیم',
