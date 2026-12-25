@@ -903,14 +903,13 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
         <?php endif; ?>
         <footer>
             <span class="hint">Client Secret در صفحه نمایش داده نمی‌شود؛ برای حفظ آن کادر را خالی بگذار.</span>
-            <button type="submit" name="operation" value="save_settings">ذخیره تنظیمات</button>
             <?php if (!$googleConnected): ?>
-            <button type="submit" name="operation" value="connect_google" <?= empty($googleReportsConfig['oauth_client_id']) || !$googleSecretConfigured || $googleRedirectDefault === '' ? 'disabled' : '' ?>>اتصال به گوگل</button>
+            <button type="submit" name="operation" value="connect_google" <?= empty($googleReportsConfig['oauth_client_id']) || !$googleSecretConfigured || $googleRedirectDefault === '' ? 'disabled' : '' ?>>ذخیره و اتصال</button>
             <?php else: ?>
             <?php if ($googleProperties !== []): ?><button type="submit" name="action" value="save_ga4_property">ذخیره Property</button><?php endif; ?>
             <button type="submit" name="action" value="refresh_google_properties">به‌روزرسانی دسترسی‌های گوگل</button>
             <label><input type="checkbox" name="confirm_disconnect" value="1"> تأیید قطع اتصال</label>
-            <button type="submit" name="action" value="disconnect_google" class="danger-button">قطع اتصال گوگل</button>
+            <button type="submit" name="action" value="disconnect_google" class="danger-button">قطع اتصال</button>
             <?php endif; ?>
         </footer>
     </form>
