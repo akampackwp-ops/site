@@ -33,6 +33,11 @@ $assert(in_array('brand_reference', $orderSchema['required'] ?? [], true) && in_
 $assert(str_contains($orderSource, '$remoteOrderPath = cms_order_chatgpt_remote_order_path(\'seo\', \'orders\'') && str_contains($orderSource, '$remotePackageHash = $remoteOrder[\'package_sha256\'] ?? null'), 'SEO delivery import recovers the original package hash from the authoritative remote order when the private summary lacks it');
 $assert(str_contains($orderSource, 'cms_order_chatgpt_remote_record_belongs_to_site($delivery)') && str_contains($orderSource, 'hash_equals($expectedPackageHash, $delivery[\'source_package_sha256\'])'), 'SEO delivery import validates installation identity and the exact source package hash');
 $assert(str_contains($orderSource, "'package_sha256' => \$packageHash"), 'automatic SEO order creation persists its package hash in the private local order summary');
+$assert(str_contains($orderSource, 'function cms_seo_with_automation_order_lock(callable $callback)')
+    && str_contains($orderSource, "DIRECTORY_SEPARATOR . 'seo-automation.lock'")
+    && str_contains($orderSource, 'flock($handle, LOCK_EX)')
+    && str_contains($orderSource, 'cms_seo_create_auto_chatgpt_order_unlocked($pdo, $contentId, $actorId)'),
+    'automatic SEO order deduplication and creation are serialized under one exclusive lock');
 $assert(str_contains($packageSource, 'WHERE status = \'published\''), 'SEO packages contain published content only');
 $assert(str_contains($packageSource, '?array $targetIds = null'), 'SEO packages support scoped content batches');
 $assert(str_contains($packageSource, "'site_inventory' => \$siteInventory"), 'SEO packages carry the site-wide internal destination inventory');
