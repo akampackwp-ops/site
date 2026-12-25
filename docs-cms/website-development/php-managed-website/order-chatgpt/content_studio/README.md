@@ -9,7 +9,7 @@
 3. **قوانین نگارش:** `akampack/order-chatgpt/content_studio/WRITING_RULES.md`.
 4. **روند تولید:** `akampack/order-chatgpt/content_studio/PRODUCTION_WORKFLOW.md`.
 
-در دستور هر سفارش، علاوه بر این دو فایل، راهنمای ماژول و چرخه دسته‌ای، `writing-standards/README.md` و اسناد `EDITORIAL_RULES.md`، `TOPICS_AND_TITLES.md`، `RESEARCH_SEO_AND_TAXONOMY.md`، `SOCIAL_AND_IMAGES.md` و `SOURCE_REGISTER.md` نیز با مسیر دقیق معرفی می‌شوند. برای دانش موضوعی برند، `akampack/docs-brand/company-info/knowledge/INDEX.md` را به‌عنوان نقشه بخوان و فقط پرونده‌های مرتبط با موضوع هر مقاله را باز کن؛ نیازی به بارگذاری همه بانک دانش نیست.
+در دستور هر سفارش، علاوه بر این دو فایل، راهنمای ماژول و چرخه دسته‌ای، `writing-standards/README.md` و اسناد `EDITORIAL_RULES.md`، `TOPICS_AND_TITLES.md`، `RESEARCH_SEO_AND_TAXONOMY.md`، `SOCIAL_AND_IMAGES.md`، `SOCIAL_PUBLISHING_QUICK_REFERENCE.md` و `SOURCE_REGISTER.md` نیز با مسیر دقیق معرفی می‌شوند. برای دانش موضوعی برند، `akampack/docs-brand/company-info/knowledge/INDEX.md` را به‌عنوان نقشه بخوان و فقط پرونده‌های مرتبط با موضوع هر مقاله را باز کن؛ نیازی به بارگذاری همه بانک دانش نیست.
 
 محتوای داخلی منابع انسانی، مالی، امنیتی، مشتریان/تأمین‌کنندگان و عملیات محرمانه نباید در خروجی عمومی بازگو شود. از مستندات برند فقط اطلاعات مرتبط و مجاز برای انتشار را استخراج کن.
 
@@ -20,7 +20,7 @@
 - تحویل: `deliveries/<order_id>.json`
 - فایل‌های مشترک: `shared/`
 
-هر سفارش دارای `status=open`، `quantity`، `social_platforms`، سیاست ضدتکرار و مسیرهای دقیق فایل‌های مرجع و تحویل است. برای جایگاه‌های چرخه، `order_id` و `request_id` شناسه خوانای `content-studio-1` تا `content-studio-5` هستند؛ `internal_order_id` شناسه یکتای چرخه است و باید در وضعیت‌ها/تاریخچه داخلی بدون تغییر بماند. دقیقاً به تعداد `quantity` مقاله بساز؛ کپشن هر پلتفرم باید مستقل و متناسب با همان شبکه باشد. لینک داخلی فقط باید از URL دقیق موجود در content inventory انتخاب شود. اگر یکی از مراجع ناقص یا بریده است، آن را صریح اعلام کن و ادعای بررسی کامل نداشته باش.
+هر سفارش دارای `status=open`، `quantity`، `social_platforms`، سیاست ضدتکرار و مسیرهای دقیق فایل‌های مرجع و تحویل است. برای جایگاه‌های چرخه، `order_id` و `request_id` شناسه خوانای `content-studio-1` تا `content-studio-5` هستند؛ `internal_order_id` شناسه یکتای چرخه است و باید در وضعیت‌ها/تاریخچه داخلی بدون تغییر بماند. دقیقاً به تعداد `quantity` مقاله بساز؛ برای هر مقاله یک تیتر ژورنالیستی مستقل و چهار هشتگ مرتبط تحویل بده. CMS تیتر و لینک canonical را برای همه شبکه‌ها می‌سازد؛ هشتگ‌ها فقط در اینستاگرام نمایش داده می‌شوند و سایر شبکه‌ها فقط تیتر و لینک می‌گیرند. کپشن یا CTA جداگانه تولید نکن. لینک داخلی فقط باید از URL دقیق موجود در content inventory انتخاب شود. اگر یکی از مراجع ناقص یا بریده است، آن را صریح اعلام کن و ادعای بررسی کامل نداشته باش.
 
 تحویل باید در مسیر `deliveries/<order_id>.json`، با `module=content_studio`، `contract=content-studio-delivery-v1`، `status=ready` و شناسه سفارش دقیق ثبت شود. سایت پس از بررسی تکراری‌بودن و اعتبارسنجی ساختار مقاله‌ها، آن‌ها را در بانک خصوصی CMS وارد می‌کند و سفارش مرکزی را تکمیل می‌کند. در صورت رد تکراری، وضعیت نیازمند اصلاح را در فایل status ثبت کن.
 
