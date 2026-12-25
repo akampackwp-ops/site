@@ -212,6 +212,14 @@ try {
             ],
         ],
         'pages'=>['rows'=>[['keys'=>['https://example.test/stretch-film/']]]],
+        'page_queries'=>[
+            'dimensionHeaders'=>[['name'=>'page'],['name'=>'query']],
+            'metricHeaders'=>[['name'=>'clicks'],['name'=>'impressions'],['name'=>'ctr'],['name'=>'position']],
+            'rows'=>[
+                ['keys'=>['https://example.test/stretch-film/','industrial stretch film'],'clicks'=>5,'impressions'=>125,'ctr'=>0.04,'position'=>8.5],
+                ['keys'=>['https://example.test/shrink-film/','shrink film price'],'clicks'=>2,'impressions'=>45,'ctr'=>0.0444,'position'=>12.0],
+            ],
+        ],
     ]]];
     google_reports_json_write($latestSnapshotPath,$latestSnapshot);
     $visibleArchive=google_reports_snapshot_archive(5);
@@ -229,8 +237,12 @@ try {
         &&($keywordBrief['keywords'][0]['query']??'')==='industrial stretch film'
         &&($keywordBrief['keywords'][0]['clicks']??-1)===0
         &&($keywordBrief['keywords'][0]['impressions']??0)===125
-        &&($keywordBrief['keywords'][0]['priority']??'')==='high',
-        'latest SEO keyword analysis processes every native Search Console query row and prioritizes high-impression zero-click terms');
+        &&($keywordBrief['keywords'][0]['priority']??'')==='high'
+        &&($keywordBrief['page_query_rows_analyzed']??0)===2
+        &&($keywordBrief['page_query_rows'][0]['page_url']??'')==='https://example.test/stretch-film/'
+        &&($keywordBrief['page_query_rows'][0]['query']??'')==='industrial stretch film'
+        &&($keywordBrief['page_query_rows'][0]['impressions']??0)===125,
+        'latest SEO analysis preserves every Search Console page-query pair with exact URLs and supporting metrics');
 
 
     $pendingRetentionJob=google_reports_manual_job_create('collect_report',304);
@@ -990,6 +1002,8 @@ $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belo
     $assert(str_contains($seoAdminSource,'google_reports_recent_context(5)')
         &&str_contains($seoAdminSource,'seo_keyword_analysis')
         &&str_contains($seoAdminSource,'seo-google-table')
+        &&str_contains($seoAdminSource,'seo-google-pages-table')
+        &&str_contains($seoAdminSource,'page_query_rows')
         &&str_contains($seoAdminSource,'googleReportsLibrary'),
         'SEO dashboard renders the latest Google report keyword analysis and refreshes it from the newest retained report');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
