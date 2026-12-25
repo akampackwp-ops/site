@@ -562,6 +562,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 $deferred[] = $orderId;
                 error_log('Multilingual delivery import deferred: ' . get_class($exception) . ' / ' . $note);
             }
+        }
     }
     return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
