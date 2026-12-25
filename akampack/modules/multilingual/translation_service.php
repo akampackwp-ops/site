@@ -1123,7 +1123,7 @@ function cms_multilingual_save_entry_robots(PDO $pdo, string $sourceId, string $
         throw new InvalidArgumentException('تنظیم robots ترجمه معتبر نیست.');
     }
     $update = $pdo->prepare(
-        'UPDATE mod_multilingual_entries SET robots = :robots
+        'UPDATE mod_multilingual_entries SET robots = :robots, updated_at = CURRENT_TIMESTAMP
          WHERE source_content_id = :source_id AND locale = :locale'
     );
     $update->execute(['robots' => $robots, 'source_id' => $sourceId, 'locale' => $locale]);
