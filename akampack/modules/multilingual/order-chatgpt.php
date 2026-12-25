@@ -342,7 +342,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
         'ai_ready' => true,
         'ai_instructions' => [
             'Translate every included package into its fixed target.locale.',
-            'Translate the SEO title, SEO description and SEO keyword along with the page content.',
+            'Translate only the body segments and metadata fields explicitly listed in the delta package; preserve all other approved target metadata exactly.',
             'Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.',
             'Do not omit, combine or invent content packages or segments.',
             'Return the same kaveh-translation-bundle structure with every required translation completed.',
@@ -465,12 +465,34 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
                 ];
             }
             usort($segmentIdentity, static fn (array $a, array $b): int => strcmp($a['id'], $b['id']));
+            $metadataIdentity = [];
+            $seenMetadataFields = [];
+            $metadataSegments = $package['metadata_segments'] ?? [];
+            if (!is_array($metadataSegments) || !array_is_list($metadataSegments)
+                || (($package['schema'] ?? null) === 3 && ($package['delta_segments_only'] ?? null) !== true)) return false;
+            foreach ($metadataSegments as $metadataSegment) {
+                if (!is_array($metadataSegment)
+                    || !is_string($metadataSegment['id'] ?? null)
+                    || !is_string($metadataSegment['field'] ?? null)
+                    || !is_string($metadataSegment['source'] ?? null)
+                    || !is_string($metadataSegment['source_hash'] ?? null)
+                    || isset($seenMetadataFields[$metadataSegment['field']])) return false;
+                $seenMetadataFields[$metadataSegment['field']] = true;
+                $metadataIdentity[] = [
+                    'id' => $metadataSegment['id'],
+                    'field' => $metadataSegment['field'],
+                    'source' => $metadataSegment['source'],
+                    'source_hash' => $metadataSegment['source_hash'],
+                ];
+            }
+            usort($metadataIdentity, static fn (array $a, array $b): int => strcmp($a['field'], $b['field']));
             $identity[$key] = json_encode([
                 'format' => $package['format'],
                 'schema' => $package['schema'],
                 'source' => $source,
                 'delta_segments_only' => ($package['delta_segments_only'] ?? false) === true,
                 'segments' => $segmentIdentity,
+                'metadata_segments' => $metadataIdentity,
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         }
         ksort($identity);
@@ -514,6 +536,32 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
         || !is_array($requestedShared) || !is_array($deliveredShared)
         || ($requestedContent === [] && $requestedShared === [])
         || $requestedContent !== $deliveredContent || $requestedShared !== $deliveredShared) return false;
+
+    // Schema 3 orders may alter only metadata fields explicitly included in
+    // metadata_segments. All other previously approved target metadata is immutable.
+    $requestedByKey = [];
+    foreach ($requested['content_packages'] as $package) {
+        $requestedByKey[(string) $package['source']['content_id'] . "\\0" . (string) $package['target']['locale']] = $package;
+    }
+    foreach ($delivered['content_packages'] as $package) {
+        if (($package['schema'] ?? null) !== 3) continue;
+        $key = (string) $package['source']['content_id'] . "\\0" . (string) $package['target']['locale'];
+        $original = $requestedByKey[$key] ?? null;
+        if (!is_array($original)) return false;
+        $changedFields = [];
+        foreach (($original['metadata_segments'] ?? []) as $metadataSegment) {
+            $changedFields[(string) ($metadataSegment['field'] ?? '')] = true;
+        }
+        foreach (['title', 'slug', 'excerpt', 'seo_title', 'seo_description', 'seo_keyword'] as $field) {
+            $originalValue = $original['target'][$field] ?? '';
+            $deliveredValue = $package['target'][$field] ?? '';
+            if (isset($changedFields[$field])) {
+                if (!is_string($deliveredValue) || trim($deliveredValue) === '') return false;
+            } elseif ($deliveredValue !== $originalValue) {
+                return false;
+            }
+        }
+    }
     return true;
 }
 
