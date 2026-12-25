@@ -243,6 +243,7 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
         'content_id' => $contentId,
         'content_title' => (string) $row['title'],
         'source_hash' => (string) $row['source_hash'],
+        'package_sha256' => $packageHash,
         'item_count' => 1,
     ]);
     return ['status' => 'seo-order-created', 'order_id' => $orderId];
