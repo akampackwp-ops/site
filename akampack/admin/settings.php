@@ -830,7 +830,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <section class="panel connection-panel">
 <h2>اتصال OpenAI API</h2>
-<p class="hint">این اتصال مستقل از اشتراک ChatGPT است و هزینه مصرف API جداگانه محاسبه می‌شود. کلید فقط در فضای خصوصی سرور و به‌صورت رمزنگاری‌شده نگهداری می‌شود.</p>
+
 <form method="post" class="settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_openai">
@@ -845,7 +845,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </select></label>
 </div>
 <label class="check-row"><input type="checkbox" name="openai_enabled" value="1" <?= !empty($openaiConfig['enabled']) ? 'checked' : '' ?>> اجازه استفاده از OpenAI در حالت خودکار GitHub</label>
-<p class="hint"><?= !empty($openaiConfig['api_key']) ? 'کلید API ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.' ?> <?= !empty($openaiConfig['tested_at']) ? 'آخرین آزمایش موفق: ' . cms_escape((string)$openaiConfig['tested_at']) : 'اتصال هنوز آزمایش نشده است.' ?></p>
+
 <div class="actions"><button type="submit" data-save-indicator>ذخیره تنظیمات OpenAI</button></div>
 </form>
 <form method="post" class="actions">
@@ -860,12 +860,12 @@ if (($settings['updated_at'] ?? null) === null) {
 <button type="submit" class="danger-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>قطع اتصال OpenAI</button>
 </form>
 <div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
-<p class="hint">هزینه بر اساس توکن‌های گزارش‌شده و نرخ استاندارد مدل محاسبه می‌شود؛ صورتحساب نهایی را در داشبورد OpenAI بررسی کن.</p>
+
 </section>
 <section class="panel connection-panel">
 <h2>اتصال Cloudflare</h2>
 <div data-cloudflare-status class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
-<p class="hint">کلید فعلی هرگز در صفحه یا کد HTML نمایش داده نمی‌شود. برای حفظ کلید ذخیره‌شده، کادر را خالی بگذار؛ فقط اگر قصد تغییر کلید را داری، مقدار جدید GATEWAY_KEY را وارد کن.</p>
+
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_cloudflare">
@@ -876,7 +876,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)
 <span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید ذخیره‌شده خالی بگذار' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span>
 <small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '✓ کلید Gateway روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ کلید Gateway هنوز ذخیره نشده است.' ?></small></label>
-<p class="hint">همین کلید مشترک برای احراز هویت تلگرام و مسیر Google Proxy استفاده می‌شود؛ در Cloudflare فقط Secret با نام GATEWAY_KEY لازم است. مقدار محرمانه روی سرور رمزنگاری می‌شود؛ برای حفظ کلید فعلی، کادر را خالی بگذار و فقط هنگام تغییر، کلید جدید را وارد کن.</p>
+
 </div>
 <footer><span class="hint">پس از ذخیره، مقدار محرمانه دوباره از فضای خصوصی خوانده و صحت ذخیره‌سازی آن بررسی می‌شود؛ سپس اتصال خودکار آزمایش خواهد شد. اگر HTTP 401 دیدی، محیط فعال Worker و Secret متصل به همان Deployment را بررسی کن.</span><button type="submit" data-save-indicator>ذخیره و آزمایش اتصال</button></footer>
 </form>
@@ -899,9 +899,9 @@ catch (Throwable $exception) { error_log('Central GitHub connection status unava
 $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 ?>
 <section class="panel connection-panel">
-    <div><h2>اتصال GitHub</h2><p class="hint">این اتصال مرکزی است و برای سفارش‌ها، دریافت تحویل‌ها و یکپارچه‌سازی‌های سایت استفاده می‌شود؛ مستقل از Content Studio باقی می‌ماند.</p></div>
+    <div><h2>اتصال GitHub</h2></div>
     <div class="cloudflare-status <?= !empty($githubConnectionStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= !empty($githubConnectionStatus['connected']) ? 'حساب GitHub متصل است' : 'حساب GitHub متصل نیست' ?></strong><span><?= cms_escape((string)($githubConnectionStatus['account'] ?? '')) ?></span></div>
-    <?php if (!empty($githubConnectionStatus['updated_at'])): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string)$githubConnectionStatus['updated_at']) ?></p><?php endif; ?>
+    <?php if (!empty($githubConnectionStatus['updated_at'])): ?><?php endif; ?>
     <form method="post" action="<?= cms_escape($githubConnectionAction) ?>" class="settings-form" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_github"><input type="hidden" name="return_to_settings" value="1">
         <label>توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= !empty($githubConnectionStatus['connected']) ? 'توکن جدید را فقط برای جایگزینی وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label>
@@ -924,7 +924,7 @@ $googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
 $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
 ?>
 <section class="panel connection-panel google-connection-panel">
-    <div><h2>اتصال Google Analytics و Search Console</h2><p class="hint">این اتصال متعلق به ماژول گزارش گوگل است و فقط در نصب‌هایی نمایش داده می‌شود که پوشه ماژول فعال باشد. این اتصال برای مرکز عملیات محلی است و به سایت آنلاین مقصد منتقل نمی‌شود.</p></div>
+    <div><h2>اتصال Google Analytics و Search Console</h2></div>
     <div class="cloudflare-status <?= $googleConnected ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $googleConnected ? 'حساب گوگل متصل است' : 'حساب گوگل متصل نیست' ?></strong><span><?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?></span></div>
     <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="settings-form" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -960,7 +960,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <?php endif; ?>
 <?php if ($contentStudioAvailable): ?>
 <section class="panel connection-panel producer-destination-panel">
-    <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2><p class="hint">این اتصال فقط در نصب محلی Content Studio نمایش داده می‌شود. محتوای اجتماعی و تصویر از مرکز عملیات به صف سایت مقصد تحویل می‌شود؛ کلیدهای شبکه‌های اجتماعی فقط روی سایت آنلاین می‌مانند. قطع اتصال در این صفحه فقط کلید را از مرکز عملیات پاک می‌کند؛ برای باطل‌کردن کلید قبلی، در سایت مقصد کلید دریافت جدید بساز.</p></div>
+    <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2></div>
     <div class="cloudflare-status <?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'اتصال مقصد تنظیم شده است' : 'اتصال مقصد تنظیم نشده است' ?></strong><span><?= !empty($contentStudioDestinationConfig['last_four']) ? 'کلید مقصد ····' . cms_escape((string)$contentStudioDestinationConfig['last_four']) : '' ?></span></div>
     <form method="post" class="settings-form" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_social_destination">
@@ -981,19 +981,19 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </section>
 <?php endif; ?>
 <section class="panel settings-social-panel">
-<?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><p class="notice error">بسته Content Studio در این نصب وجود دارد، اما وضعیت فعال و قابل‌استفاده بودن آن تأیید نشده است. برای جلوگیری از مدیریت حساب‌های مقصد در نصب محلی، اتصال‌های مستقیم شبکه‌های اجتماعی پنهان نگه داشته شده‌اند.</p><?php endif; ?>
+<?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><?php endif; ?>
 
 <?php $socialProducerTokenStatus = []; if (!$contentStudioInstalled) { try { $socialProducerTokenStatus = cms_social_producer_token_read(); } catch (Throwable $exception) { $error = $error !== '' ? $error : 'خواندن وضعیت کلید دریافت صف ناموفق بود.'; error_log('Social producer token status read failed: ' . get_class($exception)); } } ?>
 <?php if (!$contentStudioInstalled): ?>
 <div class="social-producer-token">
-    <div><strong>کلید دریافت پست از مرکز عملیات</strong><p class="hint">این کلید را فقط در نصب آنلاین بساز و یک‌بار در تنظیمات اتصال مقصدِ Content Studio محلی وارد کن. با ساخت کلید جدید، کلید قبلی فوراً باطل می‌شود.</p></div>
+    <div><strong>کلید دریافت پست از مرکز عملیات</strong></div>
     <?php if (!empty($socialProducerTokenStatus['last_four'])): ?><span class="hint">کلید فعال ····<?= cms_escape((string)$socialProducerTokenStatus['last_four']) ?></span><?php else: ?><span class="hint">هنوز کلیدی ساخته نشده است.</span><?php endif; ?>
     <?php if ($socialProducerTokenOnce !== ''): ?><label>کلید جدید — فقط همین بار نمایش داده می‌شود<input type="text" dir="ltr" readonly value="<?= cms_escape($socialProducerTokenOnce) ?>" onclick="this.select()"></label><?php endif; ?>
     <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="rotate_social_producer_token"><button type="submit" class="secondary-button"><?= !empty($socialProducerTokenStatus['last_four']) ? 'ساخت و جایگزینی کلید دریافت' : 'ساخت کلید دریافت' ?></button></form>
 </div>
 <?php endif; ?>
 <?php if (!$contentStudioInstalled): ?>
-<div class="settings-social-head"><div><p class="eyebrow">حساب‌های انتشار</p><h2>اتصال شبکه‌های اجتماعی</h2><p class="hint">اطلاعات اتصال در فضای خصوصی سایت و به‌صورت رمزنگاری‌شده نگهداری می‌شوند. برای حفظ کلید قبلی، فیلد کلید را خالی بگذار.</p></div></div>
+<div class="settings-social-head"><div><h2>اتصال شبکه‌های اجتماعی</h2></div></div>
 <form method="post" class="settings-social-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_social_connections">
@@ -1017,7 +1017,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <footer><span class="hint">کلیدهای محرمانه در این صفحه نمایش داده نمی‌شوند.</span><button type="submit" data-save-indicator>ذخیره اتصال شبکه‌ها</button></footer>
 </form>
 <form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
-<?php else: ?><p class="hint">این نصب مرکز عملیات محلی است؛ اتصال حساب‌های شبکه‌های اجتماعی و صف انتشار در سایت آنلاین مدیریت می‌شوند. از کارت «اتصال مرکز عملیات به سایت آنلاین» برای تحویل پست‌ها استفاده کن.</p><?php endif; ?>
+<?php else: ?><?php endif; ?>
 </section>
 </section>
 
