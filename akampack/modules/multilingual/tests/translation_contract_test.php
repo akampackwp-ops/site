@@ -66,7 +66,7 @@ $archiveRouteCode = $archiveRouteStart !== false && $archiveRouteEnd !== false
     : '';
 $assert($archiveRouteCode !== '' && !str_contains($archiveRouteCode, 'cms_db(')
     && !str_contains($archiveRouteCode, 'cms_settings_repository_get(')
-    && str_contains($archiveRouteCode, "['blog_locales'][$locale]"),
+    && str_contains($archiveRouteCode, "['blog_locales'][\$locale]"),
     'blog archive routing uses the generated locale map and never opens a database connection');
 $assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
