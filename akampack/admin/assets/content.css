@@ -403,3 +403,9 @@ body:is(.page-editor,.article-editor){background:#fff}
 .pages-list .content-title-edit,
 .pages-list .content-title-edit:hover{color:#344553}
 .pages-list .content-status-action{font-weight:500}
+
+
+/* Page list: compact controls without visible field labels. */
+.pages-list .content-filters label .visually-hidden,
+.pages-list .content-bulk-select .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.pages-list .content-summary{border:0!important;border-radius:7px!important;background:#e8f4ec!important;color:#24623b!important;box-shadow:none!important}
