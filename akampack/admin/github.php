@@ -658,6 +658,6 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <?php endif; ?>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/github.js?v=2-20261225')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/github.js?v=3-20261225')) ?>" defer></script>
 </body>
 </html>
