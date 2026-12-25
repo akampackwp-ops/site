@@ -110,12 +110,12 @@ try {
     }
     cms_multilingual_record_slug_redirect($redirectTestRoot, 'en', 'page', 'gamma', null, 410);
     $redirectMap = json_decode((string) file_get_contents($redirectMapPath), true, 32, JSON_THROW_ON_ERROR);
-    if (($redirectMap['page:alpha']['status'] ?? null) !== 410
-        || array_key_exists('slug', $redirectMap['page:alpha'])
-        || ($redirectMap['page:beta']['status'] ?? null) !== 410
-        || array_key_exists('slug', $redirectMap['page:beta'])
+    if (($redirectMap['page:alpha']['status'] ?? null) !== 302
+        || ($redirectMap['page:alpha']['slug'] ?? null) !== 'gamma'
+        || ($redirectMap['page:beta']['status'] ?? null) !== 301
+        || ($redirectMap['page:beta']['slug'] ?? null) !== 'gamma'
         || ($redirectMap['page:gamma']['status'] ?? null) !== 410) {
-        throw new RuntimeException('Deleting a translated entry must retire its current slug and every historical alias with terminal 410 responses.');
+        throw new RuntimeException('Deleting a translated entry must preserve historical aliases while their current destination returns terminal 410.');
     }
 } finally {
     $redirectMapPath = $redirectTestRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html';
