@@ -748,6 +748,33 @@ function google_reports_city_name_map():array {
 function google_reports_display_city_name(mixed $value):string {
     return google_reports_display_lookup($value,google_reports_city_name_map());
 }
+function google_reports_display_source_label(mixed $value):string {
+    if(!is_scalar($value)||is_bool($value))return 'منبع نامشخص';
+    $raw=trim((string)$value);
+    if($raw==='')return 'منبع نامشخص';
+    $key=strtolower(preg_replace('/\\s+/u',' ',$raw)??$raw);
+    $labels=[
+        '(direct) / (none)'=>'ورود مستقیم','direct / (none)'=>'ورود مستقیم','(direct) / none'=>'ورود مستقیم',
+        'google / organic'=>'گوگل','google / cpc'=>'تبلیغات گوگل','google / referral'=>'گوگل',
+        'bing / organic'=>'بینگ','yandex / organic'=>'یاندکس','yandex.ru / referral'=>'یاندکس',
+        'e-estekhdam.com / referral'=>'سایت ای‌استخدام','l.wl.co / referral'=>'لینک کوتاه خارجی',
+        'ig / social'=>'اینستاگرام','instagram / social'=>'اینستاگرام','instagram.com / referral'=>'اینستاگرام',
+        'alikave.ir / referral'=>'سایت آلیکَوه','chatgpt.com / ai-assistant'=>'چت‌جی‌پی‌تی',
+        't.co / referral'=>'ایکس','twitter / social'=>'ایکس','twitter.com / referral'=>'ایکس','x / social'=>'ایکس','x.com / referral'=>'ایکس',
+        '(not set)'=>'منبع نامشخص','(not set) / (not set)'=>'منبع نامشخص'
+    ];
+    if(isset($labels[$key]))return $labels[$key];
+    $parts=preg_split('/\\s*\\/\\s*/u',$raw,2);
+    $source=trim((string)($parts[0]??$raw));
+    $medium=strtolower(trim((string)($parts[1]??'')));
+    if($medium==='referral'){
+        if($source===''||strtolower($source)==='(not set)')return 'منبع نامشخص';
+        return 'سایت '.$source;
+    }
+    if($medium==='organic')return $source;
+    if($medium==='(none)'||$medium==='none')return 'ورود مستقیم';
+    return $raw;
+}
 function google_reports_display_number(mixed $value):string {
     if(!is_numeric($value))return '—';
     $formatted=number_format((float)$value,0,'.',',');

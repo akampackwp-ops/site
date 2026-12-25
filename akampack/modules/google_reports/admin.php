@@ -383,7 +383,7 @@ $localizeGa4Value=static function(string $key,mixed $value)use($cityNames,$osNam
     if($key==='operatingSystem')return $osNames[$text]??$text;
     if($key==='browser')return $browserNames[$text]??$text;
     if($key==='sessionDefaultChannelGroup')return $channelNames[$text]??$text;
-    if($key==='sessionSourceMedium')return $sourceNames[strtolower(trim($text))]??$text;
+    if($key==='sessionSourceMedium')return google_reports_display_source_label($text);
     return $text;
 };
 $siteUrlForReport=(string)($latestSnapshot['site']['url']??'');

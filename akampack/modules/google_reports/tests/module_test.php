@@ -37,6 +37,13 @@ try {
     $assert(google_reports_display_city_name('Babol')==='بابل','city dictionary translates a Persian city name received in Latin characters');
     $assert(google_reports_display_city_name('  Weihai ')==='ویهای','city dictionary tolerates whitespace around source values');
     $assert(google_reports_display_city_name('Unknown Place')==='Unknown Place','unknown city names remain unchanged rather than receiving guessed translations');
+    $assert(google_reports_display_source_label('e-estekhdam.com / referral')==='سایت ای‌استخدام','referral source label removes the technical medium and identifies e-estekhdam in Persian');
+    $assert(google_reports_display_source_label('yandex.ru / referral')==='یاندکس','Yandex referral source is displayed with its Persian brand name');
+    $assert(google_reports_display_source_label('l.wl.co / referral')==='لینک کوتاه خارجی','short external redirect source receives a concise Persian label');
+    $assert(google_reports_display_source_label('(direct) / (none)')==='ورود مستقیم','direct traffic receives a concise Persian label');
+    $assert(google_reports_display_source_label('google / organic')==='گوگل','Google organic traffic is displayed as Google');
+    $assert(google_reports_display_source_label('unknown-example.org / referral')==='سایت unknown-example.org','unknown referral sources hide the referral suffix but preserve the identifiable domain');
+
 
     $assert(google_reports_display_number(35.38)==='۳۵'&&google_reports_display_number(35.5)==='۳۶','percentage display removes decimals and rounds exact halves upward');
     $assert(google_reports_round_display_decimals('رتبه 2.1 و درصد ۳۵٫۵۰٪')==='رتبه ۲ و درصد ۳۶٪','AI narrative decimal values are normalized in both Latin and Persian digit forms');
