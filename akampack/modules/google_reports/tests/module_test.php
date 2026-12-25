@@ -24,6 +24,13 @@ $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&
 
 try {
     $assert(google_reports_display_number(2.1)==='۲'&&google_reports_display_number(2.5)==='۳','all displayed numeric metrics round to whole Persian integers using half-up rounding');
+
+    $assert(google_reports_display_lookup('  Organic   Search ',['Organic Search'=>'جستجوی طبیعی'])==='جستجوی طبیعی','display dictionary lookup normalizes surrounding and repeated whitespace');
+    $assert(google_reports_display_lookup('GOOGLE / ORGANIC',['google / organic'=>'گوگل'])==='گوگل','display dictionary lookup ignores ASCII letter casing');
+    $assert(google_reports_display_lookup('عبارت فارسی',['google'=>'گوگل'])==='عبارت فارسی','display dictionary lookup preserves already Persian values');
+    $assert(google_reports_display_lookup('Unknown City',['Berlin'=>'برلین'])==='Unknown City','display dictionary lookup preserves unknown source values instead of guessing');
+    $assert(google_reports_display_lookup('',['Berlin'=>'برلین'])==='نامشخص','display dictionary lookup handles empty values safely');
+    $assert(google_reports_display_lookup(null,['Berlin'=>'برلین'])==='نامشخص','display dictionary lookup handles non-scalar values safely');
     $assert(google_reports_display_number(35.38)==='۳۵'&&google_reports_display_number(35.5)==='۳۶','percentage display removes decimals and rounds exact halves upward');
     $assert(google_reports_round_display_decimals('رتبه 2.1 و درصد ۳۵٫۵۰٪')==='رتبه ۲ و درصد ۳۶٪','AI narrative decimal values are normalized in both Latin and Persian digit forms');
     $assert(google_reports_round_display_decimals('نسخه v2.1 و مسیر /2.1')==='نسخه v2.1 و مسیر /2.1','display normalization preserves version identifiers and slash-delimited paths');

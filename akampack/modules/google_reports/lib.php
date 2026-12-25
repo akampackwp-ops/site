@@ -715,6 +715,28 @@ function google_reports_github_write(string $path,array $data,string $message): 
     if(isset($existing['sha']))$payload['sha']=$existing['sha'];
     return google_reports_github_request('PUT',$path,$payload);
 }
+/**
+ * Resolve a manager-facing label without mutating the source value.
+ * Dictionary keys may use their canonical spelling; matching is tolerant of
+ * surrounding/repeated whitespace and ASCII letter casing.
+ */
+function google_reports_display_lookup(mixed $value,array $dictionary,string $fallback='preserve'):string {
+    if(!is_scalar($value)||is_bool($value))return 'نامشخص';
+    $text=trim((string)$value);
+    if($text==='')return 'نامشخص';
+    if(array_key_exists($text,$dictionary)&&is_string($dictionary[$text]))return $dictionary[$text];
+    $normalized=preg_replace('/\\s+/u',' ',$text);
+    if(!is_string($normalized))$normalized=$text;
+    $normalized=strtolower(trim($normalized));
+    foreach($dictionary as $key=>$label){
+        if(!is_string($key)||!is_string($label))continue;
+        $candidate=preg_replace('/\\s+/u',' ',trim($key));
+        if(!is_string($candidate))$candidate=trim($key);
+        if(strtolower($candidate)===$normalized)return $label;
+    }
+    return $fallback==='unknown'?'نامشخص':$text;
+}
+
 function google_reports_display_number(mixed $value):string {
     if(!is_numeric($value))return '—';
     $formatted=number_format((float)$value,0,'.',',');
