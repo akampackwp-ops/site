@@ -474,6 +474,8 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-chatgpt-prompt:disabled{opacity:.65;cursor:wait}
 .github-chatgpt-prompt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;direction:ltr}
 .github-chatgpt-prompt.is-done{border-color:#bfe3d6;background:#edf9f4;color:#217455}
+.github-chatgpt-prompt.is-error{border-color:#f0c5c2;background:#fff2f1;color:#b42318}
+.github-chatgpt-prompt-feedback.is-error{color:#b42318}
 .github-chatgpt-prompt-feedback{position:static;align-items:center;gap:5px;white-space:nowrap;color:#217455;font-size:11px;font-weight:700;opacity:0;transform:translateX(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
 .github-chatgpt-prompt-feedback[hidden]{display:none!important}
 .github-chatgpt-prompt-feedback.is-visible{display:inline-flex;opacity:1;transform:translateX(0)}
@@ -618,7 +620,7 @@ $promptLines = array_merge($promptLines, [
 ]);
 $chatgptPrompt = implode("\n", $promptLines);
 ?>
-<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" onclick="copyGithubPrompt(this); return false;" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -674,138 +676,6 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <?php endif; ?>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
-<script>
-(() => {
-  'use strict';
-  const status = document.querySelector('[data-github-ajax-status]');
-  const setStatus = (message, failed = false) => {
-    if (!status) return;
-    status.textContent = message || '';
-    status.classList.toggle('error', failed);
-    status.hidden = !message;
-  };
-  window.copyGithubPrompt = async (button) => {
-    const prompt = button && button.getAttribute('data-chatgpt-prompt') || '';
-    const feedback = button && button.parentElement.querySelector('[data-copy-feedback]');
-    const showCopyMessage = (message, failed = false) => {
-      if (feedback) {
-        feedback.textContent = message;
-        feedback.hidden = false;
-        feedback.style.cssText = 'display:inline-flex!important;align-items:center;margin-inline-start:8px;color:' + (failed ? '#b42318' : '#217455') + ';font-size:12px;font-weight:700;white-space:nowrap;opacity:1;visibility:visible;';
-      }
-      button.textContent = message;
-    };
-    if (!prompt.trim()) {
-      showCopyMessage('متن خالی است', true);
-      return;
-    }
-    try {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        await navigator.clipboard.writeText(prompt);
-      } else {
-        const helper = document.createElement('textarea');
-        helper.value = prompt;
-        helper.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
-        document.body.appendChild(helper);
-        helper.focus();
-        helper.select();
-        const copied = document.execCommand('copy');
-        helper.remove();
-        if (!copied) throw new Error('کپی انجام نشد');
-      }
-      showCopyMessage('✓ کپی شد');
-      button.classList.add('is-done');
-      window.setTimeout(() => {
-        button.classList.remove('is-done');
-        button.textContent = '';
-        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
-        if (feedback) feedback.hidden = true;
-      }, 2200);
-    } catch (error) {
-      showCopyMessage('کپی نشد', true);
-      window.setTimeout(() => {
-        if (feedback) feedback.hidden = true;
-        button.textContent = '';
-        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
-      }, 2600);
-    }
-  };
-  const refreshCard = async () => {
-    const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
-    if (!page.ok) return;
-    const markup = await page.text();
-    const parsed = new DOMParser().parseFromString(markup, 'text/html');
-    const currentCard = document.querySelector('.github-card-wide');
-    const nextCard = parsed.querySelector('.github-card-wide');
-    if (currentCard && nextCard) currentCard.replaceWith(nextCard);
-  };
-  document.addEventListener('submit', async (event) => {
-    const form = event.target instanceof Element ? event.target.closest('form.github-action-publish, form.github-action-refresh') : null;
-    if (!form) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    if (form.dataset.busy === '1') return;
-    form.dataset.busy = '1';
-    const publishing = form.classList.contains('github-action-publish');
-    const button = form.querySelector('button[type="submit"]');
-    if (button) button.disabled = true;
-    let sent = 0;
-    let failed = 0;
-    let keepGoing = true;
-    let prepareSharedIndexes = true;
-    try {
-      while (keepGoing) {
-        const payload = new FormData(form);
-        if (publishing) {
-          payload.set('prepare_shared_indexes', prepareSharedIndexes ? '1' : '0');
-          prepareSharedIndexes = false;
-        }
-        if (publishing && sent === 0) setStatus('در حال آماده‌سازی و ارسال سفارش‌ها…');
-        const response = await fetch(window.location.pathname + window.location.search, {
-          method: 'POST', body: payload, credentials: 'same-origin', cache: 'no-store',
-          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-        });
-        const raw = await response.text();
-        let result;
-        try { result = JSON.parse(raw.replace(/^\uFEFF/, '').trim()); }
-        catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست (HTTP ' + response.status + ').'); }
-        if (!response.ok || result.ok !== true) throw new Error(result.message || 'عملیات انجام نشد.');
-        if (!publishing) {
-          setStatus(result.message || 'دریافت سفارش‌ها انجام شد.', result.partial === true);
-          await refreshCard();
-          const refreshedButton = document.querySelector('.github-action-refresh button[type="submit"]');
-          if (refreshedButton && result.has_updates !== true && result.has_failures !== true) {
-            refreshedButton.disabled = true;
-            refreshedButton.title = 'فعلاً سفارش یا خروجی جدیدی برای دریافت وجود ندارد.';
-            window.setTimeout(() => {
-              const currentButton = document.querySelector('.github-action-refresh button[type="submit"]');
-              if (currentButton) { currentButton.disabled = false; currentButton.removeAttribute('title'); }
-            }, 60000);
-          }
-          break;
-        }
-        sent += Number(result.published_count || 0);
-        failed += Number(result.failed_count || 0);
-        // Continue after every successful one-order batch. The next short request
-        // confirms whether the queue is empty; do not rely only on a potentially
-        // stale remaining-order count when several modules enqueue at once.
-        keepGoing = Number(result.published_count || 0) > 0 && failed === 0;
-        setStatus(keepGoing
-          ? 'ارسال مرحله‌ای ادامه دارد؛ ' + sent + ' سفارش ثبت شد…'
-          : (failed > 0
-            ? 'ارسال متوقف شد؛ مجموع ' + sent + ' سفارش ثبت شد و یک سفارش ناموفق ماند. برای تلاش مجدد همین دکمه را دوباره بزنید.'
-            : (sent > 0 ? 'ارسال کامل شد؛ مجموع ' + sent + ' سفارش در GitHub ثبت شد.' : (result.message || 'سفارش آماده‌ای برای ارسال وجود ندارد.'))));
-        if (keepGoing) await new Promise(resolve => setTimeout(resolve, 120));
-      }
-      await refreshCard();
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.', true);
-    } finally {
-      if (button) button.disabled = false;
-      delete form.dataset.busy;
-      }
-  }, true);
-})();
-</script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/github.js?v=2-20261225')) ?>" defer></script>
 </body>
 </html>
