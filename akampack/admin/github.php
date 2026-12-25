@@ -468,7 +468,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-module-summary>span{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;border:1px solid #e3eaec;border-radius:12px;background:#fbfdfd;color:#21434e}
 .github-module-summary>span>strong{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;color:#21434e;font-size:14px;font-weight:700}
 .github-module-summary-card>strong>span{min-width:0}
-.github-chatgpt-prompt{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:1px solid #dce8e7;border-radius:8px;background:#fff;color:#245f5b;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.github-chatgpt-prompt{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:1px solid #dce8e7;border-radius:8px;background:#fff;color:#245f5b;text-decoration:none;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .github-chatgpt-prompt:hover{border-color:#b9d8d2;background:#edf7f5}
 .github-chatgpt-prompt:disabled{opacity:.65;cursor:wait}
 .github-chatgpt-prompt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;direction:ltr}
@@ -594,7 +594,7 @@ array_push($promptLines,
 );
 $chatgptPrompt = implode("\n", $promptLines);
 ?>
-<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="ساخت پرامپت و باز کردن ChatGPT" title="ساخت پرامپت و باز کردن ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><a class="github-chatgpt-prompt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="باز کردن ChatGPT و کپی دستورکار" title="باز کردن ChatGPT و کپی دستورکار"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -660,22 +660,18 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     status.classList.toggle('error', failed);
     status.hidden = !message;
   };
-  // Capture phase prevents other admin handlers from swallowing this click.
+  // The anchor opens ChatGPT natively; this handler only copies the prompt.
   document.addEventListener('click', async (event) => {
     const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
-    const button = target && target.closest ? target.closest('button.github-chatgpt-prompt') : null;
-    if (!button || button.disabled) return;
-    event.preventDefault();
-    event.stopPropagation();
+    const button = target && target.closest ? target.closest('a.github-chatgpt-prompt') : null;
+    if (!button) return;
     const prompt = button.getAttribute('data-chatgpt-prompt') || '';
     if (!prompt.trim()) {
       setStatus('متن سفارش برای ساخت پرامپت پیدا نشد.', true);
       window.alert('متن سفارش برای ساخت پرامپت پیدا نشد.');
       return;
     }
-    button.disabled = true;
-    // Open synchronously in the user gesture, before awaiting clipboard access.
-    const chatTab = window.open('https://chatgpt.com/', '_blank');
+    event.stopPropagation();
     try {
       let copied = false;
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -696,9 +692,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
       }
       if (!copied) throw new Error('کپی خودکار انجام نشد؛ اجازه دسترسی Clipboard مرورگر را فعال کن.');
       button.classList.add('is-done');
-      const message = chatTab
-        ? 'پرامپت کپی شد و ChatGPT باز شد؛ در صفحه ChatGPT کلیدهای Ctrl+V را بزن.'
-        : 'پرامپت کپی شد؛ باز شدن ChatGPT توسط مرورگر مسدود شد. آن را دستی باز کن و Ctrl+V بزن.';
+      const message = 'پرامپت کپی شد؛ در صفحه ChatGPT کلیدهای Ctrl+V را بزن.';
       setStatus(message);
       if (!status) window.alert(message);
       window.setTimeout(() => button.classList.remove('is-done'), 1800);
@@ -707,7 +701,6 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
       setStatus(message, true);
       window.alert(message);
     } finally {
-      button.disabled = false;
     }
   }, true);
   const refreshCard = async () => {
