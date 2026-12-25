@@ -123,6 +123,9 @@ $assert(str_contains($translationServiceSource, "TRIM(COALESCE(c.seo_title, ''))
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_site_seo_ready(PDO $pdo): bool')
     && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 2,
     'manual and automatic shared-language orders wait until every published page and article has complete SEO metadata');
+$assert(str_contains($translationServiceSource, "content_type IN ('page', 'article')")
+    && str_contains($translationServiceSource, 'تهیه بسته یکپارچه ترجمه تا تکمیل سئوی همه برگه‌ها'),
+    'site-wide readiness ignores unrelated content types and direct bundle export enforces the same SEO prerequisite');
 $assert(str_contains($translationServiceSource, 'ورود ترجمه اجزای مشترک سایت تا تکمیل سئوی همه برگه‌ها')
     && str_contains($translationServiceSource, 'cms_multilingual_site_seo_ready($pdo)'),
     'an already-created shared translation delivery cannot be imported before site-wide SEO is complete');
@@ -154,8 +157,10 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $readinessPdo = new PDO('sqlite::memory:');
     $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $readinessPdo->exec("CREATE TABLE content_items (content_type TEXT, status TEXT, seo_title TEXT, seo_description TEXT, seo_keyword TEXT)");
-    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders wait when no published content exists');
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'an empty site has no outstanding page/article SEO prerequisites');
     $insertReadiness = $readinessPdo->prepare('INSERT INTO content_items (content_type, status, seo_title, seo_description, seo_keyword) VALUES (?, ?, ?, ?, ?)');
+    $insertReadiness->execute(['custom', 'published', '', '', '']);
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'published non-page/article records do not block translation readiness');
     $insertReadiness->execute(['page', 'published', 'Page SEO', 'Page description', 'page keyword']);
     $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders unlock when a published page has complete SEO');
     $insertReadiness->execute(['article', 'published', 'Article SEO', 'Article description', 'article keyword']);
