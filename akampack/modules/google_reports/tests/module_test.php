@@ -247,6 +247,13 @@ try {
     $throws(static fn()=>cms_seo_report_store($staleCoreReport),'an older report cannot replace a newer core SEO report');
     $assert((cms_seo_report_get()['primary_report_id']??'')===($sharedReportContext['primary_report_id']??''),
         'a rejected stale report leaves the previously stored core SEO report intact');
+    $sameReportNewStorageTime=$coreStoredReport;
+    $sameReportNewStorageTime['stored_at']='2099-01-01T00:00:00Z';
+    $reportWithNewAnalysis=$coreStoredReport;
+    $reportWithNewAnalysis['reports'][0]['analysis']=['overview'=>'تحلیل تکمیل‌شده پس از دریافت'];
+    $assert(cms_seo_report_fingerprint($coreStoredReport)===cms_seo_report_fingerprint($sameReportNewStorageTime)
+        &&cms_seo_report_fingerprint($coreStoredReport)!==cms_seo_report_fingerprint($reportWithNewAnalysis),
+        'report fingerprint ignores storage timestamps but detects later analysis revisions for the same snapshot');
     $assert(!is_file($oldHistoryPath)&&is_file($currentHistoryPath),'analysis history outside the latest five reports is removed while retained report analysis remains available');
     $assert(($sharedReportContext['available']??false)===true&&($sharedReportContext['report_count']??0)===5
         &&($sharedReportContext['primary_report_id']??'')===$archiveIds[5]
