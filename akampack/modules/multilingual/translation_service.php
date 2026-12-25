@@ -1,6 +1,37 @@
 <?php
 declare(strict_types=1);
 
+/** Verify a named database index has the exact expected columns and uniqueness. */
+function cms_multilingual_index_matches(PDO $pdo, string $table, string $index, array $columns, bool $unique): bool
+{
+    foreach ([$table, $index, ...$columns] as $identifier) {
+        if (!is_string($identifier) || preg_match('/\\A[a-zA-Z0-9_]{1,64}\\z/D', $identifier) !== 1) {
+            throw new InvalidArgumentException('شناسه ایندکس چندزبانه معتبر نیست.');
+        }
+    }
+    if ($columns === []) throw new InvalidArgumentException('ستون‌های ایندکس چندزبانه خالی هستند.');
+    $statement = $pdo->prepare(
+        'SELECT COLUMN_NAME, NON_UNIQUE, SEQ_IN_INDEX
+         FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND INDEX_NAME = :index_name
+         ORDER BY SEQ_IN_INDEX'
+    );
+    $statement->execute(['table_name' => $table, 'index_name' => $index]);
+    $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+    if ($rows === []) return false;
+    $actualColumns = [];
+    foreach ($rows as $row) {
+        $actualColumns[] = (string) ($row['COLUMN_NAME'] ?? '');
+        if ((int) ($row['NON_UNIQUE'] ?? 1) !== ($unique ? 0 : 1)) {
+            throw new RuntimeException('ارتقای چندزبانه متوقف شد؛ تعریف ایندکس موجود با یکتایی مورد انتظار مطابقت ندارد: ' . $index);
+        }
+    }
+    if ($actualColumns !== array_values($columns)) {
+        throw new RuntimeException('ارتقای چندزبانه متوقف شد؛ ستون‌های ایندکس موجود با ساختار مورد انتظار مطابقت ندارند: ' . $index);
+    }
+    return true;
+}
+
 /** Reject legacy locale prefixes that would collide with the unique URL-prefix index. */
 function cms_multilingual_assert_unique_url_prefixes(PDO $pdo): void
 {
