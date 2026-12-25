@@ -204,8 +204,8 @@ function cms_redirect_record_content_slug_change(array $existing, array $metadat
 function cms_redirect_record_category_slug_change(PDO $pdo, int $categoryId, string $oldSlug, string $newSlug): void
 {
     if ($categoryId < 1
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldSlug) !== 1
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $newSlug) !== 1
+        || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $oldSlug) !== 1
+        || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $newSlug) !== 1
         || $oldSlug === $newSlug) return;
     $oldBase = '/blog/category/' . $oldSlug;
     $newBase = '/blog/category/' . $newSlug;
