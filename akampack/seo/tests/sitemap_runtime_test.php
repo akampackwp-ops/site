@@ -59,8 +59,8 @@ $assert(!preg_match('~<loc>https://example\\.test/ar/</loc>~', $xml),
 $assert(str_contains($xml, '<loc>https://example.test/other-persian/</loc>')
     && str_contains($xml, '<loc>https://example.test/en/other-english/</loc>'), 'ordinary page and independently named translation are both included');
 $pdo->exec("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at, robots) VALUES
-    (3, 'source-hidden', 'page', 'published', 'hidden-source', '2026-12-25 10:00:00', '2026-12-01 10:00:00', 'noindex,follow'),
-    (4, 'source-indexable', 'page', 'published', 'indexable-source', '2026-12-25 10:00:00', '2026-12-01 10:00:00', NULL)");
+    (20001, 'source-hidden', 'page', 'published', 'hidden-source', '2026-12-25 10:00:00', '2026-12-01 10:00:00', 'noindex,follow'),
+    (20002, 'source-indexable', 'page', 'published', 'indexable-source', '2026-12-25 10:00:00', '2026-12-01 10:00:00', NULL)");
 $pdo->exec("INSERT INTO mod_multilingual_entries (source_content_id, locale, content_type, slug, status, equivalence_verified, updated_at, published_at, robots) VALUES
     ('source-hidden', 'en', 'page', 'hidden-english', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00', 'index,follow'),
     ('source-hidden', 'ar', 'page', 'hidden-arabic', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00', 'noindex,follow'),
