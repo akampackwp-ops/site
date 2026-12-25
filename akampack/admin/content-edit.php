@@ -349,10 +349,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <summary class="page-tool-icon page-seo-trigger" aria-label="تنظیمات سئو" title="سئو"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></summary>
 <div class="page-tool-popover page-seo-popover">
 <div class="seo-panel-heading"><strong>تنظیمات سئو</strong><span class="seo-status is-none" data-seo-status>سئو نشده</span></div>
-<div class="seo-score-grid"><div class="seo-score-card"><span>امتیاز سئو</span><strong data-seo-score>۰</strong><small>از ۱۰۰</small></div><div class="seo-score-card readability"><span>خوانایی محتوا</span><strong data-readability-score>۰</strong><small>از ۱۰۰</small></div></div>
-<div class="seo-progress"><span data-seo-progress></span></div>
-<p class="seo-hint" data-seo-hint>برای دریافت ارزیابی، عنوان و توضیحات سئو را تکمیل کنید.</p>
-<div class="seo-findings" data-seo-findings aria-live="polite"></div>
 <label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value="<?= cms_escape($values['seo_keyword']) ?>"></label>
 <label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
 <label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
@@ -363,6 +359,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <option value="noindex,follow" <?= $values['robots'] === 'noindex,follow' ? 'selected' : '' ?>>noindex, follow</option>
 <option value="noindex,nofollow" <?= $values['robots'] === 'noindex,nofollow' ? 'selected' : '' ?>>noindex, nofollow</option>
 </select><small>در حالت پیش‌فرض، سیاست عمومی زبان اعمال می‌شود. انتخاب این قسمت فقط روی همین محتوا اثر دارد.</small></label>
+<div class="page-seo-analysis-scroll" aria-label="نکته‌ها و ارزیابی سئو">
+<div class="seo-score-grid"><div class="seo-score-card"><span>امتیاز سئو</span><strong data-seo-score>۰</strong><small>از ۱۰۰</small></div><div class="seo-score-card readability"><span>خوانایی محتوا</span><strong data-readability-score>۰</strong><small>از ۱۰۰</small></div></div>
+<div class="seo-progress"><span data-seo-progress></span></div>
+<p class="seo-hint" data-seo-hint>برای دریافت ارزیابی، عنوان و توضیحات سئو را تکمیل کنید.</p>
+<div class="seo-findings" data-seo-findings aria-live="polite"></div>
+</div>
 </div>
 </details>
 <details class="page-tool">
