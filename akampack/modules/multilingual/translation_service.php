@@ -604,6 +604,29 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
         if (strlen($redirectJson) > 1_048_576) throw new RuntimeException('تاریخچه پیشوندهای زبان از اندازه مجاز عبور کرده است.');
         cms_multilingual_write_html($directory, 'locale-redirects.html', $redirectJson);
     }
+
+    $unavailableRows = $pdo->query(
+        "SELECT r.old_prefix AS prefix
+         FROM mod_multilingual_prefix_redirects r
+         LEFT JOIN mod_multilingual_languages l ON l.locale = r.locale
+         WHERE l.locale IS NULL OR (l.is_enabled = 0 AND l.is_source = 0)
+         UNION
+         SELECT url_prefix AS prefix FROM mod_multilingual_languages
+         WHERE is_enabled = 0 AND is_source = 0
+         ORDER BY prefix"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $unavailableMap = cms_multilingual_unavailable_prefix_payload($map, $unavailableRows);
+    $unavailablePath = $directory . DIRECTORY_SEPARATOR . 'locale-unavailable.html';
+    if ($unavailableMap === []) {
+        if (is_link($unavailablePath)) throw new RuntimeException('نقشه زبان‌های غیرفعال symlink است.');
+        if (is_file($unavailablePath) && !@unlink($unavailablePath)) {
+            throw new RuntimeException('نقشه زبان‌های غیرفعال پاک نشد.');
+        }
+    } else {
+        $unavailableJson = json_encode($unavailableMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        if (strlen($unavailableJson) > 1_048_576) throw new RuntimeException('نقشه زبان‌های غیرفعال از اندازه مجاز عبور کرده است.');
+        cms_multilingual_write_html($directory, 'locale-unavailable.html', $unavailableJson);
+    }
     cms_multilingual_build_homepage_map($pdo);
     return $mapPath;
 }
@@ -698,6 +721,24 @@ function cms_multilingual_prefix_redirect_payload(array $activeLocalesByPrefix, 
         $redirectMap[$oldPrefix] = $currentPrefix;
     }
     return $redirectMap;
+}
+
+/** Build terminal 410 routes for disabled or deleted locale prefixes. */
+function cms_multilingual_unavailable_prefix_payload(array $activeLocalesByPrefix, array $rows): array
+{
+    $reservedPrefixes = ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','article','page','uploads','storage','app','docs','modules','favicon','index','home'];
+    $unavailable = [];
+    foreach ($rows as $row) {
+        if (!is_array($row) || !is_string($row['prefix'] ?? null)) continue;
+        $prefix = $row['prefix'];
+        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
+            || in_array($prefix, $reservedPrefixes, true)
+            || isset($activeLocalesByPrefix[$prefix])) {
+            continue;
+        }
+        $unavailable[$prefix] = true;
+    }
+    return $unavailable;
 }
 
 /** Persist the DB-free route map consumed by static.php for locale homepage requests. */
@@ -842,17 +883,29 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     $pdo->beginTransaction();
     try {
         $lockLanguage = $pdo->prepare(
-            'SELECT is_source FROM mod_multilingual_languages WHERE locale = :locale FOR UPDATE'
+            'SELECT is_source, url_prefix FROM mod_multilingual_languages WHERE locale = :locale FOR UPDATE'
         );
         $lockLanguage->execute(['locale' => $locale]);
-        $lockedSource = $lockLanguage->fetchColumn();
-        if ($lockedSource === false || (int) $lockedSource === 1) {
+        $lockedLanguage = $lockLanguage->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($lockedLanguage) || (int) $lockedLanguage['is_source'] === 1) {
             throw new RuntimeException('زبان هنگام حذف تغییر کرده یا زبان مبدأ است.');
         }
+        $currentPrefix = (string) $lockedLanguage['url_prefix'];
+        $rememberPrefix = $pdo->prepare(
+            'INSERT INTO mod_multilingual_prefix_redirects (old_prefix, locale)
+             SELECT :prefix, :locale
+             WHERE NOT EXISTS (
+                 SELECT 1 FROM mod_multilingual_prefix_redirects WHERE old_prefix = :existing_prefix
+             )'
+        );
+        $rememberPrefix->execute([
+            'prefix' => $currentPrefix,
+            'locale' => $locale,
+            'existing_prefix' => $currentPrefix,
+        ]);
         foreach ([
             'DELETE FROM mod_multilingual_translation_jobs WHERE locale = :locale',
             'DELETE FROM mod_multilingual_build_queue WHERE locale = :locale',
-            'DELETE FROM mod_multilingual_prefix_redirects WHERE locale = :locale',
             'DELETE FROM mod_multilingual_entries WHERE locale = :locale',
             'DELETE FROM mod_multilingual_shared WHERE locale = :locale',
             'DELETE FROM mod_multilingual_categories WHERE locale = :locale',

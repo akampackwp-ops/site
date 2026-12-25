@@ -45,6 +45,19 @@ $prefixRedirectFixture = cms_multilingual_prefix_redirect_payload(
 );
 $assert($prefixRedirectFixture === ['legacy-en' => 'en', 'legacy-en-v2' => 'en', 'legacy-fr' => 'fr'],
     'multiple historical prefixes for one locale remain direct aliases while active, reserved, inactive, wrong-owner and duplicate mappings are rejected');
+$unavailablePrefixFixture = cms_multilingual_unavailable_prefix_payload(
+    ['en' => 'en', 'fr' => 'fr'],
+    [
+        ['prefix' => 'legacy-en'],
+        ['prefix' => 'en'],
+        ['prefix' => 'disabled-fr'],
+        ['prefix' => 'admin'],
+        ['prefix' => 'bad prefix'],
+        ['prefix' => 'deleted-zh'],
+    ]
+);
+$assert($unavailablePrefixFixture === ['legacy-en' => true, 'disabled-fr' => true, 'deleted-zh' => true],
+    'disabled and deleted locale prefixes return terminal unavailable states while active and reserved routes remain untouched');
 $assert(cms_multilingual_slug_is_valid('english-page'), 'Latin translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('صفحه-عربی'), 'Arabic and Persian translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('فيلم-شرنك'), 'Arabic script slugs support multiple hyphenated words');
@@ -105,9 +118,10 @@ $deleteLanguageCode = $deleteLanguageStart !== false && $deleteLanguageEnd !== f
     ? substr($serviceSource, $deleteLanguageStart, $deleteLanguageEnd - $deleteLanguageStart)
     : '';
 $assert($deleteLanguageCode !== ''
-    && str_contains($deleteLanguageCode, 'DELETE FROM mod_multilingual_prefix_redirects WHERE locale = :locale')
+    && str_contains($deleteLanguageCode, 'INSERT INTO mod_multilingual_prefix_redirects (old_prefix, locale)')
+    && !str_contains($deleteLanguageCode, 'DELETE FROM mod_multilingual_prefix_redirects')
     && str_contains($deleteLanguageCode, 'cms_multilingual_build_locale_map($pdo);'),
-    'deleting a locale removes its historical prefix aliases before publishing the refreshed route map');
+    'deleting a locale preserves every historical prefix and records its final prefix for a terminal unavailable-route response');
 $assert(str_contains($serviceSource, "['locale' => 'zh-CN', 'url_prefix' => 'zh', 'native_name' => '中文'")
     && str_contains($serviceSource, "['locale' => 'ar', 'url_prefix' => 'ar', 'native_name' => 'العربية'")
     && str_contains($serviceSource, "['locale' => 'fr-FR', 'url_prefix' => 'fr', 'native_name' => 'Français'")

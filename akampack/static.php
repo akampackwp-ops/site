@@ -65,6 +65,14 @@ if ($moduleActive && !is_link($redirectMapFile) && is_file($redirectMapFile)
     $decodedRedirectMap = is_string($redirectMapRaw) ? json_decode($redirectMapRaw, true) : null;
     if (is_array($decodedRedirectMap)) $localePrefixRedirects = $decodedRedirectMap;
 }
+$localeUnavailablePrefixes = [];
+$unavailableMapFile = $published . DIRECTORY_SEPARATOR . 'locale-unavailable.html';
+if ($moduleActive && !is_link($unavailableMapFile) && is_file($unavailableMapFile)
+    && filesize($unavailableMapFile) <= 1_048_576 && is_readable($unavailableMapFile)) {
+    $unavailableMapRaw = file_get_contents($unavailableMapFile);
+    $decodedUnavailableMap = is_string($unavailableMapRaw) ? json_decode($unavailableMapRaw, true) : null;
+    if (is_array($decodedUnavailableMap)) $localeUnavailablePrefixes = $decodedUnavailableMap;
+}
 $prefixRedirectTarget = null;
 $legacyLocaleRoute = false;
 $unmappedLocalePrefix = null;
@@ -81,6 +89,11 @@ if (isset($_GET['locale_prefix'])) {
         && is_string($localePrefixMap[$localePrefixRedirects[$prefix]] ?? null)) {
         $prefixRedirectTarget = $localePrefixRedirects[$prefix];
         $locale = $localePrefixMap[$prefixRedirectTarget];
+    } elseif (isset($localeUnavailablePrefixes[$prefix])) {
+        http_response_code(410);
+        header('X-Robots-Tag: noindex, nofollow', true);
+        header('Cache-Control: public, max-age=0, must-revalidate', true);
+        exit('این مسیر زبان دیگر فعال نیست.');
     } elseif (in_array($prefix, $localePrefixMap, true)) {
         // A lowercase locale code may be shadowed by the generic prefix rewrite.
         $locale = $prefix;

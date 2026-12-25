@@ -245,7 +245,7 @@ return [
                     throw new RuntimeException('sitemap چندزبانه حذف نشد.');
                 }
             }
-            foreach (['locale-map.html', 'locale-redirects.html'] as $mapName) {
+            foreach (['locale-map.html', 'locale-redirects.html', 'locale-unavailable.html'] as $mapName) {
                 $map = $published . DIRECTORY_SEPARATOR . $mapName;
                 if (is_link($map)) throw new RuntimeException('نقشه مسیر زبان نمی‌تواند symlink باشد.');
                 if (is_file($map) && !@unlink($map)) {
