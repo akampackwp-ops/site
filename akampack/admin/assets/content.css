@@ -435,3 +435,15 @@ body:is(.page-editor,.article-editor){background:#fff}
 .pages-list .pages-filter-controls>button{flex:0 0 auto;width:auto;min-width:0}
 .pages-list .pages-filter-controls>.clear-filter{flex:0 0 auto;width:auto}
 @media(max-width:760px){.pages-list .pages-filter-topline{align-items:flex-start;flex-wrap:wrap}.pages-list .pages-filter-controls{align-items:stretch}.pages-list .pages-filter-controls>label{flex:1 1 100%;min-width:0;max-width:none}.pages-list .pages-filter-controls>button{align-self:flex-start;width:auto}.pages-list .pages-filter-controls>.clear-filter{align-self:center}}
+
+
+/* Keep page filters inside the bulk toolbar, aligned on its left side. */
+.pages-list .content-bulk-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pages-list .content-bulk-toolbar>.pages-filter-controls{display:flex;align-items:center;justify-content:flex-start;flex:1 1 auto;gap:8px;min-width:0;direction:ltr}
+.pages-list .content-bulk-toolbar>.pages-filter-controls>label{flex:0 1 220px;min-width:150px;max-width:260px;direction:rtl}
+.pages-list .content-bulk-toolbar>.pages-filter-controls>label input,.pages-list .content-bulk-toolbar>.pages-filter-controls>label select{width:100%;min-height:34px;height:34px}
+.pages-list .content-bulk-toolbar>.pages-filter-controls>button{flex:0 0 auto;width:auto;min-width:0;min-height:34px;height:34px}
+.pages-list .content-bulk-toolbar>.pages-filter-controls>.clear-filter{flex:0 0 auto;white-space:nowrap}
+.pages-list .content-bulk-toolbar>.content-bulk-select{flex:0 1 220px;min-width:170px;max-width:230px}
+@media(max-width:900px){.pages-list .content-bulk-toolbar{align-items:flex-start}.pages-list .content-bulk-toolbar>.pages-filter-controls{flex:1 1 100%;flex-wrap:wrap}.pages-list .content-bulk-toolbar>.content-bulk-select{flex:0 1 220px}}
+@media(max-width:600px){.pages-list .content-bulk-toolbar>.pages-filter-controls{align-items:stretch;flex-direction:column}.pages-list .content-bulk-toolbar>.pages-filter-controls>label{flex:1 1 auto;min-width:0;max-width:none}.pages-list .content-bulk-toolbar>.pages-filter-controls>button{align-self:flex-start}}
