@@ -775,7 +775,7 @@ try {
         $assert(isset($slugEditedSitemap[$updatedArticleUrl])
             && !isset($slugEditedSitemap[$translatedArticleUrl])
             && ($slugEditedSitemap[$sourceArticleUrl]['en'] ?? null) === $updatedArticleUrl,
-            'translated slug edits replace the old sitemap URL and update the source hreflang destination');
+            'translated slug edits replace the old sitemap URL and update the source hreflang destination; locations: ' . implode(' | ', array_keys($slugEditedSitemap)) . '; source alternates: ' . json_encode($slugEditedSitemap[$sourceArticleUrl] ?? [], JSON_UNESCAPED_SLASHES));
         $assert(str_contains($updatedEnglishDocument, '<link rel="canonical" href="' . $updatedArticleUrl . '">')
             && str_contains($updatedSourceDocument, 'hreflang="en" href="' . $updatedArticleUrl . '"'),
             'translated slug edits immediately update the actual canonical and language-switcher target');
