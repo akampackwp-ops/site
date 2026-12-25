@@ -68,6 +68,7 @@ $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminS
 
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
 $assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSource, 'cms_seo_review_store_findings'), 'SEO findings are persisted as per-content audit reports');
+$assert(str_contains($packageSource, "'content_id' => \$id") && str_contains($packageSource, "\$item['content_type'] === 'article' && \$item['findings'] !== []"), 'SEO review reports receive the expected content identity and are limited to non-empty article findings');
 $assert(str_contains($reviewSource, '$archiveRoot = $directory . \'/archive\';') && str_contains($reviewSource, '@rename($oldReport, $archivePath)'), 'older SEO audit reports are archived instead of deleted');
 $assert(str_contains($reviewSource, 'glob($directory . \'/archive/*/*/seo-report-*.json\')'), 'SEO report history includes archived monthly partitions');
 $assert(str_contains($reviewSource, 'min(10000, $limit)'), 'SEO report retrieval has a bounded ten-thousand item limit');
