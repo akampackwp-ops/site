@@ -139,6 +139,19 @@ require_once dirname(__DIR__, 2) . '/app/redirects.php';
 require_once __DIR__ . '/provider_adapter.php';
 if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_JOB_ID', '00000000000000000000000000');
 
+/**
+ * SEO metadata is a prerequisite for translating any published page or article.
+ * Keep this policy in the shared service so both order creation and delivery
+ * import enforce the same rule.
+ */
+function cms_multilingual_content_seo_ready(array $source): bool
+{
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
+        if (trim((string) ($source[$field] ?? '')) === '') return false;
+    }
+    return true;
+}
+
 /** Hash every translatable source metadata field independently from the body JSON revision. */
 function cms_multilingual_source_metadata_hash(array $source): string
 {
@@ -592,6 +605,9 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     $sourceRow = $sourceRowQuery->fetch(PDO::FETCH_ASSOC);
     if (!is_array($sourceRow) || $sourceRow['content_type'] !== $type) {
         throw new InvalidArgumentException('نوع محتوای منبع با شناسه آن مطابقت ندارد.');
+    }
+    if (!cms_multilingual_content_seo_ready($sourceRow)) {
+        throw new RuntimeException('ترجمه تا تکمیل عنوان سئو، توضیحات متا و کلمه کلیدی اصلی مجاز نیست.');
     }
     $sourceMetaHash = cms_multilingual_source_metadata_hash($sourceRow);
     if (!hash_equals($sourceMetaHash, (string) $source['metadata_sha256'])) {
@@ -2011,6 +2027,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         $lockedSource->execute(['id' => $result['source_content_id']]);
         $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
         if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
+            || !cms_multilingual_content_seo_ready($lockedSourceRow)
             || !is_string($lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_meta_hash'], cms_multilingual_source_metadata_hash($lockedSourceRow))) {
