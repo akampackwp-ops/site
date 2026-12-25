@@ -90,7 +90,7 @@ $localeMapCode = $localeMapStart !== false && $localeMapEnd !== false
     ? substr($serviceSource, $localeMapStart, $localeMapEnd - $localeMapStart)
     : '';
 $assert($localeMapCode !== ''
-    && str_contains($localeMapCode, 'l.is_enabled = 1 AND l.is_source = 0')
+    && str_contains($localeMapCode, 'WHERE is_enabled = 1 AND is_source = 0')
     && str_contains($localeMapCode, 'r.locale AND l.is_enabled = 1 AND l.is_source = 0')
     && str_contains($serviceSource, 'isset($activeLocalesByPrefix[$oldPrefix])')
     && str_contains($serviceSource, '($activeLocalesByPrefix[$currentPrefix] ?? null) !== $locale'),
