@@ -157,8 +157,17 @@ try {
     $secondProcess = proc_open(array_merge($workerArgs, ['second', $sequencePath, $releasePath, $root]), $descriptors, $secondPipes);
     $assert(is_resource($secondProcess), 'second independent event-lock worker starts');
     fclose($secondPipes[0]);
-    usleep(300000);
-    $sequenceWhileFirstHeld = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
+    $secondAttempted = false;
+    $deadline = microtime(true) + 5.0;
+    while (microtime(true) < $deadline) {
+        $sequenceWhileFirstHeld = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
+        if (str_contains($sequenceWhileFirstHeld, "second-attempt\n")) {
+            $secondAttempted = true;
+            break;
+        }
+        usleep(10000);
+    }
+    $assert($secondAttempted, 'second process reaches the lock acquisition attempt while the first process holds the lock');
     $assert(!str_contains($sequenceWhileFirstHeld, "second-enter\n"),
         'second process cannot enter the same revision critical section while the first process holds its lock');
     file_put_contents($releasePath, 'release');
@@ -175,7 +184,7 @@ try {
     $sequence = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
     $assert($firstExit === 0 && $secondExit === 0,
         'both independent event-lock workers exit cleanly: ' . trim((string) $firstStderr . ' ' . (string) $secondStderr));
-    $assert($sequence === "first-enter\nfirst-exit\nsecond-enter\nsecond-exit\n",
+    $assert($sequence === "first-attempt\nfirst-enter\nsecond-attempt\nfirst-exit\nsecond-enter\nsecond-exit\n",
         'independent processes execute the same revision critical section sequentially without overlap');
 
     $orderId = 'recovery-order-20261222';
