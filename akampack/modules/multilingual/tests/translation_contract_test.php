@@ -431,7 +431,7 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSour
      'schema' => 3,
      'delta_segments_only' => true,
      'source' => ['content_id' => 'page-1', 'revision' => 5, 'sha256' => str_repeat('c', 64), 'metadata_sha256' => str_repeat('d', 64), 'title' => 'Source title'],
-     'target' => ['locale' => 'en-US', 'title' => 'Old translated title', 'slug' => 'existing-slug', 'excerpt' => 'Existing excerpt', 'seo_title' => 'Existing SEO title', 'seo_description' => 'Existing description', 'seo_keyword' => 'Existing keyword'],
+     'target' => ['locale' => 'en-US', 'title' => 'Old translated title', 'slug' => 'existing-slug', 'excerpt' => 'Existing excerpt', 'seo_title' => 'Existing SEO title', 'seo_description' => 'Existing description', 'seo_keyword' => 'Existing keyword', 'category' => 'Packaging', 'category_slug' => 'packaging', 'source_category_id' => 7],
      'segments' => [['id' => 's_delta', 'path' => '/sections/0/body', 'source' => 'Changed source line', 'translation' => '']],
      'metadata_segments' => [['id' => 'meta_title', 'field' => 'title', 'source' => 'Source title', 'source_hash' => hash('sha256', 'Source title')]],
  ];
@@ -449,6 +449,9 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSour
  $alteredMetadataSource = $deltaDelivered;
  $alteredMetadataSource['content_packages'][0]['metadata_segments'][0]['source'] = 'Different source title';
  $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $alteredMetadataSource), 'delta delivery cannot alter the requested metadata source');
+ $changedCategory = $deltaDelivered;
+ $changedCategory['content_packages'][0]['target']['category_slug'] = 'rewritten-category';
+ $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $changedCategory), 'delta delivery cannot rewrite an already approved category mapping');
 
 
 $missingPackage = $delivered;
