@@ -519,7 +519,7 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
     throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
 }
 $homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
-$homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(?array $source, array $translations)');
+$homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(');
 $staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
 $staticArchiveStart = strpos($staticSource, "} elseif (\$type === 'archive' && \$archivePage === 1");
 $staticHomeBlock = $staticHomeStart !== false && $staticArchiveStart !== false && $staticArchiveStart > $staticHomeStart
