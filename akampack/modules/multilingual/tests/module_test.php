@@ -106,6 +106,13 @@ $assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_s
 $assert(str_contains($translationServiceSource, "foreach (['seo_title', 'seo_description', 'seo_keyword'] as \$seoField)")
     && str_contains($translationServiceSource, 'بسته ترجمه باید هر سه فیلد SEO مبدأ را به‌صورت غیرخالی داشته باشد'),
     'malformed translation deliveries missing any source SEO field are rejected as invalid packages');
+$assert(str_contains($translationServiceSource, 'throw new DomainException(\'فراداده منبع پس از تهیه بسته ترجمه تغییر کرده است')
+    && str_contains($translationServiceSource, 'throw new DomainException(\'محتوا یا فراداده منبع هنگام ذخیره ترجمه تغییر کرده است')
+    && str_contains($translationServiceSource, 'throw new RuntimeException(\'ترجمه تا تکمیل عنوان سئو'),
+    'stale translation packages request revision while temporarily incomplete SEO remains retryable');
+$assert(str_contains($translationOrderSource, 'InvalidArgumentException || $exception instanceof DomainException')
+    && str_contains($translationOrderSource, "'status' => 'needs_revision'"),
+    'permanently stale translation deliveries are marked needs_revision instead of retrying forever');
 $assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
     && str_contains($translationServiceSource, 'تهیه بسته ترجمه تا تکمیل عنوان سئو'),
     'direct translation package exports also reject pages or articles with incomplete SEO metadata');
