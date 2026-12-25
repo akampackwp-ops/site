@@ -147,7 +147,10 @@ if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_
 function cms_multilingual_content_seo_ready(array $source): bool
 {
     foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
-        if (trim((string) ($source[$field] ?? '')) === '') return false;
+        $value = (string) ($source[$field] ?? '');
+        // Match the JSON Schema \\S rule, including Unicode whitespace such
+        // as non-breaking and em spaces; PHP trim() only removes ASCII bytes.
+        if (preg_match('/\\S/u', $value) !== 1) return false;
     }
     return true;
 }
@@ -158,17 +161,19 @@ function cms_multilingual_content_seo_ready(array $source): bool
  */
 function cms_multilingual_site_seo_ready(PDO $pdo): bool
 {
-    $row = $pdo->query(
-        "SELECT COALESCE(SUM(CASE WHEN TRIM(COALESCE(seo_title, '')) = ''
-                    OR TRIM(COALESCE(seo_description, '')) = ''
-                    OR TRIM(COALESCE(seo_keyword, '')) = ''
-                    THEN 1 ELSE 0 END), 0) AS incomplete_count
+    $rows = $pdo->query(
+        "SELECT seo_title, seo_description, seo_keyword
          FROM content_items
          WHERE status = 'published' AND content_type IN ('page', 'article')"
-    )->fetch(PDO::FETCH_ASSOC);
+    );
+    // Reuse the exact per-content Unicode-aware rule instead of SQL TRIM(),
+    // whose whitespace behavior differs between database engines.
+    foreach ($rows->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        if (!cms_multilingual_content_seo_ready($row)) return false;
+    }
     // An empty site (or a site with no published pages/articles yet) has no
     // SEO prerequisites outstanding, so shared strings may still be translated.
-    return is_array($row) && (int) ($row['incomplete_count'] ?? 0) === 0;
+    return true;
 }
 
 /** Hash every translatable source metadata field independently from the body JSON revision. */
