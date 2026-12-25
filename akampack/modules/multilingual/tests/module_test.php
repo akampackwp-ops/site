@@ -108,6 +108,9 @@ $assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_re
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_site_seo_ready(PDO $pdo): bool')
     && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 2,
     'manual and automatic shared-language orders wait until every published page and article has complete SEO metadata');
+$assert(str_contains($translationServiceSource, 'ورود ترجمه اجزای مشترک سایت تا تکمیل سئوی همه برگه‌ها')
+    && str_contains($translationServiceSource, 'cms_multilingual_site_seo_ready($pdo)'),
+    'an already-created shared translation delivery cannot be imported before site-wide SEO is complete');
 require_once $root . '/order-chatgpt.php';
 $completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
 $assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
