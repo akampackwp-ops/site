@@ -826,9 +826,8 @@ if (($settings['updated_at'] ?? null) === null) {
 </div>
 </section>
 <?php endif; ?>
-<section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>
+<section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <div class="connections-grid">
->
 <section class="panel connection-panel settings-social-card">
 <h2>اتصال OpenAI API</h2>
 
@@ -863,7 +862,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
 
 </section>
-<section class="panel connection-panel">
+<section class="panel connection-panel settings-social-card">
 <h2>اتصال Cloudflare</h2>
 <div data-cloudflare-status class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
 
@@ -899,7 +898,7 @@ try { $githubConnectionStatus = cms_github_connection_status(); }
 catch (Throwable $exception) { error_log('Central GitHub connection status unavailable: ' . get_class($exception)); }
 $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 ?>
-<section class="panel connection-panel">
+<section class="panel connection-panel settings-social-card">
     <div><h2>اتصال GitHub</h2></div>
     <div class="cloudflare-status <?= !empty($githubConnectionStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= !empty($githubConnectionStatus['connected']) ? 'حساب GitHub متصل است' : 'حساب GitHub متصل نیست' ?></strong><span><?= cms_escape((string)($githubConnectionStatus['account'] ?? '')) ?></span></div>
     <?php if (!empty($githubConnectionStatus['updated_at'])): ?><?php endif; ?>
@@ -959,6 +958,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
     <?php endif; ?>
 </section>
 <?php endif; ?>
+</div>
 <?php if ($contentStudioAvailable): ?>
 <section class="panel connection-panel settings-social-card producer-destination-panel">
     <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2></div>
@@ -981,7 +981,6 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </form>
 </section>
 <?php endif; ?>
-</div>
 <section class="panel settings-social-panel">
 <?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><?php endif; ?>
 
