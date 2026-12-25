@@ -372,7 +372,7 @@ $ga4Rows=static function(string $key)use($ga4Report):array{
     }
     return $rows;
 };
-$cityNames=google_reports_city_name_map()
+$cityNames=google_reports_city_name_map();
 $osNames=['Windows'=>'ویندوز','Macintosh'=>'مک','macOS'=>'مک','Android'=>'اندروید','iOS'=>'آی‌او‌اس','Linux'=>'لینوکس','Chrome OS'=>'کروم‌اواس','(not set)'=>'نامشخص'];
 $browserNames=['Chrome'=>'کروم','Safari'=>'سافاری','Samsung Internet'=>'سامسونگ اینترنت','Firefox'=>'فایرفاکس','Edge'=>'اج','Opera'=>'اپرا','Android Webview'=>'مرورگر داخلی اندروید','Safari (in-app)'=>'سافاری داخل برنامه','YaBrowser'=>'یاندکس','(not set)'=>'نامشخص'];
 $channelNames=['Organic Search'=>'جستجوی طبیعی','Direct'=>'ورود مستقیم','Referral'=>'ورود از وب‌سایت‌ها','Organic Social'=>'شبکه‌های اجتماعی','Paid Search'=>'جستجوی پولی','Cross-network'=>'تبلیغات چندشبکه‌ای','Display'=>'تبلیغات نمایشی','Email'=>'ایمیل','Affiliates'=>'همکاری در فروش','Organic Shopping'=>'خرید طبیعی','Paid Social'=>'شبکه‌های اجتماعی پولی','Paid Video'=>'ویدئوی پولی','Organic Video'=>'ویدئوی طبیعی','SMS'=>'پیامک','Audio'=>'تبلیغات صوتی','Mobile Push Notifications'=>'اعلان‌های موبایل','Unassigned'=>'منبع نامشخص','(not set)'=>'منبع نامشخص','AI Assistant'=>'ابزارهای هوش مصنوعی'];
