@@ -578,6 +578,7 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             $sitePath('order-chatgpt/content_studio/writing-standards/TOPICS_AND_TITLES.md'),
             $sitePath('order-chatgpt/content_studio/writing-standards/RESEARCH_SEO_AND_TAXONOMY.md'),
             $sitePath('order-chatgpt/content_studio/writing-standards/SOCIAL_AND_IMAGES.md'),
+            $sitePath('order-chatgpt/content_studio/writing-standards/SOCIAL_PUBLISHING_QUICK_REFERENCE.md'),
             $sitePath('order-chatgpt/content_studio/writing-standards/SOURCE_REGISTER.md'),
             $brandPath('company-info/COMPANY_KNOWLEDGE.md'),
             $brandPath('company-info/knowledge/README.md'),
