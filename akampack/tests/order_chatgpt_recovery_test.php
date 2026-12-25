@@ -124,13 +124,15 @@ try {
         && str_contains($automationSource, 'cms_order_chatgpt_open_submit_lock($lockPath)')
         && substr_count($automationSource, 'cms_order_chatgpt_with_content_event_lock(') >= 3,
         'enqueue and worker processing share a persistent per-revision lock, preventing read-modify-write races');
+    $enqueuePathAssignment = strpos($automationSource, '$path = $directory . DIRECTORY_SEPARATOR . $contentId . \'-\' . $fingerprint . \'.json\';');
     $enqueueLockCall = strpos($automationSource, 'return cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint');
     $enqueueWrite = strpos($automationSource, 'cms_order_chatgpt_json_write($path, [', $enqueueLockCall === false ? 0 : $enqueueLockCall);
     $processorLockCall = strpos($automationSource, 'cms_order_chatgpt_with_content_event_lock($eventLockContentId');
     $processorRead = strpos($automationSource, '$event = cms_order_chatgpt_json_read($path)', $processorLockCall === false ? 0 : $processorLockCall);
-    $assert($enqueueLockCall !== false && $enqueueWrite !== false && $enqueueWrite > $enqueueLockCall
+    $assert($enqueuePathAssignment !== false && $enqueueLockCall !== false && $enqueuePathAssignment < $enqueueLockCall
+        && $enqueueWrite !== false && $enqueueWrite > $enqueueLockCall
         && $processorLockCall !== false && $processorRead !== false && $processorRead > $processorLockCall,
-        'event creation and processing perform their read/write sequences only after acquiring the same revision lock');
+        'event path is defined before the enqueue lock and event creation/processing perform read-write sequences under the same revision lock');
 
     $orderId = 'recovery-order-20261222';
     $package = [
