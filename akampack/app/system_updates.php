@@ -481,12 +481,18 @@ function cms_update_package_import(string $packagePath, ?string $applicationRoot
             || preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D', $manifest['version_id']) !== 1
             || !is_string($manifest['version_name'] ?? null) || trim($manifest['version_name']) === ''
             || strlen($manifest['version_name']) > 160
+            || !is_string($manifest['base_version'] ?? null) || trim($manifest['base_version']) === ''
+            || strlen($manifest['base_version']) > 80 || preg_match('/[\\x00-\\x1F\\x7F]/', $manifest['base_version']) === 1
             || !is_array($manifest['files'] ?? null) || $manifest['files'] === []
             || array_is_list($manifest['files'])
             || !is_array($manifest['deleted_files'] ?? null) || !array_is_list($manifest['deleted_files'])
             || count($manifest['files']) > CMS_UPDATE_PACKAGE_MAX_FILES
             || count($manifest['deleted_files']) > CMS_UPDATE_PACKAGE_MAX_FILES) {
             throw new InvalidArgumentException('اطلاعات نسخه داخل manifest معتبر نیست.');
+        }
+        $installedVersion = (string) (cms_update_current_version($privateRoot)['version'] ?? '1.0.0');
+        if (!hash_equals($installedVersion, $manifest['base_version'])) {
+            throw new InvalidArgumentException('این بسته برای نسخه پایه نصب‌شده ساخته نشده است؛ ابتدا نسخه پایه سازگار را نصب کنید.');
         }
         $expectedEntries = ['manifest.json' => true];
         $totalBytes = 0;
