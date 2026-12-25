@@ -706,7 +706,12 @@ try {
         $translatedCategoryUrl = 'http://migration-test.example.test/en/articles/category/legacy-category-en/';
         $assert(($seoCategoryEntries[$sourceCategoryUrl]['en'] ?? null) === $translatedCategoryUrl
             && ($seoCategoryEntries[$translatedCategoryUrl]['fa-IR'] ?? null) === $sourceCategoryUrl,
-            'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug');
+            'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug; source category='
+                . $sourceCategoryId . '; translated category=' . $translatedCategoryId
+                . '; source article=' . $articlePublicId
+                . '; source-category article links=' . (string) $pdo->query('SELECT COUNT(*) FROM content_item_categories WHERE category_id = ' . $sourceCategoryId)->fetchColumn()
+                . '; translated category entries=' . (string) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_entries WHERE category_id = ' . $translatedCategoryId . " AND content_type = 'article' AND status = 'published' AND equivalence_verified = 1")->fetchColumn()
+                . '; category sitemap=' . $seoCategoryXml);
 
         $translationUpdatedAtStatement = $pdo->prepare(
             "SELECT updated_at FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'en' AND content_type = 'article' LIMIT 1"
