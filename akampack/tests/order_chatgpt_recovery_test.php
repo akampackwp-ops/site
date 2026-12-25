@@ -124,12 +124,16 @@ try {
         && str_contains($automationSource, 'cms_order_chatgpt_open_submit_lock($lockPath)')
         && substr_count($automationSource, 'cms_order_chatgpt_with_content_event_lock(') >= 3,
         'enqueue and worker processing share a persistent per-revision lock, preventing read-modify-write races');
+    $eventDirectoryAssignment = strpos($automationSource, "$directory = cms_order_chatgpt_private_root() . '/events/content';");
+    $eventDirectoryReady = strpos($automationSource, 'if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory))');
     $enqueuePathAssignment = strpos($automationSource, '$path = $directory . DIRECTORY_SEPARATOR . $contentId . \'-\' . $fingerprint . \'.json\';');
     $enqueueLockCall = strpos($automationSource, 'return cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint');
     $enqueueWrite = strpos($automationSource, 'cms_order_chatgpt_json_write($path, [', $enqueueLockCall === false ? 0 : $enqueueLockCall);
     $processorLockCall = strpos($automationSource, 'cms_order_chatgpt_with_content_event_lock($eventLockContentId');
     $processorRead = strpos($automationSource, '$event = cms_order_chatgpt_json_read($path)', $processorLockCall === false ? 0 : $processorLockCall);
-    $assert($enqueuePathAssignment !== false && $enqueueLockCall !== false && $enqueuePathAssignment < $enqueueLockCall
+    $assert($eventDirectoryAssignment !== false && $eventDirectoryReady !== false
+        && $eventDirectoryAssignment < $eventDirectoryReady && $eventDirectoryReady < $enqueuePathAssignment
+        && $enqueuePathAssignment !== false && $enqueueLockCall !== false && $enqueuePathAssignment < $enqueueLockCall
         && $enqueueWrite !== false && $enqueueWrite > $enqueueLockCall
         && $processorLockCall !== false && $processorRead !== false && $processorRead > $processorLockCall,
         'event path is defined before the enqueue lock and event creation/processing perform read-write sequences under the same revision lock');
