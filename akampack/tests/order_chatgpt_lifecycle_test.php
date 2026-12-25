@@ -180,12 +180,23 @@ try {
     foreach ($fixtures as $fixture) {
         $module = $fixture['module'];
         $id = $fixture['id'];
+        if ($module === 'google_reports') {
+            // Simulate an older local order whose readable filename metadata was
+            // not persisted. Recovery must validate the remote order's canonical
+            // expected_delivery_path and restore the local mapping automatically.
+            $legacyLocalOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $id));
+            unset($legacyLocalOrder['remote_order_filename']);
+            cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', $module, $id), $legacyLocalOrder);
+        }
         $sync = cms_order_chatgpt_sync_module($module);
         $assert(in_array($id, $sync['statuses'] ?? [], true), $module . ' status file resolves to the correct immutable local order ID');
         $assert(in_array($id, $sync['deliveries'] ?? [], true), $module . ' delivery file resolves to the correct immutable local order ID');
         $assert(($sync['errors'] ?? []) === [], $module . ' valid remote status and delivery records produce no synchronization errors');
         $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $id));
         $assert(($local['status'] ?? '') === 'delivery_received', $module . ' local lifecycle advances to delivery_received only after the delivery is verified');
+        if ($module === 'google_reports') {
+            $assert(($local['remote_order_filename'] ?? '') === 'google-reports-1.json', 'Google Reports restores a missing legacy local filename mapping from the validated remote order package');
+        }
         if ($module === 'google_reports') {
             $deliveryPath = cms_order_chatgpt_private_root() . '/deliveries/google_reports/' . $fixture['filename'];
             $assert(is_file($deliveryPath), 'Google Reports downloads into its readable request-slot delivery path');
@@ -236,6 +247,8 @@ try {
     $secondTranslationLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $secondTranslationId));
     $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-2.json', 'multilingual readable IDs increase monotonically instead of reusing the first order filename');
 
+    $centralSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
+    $assert(str_contains($centralSource, "$" . "orderPackage['expected_delivery_path']") && str_contains($centralSource, "$" . "packageDeliveryPath === $" . "expectedDeliveryPath"), 'Google Reports legacy mapping recovery validates the canonical expected_delivery_path field');
     $seoSource = (string) file_get_contents(dirname(__DIR__) . '/seo/order-chatgpt.php');
     $translationSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
     $googleSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
