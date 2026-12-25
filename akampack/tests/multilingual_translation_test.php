@@ -108,6 +108,15 @@ try {
         || ($redirectMap['article:alpha']['slug'] ?? null) !== 'delta') {
         throw new RuntimeException('Page and article redirect namespaces must remain isolated.');
     }
+    cms_multilingual_record_slug_redirect($redirectTestRoot, 'en', 'page', 'gamma', null, 410);
+    $redirectMap = json_decode((string) file_get_contents($redirectMapPath), true, 32, JSON_THROW_ON_ERROR);
+    if (($redirectMap['page:alpha']['status'] ?? null) !== 410
+        || array_key_exists('slug', $redirectMap['page:alpha'])
+        || ($redirectMap['page:beta']['status'] ?? null) !== 410
+        || array_key_exists('slug', $redirectMap['page:beta'])
+        || ($redirectMap['page:gamma']['status'] ?? null) !== 410) {
+        throw new RuntimeException('Deleting a translated entry must retire its current slug and every historical alias with terminal 410 responses.');
+    }
 } finally {
     $redirectMapPath = $redirectTestRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html';
     if (is_file($redirectMapPath)) @unlink($redirectMapPath);
