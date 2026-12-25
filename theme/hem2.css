@@ -30,10 +30,24 @@
     border-color: #fff
 }
 
+.hem2-language>summary b {
+    display: inline-block;
+    transition: transform .2s ease
+}
+
+.hem2-language[open]>summary b {
+    transform: rotate(45deg)
+}
+
+@keyframes hem2-language-in {
+    from { opacity: 0; transform: translateY(-4px) }
+    to { opacity: 1; transform: translateY(0) }
+}
+
 .hem2-language-menu {
     position: absolute;
     z-index: 1001;
-    top: calc(100% + 5px);
+    top: calc(100% + 8px);
     inset-inline-end: 0;
     display: grid;
     gap: 0;
@@ -41,10 +55,11 @@
     box-sizing: border-box;
     padding: 5px;
     background: #fff;
-    border: 1px solid rgba(23,54,79,.2);
+    border: 1px solid rgba(23,54,79,.14);
     border-radius: 0;
     color: #17364f;
-    box-shadow: 0 8px 18px rgba(12,31,49,.13)
+    box-shadow: 0 12px 28px rgba(12,31,49,.16);
+    animation: hem2-language-in .18s ease-out both
 }
 
 .hem2-language-option {
@@ -53,15 +68,15 @@
     direction: rtl;
     align-items: center;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 11px;
     width: 100%;
-    min-height: 44px;
-    padding: 9px 11px;
+    min-height: 46px;
+    padding: 10px 11px;
     border: 0;
-    border-bottom: 1px solid #edf0f3;
+    border-bottom: 1px solid #eef1f4;
     border-radius: 0;
     background: #fff;
-    color: #17364f;
+    color: #233f59;
     font: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -79,7 +94,9 @@
     flex: 0 0 24px;
     width: 24px;
     height: 17px;
-    object-fit: cover
+    object-fit: cover;
+    border: 1px solid rgba(20,40,60,.12);
+    box-sizing: border-box
 }
 
 .hem2-language-option::after {
@@ -93,7 +110,7 @@
 
 .hem2-language-option:hover,
 .hem2-language-option:focus-visible {
-    background: #f1f5fa;
+    background: #f3f7fc;
     color: #2459a8;
     outline: none
 }
