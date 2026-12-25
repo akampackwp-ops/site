@@ -583,7 +583,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
 
     if ($map === 'page') {
         $statement = $pdo->prepare(
-            "SELECT id, public_id, slug, COALESCE(updated_at, published_at) AS last_modified
+            "SELECT id, public_id, slug, robots, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'page' AND status = 'published'
              AND (:homepage_id_check = 0 OR id <> :homepage_id_exclude)
              ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
