@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "module": "google_reports",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "package_type": "analysis_delivery",
+  "request_id": "google-reports-3",
+  "created_at": "2026-12-25T10:07:39.040Z",
+  "site": {
+    "url": "akampack.com",
+    "ga4_property": "563317521",
+    "gsc_property": "sc-domain:akampack.com"
+  },
+  "period": {
+    "start_date": "2026-10-26",
+    "end_date": "2026-12-24",
+    "days": 60,
+    "timezone": "Asia/Tehran"
+  },
+  "analysis": {
+    "style": "فرصت‌محور و توسعه بازار",
+    "overview": "سبک آزمایشی: فرصت‌محور و توسعه بازار.\n\nداده جست‌وجو نشان می‌دهد کاربران درباره استرچ رنگی، استرچ صنعتی، UV، سیلاژ و شیرینگ جست‌وجو می‌کنند؛ اما بیشتر این جست‌وجوها هنوز به کلیک تبدیل نشده‌اند. این فاصله، فهرست روشنی از موضوع‌های قابل توسعه برای صفحات محصول و محتوای آموزشی در اختیار می‌گذارد.\n\nبهترین نقطه شروع، موضوع UV با جایگاه میانگین ۱۵ و سپس صفحات استرچ رنگی و صنعتی است. داده رقبا در این بسته وجود ندارد؛ بنابراین این گزارش درباره برتری یا ضعف آکام‌پک نسبت به شرکت‌های دیگر ادعایی نمی‌کند.",
+    "findings": [
+      {
+        "title": "تقاضای واقعی برای موضوع‌های محصول وجود دارد",
+        "source": "gsc",
+        "metric": "نمایش عبارت‌های غیر‌برندی",
+        "value": "فیلم استرچ رنگی ۵۲ نمایش؛ فیلم استرچ صنعتی ۴۱؛ انواع فیلم استرچ ۳۵؛ فیلم استرچ UV ۲۱؛ فیلم شیرینگ ۲۳؛ استرچ سیلاژ ۱۷",
+        "interpretation": "کاربران در جست‌وجو به چند خانواده و کاربرد مشخص محصول می‌رسند؛ این‌ها موضوع‌های واقعی برای تقویت صفحه‌های محصول و محتوای آموزشی‌اند، نه موضوع‌هایی که صرفاً از حدس انتخاب شده باشند."
+      },
+      {
+        "title": "قوی‌ترین دارایی فعلی، جست‌وجوی نام برند است",
+        "source": "gsc",
+        "metric": "کلیک عبارت‌های برند",
+        "value": "۱۰۱ کلیک از ۱۹۴ کلیک برای دو عبارت اصلی «آکام پک» و «شرکت آکام پک»",
+        "interpretation": "آشنایی با نام برند در جست‌وجو عملکرد خوبی دارد؛ فرصت توسعه این است که کاربرانی که هنوز نام آکام‌پک را نمی‌شناسند نیز از طریق نیاز محصولی به صفحات سایت برسند."
+      },
+      {
+        "title": "صفحه‌های محصول هنوز تقاضا را به کلیک تبدیل نمی‌کنند",
+        "source": "gsc",
+        "metric": "نمایش و کلیک صفحات محصول",
+        "value": "استرچ صنعتی ۲۸۸ نمایش و ۴ کلیک؛ استرچ رنگی ۲۱۸ و ۲؛ فیلم PE برابر ۲۷ و ۲؛ سیلاژ ۲۶ و ۱؛ صفحه فیلم شرینک ۶۲ و صفر",
+        "interpretation": "صفحات محصول در نتایج دیده می‌شوند اما سهم کلیک پایین است؛ برای رشد باید هم جایگاه و هم جذابیت عنوان و توضیحات هر صفحه بهبود یابد."
+      },
+      {
+        "title": "فرصت نزدیک‌تر برای رشد: موضوع UV",
+        "source": "gsc",
+        "metric": "عبارت و صفحه مرتبط",
+        "value": "«فیلم استرچ UV»: ۲۱ نمایش، صفر کلیک و جایگاه ۱۵؛ صفحه مقاله UV نیز ۲۱ نمایش و صفر کلیک دارد",
+        "interpretation": "این موضوع نسبت به عبارت‌های صنعتی و رنگی به جایگاه بهتری نزدیک است؛ بازبینی مقاله موجود و پیوند روشن آن به صفحه محصول می‌تواند اولویت آزمایشی مناسبی باشد."
+      },
+      {
+        "title": "فرصت‌های محتوایی برای چهار خانواده محصول",
+        "source": "combined",
+        "metric": "موضوع‌های دارای شواهد جست‌وجو",
+        "value": "استرچ صنعتی و رنگی؛ UV؛ سیلاژ؛ شیرینگ؛ پلی‌اتیلن",
+        "interpretation": "می‌توان برای هر خانواده یک مسیر محتوایی جدا ساخت؛ اما پرونده دانش برند یادآوری می‌کند که جزئیات فنی PE و سیلاژ و برخی ادعاهای محصول نیازمند تأیید هستند و نباید از روی موضوع جست‌وجو مشخصات تازه ساخته شود."
+      },
+      {
+        "title": "محدودیت مقایسه رقابتی",
+        "source": "combined",
+        "metric": "داده رقبا",
+        "value": "در این بسته داده‌ای از دامنه رقبا، سهم بازار یا رتبه رقبا وجود ندارد",
+        "interpretation": "این گزارش فرصت‌محور است و نمی‌تواند برنده یا بازنده رقابتی معرفی کند؛ پیشنهادها فقط بر اساس تقاضای جست‌وجو و عملکرد صفحات خود آکام‌پک هستند."
+      },
+      {
+        "title": "سنجش نتیجه تجاری هنوز ناقص است",
+        "source": "ga4",
+        "metric": "رویدادهای تبدیل",
+        "value": "صفر رویداد کلیدی؛ ۶ شروع فرم؛ ۳۳ رویداد کلیک",
+        "interpretation": "نمی‌توان مشخص کرد کدام موضوع یا صفحه به تماس یا درخواست قیمت منتهی شده است؛ بنابراین اولویت‌بندی محتوا فعلاً بر اساس نمایش، کلیک و جایگاه است، نه فروش ثبت‌شده."
+      }
+    ],
+    "actions": [
+      {
+        "title": "برای صفحه استرچ صنعتی یک به‌روزرسانی هدفمند بر اساس عبارت‌های صنعتی و انواع فیلم استرچ اجرا کنید.",
+        "priority": "high",
+        "reason": "صفحه ۲۸۸ نمایش و ۴ کلیک دارد و دو عبارت مرتبط نیز مجموعاً ۷۶ نمایش بدون کلیک دارند."
+      },
+      {
+        "title": "مقاله فیلم استرچ UV را به‌عنوان آزمایش محتوایی اولویت‌دار به‌روزرسانی و به صفحه محصول مرتبط متصل کنید.",
+        "priority": "high",
+        "reason": "عبارت UV در جایگاه میانگین ۱۵ قرار دارد و فرصت نزدیک‌تری نسبت به عبارت‌های دارای جایگاه ۳۹ تا ۶۰ است."
+      },
+      {
+        "title": "صفحه استرچ رنگی را با پرسش‌ها و نیازهای انتخاب و خرید بازبینی کنید.",
+        "priority": "medium",
+        "reason": "عبارت فیلم استرچ رنگی ۵۲ نمایش و صفر کلیک دارد و صفحه مرتبط ۲۱۸ نمایش و ۲ کلیک گرفته است."
+      },
+      {
+        "title": "برای سیلاژ و شیرینگ محتوای تکمیلی بسازید که به صفحات محصول پیوند داخلی روشن داشته باشد.",
+        "priority": "medium",
+        "reason": "عبارت‌های استرچ سیلاژ و فیلم شیرینگ به‌ترتیب ۱۷ و ۲۳ نمایش دارند؛ صفحات محصول نیز نمایش دریافت کرده‌اند."
+      },
+      {
+        "title": "پیش از گسترش محتوای PE و سیلاژ، مشخصات فنی قابل انتشار را با پرونده‌های تأیید برند تطبیق دهید.",
+        "priority": "high",
+        "reason": "بانک دانش برند برای جزئیات فنی PE و سیلاژ محدودیت و موارد نیازمند تأیید ثبت کرده است."
+      },
+      {
+        "title": "رویداد موفق فرم و تماس را ثبت کنید تا اثر هر موضوع محتوایی بر سرنخ قابل سنجش شود.",
+        "priority": "high",
+        "reason": "در داده فعلی هیچ رویداد کلیدی وجود ندارد و نمی‌توان عملکرد تجاری موضوع‌ها را مقایسه کرد."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "source": "gsc",
+      "metric": "product_query_opportunities",
+      "value": "فیلم استرچ رنگی 52 نمایش؛ فیلم استرچ صنعتی 41؛ انواع فیلم استرچ 35؛ فیلم استرچ UV 21؛ فیلم شیرینگ 23؛ استرچ سیلاژ 17؛ کلیک این عبارت‌ها صفر",
+      "period": "2026-10-26/2026-12-23"
+    },
+    {
+      "source": "gsc",
+      "metric": "product_pages",
+      "value": "استرچ صنعتی 4/288؛ استرچ رنگی 2/218؛ PE برابر 2/27؛ سیلاژ 1/26؛ شرینک 0/62 (کلیک/نمایش)",
+      "period": "2026-10-26/2026-12-23"
+    },
+    {
+      "source": "gsc",
+      "metric": "brand_strength",
+      "value": "دو عبارت برند 101 کلیک از 194 کلیک کل",
+      "period": "2026-10-26/2026-12-23"
+    },
+    {
+      "source": "combined",
+      "metric": "competitive_data_boundary",
+      "value": "هیچ داده‌ای از رتبه، سهم بازار یا صفحات رقبا در بسته سفارش وجود ندارد؛ تحلیل صرفاً از داده‌های آکام‌پک انجام شده است."
+    },
+    {
+      "source": "ga4",
+      "metric": "conversion_measurement",
+      "value": "صفر رویداد کلیدی؛ 6 form_start؛ 33 click؛ امکان انتساب سرنخ به محتوا فراهم نیست"
+    }
+  ],
+  "actions": [
+    {
+      "title": "برای صفحه استرچ صنعتی یک به‌روزرسانی هدفمند بر اساس عبارت‌های صنعتی و انواع فیلم استرچ اجرا کنید.",
+      "priority": "high",
+      "reason": "صفحه ۲۸۸ نمایش و ۴ کلیک دارد و دو عبارت مرتبط نیز مجموعاً ۷۶ نمایش بدون کلیک دارند."
+    },
+    {
+      "title": "مقاله فیلم استرچ UV را به‌عنوان آزمایش محتوایی اولویت‌دار به‌روزرسانی و به صفحه محصول مرتبط متصل کنید.",
+      "priority": "high",
+      "reason": "عبارت UV در جایگاه میانگین ۱۵ قرار دارد و فرصت نزدیک‌تری نسبت به عبارت‌های دارای جایگاه ۳۹ تا ۶۰ است."
+    },
+    {
+      "title": "صفحه استرچ رنگی را با پرسش‌ها و نیازهای انتخاب و خرید بازبینی کنید.",
+      "priority": "medium",
+      "reason": "عبارت فیلم استرچ رنگی ۵۲ نمایش و صفر کلیک دارد و صفحه مرتبط ۲۱۸ نمایش و ۲ کلیک گرفته است."
+    },
+    {
+      "title": "برای سیلاژ و شیرینگ محتوای تکمیلی بسازید که به صفحات محصول پیوند داخلی روشن داشته باشد.",
+      "priority": "medium",
+      "reason": "عبارت‌های استرچ سیلاژ و فیلم شیرینگ به‌ترتیب ۱۷ و ۲۳ نمایش دارند؛ صفحات محصول نیز نمایش دریافت کرده‌اند."
+    },
+    {
+      "title": "پیش از گسترش محتوای PE و سیلاژ، مشخصات فنی قابل انتشار را با پرونده‌های تأیید برند تطبیق دهید.",
+      "priority": "high",
+      "reason": "بانک دانش برند برای جزئیات فنی PE و سیلاژ محدودیت و موارد نیازمند تأیید ثبت کرده است."
+    },
+    {
+      "title": "رویداد موفق فرم و تماس را ثبت کنید تا اثر هر موضوع محتوایی بر سرنخ قابل سنجش شود.",
+      "priority": "high",
+      "reason": "در داده فعلی هیچ رویداد کلیدی وجود ندارد و نمی‌توان عملکرد تجاری موضوع‌ها را مقایسه کرد."
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "google-reports-charts.png",
+      "mime_type": "image/png",
+      "content_base64": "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"
+    }
+  ]
+}
