@@ -697,6 +697,11 @@ function cms_multilingual_invalidate_homepage_map(): void
 }
 
 /** Build safe old-prefix aliases without overriding active locale routes. */
+function cms_multilingual_prefix_history_owner_is_compatible(mixed $existingOwner, string $locale): bool
+{
+    return $existingOwner === false || $existingOwner === null || $existingOwner === $locale;
+}
+
 function cms_multilingual_prefix_redirect_payload(array $activeLocalesByPrefix, array $redirectRows): array
 {
     $reservedPrefixes = ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','article','page','uploads','storage','app','docs','modules','favicon','index','home'];
@@ -1008,6 +1013,15 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     $existingRow = $existing->fetch(PDO::FETCH_ASSOC);
     $wasEnabled = is_array($existingRow) ? $existingRow['is_enabled'] : false;
     $oldPrefix = is_array($existingRow) ? (string) $existingRow['url_prefix'] : null;
+    if ($oldPrefix !== null && $oldPrefix !== $urlPrefix) {
+        $oldPrefixOwnerQuery = $pdo->prepare(
+            'SELECT locale FROM mod_multilingual_prefix_redirects WHERE old_prefix = :prefix LIMIT 1'
+        );
+        $oldPrefixOwnerQuery->execute(['prefix' => $oldPrefix]);
+        if (!cms_multilingual_prefix_history_owner_is_compatible($oldPrefixOwnerQuery->fetchColumn(), $locale)) {
+            throw new InvalidArgumentException('پیشوند قبلی این زبان در تاریخچه به زبان دیگری تعلق دارد و قابل بازنویسی نیست.');
+        }
+    }
     $settingsChanged = is_array($existingRow)
         && ((string) $existingRow['direction'] !== $direction
             || (string) $existingRow['native_name'] !== trim($native)
@@ -1032,7 +1046,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         $pdo->prepare(
             "INSERT INTO mod_multilingual_prefix_redirects (old_prefix, locale)
              VALUES (:old_prefix, :locale)
-             ON DUPLICATE KEY UPDATE locale = VALUES(locale)"
+             ON DUPLICATE KEY UPDATE old_prefix = VALUES(old_prefix)"
         )->execute(['old_prefix' => $oldPrefix, 'locale' => $locale]);
     }
 

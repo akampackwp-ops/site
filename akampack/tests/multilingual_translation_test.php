@@ -118,6 +118,13 @@ try {
     if (is_dir($redirectTestRoot)) @rmdir($redirectTestRoot);
 }
 
+// Historical prefix ownership is immutable: a locale may retain its own alias, but never overwrite another locale's.
+if (!cms_multilingual_prefix_history_owner_is_compatible(false, 'en')
+    || !cms_multilingual_prefix_history_owner_is_compatible('en', 'en')
+    || cms_multilingual_prefix_history_owner_is_compatible('ar', 'en')) {
+    throw new RuntimeException('Historical prefix ownership must reject reassignment to a different locale.');
+}
+
 // Locale lifecycle contract: disabled/deleted prefixes are terminal, while a restored
 // locale may reclaim only its own historical prefix through a direct redirect.
 $activeLocalePrefixes = ['english' => 'en', 'ar' => 'ar'];
