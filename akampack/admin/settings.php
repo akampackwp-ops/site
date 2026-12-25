@@ -826,8 +826,10 @@ if (($settings['updated_at'] ?? null) === null) {
 </div>
 </section>
 <?php endif; ?>
-<section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
-<section class="panel connection-panel">
+<section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>
+<div class="connections-grid">
+>
+<section class="panel connection-panel settings-social-card">
 <h2>اتصال OpenAI API</h2>
 
 <form method="post" class="settings-form">
@@ -922,7 +924,7 @@ $googleRedirectPlaceholder = 'https://example.com' . CMS_BASE_PATH . '/admin/mod
 $googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
 $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
 ?>
-<section class="panel connection-panel google-connection-panel">
+<section class="panel connection-panel settings-social-card google-connection-panel">
     <div><h2>اتصال Google Analytics و Search Console</h2></div>
     <div class="cloudflare-status <?= $googleConnected ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $googleConnected ? 'حساب گوگل متصل است' : 'حساب گوگل متصل نیست' ?></strong><span><?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?></span></div>
     <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="settings-form" autocomplete="off">
@@ -958,7 +960,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </section>
 <?php endif; ?>
 <?php if ($contentStudioAvailable): ?>
-<section class="panel connection-panel producer-destination-panel">
+<section class="panel connection-panel settings-social-card producer-destination-panel">
     <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2></div>
     <div class="cloudflare-status <?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'اتصال مقصد تنظیم شده است' : 'اتصال مقصد تنظیم نشده است' ?></strong><span><?= !empty($contentStudioDestinationConfig['last_four']) ? 'کلید مقصد ····' . cms_escape((string)$contentStudioDestinationConfig['last_four']) : '' ?></span></div>
     <form method="post" class="settings-form" autocomplete="off">
@@ -979,6 +981,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </form>
 </section>
 <?php endif; ?>
+</div>
 <section class="panel settings-social-panel">
 <?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><?php endif; ?>
 
