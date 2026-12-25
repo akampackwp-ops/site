@@ -732,6 +732,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $assert(google_reports_extract_page_title('<html><head><title>عنوان اصلی</title><meta property="og:title" content="عنوان شبکه"></head></html>')==='عنوان اصلی','page title extraction prefers the document title');
     $assert(google_reports_extract_page_title('<html><head><meta content="عنوان شبکه" property="og:title"></head></html>')==='عنوان شبکه','page title extraction supports Open Graph title metadata');
     $assert(google_reports_extract_page_title('<html><head><meta name="twitter:title" content="عنوان توییتر"></head></html>')==='عنوان توییتر','page title extraction supports Twitter title metadata');
+    $assert(google_reports_extract_page_title("<html><head><meta property='og:title' content='عنوان تک‌نقل‌قول'></head></html>")==='عنوان تک‌نقل‌قول','page title extraction supports single-quoted metadata attributes');
     $assert(google_reports_extract_page_title('<html><body><h1>عنوان تیتر</h1></body></html>')==='','page title extraction does not mislabel H1 as document title');
     $headingMap=[];
     $assert(google_reports_fetch_page_titles([], 'sc-domain:example.com', $headingMap)===[]&&$headingMap===[],'empty page enrichment returns without network requests');
