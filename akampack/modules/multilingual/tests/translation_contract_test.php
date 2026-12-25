@@ -78,7 +78,7 @@ $assert($queueCode !== ''
     && str_contains($queueCode, 'if ($completed > 0)')
     && str_contains($queueCode, 'cms_multilingual_build_sitemap($pdo);'),
     'successful content rebuild jobs refresh homepage routes and the multilingual sitemap');
-$deletedSourceStart = strpos($queueCode, "if ($sourceExists->fetchColumn() === false)");
+$deletedSourceStart = strpos($queueCode, 'if ($sourceExists->fetchColumn() === false)');
 $deletedSourceEnd = $deletedSourceStart === false ? false : strpos($queueCode, 'continue;', $deletedSourceStart);
 $deletedSourceBranch = $deletedSourceStart !== false && $deletedSourceEnd !== false
     ? substr($queueCode, $deletedSourceStart, $deletedSourceEnd - $deletedSourceStart)
