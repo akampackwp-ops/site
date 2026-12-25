@@ -107,7 +107,8 @@ function cms_modules_public_boot(): bool
         $slug = $entry->getFilename();
         $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
         if (!cms_module_slug_valid($slug) || is_link($manifestPath) || !is_file($manifestPath)
-            || (($activeModules[$slug]['status'] ?? null) !== 'active')) continue;
+            || (($activeModules[$slug]['status'] ?? null) !== 'active')
+            || isset($GLOBALS['cms_module_boot_errors'][$slug])) continue;
         try {
             $manifest = cms_module_manifest($slug);
             $entryName = $manifest['public_entry'] ?? null;
