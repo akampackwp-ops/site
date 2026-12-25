@@ -279,20 +279,24 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
     $translationGroups = [];
     $localePrefixes = [];
     $multilingualReady = false;
+    $sourceDefaultRobots = 'index,follow';
     try {
-        $languages = $pdo->query("SELECT locale, url_prefix FROM mod_multilingual_languages WHERE is_enabled = 1 AND robots NOT LIKE 'noindex%'")->fetchAll(PDO::FETCH_ASSOC);
+        $languages = $pdo->query("SELECT locale, url_prefix, robots FROM mod_multilingual_languages WHERE is_enabled = 1")->fetchAll(PDO::FETCH_ASSOC);
         $translationRows = $pdo->query(
             "SELECT e.source_content_id, e.locale, e.content_type, e.slug,
-                    COALESCE(e.updated_at, e.published_at) AS last_modified, l.url_prefix
+                    COALESCE(e.updated_at, e.published_at) AS last_modified, l.url_prefix,
+                    COALESCE(e.robots, l.robots) AS robots
              FROM mod_multilingual_entries e
              INNER JOIN content_items source ON source.public_id = e.source_content_id
                 AND source.content_type = e.content_type AND source.status = 'published'
              INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
              WHERE e.status = 'published' AND e.equivalence_verified = 1
-                AND l.robots NOT LIKE 'noindex%'
+                AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
              ORDER BY e.source_content_id, e.locale"
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($languages as $language) $localePrefixes[(string) $language['locale']] = (string) $language['url_prefix'];
+        $sourceRobotsValue = $pdo->query("SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1")->fetchColumn();
+        if (is_string($sourceRobotsValue)) $sourceDefaultRobots = $sourceRobotsValue;
         foreach ($translationRows as $translation) {
             $type = (string) $translation['content_type'];
             $slug = (string) $translation['slug'];
@@ -304,6 +308,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $translationGroups[(string) $translation['source_content_id']][$type][(string) $translation['locale']] = [
                 'loc' => $base . '/' . $path,
                 'last_modified' => $translation['last_modified'] ?? null,
+                'robots' => $translation['robots'] ?? 'index,follow',
             ];
         }
         $multilingualReady = true;
@@ -420,9 +425,9 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         return $xml;
     };
 
-    $publishedContentLastmod = static function (string $contentType) use ($pdo, $multilingualReady): mixed {
+    $publishedContentLastmod = static function (string $contentType) use ($pdo, $multilingualReady, $sourceDefaultRobots): mixed {
         $sourceQuery = "SELECT COALESCE(updated_at, published_at) AS last_modified
-            FROM content_items WHERE content_type = " . $pdo->quote($contentType) . " AND status = 'published'";
+            FROM content_items WHERE content_type = " . $pdo->quote($contentType) . " AND status = 'published' AND COALESCE(robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'";
         if (!$multilingualReady) {
             $statement = $pdo->query('SELECT MAX(last_modified) FROM (' . $sourceQuery . ') published_dates');
             return $statement->fetchColumn();
@@ -430,12 +435,13 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $translatedQuery = "SELECT COALESCE(e.updated_at, e.published_at) AS last_modified
             FROM mod_multilingual_entries e
             INNER JOIN mod_multilingual_languages l
-                ON l.locale = e.locale AND l.is_enabled = 1 AND l.robots NOT LIKE 'noindex%'
+                ON l.locale = e.locale AND l.is_enabled = 1
             INNER JOIN content_items source
                 ON source.public_id = e.source_content_id
                AND source.content_type = e.content_type AND source.status = 'published'
             WHERE e.content_type = " . $pdo->quote($contentType) . "
-              AND e.status = 'published' AND e.equivalence_verified = 1";
+              AND e.status = 'published' AND e.equivalence_verified = 1
+              AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'";
         $statement = $pdo->query(
             'SELECT MAX(last_modified) FROM (' . $sourceQuery . ' UNION ALL ' . $translatedQuery . ') published_dates'
         );
@@ -511,7 +517,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                     FROM mod_multilingual_categories mc
                     INNER JOIN content_categories source_category ON source_category.id = mc.source_category_id
                     INNER JOIN mod_multilingual_languages l
-                        ON l.locale = mc.locale AND l.is_enabled = 1 AND l.robots NOT LIKE 'noindex%'
+                        ON l.locale = mc.locale AND l.is_enabled = 1
                     INNER JOIN mod_multilingual_entries e
                         ON e.category_id = mc.id AND e.content_type = 'article'
                        AND e.status = 'published' AND e.equivalence_verified = 1
@@ -555,15 +561,17 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $slug = (string) ($row['slug'] ?? '');
             if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
             $row['loc'] = $base . '/article/' . rawurlencode($slug) . '/';
-            $versions = ['fa-IR' => $row['loc']];
+            $versions = [];
+            $sourceIndexable = str_starts_with(is_string($row['robots'] ?? null) ? (string) $row['robots'] : $sourceDefaultRobots, 'index,');
+            if ($sourceIndexable) $versions['fa-IR'] = $row['loc'];
             foreach ($translationGroups[(string) $row['public_id']]['article'] ?? [] as $locale => $translation) {
                 $versions[$locale] = $translation['loc'];
             }
-            $row['alternates'] = $makeAlternates($versions);
-            $rows[] = $row;
+            if ($versions === []) continue;
+            $alternates = $makeAlternates($versions);
+            if ($sourceIndexable) { $row['alternates'] = $alternates; $rows[] = $row; }
             foreach ($translationGroups[(string) $row['public_id']]['article'] ?? [] as $translation) {
-                $rows[] = ['loc' => $translation['loc'], 'last_modified' => $translation['last_modified'],
-                    'alternates' => $makeAlternates($versions)];
+                $rows[] = ['loc' => $translation['loc'], 'last_modified' => $translation['last_modified'], 'alternates' => $alternates];
             }
         }
         return $renderUrlset($rows, 'post');
@@ -584,11 +592,12 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $homeLastmod = null;
         $homePublicId = null;
         if ($homepageId > 0) {
-            $home = $pdo->prepare("SELECT public_id, updated_at FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
+            $home = $pdo->prepare("SELECT public_id, updated_at, robots FROM content_items WHERE id = :id AND content_type = 'page' AND status = 'published'");
             $home->execute(['id' => $homepageId]);
             $homeRow = $home->fetch(PDO::FETCH_ASSOC);
             $homeLastmod = is_array($homeRow) ? ($homeRow['updated_at'] ?? null) : null;
             $homePublicId = is_array($homeRow) ? ($homeRow['public_id'] ?? null) : null;
+        $homeSourceRobots = is_array($homeRow) && is_string($homeRow['robots'] ?? null) ? (string) $homeRow['robots'] : $sourceDefaultRobots;
         }
         $blogPublicId = null;
         if ($blogHomepageId > 0) {
@@ -597,8 +606,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $blogPublicId = $blog->fetchColumn();
             if (!is_string($blogPublicId) || $blogPublicId === '') $blogPublicId = null;
         }
-        $homeVersions = ['fa-IR' => $base . '/'];
-        $homeRootUrls = ['fa-IR' => $base . '/'];
+        $homeVersions = str_starts_with($homeSourceRobots ?? $sourceDefaultRobots, 'index,') ? ['fa-IR' => $base . '/'] : [];
+        $homeRootUrls = $homeVersions;
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
                 if ($locale === 'fa-IR' || $prefix === '') continue;
@@ -617,7 +626,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $archiveRootUrls = [];
         $archiveAlternates = [];
         if ($blogHomepageId <= 0 || !is_string($blogPublicId)) {
-            $archiveRootUrls['fa-IR'] = $base . '/blog/';
+            if (str_starts_with($sourceDefaultRobots, 'index,')) $archiveRootUrls['fa-IR'] = $base . '/blog/';
             if ($multilingualReady) {
                 foreach ($localePrefixes as $locale => $prefix) {
                     if ($locale === 'fa-IR' || $prefix === '') continue;
@@ -663,15 +672,17 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $slug = (string) ($row['slug'] ?? '');
             if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
             $row['loc'] = $base . '/' . rawurlencode($slug) . '/';
-            $versions = ['fa-IR' => $row['loc']];
+            $versions = [];
+            $sourceIndexable = str_starts_with(is_string($row['robots'] ?? null) ? (string) $row['robots'] : $sourceDefaultRobots, 'index,');
+            if ($sourceIndexable) $versions['fa-IR'] = $row['loc'];
             foreach ($translationGroups[(string) $row['public_id']]['page'] ?? [] as $locale => $translation) {
                 $versions[$locale] = $translation['loc'];
             }
-            $row['alternates'] = $makeAlternates($versions);
-            $rows[] = $row;
+            if ($versions === []) continue;
+            $alternates = $makeAlternates($versions);
+            if ($sourceIndexable) { $row['alternates'] = $alternates; $rows[] = $row; }
             foreach ($translationGroups[(string) $row['public_id']]['page'] ?? [] as $translation) {
-                $rows[] = ['loc' => $translation['loc'], 'last_modified' => $translation['last_modified'],
-                    'alternates' => $makeAlternates($versions)];
+                $rows[] = ['loc' => $translation['loc'], 'last_modified' => $translation['last_modified'], 'alternates' => $alternates];
             }
         }
         return $renderUrlset($rows, 'page');
