@@ -39,6 +39,7 @@ if (!is_string($adminSource)
 
 $counterPath = $private . DIRECTORY_SEPARATOR . 'loads.txt';
 $eventsPath = $private . DIRECTORY_SEPARATOR . 'events.txt';
+$updateFailurePath = $private . DIRECTORY_SEPARATOR . 'fail-update.txt';
 $manifest = [
     'slug' => $fixtureSlug,
     'name' => 'Fixture',
@@ -63,15 +64,15 @@ return [
         'install' => static function () use ($record): void { $record('install'); },
         'activate' => static function () use ($record): void { $record('activate'); },
         'deactivate' => static function () use ($record): void { $record('deactivate'); },
-        'update' => static function () use ($record): void { $record('update'); },
+        'update' => static function () use ($record): void { $record('update'); if (is_file(__UPDATE_FAILURE_PATH__)) throw new RuntimeException('fixture update failure'); },
     ],
     'routes' => ['items.index' => static fn (): string => 'ok'],
     'services' => ['stock' => static fn (): string => 'ready'],
 ];
 MODULE;
 $moduleCode = str_replace(
-    ['__COUNTER_PATH__', '__EVENTS_PATH__'],
-    [var_export($counterPath, true), var_export($eventsPath, true)],
+    ['__COUNTER_PATH__', '__EVENTS_PATH__', '__UPDATE_FAILURE_PATH__'],
+    [var_export($counterPath, true), var_export($eventsPath, true), var_export($updateFailurePath, true)],
     $moduleCode
 );
 file_put_contents($moduleDirectory . DIRECTORY_SEPARATOR . 'module.php', $moduleCode);
@@ -144,6 +145,27 @@ try {
         || !str_contains((string) file_get_contents($eventsPath), "activate\n")
         || !str_contains((string) file_get_contents($eventsPath), "deactivate\n")) {
         throw new RuntimeException('Module lifecycle callbacks did not run.');
+    }
+
+    $manifest['version'] = '1.1.0';
+    file_put_contents($moduleDirectory . DIRECTORY_SEPARATOR . 'module.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+    file_put_contents($updateFailurePath, 'fail');
+    cms_modules_sync();
+    if ((cms_module_state_read()[$fixtureSlug]['version'] ?? null) !== '1.0.0'
+        || !isset($GLOBALS['cms_module_boot_errors'][$fixtureSlug])) {
+        throw new RuntimeException('A failed module update lifecycle must not advance the installed version ledger.');
+    }
+    unlink($updateFailurePath);
+    cms_modules_sync();
+    if ((cms_module_state_read()[$fixtureSlug]['version'] ?? null) !== '1.1.0') {
+        throw new RuntimeException('A failed module update lifecycle must be retryable on the next synchronization.');
+    }
+    $updateEvents = array_filter(
+        preg_split('/\\r\\n|\\n|\\r/', (string) file_get_contents($eventsPath)) ?: [],
+        static fn (string $event): bool => $event === 'update'
+    );
+    if (count($updateEvents) !== 2) {
+        throw new RuntimeException('A failed module update must be retried exactly once after the failure is removed.');
     }
 } finally {
     $removeTestTree = static function (string $path) use (&$removeTestTree): void {
