@@ -297,6 +297,8 @@ $static = (string) file_get_contents($root . '/static.php');
 $assert(str_contains($static, "style-src 'self' 'unsafe-inline'"), 'prebuilt multilingual pages allow sanitized section styles under CSP');
 $assert(str_contains($static, 'Content-Security-Policy:'), 'prebuilt multilingual pages receive a content security policy');
 $assert(str_contains($static, 'Permissions-Policy:'), 'prebuilt multilingual pages receive a restrictive permissions policy');
+$assert(str_contains($static, "str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', \$languageSwitcher, \$html)"),
+    'Prebuilt multilingual page renderer replaces page-builder language tokens with the approved page links');
 $preview = (string) file_get_contents($root . '/admin/content-preview.php');
 $assert(str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private previews allow sanitized inline section styles under CSP');
 $renderer = (string) file_get_contents($root . '/app/content_renderer.php');
