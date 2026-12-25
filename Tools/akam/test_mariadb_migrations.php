@@ -1007,11 +1007,11 @@ try {
         $goneFixture = json_decode((string) file_get_contents($redirectFixturePath), true);
         $assert(($goneFixture['article:gamma-guide']['status'] ?? null) === 410
             && !isset($goneFixture['article:gamma-guide']['slug'])
-            && ($goneFixture['article:alpha-guide']['status'] ?? null) === 410
-            && !isset($goneFixture['article:alpha-guide']['slug'])
-            && ($goneFixture['article:beta-guide']['status'] ?? null) === 410
-            && !isset($goneFixture['article:beta-guide']['slug']),
-            'withdrawing a published multilingual slug converts every historical alias directly to terminal 410 without redirect chains');
+            && ($goneFixture['article:alpha-guide']['status'] ?? null) === 302
+            && ($goneFixture['article:alpha-guide']['slug'] ?? null) === 'gamma-guide'
+            && ($goneFixture['article:beta-guide']['status'] ?? null) === 301
+            && ($goneFixture['article:beta-guide']['slug'] ?? null) === 'gamma-guide',
+            'withdrawing a published multilingual slug keeps historical redirects pointed directly at the latest canonical slug while the final slug returns 410');
         cms_multilingual_clear_slug_redirect($redirectFixtureRoot, 'en', 'article', 'gamma-guide');
         $clearedFixture = json_decode((string) file_get_contents($redirectFixturePath), true);
         $assert(!isset($clearedFixture['article:gamma-guide']),
