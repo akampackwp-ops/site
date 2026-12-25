@@ -1304,10 +1304,10 @@ function google_reports_recent_context(int $limit=5): array {
     $limit=max(1,min(5,$limit));
     $snapshotDirectory=google_reports_root().'/snapshots';
     if(!is_dir($snapshotDirectory)||is_link($snapshotDirectory)){
-        return ['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'message'=>'هنوز گزارش معتبری در دسترس نیست.'];
+        return ['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'seo_keyword_analysis'=>google_reports_seo_keyword_analysis([]),'message'=>'هنوز گزارش معتبری در دسترس نیست.'];
     }
     $snapshots=google_reports_snapshot_archive($limit);
-    if($snapshots===[])return ['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'message'=>'هنوز گزارش معتبری در دسترس نیست.'];
+    if($snapshots===[])return ['schema_version'=>1,'source'=>'google_reports','available'=>false,'report_count'=>0,'retention_limit'=>5,'reports'=>[],'seo_keyword_analysis'=>google_reports_seo_keyword_analysis([]),'message'=>'هنوز گزارش معتبری در دسترس نیست.'];
     $historyBySnapshot=[];
     foreach(google_reports_history() as $history){
         $snapshotId=$history['snapshot_id']??null;
