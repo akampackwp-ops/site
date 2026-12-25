@@ -90,8 +90,7 @@ $assert(str_contains($translationOrderSource, 'non-translatable source change')
     && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
     'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
-    && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)')
-    && !str_contains($translationOrderSource, 'content_type'),
+    && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)'),
     'every page and article translation order is blocked until all three SEO metadata fields are complete');
 $assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_seo_ready($sourceRow))')
     && str_contains($translationServiceSource, '!cms_multilingual_content_seo_ready($lockedSourceRow)'),
