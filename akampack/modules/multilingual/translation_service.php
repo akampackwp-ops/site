@@ -159,6 +159,24 @@ function cms_multilingual_pointer_token(string $token): string
 }
 
 /** Collect only user-facing text fields; structural values and arbitrary HTML are excluded. */
+/**
+ * Split multiline body fields without losing their original line separators.
+ * A translated line can then be merged without rewriting neighboring paragraphs.
+ */
+function cms_multilingual_body_line_parts(string $value): array
+{
+    $parts = preg_split('/(\\r\\n|\\n|\\r)/', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if (!is_array($parts)) return [['text' => $value, 'separator' => '']];
+    $lines = [];
+    for ($index = 0, $line = 0; $index < count($parts); $index += 2, $line++) {
+        $lines[] = [
+            'text' => (string) ($parts[$index] ?? ''),
+            'separator' => (string) ($parts[$index + 1] ?? ''),
+        ];
+    }
+    return $lines;
+}
+
 function cms_multilingual_collect_segments(array $value, string $path = ''): array
 {
     $translatable = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption'];
@@ -166,12 +184,25 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
         if (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
-            $segments[] = [
-                'id' => 's_' . substr(hash('sha256', $childPath), 0, 20),
-                'path' => $childPath,
-                'source' => $child,
-                'translation' => '',
-            ];
+            if ((string) $key === 'body' && preg_match('/\\r\\n|\\n|\\r/', $child) === 1) {
+                foreach (cms_multilingual_body_line_parts($child) as $lineIndex => $line) {
+                    if (trim($line['text']) === '') continue;
+                    $linePath = $childPath . '/@line/' . $lineIndex;
+                    $segments[] = [
+                        'id' => 's_' . substr(hash('sha256', $linePath), 0, 20),
+                        'path' => $linePath,
+                        'source' => $line['text'],
+                        'translation' => '',
+                    ];
+                }
+            } else {
+                $segments[] = [
+                    'id' => 's_' . substr(hash('sha256', $childPath), 0, 20),
+                    'path' => $childPath,
+                    'source' => $child,
+                    'translation' => '',
+                ];
+            }
         } elseif (is_array($child) && !array_is_list($child)) {
             $segments = array_merge($segments, cms_multilingual_collect_segments($child, $childPath));
         } elseif (is_array($child) && array_is_list($child)) {
@@ -196,8 +227,13 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
 function cms_multilingual_segment_field_name(string $pointer): string
 {
     if ($pointer === '' || $pointer[0] !== '/') return '';
-    $tokens = array_reverse(explode('/', substr($pointer, 1)));
-    foreach ($tokens as $token) {
+    $tokens = explode('/', substr($pointer, 1));
+    $count = count($tokens);
+    if ($count >= 2 && $tokens[$count - 2] === '@line'
+        && preg_match('/\\A[0-9]+\\z/D', (string) $tokens[$count - 1]) === 1) {
+        $tokens = array_slice($tokens, 0, -2);
+    }
+    foreach (array_reverse($tokens) as $token) {
         $field = str_replace(['~1', '~0'], ['/', '~'], (string) $token);
         if ($field !== '' && preg_match('/\\A[0-9]+\\z/D', $field) !== 1) return $field;
     }
@@ -470,9 +506,17 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
         static fn (string $token): string => str_replace(['~1', '~0'], ['/', '~'], $token),
         explode('/', substr($pointer, 1))
     );
+    $lineIndex = null;
+    $tokenCount = count($tokens);
+    if ($tokenCount >= 3 && $tokens[$tokenCount - 2] === '@line'
+        && preg_match('/\\A(?:0|[1-9][0-9]{0,5})\\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
+        $lineIndex = (int) $tokens[$tokenCount - 1];
+        $tokens = array_slice($tokens, 0, -2);
+    }
     $translatableFields = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption'];
     $targetField = $tokens === [] ? '' : $tokens[count($tokens) - 1];
-    if (!in_array($targetField, $translatableFields, true)) {
+    if (!in_array($targetField, $translatableFields, true)
+        || ($lineIndex !== null && $targetField !== 'body')) {
         throw new InvalidArgumentException('این فیلد ساختاری یا غیرقابل‌ترجمه است.');
     }
     $cursor =& $document;
@@ -481,7 +525,19 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
             if (!array_key_exists($token, $cursor) || !is_string($cursor[$token])) {
                 throw new InvalidArgumentException('مسیر قطعه با ساختار منبع مطابقت ندارد.');
             }
-            $cursor[$token] = $translation;
+            if ($lineIndex === null) {
+                $cursor[$token] = $translation;
+                return;
+            }
+            $parts = cms_multilingual_body_line_parts($cursor[$token]);
+            if (!array_key_exists($lineIndex, $parts) || trim($parts[$lineIndex]['text']) === '') {
+                throw new InvalidArgumentException('شماره خط ترجمه با متن منبع مطابقت ندارد.');
+            }
+            $parts[$lineIndex]['text'] = $translation;
+            $cursor[$token] = implode('', array_map(
+                static fn (array $part): string => $part['text'] . $part['separator'],
+                $parts
+            ));
             return;
         }
         if (!array_key_exists($token, $cursor) || !is_array($cursor[$token])) {
