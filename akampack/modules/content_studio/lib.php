@@ -1453,7 +1453,7 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
                 if(count($entry['hashtags'])!==4)throw new InvalidArgumentException('برای محتوای سوشال دقیقاً چهار هشتگ مرتبط لازم است.');
             }
             if(array_key_exists('cta',$entry)&&(!is_string($entry['cta'])||content_studio_text_length($entry['cta'])>300))throw new InvalidArgumentException('دعوت به اقدام قدیمی شبکه '.$platform.' معتبر نیست.');
-            if($platform==='instagram'&&!isset($entry['hashtags']))throw new InvalidArgumentException('چهار هشتگ مرتبط برای اینستاگرام الزامی است.');
+            if($platform==='instagram'&&!array_key_exists('caption',$entry)&&!isset($entry['hashtags']))throw new InvalidArgumentException('چهار هشتگ مرتبط برای اینستاگرام الزامی است.');
             $a['social'][$platform]=$entry;
             $normalizedCaption=content_studio_registry_normalize($caption);$captionHash=hash('sha256',$normalizedCaption);
             $captionTokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$normalizedCaption)?:[],static fn($token)=>content_studio_text_length($token)>1)));
