@@ -997,6 +997,16 @@ function cms_seo_report_get(): array
     return cms_seo_report_validate($saved);
 }
 
+function cms_seo_report_get_safe(): array
+{
+    try {
+        return cms_seo_report_get();
+    } catch (Throwable $reportReadError) {
+        error_log('Core SEO report read failed: ' . get_class($reportReadError));
+        return cms_seo_report_default();
+    }
+}
+
 function cms_seo_report_github_path(): string
 {
     return 'sites/' . CMS_SITE_ID . '/seo/reports/current.json';
