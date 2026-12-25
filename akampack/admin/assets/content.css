@@ -567,3 +567,16 @@ body:is(.page-editor,.article-editor){background:#fff}
 .content-view-icon .icon{width:17px;height:17px}
 .content-view-icon:hover{background:#eef2f5;color:#344553}
 .content-view-icon:focus-visible{outline:2px solid var(--admin-accent-link);outline-offset:2px}
+
+
+/* Page list: keep the view icon neutral gray and align it slightly higher than delete. */
+.content-delete-cell .content-view-icon{
+  position:relative;
+  top:-2px;
+  color:#8c959f;
+}
+.content-delete-cell .content-view-icon:hover{
+  background:#eef2f5;
+  color:#57606a;
+}
+.content-delete-cell .content-view-icon .icon{color:inherit}
