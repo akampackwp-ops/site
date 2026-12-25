@@ -211,7 +211,15 @@ function cms_redirect_dispatch_request(): ?array
     }
     try { $source = cms_redirect_normalize_path($requestPath === '' ? '/' : $requestPath); }
     catch (Throwable) { return null; }
-    foreach (cms_redirect_rules_read() as $rule) {
+    try {
+        $rules = cms_redirect_rules_read();
+    } catch (Throwable $exception) {
+        // A corrupt private rule file must not take the public site offline.
+        // Keep rule management fail-closed so an administrator can repair it safely.
+        error_log('Redirect dispatch skipped: ' . get_class($exception));
+        return null;
+    }
+    foreach ($rules as $rule) {
         if (!$rule['enabled'] || $rule['source'] !== $source) continue;
         if ($rule['target'] === $source) return null;
         $targetPath = $rule['target'] === '/' ? '/' : $rule['target'] . '/';
