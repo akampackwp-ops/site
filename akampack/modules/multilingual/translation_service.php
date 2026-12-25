@@ -2083,6 +2083,25 @@ function cms_multilingual_build_document(
                 }
             }
         }
+        if ($archiveSourceValid && $isArticleArchive) {
+            if ($archiveCategoryId > 0) {
+                $sourceArchiveCount = $pdo->prepare(
+                    "SELECT COUNT(*) FROM content_items i
+                     WHERE i.content_type = 'article' AND i.status = 'published'
+                       AND EXISTS (
+                           SELECT 1 FROM content_item_categories r
+                           WHERE r.content_item_id = i.id AND r.category_id = :category_id
+                       )"
+                );
+                $sourceArchiveCount->execute(['category_id' => $archiveCategoryId]);
+            } else {
+                $sourceArchiveCount = $pdo->query(
+                    "SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'"
+                );
+            }
+            $sourceArchivePages = max(1, (int) ceil((int) $sourceArchiveCount->fetchColumn() / 12));
+            if ($archivePage > $sourceArchivePages) $archiveSourceValid = false;
+        }
         if ($archiveSourceValid) {
             $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . $sourceArchivePath;
             $currentLocaleIndexable = str_starts_with($robots, 'index,');

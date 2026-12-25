@@ -779,6 +779,10 @@ try {
         $assert(str_contains($categoryArchivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/articles/category/legacy-category-en/page/2/"')
             && str_contains($categoryArchivePageTwo, 'rel="prev" href="/en/articles/category/legacy-category-en/"'),
             'translated category archive pagination renders locale-specific page-two canonical and previous link');
+        $assert(str_contains($archivePageTwo, 'href="http://migration-test.example.test/blog/page/2/"'),
+            'translated general archive page two links directly to the existing Persian page two');
+        $assert(!str_contains($categoryArchivePageTwo, 'href="http://migration-test.example.test/blog/category/legacy-category/page/2/"'),
+            'translated category page two omits the Persian switcher destination when the source category has no page two');
 
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE locale = 'en' AND slug LIKE 'archive-english-%'");
         cms_multilingual_build_archive($pdo, 'en');
