@@ -3785,10 +3785,10 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         "SELECT locale, url_prefix, robots FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 AND robots NOT LIKE 'noindex%' ORDER BY locale"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
-    $sourceRows = $includeSource ? $pdo->query(
-        "SELECT public_id, content_type, slug FROM content_items
+    $sourceRows = $pdo->query(
+        "SELECT public_id, content_type, slug, robots FROM content_items
          WHERE status = 'published' ORDER BY public_id"
-    )->fetchAll(PDO::FETCH_ASSOC) : [];
+    )->fetchAll(PDO::FETCH_ASSOC);
     $translationRows = $includeTargets ? $pdo->query(
         "SELECT e.source_content_id, e.locale, e.content_type, e.slug, l.url_prefix
          FROM mod_multilingual_entries e
