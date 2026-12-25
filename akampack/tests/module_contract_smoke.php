@@ -29,6 +29,23 @@ $assert(is_file($root . '/app/seo.php') && !is_dir($root . '/modules/seo')
     && is_file($root . '/modules/multilingual/translation_service.php'),
     'SEO, redirects and system updates remain core services while multilingual routing remains an explicit module');
 
+$pageSeoPackage = (string) file_get_contents($root . '/seo/package_service.php');
+$pageSeoOrders = (string) file_get_contents($root . '/seo/order-chatgpt.php');
+$pageSeoAdmin = (string) file_get_contents($root . '/admin/seo.php');
+$assert(str_contains($pageSeoPackage, "'review_mode' => 'page_metadata_only'")
+    && str_contains($pageSeoPackage, 'Do not evaluate or score body length')
+    && str_contains($pageSeoPackage, 'Do not propose or perform text edits')
+    && str_contains($pageSeoPackage, "($operations !== [] || $findings !== [])"),
+    'Page SEO reviews exclude page-builder content criteria and reject all content operations/findings on import');
+$assert(str_contains($pageSeoOrders, "in_array($contentType, ['page', 'article'], true)")
+    && str_contains($pageSeoOrders, "'page_metadata_only'")
+    && !str_contains($pageSeoOrders, "return ['status' => 'ignored-page']"),
+    'Automatic SEO order creation supports both pages and articles with a page-only metadata mode');
+$assert(str_contains($pageSeoAdmin, "'enqueue_page_seo_orders'")
+    && str_contains($pageSeoAdmin, 'cms_seo_create_auto_chatgpt_order')
+    && str_contains($pageSeoAdmin, 'Page-builder pages are categorized only by their three SEO metadata fields'),
+    'SEO admin exposes page-order creation and does not apply article audit scores to pages');
+
 $installer = (string) file_get_contents($root . '/bin/install-workers-task.ps1');
 $assert(str_contains($installer, 'Start-ScheduledTask -TaskName $worker.Name')
     && str_contains($installer, 'Get-ScheduledTaskInfo -TaskName $worker.Name')
