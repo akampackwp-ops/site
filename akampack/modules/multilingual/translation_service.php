@@ -196,9 +196,12 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
 function cms_multilingual_segment_field_name(string $pointer): string
 {
     if ($pointer === '' || $pointer[0] !== '/') return '';
-    $tokens = explode('/', substr($pointer, 1));
-    $last = (string) end($tokens);
-    return str_replace(['~1', '~0'], ['/', '~'], $last);
+    $tokens = array_reverse(explode('/', substr($pointer, 1)));
+    foreach ($tokens as $token) {
+        $field = str_replace(['~1', '~0'], ['/', '~'], (string) $token);
+        if ($field !== '' && preg_match('/\\A[0-9]+\\z/D', $field) !== 1) return $field;
+    }
+    return '';
 }
 
 /** Stable source fingerprint independent of a segment's current array index. */
