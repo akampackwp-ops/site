@@ -100,6 +100,32 @@ function cms_multilingual_ensure_source_outputs_table(PDO $pdo): void
     );
 }
 
+/** Create durable per-locale translation memory for individual source segments. */
+function cms_multilingual_ensure_segment_memory_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS mod_multilingual_segment_memory (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            source_content_id CHAR(26) NOT NULL,
+            locale VARCHAR(35) NOT NULL,
+            segment_id VARCHAR(64) NOT NULL,
+            path VARCHAR(1024) NOT NULL,
+            field_name VARCHAR(80) NOT NULL,
+            source_hash CHAR(64) NOT NULL,
+            source_text MEDIUMTEXT NOT NULL,
+            translation MEDIUMTEXT NOT NULL,
+            status ENUM('approved','stale') NOT NULL DEFAULT 'approved',
+            source_revision INT UNSIGNED NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY mod_multilingual_segment_memory_identity (source_content_id, locale, segment_id),
+            KEY mod_multilingual_segment_memory_lookup (source_content_id, locale, status),
+            KEY mod_multilingual_segment_memory_hash (locale, source_hash)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+}
+
 /** Return the installation URL prefix calculated by the central bootstrap. */
 function cms_multilingual_base_path(): string
 {
@@ -318,11 +344,24 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     $source = $sourceCache[$sourceCacheKey]['source'];
     $loaded = $sourceCache[$sourceCacheKey]['loaded'];
     $sourceCategories = $sourceCache[$sourceCacheKey]['categories'];
-    $segments = cms_multilingual_collect_segments($loaded['document']['content']);
+    $allSegments = cms_multilingual_collect_segments($loaded['document']['content']);
+    $memoryQuery = $pdo->prepare(
+        "SELECT segment_id, path, source_hash, source_text, translation, status
+         FROM mod_multilingual_segment_memory
+         WHERE source_content_id = :source_id AND locale = :locale"
+    );
+    $memoryQuery->execute(['source_id' => $sourceContentId, 'locale' => $targetLocale]);
+    $memoryRows = $memoryQuery->fetchAll(PDO::FETCH_ASSOC);
+    // Existing sites without segment memory receive one safe full baseline once.
+    // From the next source revision onward, only changed/new segments are exported.
+    $segments = $memoryRows === []
+        ? $allSegments
+        : cms_multilingual_segment_delta($allSegments, $memoryRows);
 
     return [
         'format' => 'kaveh-translation-package',
-        'schema' => 2,
+        'schema' => 3,
+        'delta_segments_only' => true,
         'source' => [
             'content_id' => $sourceContentId,
             'content_type' => $source['content_type'],
@@ -397,7 +436,7 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
 function cms_multilingual_import_package(PDO $pdo, array $package): array
 {
     if (($package['format'] ?? null) !== 'kaveh-translation-package'
-        || !in_array(($package['schema'] ?? null), [1, 2], true)
+        || !in_array(($package['schema'] ?? null), [1, 2, 3], true)
         || !is_array($package['source'] ?? null)
         || !is_array($package['target'] ?? null)
         || !is_array($package['segments'] ?? null)
@@ -466,7 +505,9 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     $expectedById = [];
     foreach ($expected as $segment) $expectedById[$segment['id']] = $segment;
 
-    if (count($package['segments']) !== count($expectedById)) {
+    $deltaSegmentsOnly = ($package['schema'] ?? null) === 3 && ($package['delta_segments_only'] ?? null) === true;
+    if ((!$deltaSegmentsOnly && count($package['segments']) !== count($expectedById))
+        || count($package['segments']) > count($expectedById)) {
         throw new InvalidArgumentException('تعداد قطعه‌های فایل ترجمه با نسخه منبع برابر نیست.');
     }
 
@@ -1772,6 +1813,34 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     ]);
     $oldEntry = $oldEntryQuery->fetch(PDO::FETCH_ASSOC);
 
+    // Reconstruct the complete translated document from the current source,
+    // the approved segment memory and only the incoming delta segments.
+    $sourceLoaded = cms_content_json_load($result['content_type'], $result['source_content_id']);
+    $currentSourceSegments = cms_multilingual_collect_segments($sourceLoaded['document']['content']);
+    $memoryRead = $pdo->prepare(
+        "SELECT segment_id, path, source_hash, source_text, translation, status
+         FROM mod_multilingual_segment_memory
+         WHERE source_content_id = :source_id AND locale = :locale"
+    );
+    $memoryRead->execute([
+        'source_id' => $result['source_content_id'],
+        'locale' => $result['locale'],
+    ]);
+    $storedSegmentMemory = $memoryRead->fetchAll(PDO::FETCH_ASSOC);
+    $mergedContent = cms_multilingual_apply_segment_memory(
+        $sourceLoaded['document']['content'],
+        $currentSourceSegments,
+        $storedSegmentMemory
+    );
+    foreach (($package['segments'] ?? []) as $incomingSegment) {
+        cms_multilingual_pointer_set(
+            $mergedContent,
+            (string) $incomingSegment['path'],
+            (string) $incomingSegment['translation']
+        );
+    }
+    $result['content'] = $mergedContent;
+
     $html = cms_content_render_document($result['content']);
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
@@ -1798,6 +1867,31 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             || !hash_equals((string) $result['source_hash'], $lockedSourceRow['source_hash'])
             || !hash_equals((string) $result['source_meta_hash'], cms_multilingual_source_metadata_hash($lockedSourceRow))) {
             throw new RuntimeException('محتوا یا فراداده منبع هنگام ذخیره ترجمه حذف یا تغییر کرده است.');
+        }
+        $memoryWrite = $pdo->prepare(
+            "INSERT INTO mod_multilingual_segment_memory
+                (source_content_id, locale, segment_id, path, field_name, source_hash,
+                 source_text, translation, status, source_revision)
+             VALUES
+                (:source_id, :locale, :segment_id, :path, :field_name, :source_hash,
+                 :source_text, :translation, 'approved', :source_revision)
+             ON DUPLICATE KEY UPDATE path = VALUES(path), field_name = VALUES(field_name),
+                source_hash = VALUES(source_hash), source_text = VALUES(source_text),
+                translation = VALUES(translation), status = 'approved',
+                source_revision = VALUES(source_revision), updated_at = CURRENT_TIMESTAMP"
+        );
+        foreach (($package['segments'] ?? []) as $incomingSegment) {
+            $memoryWrite->execute([
+                'source_id' => $result['source_content_id'],
+                'locale' => $result['locale'],
+                'segment_id' => $incomingSegment['id'],
+                'path' => $incomingSegment['path'],
+                'field_name' => cms_multilingual_segment_field_name($incomingSegment['path']),
+                'source_hash' => hash('sha256', $incomingSegment['source']),
+                'source_text' => $incomingSegment['source'],
+                'translation' => $incomingSegment['translation'],
+                'source_revision' => $result['source_revision'],
+            ]);
         }
         $categoryId = null;
         if ($categorySlug !== null) {
