@@ -1256,7 +1256,7 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
         $query=$keys[$dimensionIndex]??($keys[0]??null);
         if(!is_string($query)||trim($query)==='')continue;
         $metricValues=is_array($row['metrics']??null)?$row['metrics']:[];
-        $readMetric=static function(string $name)use($metricIndexes,$metricValues,$number):float{
+        $readMetric=static function(string $name)use($metricIndexes,$metricValues,$number,$row):float{
             $index=$metricIndexes[$name]??null;
             $value=is_int($index)&&array_key_exists($index,$metricValues)
                 ?(is_array($metricValues[$index])?($metricValues[$index]['value']??null):$metricValues[$index])
