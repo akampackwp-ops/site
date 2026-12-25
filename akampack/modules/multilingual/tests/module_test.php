@@ -110,6 +110,21 @@ foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
     $assert(!cms_multilingual_content_seo_ready($incompleteSeo), 'translation SEO gate blocks when ' . $missingSeoField . ' is empty or whitespace');
 }
 $assert(!cms_multilingual_content_seo_ready([]), 'translation SEO gate blocks when all required SEO fields are absent');
+if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+    $readinessPdo = new PDO('sqlite::memory:');
+    $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $readinessPdo->exec("CREATE TABLE content_items (content_type TEXT, status TEXT, seo_title TEXT, seo_description TEXT, seo_keyword TEXT)");
+    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders wait when no published content exists');
+    $insertReadiness = $readinessPdo->prepare('INSERT INTO content_items (content_type, status, seo_title, seo_description, seo_keyword) VALUES (?, ?, ?, ?, ?)');
+    $insertReadiness->execute(['page', 'published', 'Page SEO', 'Page description', 'page keyword']);
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders unlock when a published page has complete SEO');
+    $insertReadiness->execute(['article', 'published', 'Article SEO', 'Article description', 'article keyword']);
+    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders accept multiple fully optimized content types');
+    $insertReadiness->execute(['page', 'published', ' ', 'Page description', 'page keyword']);
+    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'one published page with a missing SEO field blocks shared translation orders');
+    $insertReadiness->execute(['article', 'draft', '', '', '']);
+    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'draft content does not satisfy or interfere with the published-site SEO gate');
+}
 $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
     && str_contains($translationServiceSource, '{{KAVEH_LANGUAGE_SWITCHER}}')
