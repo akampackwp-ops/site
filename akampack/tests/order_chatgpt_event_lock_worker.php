@@ -19,6 +19,7 @@ define('CMS_PRIVATE_PATH', $privateRoot);
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
 cms_order_chatgpt_storage_bootstrap();
+file_put_contents($sequencePath, $workerName . "-attempt\\n", FILE_APPEND | LOCK_EX);
 
 cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint, static function () use ($workerName, $sequencePath, $releasePath): void {
     file_put_contents($sequencePath, $workerName . "-enter\n", FILE_APPEND | LOCK_EX);
