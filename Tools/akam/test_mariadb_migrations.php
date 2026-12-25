@@ -622,7 +622,7 @@ try {
         $missingHomepageParsed = $urlBlocks($missingHomepageTranslationSitemap);
         $assert(!isset($missingHomepageParsed['http://migration-test.example.test/en/'])
             && isset($missingHomepageParsed['http://migration-test.example.test/en/articles/']),
-            'a locale without a published verified selected-homepage translation omits its locale root but retains its valid translated article archive');
+            'a locale without a published verified selected-homepage translation omits its locale root but retains its valid translated article archive; sitemap locations: ' . implode(' | ', array_keys($missingHomepageParsed)));
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'published' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
     }
 
