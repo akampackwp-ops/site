@@ -104,7 +104,7 @@ $GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepa
 $blogSelectedXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
 $assert(str_contains($blogSelectedXml, '<loc>https://example.test/other-persian/</loc>')
     && str_contains($blogSelectedXml, '<loc>https://example.test/en/other-english/</loc>'),
-    'selected blog landing page is listed as a normal page with its verified translated slug');
+    'selected blog landing page is listed as a normal page with its verified translated slug; sitemap=' . $blogSelectedXml);
 $assert(!str_contains($blogSelectedXml, '<loc>https://example.test/blog/</loc>')
     && !str_contains($blogSelectedXml, '<loc>https://example.test/en/articles/</loc>'),
     'archive aliases that redirect to a selected blog landing page are not listed as canonical sitemap URLs');
