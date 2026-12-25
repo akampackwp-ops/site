@@ -1,7 +1,7 @@
 {
   "slug": "multilingual",
   "name": "مدیریت چندزبانه",
-  "version": "1.18.9",
+  "version": "1.18.10",
   "api": 1,
   "entry": "module.php",
   "routes": [],
