@@ -134,6 +134,50 @@ try {
         && $processorLockCall !== false && $processorRead !== false && $processorRead > $processorLockCall,
         'event path is defined before the enqueue lock and event creation/processing perform read-write sequences under the same revision lock');
 
+    $assert(function_exists('proc_open'), 'PHP process control is available for independent lock contention testing');
+    $workerScript = __DIR__ . '/order_chatgpt_event_lock_worker.php';
+    $sequencePath = $root . DIRECTORY_SEPARATOR . 'event-lock-sequence.log';
+    $releasePath = $root . DIRECTORY_SEPARATOR . 'event-lock-release';
+    $workerArgs = [PHP_BINARY, $workerScript, $fingerprintFixture['public_id'], $fingerprintOne['fingerprint']];
+    $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+    $firstProcess = proc_open(array_merge($workerArgs, ['first', $sequencePath, $releasePath, $root]), $descriptors, $firstPipes);
+    $assert(is_resource($firstProcess), 'first independent event-lock worker starts');
+    fclose($firstPipes[0]);
+    $firstEntered = false;
+    $deadline = microtime(true) + 5.0;
+    while (microtime(true) < $deadline) {
+        $sequence = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
+        if (str_contains($sequence, "first-enter\\n")) {
+            $firstEntered = true;
+            break;
+        }
+        usleep(10000);
+    }
+    $assert($firstEntered, 'first worker acquires the per-revision lock and enters its critical section');
+    $secondProcess = proc_open(array_merge($workerArgs, ['second', $sequencePath, $releasePath, $root]), $descriptors, $secondPipes);
+    $assert(is_resource($secondProcess), 'second independent event-lock worker starts');
+    fclose($secondPipes[0]);
+    usleep(300000);
+    $sequenceWhileFirstHeld = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
+    $assert(!str_contains($sequenceWhileFirstHeld, "second-enter\\n"),
+        'second process cannot enter the same revision critical section while the first process holds its lock');
+    file_put_contents($releasePath, 'release');
+    $firstStdout = stream_get_contents($firstPipes[1]);
+    $firstStderr = stream_get_contents($firstPipes[2]);
+    fclose($firstPipes[1]);
+    fclose($firstPipes[2]);
+    $secondStdout = stream_get_contents($secondPipes[1]);
+    $secondStderr = stream_get_contents($secondPipes[2]);
+    fclose($secondPipes[1]);
+    fclose($secondPipes[2]);
+    $firstExit = proc_close($firstProcess);
+    $secondExit = proc_close($secondProcess);
+    $sequence = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
+    $assert($firstExit === 0 && $secondExit === 0,
+        'both independent event-lock workers exit cleanly: ' . trim((string) $firstStderr . ' ' . (string) $secondStderr));
+    $assert($sequence === "first-enter\\nfirst-exit\\nsecond-enter\\nsecond-exit\\n",
+        'independent processes execute the same revision critical section sequentially without overlap');
+
     $orderId = 'recovery-order-20261222';
     $package = [
         'module' => 'google_reports',
