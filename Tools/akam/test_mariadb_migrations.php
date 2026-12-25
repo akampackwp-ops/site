@@ -385,8 +385,34 @@ try {
         )->fetchColumn() === 1,
             'an interrupted schema upgrade leaves existing translated content intact');
         $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = 'en-gb' WHERE locale = 'en-GB'");
-        // The same lifecycle callback must resume successfully after the operator repairs
-        // the conflicting legacy value; no reset or manual rollback is required.
+        // A second interruption occurs later, after the category unique index has
+        // been committed but before the source-category foreign key can be created.
+        $pdo->exec(
+            "INSERT INTO mod_multilingual_categories (locale, source_category_id, name, slug)
+             VALUES ('en', 999999999, 'Orphan legacy category', 'orphan-legacy-category')"
+        );
+        $foreignKeyInterrupted = false;
+        try {
+            $upgradeMultilingual($upgradeContext);
+        } catch (RuntimeException $upgradeError) {
+            $foreignKeyInterrupted = str_contains($upgradeError->getMessage(), 'دسته‌بندی مبدأ');
+        }
+        $categoryUniqueReady = cms_multilingual_index_matches(
+            $pdo,
+            'mod_multilingual_categories',
+            'mod_multilingual_categories_source_locale_unique',
+            ['locale', 'source_category_id'],
+            true
+        );
+        $assert($foreignKeyInterrupted && $categoryUniqueReady,
+            'a later legacy foreign-key preflight can stop safely after the category unique index is committed');
+        $assert((int) $pdo->query(
+            "SELECT COUNT(*) FROM mod_multilingual_categories WHERE slug = 'orphan-legacy-category'"
+        )->fetchColumn() === 1,
+            'a foreign-key preflight failure preserves the orphaned legacy category row for explicit repair');
+        $pdo->exec("UPDATE mod_multilingual_categories SET source_category_id = NULL WHERE slug = 'orphan-legacy-category'");
+        // The same lifecycle callback must resume successfully after both legacy
+        // conflicts are repaired; no reset or manual rollback is required.
         $upgradeMultilingual($upgradeContext);
         $upgradedColumns = $pdo->query(
             "SELECT COLUMN_NAME FROM information_schema.COLUMNS
