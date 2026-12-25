@@ -107,15 +107,6 @@
         if (!publishing) {
           setStatus(result.message || 'دریافت سفارش‌ها انجام شد.', result.partial === true);
           await refreshCard();
-          const refreshedButton = document.querySelector('.github-action-refresh button[type="submit"]');
-          if (refreshedButton && result.has_updates !== true && result.has_failures !== true) {
-            refreshedButton.disabled = true;
-            refreshedButton.title = 'فعلاً سفارش یا خروجی جدیدی برای دریافت وجود ندارد.';
-            window.setTimeout(() => {
-              const currentButton = document.querySelector('.github-action-refresh button[type="submit"]');
-              if (currentButton) { currentButton.disabled = false; currentButton.removeAttribute('title'); }
-            }, 60000);
-          }
           break;
         }
         sent += Number(result.published_count || 0);
