@@ -592,7 +592,7 @@ array_push($promptLines,
     '',
     'تأکید نهایی: فایل‌های سفارش در مسیرهای دقیق درج‌شده مرجع اصلی وظایف هستند. پیش از هر تغییری آن‌ها را کامل بخوان و هیچ بخش یا محدودیتی را نادیده نگیر.'
 );
-$chatgptPrompt = implode("\\n", $promptLines);
+$chatgptPrompt = implode("\n", $promptLines);
 ?>
 <span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="ساخت پرامپت و باز کردن ChatGPT" title="ساخت پرامپت و باز کردن ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
