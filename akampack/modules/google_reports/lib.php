@@ -737,6 +737,57 @@ function google_reports_display_lookup(mixed $value,array $dictionary,string $fa
     return $fallback==='unknown'?'نامشخص':$text;
 }
 
+function google_reports_translations_path():string {
+    return google_reports_root().'/translations.json';
+}
+function google_reports_translation_map():array {
+    $stored=google_reports_json_read(google_reports_translations_path(),['schema_version'=>1,'pairs'=>[]]);
+    $pairs=is_array($stored['pairs']??null)?$stored['pairs']:[];
+    $map=[];
+    foreach($pairs as $pair){
+        if(!is_array($pair)||!is_string($pair['source']??null)||!is_string($pair['target']??null))continue;
+        $source=trim($pair['source']);$target=trim($pair['target']);
+        if($source===''||$target==='')continue;
+        $map[$source]=$target;
+    }
+    return $map;
+}
+function google_reports_translations_save(string $encoded):array {
+    if(strlen($encoded)>1048576)throw new InvalidArgumentException('حجم واژه‌نامه بیش از حد مجاز است.');
+    try{$decoded=json_decode($encoded,true,16,JSON_THROW_ON_ERROR);}
+    catch(Throwable){throw new InvalidArgumentException('ساختار واژه‌نامه ترجمه معتبر نیست.');}
+    if(!is_array($decoded)||!array_is_list($decoded)||count($decoded)>500)throw new InvalidArgumentException('حداکثر ۵۰۰ ردیف ترجمه قابل ذخیره است.');
+    $pairs=[];$seen=[];
+    foreach($decoded as $index=>$pair){
+        if(!is_array($pair)||!is_string($pair['source']??null)||!is_string($pair['target']??null))throw new InvalidArgumentException('ساختار ردیف '.($index+1).' معتبر نیست.');
+        $source=trim($pair['source']);$target=trim($pair['target']);
+        if($source===''&&$target==='')continue;
+        if($source===''||$target==='')throw new InvalidArgumentException('در ردیف '.($index+1).' هر دو ستون لاتین و فارسی را کامل کنید.');
+        if(strlen($source)>1200||strlen($target)>1200||preg_match('//u',$source)!==1||preg_match('//u',$target)!==1||preg_match('/[\\x00-\\x1F\\x7F]/u',$source)||preg_match('/[\\x00-\\x1F\\x7F]/u',$target))throw new InvalidArgumentException('متن ردیف '.($index+1).' معتبر یا کوتاه نیست.');
+        $normalized=strtolower(preg_replace('/\\s+/u',' ',$source)??$source);
+        if(isset($seen[$normalized]))throw new InvalidArgumentException('عبارت لاتین تکراری است: '.$source);
+        $seen[$normalized]=true;$pairs[]=['source'=>$source,'target'=>$target];
+    }
+    $lock=google_reports_open_private_lock(google_reports_root().'/translations.lock');
+    if(!flock($lock,LOCK_EX)){fclose($lock);throw new RuntimeException('قفل واژه‌نامه ترجمه در دسترس نیست.');}
+    try{google_reports_json_write(google_reports_translations_path(),['schema_version'=>1,'pairs'=>$pairs,'updated_at'=>gmdate(DATE_ATOM)]);}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
+    $map=[];foreach($pairs as $pair)$map[$pair['source']]=$pair['target'];
+    return $map;
+}
+function google_reports_display_manual_translation(mixed $value,array $dictionary):?string {
+    if(!is_scalar($value)||is_bool($value))return null;
+    $text=trim((string)$value);
+    if($text===''||is_numeric($text)||in_array(strtoupper($text),['LDPE','LLDPE'],true))return null;
+    $normalized=strtolower(preg_replace('/\\s+/u',' ',$text)??$text);
+    foreach($dictionary as $source=>$target){
+        if(!is_string($source)||!is_string($target))continue;
+        $candidate=strtolower(preg_replace('/\\s+/u',' ',trim($source))??trim($source));
+        if($candidate===$normalized)return $target;
+    }
+    return null;
+}
+
 function google_reports_city_name_map():array {
     return [
         'Tehran'=>'تهران','Mashhad'=>'مشهد','Isfahan'=>'اصفهان','Shiraz'=>'شیراز','Tabriz'=>'تبریز','Karaj'=>'کرج','Qom'=>'قم','Ahvaz'=>'اهواز','Urmia'=>'ارومیه','Kerman'=>'کرمان','Yazd'=>'یزد','Rasht'=>'رشت','Sari'=>'ساری','Babol'=>'بابل',

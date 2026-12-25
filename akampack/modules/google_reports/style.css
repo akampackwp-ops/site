@@ -1485,3 +1485,26 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
  .google-reports .gr-card-title .gr-run-report{transition:none}
  .google-reports .gr-card-title .gr-run-report.is-loading .gr-run-report-indicator{animation-duration:1.8s}
 }
+
+/* Editable Persian/Latin translation dictionary */
+.google-reports .gr-translation-editor-card{margin-top:18px}
+.google-reports .gr-translation-intro{margin:0 0 16px;color:#687787;font-size:12px;line-height:2}
+.google-reports .gr-translation-count{font-size:11px;color:#71808d;background:#f3f6f8;border-radius:7px;padding:6px 9px;white-space:nowrap}
+.google-reports .gr-translation-form{display:grid;gap:8px}
+.google-reports .gr-translation-columns,.google-reports .gr-translation-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:8px;align-items:stretch;direction:rtl}
+.google-reports .gr-translation-columns{padding:0 4px 5px;color:#647484;font-size:11px;font-weight:700}
+.google-reports .gr-translation-columns span:first-child{text-align:right}
+.google-reports .gr-translation-columns span:nth-child(2){text-align:left}
+.google-reports .gr-translation-rows{display:grid;gap:7px;max-height:520px;overflow:auto;padding:2px}
+.google-reports .gr-translation-cell{min-width:0;min-height:42px;padding:10px 12px;border:1px solid #dce3e8;border-radius:8px;background:#fff;color:#24313c;font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;outline:none}
+.google-reports .gr-translation-source{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;background:#f8fafb}
+.google-reports .gr-translation-target{direction:rtl;text-align:right}
+.google-reports .gr-translation-cell:focus{border-color:#7899b2;box-shadow:0 0 0 2px #e6eef4}
+.google-reports .gr-translation-remove{align-self:center;width:30px;height:30px;border:1px solid #eadede;border-radius:7px;background:#fff8f8;color:#a34848;font-size:20px;line-height:1;cursor:pointer}
+.google-reports .gr-translation-status{min-height:18px;margin:0;color:#9a4545;font-size:11px}
+.google-reports .gr-translation-form .gr-actions{margin-top:0}
+@media(max-width:680px){
+ .google-reports .gr-translation-columns,.google-reports .gr-translation-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px;gap:5px}
+ .google-reports .gr-translation-cell{padding:9px 7px;font-size:12px}
+ .google-reports .gr-translation-remove{width:26px;height:28px}
+}

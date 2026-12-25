@@ -139,6 +139,31 @@ try {
 
 
     google_reports_storage_bootstrap();
+    $translationMap=google_reports_translations_save(json_encode([
+        ['source'=>'Frankfurt am Main','target'=>'فرانکفورت آم ماین'],
+        ['source'=>'custom referral source','target'=>'منبع ارجاع اختصاصی'],
+        ['source'=>'','target'=>'']
+    ],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+    $assert(($translationMap['Frankfurt am Main']??'')==='فرانکفورت آم ماین'
+        &&(google_reports_translation_map()['custom referral source']??'')==='منبع ارجاع اختصاصی',
+        'manual translation pairs persist in the private per-installation dictionary');
+    $assert(google_reports_display_manual_translation('FRANKFURT AM MAIN',$translationMap)==='فرانکفورت آم ماین',
+        'manual translations match case-insensitively');
+    $assert(google_reports_display_manual_translation('custom referral source',$translationMap)==='منبع ارجاع اختصاصی',
+        'manual translations can override labels for future unknown report terms');
+    $assert(google_reports_display_manual_translation('12345',$translationMap)===null
+        &&google_reports_display_manual_translation('LLDPE',$translationMap)===null,
+        'manual translations never rewrite numeric metrics or protected polymer abbreviations');
+    $throws(static fn()=>google_reports_translations_save(json_encode([
+        ['source'=>'duplicate','target'=>'اول'],['source'=>' DUPLICATE ','target'=>'دوم']
+    ],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)),'manual translation dictionary rejects duplicate source terms');
+    $throws(static fn()=>google_reports_translations_save(json_encode([
+        ['source'=>'incomplete','target'=>'']
+    ],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)),'manual translation dictionary rejects incomplete rows');
+    $assert(str_contains((string)file_get_contents(dirname(__DIR__).'/admin.php'),'gr-translation-editor')
+        &&str_contains((string)file_get_contents(dirname(__DIR__).'/script.js'),'translationRows.addEventListener(\'keydown\''),
+        'Google Reports archive report view includes the two-column Enter-to-add translation editor');
+
     $archiveIds=[];
     for($i=1;$i<=6;$i++){
         $snapshotId='snap-20261222-17000'.($i===6?'6':(string)$i).'-'.str_pad(dechex($i),6,'0',STR_PAD_LEFT);

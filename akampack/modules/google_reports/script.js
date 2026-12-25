@@ -152,6 +152,94 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   });
 
+  const translationForm=document.getElementById('gr-translation-form');
+  const translationRows=document.getElementById('gr-translation-rows');
+  const translationPayload=document.getElementById('gr-translation-pairs');
+  const translationStatus=document.getElementById('gr-translation-status');
+  if(translationForm&&translationRows&&translationPayload){
+    const createTranslationRow=(source='',target='')=>{
+      const row=document.createElement('div');
+      row.className='gr-translation-row';
+      const sourceCell=document.createElement('div');
+      sourceCell.className='gr-translation-cell gr-translation-source';
+      sourceCell.contentEditable='true';
+      sourceCell.setAttribute('role','textbox');
+      sourceCell.setAttribute('aria-label','عبارت لاتین');
+      sourceCell.setAttribute('dir','ltr');
+      sourceCell.setAttribute('spellcheck','false');
+      sourceCell.dataset.translationSide='source';
+      sourceCell.textContent=source;
+      const targetCell=document.createElement('div');
+      targetCell.className='gr-translation-cell gr-translation-target';
+      targetCell.contentEditable='true';
+      targetCell.setAttribute('role','textbox');
+      targetCell.setAttribute('aria-label','معادل فارسی');
+      targetCell.setAttribute('dir','rtl');
+      targetCell.dataset.translationSide='target';
+      targetCell.textContent=target;
+      const remove=document.createElement('button');
+      remove.type='button';
+      remove.className='gr-translation-remove';
+      remove.setAttribute('aria-label','حذف این ردیف');
+      remove.title='حذف ردیف';
+      remove.textContent='×';
+      row.append(sourceCell,targetCell,remove);
+      return row;
+    };
+    translationRows.addEventListener('keydown',event=>{
+      const cell=event.target.closest('[data-translation-side]');
+      if(!cell)return;
+      if(event.key==='Enter'){
+        event.preventDefault();
+        const next=createTranslationRow();
+        cell.closest('.gr-translation-row').after(next);
+        next.querySelector('[data-translation-side="'+cell.dataset.translationSide+'"]')?.focus();
+      }else if(event.key==='Backspace'&&cell.textContent.trim()===''&&translationRows.children.length>1){
+        const row=cell.closest('.gr-translation-row');
+        const previous=row.previousElementSibling||row.nextElementSibling;
+        row.remove();
+        previous?.querySelector('[data-translation-side="'+cell.dataset.translationSide+'"]')?.focus();
+        event.preventDefault();
+      }
+    });
+    translationRows.addEventListener('paste',event=>{
+      const cell=event.target.closest('[data-translation-side]');
+      if(!cell)return;
+      event.preventDefault();
+      const plain=event.clipboardData?.getData('text/plain')||'';
+      document.execCommand('insertText',false,plain.replace(/[\\r\\n]+/g,' '));
+    });
+    translationRows.addEventListener('click',event=>{
+      const remove=event.target.closest('.gr-translation-remove');
+      if(!remove)return;
+      const row=remove.closest('.gr-translation-row');
+      const focusTarget=row?.nextElementSibling||row?.previousElementSibling;
+      if(translationRows.children.length>1)row?.remove();
+      else row?.querySelectorAll('[data-translation-side]').forEach(cell=>{cell.textContent='';});
+      focusTarget?.querySelector('[data-translation-side="source"]')?.focus();
+    });
+    translationForm.addEventListener('submit',event=>{
+      const pairs=Array.from(translationRows.querySelectorAll('.gr-translation-row')).map(row=>({
+        source:row.querySelector('[data-translation-side="source"]')?.textContent.trim()||'',
+        target:row.querySelector('[data-translation-side="target"]')?.textContent.trim()||''
+      }));
+      const incomplete=pairs.findIndex(pair=>(pair.source==='')!==(pair.target===''));
+      if(incomplete!==-1){
+        event.preventDefault();
+        if(translationStatus)translationStatus.textContent='در هر ردیف، هر دو ستون را کامل کنید یا هر دو را خالی بگذارید.';
+        const row=translationRows.querySelectorAll('.gr-translation-row')[incomplete];
+        row?.querySelector(pairFocusSide(row))?.focus();
+        return;
+      }
+      translationPayload.value=JSON.stringify(pairs);
+      if(translationStatus)translationStatus.textContent='در حال ذخیره واژه‌نامه…';
+    });
+  }
+  function pairFocusSide(row){
+    const source=row?.querySelector('[data-translation-side="source"]');
+    return source&&source.textContent.trim()===''?'[data-translation-side="source"]':'[data-translation-side="target"]';
+  }
+
   window.addEventListener('pageshow',()=>{
     document.querySelectorAll('.google-reports button[data-original-text]').forEach(button=>{
       button.textContent=button.dataset.originalText;

@@ -209,6 +209,17 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
                 return $stored;
             });
             $notice='Property گوگل آنالیتیکس ذخیره شد.';
+        }elseif($action==='save_translations'){
+            $snapshotId=$_POST['snapshot_id']??'';
+            if(!is_string($snapshotId)||preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1)throw new InvalidArgumentException('شناسه گزارش برای ذخیره واژه‌نامه معتبر نیست.');
+            $snapshotExists=false;foreach(google_reports_snapshot_archive(5) as $candidate){if(($candidate['snapshot_id']??'')===$snapshotId){$snapshotExists=true;break;}}
+            if(!$snapshotExists)throw new RuntimeException('گزارش انتخاب‌شده دیگر در آرشیو پنج‌گانه موجود نیست.');
+            $encoded=$_POST['translation_pairs']??'';
+            if(!is_string($encoded))throw new InvalidArgumentException('اطلاعات واژه‌نامه معتبر نیست.');
+            google_reports_translations_save($encoded);
+            $_SESSION['google_reports_notice']='واژه‌نامه ترجمه ذخیره شد و از این پس در گزارش‌های گوگل اعمال می‌شود.';
+            header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=archive&report='.rawurlencode($snapshotId),true,303);
+            exit;
         }elseif($action==='disconnect_google'){
             if(($_POST['confirm_disconnect']??'')!=='1')throw new InvalidArgumentException('برای قطع اتصال گوگل، تأیید صریح را فعال کنید.');
             google_reports_disconnect();
@@ -372,11 +383,14 @@ $ga4Rows=static function(string $key)use($ga4Report):array{
     }
     return $rows;
 };
+$manualTranslations=google_reports_translation_map();
 $osNames=google_reports_device_label_map();
 $browserNames=google_reports_device_label_map();
 $channelNames=google_reports_channel_label_map();
-$localizeGa4Value=static function(string $key,mixed $value)use($osNames,$browserNames,$channelNames):string{
+$localizeGa4Value=static function(string $key,mixed $value)use($osNames,$browserNames,$channelNames,$manualTranslations):string{
     $text=(string)$value;
+    $manual=google_reports_display_manual_translation($text,$manualTranslations);
+    if($manual!==null)return $manual;
     if($key==='city')return google_reports_display_city_name($text);
     if($key==='operatingSystem')return google_reports_display_lookup($text,$osNames);
     if($key==='browser')return google_reports_display_lookup($text,$browserNames);
@@ -468,7 +482,7 @@ $renderGscTable=static function(array $rows,string $title,bool $isPages=false)us
         $titleText=trim((string)($row['pageTitle']??''));
         if($titleText!=='')$key.=' — '.$titleText;
         $ctr=(float)($row['ctr']??0)*100;
-        $href='';$display=$titleText!==''?$titleText:($isPages?$key:google_reports_display_search_query($key));
+        $href='';$display=$titleText!==''?$titleText:($isPages?$key:(google_reports_display_manual_translation($key,$manualTranslations)??google_reports_display_search_query($key)));
         if($isPages&&filter_var($rawKey,FILTER_VALIDATE_URL)!==false){$scheme=strtolower((string)parse_url($rawKey,PHP_URL_SCHEME));if(in_array($scheme,['http','https'],true))$href=$rawKey;}
         $cell=$href!==''?'<a href="'.cms_escape($href).'" target="_blank" rel="noopener noreferrer">'.cms_escape($display).'</a>':cms_escape($display);
         $html.='<tr'.($index>=10?' data-expand-row hidden':'').'><td dir="auto">'.$cell.'</td><td>'.$formatReportNumber($row['clicks']??0).'</td><td>'.$formatReportNumber($row['impressions']??0).'</td><td>'.$formatReportNumber($ctr,1).'٪</td><td>'.$formatReportNumber($row['position']??0,1).'</td></tr>';
@@ -589,6 +603,35 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <?php endif;?>
 
 <?php if(!empty($latestSnapshot['collection_warnings'])):?><p class="gr-warning"><?=cms_escape(implode(' | ',array_map('strval',$latestSnapshot['collection_warnings'])))?></p><?php endif;?>
+<?php $translationPairs=$manualTranslations; ?>
+<section class="gr-card gr-translation-editor-card" id="gr-translation-editor">
+<div class="gr-card-title"><div><span class="gr-step">04</span><h2>واژه‌نامه ترجمه گزارش‌ها</h2></div><span class="gr-translation-count"><?=count($translationPairs)?> ترجمه ذخیره‌شده</span></div>
+<p class="gr-translation-intro">عبارت لاتین را در ستون سمت راست و معادل فارسی را در ستون سمت چپ بنویسید. با زدن Enter در هر ستون، ردیف بعدی ساخته می‌شود. این واژه‌نامه برای گزارش‌های بعدی هم ذخیره می‌ماند و می‌توانید ترجمه‌های فعلی را نیز بازنویسی کنید.</p>
+<form method="post" class="gr-translation-form" id="gr-translation-form">
+<input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>">
+<input type="hidden" name="action" value="save_translations">
+<input type="hidden" name="snapshot_id" value="<?=cms_escape((string)($latestSnapshot['snapshot_id']??''))?>">
+<textarea name="translation_pairs" id="gr-translation-pairs" hidden></textarea>
+<div class="gr-translation-columns" aria-hidden="true"><span>عبارت لاتین · سمت راست</span><span>معادل فارسی · سمت چپ</span><span></span></div>
+<div class="gr-translation-rows" id="gr-translation-rows">
+<?php if($translationPairs):foreach($translationPairs as $translationSource=>$translationTarget):?>
+<div class="gr-translation-row">
+<div class="gr-translation-cell gr-translation-source" contenteditable="true" role="textbox" aria-label="عبارت لاتین" dir="ltr" spellcheck="false" data-translation-side="source"><?=cms_escape($translationSource)?></div>
+<div class="gr-translation-cell gr-translation-target" contenteditable="true" role="textbox" aria-label="معادل فارسی" dir="rtl" data-translation-side="target"><?=cms_escape($translationTarget)?></div>
+<button type="button" class="gr-translation-remove" aria-label="حذف این ردیف" title="حذف ردیف">×</button>
+</div>
+<?php endforeach;else:?>
+<div class="gr-translation-row">
+<div class="gr-translation-cell gr-translation-source" contenteditable="true" role="textbox" aria-label="عبارت لاتین" dir="ltr" spellcheck="false" data-translation-side="source"></div>
+<div class="gr-translation-cell gr-translation-target" contenteditable="true" role="textbox" aria-label="معادل فارسی" dir="rtl" data-translation-side="target"></div>
+<button type="button" class="gr-translation-remove" aria-label="حذف این ردیف" title="حذف ردیف">×</button>
+</div>
+<?php endif;?>
+</div>
+<p class="gr-translation-status" id="gr-translation-status" role="status" aria-live="polite"></p>
+<div class="gr-actions"><button type="submit" class="primary">ذخیره واژه‌نامه</button></div>
+</form>
+</section>
 <?php endif;?>
 
 <?php elseif($archiveReportSelected):?>
