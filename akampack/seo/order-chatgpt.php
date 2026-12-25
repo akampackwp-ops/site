@@ -259,9 +259,33 @@ function cms_order_chatgpt_import_seo(): array
         try {
             $localOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
             if (($localOrder['status'] ?? '') === 'completed') continue;
+
+            // Local order summaries created by the shared outbox do not carry the
+            // SEO package hash. Recover the authoritative hash from the immutable
+            // GitHub order file instead of comparing the delivery against an empty value.
+            $expectedPackageHash = $localOrder['package_sha256'] ?? '';
+            if (!is_string($expectedPackageHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedPackageHash) !== 1) {
+                $remoteOrderPath = cms_order_chatgpt_remote_order_path('seo', 'orders', (string) $orderId, $localOrder);
+                $remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath);
+                $remoteOrderId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+                $remotePackageHash = $remoteOrder['package_sha256'] ?? null;
+                if (($remoteOrder['module'] ?? null) !== 'seo'
+                    || $remoteOrderId !== $orderId
+                    || !cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                    || ($remoteOrder['remote_order_filename'] ?? null) !== ($localOrder['remote_order_filename'] ?? null)
+                    || ($remoteOrder['package_type'] ?? null) !== 'seo_package_request'
+                    || !is_string($remotePackageHash)
+                    || preg_match('/\\A[a-f0-9]{64}\\z/D', $remotePackageHash) !== 1) {
+                    throw new InvalidArgumentException('هویت یا هش بسته سفارش اصلی سئو قابل تأیید نیست.');
+                }
+                $expectedPackageHash = $remotePackageHash;
+                cms_order_chatgpt_update_local_order('seo', (string) $orderId, ['package_sha256' => $expectedPackageHash]);
+            }
+
             $delivery = cms_order_chatgpt_local_delivery('seo', (string) $orderId);
             if (($delivery['schema_version'] ?? null) !== 1
                 || ($delivery['module'] ?? null) !== 'seo'
+                || !cms_order_chatgpt_remote_record_belongs_to_site($delivery)
                 || ($delivery['order_id'] ?? null) !== $orderId
                 || ($delivery['package_type'] ?? '') !== 'delivery'
                 || ($delivery['delivery_type'] ?? '') !== 'seo_package'
@@ -270,7 +294,7 @@ function cms_order_chatgpt_import_seo(): array
                 || ($delivery['seo_package']['format'] ?? null) !== 'kaveh-seo-package'
                 || ($delivery['seo_package']['schema'] ?? null) !== 2
                 || !is_string($delivery['source_package_sha256'] ?? null)
-                || !hash_equals((string) ($localOrder['package_sha256'] ?? ''), $delivery['source_package_sha256'])) {
+                || !hash_equals($expectedPackageHash, $delivery['source_package_sha256'])) {
                 throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل سئو با سفارش اصلی مطابقت ندارد.');
             }
             $pdo = cms_auth_db();
