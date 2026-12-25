@@ -164,9 +164,14 @@ try {
     $throws(static fn()=>google_reports_translations_save(json_encode([
         ['source'=>'incomplete','target'=>'']
     ],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)),'manual translation dictionary rejects incomplete rows');
-    $assert(str_contains((string)file_get_contents(dirname(__DIR__).'/admin.php'),'gr-translation-editor')
+    $googleReportsAdmin=(string)file_get_contents(dirname(__DIR__).'/admin.php');
+    $settingsPanelStart=strpos($googleReportsAdmin,'id="gr-settings-panel"');
+    $archivePanelStart=strpos($googleReportsAdmin,'id="gr-archive-panel"');
+    $translationEditorPosition=strpos($googleReportsAdmin,'id="gr-translation-editor"');
+    $assert($settingsPanelStart!==false&&$archivePanelStart!==false&&$translationEditorPosition!==false
+        &&$translationEditorPosition>$settingsPanelStart&&$translationEditorPosition<$archivePanelStart
         &&str_contains((string)file_get_contents(dirname(__DIR__).'/script.js'),'translationRows.addEventListener(\'keydown\''),
-        'Google Reports archive report view includes the two-column Enter-to-add translation editor');
+        'Google Reports two-column Enter-to-add translation editor is inside settings below the schedule section');
 
     $archiveIds=[];
     for($i=1;$i<=6;$i++){
