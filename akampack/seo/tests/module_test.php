@@ -38,6 +38,10 @@ $assert(str_contains($orderSource, 'function cms_seo_with_automation_order_lock(
     && str_contains($orderSource, 'flock($handle, LOCK_EX)')
     && str_contains($orderSource, 'cms_seo_create_auto_chatgpt_order_unlocked($pdo, $contentId, $actorId)'),
     'automatic SEO order deduplication and creation are serialized under one exclusive lock');
+$assert(str_contains($workerSource, " . '/worker.lock'")
+    && str_contains($workerSource, 'flock($lock, LOCK_EX | LOCK_NB)')
+    && str_contains($workerSource, 'cms_order_chatgpt_process_auto_events($workerPdo, 50)'),
+    'the CLI worker prevents overlapping queue processors while keeping event batches bounded');
 $assert(str_contains($packageSource, 'WHERE status = \'published\''), 'SEO packages contain published content only');
 $assert(str_contains($packageSource, '?array $targetIds = null'), 'SEO packages support scoped content batches');
 $assert(str_contains($packageSource, "'site_inventory' => \$siteInventory"), 'SEO packages carry the site-wide internal destination inventory');
