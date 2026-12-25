@@ -627,6 +627,12 @@ if ($multilingualEnabled) {
 }
 $translationRobotsRows = [];
 if ($multilingualEnabled) {
+    // Older installations may have the multilingual table from before per-entry robots was added.
+    // Bring this single optional column forward before querying the language settings panel.
+    $translationEntryColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_entries')->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('robots', $translationEntryColumns, true)) {
+        $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN robots VARCHAR(30) NULL DEFAULT NULL');
+    }
     $translationRobotsRows = $pdo->query(
         "SELECT e.source_content_id, e.locale, c.title AS source_title, e.title AS translated_title, e.status, e.robots
          FROM mod_multilingual_entries e
