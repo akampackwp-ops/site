@@ -165,7 +165,7 @@ function cms_multilingual_pointer_token(string $token): string
  */
 function cms_multilingual_body_line_parts(string $value): array
 {
-    $parts = preg_split('/(\\r\\n|\\n|\\r)/', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $parts = preg_split('/(\r\n|\n|\r)/', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
     if (!is_array($parts)) return [['text' => $value, 'separator' => '']];
     $lines = [];
     for ($index = 0, $line = 0; $index < count($parts); $index += 2, $line++) {
@@ -184,7 +184,7 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
         if (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
-            if ((string) $key === 'body' && preg_match('/\\r\\n|\\n|\\r/', $child) === 1) {
+            if ((string) $key === 'body' && preg_match('/\r\n|\n|\r/', $child) === 1) {
                 foreach (cms_multilingual_body_line_parts($child) as $lineIndex => $line) {
                     if (trim($line['text']) === '') continue;
                     $linePath = $childPath . '/@line/' . $lineIndex;
