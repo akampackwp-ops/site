@@ -54,21 +54,34 @@ function cms_redirect_rules_read(): array
     if (!is_array($data) || ($data['schema'] ?? null) !== 1 || !is_array($data['rules'] ?? null)) {
         throw new RuntimeException('ساختار فایل ریدایرکت معتبر نیست.');
     }
+    if (!array_is_list($data['rules'])) {
+        throw new RuntimeException('فهرست قوانین ریدایرکت معتبر نیست.');
+    }
     $rules = [];
     foreach ($data['rules'] as $rule) {
-        if (!is_array($rule) || !is_string($rule['source'] ?? null) || !is_string($rule['target'] ?? null)) continue;
+        if (!is_array($rule) || !is_string($rule['source'] ?? null) || !is_string($rule['target'] ?? null)
+            || !in_array($rule['status'] ?? 301, [301, 302], true)
+            || !is_bool($rule['enabled'] ?? true) || !is_bool($rule['automatic'] ?? false)
+            || (isset($rule['hits']) && (!is_int($rule['hits']) || $rule['hits'] < 0))
+            || (isset($rule['updated_at']) && !is_string($rule['updated_at']))) {
+            throw new RuntimeException('یکی از قوانین ذخیره‌شده ریدایرکت ساختار معتبری ندارد.');
+        }
         try {
             $source = cms_redirect_normalize_path($rule['source']);
             $target = cms_redirect_normalize_path($rule['target']);
-        } catch (Throwable) { continue; }
-        if ($source === $target) continue;
+        } catch (Throwable $exception) {
+            throw new RuntimeException('یکی از مسیرهای ذخیره‌شده ریدایرکت معتبر نیست.', 0, $exception);
+        }
+        if ($source === $target || isset($rules[$source])) {
+            throw new RuntimeException('قوانین ریدایرکت دارای مبدأ تکراری یا حلقه مستقیم هستند.');
+        }
         $rules[$source] = [
             'source' => $source, 'target' => $target,
-            'status' => in_array((int) ($rule['status'] ?? 301), [301, 302], true) ? (int) ($rule['status'] ?? 301) : 301,
-            'enabled' => ($rule['enabled'] ?? true) === true,
-            'automatic' => ($rule['automatic'] ?? false) === true,
-            'hits' => max(0, (int) ($rule['hits'] ?? 0)),
-            'updated_at' => is_string($rule['updated_at'] ?? null) ? $rule['updated_at'] : '',
+            'status' => (int) ($rule['status'] ?? 301),
+            'enabled' => $rule['enabled'] ?? true,
+            'automatic' => $rule['automatic'] ?? false,
+            'hits' => $rule['hits'] ?? 0,
+            'updated_at' => $rule['updated_at'] ?? '',
         ];
     }
     return array_values($rules);
