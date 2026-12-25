@@ -1592,6 +1592,8 @@ function cms_order_chatgpt_sync_module(string $module): array
             if (!isset($ambiguousReadableNames[$filename])) $readableOrderIds[$filename] = $localId;
         }
     }
+    $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
+    $readableFilenamePattern = '/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . $readableNumberPattern . '\\.json\\z/D';
     $statusDir = cms_order_chatgpt_remote_directory($module, 'status');
     $deliveryDir = cms_order_chatgpt_remote_directory($module, 'deliveries');
     foreach (['status' => $statusDir, 'deliveries' => $deliveryDir] as $kind => $directory) {
@@ -1618,7 +1620,7 @@ function cms_order_chatgpt_sync_module(string $module): array
             $type = $entry['type'] ?? null;
             $name = $entry['name'] ?? null;
             if (!is_string($type) || !in_array($type, ['file', 'dir'], true)
-                || !is_string($name) || preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1
+                || !is_string($name) || (preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1 && preg_match($readableFilenamePattern, $name) !== 1)
                 || !is_string($entry['path'] ?? null) || $entry['path'] !== $directory . '/' . $name) {
                 $recordIgnored($kind, is_string($name) ? $name : '[invalid-name]');
                 $result['errors'][] = ['file' => is_string($name) ? $name : '[invalid-name]', 'type' => 'InvalidDirectoryEntry', 'message' => 'نام یا مسیر فایل GitHub با قرارداد همگام‌سازی سازگار نیست.'];
