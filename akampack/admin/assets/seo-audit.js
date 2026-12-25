@@ -96,24 +96,35 @@ const evaluate=()=>{
  add(metaTitle.length>=30&&metaTitle.length<=60,'medium','seo_title_length','طول عنوان سئو خارج از محدوده پیشنهادی است.','طول مناسب معمولاً حدود ۳۰ تا ۶۰ نویسه است.');
  add(!!metaDesc,'high','meta_description_missing','توضیح متا نوشته نشده است.','توضیحی روشن و ترغیب‌کننده درباره محتوای همین صفحه بنویسید.');
  add(metaDesc.length>=120&&metaDesc.length<=160,'medium','meta_description_length','طول توضیح متا مناسب نیست.','توضیح متا را معمولاً در محدوده ۱۲۰ تا ۱۶۰ نویسه نگه دارید.');
- const topicWords=value=>words(normalize(value).replace(/[-_]+/g,' ')).filter(word=>word.length>1&&!['برای','های','از','در','با','به','و','the','and','for','with'].includes(word));
+ const topicWords=value=>words(normalize(value).replace(/[-_]+/g,' ')).filter(word=>word.length>1&&!['برای','های','از','در','با','به','و','the','and','for','with','of','in','on','to','a','an'].includes(word));
+ const scriptFamily=value=>{const tokens=topicWords(value);if(!tokens.length)return 'none';const persian=tokens.filter(word=>/[\\u0600-\\u06ff]/.test(word)).length;return persian===tokens.length?'fa':persian===0?'latin':'mixed';};
+ const sharedTopic=(left,right)=>{const a=topicWords(left),b=topicWords(right);if(!a.length||!b.length)return null;const sa=scriptFamily(left),sb=scriptFamily(right);if(sa==='mixed'||sb==='mixed'||sa!==sb)return null;return a.some(word=>b.includes(word));};
  const titleTokens=topicWords(title),seoTitleTokens=topicWords(metaTitle);
- const comparableTitle=titleTokens.some(word=>/[\\u0600-\\u06ff]/.test(word))===seoTitleTokens.some(word=>/[\\u0600-\\u06ff]/.test(word));
- const titleAligned=pageMode?(titleTokens.length>0&&seoTitleTokens.length>0&&(!comparableTitle||titleTokens.some(word=>seoTitleTokens.includes(word)))):(!!title&&!!metaTitle&&normalize(metaTitle).includes(normalize(title).slice(0,Math.min(18,normalize(title).length))));
- add(titleAligned,'low','title_alignment','عنوان سئو با نام محتوا هم‌راستا نیست.','لازم نیست دو عنوان یکسان باشند؛ دست‌کم موضوع یا یکی از عبارت‌های اصلی نام برگه را در عنوان سئو حفظ کنید.');
+ const titleRelation=sharedTopic(title,metaTitle);
+ const titleAligned=pageMode?(titleRelation===null?titleTokens.length>0&&seoTitleTokens.length>0:titleRelation):(!!title&&!!metaTitle&&normalize(metaTitle).includes(normalize(title).slice(0,Math.min(18,normalize(title).length))));
+ add(titleAligned,'low','title_alignment','عنوان سئو با نام برگه هم‌راستایی موضوعی کافی ندارد.','عنوان‌ها لازم نیست یکسان باشند؛ یک یا چند واژه معنادار مشترک یا ارتباط موضوعی روشن داشته باشند.');
  if(pageMode){
-  const slugInput=form.querySelector('[name="slug"]');
-  const slug=slugInput?.value.trim()||'';
-  const slugTokens=topicWords(slug);
-  const keywordTokens=topicWords(kw);
-  const slugPersian=slugTokens.some(word=>/[\\u0600-\\u06ff]/.test(word));
-  const compareSlug=slugTokens.length>0&&((slugPersian&&keywordTokens.some(word=>/[\\u0600-\\u06ff]/.test(word)))||(!slugPersian&&keywordTokens.some(word=>!/[\\u0600-\\u06ff]/.test(word))));
-  const slugAligned=!slug||!compareSlug||keywordTokens.some(word=>slugTokens.includes(word));
-  add(slugAligned,'low','slug_alignment','آدرس برگه با کلمه کلیدی اصلی هماهنگ نیست.','آدرس را کوتاه و خوانا انتخاب کنید و در صورت امکان، عبارت اصلی موضوع را در آن بیاورید. اگر آدرس لاتین و کلمه کلیدی فارسی است، تطبیق واژه‌ای انجام نمی‌شود.');
-  const featuredImage=bag.images.some(img=>img.featured);
-  add(featuredImage,'medium','featured_image_missing','تصویر شاخص برای برگه انتخاب نشده است.','در صورت نیاز، یک تصویر شاخص مناسب برای معرفی برگه انتخاب کنید.');
-  const missingAlt=bag.images.filter(img=>!img.alt.trim()&&!img.decorative).length;
-  add(missingAlt===0,'medium','image_alt_missing','برای '+missingAlt+' تصویر معنادار متن جایگزین ثبت نشده است.','برای تصاویر معنادار، متن جایگزین توصیفی بنویسید؛ تصویر تزئینی می‌تواند Alt خالی داشته باشد.');
+  const slug=form.querySelector('[name="slug"]')?.value.trim()||'';
+  const slugRelation=sharedTopic(slug,kw);
+  add(!slug||slugRelation===null||slugRelation,'low','slug_alignment','آدرس برگه با موضوع کلمه کلیدی اصلی هم‌راستا نیست.','آدرس را کوتاه و خوانا نگه دارید و در صورت امکان یک واژه معنادار از موضوع اصلی را در آن بیاورید. اگر زبان آدرس و کلمه کلیدی متفاوت است، تطبیق واژه‌ای قابل اتکا نیست و هشدار صادر نمی‌شود.');
+  const keywordTitleRelation=sharedTopic(kw,metaTitle);
+  add(!kw||!metaTitle||keywordTitleRelation===null||keywordTitleRelation,'low','keyword_seo_title_alignment','کلمه کلیدی اصلی در عنوان سئو بازتاب موضوعی ندارد.','عنوان سئو باید موضوع کلمه کلیدی را به‌شکل طبیعی منتقل کند؛ لازم نیست عبارت دقیقاً تکرار شود.');
+  const keywordMetaRelation=sharedTopic(kw,metaDesc);
+  add(!kw||!metaDesc||keywordMetaRelation===null||keywordMetaRelation,'low','keyword_meta_alignment','توضیح متا با موضوع کلمه کلیدی اصلی هم‌راستا نیست.','توضیح متا باید به‌روشنی همان موضوع و هدف صفحه را توصیف کند.');
+  const featuredImage=bag.images.find(img=>img.featured);
+  add(!!featuredImage,'low','featured_image_missing','تصویر شاخص برای برگه انتخاب نشده است.','در صورت تناسب با نوع برگه، تصویر شاخص مرتبط انتخاب کنید؛ وجود تصویر شاخص برای همه برگه‌ها اجباری نیست.');
+  if(featuredImage){
+   const featuredAlt=String(featuredImage.alt||'').trim();
+   add(!!featuredAlt,'medium','featured_image_alt_missing','متن جایگزین تصویر شاخص خالی است.','اگر تصویر شاخص اطلاعاتی و معنادار است، محتوای قابل‌مشاهده آن را کوتاه و دقیق توصیف کنید. برای تصویر تزئینی یا صرفاً هویتی، Alt خالی می‌تواند درست باشد.');
+   if(featuredAlt){
+    const altTopicRelation=sharedTopic(featuredAlt,[title,kw,metaTitle].filter(Boolean).join(' '));
+    add(altTopicRelation===null||altTopicRelation,'low','featured_image_alt_alignment','Alt تصویر شاخص با موضوع برگه هم‌راستایی واژگانی روشنی ندارد.','Alt باید خود تصویر را توصیف کند؛ اگر تصویر موضوع اصلی برگه را نمایش می‌دهد، یک واژه معنادار مشترک با نام برگه یا کلمه کلیدی بیاورید. از تکرار مصنوعی کلمه کلیدی خودداری کنید.');
+    add(topicWords(featuredAlt).length>=2&&topicWords(featuredAlt).length<=25,'low','featured_image_alt_quality','Alt تصویر شاخص بیش از حد کوتاه یا طولانی است.','برای تصویر معنادار، Alt توصیفی و موجز بنویسید؛ نام فایل یا عبارت‌های کلی کافی نیستند.');
+    const normalizedAlt=normalize(featuredAlt);
+    const redundantAlt=/^(تصویر|عکس|image|picture)\\s+(از|of)\\s+/i.test(normalizedAlt);
+    add(!redundantAlt,'low','featured_image_alt_redundant','Alt تصویر شاخص با عبارت زائد شروع شده است.','عبارت‌هایی مانند «تصویرِ» یا «عکسِ» را حذف کنید و مستقیماً خود تصویر را توصیف کنید.');
+   }
+  }
  }else{
  add(bodyWords.length>=(contentType==='article'?300:150),'low','content_length','متن اصلی کوتاه است.','محتوا را فقط در صورت نیاز کاربر و با اطلاعات مفید و اختصاصی کامل‌تر کنید.');
  add(bag.headings.filter(h=>h.level===1).length===1,'medium','h1_count','ساختار H1 باید دقیقاً یک عنوان اصلی داشته باشد.','یک H1 روشن و مرتبط با موضوع صفحه در نظر بگیرید.');
