@@ -2006,7 +2006,12 @@ function google_reports_sync_deliveries_unlocked(): array {
             require_once dirname(__DIR__, 2) . '/app/seo.php';
             $coreReport = google_reports_recent_context(5);
             if (!empty($coreReport['available'])) {
-                cms_seo_report_store($coreReport);
+                $storedCoreReport = cms_seo_report_get();
+                $storedDate = (string) ($storedCoreReport['primary_report_created_at'] ?? '');
+                $incomingDate = (string) ($coreReport['primary_report_created_at'] ?? '');
+                if (empty($storedCoreReport['available']) || $storedDate === '' || $incomingDate === '' || strcmp($incomingDate, $storedDate) >= 0) {
+                    cms_seo_report_store($coreReport);
+                }
                 try {
                     cms_seo_report_publish_to_github();
                 } catch (Throwable $publishError) {
