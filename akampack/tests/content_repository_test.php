@@ -198,6 +198,8 @@ try {
     $pdo->exec('CREATE TABLE mod_multilingual_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, source_category_id INTEGER NULL, locale TEXT NOT NULL, name TEXT NOT NULL, slug TEXT NOT NULL)');
     $pdo->exec("INSERT INTO content_categories (name, slug) VALUES ('راهنمای خرید', 'buying-guide')");
     $categoryId = (int) $pdo->lastInsertId();
+    $pdo->exec("INSERT INTO mod_multilingual_categories (source_category_id, locale, name, slug) VALUES (" . $categoryId . ", 'en', 'Buying guide', 'buying-guide-en')");
+    $translatedCategoryId = (int) $pdo->lastInsertId();
     cms_content_category_save($pdo, 7, $categoryId, 'راهنمای خرید', 'buying-guide-new', null);
     $categoryRedirectRules = cms_redirect_rules_read();
     $categoryRedirect = array_values(array_filter(
@@ -208,10 +210,12 @@ try {
         || $categoryRedirect['status'] !== 301 || $categoryRedirect['automatic'] !== true) {
         throw new RuntimeException('Editing a category slug must preserve its old public archive URL with a permanent redirect.');
     }
-    $tests++;
-
-    $pdo->exec("INSERT INTO mod_multilingual_categories (source_category_id, locale, name, slug) VALUES (" . $categoryId . ", 'en', 'Buying guide', 'buying-guide-en')");
-    $translatedCategoryId = (int) $pdo->lastInsertId();
+    $mappingAfterSourceRename = $pdo->query('SELECT source_category_id FROM mod_multilingual_categories WHERE id = ' . $translatedCategoryId)->fetchColumn();
+    $translatedSlugAfterSourceRename = $pdo->query('SELECT slug FROM mod_multilingual_categories WHERE id = ' . $translatedCategoryId)->fetchColumn();
+    if ((int) $mappingAfterSourceRename !== $categoryId || $translatedSlugAfterSourceRename !== 'buying-guide-en') {
+        throw new RuntimeException('Renaming the Persian source category must preserve its translated category ID mapping and translated slug.');
+    }
+    $tests += 2;
     $throws(static fn () => cms_content_category_delete($pdo, 7, $categoryId),
         'source category deletion is blocked while a translated category remains linked');
     $assert((int) $pdo->query('SELECT source_category_id FROM mod_multilingual_categories WHERE id = ' . $translatedCategoryId)->fetchColumn() === $categoryId,
