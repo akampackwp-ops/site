@@ -208,19 +208,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (($seoReportSync['status'] ?? '') === 'imported') {
                     $results[] = 'گزارش مستقل سئو: گزارش جدید دریافت و در هسته سئو ذخیره شد.';
                     $hasSeoReportUpdate = true;
-                } elseif (($seoReportSync['status'] ?? '') === 'already_current') {
-                    $results[] = 'گزارش مستقل سئو: آخرین نسخه از قبل ثبت شده است.';
-                    $hasSeoReportUpdate = false;
-                } elseif (($seoReportSync['status'] ?? '') === 'local_newer') {
-                    $results[] = 'گزارش مستقل سئو: نسخه لوکال جدیدتر است و بازنویسی نشد.';
-                    $hasSeoReportUpdate = false;
+                } elseif (in_array(($seoReportSync['status'] ?? ''), ['not_found', 'local_newer'], true)) {
+                    $localSeoReport = cms_seo_report_get_safe();
+                    if (!empty($localSeoReport['available'])) {
+                        $seoReportPublish = cms_seo_report_publish_to_github();
+                        $hasSeoReportUpdate = in_array(($seoReportPublish['status'] ?? ''), ['published', 'already_current'], true);
+                        $results[] = ($seoReportPublish['status'] ?? '') === 'published'
+                            ? 'گزارش مستقل سئو: نسخه لوکال در GitHub ثبت شد.'
+                            : 'گزارش مستقل سئو: نسخه لوکال جدیدتر است و برای همگام‌سازی نگهداری شد.';
+                    } else {
+                        $results[] = 'گزارش مستقل سئو: هنوز گزارشی در GitHub یا این نصب ثبت نشده است.';
+                        $hasSeoReportUpdate = false;
+                    }
                 } else {
-                    $results[] = 'گزارش مستقل سئو: هنوز گزارشی در GitHub ثبت نشده است.';
+                    $results[] = 'گزارش مستقل سئو: آخرین نسخه از قبل ثبت شده است.';
                     $hasSeoReportUpdate = false;
                 }
             } catch (Throwable $seoReportSyncError) {
                 $failedModules[] = 'گزارش مستقل سئو (' . get_class($seoReportSyncError) . ')';
-                $results[] = 'گزارش مستقل سئو: دریافت ناموفق';
+                $results[] = 'گزارش مستقل سئو: همگام‌سازی ناموفق';
                 error_log('Core SEO report GitHub refresh failed: ' . get_class($seoReportSyncError));
                 $hasSeoReportUpdate = false;
             }
