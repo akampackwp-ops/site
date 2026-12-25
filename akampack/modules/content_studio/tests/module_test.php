@@ -83,6 +83,11 @@ $assert(str_contains($librarySource,'seo_keyword_analysis')
     &&str_contains($librarySource,'همه keywords را بررسی کن')
     &&str_contains($librarySource,'reports[0] و snapshot_id آن جدیدترین گزارش'),
     'article orders receive the latest fully processed Google keyword brief and explicitly prioritize the newest report');
+$assert(str_contains($librarySource,"require_once dirname(__DIR__,2) . '/app/seo.php';")
+    &&str_contains($librarySource,'cms_seo_report_get()')
+    &&!str_contains($librarySource,'google_reports_recent_context')
+    &&!str_contains($librarySource,'googleReportsLibrary'),
+    'Content Studio consumes the core-owned SEO report and has no runtime dependency on the optional Google Reports module');
 $assert(str_contains($librarySource,'function content_studio_order_internal_link_opportunities(array $contentItems,array $seoAnalysis,bool $inventoryTruncated=false):array')
     &&str_contains($librarySource,"'internal_link_opportunities'=>content_studio_order_internal_link_opportunities(")
     &&str_contains($librarySource,'URL آن‌ها با محتوای منتشرشده CMS همان سایت تطبیق دقیق داشته')
