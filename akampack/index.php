@@ -126,7 +126,23 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         }
     }
 
-    if ($customMenuHasSwitcherToken) {
+    $pageBuilderHasSwitcherToken = false;
+    if (is_array($item)) {
+        $pageBuilderSections = $item['source_document']['content']['sections'] ?? [];
+        if (is_array($pageBuilderSections)) {
+            foreach ($pageBuilderSections as $pageBuilderSection) {
+                if (is_array($pageBuilderSection)
+                    && ($pageBuilderSection['type'] ?? '') === 'html'
+                    && is_string($pageBuilderSection['html'] ?? null)
+                    && str_contains($pageBuilderSection['html'], '{{KAVEH_LANGUAGE_SWITCHER}}')) {
+                    $pageBuilderHasSwitcherToken = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    if ($customMenuHasSwitcherToken || $pageBuilderHasSwitcherToken) {
         $languageSwitcherHtml = '';
         if (function_exists('cms_multilingual_content_url_path') && is_array($item)
             && ($item['status'] ?? '') === 'published' && !empty($item['public_id'])) {
@@ -185,6 +201,21 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
             }
         }
         $customMenuHtml = str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $languageSwitcherHtml, $customMenuHtml);
+        if ($pageBuilderHasSwitcherToken && is_array($item)
+            && is_array($item['source_document']['content']['sections'] ?? null)) {
+            foreach ($item['source_document']['content']['sections'] as $sectionIndex => $pageBuilderSection) {
+                if (is_array($pageBuilderSection)
+                    && ($pageBuilderSection['type'] ?? '') === 'html'
+                    && is_string($pageBuilderSection['html'] ?? null)
+                    && str_contains($pageBuilderSection['html'], '{{KAVEH_LANGUAGE_SWITCHER}}')) {
+                    $item['source_document']['content']['sections'][$sectionIndex]['html'] = str_replace(
+                        '{{KAVEH_LANGUAGE_SWITCHER}}',
+                        $languageSwitcherHtml,
+                        $pageBuilderSection['html']
+                    );
+                }
+            }
+        }
     }
     $isPageContent = is_array($item) && ($item['content_type'] ?? '') === 'page';
     $hasStructuredSections = false;
