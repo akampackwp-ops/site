@@ -30,12 +30,7 @@ $adminNavigation = [
     ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
 ];
 require_once dirname(__DIR__) . '/app/integrations.php';
-if (cms_integration_is_available('content_studio')) {
-    $adminNavigation = array_values(array_filter(
-        $adminNavigation,
-        static fn(array $item): bool => ($item['key'] ?? '') !== 'social'
-    ));
-}
+// Social publishing is a core destination feature and remains visible when Content Studio is active.
 
 // Add active module pages to the shared sidebar. Build the route from the
 // validated slug rather than trusting a URL supplied by a module manifest.
