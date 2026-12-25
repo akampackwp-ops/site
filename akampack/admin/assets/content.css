@@ -561,3 +561,9 @@ body:is(.page-editor,.article-editor){background:#fff}
   background:#f7f9fa!important;
   color:#344553!important;
 }
+
+.content-delete-cell{width:88px;white-space:nowrap}
+.content-view-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-inline-end:2px;border-radius:8px;color:#52636e;text-decoration:none;vertical-align:middle}
+.content-view-icon .icon{width:17px;height:17px}
+.content-view-icon:hover{background:#eef2f5;color:#344553}
+.content-view-icon:focus-visible{outline:2px solid var(--admin-accent-link);outline-offset:2px}
