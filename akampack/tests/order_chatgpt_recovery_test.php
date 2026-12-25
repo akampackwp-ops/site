@@ -70,7 +70,7 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
 };
 
 $fingerprintFixture = [
-    'public_id' => '01JGFJJ00000000000000000001',
+    'public_id' => '01JGFJJ0000000000000000001',
     'content_type' => 'article',
     'status' => 'published',
     'title' => 'Revision one',
