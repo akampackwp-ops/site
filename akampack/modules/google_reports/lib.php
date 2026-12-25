@@ -1285,15 +1285,67 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
     $medium=count(array_filter($keywords,static fn(array $item):bool=>$item['priority']==='medium'));
     $pagesReport=is_array($reports['pages']??null)?$reports['pages']:[];
     $pageCount=is_array($pagesReport['rows']??null)?count($pagesReport['rows']):0;
+    $pageQueryReport=is_array($reports['page_queries']??null)?$reports['page_queries']:[];
+    $pageQueryDimensions=is_array($pageQueryReport['dimensionHeaders']??null)?$pageQueryReport['dimensionHeaders']:[];
+    $pageQueryMetrics=is_array($pageQueryReport['metricHeaders']??null)?$pageQueryReport['metricHeaders']:[];
+    $pageIndex=0;$pageQueryIndex=1;
+    foreach($pageQueryDimensions as $index=>$header){
+        $dimension=strtolower((string)($header['name']??''));
+        if($dimension==='page')$pageIndex=$index;
+        elseif($dimension==='query')$pageQueryIndex=$index;
+    }
+    $pageMetricIndexes=[];
+    foreach($pageQueryMetrics as $index=>$header){
+        if(is_array($header)&&is_string($header['name']??null))$pageMetricIndexes[strtolower($header['name'])]=$index;
+    }
+    $pageQuerySourceRows=is_array($pageQueryReport['rows']??null)&&array_is_list($pageQueryReport['rows'])?$pageQueryReport['rows']:[];
+    $pageQueryRowsTruncated=count($pageQuerySourceRows)>5000;
+    $pageQueryRows=[];
+    foreach(array_slice($pageQuerySourceRows,0,5000) as $pageQueryRow){
+        if(!is_array($pageQueryRow))continue;
+        $keys=is_array($pageQueryRow['keys']??null)?$pageQueryRow['keys']:[];
+        $pageUrl=$keys[$pageIndex]??null;
+        $pageQuery=$keys[$pageQueryIndex]??null;
+        if(!is_string($pageUrl)||trim($pageUrl)===''||!is_string($pageQuery)||trim($pageQuery)==='')continue;
+        $metricValues=is_array($pageQueryRow['metrics']??null)?$pageQueryRow['metrics']:[];
+        $readPageMetric=static function(string $name)use($pageMetricIndexes,$metricValues,$number,$pageQueryRow):float{
+            $index=$pageMetricIndexes[$name]??null;
+            $value=is_int($index)&&array_key_exists($index,$metricValues)
+                ?(is_array($metricValues[$index])?($metricValues[$index]['value']??null):$metricValues[$index])
+                :($pageQueryRow[$name]??null);
+            return $number($value);
+        };
+        $pageClicks=$readPageMetric('clicks');
+        $pageImpressions=$readPageMetric('impressions');
+        $pageCtrRaw=$readPageMetric('ctr');
+        $pageQueryRows[]=[
+            'page_url'=>trim($pageUrl),
+            'query'=>trim($pageQuery),
+            'clicks'=>(int)round($pageClicks),
+            'impressions'=>(int)round($pageImpressions),
+            'ctr_percent'=>round($pageCtrRaw<=1.0?$pageCtrRaw*100:$pageCtrRaw,2),
+            'average_position'=>round($readPageMetric('position'),2),
+        ];
+    }
+    usort($pageQueryRows,static fn(array $a,array $b):int=>($b['impressions']<=>$a['impressions'])?:($b['clicks']<=>$a['clicks']));
+    $pageQueryError=is_string($pageQueryReport['_error']??null)?substr($pageQueryReport['_error'],0,500):'';
     $queryError=is_string($queryReport['_error']??null)?substr($queryReport['_error'],0,500):null;
     return [
         'schema_version'=>1,'source'=>'google_search_console','available'=>$keywords!==[]&&$queryError===null,
         'snapshot_id'=>$snapshotId,'report_created_at'=>(string)($snapshot['created_at']??''),'period'=>$period,
         'query_rows_received'=>count($rows),'keywords_analyzed'=>count($keywords),
         'high_priority_count'=>$high,'medium_priority_count'=>$medium,'page_rows_available'=>$pageCount,
+        'page_query_rows_received'=>count($pageQuerySourceRows),
+        'page_query_rows_analyzed'=>count($pageQueryRows),
+        'page_query_rows_truncated'=>$pageQueryRowsTruncated,
+        'page_query_rows'=>$pageQueryRows,
+        'page_query_error'=>$pageQueryError,
         'keywords'=>$keywords,
         'limitations'=>array_values(array_filter([
             $queryError,$keywords===[]?'گزارش عبارت‌های جست‌وجو در این snapshot داده قابل پردازشی ندارد.':null,
+            $pageQueryError!==''?$pageQueryError:null,
+            $pageQueryRows===[]?'گزارش ترکیبی صفحه و عبارت جست‌وجو داده قابل تطبیق برای لینک‌سازی داخلی ندارد.':null,
+            $pageQueryRowsTruncated?'بیش از ۵۰۰۰ ردیف صفحه و عبارت دریافت شده است؛ فقط ۵۰۰۰ ردیف نخست در بسته تحلیلی نگه داشته شد.':null,
             'فهرست کلیدواژه‌ها فقط ردیف‌هایی را پوشش می‌دهد که خود گزارش ذخیره‌شده گوگل ارائه کرده است؛ این داده تمام جست‌وجوهای واقعی کاربران را تضمین نمی‌کند.',
             'اولویت‌ها غربال‌گری داخلی بر اساس نمایش، کلیک، نرخ کلیک و موقعیت گزارش‌شده‌اند؛ برآورد حجم جست‌وجو یا قصد جست‌وجو نیستند.',
         ],static fn($value):bool=>is_string($value)&&$value!==''))
