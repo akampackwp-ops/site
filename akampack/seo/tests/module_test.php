@@ -69,6 +69,10 @@ $assert(str_contains($reviewSource, 'manual_operations') && str_contains($adminS
 $assert(str_contains($packageSource, 'external_link_checks'), 'SEO review packages include external link reachability evidence');
 $assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSource, 'cms_seo_review_store_findings'), 'SEO findings are persisted as per-content audit reports');
 $assert(str_contains($packageSource, "'content_id' => \$id") && str_contains($packageSource, "\$item['content_type'] === 'article' && \$item['findings'] !== []"), 'SEO review reports receive the expected content identity and are limited to non-empty article findings');
+$assert(str_contains($packageSource, "if (($current['content_type'] ?? '') === 'page')") && str_contains($packageSource, '$operations = [];') && str_contains($packageSource, '$findings = [];'), 'SEO imports discard all AI body findings and edit operations for pages while preserving metadata delivery');
+$assert(str_contains($orderSource, "($packageItem['content_type'] ?? '') === 'article'"), 'editor audit findings are attached only to article orders');
+$assert(str_contains($reviewSource, "($item['content_type'] ?? '') !== 'article'") && str_contains($reviewSource, "($type !== 'article')"), 'SEO report storage and approval endpoints reject page-builder content edits');
+$assert(str_contains($editorAuditSource, "($content['content_type'] ?? '') !== 'article'"), 'scored editor audits are restricted to articles; pages use metadata-only status');
 $assert(str_contains($reviewSource, '$archiveRoot = $directory . \'/archive\';') && str_contains($reviewSource, '@rename($oldReport, $archivePath)'), 'older SEO audit reports are archived instead of deleted');
 $assert(str_contains($reviewSource, 'glob($directory . \'/archive/*/*/seo-report-*.json\')'), 'SEO report history includes archived monthly partitions');
 $assert(str_contains($reviewSource, 'min(10000, $limit)'), 'SEO report retrieval has a bounded ten-thousand item limit');
