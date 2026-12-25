@@ -1024,6 +1024,15 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $assert(is_string($contentStudioSchema)&&str_contains($contentStudioSchema,'"google_reports_context"')&&str_contains($orderSource,"modules/content_studio/order.schema.json"),'Content Studio order schema and ChatGPT reference list explicitly allow the shared Google Reports context');
 
 $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($archivedOrder)'),'Google Reports remote completion and archive paths require exact site ownership');
+    $assert(str_contains($libSource,'cms_seo_report_store($coreReport)')
+        &&str_contains($libSource,'cms_seo_report_publish_to_github()')
+        &&str_contains($libSource,'google_reports_recent_context(5)'),
+        'successful Google delivery persists the latest-five report in core SEO and publishes it to the site GitHub path');
+    $githubAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/github.php');
+    $assert(str_contains($githubAdminSource,'cms_seo_report_pull_from_github()')
+        &&str_contains($githubAdminSource,'گزارش مستقل سئو')
+        &&str_contains($githubAdminSource,'$hasSeoReportUpdate'),
+        'manual GitHub refresh imports the independent SEO report even when optional modules are absent');
     $seoAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/seo.php');
     $coreSeoSource=(string)file_get_contents(dirname(__DIR__,3).'/app/seo.php');
     $assert(str_contains($seoAdminSource,'cms_seo_report_get()')
