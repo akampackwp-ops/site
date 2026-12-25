@@ -148,6 +148,21 @@ $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     'a reserved menu URL inserts the current-page language switcher at the chosen menu position');
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
+$automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
+$seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
+$assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommitPosition < $seoQueuePosition,
+    'SEO delivery commits all metadata before enqueueing the event that may create translation orders');
+$autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(');
+$autoTranslationPosition = strpos($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(');
+$assert($autoSeoPosition !== false && $autoTranslationPosition !== false && $autoSeoPosition < $autoTranslationPosition,
+    'content automation completes the SEO-order step before checking translation readiness');
+$assert(str_contains($automationSource, "'seo_title' => trim((string) (\$content['seo_title'] ?? ''))")
+    && str_contains($automationSource, "'seo_description' => trim((string) (\$content['seo_description'] ?? ''))")
+    && str_contains($automationSource, "'seo_keyword' => trim((string) (\$content['seo_keyword'] ?? ''))'),
+    'content event fingerprints include all three SEO fields so SEO completion creates a distinct retryable event');
+$assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($automationSource, 'seo_delivery_applied'),
+    'SEO-waiting events and post-delivery events remain distinguishable for safe retry and sequencing');
 $assert(substr_count($translationOrderSource, "cms_order_chatgpt_submit_readable('multilingual'") === 3, 'all multilingual order creation paths use the shared readable sequential slot allocator');
 $assert(substr_count($seoOrderSource, "cms_order_chatgpt_submit_readable('seo'") === 2, 'both SEO order creation paths use the shared readable sequential slot allocator');
 $assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_submit_readable') && str_contains($centralOrderSource, 'cms_order_chatgpt_readable_order_prefix($module)'), 'central order service allocates and validates module-prefixed JSON filenames');
