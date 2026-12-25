@@ -74,7 +74,17 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
         $diagnosticId = 'MOD-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3));
         error_log('Module admin dispatch failed [' . $diagnosticId . ']: ' . get_class($exception) . ' / ' . $exception->getMessage() . ' at ' . $exception->getFile() . ':' . $exception->getLine());
         if (!headers_sent()) http_response_code(500);
-        exit('بخش درخواستی در دسترس نیست. شناسه خطا: ' . htmlspecialchars($diagnosticId, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        $safeDiagnosticId = htmlspecialchars($diagnosticId, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        // Explicit, authenticated diagnostic mode helps administrators identify
+        // local runtime failures that GitHub Actions cannot reproduce.
+        if ($moduleSlug === 'google_reports' && ($_GET['module_debug'] ?? '') === '1') {
+            $safeType = htmlspecialchars(get_class($exception), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $safeMessage = htmlspecialchars(substr($exception->getMessage(), 0, 1200), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $safeLocation = htmlspecialchars(basename($exception->getFile()) . ':' . $exception->getLine(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            header('Content-Type: text/plain; charset=utf-8');
+            exit("Google Reports diagnostic\\nID: {$safeDiagnosticId}\\nType: {$safeType}\\nMessage: {$safeMessage}\\nLocation: {$safeLocation}");
+        }
+        exit('بخش درخواستی در دسترس نیست. شناسه خطا: ' . $safeDiagnosticId);
     }
 }
 
