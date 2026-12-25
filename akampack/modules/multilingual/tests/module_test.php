@@ -84,6 +84,10 @@ $assert(str_contains($translationServiceSource, 'delta_segments_only')
     && str_contains($translationServiceSource, 'cms_multilingual_segment_delta')
     && str_contains($translationServiceSource, 'cms_multilingual_apply_segment_memory'),
     'translation service exports only changed segments and merges approved memory');
+$assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
+    && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
+    && str_contains($translationServiceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'),
+    'a reserved menu URL inserts the current-page language switcher at the chosen menu position');
 $translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
