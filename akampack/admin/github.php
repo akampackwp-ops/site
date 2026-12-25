@@ -474,9 +474,10 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-chatgpt-prompt:disabled{opacity:.65;cursor:wait}
 .github-chatgpt-prompt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;direction:ltr}
 .github-chatgpt-prompt.is-done{border-color:#bfe3d6;background:#edf9f4;color:#217455}
-.github-chatgpt-prompt-feedback{position:absolute;right:calc(100% + 8px);top:50%;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#217455;font-size:11px;font-weight:700;opacity:0;transform:translateY(-50%) translateX(-4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+.github-chatgpt-prompt-feedback{position:absolute;left:calc(100% + 8px);top:50%;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#217455;font-size:11px;font-weight:700;opacity:0;transform:translateY(-50%) translateX(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
 .github-chatgpt-prompt-feedback[hidden]{display:none!important}
 .github-chatgpt-prompt-feedback.is-visible{display:inline-flex;opacity:1;transform:translateY(-50%) translateX(0)}
+.github-chatgpt-prompt-wrap{z-index:5}
 .github-chatgpt-prompt-feedback svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .github-module-summary>span>span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px;font-size:11px;font-weight:600}
 .github-module-summary>span>span:nth-child(2){background:#f1f2f3;color:#555b62}
