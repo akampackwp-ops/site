@@ -324,9 +324,9 @@ if ($type === 'home' && $moduleActive) {
     $homeMapRaw = file_get_contents($homeMapFile);
     $homeMap = is_string($homeMapRaw) ? json_decode($homeMapRaw, true) : null;
     if (!is_array($homeMap) || ($homeMap['schema'] ?? null) !== 1
-        || !is_bool($homeMap['blog_selected'] ?? null)
-        || !is_array($homeMap['blog_locales'] ?? null)
-        || !is_bool($homeMap['blog_is_homepage'] ?? null)) {
+        || !is_bool($homeMap['blog_selected'] ?? false)
+        || !is_array($homeMap['blog_locales'] ?? [])
+        || !is_bool($homeMap['blog_is_homepage'] ?? false)) {
         http_response_code(503);
         exit('نقشه مسیرهای چندزبانه معتبر نیست.');
     }
