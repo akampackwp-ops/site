@@ -243,6 +243,7 @@ function cms_order_chatgpt_import_seo(): array
     $imported = [];
     $ignored = $sync['ignored'] ?? [];
     $failures = [];
+    $deferred = [];
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         try {
             $localOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
@@ -267,33 +268,10 @@ function cms_order_chatgpt_import_seo(): array
                 $count = cms_seo_import_package($pdo, $delivery['seo_package'], (string) $orderId);
                 $pdo->commit();
             } catch (Throwable $exception) {
-                if ($pdo->inTransaction()) $pdo->rollBack();
-                throw $exception;
-            }
-            // Requeue each item only after SEO metadata is committed. The central worker
-            // creates translation orders and owns retry/backoff if GitHub submission fails.
-            require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-            foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
-                $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
-                if ($contentId !== '') {
-                    cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-delivery-' . (string) $orderId);
-                }
-            }
-            $remotePath = cms_order_chatgpt_remote_order_path('seo', 'orders', (string) $orderId, $localOrder);
-            try {
-                $remoteOrder = cms_order_chatgpt_github_read($remotePath);
-                $remoteOrder['status'] = 'received';
-                $remoteOrder['queue_status'] = 'completed';
-                $remoteOrder['received_at'] = gmdate(DATE_ATOM);
-                cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Complete SEO order ' . $orderId);
-            } catch (Throwable $remoteError) {
-                error_log('SEO remote order status update deferred: ' . get_class($remoteError));
-            }
-            cms_order_chatgpt_mark_completed('seo', (string) $orderId, ['item_count' => $count]);
-            $imported[] = $orderId;
-        } catch (Throwable $exception) {
             $note = substr($exception->getMessage(), 0, 1500);
-            try {
+            $failures[] = ['order_id' => (string) $orderId, 'type' => get_class($exception), 'message' => $note];
+            if ($exception instanceof InvalidArgumentException || $exception instanceof DomainException) {
+                try {
                 cms_order_chatgpt_update_local_order('seo', (string) $orderId, ['status' => 'needs_revision', 'status_note' => $note]);
                 $revisionOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
                 cms_order_chatgpt_github_write(
@@ -301,12 +279,14 @@ function cms_order_chatgpt_import_seo(): array
                     ['schema_version' => 1, 'module' => 'seo', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
                     'Request revision for SEO order ' . $orderId
                 );
-            } catch (Throwable $statusError) {
-                error_log('SEO needs-revision status could not be saved: ' . get_class($statusError));
+                } catch (Throwable $statusError) {
+                    error_log('SEO needs-revision status could not be saved: ' . get_class($statusError));
+                }
+                $ignored[] = $orderId;
+            } else {
+                $deferred[] = $orderId;
+                error_log('SEO delivery import deferred: ' . get_class($exception) . ' / ' . $note);
             }
-            $ignored[] = $orderId;
-            $failures[] = ['order_id' => (string) $orderId, 'type' => get_class($exception), 'message' => $note];
-        }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
