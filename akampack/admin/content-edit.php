@@ -281,7 +281,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=seo-audit-3-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=save-width-2-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=seo-score-cards-1-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?rev=article-rich-10-20261222')) ?>"><?php endif; ?>
 <?php if ($item['content_type'] === 'page'): ?>
@@ -483,7 +483,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-auto-persist-4-20261224')) ?>" defer></script>
 
 <?php endif; ?>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-10-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/seo-audit.js?v=editor-audit-11-20261226')) ?>" defer></script>
 
 </form>
 </section>
