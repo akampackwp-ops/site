@@ -59,6 +59,21 @@ $assert(!preg_match('~<loc>https://example\\.test/ar/</loc>~', $xml),
 $assert(str_contains($xml, '<loc>https://example.test/other-persian/</loc>')
     && str_contains($xml, '<loc>https://example.test/en/other-english/</loc>'), 'ordinary page and independently named translation are both included');
 
+$GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 2];
+$blogSelectedXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
+$assert(str_contains($blogSelectedXml, '<loc>https://example.test/other-persian/</loc>')
+    && str_contains($blogSelectedXml, '<loc>https://example.test/en/other-english/</loc>'),
+    'selected blog landing page is listed as a normal page with its verified translated slug; sitemap=' . $blogSelectedXml);
+$assert(!str_contains($blogSelectedXml, '<loc>https://example.test/blog/</loc>')
+    && !str_contains($blogSelectedXml, '<loc>https://example.test/en/articles/</loc>'),
+    'archive aliases that redirect to a selected blog landing page are not listed as canonical sitemap URLs');
+$assert(str_contains($blogSelectedXml, '<loc>https://example.test/ar/articles/</loc>'),
+    'an untranslated locale keeps its own article archive URL when the selected blog page has no verified translation');
+$assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/articles/</loc>(.*?)</url>~s', $blogSelectedXml, $untranslatedArchive) === 1
+    && !str_contains($untranslatedArchive[1], 'hreflang='),
+    'an untranslated locale archive is not falsely marked as equivalent to the selected blog landing page');
+$GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 0];
+
 
 $insert = $pdo->prepare("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at) VALUES (:id, :public_id, 'page', 'published', :slug, '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
 for ($id = 3; $id <= 11246; $id++) {
@@ -100,20 +115,7 @@ $assert(!str_contains($robotsSitemap, 'hreflang="en" href="https://example.test/
     && !str_contains($robotsSitemap, 'hreflang="ar" href="https://example.test/ar/hidden-arabic/"'),
     'noindex variants are omitted from reciprocal hreflang sets');
 
-$GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 2];
-$blogSelectedXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
-$assert(str_contains($blogSelectedXml, '<loc>https://example.test/other-persian/</loc>')
-    && str_contains($blogSelectedXml, '<loc>https://example.test/en/other-english/</loc>'),
-    'selected blog landing page is listed as a normal page with its verified translated slug; sitemap=' . $blogSelectedXml);
-$assert(!str_contains($blogSelectedXml, '<loc>https://example.test/blog/</loc>')
-    && !str_contains($blogSelectedXml, '<loc>https://example.test/en/articles/</loc>'),
-    'archive aliases that redirect to a selected blog landing page are not listed as canonical sitemap URLs');
-$assert(str_contains($blogSelectedXml, '<loc>https://example.test/ar/articles/</loc>'),
-    'an untranslated locale keeps its own article archive URL when the selected blog page has no verified translation');
-$assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/articles/</loc>(.*?)</url>~s', $blogSelectedXml, $untranslatedArchive) === 1
-    && !str_contains($untranslatedArchive[1], 'hreflang='),
-    'an untranslated locale archive is not falsely marked as equivalent to the selected blog landing page');
-$GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 0];
+
 
 $pdo->exec("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at) VALUES
     (20000, 'source-archive-article', 'article', 'published', 'archive-article', '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
