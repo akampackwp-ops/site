@@ -126,8 +126,9 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     if (!is_array($row) || ($row['status'] ?? '') !== 'published') {
         return ['status' => 'not-published'];
     }
-    if (($row['content_type'] ?? '') !== 'article') {
-        return ['status' => 'ignored-page'];
+    $contentType = (string) ($row['content_type'] ?? '');
+    if (!in_array($contentType, ['page', 'article'], true)) {
+        return ['status' => 'ignored-content-type'];
     }
     $loaded = cms_content_json_load((string) $row['content_type'], $contentId);
     if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
@@ -136,11 +137,14 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
     $siteIndexPackage = cms_seo_build_package($pdo, false);
     $siteSettings = cms_seo_settings_get();
     $contentExtract = cms_seo_audit_extract($loaded['document']['content'] ?? [], (string) ($siteSettings['site_url'] ?? ''));
+    $isPage = $contentType === 'page';
     $externalUrls = [];
-    foreach ($contentExtract['links'] as $link) {
-        if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
+    if (!$isPage) {
+        foreach ($contentExtract['links'] as $link) {
+            if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
+        }
     }
-    $externalLinkChecks = cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12);
+    $externalLinkChecks = $isPage ? [] : cms_seo_external_link_check_batch($externalUrls, (string) ($siteSettings['site_url'] ?? ''), 12);
     $package = [
         'format' => 'kaveh-seo-package',
         'schema' => 2,
@@ -163,28 +167,35 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
                 'description' => (string) ($row['seo_description'] ?? ''),
                 'keyword' => (string) ($row['seo_keyword'] ?? ''),
             ],
-            'content_context' => $loaded['document']['content'] ?? [],
-            'audit_context' => [
-                'headings' => $contentExtract['headings'],
-                'images' => $contentExtract['images'],
-                'links' => $contentExtract['links'],
-                'paragraph_count' => count($contentExtract['paragraphs']),
-            ],
+            'review_mode' => $isPage ? 'page_metadata_only' : 'full_article_review',
+            'content_context' => $isPage ? [] : ($loaded['document']['content'] ?? []),
+            'audit_context' => $isPage
+                ? ['images' => $contentExtract['images']]
+                : [
+                    'headings' => $contentExtract['headings'],
+                    'images' => $contentExtract['images'],
+                    'links' => $contentExtract['links'],
+                    'paragraph_count' => count($contentExtract['paragraphs']),
+                ],
             'content_operations' => [],
             'findings' => [],
         ]],
-        'instructions' => [
-            'Review this newly published page or article against the complete verified site_inventory.',
+        'instructions' => $isPage ? [
+            'This is a page-builder page. Do not inspect, evaluate, rewrite, shorten, expand, or restructure its body or page-builder data.',
+            'Do not apply article criteria: no body length, keyword density or placement, heading counts, paragraph counts, readability, text quality, section completeness, or content-structure scoring.',
+            'Create only seo.keyword, seo.title, and seo.description using the page title, excerpt, current metadata, site inventory, and supplied image metadata.',
+            'Keep content_context empty, findings empty, and content_operations empty. Do not propose any body, heading, link, layout, image, or page-builder edit.',
+            'Keep all identifiers, source hashes, title, slug, excerpt and content unchanged.',
+            'Return the complete valid kaveh-seo-package JSON structure.',
+        ] : [
+            'Review this newly published article against the complete verified site_inventory.',
             'Use site_inventory to identify suitable internal destinations and avoid duplicate or competing topics.',
             'Use external_link_checks as worker-verified HTTP reachability evidence. Restricted or unchecked responses do not prove a link is broken.',
-            'Complete all three SEO metadata fields for this published Persian content.',
-            'Keep content_id, content_type, slug, title, excerpt, status, source_sha256 and source_metadata_sha256 unchanged.',
-            'Complete seo.title, seo.description and seo.keyword, and return a content_operations array.',
-            'Use only structured operations with path, operation, old_value, new_value, reason and confidence. Allowed operations: replace_internal_link, set_alt, propose_text_revision and propose_external_link.',
-            'Internal-link targets must exactly match a URL in site_inventory. Text rewrites and external-link changes are proposals requiring approval; no direct body replacement.',
+            'Complete all three SEO metadata fields for this published Persian article.',
+            'Keep content identifiers, source hashes and unrelated metadata unchanged.',
+            'Use structured content_operations only for safe suggestions; text rewrites require human approval.',
             'Set image alt only when the image subject is explicit in the supplied content; do not infer from a filename.',
-            'Never change content_context, identifiers, source hashes or unrelated metadata.',
-            'Return findings with severity, code, issue, details and recommendation. Report only problems supported by supplied content or verification results; clearly mark anything not checked.',
+            'Return only findings supported by supplied content or verification results.',
             'Do not invent facts, specifications, certifications, capacities or claims.',
             'Return the complete valid kaveh-seo-package JSON structure.',
         ],
