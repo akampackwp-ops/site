@@ -959,28 +959,6 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </section>
 <?php endif; ?>
 </div>
-<?php if ($contentStudioAvailable): ?>
-<section class="panel connection-panel settings-social-card producer-destination-panel">
-    <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2></div>
-    <div class="cloudflare-status <?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'اتصال مقصد تنظیم شده است' : 'اتصال مقصد تنظیم نشده است' ?></strong><span><?= !empty($contentStudioDestinationConfig['last_four']) ? 'کلید مقصد ····' . cms_escape((string)$contentStudioDestinationConfig['last_four']) : '' ?></span></div>
-    <form method="post" class="settings-form" autocomplete="off">
-        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_social_destination">
-        <div class="fields">
-            <label>آدرس کامل سایت آنلاین<input name="destination_url" type="url" dir="ltr" value="<?= cms_escape((string)($contentStudioDestinationConfig['url'] ?? '')) ?>" placeholder="https://example.com" required></label>
-            <label>کلید دریافت صف در سایت آنلاین<input name="destination_token" type="password" dir="ltr" autocomplete="new-password" maxlength="64" placeholder="<?= !empty($contentStudioDestinationConfig['token']) ? 'برای حفظ کلید فعلی خالی بگذار' : 'کلید ۶۴ رقمی را از سایت آنلاین کپی کن' ?>"></label>
-        </div>
-        <div class="producer-destination-channels"><strong>شبکه‌های مجاز برای تحویل</strong><div><?php foreach (cms_social_platforms() as $platform => $meta): ?><label><input type="checkbox" name="destination_channels[]" value="<?= cms_escape($platform) ?>" <?= in_array($platform, $contentStudioDestinationConfig['channels'] ?? [], true) ? 'checked' : '' ?>><?= cms_escape($meta['label']) ?></label><?php endforeach; ?></div></div>
-        <footer><span class="hint">در سایت آنلاین، از بخش اتصال شبکه‌های اجتماعی یک کلید دریافت برای مرکز عملیات بساز و اینجا وارد کن.</span><button type="submit" data-save-indicator>ذخیره اتصال سایت مقصد</button></footer>
-    </form>
-    <form method="post" class="producer-destination-test"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="test_social_destination"><button type="submit" data-save-indicator>بررسی اتصال سایت آنلاین</button></form>
-<form method="post" class="actions connection-disconnect-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="disconnect_social_destination">
-<label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف آدرس و کلید سایت مقصد را تأیید می‌کنم.</label>
-<button type="submit" class="danger-button" <?= empty($contentStudioDestinationConfig['url']) && empty($contentStudioDestinationConfig['token']) ? 'disabled' : '' ?>>حذف اتصال از این مرکز عملیات</button>
-</form>
-</section>
-<?php endif; ?>
 <section class="panel settings-social-panel">
 <?php if ($contentStudioInstalled && !$contentStudioAvailable): ?><?php endif; ?>
 
@@ -1018,6 +996,28 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </form>
 <form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
 </section>
+<?php if ($contentStudioAvailable): ?>
+<section class="panel connection-panel settings-social-card producer-destination-panel" style="display:none">
+    <div><h2>اتصال مرکز عملیات به سایت آنلاین</h2></div>
+    <div class="cloudflare-status <?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $contentStudioDestinationConfig !== [] && !empty($contentStudioDestinationConfig['url']) && !empty($contentStudioDestinationConfig['token']) ? 'اتصال مقصد تنظیم شده است' : 'اتصال مقصد تنظیم نشده است' ?></strong><span><?= !empty($contentStudioDestinationConfig['last_four']) ? 'کلید مقصد ····' . cms_escape((string)$contentStudioDestinationConfig['last_four']) : '' ?></span></div>
+    <form method="post" class="settings-form" autocomplete="off">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_social_destination">
+        <div class="fields">
+            <label>آدرس کامل سایت آنلاین<input name="destination_url" type="url" dir="ltr" value="<?= cms_escape((string)($contentStudioDestinationConfig['url'] ?? '')) ?>" placeholder="https://example.com" required></label>
+            <label>کلید دریافت صف در سایت آنلاین<input name="destination_token" type="password" dir="ltr" autocomplete="new-password" maxlength="64" placeholder="<?= !empty($contentStudioDestinationConfig['token']) ? 'برای حفظ کلید فعلی خالی بگذار' : 'کلید ۶۴ رقمی را از سایت آنلاین کپی کن' ?>"></label>
+        </div>
+        <div class="producer-destination-channels"><strong>شبکه‌های مجاز برای تحویل</strong><div><?php foreach (cms_social_platforms() as $platform => $meta): ?><label><input type="checkbox" name="destination_channels[]" value="<?= cms_escape($platform) ?>" <?= in_array($platform, $contentStudioDestinationConfig['channels'] ?? [], true) ? 'checked' : '' ?>><?= cms_escape($meta['label']) ?></label><?php endforeach; ?></div></div>
+        <footer><span class="hint">در سایت آنلاین، از بخش اتصال شبکه‌های اجتماعی یک کلید دریافت برای مرکز عملیات بساز و اینجا وارد کن.</span><button type="submit" data-save-indicator>ذخیره اتصال سایت مقصد</button></footer>
+    </form>
+    <form method="post" class="producer-destination-test"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="test_social_destination"><button type="submit" data-save-indicator>بررسی اتصال سایت آنلاین</button></form>
+<form method="post" class="actions connection-disconnect-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="disconnect_social_destination">
+<label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف آدرس و کلید سایت مقصد را تأیید می‌کنم.</label>
+<button type="submit" class="danger-button" <?= empty($contentStudioDestinationConfig['url']) && empty($contentStudioDestinationConfig['token']) ? 'disabled' : '' ?>>حذف اتصال از این مرکز عملیات</button>
+</form>
+</section>
+<?php endif; ?>
 </section>
 
 
