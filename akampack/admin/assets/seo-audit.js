@@ -117,9 +117,12 @@ const evaluate=()=>{
    const featuredAlt=String(featuredImage.alt||'').trim();
    add(!!featuredAlt,'medium','featured_image_alt_missing','متن جایگزین تصویر شاخص خالی است.','اگر تصویر شاخص اطلاعاتی و معنادار است، محتوای قابل‌مشاهده آن را کوتاه و دقیق توصیف کنید. برای تصویر تزئینی یا صرفاً هویتی، Alt خالی می‌تواند درست باشد.');
    if(featuredAlt){
-    const altRelations=[title,kw,metaTitle].filter(Boolean).map(value=>sharedTopic(featuredAlt,value)).filter(value=>value!==null);
-    const altTopicAligned=altRelations.length===0||altRelations.some(Boolean);
-    add(altTopicAligned,'low','featured_image_alt_alignment','Alt تصویر شاخص با موضوع برگه هم‌راستایی واژگانی روشنی ندارد.','Alt باید خود تصویر را توصیف کند؛ اگر تصویر موضوع اصلی برگه را نمایش می‌دهد، یک واژه معنادار مشترک با نام برگه یا کلمه کلیدی بیاورید. از تکرار مصنوعی کلمه کلیدی خودداری کنید.');
+    const brandOnlyAlt=/^(لوگو|آرم|logo|brand)(\\s|$)/i.test(normalize(featuredAlt));
+    if(!brandOnlyAlt){
+     const altRelations=[title,kw,metaTitle].filter(Boolean).map(value=>sharedTopic(featuredAlt,value)).filter(value=>value!==null);
+     const altTopicAligned=altRelations.length===0||altRelations.some(Boolean);
+     add(altTopicAligned,'low','featured_image_alt_alignment','Alt تصویر شاخص با موضوع برگه هم‌راستایی واژگانی روشنی ندارد.','Alt باید خود تصویر را توصیف کند؛ اگر تصویر موضوع اصلی برگه را نمایش می‌دهد، یک واژه معنادار مشترک با نام برگه یا کلمه کلیدی بیاورید. از تکرار مصنوعی کلمه کلیدی خودداری کنید.');
+    }
     add(topicWords(featuredAlt).length>=2&&topicWords(featuredAlt).length<=25,'low','featured_image_alt_quality','Alt تصویر شاخص بیش از حد کوتاه یا طولانی است.','برای تصویر معنادار، Alt توصیفی و موجز بنویسید؛ نام فایل یا عبارت‌های کلی کافی نیستند.');
     const normalizedAlt=normalize(featuredAlt);
     const redundantAlt=/^(تصویر|عکس|image|picture)\s+(از|of)\s+/i.test(normalizedAlt);
