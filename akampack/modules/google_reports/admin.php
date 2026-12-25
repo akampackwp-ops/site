@@ -142,6 +142,43 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             http_response_code(200);
             echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url='.$safeStartUrl.'"><title>ادامه اتصال گوگل</title></head><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال آماده‌سازی اتصال گوگل…</h2><p><a href="'.$safeStartUrl.'">اگر انتقال خودکار انجام نشد، برای ادامه اتصال گوگل اینجا کلیک کنید.</a></p></body></html>';
             exit;
+        }elseif($action==='refresh_google_properties'){
+            $stored=google_reports_config();
+            $enteredUrl=trim((string)($stored['site_url']??''));
+            if($enteredUrl==='')throw new RuntimeException('ابتدا آدرس سایت را ذخیره کنید.');
+            $access=google_reports_access_token();
+            $sitesResponse=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
+            $propertyType=(string)($stored['gsc_property_type']??'url-prefix');
+            if($propertyType==='domain') {
+                $host=strtolower(trim(preg_replace('~^https?://~i','',$enteredUrl)??$enteredUrl,'/'));
+                $target='sc-domain:'.preg_replace('/^www\\./i','',$host);
+            } else {
+                $target=$enteredUrl;
+            }
+            $matched='';
+            foreach(($sitesResponse['siteEntry']??[]) as $entry) {
+                if(!is_array($entry)||!google_reports_gsc_permission_allows_read($entry['permissionLevel']??null))continue;
+                if((string)($entry['siteUrl']??'')===$target){$matched=$target;break;}
+            }
+            $gscError='این حساب گوگل برای Property واردشده دسترسی مالک یا کاربر کامل ندارد؛ آدرس و نوع مالکیت را بررسی کنید.';
+            google_reports_config_update(static function(array $config)use($matched,$gscError):array{
+                if($matched===''){unset($config['selected_gsc_site']);$config['gsc_discovery_status']='error';$config['gsc_sites_error']=$gscError;}
+                else{$config['selected_gsc_site']=$matched;$config['gsc_discovery_status']='ok';$config['gsc_sites_checked_at']=gmdate(DATE_ATOM);unset($config['gsc_sites_error']);}
+                return $config;
+            });
+            if($matched==='')throw new RuntimeException($gscError);
+            $properties=google_reports_discover_ga4_properties();
+            $ga4Error='این حساب گوگل هیچ Property قابل دسترسی در گوگل آنالیتیکس ندارد.';
+            google_reports_config_update(static function(array $config)use($properties,$ga4Error):array{
+                $oldSelected=(string)($config['selected_ga4_property']??'');$selectedValid=false;
+                foreach($properties as $item){if((string)($item['id']??'')===$oldSelected){$selectedValid=true;break;}}
+                $config['ga4_properties']=$properties;$config['properties_checked_at']=gmdate(DATE_ATOM);$config['ga4_properties_checked_at']=$config['properties_checked_at'];
+                if(!$properties){unset($config['selected_ga4_property']);$config['ga4_discovery_status']='error';$config['ga4_properties_error']=$ga4Error;return $config;}
+                if(!$selectedValid){if(count($properties)===1)$config['selected_ga4_property']=(string)$properties[0]['id'];else unset($config['selected_ga4_property']);}
+                $config['ga4_discovery_status']='ok';unset($config['ga4_properties_error'],$config['property_discovery_error']);return $config;
+            });
+            if(!$properties)throw new RuntimeException($ga4Error);
+            $notice='دسترسی Search Console و فهرست Propertyهای Analytics با موفقیت به‌روزرسانی شدند.';
         }elseif($action==='refresh_gsc_site'){
             $stored=google_reports_config();
             $enteredUrl=trim((string)($stored['site_url']??''));
