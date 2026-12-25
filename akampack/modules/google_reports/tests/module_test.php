@@ -236,6 +236,15 @@ try {
         &&($sharedReportContext['reports'][0]['is_latest']??false)===true
         &&($sharedReportContext['reports'][1]['is_latest']??true)===false,
         'shared report context exposes exactly five reports and explicitly marks the newest report as primary');
+    $truncatedSnapshot=$latestSnapshot;
+    $truncatedSnapshot['data']['gsc']['reports']['queries']['_meta']=['truncated'=>true];
+    $truncatedSnapshot['data']['gsc']['reports']['page_queries']['_meta']=['truncated'=>true];
+    $truncatedBrief=google_reports_seo_keyword_analysis($truncatedSnapshot);
+    $assert(($truncatedBrief['query_rows_truncated']??false)===true
+        &&($truncatedBrief['page_query_rows_truncated']??false)===true
+        &&count($truncatedBrief['keywords']??[])===2
+        &&count($truncatedBrief['page_query_rows']??[])===2,
+        'SEO analysis preserves all rows received while explicitly propagating upstream Search Console truncation metadata');
     $keywordBrief=$sharedReportContext['seo_keyword_analysis']??[];
     $assert(($keywordBrief['available']??false)===true
         &&($keywordBrief['snapshot_id']??'')===$archiveIds[5]
