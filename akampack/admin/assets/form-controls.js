@@ -43,7 +43,10 @@
     body.set('secret_kind', input.dataset.secretReveal);
     toggle.disabled = true;
     try {
-      const response = await fetch(form.action || window.location.href, {
+      const endpoint = new URL(window.location.href);
+      endpoint.search = '';
+      endpoint.hash = '';
+      const response = await fetch(endpoint.toString(), {
         method: 'POST',
         body,
         credentials: 'same-origin',
@@ -53,7 +56,13 @@
           'Accept': 'application/json'
         }
       });
-      const result = await response.json();
+      const responseText = await response.text();
+      let result;
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error('سرور به‌جای پاسخ امن JSON، صفحه HTML برگرداند. صفحه تنظیمات را تازه‌سازی کن و دوباره امتحان کن.');
+      }
       if (!response.ok || result.ok !== true || typeof result.secret !== 'string' || result.secret === '') {
         throw new Error(result.message || 'رمز ذخیره‌شده دریافت نشد.');
       }
