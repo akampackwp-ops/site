@@ -500,6 +500,11 @@ if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element(\
 
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
 
+$goneResponseHeaders = preg_match_all("/http_response_code\\(410\\);\\s*header\\('X-Robots-Tag: noindex, nofollow', true\\);/", $staticSource);
+if ($goneResponseHeaders !== 4) {
+    throw new RuntimeException('Every retired locale or content URL must return 410 with an explicit noindex response header.');
+}
+
 if (!str_contains($staticSource, "'blog_is_homepage'")
     || !str_contains($staticSource, "['blog_is_homepage']")
     || !str_contains($staticSource, "\$sameAsSiteHomepage = (\$homeMap['blog_is_homepage'] ?? false) === true;")) {

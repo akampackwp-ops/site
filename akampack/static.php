@@ -183,6 +183,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
             $slugRedirect = is_array($slugRedirects) ? ($slugRedirects[$type . ':' . $slug] ?? null) : null;
             if (is_array($slugRedirect) && ($slugRedirect['status'] ?? null) === 410) {
                 http_response_code(410);
+                header('X-Robots-Tag: noindex, nofollow', true);
                 exit('این محتوا دیگر منتشر نمی‌شود.');
             }
             if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
@@ -232,6 +233,7 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
                 $slugRedirect = is_array($slugRedirects) ? ($slugRedirects[$type . ':' . $slug] ?? null) : null;
                 if (is_array($slugRedirect) && ($slugRedirect['status'] ?? null) === 410) {
                     http_response_code(410);
+                    header('X-Robots-Tag: noindex, nofollow', true);
                     exit('این محتوا دیگر منتشر نمی‌شود.');
                 }
                 if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
@@ -287,6 +289,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
         $redirect = is_array($redirectMap) ? ($redirectMap[$type . ':' . $slug] ?? null) : null;
         if (is_array($redirect) && (int) ($redirect['status'] ?? 0) === 410) {
             http_response_code(410);
+            header('X-Robots-Tag: noindex, nofollow', true);
             exit('این نشانی دیگر وجود ندارد.');
         }
         if (is_array($redirect) && in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
