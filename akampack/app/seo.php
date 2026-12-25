@@ -420,10 +420,32 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         return $xml;
     };
 
+    $publishedContentLastmod = static function (string $contentType) use ($pdo, $multilingualReady): mixed {
+        $sourceQuery = "SELECT COALESCE(updated_at, published_at) AS last_modified
+            FROM content_items WHERE content_type = " . $pdo->quote($contentType) . " AND status = 'published'";
+        if (!$multilingualReady) {
+            $statement = $pdo->query('SELECT MAX(last_modified) FROM (' . $sourceQuery . ') published_dates');
+            return $statement->fetchColumn();
+        }
+        $translatedQuery = "SELECT COALESCE(e.updated_at, e.published_at) AS last_modified
+            FROM mod_multilingual_entries e
+            INNER JOIN mod_multilingual_languages l
+                ON l.locale = e.locale AND l.is_enabled = 1 AND l.robots NOT LIKE 'noindex%'
+            INNER JOIN content_items source
+                ON source.public_id = e.source_content_id
+               AND source.content_type = e.content_type AND source.status = 'published'
+            WHERE e.content_type = " . $pdo->quote($contentType) . "
+              AND e.status = 'published' AND e.equivalence_verified = 1";
+        $statement = $pdo->query(
+            'SELECT MAX(last_modified) FROM (' . $sourceQuery . ' UNION ALL ' . $translatedQuery . ') published_dates'
+        );
+        return $statement->fetchColumn();
+    };
+
     if ($map === 'index') {
         $groups = [];
-        $postLastmod = $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
-        $pageLastmod = $pdo->query("SELECT MAX(updated_at) FROM content_items WHERE content_type = 'page' AND status = 'published'")->fetchColumn();
+        $postLastmod = $publishedContentLastmod('article');
+        $pageLastmod = $publishedContentLastmod('page');
         $postCount = (int) $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn();
         $pageCountStatement = $pdo->prepare("SELECT COUNT(*) FROM content_items WHERE content_type = 'page' AND status = 'published' AND (:home_check = 0 OR id <> :home_id)");
         $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId]);
@@ -478,11 +500,27 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             ? cms_content_category_schema_ready($pdo)
             : false;
         if ($categoryReady) {
+            $categoryLastmodQuery = "SELECT COALESCE(i.updated_at, i.published_at) AS last_modified
+                FROM content_categories c
+                INNER JOIN content_item_categories ic ON ic.category_id = c.id
+                INNER JOIN content_items i ON i.id = ic.content_item_id
+                WHERE i.content_type = 'article' AND i.status = 'published'";
+            if ($multilingualReady) {
+                $categoryLastmodQuery .= " UNION ALL
+                    SELECT COALESCE(e.updated_at, e.published_at) AS last_modified
+                    FROM mod_multilingual_categories mc
+                    INNER JOIN content_categories source_category ON source_category.id = mc.source_category_id
+                    INNER JOIN mod_multilingual_languages l
+                        ON l.locale = mc.locale AND l.is_enabled = 1 AND l.robots NOT LIKE 'noindex%'
+                    INNER JOIN mod_multilingual_entries e
+                        ON e.category_id = mc.id AND e.content_type = 'article'
+                       AND e.status = 'published' AND e.equivalence_verified = 1
+                    INNER JOIN content_items source
+                        ON source.public_id = e.source_content_id AND source.status = 'published'
+                    WHERE source.content_type = 'article'";
+            }
             $categoryLastmod = $pdo->query(
-                "SELECT MAX(COALESCE(i.updated_at, i.published_at)) FROM content_categories c
-                 INNER JOIN content_item_categories ic ON ic.category_id = c.id
-                 INNER JOIN content_items i ON i.id = ic.content_item_id
-                 WHERE i.content_type = 'article' AND i.status = 'published'"
+                'SELECT MAX(last_modified) FROM (' . $categoryLastmodQuery . ') category_dates'
             )->fetchColumn();
         }
         $categoryCount = 0;
