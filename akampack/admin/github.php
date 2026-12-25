@@ -41,9 +41,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
         if ($action === 'publish_queued_orders') {
-            // One order per short request. Release the PHP session lock before
-            // any network I/O so other admin and frontend requests stay responsive.
-            if (function_exists('set_time_limit')) @set_time_limit(25);
+            // Publish a bounded batch in this single admin action. Each order is still
+            // written as its own GitHub file/commit; this also works when browser
+            // JavaScript is unavailable and the form falls back to normal POST.
+            if (function_exists('set_time_limit')) @set_time_limit(90);
             $googleReportsLib = dirname(__DIR__) . '/modules/google_reports/lib.php';
             if (is_file($googleReportsLib) && !is_link($googleReportsLib)) require_once $googleReportsLib;
             // Rebuild at most one pre-outbox Google Reports failure per request.
@@ -89,7 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     content_studio_publish_shared_indexes(cms_auth_db());
                 }
             }
-            $publishResult = cms_order_chatgpt_publish_queued(1);
+            $publishResult = cms_order_chatgpt_publish_queued(50);
             foreach (($publishResult['published_keys'] ?? []) as $publishedKey) {
                 if (!is_string($publishedKey) || !str_starts_with($publishedKey, 'google_reports/')) continue;
                 $publishedOrderId = substr($publishedKey, strlen('google_reports/'));
