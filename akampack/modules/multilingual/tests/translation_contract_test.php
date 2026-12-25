@@ -265,6 +265,7 @@ $assert(str_contains($sitemapEndpointSource, "'category', 'xsl'") && str_contain
 $assert(str_contains($seoSource, 'equivalence_verified = 1') && str_contains($seoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'shared content-type sitemaps include verified translated URLs and hreflang annotations');
 $assert(str_contains($serviceSource, 'function cms_multilingual_save_entry_robots(')
     && str_contains($serviceSource, 'COALESCE(e.robots, l.robots) AS robots')
+    && str_contains($serviceSource, 'COALESCE(e.robots, l.robots) NOT LIKE \'noindex%\'')
     && str_contains($serviceSource, '$sourceRobotsForEntry'),
     'translated entries support an independent robots override that controls their generated document and multilingual sitemap');
 $assert(str_contains($seoSource, "COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'")
