@@ -176,19 +176,7 @@ return [
                     KEY mod_multilingual_prefix_redirect_locale_index (locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
-            $targets = $pdo->prepare(
-                "INSERT INTO mod_multilingual_languages
-                    (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
-                 VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, 0, 0)
-                 ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
-                    english_name = VALUES(english_name), direction = VALUES(direction)"
-            );
-            foreach ([
-                ['locale' => 'en', 'url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
-                ['locale' => 'ar', 'url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
-            ] as $language) {
-                $targets->execute($language);
-            }
+            cms_multilingual_seed_supported_languages($pdo);
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
             $installRevision = 'multilingual-install-' . gmdate('YmdHis');
             $lastId = 0;
@@ -303,6 +291,7 @@ return [
             if (!in_array('mod_multilingual_languages_prefix_unique', $languageIndexes, true)) {
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD UNIQUE KEY mod_multilingual_languages_prefix_unique (url_prefix)");
             }
+            cms_multilingual_seed_supported_languages($pdo);
             $categoryColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_categories')->fetchAll(PDO::FETCH_COLUMN);
             if (!in_array('source_category_id', $categoryColumns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_categories ADD COLUMN source_category_id BIGINT UNSIGNED NULL AFTER locale');
