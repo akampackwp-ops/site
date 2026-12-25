@@ -1400,13 +1400,13 @@ try {
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
         'idempotent reapplication creates no duplicate history');
 
-    // Simulate a process crash after both final DDL changes committed but before
+    // Simulate a process crash after the final DDL changes committed but before
     // their history rows were inserted. The runner must recognize exact schemas.
-    $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('019_navigation_appearance', '020_media_original_filenames')");
+    $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('019_navigation_appearance', '020_media_original_filenames', '021_add_content_robots')");
     [$recoveryExit, $recoveryOut, $recoveryErr] = $runMigration(['--apply']);
-    $assert($recoveryExit === 0, 'runner recovers exact pre-existing 019/020 schemas after interrupted history writes: ' . $recoveryErr);
+    $assert($recoveryExit === 0, 'runner recovers exact pre-existing 019/020/021 schemas after interrupted history writes: ' . $recoveryErr);
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
-        'crash-recovery run restores the two missing history rows');
+        'crash-recovery run restores the three missing history rows');
 
     $validChecksum = (string) $pdo->query(
         "SELECT checksum FROM schema_migrations WHERE version = '020_media_original_filenames'"
