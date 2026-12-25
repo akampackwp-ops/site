@@ -375,7 +375,8 @@
             "page_query_rows_analyzed",
             "page_query_rows_truncated",
             "page_query_rows",
-            "page_query_error"
+            "page_query_error",
+            "query_rows_truncated"
           ],
           "properties": {
             "schema_version": {
@@ -540,6 +541,9 @@
                 },
                 "additionalProperties": false
               }
+            },
+            "query_rows_truncated": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
