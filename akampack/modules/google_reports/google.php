@@ -572,6 +572,29 @@ function google_reports_http_multi(array $requests,string $access,int $concurren
     return $results;
 }
 
+function google_reports_extract_page_title(string $html): string {
+    $clean=static function(string $value):string {
+        $value=trim(html_entity_decode(strip_tags($value),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+        return trim(preg_replace('/\\s+/u',' ',$value)??$value);
+    };
+    if(preg_match('~<title\\b[^>]*>(.*?)</title>~is',$html,$match)) {
+        $title=$clean((string)$match[1]);
+        if($title!=='')return mb_substr($title,0,500);
+    }
+    if(preg_match_all('~<meta\\b[^>]*>~is',$html,$metaTags)) {
+        foreach($metaTags[0] as $tag) {
+            if(!preg_match_all('/([a-z_:][-a-z0-9_:.]*)\\s*=\\s*(["\\'])(.*?)\\2/is',$tag,$attributes,PREG_SET_ORDER))continue;
+            $attrs=[];
+            foreach($attributes as $attribute)$attrs[strtolower($attribute[1])]=html_entity_decode($attribute[3],ENT_QUOTES|ENT_HTML5,'UTF-8');
+            $name=strtolower(trim((string)($attrs['property']??$attrs['name']??'')));
+            if(!in_array($name,['og:title','twitter:title'],true))continue;
+            $title=$clean((string)($attrs['content']??''));
+            if($title!=='')return mb_substr($title,0,500);
+        }
+    }
+    return '';
+}
+
 function google_reports_fetch_page_titles(array $urls,string $site,?array &$headings=null,int $limit=10): array {
     if($headings===null)$headings=[];
     if(!function_exists('curl_init')||!function_exists('curl_multi_init'))return [];
@@ -645,15 +668,14 @@ function google_reports_fetch_page_titles(array $urls,string $site,?array &$head
         $status=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);
         $ok=curl_errno($handle)===0&&$multiStatus===CURLM_OK;
         $html=$buffers[$url]??'';
-        if($ok&&$status>=200&&$status<300&&$html!==''&&preg_match('~<title[^>]*>(.*?)</title>~is',$html,$match)) {
-            $title=trim(html_entity_decode(strip_tags($match[1]),ENT_QUOTES|ENT_HTML5,'UTF-8'));
-            $title=trim(preg_replace('/\\s+/u',' ',$title)??$title);
-            if($title!=='')$titles[$url]=mb_substr($title,0,500);
-        }
-        if($ok&&$status>=200&&$status<300&&$html!==''&&preg_match('~<h1\\b[^>]*>(.*?)</h1>~is',$html,$headingMatch)) {
-            $heading=trim(html_entity_decode(strip_tags($headingMatch[1]),ENT_QUOTES|ENT_HTML5,'UTF-8'));
-            $heading=trim(preg_replace('/\\s+/u',' ',$heading)??$heading);
-            if($heading!=='')$headings[$url]=mb_substr($heading,0,500);
+        if($ok&&$status>=200&&$status<300&&$html!=='') {
+            $title=google_reports_extract_page_title($html);
+            if($title!=='')$titles[$url]=$title;
+            if(preg_match('~<h1\\b[^>]*>(.*?)</h1>~is',$html,$headingMatch)) {
+                $heading=trim(html_entity_decode(strip_tags($headingMatch[1]),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+                $heading=trim(preg_replace('/\\s+/u',' ',$heading)??$heading);
+                if($heading!=='')$headings[$url]=mb_substr($heading,0,500);
+            }
         }
         curl_multi_remove_handle($multi,$handle);
         curl_close($handle);
