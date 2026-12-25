@@ -38,14 +38,17 @@
     <button class="nav-backdrop" type="button"></button>
 
     <div class="hem2-actions">
-      <label class="hem2-language" aria-label="انتخاب زبان">
-        <select name="site-language" aria-label="انتخاب زبان">
-          <option value="" selected disabled>🌐 زبان</option>
-          <option value="en" lang="en">🇬🇧 English</option>
-          <option value="ar" lang="ar">🇸🇦 العربية</option>
-        </select>
-      </label>
-      <a class="button outline" href="#contact">درخواست مشاوره<b>↗</b></a>
+      <details class="hem2-language">
+        <summary class="button outline">انتخاب زبان سایت<b>↗</b></summary>
+        <div class="hem2-language-menu">
+          <label for="hem2-site-language">زبان موردنظر را انتخاب کنید</label>
+          <select id="hem2-site-language" name="site-language" aria-label="انتخاب زبان سایت">
+            <option value="" selected disabled>انتخاب زبان</option>
+            <option value="en" lang="en">🇬🇧 English</option>
+            <option value="ar" lang="ar">🇸🇦 العربية</option>
+          </select>
+        </div>
+      </details>
     </div>
   </div>
 </header>
