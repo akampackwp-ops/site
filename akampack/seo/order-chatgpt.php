@@ -242,6 +242,7 @@ function cms_order_chatgpt_import_seo(): array
     $sync = cms_order_chatgpt_sync_module('seo');
     $imported = [];
     $ignored = $sync['ignored'] ?? [];
+    $failures = [];
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         try {
             $localOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
@@ -278,7 +279,7 @@ function cms_order_chatgpt_import_seo(): array
                     cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-delivery-' . (string) $orderId);
                 }
             }
-            $remotePath = cms_order_chatgpt_remote_directory('seo', 'orders') . '/' . $orderId . '.json';
+            $remotePath = cms_order_chatgpt_remote_order_path('seo', 'orders', (string) $orderId, $localOrder);
             try {
                 $remoteOrder = cms_order_chatgpt_github_read($remotePath);
                 $remoteOrder['status'] = 'received';
@@ -294,8 +295,9 @@ function cms_order_chatgpt_import_seo(): array
             $note = substr($exception->getMessage(), 0, 1500);
             try {
                 cms_order_chatgpt_update_local_order('seo', (string) $orderId, ['status' => 'needs_revision', 'status_note' => $note]);
+                $revisionOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
                 cms_order_chatgpt_github_write(
-                    cms_order_chatgpt_remote_directory('seo', 'status') . '/' . $orderId . '.json',
+                    cms_order_chatgpt_remote_order_path('seo', 'status', (string) $orderId, $revisionOrder),
                     ['schema_version' => 1, 'module' => 'seo', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
                     'Request revision for SEO order ' . $orderId
                 );
@@ -303,7 +305,8 @@ function cms_order_chatgpt_import_seo(): array
                 error_log('SEO needs-revision status could not be saved: ' . get_class($statusError));
             }
             $ignored[] = $orderId;
+            $failures[] = ['order_id' => (string) $orderId, 'type' => get_class($exception), 'message' => $note];
         }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'statuses' => $sync['statuses'] ?? []];
+    return ['imported' => $imported, 'ignored' => $ignored, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
