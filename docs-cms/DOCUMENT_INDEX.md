@@ -2,7 +2,7 @@
 
 این فهرست فقط اسناد جاری و موجود در `docs-cms/` را نشان می‌دهد. اطلاعات اختصاصی آکام‌پک در `akampack/docs-brand/` نگهداری می‌شود.
 
-**تعداد فایل‌های مستنداتی جاری: 41**
+**تعداد فایل‌های مستنداتی جاری: 42**
 
 ## راهنمای اصلی
 
@@ -18,6 +18,7 @@
 
 - [tools/README.md](./tools/README.md)
 - [tools/audio-to-text/راهنما.txt](./tools/audio-to-text/راهنما.txt)
+- [tools/desktop-site-sync/PRODUCT_SCOPE.md](./tools/desktop-site-sync/PRODUCT_SCOPE.md)
 - [tools/desktop-site-sync/ARCHITECTURE.md](./tools/desktop-site-sync/ARCHITECTURE.md)
 - [tools/desktop-site-sync/README.md](./tools/desktop-site-sync/README.md)
 - [tools/desktop-site-sync/SECURITY.md](./tools/desktop-site-sync/SECURITY.md)
