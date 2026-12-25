@@ -31,6 +31,13 @@ try {
     $assert(google_reports_display_lookup('Unknown City',['Berlin'=>'برلین'])==='Unknown City','display dictionary lookup preserves unknown source values instead of guessing');
     $assert(google_reports_display_lookup('',['Berlin'=>'برلین'])==='نامشخص','display dictionary lookup handles empty values safely');
     $assert(google_reports_display_lookup(null,['Berlin'=>'برلین'])==='نامشخص','display dictionary lookup handles non-scalar values safely');
+    $assert(google_reports_display_city_name('Beijing')==='پکن','city dictionary translates Beijing to its established Persian name');
+    $assert(google_reports_display_city_name('Frankfurt am Main')==='فرانکفورت آم ماین','city dictionary distinguishes Frankfurt am Main');
+    $assert(google_reports_display_city_name('Kashgar Prefecture')==='ناحیه کاشغر','city dictionary translates a geographic administrative region');
+    $assert(google_reports_display_city_name('Babol')==='بابل','city dictionary translates a Persian city name received in Latin characters');
+    $assert(google_reports_display_city_name('  Weihai ')==='ویهای','city dictionary tolerates whitespace around source values');
+    $assert(google_reports_display_city_name('Unknown Place')==='Unknown Place','unknown city names remain unchanged rather than receiving guessed translations');
+
     $assert(google_reports_display_number(35.38)==='۳۵'&&google_reports_display_number(35.5)==='۳۶','percentage display removes decimals and rounds exact halves upward');
     $assert(google_reports_round_display_decimals('رتبه 2.1 و درصد ۳۵٫۵۰٪')==='رتبه ۲ و درصد ۳۶٪','AI narrative decimal values are normalized in both Latin and Persian digit forms');
     $assert(google_reports_round_display_decimals('نسخه v2.1 و مسیر /2.1')==='نسخه v2.1 و مسیر /2.1','display normalization preserves version identifiers and slash-delimited paths');

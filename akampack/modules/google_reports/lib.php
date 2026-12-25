@@ -737,6 +737,17 @@ function google_reports_display_lookup(mixed $value,array $dictionary,string $fa
     return $fallback==='unknown'?'نامشخص':$text;
 }
 
+function google_reports_city_name_map():array {
+    return [
+        'Tehran'=>'تهران','Mashhad'=>'مشهد','Isfahan'=>'اصفهان','Shiraz'=>'شیراز','Tabriz'=>'تبریز','Karaj'=>'کرج','Qom'=>'قم','Ahvaz'=>'اهواز','Urmia'=>'ارومیه','Kerman'=>'کرمان','Yazd'=>'یزد','Rasht'=>'رشت','Sari'=>'ساری','Babol'=>'بابل',
+        'Berlin'=>'برلین','Munich'=>'مونیخ','Hamburg'=>'هامبورگ','Frankfurt'=>'فرانکفورت','Frankfurt am Main'=>'فرانکفورت آم ماین','Paris'=>'پاریس','Puteaux'=>'پوتو','Fleury-Merogis'=>'فلوری-مروژی','London'=>'لندن','New York'=>'نیویورک','Los Angeles'=>'لس‌آنجلس','Toronto'=>'تورنتو','Vancouver'=>'ونکوور','Secaucus'=>'سیکاکوس','Waukesha'=>'واکیشا','Reston'=>'رستون','Frisco'=>'فریسکو',
+        'Istanbul'=>'استانبول','Dubai'=>'دبی','Abu Dhabi'=>'ابوظبی','Doha'=>'دوحه','Riyadh'=>'ریاض','Tokyo'=>'توکیو','Seoul'=>'سئول','Singapore'=>'سنگاپور','Barcelona'=>'بارسلونا','Madrid'=>'مادرید','Rome'=>'رم','Amsterdam'=>'آمستردام','Vienna'=>'وین','Zurich'=>'زوریخ','Stockholm'=>'استکهلم','Moscow'=>'مسکو','Baku'=>'باکو','Yerevan'=>'ایروان','Tbilisi'=>'تفلیس',
+        'Beijing'=>'پکن','Weihai'=>'ویهای','Kashgar Prefecture'=>'ناحیه کاشغر','Harbin'=>'هاربین','Suzhou'=>'سوژو','Joutsa'=>'یوتسا','Samara'=>'سامارا','Tallahassee'=>'تالاهسی','Teresina'=>'ترزینا','Taganrog'=>'تاگانروگ','Santa Cruz De La Sierra'=>'سانتا کروس د لا سیرا','Formosa'=>'فورموسا','(not set)'=>'نامشخص'
+    ];
+}
+function google_reports_display_city_name(mixed $value):string {
+    return google_reports_display_lookup($value,google_reports_city_name_map());
+}
 function google_reports_display_number(mixed $value):string {
     if(!is_numeric($value))return '—';
     $formatted=number_format((float)$value,0,'.',',');
