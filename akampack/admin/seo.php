@@ -398,6 +398,18 @@ $redirectRules = cms_redirect_rules_read();
 </nav>
 <section class="settings-tab-panel" <?= $activeSeoTab === 'overview' ? '' : 'hidden' ?>>
 <section class="seo-panel">
+<div class="seo-section-head"><h2>حضور در موتورهای جست‌وجو</h2></div>
+<form method="post" class="seo-settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_settings">
+<input type="hidden" name="site_url" value="<?= cms_escape((string) ($seoSettings['site_url'] ?? '')) ?>">
+<input type="hidden" name="discourage_search_engines" value="0">
+<label class="check wide"><input type="checkbox" name="discourage_search_engines" value="1" <?= !empty($seoSettings['discourage_search_engines']) ? 'checked' : '' ?>> از موتورهای جست‌وجو درخواست می‌کنم فعلاً محتوای سایت را ایندکس نکنند.</label>
+<p class="seo-hint wide">با فعال‌کردن این گزینه، صفحات عمومی سایت با دستور noindex,nofollow ارائه می‌شوند، robots.txt دسترسی خزنده‌ها را مسدود می‌کند و نقشه سایت از دسترس خارج می‌شود. با غیرفعال‌کردن آن، ایندکس و نقشه سایت به حالت عادی برمی‌گردند. این گزینه درخواست به موتورهای جست‌وجو است و حذف فوری نشانی‌های قبلاً ایندکس‌شده را تضمین نمی‌کند.</p>
+<button type="submit">ذخیره تنظیمات</button>
+</form>
+</section>
+<section class="seo-panel">
 <div class="seo-section-head">
 <h2>بررسی سئوی محتوا</h2>
 </div>
