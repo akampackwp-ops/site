@@ -33,6 +33,7 @@ $prefixRedirectFixture = cms_multilingual_prefix_redirect_payload(
     ['en' => 'en', 'fr' => 'fr'],
     [
         ['old_prefix' => 'legacy-en', 'current_prefix' => 'en', 'locale' => 'en'],
+        ['old_prefix' => 'legacy-en-v2', 'current_prefix' => 'en', 'locale' => 'en'],
         ['old_prefix' => 'legacy-fr', 'current_prefix' => 'fr', 'locale' => 'fr'],
         ['old_prefix' => 'en', 'current_prefix' => 'fr', 'locale' => 'en'],
         ['old_prefix' => 'admin', 'current_prefix' => 'en', 'locale' => 'en'],
@@ -42,8 +43,8 @@ $prefixRedirectFixture = cms_multilingual_prefix_redirect_payload(
         ['old_prefix' => 'legacy-en', 'current_prefix' => 'fr', 'locale' => 'fr'],
     ]
 );
-$assert($prefixRedirectFixture === ['legacy-en' => 'en', 'legacy-fr' => 'fr'],
-    'prefix redirects retain only valid aliases for enabled locales and reject active, reserved, inactive, wrong-owner and duplicate mappings');
+$assert($prefixRedirectFixture === ['legacy-en' => 'en', 'legacy-en-v2' => 'en', 'legacy-fr' => 'fr'],
+    'multiple historical prefixes for one locale remain direct aliases while active, reserved, inactive, wrong-owner and duplicate mappings are rejected');
 $assert(cms_multilingual_slug_is_valid('english-page'), 'Latin translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('صفحه-عربی'), 'Arabic and Persian translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('فيلم-شرنك'), 'Arabic script slugs support multiple hyphenated words');
@@ -167,6 +168,12 @@ $assert(str_contains($settingsAdminSource, 'cms_multilingual_build_locale_map($p
 
 $assert(str_contains($staticSource, "\$encodedRedirectSlug = rawurlencode((string) \$redirect['slug']);"), 'multilingual redirect destinations URL-encode Persian, Arabic and other Unicode slugs');
 $assert(str_contains($staticSource, "\$appendRequestQuery = static function (string \$target): string") && str_contains($staticSource, "return is_string(\$query) && \$query !== '' ? \$target . '?' . \$query : \$target;"), 'all multilingual canonical redirects use a shared query-preservation helper');
+$assert(str_contains($staticSource, "if (is_string(\$prefixRedirectTarget) && \$prefixRedirectTarget !== '')")
+    && str_contains($staticSource, "\$prefixRedirectStatus = 301;")
+    && str_contains($staticSource, "\$target = \$basePath . '/' . \$prefixRedirectTarget . '/' . \$archiveRouteSuffix;")
+    && str_contains($staticSource, "\$prefixRedirectTarget . '/'")
+    && str_contains($staticSource, "\$appendRequestQuery(\$target)"),
+    'historical locale prefixes redirect directly to the active prefix for home, page, article and archive routes while preserving query strings');
 $assert(substr_count($staticSource, '$target = $appendRequestQuery($target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
 $publicCssSource = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/public.css');
 $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'), 'shared primary navigation exposes a page-specific language switcher slot');
