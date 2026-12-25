@@ -167,6 +167,11 @@ try {
     mkdir($privateGuard . '/updates/current.json', 0700);
     $guardBaseline = '{"version_id":"guard-baseline","files":{"app/core.php":"sentinel"}}';
     file_put_contents($privateGuard . '/updates/last-release.json', $guardBaseline);
+    $assert($throws(static fn () => cms_update_release_create('نسخه با وضعیت خراب', $source, $privateGuard)),
+        'release creation refuses an invalid updater state target before publishing a ZIP');
+    $assert(file_get_contents($privateGuard . '/updates/last-release.json') === $guardBaseline
+        && glob($privateGuard . '/updates/releases/*.zip') === [],
+        'failed release creation preserves the exact baseline and publishes no partial package');
     $assert($throws(static fn () => cms_update_package_import($package2, $guardTarget, $privateGuard)),
         'import refuses a non-file updater state target before applying package code');
     $assert(file_get_contents($privateGuard . '/updates/last-release.json') === $guardBaseline,
