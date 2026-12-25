@@ -100,7 +100,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-list.js?v=2-20261223')) ?>" defer></script>
 </head>
-<body>
+<body class="<?= $type === 'page' ? 'pages-list' : 'articles-list' ?>">
 <?php $adminUser = $actor; $activeSection = $type === 'page' ? 'pages' : 'articles'; $adminTitle = $type === 'page' ? 'برگه‌ها' : 'مقالات'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
