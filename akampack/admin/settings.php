@@ -926,7 +926,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <?php if ($instagram && !empty($saved['accounts'])): ?><select name="channels[<?= cms_escape($platform) ?>][account_id]"><option value="">انتخاب حساب اینستاگرام</option><?php foreach ($saved['accounts'] as $account): ?><option value="<?= cms_escape((string) $account['id']) ?>" <?= (string) ($saved['target'] ?? '') === (string) $account['id'] ? 'selected' : '' ?>><?= cms_escape((string) ($account['username'] ?? $account['display_name'] ?? $account['id'])) ?> · <?= cms_escape((string) $account['id']) ?></option><?php endforeach; ?></select>
 <?php else: ?><input name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'account_id' : 'channel_id' ?>]" dir="ltr" maxlength="512" value="<?= cms_escape((string) ($saved['target'] ?? '')) ?>" placeholder="<?= $instagram ? 'شناسه حساب از Chirpie' : 'شناسه کانال یا Chat ID' ?>"><?php endif; ?></label>
 <label><?= $instagram ? 'کلید API سرویس Chirpie' : 'توکن ربات / سرویس' ?><input type="password" name="channels[<?= cms_escape($platform) ?>][<?= $instagram ? 'api_key' : 'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?= !empty($saved['configured']) ? 'کلید ذخیره شده؛ برای حفظ آن خالی بگذار' : 'کلید اتصال را وارد کن' ?>"></label>
-<?php if (!$instagram): ?><button class="secondary-button settings-social-test" type="submit" name="test_platform" value="<?= cms_escape($platform) ?>" <?= empty($saved['configured']) ? 'disabled' : '' ?>>ارسال پیام آزمایشی</button><?php endif; ?>
+<?php if ($instagram): ?><button class="secondary-button settings-social-refresh" type="submit" form="instagram-accounts-refresh" style="width:100%">دریافت حساب‌های فعال اینستاگرام از Chirpie</button><?php else: ?><button class="secondary-button settings-social-test" type="submit" name="test_platform" value="<?= cms_escape($platform) ?>" <?= empty($saved['configured']) ? 'disabled' : '' ?>>ارسال پیام آزمایشی</button><?php endif; ?>
 <?php if (!empty($saved['configured'])): ?>
 <label class="settings-social-disconnect-confirm"><input type="checkbox" name="confirm_disconnect_platform[<?= cms_escape($platform) ?>]" value="yes"> حذف اطلاعات این اتصال را تأیید می‌کنم</label>
 <button class="danger-button settings-social-disconnect" type="submit" name="disconnect_platform" value="<?= cms_escape($platform) ?>">قطع اتصال <?= cms_escape($meta['label']) ?></button>
@@ -936,7 +936,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </div>
 <footer><span class="hint">کلیدهای محرمانه در این صفحه نمایش داده نمی‌شوند.</span><button type="submit" data-save-indicator>ذخیره اتصال شبکه‌ها</button></footer>
 </form>
-<form method="post" class="settings-social-refresh"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="secondary-button" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form>
+<form id="instagram-accounts-refresh" method="post" class="settings-social-refresh" aria-hidden="true"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_instagram_accounts"></form>
 </section>
 <?php if ($contentStudioAvailable): ?>
 <section class="panel connection-panel settings-social-card producer-destination-panel" style="display:none">
