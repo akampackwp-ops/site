@@ -34,12 +34,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(runButton){
     const indicator=runButton.querySelector('.gr-run-report-indicator');
     const setState=state=>{
-      runButton.classList.remove('is-loading','is-complete','is-error');
-      if(state)runButton.classList.add(state);
-      runButton.disabled=state==='is-loading';
-      if(indicator)indicator.textContent=state==='is-complete'?'✓':state==='is-error'?'!':'';
-      if(state==='is-error')runButton.title='گزارش‌گیری ناموفق بود؛ برای تلاش دوباره کلیک کنید.';
-      else runButton.removeAttribute('title');
+      // Archive refresh replaces the button node; always update the live button.
+      const currentButton=document.getElementById('gr-run-report')||runButton;
+      const currentIndicator=currentButton.querySelector('.gr-run-report-indicator');
+      currentButton.classList.remove('is-loading','is-complete','is-error');
+      if(state)currentButton.classList.add(state);
+      currentButton.disabled=state==='is-loading';
+      if(currentIndicator)currentIndicator.textContent=state==='is-complete'?'✓':state==='is-error'?'!':'';
+      if(state==='is-error')currentButton.title='گزارش‌گیری ناموفق بود؛ برای تلاش دوباره کلیک کنید.';
+      else currentButton.removeAttribute('title');
     };
     const pause=ms=>new Promise(resolve=>window.setTimeout(resolve,ms));
     const refreshArchive=async()=>{
@@ -84,10 +87,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(!response.ok||!payload.ok||typeof payload.job_id!=='string')throw new Error(payload.message||'request failed');
         const completed=await runJob(payload.job_id);
         if(!completed.snapshot_id)throw new Error('completed snapshot missing');
-        setState('is-complete');
+        // Refresh first: replacing the archive also replaces its button.
         for(let attempt=0;attempt<5;attempt++){
           try{await refreshArchive();break;}catch(refreshError){if(attempt===4)break;await pause(900);}
         }
+        setState('is-complete');
       }catch(error){
         setState('is-error');
       }
