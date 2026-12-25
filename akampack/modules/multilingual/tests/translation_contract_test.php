@@ -26,6 +26,13 @@ $multilineSource = [
         ['body' => "پاراگراف اول\r\nپاراگراف دوم\n\nپاراگراف چهارم."],
     ],
 ];
+$htmlBodySegments = cms_multilingual_collect_segments([
+    'sections' => [
+        ['body' => "<p>پاراگراف اول</p>\\n<p>پاراگراف دوم</p>"],
+    ],
+]);
+$assert(count($htmlBodySegments) === 1 && $htmlBodySegments[0]['path'] === '/sections/0/body',
+    'multiline HTML bodies remain atomic so line-level translation cannot split markup structure');
 $multilineSegments = cms_multilingual_collect_segments($multilineSource);
 $assert(count($multilineSegments) === 3
     && $multilineSegments[0]['path'] === '/sections/0/body/@line/0'
