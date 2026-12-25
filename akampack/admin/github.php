@@ -574,7 +574,7 @@ foreach ($promptOrders as $promptOrder) {
     $promptLines[] = '  مسیر کامل فایل سفارش در مخزن: ' . $promptOrder['path'];
 }
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
-array_push($promptLines,
+$promptLines = array_merge($promptLines, [
     '',
     '## ادامه گفت‌وگوی جاری',
     'این پیام ادامه همان گفت‌وگوی فعلی کاربر با ChatGPT است؛ گفت‌وگوی جدید نساز و از تمام سابقه، تصمیم‌ها، اصلاحات و محدودیت‌هایی که در پیام‌های قبلی همین زنجیره ثبت شده‌اند استفاده کن. این دستورکار را در امتداد همان کار قبلی اجرا کن.',
@@ -609,7 +609,7 @@ array_push($promptLines,
     '8. در پایان، مسیر تمام فایل‌های تغییرکرده، خلاصه تغییرات، نتیجه تست‌ها و موارد باقی‌مانده را گزارش بده.',
     '',
     'تأکید نهایی: فایل‌های سفارش در مسیرهای دقیق درج‌شده مرجع اصلی وظایف هستند. پیش از هر تغییری آن‌ها را کامل بخوان و هیچ بخش یا محدودیتی را نادیده نگیر.'
-);
+]);
 $chatgptPrompt = implode("\n", $promptLines);
 ?>
 <span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
