@@ -763,17 +763,18 @@ try {
         )->execute(['source_id' => $articlePublicId]);
         cms_multilingual_build_sitemap($pdo);
         $slugEditedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $updatedArticleUrl = 'http://migration-test.example.test/en/article/guide-english-updated/';
+        $oldPrefixArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
+        $updatedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english-updated/';
         $updatedSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
         );
         $updatedEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english-updated/', 'article', $articlePublicId
+            '/eng/article/guide-english-updated/', 'article', $articlePublicId
         );
         $assert(isset($slugEditedSitemap[$updatedArticleUrl])
-            && !isset($slugEditedSitemap[$translatedArticleUrl])
+            && !isset($slugEditedSitemap[$oldPrefixArticleUrl])
             && ($slugEditedSitemap[$sourceArticleUrl]['en'] ?? null) === $updatedArticleUrl,
             'translated slug edits replace the old sitemap URL and update the source hreflang destination; locations: ' . implode(' | ', array_keys($slugEditedSitemap)) . '; source alternates: ' . json_encode($slugEditedSitemap[$sourceArticleUrl] ?? [], JSON_UNESCAPED_SLASHES));
         $assert(str_contains($updatedEnglishDocument, '<link rel="canonical" href="' . $updatedArticleUrl . '">')
