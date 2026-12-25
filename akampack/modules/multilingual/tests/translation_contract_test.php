@@ -52,8 +52,8 @@ $throws(static function (): void {
 $rewriteSource = (string) file_get_contents(dirname(__DIR__, 3) . '/.htaccess');
 $staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
 $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
-$seoSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/seo.php');
-$settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/settings.php');
+$seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
+$settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,END]'), 'translated page URLs route from /{prefix}/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
