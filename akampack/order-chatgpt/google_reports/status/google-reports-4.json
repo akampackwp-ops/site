@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "module": "google_reports",
+  "order_id": "google-reports-4",
+  "status": "processing",
+  "updated_at": "2026-12-25T10:07:57.639Z",
+  "note": "تحلیل استراتژیک ۹۰روزه آزمایشی آماده شد؛ فایل تحویل برای اعتبارسنجی و ورود CMS ثبت شده است. وضعیت completed را فقط CMS پس از import موفق ثبت کند."
+}
