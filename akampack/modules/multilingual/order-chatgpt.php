@@ -327,9 +327,17 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
             && hash_equals($sourceMetaHash, (string) $existing['source_meta_hash'])) {
             continue;
         }
-        $packages[] = cms_multilingual_export_package($pdo, $contentId, $locale);
+        $package = cms_multilingual_export_package($pdo, $contentId, $locale);
+        if (($package['segments'] ?? []) === [] && ($package['metadata_segments'] ?? []) === []) {
+            // A non-translatable source change (for example an image URL or link)
+            // still rebuilds the localized HTML, but never creates an empty AI order.
+            cms_multilingual_import_and_store($pdo, $package);
+            cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true);
+            continue;
+        }
+        $packages[] = $package;
     }
-    if ($packages === []) return ['status' => 'already-translated', 'created' => []];
+    if ($packages === []) return ['status' => 'already-translated-or-rebuilt-from-memory', 'created' => []];
 
     $bundle = [
         'format' => 'kaveh-translation-bundle',
